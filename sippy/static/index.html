@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sippy board</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/static/sippy.svg" alt="" width="28" height="28">
+    <h1>Sippy</h1>
+    <span class="muted" id="state-dir"></span>
+  </div>
+  <div class="header-actions">
+    <button id="btn-new-run">New run</button>
+    <span class="muted" id="conn-status">connecting…</span>
+  </div>
+</header>
+
+<main>
+  <aside id="runs-panel">
+    <h2>Runs</h2>
+    <div id="runs-list"></div>
+    <h2>Workers</h2>
+    <div id="workers-list"></div>
+  </aside>
+
+  <section id="board-panel">
+    <div id="run-header" class="empty">Select a run</div>
+    <div id="columns"></div>
+  </section>
+
+  <aside id="detail-panel" class="hidden">
+    <div class="detail-head">
+      <h2 id="detail-title">Task</h2>
+      <button id="detail-close">×</button>
+    </div>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<footer>
+  <h2>Events</h2>
+  <div id="events"></div>
+</footer>
+
+<div id="modal" class="hidden">
+  <div class="modal-card">
+    <h2>Submit a job</h2>
+    <label>Goal<textarea id="f-goal" rows="3"></textarea></label>
+    <label>Acceptance check (natural language)<textarea id="f-check" rows="2"></textarea></label>
+    <label>Check command (exit 0 passes)<input id="f-check-cmd"></label>
+    <div class="row">
+      <label>Cloud budget ($)<input id="f-budget" type="number" value="0" step="0.01"></label>
+      <label>Max calls<input id="f-calls" type="number" value="8"></label>
+      <label>Deadline<input id="f-deadline" placeholder="10m"></label>
+    </div>
+    <div class="modal-actions">
+      <button id="f-cancel">Cancel</button>
+      <button id="f-submit" class="primary">Submit</button>
+    </div>
+    <div id="f-error" class="error"></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
