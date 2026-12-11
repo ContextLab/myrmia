@@ -5,7 +5,6 @@ per-store lock, so sibling tasks drawing from one run budget cannot overspend.
 """
 import json
 import os
-import queue
 import sqlite3
 import threading
 import time
@@ -17,7 +16,7 @@ CREATE TABLE IF NOT EXISTS runs (
     goal TEXT NOT NULL,
     check_spec TEXT,
     check_cmd TEXT,
-    cloud_budget REAL NOT NULL DEFAULT 0,
+    cloud_budget REAL,
     max_calls INTEGER NOT NULL DEFAULT 8,
     deadline REAL,
     status TEXT NOT NULL DEFAULT 'running',
@@ -143,13 +142,61 @@ class Store:
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA busy_timeout=30000")
-        self._conn.execute("PRAGMA foreign_keys=ON")
+        # Foreign keys off while the schema migration rebuilds tables; a
+        # no-op inside a transaction, so it must run before any BEGIN.
+        self._conn.execute("PRAGMA foreign_keys=OFF")
+        self._subscribers = []
+        self._sub_lock = threading.Lock()
         with self._lock:
+            migrated = self._migrate_runs_cloud_budget_nullable()
             self._conn.executescript(SCHEMA)
             self._ensure_column("workers", "est_cost_per_call", "REAL")
             self._conn.commit()
-        self._subscribers = []
-        self._sub_lock = threading.Lock()
+        if migrated:
+            self.log_event(None, None, "schema_migrated",
+                           {"table": "runs", "change": "cloud_budget nullable"})
+        self._conn.execute("PRAGMA foreign_keys=ON")
+
+    def _migrate_runs_cloud_budget_nullable(self):
+        """Older state dirs created runs.cloud_budget as NOT NULL; an unlimited
+        cloud budget needs NULL. Rebuild the runs table once, preserving rows.
+        """
+        cols = self._conn.execute("PRAGMA table_info(runs)").fetchall()
+        if not cols:
+            return False
+        notnull = {row[1]: row[3] for row in cols}
+        if not notnull.get("cloud_budget"):
+            return False
+        defs = []
+        for row in cols:
+            _cid, name, ctype, nn, dflt, pk = row
+            if name == "cloud_budget":
+                nn = 0
+            part = f'"{name}" {ctype or "BLOB"}'
+            if pk:
+                part += " PRIMARY KEY"
+            elif nn:
+                part += " NOT NULL"
+            if dflt is not None:
+                part += f" DEFAULT ({dflt})"
+            defs.append(part)
+        names = [row[1] for row in cols]
+        col_list = ", ".join(f'"{n}"' for n in names)
+        self._conn.execute("BEGIN IMMEDIATE")
+        try:
+            self._conn.execute(f"CREATE TABLE runs_migration ({', '.join(defs)})")
+            self._conn.execute(
+                f"INSERT INTO runs_migration ({col_list}) SELECT {col_list} FROM runs")
+            self._conn.execute("DROP TABLE runs")
+            self._conn.execute("ALTER TABLE runs_migration RENAME TO runs")
+            self._conn.execute("COMMIT")
+        except Exception:
+            try:
+                self._conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        return True
 
     def _ensure_column(self, table, column, decl):
         cols = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
@@ -161,29 +208,32 @@ class Store:
             self._conn.close()
 
     # -- event bus -------------------------------------------------------
-    def subscribe(self):
-        """Register a callback(event_dict) invoked after each committed event."""
-        q = _Queue()
+    def subscribe(self, callback):
+        """Register callback(event_dict), invoked after each committed event."""
         with self._sub_lock:
-            self._subscribers.append(q)
-        return q
+            self._subscribers.append(callback)
 
-    def unsubscribe(self, q):
+    def unsubscribe(self, callback):
         with self._sub_lock:
             try:
-                self._subscribers.remove(q)
+                self._subscribers.remove(callback)
             except ValueError:
                 pass
 
     def _publish(self, event):
         with self._sub_lock:
             subs = list(self._subscribers)
-        for q in subs:
-            q.put(event)
+        for cb in subs:
+            try:
+                cb(event)
+            except Exception:
+                pass  # a dead subscriber must not break the ledger
 
     # -- runs ----------------------------------------------------------------
     def create_run(self, goal, check_spec=None, check_cmd=None, cloud_budget=0.0,
                    max_calls=8, deadline_s=None, run_id=None):
+        """cloud_budget: finite cap (hard) or None for unlimited. A finite cap
+        also rules out workers whose maximum charge is unknown."""
         rid = run_id or new_id("run")
         now = time.time()
         deadline = now + deadline_s if deadline_s else None
@@ -192,7 +242,8 @@ class Store:
                 "INSERT INTO runs (id, goal, check_spec, check_cmd, cloud_budget,"
                 " max_calls, deadline, status, created_at, updated_at)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (rid, goal, check_spec, check_cmd, float(cloud_budget),
+                (rid, goal, check_spec, check_cmd,
+                 float(cloud_budget) if cloud_budget is not None else None,
                  int(max_calls), deadline, RUN_ACTIVE, now, now),
             )
         self.log_event(rid, None, "run_created", {"goal": goal,
@@ -307,7 +358,9 @@ class Store:
                     self.log_event(run_id, task_id, "budget_rejected",
                                    {"attempt": attempt_id, "reason": "max_calls"})
                     return False
-                if run["budget_charged"] + est_cost > run["cloud_budget"]:
+                if (run["cloud_budget"] is not None and
+                        run["budget_charged"] + run["budget_reserved"] + est_cost
+                        > run["cloud_budget"]):
                     self._conn.execute("ROLLBACK")
                     self.log_event(run_id, task_id, "budget_rejected",
                                    {"attempt": attempt_id, "reason": "cloud_budget",
@@ -366,25 +419,38 @@ class Store:
                           {"attempt": attempt_id})
         return True
 
+    @staticmethod
+    def _is_chargeable(att):
+        if att["status"] in (ATTEMPT_RESERVED, ATTEMPT_DISPATCHED):
+            return True
+        # Late attempts charge exactly once: the first charge sets actual_cost,
+        # a replay then sees it non-NULL and is rejected.
+        return att["status"] == ATTEMPT_LATE and att["actual_cost"] is None
+
     def charge(self, attempt_id, actual_cost):
         """Charge-once: move an attempt's reservation into actual spend.
 
         Returns True if this call performed the charge. A second call for the
-        same attempt is a no-op (idempotent replay).
+        same attempt is a no-op (idempotent replay). A late attempt is charged
+        once — its spend is real — but keeps its 'late' status so the result
+        is never merged into the run.
         """
         actual_cost = float(actual_cost or 0)
         with self._lock, self._conn:
             self._conn.execute("BEGIN IMMEDIATE")
             try:
                 att = self._conn.execute(
-                    "SELECT status, run_id, task_id, est_cost FROM attempts WHERE id=?",
+                    "SELECT status, run_id, task_id, est_cost, actual_cost"
+                    " FROM attempts WHERE id=?",
                     (attempt_id,)).fetchone()
-                if att is None or att["status"] not in (ATTEMPT_RESERVED, ATTEMPT_DISPATCHED):
+                if att is None or not self._is_chargeable(att):
                     self._conn.execute("ROLLBACK")
                     return False
+                status = att["status"] if att["status"] == ATTEMPT_LATE \
+                    else ATTEMPT_CHARGED
                 self._conn.execute(
-                    "UPDATE attempts SET status='charged', actual_cost=?, finished_at=?"
-                    " WHERE id=?", (actual_cost, time.time(), attempt_id))
+                    "UPDATE attempts SET status=?, actual_cost=?, finished_at=?"
+                    " WHERE id=?", (status, actual_cost, time.time(), attempt_id))
                 self._conn.execute(
                     "UPDATE runs SET budget_reserved = MAX(0, budget_reserved - ?),"
                     " budget_charged = budget_charged + ?, updated_at=?"
@@ -609,6 +675,18 @@ class Store:
         self.log_event(None, None, "worker_upserted", {"id": wid, "kind": kind, "name": name})
         return wid
 
+    def set_worker_enabled(self, wid, enabled):
+        """Flip only the enabled flag; other fields (kind, endpoint, model,
+        tier, cost) are preserved. Raises KeyError for an unknown worker."""
+        with self._lock, self._conn:
+            cur = self._conn.execute("UPDATE workers SET enabled=? WHERE id=?",
+                                     (1 if enabled else 0, wid))
+            if cur.rowcount == 0:
+                raise KeyError(f"no such worker: {wid}")
+        self.log_event(None, None, "worker_enabled", {"id": wid,
+                                                      "enabled": bool(enabled)})
+        return wid
+
     def get_worker(self, wid):
         with self._lock:
             row = self._conn.execute("SELECT * FROM workers WHERE id=?", (wid,)).fetchone()
@@ -640,16 +718,3 @@ class Store:
             "guidance": sum((self.list_guidance(r["id"]) for r in self.list_runs()), []),
             "workers": self.list_workers(),
         }
-
-
-class _Queue:
-    """Minimal thread-safe queue used by the SSE bridge."""
-
-    def __init__(self):
-        self.q = queue.Queue()
-
-    def put(self, item):
-        self.q.put(item)
-
-    def get(self, timeout=None):
-        return self.q.get(timeout=timeout)

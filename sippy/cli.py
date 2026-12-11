@@ -21,27 +21,39 @@ def open_store(args):
 
 
 def cmd_submit(args):
+    from .controller import create_run_tree, poll_until_settled
     store = open_store(args)
-    controller = Controller(store)
-    try:
-        plan = None
-        if args.plan:
-            with open(args.plan) as f:
-                plan = json.load(f)
-        deadline_s = parse_duration(args.deadline)
-        run_id = controller.submit(
-            goal=args.goal, check_spec=args.check, check_cmd=args.check_cmd,
-            cloud_budget=args.cloud_budget, max_calls=args.max_calls,
-            deadline_s=deadline_s, inputs=args.input, plan=plan)
-        print(run_id)
-        if args.wait:
-            run = controller.run_until_complete(run_id, timeout=args.timeout)
+    plan = None
+    if args.plan:
+        with open(args.plan) as f:
+            plan = json.load(f)
+    deadline_s = parse_duration(args.deadline)
+    run_id = create_run_tree(
+        store, args.goal, check_spec=args.check, check_cmd=args.check_cmd,
+        cloud_budget=args.cloud_budget, max_calls=args.max_calls,
+        deadline_s=deadline_s, inputs=args.input, plan=plan,
+        worker_id=args.worker)
+    print(run_id)
+    if args.wait:
+        # Drive the run ourselves if no controller is running; otherwise a
+        # running `sippy serve` process drives it and we just poll.
+        controller = None
+        try:
+            controller = Controller(store)
+        except RuntimeError:
+            pass
+        try:
+            if controller is not None:
+                run = controller.run_until_complete(run_id, timeout=args.timeout)
+            else:
+                run = poll_until_settled(store, run_id, timeout=args.timeout)
             print(json.dumps({"run_id": run_id, "status": run["status"],
                               "error": run["error"]}, indent=2))
             if run["status"] != st.RUN_COMPLETED:
                 sys.exit(1)
-    finally:
-        controller.close()
+        finally:
+            if controller is not None:
+                controller.close()
 
 
 def cmd_status(args):
@@ -91,14 +103,15 @@ def cmd_guide(args):
 
 
 def cmd_halt(args):
+    from .controller import halt_run
     store = open_store(args)
-    controller = Controller(store)
     try:
-        controller.halt(args.run_id)
+        halt_run(store, args.run_id)
         print(f"halt requested for {args.run_id}; in-flight calls will be"
               " accounted for and never merged")
-    finally:
-        controller.close()
+    except KeyError:
+        print(f"no such run: {args.run_id}", file=sys.stderr)
+        sys.exit(1)
 
 
 def cmd_serve(args):
@@ -145,7 +158,11 @@ def cmd_workers(args):
         if row is None:
             print(f"no such worker: {args.id}", file=sys.stderr)
             sys.exit(1)
-        worker = worker_from_row(row)
+        try:
+            worker = worker_from_row(row)
+        except ValueError as exc:
+            print(f"worker {args.id} cannot be instantiated: {exc}", file=sys.stderr)
+            sys.exit(1)
         result = worker.test()
         store.record_worker_test(args.id, result)
         print(json.dumps(result, indent=2))
@@ -153,9 +170,12 @@ def cmd_workers(args):
             sys.exit(1)
         return
     if args.workers_cmd == "enable":
-        store.upsert_worker(args.id, "scripted", args.id,
-                            enabled=not args.disabled)
-        print("note: kind reset to scripted; use 'add' to re-register fully")
+        try:
+            store.set_worker_enabled(args.id, not args.disabled)
+        except KeyError:
+            print(f"no such worker: {args.id}", file=sys.stderr)
+            sys.exit(1)
+        print(f"worker {args.id} {'enabled' if not args.disabled else 'disabled'}")
         return
     raise SystemExit(f"unknown workers command: {args.workers_cmd}")
 
@@ -176,6 +196,9 @@ def build_parser():
     sp.add_argument("--input", action="append", default=[])
     sp.add_argument("--check", default=None, help="natural-language acceptance check")
     sp.add_argument("--check-cmd", default=None, help="shell check; exit 0 passes")
+    sp.add_argument("--worker", default=None,
+                    help="pin this run to a specific worker id (explicit escape "
+                         " hatch when a hard cash cap excludes unknown-cost workers)")
     sp.add_argument("--cloud-budget", type=float, default=0.0)
     sp.add_argument("--max-calls", type=int, default=8)
     sp.add_argument("--deadline", default=None, help="e.g. 10m, 90s, 1h")
@@ -235,6 +258,7 @@ def build_parser():
 
 
 def main(argv=None):
+    from . import demo  # noqa: F401  registers built-in scripted responders
     args = build_parser().parse_args(argv)
     args.func(args)
 

@@ -144,7 +144,8 @@ def run_demo(args):
     worker_id = None
     if args.workers == "scripted":
         store.upsert_worker("demo-scripted", "scripted", "Scripted CSV demo",
-                            tier=1, enabled=True, model="csv-demo")
+                            tier=1, enabled=True, model="csv-demo",
+                            est_cost_per_call=0.0)
         worker_id = "demo-scripted"
     elif preference:
         worker_id, model, endpoint = _pick_openai_worker(store, preference)
@@ -155,7 +156,8 @@ def run_demo(args):
             print("auto: no live endpoint found; falling back to scripted",
                   file=sys.stderr)
             store.upsert_worker("demo-scripted", "scripted", "Scripted CSV demo",
-                                tier=1, enabled=True, model="csv-demo")
+                                tier=1, enabled=True, model="csv-demo",
+                                est_cost_per_call=0.0)
             worker_id = "demo-scripted"
 
     plan = {

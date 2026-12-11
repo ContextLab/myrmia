@@ -86,6 +86,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._serve_static("app.js", "application/javascript; charset=utf-8")
         elif path == "/static/style.css":
             self._serve_static("style.css", "text/css; charset=utf-8")
+        elif path == "/static/sippy.svg":
+            self._serve_static("sippy.svg", "image/svg+xml")
         elif path == "/api/state":
             self._json(self.board.store.snapshot())
         elif path == "/api/stream":

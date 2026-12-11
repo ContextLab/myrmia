@@ -44,6 +44,114 @@ def parse_duration(s):
     return total or None
 
 
+def copy_inputs(inputs, workspace):
+    """Copy input files into a task workspace."""
+    if not inputs:
+        return
+    os.makedirs(workspace, exist_ok=True)
+    for path in inputs:
+        src = os.path.abspath(path)
+        if not os.path.isfile(src):
+            raise FileNotFoundError(f"input not found: {path}")
+        dst = os.path.join(workspace, os.path.basename(src))
+        if os.path.abspath(dst) != src:
+            shutil.copyfile(src, dst)
+
+
+def create_planned_tree(store, run_id, plan, run_dir):
+    """Create a task tree from a plan dict.
+
+    plan = {"root": {id?, title, goal, check_cmd?, worker?, children?},
+            "tasks": [{id?, title, goal, check_cmd?, worker?, inputs?, tier?}]}
+    """
+    tasks_spec = {t.get("id") or t["title"]: t for t in plan.get("tasks", [])}
+    created = {}
+
+    def make(spec, parent_id):
+        tid = spec.get("id") or spec["title"]
+        ws = os.path.join(run_dir, "tasks", tid)
+        os.makedirs(ws, exist_ok=True)
+        copy_inputs(spec.get("inputs"), ws)
+        task_id = store.create_task(
+            run_id, spec.get("title", tid), spec["goal"], parent_id=parent_id,
+            check_spec=spec.get("check"), check_cmd=spec.get("check_cmd"),
+            worker_id=spec.get("worker"), tier=spec.get("tier"),
+            task_id=f"{run_id}:{tid}", workspace=ws)
+        created[tid] = task_id
+        return task_id
+
+    root_spec = plan.get("root")
+    if root_spec:
+        child_ids = root_spec.get("children", [])
+        root_tid = make(root_spec, None)
+        for cid in child_ids:
+            spec = tasks_spec.get(cid)
+            if spec is None:
+                raise ValueError(f"plan references unknown child task: {cid}")
+            make(spec, root_tid)
+    else:
+        for spec in plan.get("tasks", []):
+            parent = spec.get("parent")
+            parent_tid = created.get(parent) if parent else None
+            make(spec, parent_tid)
+
+
+def create_run_tree(store, goal, check_spec=None, check_cmd=None, cloud_budget=0.0,
+                    max_calls=8, deadline_s=None, inputs=None, plan=None, run_id=None,
+                    worker_id=None):
+    """Create a run and its task tree. Lock-free: safe while a controller runs.
+
+    worker_id pins the root task (and every task in a non-plan run) to a
+    specific worker — the explicit escape hatch when a hard cash cap excludes
+    workers of unknown cost.
+    """
+    rid = store.create_run(goal, check_spec=check_spec, check_cmd=check_cmd,
+                           cloud_budget=cloud_budget, max_calls=max_calls,
+                           deadline_s=deadline_s, run_id=run_id)
+    run_dir = os.path.join(store.state_dir, "runs", rid)
+    os.makedirs(run_dir, exist_ok=True)
+    if plan:
+        create_planned_tree(store, rid, plan, run_dir)
+    else:
+        root_ws = os.path.join(run_dir, "tasks", "root")
+        os.makedirs(root_ws, exist_ok=True)
+        copy_inputs(inputs, root_ws)
+        store.create_task(rid, "root", goal, check_spec=check_spec,
+                          check_cmd=check_cmd, worker_id=worker_id,
+                          workspace=root_ws)
+    return rid
+
+
+def halt_run(store, run_id):
+    """Close a run to new work. Lock-free: the running controller's tick loop
+    observes the status change and stops dispatching; late results from
+    in-flight calls are recorded but never merged."""
+    run = store.get_run(run_id)
+    if run is None:
+        raise KeyError(f"no such run: {run_id}")
+    if run["status"] == st.RUN_ACTIVE:
+        store.set_run_status(run_id, st.RUN_HALTED, "halt requested by user")
+    for task in store.list_tasks(run_id=run_id):
+        if task["status"] not in st.TERMINAL_TASK:
+            store.set_task_status(task["id"], st.TASK_HALTED,
+                                  "halt: subtree closed to new work")
+    store.log_event(run_id, None, "halt", {"run_id": run_id})
+
+
+def poll_until_settled(store, run_id, timeout=3600, poll_interval=0.05):
+    """Wait (without driving) until a run leaves the active state."""
+    started = time.time()
+    while True:
+        run = store.get_run(run_id)
+        if run is None:
+            raise KeyError(f"no such run: {run_id}")
+        if run["status"] != st.RUN_ACTIVE:
+            return run
+        if timeout and time.time() - started > timeout:
+            return store.get_run(run_id)
+        time.sleep(poll_interval)
+
+
 class Controller:
     def __init__(self, store, scripted_responders=None, max_workers=4,
                  repair_limit=2, task_attempt_limit=3):
@@ -72,7 +180,6 @@ class Controller:
             raise RuntimeError(
                 f"another controller holds {self._lockfile_path}; "
                 "only one controller per state dir")
-        fcntl.flock(self._lock_fd, fcntl.LOCK_EX)  # keep held
 
     def close(self):
         self._executor.shutdown(wait=True, cancel_futures=False)
@@ -85,28 +192,47 @@ class Controller:
 
     # -- startup reconciliation ------------------------------------------------
     def startup_reconcile(self):
-        """Recover from a crash: orphan dispatches, uncharged receipts, stale tasks."""
+        """Recover from a crash.
+
+        Two orphan states are possible for an attempt left 'dispatched' in the
+        database:
+        (a) no receipt: the call is lost; mark it failed and requeue the task.
+        (b) a receipt exists: the work completed but was never charged. Charge
+            it once and continue the pipeline from the receipt, so a replay
+            converges to the same spend as the happy path.
+        """
         for att in self.store.list_attempts():
-            if att["status"] == st.ATTEMPT_DISPATCHED:
-                # The process that dispatched this is gone; the call is lost.
-                self.store.mark_attempt_failed(att["id"], "lost dispatch (reconciled on restart)")
-        # Receipts that arrived but were never charged converge here: charge once.
-        for att in self.store.list_attempts():
-            if att["status"] in (st.ATTEMPT_RESERVED,):
-                receipt = self.store.get_receipt(att["id"])
-                if receipt is not None:
-                    self.store.charge(att["id"], self._attempt_cost(att))
+            if att["status"] != st.ATTEMPT_DISPATCHED:
+                continue
+            receipt = self.store.get_receipt(att["id"])
+            if receipt is not None:
+                self._process_receipt(att)
+            else:
+                self.store.mark_attempt_failed(
+                    att["id"], "lost dispatch (reconciled on restart)")
         # Tasks stuck 'running' with no live attempt go back to ready if the run
         # is still active; the tick loop will re-plan them.
         for run in self.store.list_runs():
             if run["status"] != st.RUN_ACTIVE:
                 continue
-            live_tasks = set()
-            with self._inflight_lock:
-                live_tasks = {f.task_id for f in self._inflight.values()}
             for task in self.store.list_tasks(run_id=run["id"]):
-                if task["status"] == st.TASK_RUNNING and task["id"] not in live_tasks:
+                if task["status"] == st.TASK_RUNNING:
                     self.store.set_task_status(task["id"], st.TASK_READY)
+
+    def _process_receipt(self, att):
+        """Continue the pipeline from a stored receipt (reconciliation path)."""
+        run = self.store.get_run(att["run_id"])
+        task = self.store.get_task(att["task_id"])
+        if run is None or task is None:
+            return
+        receipt = self.store.get_receipt(att["id"])
+        if receipt is None:
+            return
+        if run["status"] != st.RUN_ACTIVE:
+            # Terminal run: the spend is real, the result is never merged.
+            self.store.charge(att["id"], self._attempt_cost(att))
+            return
+        self._process_success(att, task, run, receipt, self._attempt_cost(att))
 
     def _attempt_cost(self, att):
         """Cost to charge for an attempt: worker estimate, or 0 for unknown."""
@@ -119,88 +245,21 @@ class Controller:
 
     # -- run lifecycle ------------------------------------------------------------
     def submit(self, goal, check_spec=None, check_cmd=None, cloud_budget=0.0,
-               max_calls=8, deadline_s=None, inputs=None, plan=None, run_id=None):
-        rid = self.store.create_run(goal, check_spec=check_spec, check_cmd=check_cmd,
-                                    cloud_budget=cloud_budget, max_calls=max_calls,
-                                    deadline_s=deadline_s, run_id=run_id)
-        run_dir = self._run_dir(rid)
-        os.makedirs(run_dir, exist_ok=True)
-        root_ws = os.path.join(run_dir, "tasks", "root")
-        os.makedirs(root_ws, exist_ok=True)
-        self._copy_inputs(inputs, root_ws)
-
-        if plan:
-            self._create_planned_tree(rid, plan, run_dir)
-        else:
-            self.store.create_task(
-                rid, "root", goal, check_spec=check_spec, check_cmd=check_cmd,
-                workspace=root_ws)
+               max_calls=8, deadline_s=None, inputs=None, plan=None, run_id=None,
+               worker_id=None):
+        rid = create_run_tree(self.store, goal, check_spec=check_spec,
+                              check_cmd=check_cmd, cloud_budget=cloud_budget,
+                              max_calls=max_calls, deadline_s=deadline_s,
+                              inputs=inputs, plan=plan, run_id=run_id,
+                              worker_id=worker_id)
         self.store.log_event(rid, None, "submitted", {"run_id": rid})
         return rid
 
+    def halt(self, run_id):
+        halt_run(self.store, run_id)
+
     def _run_dir(self, run_id):
         return os.path.join(self.store.state_dir, "runs", run_id)
-
-    def _copy_inputs(self, inputs, workspace):
-        if not inputs:
-            return
-        os.makedirs(workspace, exist_ok=True)
-        for path in inputs:
-            src = os.path.abspath(path)
-            if not os.path.isfile(src):
-                raise FileNotFoundError(f"input not found: {path}")
-            dst = os.path.join(workspace, os.path.basename(src))
-            if os.path.abspath(dst) != src:
-                shutil.copyfile(src, dst)
-
-    def _create_planned_tree(self, run_id, plan, run_dir):
-        """Create a task tree from a plan dict.
-
-        plan = {"root": {id?, title, goal, check_cmd?, worker?, children?},
-                "tasks": [{id?, title, goal, check_cmd?, worker?, inputs?, tier?}]}
-        """
-        tasks_spec = {t.get("id") or t["title"]: t for t in plan.get("tasks", [])}
-        created = {}
-
-        def make(spec, parent_id, workspace_parent):
-            tid = spec.get("id") or spec["title"]
-            ws = os.path.join(run_dir, "tasks", tid)
-            os.makedirs(ws, exist_ok=True)
-            self._copy_inputs(spec.get("inputs"), ws)
-            task_id = self.store.create_task(
-                run_id, spec.get("title", tid), spec["goal"], parent_id=parent_id,
-                check_spec=spec.get("check"), check_cmd=spec.get("check_cmd"),
-                worker_id=spec.get("worker"), tier=spec.get("tier"),
-                task_id=f"{run_id}:{tid}", workspace=ws)
-            created[tid] = task_id
-            return task_id
-
-        root_spec = plan.get("root")
-        if root_spec:
-            child_ids = root_spec.get("children", [])
-            root_tid = make(root_spec, None, None)
-            for cid in child_ids:
-                spec = tasks_spec.get(cid)
-                if spec is None:
-                    raise ValueError(f"plan references unknown child task: {cid}")
-                make(spec, root_tid, None)
-        else:
-            for spec in plan.get("tasks", []):
-                parent = spec.get("parent")
-                parent_tid = created.get(parent) if parent else None
-                make(spec, parent_tid, None)
-
-    def halt(self, run_id):
-        run = self.store.get_run(run_id)
-        if run is None:
-            raise KeyError(f"no such run: {run_id}")
-        if run["status"] == st.RUN_ACTIVE:
-            self.store.set_run_status(run_id, st.RUN_HALTED, "halt requested by user")
-        for task in self.store.list_tasks(run_id=run_id):
-            if task["status"] not in st.TERMINAL_TASK:
-                self.store.set_task_status(task["id"], st.TASK_HALTED,
-                                           "halt: subtree closed to new work")
-        self.store.log_event(run_id, None, "halt", {"run_id": run_id})
 
     # -- dispatch -------------------------------------------------------------------
     def _select_worker(self, task, run):
@@ -215,8 +274,9 @@ class Controller:
         candidates = []
         for w in workers:
             cost = w["est_cost_per_call"]
-            if cost is None and cloud_budget > 0:
-                # Hard cash cap rules out workers whose max charge is unknown.
+            if cost is None and cloud_budget is not None:
+                # A finite hard cash cap rules out workers whose maximum
+                # charge is unknown. They remain reachable by explicit pinning.
                 continue
             candidates.append((w["tier"], cost if cost is not None else float("inf"),
                                w["name"], w))
@@ -356,16 +416,24 @@ class Controller:
             return
 
         # Success: charge once, store the receipt, then verify.
-        self.store.store_receipt(attempt_id, task["id"], run["id"], result.content)
-        self.store.charge(attempt_id, result.cost_usd)
+        self._process_success(att, task, run, result.content, result.cost_usd)
+
+    def _process_success(self, att, task, run, content, cost):
+        """Shared success path: receipt, charge-once, acceptance check, publish.
+
+        Used both for live results and for reconciliation of receipts that
+        arrived before a crash, so replay converges to the same spend.
+        """
+        self.store.store_receipt(att["id"], task["id"], run["id"], content)
+        self.store.charge(att["id"], cost)
         self._ack_guidance_for(run["id"], task["id"])
         self.store.set_task_status(task["id"], st.TASK_CHECKING)
-        passed, evidence = self._evaluate_check(task, run, result.content)
-        self._record_check(task, run, passed, evidence, attempt_id)
+        passed, evidence = self._evaluate_check(task, run, content)
+        self._record_check(task, run, passed, evidence, att["id"])
         if passed:
             self._on_task_passed(task, run)
         else:
-            self._on_task_failed_check(task, run, evidence, attempt_id)
+            self._on_task_failed_check(task, run, evidence, att["id"])
 
     def _evaluate_check(self, task, run, content):
         """Run the task's acceptance check. Returns (passed, evidence)."""
@@ -599,7 +667,34 @@ class Controller:
                     self.store.log_event(run["id"], task["id"], "tick_error",
                                          {"error": f"{type(exc).__name__}: {exc}"})
                     self._block(task, self.store.get_run(run["id"]), str(exc))
+            self._settle_run(run["id"])
         return progressed
+
+    def _settle_run(self, run_id):
+        """Finalize an active run once every task is terminal and nothing is
+        in flight. Mirrors the logic in run_until_complete so serve mode and
+        CLI mode agree on run status."""
+        run = self.store.get_run(run_id)
+        if run is None or run["status"] != st.RUN_ACTIVE:
+            return
+        with self._inflight_lock:
+            live = any(not f.done() for aid, f in self._inflight.items()
+                       if (att := self.store.get_attempt(aid)) and att["run_id"] == run_id)
+        if live:
+            return
+        tasks = self.store.list_tasks(run_id=run_id)
+        if not tasks or not all(t["status"] in st.TERMINAL_TASK for t in tasks):
+            return
+        root = self.store.get_task(run["root_task_id"]) if run["root_task_id"] else None
+        if root and root["status"] == st.TASK_DONE:
+            self.store.set_run_status(run_id, st.RUN_COMPLETED)
+        else:
+            reasons = [t["error"] for t in tasks
+                       if t["status"] in (st.TASK_BLOCKED, st.TASK_FAILED)]
+            self.store.set_run_status(
+                run_id, st.RUN_FAILED,
+                "; ".join(dict.fromkeys(r for r in reasons if r)) or
+                "run settled with incomplete tasks")
 
     def _process_ready_task(self, task, run):
         """Dispatch work for a ready task. Returns True if progress was made."""

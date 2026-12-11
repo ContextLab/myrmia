@@ -28,12 +28,17 @@ def worker_from_row(row, scripted_responders=None):
     wid = row["id"]
     name = row["name"]
     if kind == "scripted":
-        responder = None
-        responders = scripted_responders or _SCRIPTED_RESPONDERS
+        responders = dict(_SCRIPTED_RESPONDERS)
+        if scripted_responders:
+            responders.update(scripted_responders)
         model = row["model"]  # scripted workers reuse `model` as responder name
-        if model and model in responders:
-            responder = responders[model]
-        return ScriptedWorker(wid, responder=responder, name=name)
+        if not model:
+            raise ValueError(f"scripted worker {wid!r} needs --model <responder name>; "
+                             f"available: {sorted(responders)}")
+        if model not in responders:
+            raise ValueError(f"scripted worker {wid!r} references unknown responder "
+                             f"{model!r}; available: {sorted(responders)}")
+        return ScriptedWorker(wid, responder=responders[model], name=name)
     if kind == "openai":
         return OpenAICompatWorker(
             wid, name=name, endpoint=row["endpoint"] or "http://127.0.0.1:1234/v1",

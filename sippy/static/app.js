@@ -184,9 +184,6 @@ function renderDetail() {
   addSection(`Attempts (${atts.length})`, attBox);
 
   const lastCharged = atts.filter(a => a.status === "charged").pop();
-  if (lastCharged) {
-    fetch(`/api/artifact?run_id=${encodeURIComponent(task.run_id)}&path=`).catch(() => {});
-  }
   const receiptBox = el("div");
   const receiptLink = el("div", "muted");
   receiptLink.textContent = lastCharged ? `receipt for attempt ${lastCharged.id} stored in SQLite` : "no charged attempt yet";
