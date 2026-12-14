@@ -122,8 +122,13 @@ def gallery(page, url, width):
             viewer.get_by_text("Close preview", exact=True).click()
         app = page.frame_locator("#gallery-viewer iframe")
         app.locator("body").wait_for()
+        # Chrome may discard clicks in a cross-origin frame just after a layout shift.
+        # Settle the preview after closing fullscreen before testing a single real click.
+        frame.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        page.wait_for_timeout(650)
         if title == "Glasshouse":
             pads = app.locator(".pad")
+            pads.nth(63).wait_for()
             assert pads.count() == 64
             before = pads.first.get_attribute("aria-pressed")
             pads.first.click()

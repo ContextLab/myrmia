@@ -1,10 +1,19 @@
 # What changed when the worker could reopen a book?
 
-A 3B model supplied **14 of 16 grounded answers** when Python found the passages and filled in the chapter numbers. The same model made **zero** successful searches when it had to request the passages itself. Giving a worker a tool and getting useful evidence into its context are different problems.
+A summary might tell you that Dorothy had supper with a Munchkin and omit his name. If you need to check a quote, you also need to know where it came from. Should you ask the model to find the page, read it and write a citation, or let Python do some of those jobs?
+
+We wrote [16 questions](benchmark.md#find-a-needle-in-the-oz-novels) about details in 14 public-domain novels. Each includes a phrase that points to the answer. Fourteen ask about one book each. The other two require answers from two different books. We chose these questions because we can verify both the words and their locations.
 
 ## Same books, same sixteen questions
 
-Each row covers the [same tasks and scoring rules](benchmark.md) across fourteen public-domain Oz novels. A grounded answer needs the exact answer, the right citation and a passage containing the answer in that chapter. The digest has no source passages, so its grounded score is zero by construction. Use the **Answer** column to see what each model could do with the digest alone.
+Each model starts with a short summary of the collection. We changed which steps it had to perform.
+
+1. **Digest only.** Answer from the summary. This shows which details survived.
+2. **Worker searches.** Let the model request the original passage and cite it.
+3. **Python searches.** Look up the quoted phrase automatically. The model still writes the answer and citation.
+4. **Python searches and cites.** Give the model the matching text and ask only for the answer. Attach the book and chapter from the search result.
+
+Read **Answer** to see whether the words were right. **Grounded** also requires a correct citation and a matching source passage. A summary alone can never earn that point. The [long-prompt comparison](frontier.md#can-the-same-model-do-better) uses these same questions with different instructions and scores only the answers.
 
 | Worker | Evidence and citation | Retrieved | Answer | Citation | Grounded | Two-book grounded | Model calls |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -17,7 +26,7 @@ Each row covers the [same tasks and scoring rules](benchmark.md) across fourteen
 | Qwen4 35B A3B | Python searches | 16 | 16 | 13 | 13 | 2/2 | 16 |
 | Qwen4 35B A3B | Python searches and cites | 16 | 15 | 16 | 15 | 2/2 | 16 |
 
-**Follow one question.** Dorothy eats supper with a “rich Munchkin himself.” Searching that exact phrase reopens book 1, chapter 3. In the last strategy the worker only has to return *Boq*. Python attaches the location to produce `Boq | 1.3`. With two questions, both answers and both references have to be in order.
+**Where did the smaller model struggle?** Llama made no successful searches on its own. With Python finding and citing passages it got 14 fully supported answers, compared with Qwen’s 15. For example, searching for “rich Munchkin himself” reopens book 1, chapter 3. Llama only needs to return *Boq*. Python supplies the location, giving `Boq | 1.3`.
 
 The wording matters. Asked to give answers **and** citations from retrieved text, Llama mentioned the expected words 15 times but passed the exact answer check only once. One response reached its 120-token limit and counts as a miss. The last strategy also simplifies the answer prompt, so the gain cannot be attributed solely to citation handling. Qwen lost one exact answer on that simpler prompt.
 

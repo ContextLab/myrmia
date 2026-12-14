@@ -1,8 +1,12 @@
 # How to check the benchmark results
 
-[See the charts](frontier.md). Each experiment saves model responses so you can check the scores without paying for new calls. Run the commands from a source checkout with [Myrmia installed](install.md).
+The [benchmark charts](frontier.md) compare ways to answer the same questions. If a cheaper strategy gets close to the larger model, check what it actually saves. Fewer paid calls, fewer tokens and less time can lead to different choices.
+
+The commands below let you check the scores from saved answers without paying for new calls. Run the commands from a source checkout with [Myrmia installed](install.md).
 
 ## Local and paid calls
+
+We tested two decisions. Should a local model hand an uncertain question to a paid model? Should a reader search a book before sending it to a model? The [multiple-choice comparison](frontier.md#when-is-it-worth-paying-for-help) counts correct letters and the [book comparison](frontier.md#can-the-same-model-do-better) counts exact answers. Both use the provider’s token counts to price the calls each strategy would need.
 
 ```sh
 python -m benchmarks.pilot
@@ -33,6 +37,8 @@ uv run --no-project --with pyarrow python -m benchmarks.pilot --pack .benchmarks
 
 ## How the local comparison works
 
+Can we learn when to ask for help on one kind of question and use that rule on another? We used [three public tests](frontier.md#how-do-published-models-score) so we could always keep one test separate when choosing a cutoff. We included random selection to see whether the smaller model could identify difficult questions better than chance.
+
 We asked Llama 3.2 3B twice and Qwen 3.8 27B once on each of 768 questions. For each set of 256, we chose a cutoff using the other 512. A loss means accepting a wrong answer when Qwen was right. A win is the reverse. The limit controls losses on the 512 practice questions. Errors can be higher on new questions.
 
 With one Llama answer and a 2% limit, we got 696/768 correct, against 551 for Llama and 708 for Qwen. Choosing the same number of questions at random for Qwen would average 641.5.
@@ -62,6 +68,8 @@ For a longer task, see [the HotpotQA evidence check](benchmark.md#can-a-cheaper-
 
 ## Does the extra work save time?
 
+A small model can process a token more quickly than a large one. To see whether this offsets the extra calls, we timed every eighth question with each model already loaded. The time columns cover those 96 questions. Accuracy covers all 768.
+
 On an Apple M2 Max, one Llama pass with a 2% calibration limit saved **31.9% of warm call time** despite the extra tokens. Asking for a second opinion on almost everything cost more than going straight to Qwen.
 
 | Strategy | Accuracy on 768 | Calls timed | Evaluation (s) | Wall (s) | Time saved |
@@ -89,6 +97,8 @@ uv run --no-project --with pyarrow --with scikit-learn==1.10.0 python -m benchma
 
 ## Can a specialist replace the first model?
 
+A chat model must write a valid answer letter. A specialist can score the available choices directly. Does that help it answer more questions without asking Qwen? We compared both approaches on the same 768 questions, counting the time spent on every attempt.
+
 [OpenJev](https://huggingface.co/openjev/openjev) is a 27B decision model. This local comparison uses the Apple MLX version of [OpenJev Flash 9B](https://huggingface.co/openjev/OpenJev-Flash-9B) on the same questions. The paid comparison uses the Ollama version of Flash, so the predictions can differ.
 
 | Strategy | Correct of 768 | Flash calls | Qwen calls | All tokens | Seconds on 96 | Time saved |
@@ -111,7 +121,7 @@ This comparison measures complete answering systems. Flash gets the question in 
 
 ### What happened on fresh questions?
 
-We froze the 1% Flash policy after comparing the curves. We took the next 32 questions from each dataset in the same hash order, checking for repeated IDs and question text. The thresholds were 0.7433 for ARC-Challenge, 0.7228 for OpenBookQA and 0.7569 for CommonsenseQA. All 96 questions have both predictions and timings. The two workers ran separately, with the same warm-call accounting as above.
+Trying many settings can make the best one look better than it is. We picked the 1% rule and kept it fixed for a new sample. These are the first 96 questions in the paid comparison, here answered by the MLX version of Flash and a local Qwen model. We took the next 32 questions from each dataset in the same hash order, checking for repeated IDs and question text. The thresholds were 0.7433 for ARC-Challenge, 0.7228 for OpenBookQA and 0.7569 for CommonsenseQA. All 96 questions have both predictions and timings. The two workers ran separately, with the same warm-call accounting as above.
 
 | Strategy | Correct | Qwen calls | Qwen tokens | All tokens | Seconds |
 |---|---:|---:|---:|---:|---:|

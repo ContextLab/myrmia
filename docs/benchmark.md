@@ -4,9 +4,11 @@ Start with [the Oz results](oz-results.md) for facts scattered across 14 novels.
 
 ## Find a needle in the Oz novels
 
-Can a worker retrieve a fact near the end of a collection as reliably as one near the start? Can it distinguish two similar details in different books?
+A summary can omit a detail that becomes important later. Can an agent recover the fact and show you the page? We wrote a **needle-in-a-haystack test** using the 341 chapters of [L. Frank Baum’s Oz novels](editions.md). We used existing details so you can check the answer in a real book.
 
-The **needle-in-a-haystack benchmark** uses all 341 chapters of [L. Frank Baum’s Oz novels](editions.md). The needles are details already present in the books. Fourteen questions each target one novel. Two more require two answers from different novels in a specified order. For example, a hen and a traveler each describe a lucky number. The worker must return both numbers with their respective chapters.
+Fourteen questions each target one novel. Two more require answers from different novels in a specified order. For example, a hen and a traveler each describe a lucky number. The worker must return both numbers with their chapters. Quoted phrases give the search a starting point. This makes it possible to separate a failed search from a mistake reading the result.
+
+[Compare four ways to divide the work](oz-results.md) or [compare the same models with long and short passages](frontier.md#can-the-same-model-do-better). These tests use our own questions and scoring rules. Published scores on other needle tests measure different tasks.
 
 ## Run it locally
 
@@ -44,16 +46,20 @@ This is a small, reproducible test of phrase retrieval and evidence handling. Th
 
 ## A harder test with HotpotQA
 
-[HotpotQA](https://hotpotqa.github.io/) asks natural questions whose answers often require connecting two articles. Its distractor development set includes ten articles per question and labels the supporting sentences. Compare two strategies with the same model and the same original articles.
+What if you don’t know what phrase to search for? A question might describe a film and ask where its director was born. A reader who sees only the biography may have no reason to keep it. Dividing the reading saves space only if the final writer gets both clues.
 
-1. The direct worker sees every sentence.
-2. Two readers each see five articles. Each selects up to four sentence IDs. Python reopens those exact sentences for the owner. The owner gets the same answering instructions as the direct worker.
+[HotpotQA](https://hotpotqa.github.io/) supplies questions, answers and the sentences needed to support them. We used its **distractor** version, which mixes relevant and unrelated articles. The answer key lets us check whether dividing the work loses evidence even when a model guesses the right answer.
+
+1. **Direct.** One worker sees all ten articles and gives the answer with sentence references.
+2. **Two readers.** Each sees five articles and selects up to four sentences. The final writer sees only those sentences and gets the same answering instructions.
+
+We tried both approaches on the same 64 questions from the development set. Of these, 51 connect facts across articles and 13 compare entities. **Exact answer** counts matching answers. **Both exact** also requires every supporting sentence and no extras. **F1** gives partial credit from 0 to 100. Joint F1 rewards getting the answer and evidence together.
 
 ### Results on 64 matched questions
 
 **The readers lost important evidence.** With Qwen, the direct worker got 43 answers right and the reader plan got 29. With Llama, the reader plan gained just one correct answer while tripling the call count. If all ten articles fit, this experiment favors giving them directly to the answering worker.
 
-We replayed both complete local runs against the same 64 validation questions, including 51 that connect facts across articles and 13 that compare entities. The same IDs appear in each row. Llama used Ollama and Qwen used LM Studio. Model size, tokenizer and server all vary across models. Compare strategies within a model first.
+Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio.
 
 | Model and strategy | Exact answer | Exact support | Both exact | Answer F1 | Support F1 | Joint F1 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -62,9 +68,22 @@ We replayed both complete local runs against the same 64 validation questions, i
 | Qwen 35B-A3B direct | 43/64 | 29/64 | 23/64 | 77.21 | 78.44 | 63.72 |
 | Qwen 35B-A3B readers | 29/64 | 14/64 | 11/64 | 54.11 | 49.09 | 38.22 |
 
-Exact answer scoring normalizes case, punctuation, articles and whitespace. Exact support requires the full set of labeled article and sentence pairs. F1 scores on a 0–100 scale give partial credit using the [HotpotQA scoring rules](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py). Joint F1 combines answer and support precision and recall. The scorer can reject reasonable variants. On question `5ab57fc4554299488d4d99c0`, the Qwen readers retained both supporting facts, but the owner wrote “Finnmark” where the key said “Finnmark county.”
+### How do published systems compare?
 
-The paired results count changes on the same questions. Llama readers fixed seven answers and lost six (two-sided exact paired *p* = 1.0). For both answer and support together, they gained two and lost one (*p* = 1.0). Qwen readers gained one answer and lost 15 (*p* = 0.0005). They gained one joint match and lost 13 (*p* = 0.0018). These exploratory tests use only discordant pairs, without correction across metrics. A one-question gain provides little evidence of a repeatable benefit.
+[The QUARK paper, Table 1](https://aclanthology.org/2020.emnlp-main.711.pdf#page=4) reports results for systems trained for this task on the same version of HotpotQA. These are percentages and F1 scores on a 0–100 scale.
+
+| System | Exact answer | Both exact | Joint F1 |
+|---|---:|---:|---:|
+| Published · QUARK | 67.75% | 44.35% | 72.26 |
+| Published · SAE with RoBERTa | 67.70% | 46.81% | 72.75 |
+| Our 64 questions · Qwen direct | 67.19% | 35.94% | 63.72 |
+| Our 64 questions · Qwen with readers | 45.31% | 17.19% | 38.22 |
+
+The direct Qwen answer rate looks close to QUARK’s. The gap widens when the sources must match too. The published systems faced the full development set, while we sampled 64 of 7,405 questions. Only the two Qwen rows isolate the effect of adding readers on our sample.
+
+The [official scorer](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py) ignores case, punctuation, articles and whitespace. It can reject reasonable variants. For example, the Qwen readers retained both supporting facts for one question, but the writer answered “Finnmark” where the key said “Finnmark county.”
+
+Looking at individual questions shows what the totals hide. Llama readers fixed seven answers and lost six (two-sided exact paired *p* = 1.0). For both answer and support together, they gained two and lost one (*p* = 1.0). Qwen readers gained one answer and lost 15 (*p* = 0.0005). They gained one joint match and lost 13 (*p* = 0.0018). These exploratory tests use only discordant pairs, without correction across metrics. A one-question gain provides little evidence of a repeatable benefit.
 
 ### What reached the answering worker?
 
@@ -79,7 +98,7 @@ Of Llama’s 18 exact reader answers, 13 came from selections missing at least o
 
 ### Can a cheaper worker answer first?
 
-On the same 64 questions, try a simple screen. Keep a direct Llama answer only if it names valid sentence IDs from at least two articles and the normalized short answer appears in at least one cited sentence. Refer yes/no answers, empty responses and everything else to direct Qwen4 35B-A3B. We replayed this rule on the recorded independent direct calls.
+Can we avoid a large-model call by checking the evidence in a small model’s answer? A sentence that actually contains the answer is easy to check, even without an answer key. We tried that rule on the same 64 questions. Keep a direct Llama answer only if it names valid sentence IDs from at least two articles and the normalized short answer appears in at least one cited sentence. Refer yes/no answers, empty responses and everything else to direct Qwen4 35B-A3B. We replayed this rule on the recorded independent direct calls.
 
 | Strategy | Exact answer | Both answer and support exact | Calls | Qwen tokens | Total tokens |
 |---|---:|---:|---:|---:|---:|

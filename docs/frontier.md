@@ -1,12 +1,18 @@
 # How much work can a smaller model take on?
 
-**Can a local model cut your API bill?** On 96 new questions, OpenJev Flash answered 87 correctly. Letting it ask Kimi for help raised that to **89**, one short of Kimi alone. The combined approach used **59% less API credit**.
-
-**Can the same model do better?** On [16 questions about the Oz books](#can-the-same-model-do-better), Llama got three more answers right when Myrmia found the relevant pages first.
+Suppose you pay for every question you send to a large model. Could a smaller model working on your computer handle the easy ones? We tested two ways to spend less. One changes **who answers**. The other changes [how much the model reads](#can-the-same-model-do-better).
 
 ## When is it worth paying for help?
 
-We chose Flash 9B because it runs on a laptop and gives each answer a score. Kimi K3.1 Pro gives us a strong paid comparison. Each set has 32 science questions from ARC-Challenge, 32 from OpenBookQA and 32 everyday reasoning questions from CommonsenseQA.
+Imagine sorting thousands of requests into a few categories. You can check a choice against an answer key, and a wrong choice sends work to the wrong person. We used three public tests with a single correct choice per question so we could count exactly how many mistakes each strategy made.
+
+- **[ARC-Challenge](https://huggingface.co/datasets/allenai/ai2_arc)** asks school science questions that tripped up simpler methods.
+- **[OpenBookQA](https://huggingface.co/datasets/allenai/openbookqa)** asks how a scientific fact applies to a situation. We give the choices without the supporting fact.
+- **[CommonsenseQA](https://huggingface.co/datasets/tau/commonsense_qa)** tests everyday knowledge when several answers sound plausible.
+
+We chose **OpenJev Flash 9B** because it runs locally and scores each choice. **Kimi K3.1 Pro** is the paid alternative. We asked both models every question independently. Then we tried a rule on their saved answers. Keep Flash’s choice when its score reaches 0.90. Otherwise pay for Kimi’s answer. That minimum score is the **cutoff**.
+
+We picked the cutoff using 96 questions, then tested it on **96 different questions**, 32 per test. The second round tells us how well the rule carried over. Compare the number right with the number of paid calls. Move the slider to see which answers change.
 
 ```{raw} html
 <section id="frontier" class="experiment" aria-label="Compare paid and local answers">
@@ -38,15 +44,32 @@ We chose Flash 9B because it runs on a laptop and gives each answer a score. Kim
 </section>
 ```
 
-The **score cutoff** is the minimum score we accept from Flash. Below it, we use Kimi’s answer. We chose 0.90 after seeing the first round, where both approaches scored 92/96. We kept that rule for the new questions. Moving the slider explores other choices on answers we already know.
+**What did 40 paid calls buy?** We collected all 96 Kimi answers for comparison. Only 40 would have been needed in use. On the new questions, Flash got 87 right, the combination got **89**, and Kimi got **90**. The combination would cost $0.00929 versus $0.02262 for Kimi alone, a **59% saving**. That’s about 14 cents saved per thousand short questions. Flash still uses your computer’s time and power. Adding up the individual calls gives 28 seconds for Flash, 74 for the combination and 101 for Kimi.
 
-We paid for **every** Kimi answer to make a fair comparison. The chart counts only the calls each approach would need in use. The local model still takes time and power. On the new questions, calls took 28 seconds for Flash, 74 seconds for the combination and 101 seconds for Kimi, added up one at a time.
+The first round looked better. The combination and Kimi both scored 92/96. Only the second round tests the rule on unseen questions. Moving the slider explores alternatives after seeing the answers. Myrmia’s [automatic planning helper](routing.md#openjev-flash) never sends a question to Kimi on its own.
 
-These are small samples. A one-answer gap leaves plenty of uncertainty. This rule applies to fixed choices. Myrmia’s [automatic planning helper](routing.md#openjev-flash) never sends a question to Kimi on its own.
+### How do published models score?
+
+These are accuracy percentages. We took the first three rows from [Meta’s Llama 3 report, Tables 11 and 12](https://arxiv.org/pdf/2407.21783#page=31). The last three rows show our second round with the fixed cutoff.
+
+| Source and model | ARC-Challenge | OpenBookQA | CommonsenseQA |
+|---|---:|---:|---:|
+| Meta · Llama 3 8B, pretrained | 79.7% | 45.0% | 75.0% |
+| Meta · Llama 3 70B, pretrained | 92.9% | 47.6% | 84.1% |
+| Meta · Llama 3 405B, pretrained | 96.1% | 49.2% | 85.8% |
+| Our sample · Flash | 100% | 87.5% | 84.4% |
+| Our sample · Flash + Kimi | 100% | 90.6% | 87.5% |
+| Our sample · Kimi | 100% | 93.8% | 87.5% |
+
+**Read across the three tests.** On ARC, seven paid calls changed no grades. On OpenBookQA, 15 calls gained one correct answer. Each question here moves the score by 3.125 percentage points. The published models used different prompts and larger samples. Our perfect score on 32 ARC questions cannot establish a lead over a model tested across the benchmark. [Meta’s Table 2](https://arxiv.org/pdf/2407.21783#page=3) also reports 96.7% on ARC for both GPT-4o and Claude 3.5 Sonnet without worked examples.
 
 ## Can the same model do better?
 
-The Oz test asks for details hidden in 14 real novels. Each question includes an exact phrase. One version gives the model 20 passages, including the answer. In the other, Myrmia searches the entire collection and sends just the matches. Both give the model one attempt.
+Suppose you need a name buried in a library of novels. A long prompt costs more to send, and unrelated passages may distract the model. We wrote [16 questions about 14 Oz novels](benchmark.md#find-a-needle-in-the-oz-novels) to test whether finding the right page first solves both problems.
+
+Each question includes a phrase from the book. For example, who was the “rich Munchkin himself”? In one attempt we hid the relevant passage among 19 others. In the other, Myrmia searched all 341 chapters for the phrase and sent just the matches. A model gets one answer per attempt. Here **Boq** earns credit. Two questions require two names or facts in the requested order.
+
+Compare each model with itself. The first chart counts exact answers. The second shows how much text we paid Kimi to read. A [separate experiment](oz-results.md) also checks citations.
 
 ```{raw} html
 <section class="experiment" aria-label="Oz answers and cost">
@@ -65,7 +88,11 @@ Exact phrases make search unusually effective. On [HotpotQA](benchmark.md#a-hard
 
 ## What if both models run locally?
 
-Asking a smaller model first can save time even when it processes more text. Here we tried Llama 3.2 3B and Qwen 3.8 27B on **768 different questions**. For each question we asked Llama twice, changing the order of the choices, and Qwen once. That makes **2,304 recorded calls**.
+If neither model charges by the call, the practical question is whether you get an accurate answer sooner. A small model might be fast enough to justify an extra attempt. Checking every answer twice might erase that advantage.
+
+We used a separate set of 256 questions from each of the [same three tests](#when-is-it-worth-paying-for-help). We asked Llama 3.2 3B twice per question, changing the order of the choices, and Qwen 3.8 27B once. That gives **768 questions × 3 attempts = 2,304 recorded calls**.
+
+The chart adds up only the attempts each strategy would use. We chose a cutoff on the other two tests, allowing a limited number of wrong Llama answers that Qwen would have gotten right. With **Check reordered choices**, a first answer that clears the cutoff must also pass a second check after the choices move. Disagreement goes to Qwen.
 
 ```{raw} html
 <section class="experiment" aria-label="Local model accounting">
@@ -90,6 +117,6 @@ Asking a smaller model first can save time even when it processes more text. Her
 </section>
 ```
 
-We choose a cutoff using the other two tests. A mistake here means keeping a wrong Llama answer when Qwen was right. With the second check enabled, we ask Llama again only if the first score passes. Both answers must agree and clear the cutoff. Practice limits offer no guarantee on new questions.
+**What mattered most?** With one Llama attempt and a 2% practice limit, the combination got 696/768 right, compared with 708 for Qwen. It processed 71% more tokens but took 32% less time on the [96 questions we timed](methods.md#does-the-extra-work-save-time). The practice limit cannot guarantee the same error rate on new work.
 
 [Check the data, timing, prices and scoring rules](methods.md) or download the {download}`new questions’ responses <assets/repeat.jsonl>`, {download}`first round <assets/pilot.jsonl>`, {download}`book answers <assets/haystack.jsonl>` and {download}`local comparison <assets/frontier.jsonl>`. The charts run offline.

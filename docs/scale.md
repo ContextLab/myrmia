@@ -1,18 +1,20 @@
 # Can a 3B model match a 27B model?
 
-**How often does Llama need help?** On 288 customer reviews, Llama got 92.7% right. Asking Qwen to check 12% of the reviews raised that to 95.1%. Qwen alone got 98.3% right. The two models together used 78% fewer Qwen tokens but more than twice as many tokens overall.
+Suppose you have thousands of customer reviews to sort. A small model can label them quickly, but every missed complaint could hide a problem. Can it catch more mistakes by handling fewer reviews at once? If that fails, can two attempts tell us which reviews need a larger model?
 
-On [576 different reviews](routing.md#which-answers-need-a-second-opinion), asking Qwen about a third of them brought the two models closer together.
+We ran two tests. Each uses 288 different reviews. The first changes **batch size**. The second lets a larger model **settle disagreements**. In both, compare each strategy with asking the same small model once and with asking the large model every time.
 
 ## The task
 
 Imagine routing customer feedback into positive and negative queues. Each review needs exactly one label. We used [UCI Sentiment Labelled Sentences](https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences), collected by Kotzias and colleagues for *From Group to Individual Labels Using Deep Features* (KDD 2015). The [dataset](https://doi.org/10.24432/C57604) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The authors selected examples with clear sentiment from Amazon, IMDb and Yelp. These sentences are easier than many real support tickets, and either model may have encountered them during training.
 
-Every method gets the same reviews in the same order and the same instruction to label each one `P` or `N`. Direct calls receive 24 reviews. The Myrmia plan uses `Client.submit_plan` to assign contiguous groups of eight to three Llama workers, then a Python worker puts their responses back in order. Only the scorer sees the answer key. A correct label earns one point. A missing, malformed or duplicated prediction earns zero. The scorer matches by review number within each call.
+We asked Llama 3.2 3B and Qwen 3.8 27B to label each sentence positive or negative. The direct approach sends 24 reviews at once. Myrmia divides the same 24 among three Llama workers. Each labels eight, then Python puts the labels back in order. Only the scorer sees the answer key. A missing, malformed or repeated prediction counts as a mistake.
 
 Before scoring we set a practical tolerance of five percentage points, roughly one extra mistake per 20 reviews. We considered the smaller system close enough only if the lower bound of its paired 95% interval cleared −5 points against Qwen. We resample 12 whole batches with replacement 10,000 times, keeping each method’s predictions together. With so few batches the percentile intervals are approximate. A different application may call for a tighter tolerance.
 
 ## First test with only small workers
+
+If Llama loses track of review numbers in a long list, giving it shorter lists should help. Splitting requires three calls instead of one, so look for a gain over direct Llama large enough to justify the extra work.
 
 | Method | Correct | Accuracy | Model calls | Input tokens | Output tokens | Seconds |
 |---|---:|---:|---:|---:|---:|---:|
@@ -26,7 +28,9 @@ The split plan used 29% more tokens than direct Llama. Both direct runs include 
 
 ## A second test with selective escalation
 
-We chose the routing rule after seeing the first results, then froze it before the next sample. Run both Llama methods and accept their shared label when they agree. Send disagreements and missing labels to Qwen in a separate call per affected batch. Qwen sees only the disputed reviews and the original labeling instructions. A separate direct Qwen run labels **all** 288 fresh reviews for comparison. The hybrid never reads those baseline labels.
+The first test raised a different possibility. The two ways of asking Llama made different mistakes. Could disagreement warn us when to ask Qwen for help?
+
+We set the rule before looking at the next 288 reviews. Keep matching labels. Send disputed or missing labels to Qwen with the original instructions. Separately, ask Qwen about every review so we know what we give up by checking only some.
 
 | Method | Correct | Accuracy | Model calls | Input tokens | Output tokens | Seconds |
 |---|---:|---:|---:|---:|---:|---:|
@@ -35,13 +39,27 @@ We chose the routing rule after seeing the first results, then froze it before t
 | Llama 3B with Myrmia | 247/288 | 85.8% | 36 | 7,268 | 1,001 | 20.83 |
 | Both Llama methods plus selected Qwen calls | 274/288 | 95.1% | 59 | 14,041 | 1,971 | 60.79 |
 
-**Where it helped.** Qwen labeled 35 disputed reviews in 11 extra calls. The hybrid corrected seven direct Llama errors and introduced none, improving accuracy by 2.43 points (95% interval +0.69 to +4.17). One split worker echoed eight reviews along with their labels. The strict parser rejected those eight lines, and the hybrid escalated all eight.
+**Where it helped.** Checking 35 of the 288 reviews raised Llama’s accuracy from 92.7% to **95.1%**. Qwen alone scored 98.3%. Checking disagreements fixed seven Llama mistakes and introduced none. Eight reviews went to Qwen because a worker repeated their text alongside the labels, which broke the requested format.
 
 **How much did formatting matter?** All eight echoed lines ended in the right label. Accepting those answers after the fact would raise the split plan from 247 to 255 correct (88.5%). We kept the original rule for both scoring and routing.
 
 **Where it failed.** The two Llama methods agreed on 253 reviews and shared 13 mistakes. Qwen made one mistake on the 35 referrals. Comparing the hybrid against full Qwen, the hybrid gained one correct answer and lost ten, a difference of −3.12 points (−5.56 to −0.69). The lower bound crosses our −5 point limit. Running the same model twice with different batch sizes can leave both calls confidently wrong.
 
 **What it cost.** Referrals used 1,376 Qwen input and 106 output tokens, down from 6,756 combined for full Qwen. Adding both Llama runs brings the hybrid total to 16,012 tokens. At a single price per token for each model, the break-even price ratio would be about 2.76 Qwen to one Llama (14,530 divided by 5,274). Actual input and output prices can differ. The hybrid time sums both Llama runs and 22.07 seconds of referrals. Full Qwen includes 5.54 seconds of model loading and warmed the model for referrals. A standalone hybrid run could take longer.
+
+## How do other systems score on these reviews?
+
+The [original UCI study, Table 2](https://doi.org/10.1145/2783258.2783380) reports accuracy separately for each source. Its GICF model learned to predict individual sentences from ratings of entire reviews. We grouped our second test by source to see where asking for help made a difference. It includes 88 Amazon reviews, 99 from IMDb and 101 from Yelp.
+
+| System | Amazon | IMDb | Yelp |
+|---|---:|---:|---:|
+| Published · Logistic regression on word counts | 79.0% | 76.2% | 75.1% |
+| Published · GICF | 88.2% | 86.0% | 86.3% |
+| Our sample · Llama once | 94.3% | 89.9% | 94.1% |
+| Our sample · Llama with Qwen checks | 96.6% | 92.9% | 96.0% |
+| Our sample · Qwen alone | 97.7% | 97.0% | 100% |
+
+Checking disagreements helped on all three sources. The largest gain was three extra correct movie reviews. The published tests used 1,000 sentences per source. Our smaller groups and different training conditions make these rough points of reference. For another strategy, see [how checking low scores worked on 576 more reviews](routing.md#which-answers-need-a-second-opinion).
 
 ## Replay the evidence
 

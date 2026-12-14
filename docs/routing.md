@@ -28,7 +28,9 @@ For this example, look for `delivery`. See [Flash and Kimi on the same questions
 
 ## Train a local router
 
-The [BANKING77 dataset](https://huggingface.co/datasets/PolyAI/banking77) from Casanueva and colleagues contains support requests labeled with 77 intents. Two similar requests can have different destinations. A delayed delivery belongs to `card_arrival`, while a customer wanting to use a new card may need `activate_my_card`.
+Where should a bank send a message about a new card? “It hasn’t arrived” needs a delivery check. “I can’t use it” might need activation. A wrong assignment adds a delay even when the eventual answer is correct.
+
+The [BANKING77 dataset](https://huggingface.co/datasets/PolyAI/banking77) labels each request with one of 77 destinations. We tested whether a small program running on a CPU could recognize which requests it should handle and which to leave for a person or a model. We measured **correct destinations** and **how many requests still need help**. The test ends before anyone writes a reply.
 
 From a source checkout, train a classifier and evaluate it on the official test split. This uses the CPU and requires no model account.
 
@@ -41,14 +43,16 @@ curl -fsSL "$base/test.csv" -o .benchmarks/banking-test.csv
 python -m benchmarks.intents .benchmarks/banking-train.csv .benchmarks/banking-test.csv
 ```
 
-We trained a linear classifier on 7,961 prompts using word and character sequences. The score measures the gap between its two best options. A gap of 0.32 does **not** mean 32% confidence. To choose a cutoff, we scored the remaining 2,042 training examples and kept the largest group above a common threshold with at most 5% errors. Case-folded, trimmed copies of a prompt stay together when splitting the training set.
+We trained the program on 7,961 messages. It looks for words and groups of characters associated with each destination. We used another 2,042 messages to decide how far the best match must lead the runner-up. We chose the smallest lead that kept errors among accepted requests at or below 5%, then tried it on 3,080 test messages.
 
 | Policy | Assigned | Correct among assigned | Deferred |
 |---|---:|---:|---:|
 | Always take the first choice | 3,080 | 2,791 (90.6%) | 0 |
 | Accept a gap of at least 0.3172 (rounded) | 2,727 | 2,618 (96.0%) | 353 |
 
-The gate deferred 185 of 289 mistakes and 168 correct choices. We measured **which queue** to use, without judging any eventual answer from the fallback. Removing six test prompts also found in the training file gave 2,612 correct among 2,721 accepted. These results use scikit-learn 1.10.0 and the [original CSVs](https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The benchmark checks their hashes.
+**How does that compare?** On this same test set, [Casanueva et al., Table 3](https://aclanthology.org/2020.nlp4convai-1.5.pdf#page=4) report **93.66%** for BERT-Large trained on the full training set. Our CPU model scored **90.6%** when it also had to answer every request. The **96.0%** figure covers only the requests it kept. The other 353 still need a decision.
+
+Those 353 included 185 mistakes and 168 correct choices. Whether the extra check pays off depends on who takes those requests and how often they fix the mistakes. Removing six test messages also present in training gave 2,612 correct out of 2,721 accepted. We used scikit-learn 1.10.0 and the [original CSVs](https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Use the router with a live worker
 
@@ -88,7 +92,9 @@ For an example with a live decision model, see [OpenJev Flash as a first or seco
 
 ## Which answers need a second opinion?
 
-On [customer reviews](scale.md#the-task), we compared two ways to spot mistakes. Ask Llama twice and check disagreements, or ask once and check answers with a low score. Qwen handles the checks. Two matching answers can still be wrong.
+Two attempts can agree on the same wrong answer. Could the score Llama gives its own label catch mistakes that agreement misses? We used [UCI customer reviews](scale.md#the-task) because every sentence has a known positive or negative label. That lets us check whether extra calls to Qwen actually fix errors.
+
+One strategy asks Llama twice and sends disagreements to Qwen. The other asks once and sends low scores to Qwen. Both must label all 576 test reviews. Compare them with each other and with asking Qwen about every review. The [original study](scale.md#how-do-other-systems-score-on-these-reviews) gives context by source.
 
 We chose a score cutoff of 0.97186 on 576 practice reviews. That kept 382 answers with seven errors, just under 2%. Then we tested on 576 different reviews in 24 batches. Each method got its own Qwen calls. Missing or unclear scores went to Qwen.
 

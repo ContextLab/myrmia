@@ -1,6 +1,10 @@
 # Gallery
 
-Try five apps in your browser. Switch between **Myrmia** and **One call**, then select **Walkthrough** to see each assignment and repair. Everything runs here without a model or account.
+An app can look finished and still export the wrong file. We chose five projects with behavior you can check yourself, from a metro route that changes when a line closes to a sequencer that should go silent when you press Stop.
+
+Each project starts with the same brief for two builds. **One call** gives a model one attempt. **Myrmia** gives the same model a plan written by the example authors, smaller assignments and chances to repair specific failures. A score counts browser checks passed for that project. Compare versions of the same app. Each app has different checks.
+
+Switch versions, try the controls and open **Walkthrough** to see where a result changed. The separate **Planner** tab shows what the model chose on its own. Everything runs here without an account.
 
 ```{raw} html
 <div id="gallery-viewer" aria-label="Interactive examples"></div>
@@ -32,7 +36,7 @@ The gallery uses `Client.submit_plan`. The same local model wrote the page fragm
 
 ## Run the experiment
 
-[Set up LM Studio](workers.md) and [install Chromium](checks.md#check-an-interactive-page) in a source checkout. Choose a model ID and a new output directory. Allow enough context for the brief and up to 16,000 output tokens for the direct response. These examples used a 32,768-token window after smaller requests ran out of space.
+[Set up LM Studio](workers.md) and [install Chromium](checks.md#check-an-interactive-page) in a source checkout. Choose a model ID and a new output directory. Allow enough context for the brief and up to 16,000 output tokens for the direct response. Use a 32,768-token window to fit the brief and response.
 
 ```sh
 python -m examples.gallery.studio atlas .benchmarks/my-atlas --model MODEL_ID
@@ -83,11 +87,13 @@ Each replacement must match exactly once in the original module. Overlapping edi
 
 ## Try automatic planning
 
-**What happened with automatic planning?** On the same briefs, the earthquake application delegated projection and histogram binning and passed 30 of 32 independent checks. Review reached its deadline. The music workstation delegated WAV encoding and passed 29 of 30 checks. Undo failed after a single pad edit. No attempted repair passed the edit checks. Neither result was accepted. Open **Planner** for each screenshot and its test report. The 32/32 and 30/30 results under **Myrmia** use the supplied plans and additional guidance.
+Could the model find a useful way to divide the work without a supplied plan? We chose Fault Lines and Glasshouse because each has a calculation you can test separately from the interface. We gave Myrmia just the brief and any required data. We held back the independent browser checks until the end so the model couldn’t use their answers.
+
+**What happened with automatic planning?** Fault Lines delegated map projection and grouping events for the histogram. It passed 30 of 32 checks before review timed out. Glasshouse delegated WAV encoding and passed 29 of 30. Undo failed after editing one pad. Neither build passed Myrmia’s own review. Open **Planner** for the screenshots and reports. The 32/32 and 30/30 results under **Myrmia** use supplied plans and extra guidance.
 
 **What changed with feedback?** In separate continuations, we gave the model specific findings from the independent browser checks. Glasshouse fixed single-pad Undo and reached 30/30. Fault Lines restored magnitude precision and reached 31/32, but filtering with the keyboard could leave a stale tooltip. Both runs still awaited internal verification. These scores include outside guidance.
 
-Can the model discover a useful split on its own? Run the same briefs through [`Client.ask`](prompt.md#how-a-page-gets-built) using the same model. Start from a source checkout with LM Studio and Chromium installed as above. Choose a fresh directory for each run.
+To repeat the test, run the same briefs through [`Client.ask`](prompt.md#how-a-page-gets-built) using the same model. Start from a source checkout with LM Studio and Chromium installed as above. Choose a fresh directory for each run.
 
 ```sh
 python -m examples.gallery.automatic atlas .benchmarks/auto-atlas --model MODEL_ID

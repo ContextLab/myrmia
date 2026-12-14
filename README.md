@@ -66,7 +66,7 @@ In [The Wonderful Wizard of Oz](https://www.gutenberg.org/ebooks/55), the Tin Wo
 
 Run [`python examples/books.py`](https://github.com/ContextLab/myrmia/blob/main/examples/books.py) to follow the clues through both novels. Add `--full` to search all [14 books](https://github.com/ContextLab/myrmia/blob/main/examples/oz/README.md) offline. Myrmia [splits long text into overlapping sections](https://github.com/ContextLab/myrmia/blob/main/docs/harness.md#document-harness) and combines summaries in stages. Workers can reopen the original passages to check details.
 
-**When does splitting help?** With Python finding passages and adding citations, Llama 3B answered [14 of 16 Oz questions](docs/oz-results.md) with supporting evidence. On [HotpotQA](docs/benchmark.md#a-harder-test-with-hotpotqa), splitting the articles among readers cost Qwen 14 exact answers on 64 questions. [Compare accuracy and token use](docs/frontier.md) or [train a router](docs/routing.md) to choose a worker for each request.
+**When does splitting help?** Our [Oz test](docs/oz-results.md) asks whether an agent can recover a detail left out of a summary and cite the right chapter. [HotpotQA](docs/benchmark.md#a-harder-test-with-hotpotqa) tests a harder case. Can two readers working separately recognize which facts the other needs? [Compare local and paid models](docs/frontier.md) or [choose a worker for each request](docs/routing.md).
 
 ## Use your own agents and inputs
 
