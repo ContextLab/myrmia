@@ -1,0 +1,80 @@
+{"case":1,"mode":"long","slots":[0],"model":"llama3.2:3b","text":"Boq","tokens_in":11915,"tokens_out":3,"finish":"stop","seconds":15.2438,"load":2.3433}
+{"case":1,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Boq","tokens_in":290,"tokens_out":3,"finish":"stop","seconds":0.3563,"load":0.0033}
+{"case":2,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Tippetarius","tokens_in":298,"tokens_out":4,"finish":"stop","seconds":0.2497,"load":0.0034}
+{"case":2,"mode":"long","slots":[7],"model":"llama3.2:3b","text":"Tippetarius","tokens_in":12022,"tokens_out":4,"finish":"stop","seconds":14.1217,"load":0.0047}
+{"case":3,"mode":"long","slots":[14],"model":"llama3.2:3b","text":"Billina","tokens_in":12212,"tokens_out":3,"finish":"stop","seconds":14.9859,"load":0.0041}
+{"case":3,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Bill","tokens_in":225,"tokens_out":2,"finish":"stop","seconds":0.6478,"load":0.0127}
+{"case":4,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Zebediah","tokens_in":228,"tokens_out":4,"finish":"stop","seconds":0.2373,"load":0.0045}
+{"case":4,"mode":"long","slots":[1],"model":"llama3.2:3b","text":"Zebediah","tokens_in":12204,"tokens_out":4,"finish":"stop","seconds":13.537,"load":0.0045}
+{"case":5,"mode":"long","slots":[8],"model":"llama3.2:3b","text":"Seven","tokens_in":12196,"tokens_out":2,"finish":"stop","seconds":13.8622,"load":0.0036}
+{"case":5,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Seven","tokens_in":226,"tokens_out":2,"finish":"stop","seconds":0.2985,"load":0.0016}
+{"case":6,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Topeka","tokens_in":305,"tokens_out":4,"finish":"stop","seconds":0.2328,"load":0.0014}
+{"case":6,"mode":"long","slots":[15],"model":"llama3.2:3b","text":"Topeka","tokens_in":12068,"tokens_out":4,"finish":"stop","seconds":13.5568,"load":0.0025}
+{"case":7,"mode":"long","slots":[2],"model":"llama3.2:3b","text":"The Patchwork Girl","tokens_in":11963,"tokens_out":5,"finish":"stop","seconds":14.5704,"load":0.0045}
+{"case":7,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Margolotte","tokens_in":299,"tokens_out":4,"finish":"stop","seconds":0.3625,"load":0.0024}
+{"case":8,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Three-Course Nuts","tokens_in":308,"tokens_out":6,"finish":"stop","seconds":0.2895,"load":0.0027}
+{"case":8,"mode":"long","slots":[9],"model":"llama3.2:3b","text":"Three-Course Nuts","tokens_in":12297,"tokens_out":6,"finish":"stop","seconds":15.7821,"load":0.0026}
+{"case":9,"mode":"long","slots":[16],"model":"llama3.2:3b","text":"Pessim","tokens_in":12122,"tokens_out":3,"finish":"stop","seconds":15.6373,"load":0.005}
+{"case":9,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Pessim","tokens_in":301,"tokens_out":3,"finish":"stop","seconds":0.5035,"load":0.0193}
+{"case":10,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Gold","tokens_in":219,"tokens_out":2,"finish":"stop","seconds":0.2476,"load":0.0171}
+{"case":10,"mode":"long","slots":[3],"model":"llama3.2:3b","text":"Gold","tokens_in":12201,"tokens_out":2,"finish":"stop","seconds":14.8709,"load":0.0082}
+{"case":11,"mode":"long","slots":[10],"model":"llama3.2:3b","text":"Peaugh","tokens_in":12084,"tokens_out":4,"finish":"stop","seconds":14.3846,"load":0.0051}
+{"case":11,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"golden peach pit","tokens_in":263,"tokens_out":4,"finish":"stop","seconds":0.3356,"load":0.0015}
+{"case":12,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Right Finger","tokens_in":419,"tokens_out":3,"finish":"stop","seconds":0.311,"load":0.0021}
+{"case":12,"mode":"long","slots":[17],"model":"llama3.2:3b","text":"Right hand","tokens_in":12116,"tokens_out":3,"finish":"stop","seconds":14.5432,"load":0.0021}
+{"case":13,"mode":"long","slots":[4],"model":"llama3.2:3b","text":"Mopsi Aru","tokens_in":12123,"tokens_out":6,"finish":"stop","seconds":16.9616,"load":0.0023}
+{"case":13,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Bini Aru's wife, Mopsi Aru.","tokens_in":225,"tokens_out":14,"finish":"stop","seconds":0.3993,"load":0.0025}
+{"case":14,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Coo-ee-oh","tokens_in":312,"tokens_out":7,"finish":"stop","seconds":0.2833,"load":0.0014}
+{"case":14,"mode":"long","slots":[11],"model":"llama3.2:3b","text":"Coo-ee-oh","tokens_in":12232,"tokens_out":7,"finish":"stop","seconds":17.331,"load":0.0023}
+{"case":15,"mode":"long","slots":[18,9],"model":"llama3.2:3b","text":"thirteen, seventeen","tokens_in":12225,"tokens_out":5,"finish":"stop","seconds":16.5354,"load":0.0024}
+{"case":15,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Thirteen, Seven","tokens_in":381,"tokens_out":5,"finish":"stop","seconds":0.4004,"load":0.0103}
+{"case":16,"mode":"lookup","slots":[],"model":"llama3.2:3b","text":"Silver, gold","tokens_in":456,"tokens_out":4,"finish":"stop","seconds":0.3401,"load":0.0015}
+{"case":16,"mode":"long","slots":[5,16],"model":"llama3.2:3b","text":"Silver, Tin","tokens_in":12131,"tokens_out":4,"finish":"stop","seconds":16.3238,"load":0.0019}
+{"case":1,"mode":"long","slots":[0],"model":"qwen4:35b-a3b-bf16","text":"Boq","tokens_in":12161,"tokens_out":3,"finish":"stop","seconds":16.5135,"load":0.0058}
+{"case":2,"mode":"long","slots":[7],"model":"qwen4:35b-a3b-bf16","text":"Tippetarius","tokens_in":12237,"tokens_out":4,"finish":"stop","seconds":11.62,"load":0.6454}
+{"case":3,"mode":"long","slots":[14],"model":"qwen4:35b-a3b-bf16","text":"Bill","tokens_in":12482,"tokens_out":2,"finish":"stop","seconds":11.6167,"load":0.002}
+{"case":4,"mode":"long","slots":[1],"model":"qwen4:35b-a3b-bf16","text":"Zebediah","tokens_in":12473,"tokens_out":4,"finish":"stop","seconds":11.3472,"load":0.0092}
+{"case":5,"mode":"long","slots":[8],"model":"qwen4:35b-a3b-bf16","text":"Seven","tokens_in":12453,"tokens_out":2,"finish":"stop","seconds":10.8284,"load":0.0021}
+{"case":6,"mode":"long","slots":[15],"model":"qwen4:35b-a3b-bf16","text":"Topeka","tokens_in":12327,"tokens_out":4,"finish":"stop","seconds":11.4604,"load":0.0023}
+{"case":7,"mode":"long","slots":[2],"model":"qwen4:35b-a3b-bf16","text":"Scraps","tokens_in":12192,"tokens_out":3,"finish":"stop","seconds":11.7582,"load":0.0101}
+{"case":8,"mode":"long","slots":[9],"model":"qwen4:35b-a3b-bf16","text":"Three-Course Nuts","tokens_in":12536,"tokens_out":6,"finish":"stop","seconds":11.4595,"load":0.2047}
+{"case":9,"mode":"long","slots":[16],"model":"qwen4:35b-a3b-bf16","text":"Pessim","tokens_in":12384,"tokens_out":3,"finish":"stop","seconds":11.1596,"load":0.0103}
+{"case":10,"mode":"long","slots":[3],"model":"qwen4:35b-a3b-bf16","text":"Gold","tokens_in":12489,"tokens_out":2,"finish":"stop","seconds":11.1267,"load":0.0091}
+{"case":11,"mode":"long","slots":[10],"model":"qwen4:35b-a3b-bf16","text":"golden peach pit","tokens_in":12329,"tokens_out":4,"finish":"stop","seconds":11.438,"load":0.0021}
+{"case":12,"mode":"long","slots":[17],"model":"qwen4:35b-a3b-bf16","text":"little finger","tokens_in":12364,"tokens_out":3,"finish":"stop","seconds":11.2574,"load":0.0025}
+{"case":13,"mode":"long","slots":[4],"model":"qwen4:35b-a3b-bf16","text":"Mopsi Aru","tokens_in":12365,"tokens_out":6,"finish":"stop","seconds":10.9722,"load":0.0191}
+{"case":14,"mode":"long","slots":[11],"model":"qwen4:35b-a3b-bf16","text":"Coo-ee-oh","tokens_in":12528,"tokens_out":7,"finish":"stop","seconds":11.3874,"load":0.0024}
+{"case":15,"mode":"long","slots":[18,9],"model":"qwen4:35b-a3b-bf16","text":"thirteen, seven","tokens_in":12495,"tokens_out":5,"finish":"stop","seconds":11.153,"load":0.0022}
+{"case":16,"mode":"long","slots":[5,16],"model":"qwen4:35b-a3b-bf16","text":"silver, gold","tokens_in":12401,"tokens_out":4,"finish":"stop","seconds":12.6634,"load":1.0616}
+{"dataset":"oz","id":1,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Boq","finish":"stop","seconds":1.667,"tokens_in":11988,"tokens_out":9,"case":1,"mode":"long"}
+{"dataset":"oz","id":2,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Tippetarius","finish":"stop","seconds":1.471,"tokens_in":12075,"tokens_out":10,"case":2,"mode":"long"}
+{"dataset":"oz","id":3,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Bill","finish":"stop","seconds":1.384,"tokens_in":12240,"tokens_out":8,"case":3,"mode":"long"}
+{"dataset":"oz","id":4,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Zebediah","finish":"stop","seconds":1.898,"tokens_in":12189,"tokens_out":10,"case":4,"mode":"long"}
+{"dataset":"oz","id":5,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Seven","finish":"stop","seconds":1.477,"tokens_in":12260,"tokens_out":8,"case":5,"mode":"long"}
+{"dataset":"oz","id":6,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Topeka","finish":"stop","seconds":1.763,"tokens_in":12050,"tokens_out":10,"case":6,"mode":"long"}
+{"dataset":"oz","id":7,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Scraps","finish":"stop","seconds":1.237,"tokens_in":12024,"tokens_out":10,"case":7,"mode":"long"}
+{"dataset":"oz","id":8,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Three-Course Nuts","finish":"stop","seconds":1.57,"tokens_in":12305,"tokens_out":12,"case":8,"mode":"long"}
+{"dataset":"oz","id":9,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Pessim","finish":"stop","seconds":1.498,"tokens_in":12119,"tokens_out":9,"case":9,"mode":"long"}
+{"dataset":"oz","id":10,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Gold","finish":"stop","seconds":1.613,"tokens_in":12274,"tokens_out":8,"case":10,"mode":"long"}
+{"dataset":"oz","id":11,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"golden peach pit","finish":"stop","seconds":1.422,"tokens_in":12146,"tokens_out":10,"case":11,"mode":"long"}
+{"dataset":"oz","id":12,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"little finger","finish":"stop","seconds":1.292,"tokens_in":12155,"tokens_out":9,"case":12,"mode":"long"}
+{"dataset":"oz","id":13,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Mopsi Aru","finish":"stop","seconds":1.902,"tokens_in":12148,"tokens_out":12,"case":13,"mode":"long"}
+{"dataset":"oz","id":14,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Coo-ee-oh","finish":"stop","seconds":1.453,"tokens_in":12275,"tokens_out":13,"case":14,"mode":"long"}
+{"dataset":"oz","id":15,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Thirteen, Seven","finish":"stop","seconds":1.936,"tokens_in":12261,"tokens_out":11,"case":15,"mode":"long"}
+{"dataset":"oz","id":16,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"silver, gold","finish":"stop","seconds":1.19,"tokens_in":12199,"tokens_out":10,"case":16,"mode":"long"}
+{"dataset":"oz","id":1,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Boq","finish":"stop","seconds":0.976,"tokens_in":291,"tokens_out":9,"case":1,"mode":"lookup"}
+{"dataset":"oz","id":2,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Tippetarius","finish":"stop","seconds":0.939,"tokens_in":291,"tokens_out":10,"case":2,"mode":"lookup"}
+{"dataset":"oz","id":3,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Bill","finish":"stop","seconds":0.67,"tokens_in":221,"tokens_out":8,"case":3,"mode":"lookup"}
+{"dataset":"oz","id":4,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Zebediah","finish":"stop","seconds":0.776,"tokens_in":225,"tokens_out":10,"case":4,"mode":"lookup"}
+{"dataset":"oz","id":5,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Seven","finish":"stop","seconds":0.804,"tokens_in":219,"tokens_out":8,"case":5,"mode":"lookup"}
+{"dataset":"oz","id":6,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Topeka","finish":"stop","seconds":1.889,"tokens_in":305,"tokens_out":10,"case":6,"mode":"lookup"}
+{"dataset":"oz","id":7,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Scraps","finish":"stop","seconds":0.703,"tokens_in":287,"tokens_out":10,"case":7,"mode":"lookup"}
+{"dataset":"oz","id":8,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Three-Course Nuts","finish":"stop","seconds":1.109,"tokens_in":305,"tokens_out":12,"case":8,"mode":"lookup"}
+{"dataset":"oz","id":9,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Pessim","finish":"stop","seconds":0.673,"tokens_in":292,"tokens_out":9,"case":9,"mode":"lookup"}
+{"dataset":"oz","id":10,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"gold","finish":"stop","seconds":0.996,"tokens_in":212,"tokens_out":8,"case":10,"mode":"lookup"}
+{"dataset":"oz","id":11,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"golden peach pit","finish":"stop","seconds":0.591,"tokens_in":258,"tokens_out":10,"case":11,"mode":"lookup"}
+{"dataset":"oz","id":12,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"little finger","finish":"stop","seconds":0.844,"tokens_in":421,"tokens_out":9,"case":12,"mode":"lookup"}
+{"dataset":"oz","id":13,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Mopsi Aru","finish":"stop","seconds":0.753,"tokens_in":220,"tokens_out":12,"case":13,"mode":"lookup"}
+{"dataset":"oz","id":14,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"Coo-ee-oh","finish":"stop","seconds":0.945,"tokens_in":305,"tokens_out":13,"case":14,"mode":"lookup"}
+{"dataset":"oz","id":15,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"thirteen, seven","finish":"stop","seconds":0.751,"tokens_in":369,"tokens_out":11,"case":15,"mode":"lookup"}
+{"dataset":"oz","id":16,"model":"moonshotai/Kimi-K3.1-Pro:deepinfra","text":"silver, gold","finish":"stop","seconds":1.044,"tokens_in":449,"tokens_out":10,"case":16,"mode":"lookup"}

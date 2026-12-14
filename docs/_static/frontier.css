@@ -1,0 +1,211 @@
+.experiment {
+  border: 1px solid var(--color-foreground-border);
+  background: var(--color-background-primary);
+  border-radius: 1rem;
+  padding: clamp(0.7rem, 2vw, 1.35rem);
+  margin-block: 1.35rem;
+  container-type: inline-size;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.experiment * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.experiment .pair,
+.experiment .stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+.experiment label {
+  font-weight: 600;
+  display: block;
+}
+.experiment input[type="number"],
+.experiment select,
+.experiment button {
+  display: block;
+  appearance: auto;
+  color: var(--color-foreground-primary);
+  border: 1px solid var(--color-foreground-border);
+  border-radius: 0.5rem;
+  background: var(--color-background-secondary);
+  font: inherit;
+  width: 100%;
+  padding: 0.6rem;
+  margin-top: 0.35rem;
+}
+.experiment option {
+  color: var(--color-foreground-primary);
+  background: var(--color-background-primary);
+}
+.experiment input[type="range"] {
+  accent-color: var(--color-brand-content);
+  width: 100%;
+  margin: 0.2rem 0;
+  cursor: pointer;
+}
+.experiment .slider {
+  margin-block: 1rem 0.6rem;
+}
+.experiment output {
+  float: right;
+  color: var(--color-brand-content);
+}
+.experiment .stats {
+  grid-template-columns: repeat(3, 1fr);
+}
+.experiment .stats div {
+  border-radius: 0.75rem;
+  background: var(--color-background-secondary);
+  padding: 0.7rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.experiment .stats strong {
+  color: var(--color-brand-content);
+  font-size: 1.4rem;
+  letter-spacing: -0.04em;
+}
+.experiment .stats small,
+.experiment .caption {
+  color: var(--color-foreground-muted);
+  font-size: 0.8rem;
+}
+.experiment p {
+  margin: 0.6rem 0;
+  line-height: 1.48;
+}
+.experiment summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.experiment details {
+  border-top: 1px solid var(--color-foreground-border);
+  padding-top: 0.8rem;
+  margin-top: 0.85rem;
+}
+.experiment dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem;
+}
+.experiment dd {
+  text-align: right;
+  margin: 0;
+}
+@container (max-width:490px) {
+  .experiment .pair,
+  .experiment .stats {
+    grid-template-columns: 1fr;
+  }
+  .experiment .stats div {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .experiment .stats small {
+    grid-column: 1/-1;
+  }
+  .experiment .stats strong {
+    font-size: 1.15rem;
+  }
+  .experiment dl {
+    display: block;
+  }
+  .experiment dd {
+    text-align: left;
+    margin-bottom: 0.45rem;
+  }
+}
+
+.experiment button {
+  width: auto;
+  cursor: pointer;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.experiment button:hover {
+  border-color: var(--color-brand-content);
+}
+.experiment .legend,
+.experiment .bars > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.experiment .legend {
+  font-weight: 700;
+  margin-top: 1.3rem;
+}
+.experiment .legend:first-child {
+  margin-top: 0;
+}
+.experiment .legend span {
+  font-size: 0.8rem;
+  color: var(--color-foreground-muted);
+  font-weight: 400;
+}
+.experiment .bars {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0 1.35rem;
+}
+.experiment .bars strong {
+  font-size: 0.87rem;
+}
+.experiment .track {
+  width: 100%;
+  height: 0.7rem;
+  border-radius: 0.18rem;
+  background: var(--color-background-secondary);
+  overflow: hidden;
+  position: relative;
+}
+.experiment .track:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(25% - 1px),
+    var(--color-background-primary) calc(25% - 1px) 25%
+  );
+  opacity: 0.55;
+}
+.experiment .track > div {
+  height: 100%;
+  border-radius: 0.18rem;
+}
+.experiment .solo {
+  background: #7296b9;
+}
+.experiment .team {
+  background: var(--color-brand-content);
+}
+.experiment .paid {
+  background: #cf803e;
+}
+.experiment .server {
+  background: #a17cbf;
+}
+.experiment #invoice {
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+.experiment .slider {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.experiment output {
+  flex-shrink: 0;
+}
+.experiment summary::marker {
+  color: var(--color-brand-content);
+}
+.experiment .stats div {
+  align-content: space-between;
+}

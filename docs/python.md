@@ -1,0 +1,69 @@
+# Designing a job in Python
+
+Start with the smallest plan that can pass your check. Use `client.feedback()` to run [Feedback triage](board.md#inside-feedback-triage) offline, or design a job of your own. The [task harness](harness.md#task-harness) shows when each worker receives its inputs.
+
+| What needs dividing? | How to express it |
+| --- | --- |
+| Nothing | Submit a `Job` for a single worker. |
+| Independent questions | Inspect `client.draft(goal, worker)`, then pass the edited `subtasks` to `Job`. |
+| Work across different agents | Use `client.submit_plan` to assign workers and nest child tasks. |
+| Long text | Pass `files` to `Job`. The [document harness](harness.md#document-harness) adds sections and merge levels when needed. |
+| Both questions and text | Use `files` and `subtasks` together to [share one digest](tutorials.md#5-answer-two-questions-from-one-digest). |
+
+## Choose the controller
+
+Use `with Client(folder) as client` to manage jobs in one folder. Only one client or board process can use it at a time. Closing the client waits for outstanding calls. Reopen a job by ID with `client.run`, as in the [continuation example](tutorials.md#7-reuse-work-after-a-stop).
+
+`client.submit(job)` returns a `Run`. To advance all active jobs, call `run.wait()`, call `client.step()` periodically, or start the board with `with client.board() as url`.
+
+## Job fields
+
+| Field | Meaning |
+| --- | --- |
+| `goal`, `worker`, `check` | Required task text, registered worker ID and acceptance criterion. |
+| `title`, `instructions` | Optional display title and additional instructions appended to the goal. |
+| `files` | Mapping of unique basenames to UTF-8 strings, up to 12 MB combined. Read paths explicitly with `Path.read_text`. |
+| `filename` | Set for exact checking. Then `check` is the expected text. Choose a separate, visible output outside the reserved `child-` prefix. |
+| `subtasks` | Up to 12 dictionaries, each with a goal and check. The owner receives the checked outputs. |
+| `documents` | A `DocumentOptions` instance for [hierarchical reading](document-processing.md). Use the actual loaded context if overriding detection. |
+| `max_calls`, `deadline` | Default 8 calls and 10 minutes. Set either to `None` to remove that limit. Use seconds or a duration like `1h30m`. |
+| `allow_cloud` | Required for remote jobs including SSH. Authorizes sharing and potential costs without a dollar cap. |
+
+Use `client.draft(goal, worker)` for suggested fields, then review them before constructing `Job(goal, worker, **fields)`. Call `client.preview(job)` for `sections`, `merges`, `levels` and `minimum`. Preview can inspect serving metadata. It makes no inference calls. The estimate excludes retries and tool rounds.
+
+## Task trees and callbacks
+
+Use `client.submit_plan` for a trusted **local** plan. Give it one `root` and a list of `tasks`. Each step can have the following fields.
+
+| Field | What to supply |
+| --- | --- |
+| `id` or `title`, `goal` | A unique name and instructions. |
+| `worker` | A [saved worker ID](workers.md#how-myrmia-chooses-a-worker). Set it on each step to control who runs it. |
+| `children` | Ordered list of task IDs. Each child appears once. Every task must connect to the root without a cycle. |
+| `inputs` | Paths to copy into this step. Explicit plans skip automatic document splitting. |
+| `check`, `expected` or `check_cmd` | Review instructions, a mapping with `name` and `content`, or a trusted shell command that exits zero on success. Omit all three to skip verification. |
+| `repair` | One corrective task with a title and goal. You can also give it a worker and a check. |
+
+For a trusted external program, use `client.add_cli_worker(name, command, cost_per_call=...)` with a command template as in the [CLI reference](cli.md). Supply the maximum cost in dollars for each call, using zero only for free programs. Pin the returned ID in a plan. A finite budget uses the cost you supply. It cannot enforce the external program’s billing or permissions.
+
+Register a trusted Python function with `client.scripted(name, responder)`. It can run concurrently. Return a string or `WorkerResult`. For a named file check write the file in `request.workspace`. If no files change, the returned text is normally saved as `response.txt`. Section and merge calls use returned text directly. For a rubric, the same callback also receives a separate acceptance prompt and must return a verdict. Rebind callbacks by name after restart before advancing their jobs. Only registry metadata persists.
+
+## Search the original documents
+
+When a long job creates a reading tree, you can search it from a `Run` handle. In the [Oz example](tutorials.md#9-trace-a-relationship-across-the-oz-novels), the digest preserves the subject but loses the names.
+
+- Find the girl’s name in completed chapter summaries with `run.lookup("Munchkin girl named", kind="summary", scope="chapter")`.
+- Search for `run.lookup("I married")` and check which result comes from the chapter where she mentions her husband. Each row includes a source label, node ID and byte range in the normalized file. Overlap can return the same line twice.
+
+- Inspect the tree with `run.lookup(kind="outline")`. Pass `skip` to page through matches. If a text result has a nonempty `next` offset, use `run.lookup(node=row["node"], offset=row["next"])` for the next page of that source. Include `kind="summary"` when paging through a summary.
+
+A running Python worker can use `request.lookup` with the same arguments when it is available. Jobs that fit directly have no reading tree. See [document processing](document-processing.md) for how the tree is built.
+
+## Read and revise results
+
+- `run.status` is one of `running`, `completed`, `halted`, `failed` or `needs_test`. A wait timeout raises `TimeoutError` without halting work. An ordinary failure returns the handle. Inspect `run.snapshot()["run"]["error"]`.
+- `snapshot()` includes the run row plus tasks, attempts, events and guidance. The run row includes `root_task_id`, `calls_made`, `calls_reserved`, `budget_charged` and the absolute deadline. Stored event details are JSON strings. For decoded dictionaries use `run.events(since=last_id)`, ordered by increasing event ID.
+- `run.artifacts()` lists paths for the completed owner. Pass a full task ID for one child. For an earlier candidate or its evidence pass a relative path from a check event to `run.file`. Copy files elsewhere before deleting temporary state.
+- `run.guide(note, task=...)` queues guidance. `run.halt()` stops dispatch. `run.resume(note, task=..., max_calls=..., deadline=...)` adds a fresh allowance and revisits consumers of changed results. Continuation requires enabled, pinned model or scripted workers for all reopened tasks. Start a new plan for shell checks, CLI workers or unpinned tasks. Reauthorize remote work explicitly. Use the latest `test_requested` event’s attempt field with `run.retest` or `run.record_test` for pending browser checks.
+
+See the [generated API](api.rst) for full signatures.

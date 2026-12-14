@@ -1,0 +1,699 @@
+export const esc = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+export const money = (value) =>
+  value == null ? "Unlimited" : "$" + value.toFixed(2);
+export const cap = (text) =>
+  text === "needs_test"
+    ? "Needs testing"
+    : text[0].toUpperCase() + text.slice(1);
+const badge = (status, text = cap(status)) =>
+  `<span class="badge ${status}">${esc(text)}</span>`;
+const demo = (run) =>
+  /^csv-\d+$/.test(run.id) && run.title === "Instrument timeline";
+const name = (run) => esc(run.title || run.goal.split("\n")[0]);
+function formatted(text) {
+  const inline = (value) =>
+    esc(value)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const rows = [];
+  let list;
+  for (const line of text.split(/\r?\n/)) {
+    const item = line.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.+)/);
+    const kind = item ? (item[1] ? "ol" : "ul") : null;
+    if (list && list !== kind) rows.push(`</${list}>`);
+    if (kind && kind !== list)
+      rows.push(kind === "ol" ? `<ol start="${item[1]}">` : "<ul>");
+    list = kind;
+    if (item) rows.push(`<li>${inline(item[2])}</li>`);
+    else if (/^#{1,6} |^[^:]{1,55}:\s*$/.test(line))
+      rows.push(
+        `<strong class="section-title">${inline(line.replace(/^#+ /, ""))}</strong>`,
+      );
+    else if (line.trim()) rows.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) rows.push(`</${list}>`);
+  return `<div class="prose">${rows.join("")}</div>`;
+}
+function reviewNote(value) {
+  if (!value || value === "Test this page in a browser and record the result.")
+    return "This version predates automated browser testing.";
+  const report = value.replace(
+    / (\d+[.)] (?:PASS|FAIL|PARTIAL|INCOMPLETE)\b)/g,
+    "\n$1",
+  );
+  const gaps = report
+    .split("\n")
+    .filter((line) => /^\d+[.)] (?:PARTIAL|INCOMPLETE|FAIL)\b/.test(line));
+  if (!gaps.length) return formatted(report);
+  return (
+    formatted(gaps.join("\n")) +
+    `<details><summary>All findings</summary>${formatted(report)}</details>`
+  );
+}
+function brief(goal) {
+  const [first, ...rest] = goal.split(/\n\s*\n/);
+  return `<div class="lead brief">${formatted(first)}</div>${rest.length ? `<details class="instructions"><summary>Instructions</summary>${formatted(rest.join("\n\n"))}</details>` : ""}`;
+}
+export const runLink = (run, t) =>
+  "#run/" +
+  encodeURIComponent(run.id) +
+  (t ? "/" + encodeURIComponent(t.id) : "");
+const opening = `<button class="primary" data-action="new">＋ New run</button>`;
+const date = (time) =>
+  new Date(time * 1000).toLocaleString([], {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+function welcome() {
+  return `<section class="welcome">
+<h2>Start your first run</h2>
+<p class="lead">Give a worker a goal, a check and a limit.</p>
+<div class="split">
+<section class="panel"><h2 class="ribbon">Try the live demo</h2>
+<div class="padded"><h2>Feedback triage</h2><p>Which problem should a notes app fix first? Watch workers classify app reviews and support tickets, then rank fixes by the number of users affected.</p>
+<div class="sample"><div><small>Read</small>3 weeks</div><strong>→</strong><div><small>Classify</small>12 quotes</div><strong>→</strong><div><small>Rank</small>3 fixes</div></div>
+<span>Synthetic data · Offline Python workers · $0</span></div></section>
+<section class="panel padded"><h2>Use your own model</h2><p>Connect Ollama, LM Studio or a cloud provider, then submit your own job with text files and an acceptance check.</p>
+<div class="actions"><a class="button" href="#workers">Manage workers ↗</a></div></section></div></section>`;
+}
+
+export function newerRun(runs, run) {
+  const latest = runs.at(-1);
+  if (!latest || latest.id === run.id) return "";
+  const replay = runs
+    .slice(runs.indexOf(run) + 1)
+    .findLast((r) => r.goal === run.goal && r.check_spec === run.check_spec);
+  const next = replay || latest;
+  const label = replay ? "Newer run for this goal" : "Latest run";
+  return `<a class="newer" href="${runLink(next)}"><span>${label} · <b>${name(next)}</b></span><span>${esc(cap(next.status))} →</span></a>`;
+}
+
+function breadcrumb(run, t) {
+  return `<div class="crumbs label"><button data-action="history">Runs</button> / <a href="${runLink(run)}">${t ? "Run board · " : ""}${esc(run.id)}</a>${t ? " / " + esc(t.role) : ' <button data-action="history" aria-label="Switch runs">⌄</button>'}</div>`;
+}
+function readEvent(e) {
+  try {
+    return { ...e, ...JSON.parse(e.detail) };
+  } catch {
+    return e;
+  }
+}
+export function tasksFor(state, run) {
+  const runs = new Map(state.runs.map((r) => [r.id, r]));
+  const byTask = (rows, key) => {
+    const index = new Map();
+    for (const row of rows || []) {
+      const id = key(row);
+      if (!index.has(id)) index.set(id, []);
+      index.get(id).push(row);
+    }
+    return index;
+  };
+  const history = byTask(
+    state.events,
+    (e) => e.task_id || (e.type === "guidance" && run?.root_task_id),
+  );
+  const calls = byTask(state.attempts, (a) => a.task_id);
+  return state.tasks.map((t) => {
+    const project = !state.events;
+    const current = runs.get(t.run_id) || run;
+    const attempts = calls.get(t.id) || [];
+    const latest = attempts.findLast((a) => a.started_at);
+    const events = (history.get(t.id) || []).map(readEvent);
+    const checks = events.filter((e) => e.type === "check");
+    if (!project && t.status === "needs_test")
+      checks.push(events.findLast((e) => e.type === "test_requested"));
+    const published = events
+      .filter((e) => e.type === "artifact_published")
+      .at(-1);
+    const worker = state.workers.find(
+      (w) => w.id === (t.last_worker || latest?.worker_id || t.worker_id),
+    );
+    const scripted = demo(current) && worker?.kind === "scripted";
+    const root = !t.parent_id,
+      repair = t.id.endsWith("-repair");
+    const documentInfo = t.document && JSON.parse(t.document);
+    const role = documentInfo
+      ? documentInfo.level
+        ? "Summary merge"
+        : "Document section"
+      : root
+        ? "Root task"
+        : repair
+          ? "Repair"
+          : demo(current)
+            ? t.id.endsWith("read-ms")
+              ? "Reader B"
+              : "Reader A"
+            : t.reply_name === "function.js"
+              ? "Function"
+              : "Subtask";
+    const pending =
+      t.last_status === "dispatched" ||
+      attempts.some((a) => a.status === "dispatched");
+    const status =
+      t.status === "repair"
+        ? "ready"
+        : t.status === "waiting"
+          ? "blocked"
+          : t.status === "halted" && pending
+            ? "halting"
+            : t.status;
+    const last = checks.at(-1);
+    const summary =
+      t.status === "waiting" && demo(current) && last && !last.passed
+        ? "Waiting for timestamp repair"
+        : status === "halting"
+          ? "Waiting for in-flight calls"
+          : t.error ||
+            {
+              running:
+                repair && demo(current)
+                  ? "Retrying the two-row fixture"
+                  : (t.last_kind || latest?.kind) === "repair"
+                    ? "Repairing the previous output"
+                    : (t.last_kind || latest?.kind) === "plan"
+                      ? "Planning the page and its checks"
+                      : "Working on the task",
+              checking:
+                events.findLast((e) => e.type === "browser_step")?.action ||
+                "Running acceptance check",
+              needs_test: "Review incomplete · Open for evidence and retest",
+              ready: "Waiting for a worker",
+              done: project
+                ? "Output saved"
+                : last?.passed
+                  ? demo(current) && !root && !repair
+                    ? "Reader fixture passed"
+                    : "Acceptance check passed"
+                  : "Finished without a check",
+            }[status] ||
+            cap(status);
+    return {
+      ...t,
+      run: current,
+      finder: state.finder,
+      files:
+        t.files || (status === "done" && published?.files) || last?.files || [],
+      started: t.started_at || latest?.started_at || t.updated_at,
+      count: t.attempts_made ?? attempts.filter((a) => a.started_at).length,
+      phase:
+        t.status === "waiting"
+          ? "Waiting"
+          : t.status === "repair"
+            ? "Repair queued"
+            : cap(status),
+      status,
+      role,
+      events,
+      attempts,
+      checks,
+      published,
+      summary,
+      scripted,
+      owner: worker?.name || "Unassigned",
+      root,
+      repair,
+    };
+  });
+}
+const laneFor = (t) =>
+  t.status === "done"
+    ? "done"
+    : ["ready", "running", "checking"].includes(t.status)
+      ? "running"
+      : "blocked";
+
+function card(t, project) {
+  const live =
+    !t.recorded && ["running", "checking", "halting"].includes(t.status);
+  return `<article class="card ${t.status}" data-task="${esc(t.id)}" data-status="${esc(t.status)}"><a class="open-task" href="${runLink(t.run, t)}">
+ <small>${esc(project ? t.run.id : t.role)}<span>${esc(t.phase)}</span></small>
+ <h3>${esc(t.title)}</h3><p>${project && !t.root ? name(t.run) : t.root ? "Run owner" : t.document ? t.role : t.scripted ? "Local worker" : "Worker"} · ${esc(t.owner)}</p>
+ <div class="summary">${esc(t.summary)}</div>
+ ${live ? `<div class="elapsed">Attempt ${t.count || 1} · <time data-start="${t.started}"></time></div>` : ""}</a>${project ? downloads(t, true) : ""}</article>`;
+}
+function lanes(tasks, grouped, project = false) {
+  const groups = grouped
+    ? [...new Set(tasks.map((t) => t.owner))]
+    : ["running", "blocked", "done"];
+  return `<div class="lanes ${grouped && groups.length === 1 ? "one" : ""}">${groups
+    .map((key) => {
+      const items = tasks.filter(
+        (t) => (grouped ? t.owner : laneFor(t)) === key,
+      );
+      const title = grouped
+        ? key
+        : key === "blocked" &&
+            (project || items.some((t) => t.status === "needs_test"))
+          ? "Needs attention"
+          : cap(key);
+      const empty = {
+        running: "No work in progress",
+        blocked: "Nothing waiting",
+        done: "Completed tasks appear here",
+      };
+      return `<section class="lane ${grouped ? "running" : key}">
+      <h3>${esc(title)}<span>${items.length}</span></h3>
+      <div class="stack">${items.map((t) => card(t, project)).join("") || `<p class="empty-lane">${empty[key]}</p>`}</div></section>`;
+    })
+    .join("")}</div>`;
+}
+function taskHeading(tasks, grouped, title) {
+  const active = tasks.filter((t) =>
+    ["running", "checking"].includes(t.status),
+  ).length;
+  return `<div class="boardtitle"><h2>${title}</h2><div>${active ? `<span class="pulse">${active} active</span> · ` : ""}${tasks.length} task${tasks.length === 1 ? "" : "s"} · <button class="text" data-action="group">Group by ${grouped ? "worker" : "status"} ﹀</button></div></div>`;
+}
+export function projects(state, grouped) {
+  const tasks = tasksFor(state);
+  const latest = state.runs.at(-1);
+  const active = state.runs.filter((r) => r.status === "running");
+  const current = active.at(-1) || latest;
+  return `<div class="topline"><button class="text" data-action="history">Runs · ${state.runs.length} ⌄</button>
+    <div class="actions"><button data-action="feedback">▶ Watch live demo</button>${opening}</div></div>
+    <h1>Project board</h1>
+    <p class="lead">${active.length ? `${active.length} running · ` : ""}${current ? `${active.length ? "In progress" : "Latest run"} · <a class="current-run" href="${runLink(current)}">${name(current)} →</a>` : "Start a run or watch the Feedback triage demo."}</p>
+    ${current ? documentProgress(current, tasks) : ""}
+    ${taskHeading(tasks, grouped, "All tasks")}${lanes(tasks, grouped, true)}
+    ${!current ? welcome() : ""}`;
+}
+
+// Reconstruct status changes from recorded events. Never enqueue work during playback.
+export function replaySteps(state) {
+  const steps = [];
+  const byId = new Map(state.tasks.map((t) => [t.id, t]));
+  for (const event of state.events.map(readEvent)) {
+    const task = byId.get(event.task_id);
+    if (!task) continue;
+    let status;
+    if (event.type === "task_created") status = "ready";
+    if (event.type === "task_status") status = event.status;
+    if (event.type === "dispatch" && event.attempt?.endsWith("-review"))
+      status = "checking";
+    if (status)
+      steps.push({ id: task.id, status, ts: event.ts, error: event.error });
+  }
+  return steps;
+}
+export function replayBoard(run, tasks, playback, grouped) {
+  const { steps, index, paused } = playback;
+  const states = new Map();
+  for (const step of steps.slice(0, index + 1)) states.set(step.id, step);
+  const cards = tasks
+    .filter((t) => states.has(t.id))
+    .map((t) => {
+      const step = states.get(t.id);
+      return {
+        ...t,
+        status:
+          step.status === "waiting"
+            ? "blocked"
+            : step.status === "repair"
+              ? "ready"
+              : step.status,
+        phase: cap(step.status),
+        recorded: true,
+        summary: step.error || date(step.ts),
+      };
+    });
+  const elapsed = (steps[index].ts - steps[0].ts).toFixed(1);
+  return `<div class="topline">${breadcrumb(run)}<div class="actions">
+    <button data-action="pause">${paused ? "Resume" : "Pause"}</button><button class="primary" data-action="stop-replay">Exit replay</button></div></div>
+    <h1>${name(run)}</h1><p class="lead">Recorded activity · Step ${index + 1} of ${steps.length} · +${elapsed}s</p>
+    <progress aria-label="Replay progress" max="${steps.length}" value="${index + 1}"></progress>
+    ${documentProgress(run, cards)}
+    ${taskHeading(cards, grouped, "Task replay")}${lanes(cards, grouped)}`;
+}
+
+function continueButton(run, tasks) {
+  if (
+    run.status === "running" ||
+    tasks.some((t) => t.status === "halting" || t.check_cmd)
+  )
+    return "";
+  return '<button data-action="continue">Continue</button>';
+}
+
+function feedbackProgress(run, tasks) {
+  const classifiers = tasks.filter((t) => t.digest);
+  const owner = tasks.find((t) => t.root);
+  if (classifiers.length !== 2 || !owner) return "";
+  const result = (t) => {
+    const check = t.checks.at(-1);
+    if (t.status !== "done" || !check?.passed) return esc(t.phase);
+    if (t !== owner) {
+      const labels = check.observed.split(", ");
+      return `<div class="labels">${labels.map((label) => `<span>${esc(label.replace("=", " · "))}</span>`).join("")}</div>`;
+    }
+    const [headline, ...rows] = check.observed.trim().split("\n");
+    return `<div>${esc(headline)}</div>${rows
+      .map((line) => {
+        const percent = line.match(/\((\d+)%\)$/)?.[1];
+        return `<div class="priority"><progress aria-label="${esc(line)}" max="100" value="${percent}"></progress>${esc(line)}</div>`;
+      })
+      .join("")}`;
+  };
+  return `<section class="feedback-track" aria-label="Feedback analysis">
+    ${[...classifiers, owner]
+      .map(
+        (t) => `<a href="${runLink(run, t)}" class="${t.status}">
+      <b>${esc(t.title)} ↗</b><div class="outcome">${result(t)}</div>
+    </a>`,
+      )
+      .join("")}
+  </section>`;
+}
+
+function documentProgress(run, tasks) {
+  const nodes = tasks.filter((t) => t.run_id === run.id && t.document);
+  if (!nodes.length) return "";
+  const levels = new Map();
+  for (const t of nodes) {
+    const { level } = JSON.parse(t.document);
+    if (!levels.has(level)) levels.set(level, []);
+    levels.get(level).push(t);
+  }
+  const consumers = tasks.filter((t) => t.run_id === run.id && t.digest);
+  const summary = [...levels.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([level, items]) => {
+      const count = items.filter((t) => t.status === "done").length;
+      const label = level ? "Merge " + level : "Sections";
+      const live = items.filter((t) =>
+        ["running", "checking"].includes(t.status),
+      ).length;
+      return `<div class="${live ? "working" : ""}"><b>${label}</b> ${count}/${items.length}<progress aria-label="${label}" max="${items.length}" value="${count}"></progress></div>`;
+    })
+    .join("");
+  const ready = nodes.every((t) => t.status === "done");
+  const root = tasks.find((t) => t.run_id === run.id && t.root);
+  return `<section class="panel padded document-progress"><h3>Document processing</h3><div>${summary}</div><p>${ready ? (consumers.length ? `One digest shared by ${consumers.length} tasks` : "Summary ready for the final task") : "Overlapping sections → ordered summaries → final task"}${ready && root && !root.recorded ? ` · <a href="${runLink(run, root)}">Review result and sources →</a>` : ""}</p></section>`;
+}
+
+export function board(run, tasks, grouped) {
+  const active = run.status === "running";
+  const halting = tasks.some((t) => t.status === "halting");
+  return `<div class="topline">${breadcrumb(run)}<div class="actions">${continueButton(run, tasks)}${active ? '<button class="text" data-action="halt">Halt run</button>' : '<button data-action="replay">▶ Replay activity</button>'}${opening}</div></div>
+ <h1>${name(run)}</h1>${brief(run.title || run.goal.includes("\n") ? run.goal : run.check_spec || "Run overview")}
+ ${downloads(tasks.find((t) => t.root))}
+ <section class="panel metrics">
+ ${
+   run.cloud_budget === null
+     ? `<div><small>Provider billing</small>Cost unknown</div><div><small>Dollar cap</small>None</div>`
+     : `<div><small>Cloud spent / cap</small>${money(run.budget_charged)} / ${money(run.cloud_budget)}</div>
+ <div><small>Reserved</small>${money(run.budget_reserved)}</div>`
+ }
+ <div><small>Calls used</small>${run.calls_made}${run.max_calls === null ? " · Unlimited" : " of " + run.max_calls}</div>
+ <div><small>${active ? "Time left" : "Run status"}</small>${active ? '<span id="timer">—</span>' : halting ? "Halting" : cap(run.status)}</div>
+ </section>
+ ${run.error ? `<p class="alert">${esc(run.error)}</p>` : ""}
+ ${documentProgress(run, tasks)}
+ ${run.id.startsWith("feedback-") ? feedbackProgress(run, tasks) : ""}
+ ${taskHeading(tasks, grouped, "Task board")}${lanes(tasks, grouped)}`;
+}
+
+function downloads(task, compact = false) {
+  if (
+    !task?.files.length ||
+    task.recorded ||
+    !["done", "needs_test", "failed", "blocked"].includes(task.status)
+  )
+    return "";
+  const ready = task.status === "done";
+  return `<div class="downloads ${compact ? "compact" : "panel"}">
+    ${compact ? "" : `<b>${ready ? "Result" : "Candidate · not verified"}</b>`}
+    ${task.files
+      .map((file) => {
+        const query = new URLSearchParams({
+          run_id: task.run.id,
+          path: file,
+          download: "1",
+        });
+        const raw = file.split("/").at(-1);
+        const filename = esc(raw);
+        const url =
+          "/api/artifact/" + encodeURIComponent(raw) + "?" + esc(query);
+        if (task.finder) {
+          const args = `data-run="${esc(task.run.id)}" data-file="${esc(file)}"`;
+          return `<div class="file-actions">
+            <button class="primary" data-action="download" ${args} title="Save to ~/Downloads/Myrmia">↓ Download ${filename}</button>
+            <button class="text" data-action="reveal" ${args} aria-label="Show ${filename} in Finder">Show in Finder</button>
+          </div>`;
+        }
+        return `<a class="button primary" download="${filename}" href="${url}">↓ Download ${filename}</a>`;
+      })
+      .join("")}
+    ${!compact && task.status === "needs_test" ? link(task.run, task.files[0], "View source") : ""}
+    ${compact && !ready ? "<small>Candidate</small>" : ""}
+  </div>`;
+}
+
+function link(run, file, label) {
+  if (!file) return "";
+  const query = new URLSearchParams({ run_id: run.id, path: file });
+  return `<a target="_blank" rel="noopener" href="/api/artifact?${esc(query)}">${esc(label || file.split("/").at(-1))} ↗</a>`;
+}
+
+function timeline(t, example) {
+  const entries = [];
+  function add(title, subtitle, status = "running") {
+    entries.push(
+      `<li class="${status}"><b>${esc(title)}</b><p>${esc(subtitle)}</p></li>`,
+    );
+  }
+  let version = 0;
+  for (const event of t.events) {
+    if (event.type === "continued")
+      add("Continued", "Previous status · " + cap(event.previous));
+    if (event.type === "document_lookup") {
+      const link = runLink(t.run, { id: t.run.id + ":" + event.node });
+      entries.push(
+        `<li class="checking"><b>Read ${esc(event.kind)} · ${esc(event.bytes)} bytes</b><p><a href="${link}">${esc(event.source)} ↗</a></p></li>`,
+      );
+    }
+    if (event.type === "openjev")
+      add(
+        "OpenJev Flash",
+        (event.planning_allowed ? "Asked the planner" : "One writer") +
+          (event.score == null
+            ? " · no score"
+            : " · " + event.label + " " + event.score.toFixed(3)),
+      );
+    if (event.type === "routing") {
+      const score =
+        event.score == null ? "" : " · score " + event.score.toFixed(3);
+      const plan = event.planning_allowed ? "Planning allowed" : "One author";
+      add(
+        event.reason === "accepted"
+          ? "Routed to " + event.worker
+          : "Fallback to " + event.worker,
+        (event.label || "Unrecognized") +
+          score +
+          " · " +
+          event.reason +
+          " · " +
+          plan,
+      );
+    }
+    if (event.type === "plan_fallback")
+      add("Using original brief", event.reason);
+    if (event.type === "function_repair")
+      add("Revising " + event.signature, event.reason);
+    if (event.type === "page_plan") {
+      const parts = event.functions.map((f) => f.signature);
+      add(
+        "Page plan",
+        parts.length
+          ? "Split · " + parts.join(" · ")
+          : event.decision === "fallback"
+            ? "Invalid plan · Falling back to one author."
+            : "One author owns the page.",
+      );
+      if (event.reason) add("Why this plan", event.reason);
+      if (event.design) add("First view", event.design);
+      if (event.checks) add("Suggested browser checks", event.checks);
+    }
+    if (event.type === "browser_step")
+      entries.push(
+        `<li class="checking"><details><summary>${esc(event.action)}</summary><p>${esc(event.observation)}</p></details></li>`,
+      );
+    if (event.type === "test_observation")
+      add("Browser test observation", event.note);
+    if (event.type === "test_requested")
+      add(
+        "Browser test incomplete",
+        event.evidence === "Test this page in a browser and record the result."
+          ? "Waiting for a browser review."
+          : event.evidence,
+        "blocked",
+      );
+    if (event.type === "check") {
+      version++;
+      if (event.passed === null)
+        add("Output saved", "No acceptance check defined");
+      else if (!event.passed)
+        add(
+          "Check failed on v" + version,
+          example && event.observed
+            ? "Observed " + event.observed.replace(" → ", " before ") + "."
+            : event.evidence,
+          "blocked",
+        );
+      else
+        add(
+          t.root ? "Root check passed" : "Check passed",
+          example
+            ? "Run owner published report v" + version + "."
+            : event.evidence,
+          "done",
+        );
+    }
+    if (
+      event.type === "dispatch" &&
+      t.attempts.find((a) => a.id === event.attempt)?.kind === "repair"
+    )
+      add("Repair started", "The worker received the failed check.");
+    if (event.type === "ack")
+      add("Guidance acknowledged", `Rev ${event.revision} · ${event.note}`);
+    if (
+      event.type === "guidance" &&
+      !t.events.some((e) => e.type === "ack" && e.revision === event.revision)
+    )
+      add("Guidance pending", event.note);
+    if (event.type === "blocked") add("Task blocked", event.reason, "blocked");
+    if (event.type === "attempt_failed")
+      add("Attempt failed", event.error, "blocked");
+    if (event.type === "late_return")
+      add("Late result ignored", "The branch was closed.", "halted");
+    if (
+      event.type === "dispatch" &&
+      version > 0 &&
+      t.checks[version - 1]?.passed === false &&
+      t.attempts.find((a) => a.id === event.attempt)?.kind === "integrate"
+    )
+      add(
+        "Repair returned",
+        example && t.scripted
+          ? "Worker converted 2 s to 2,000 ms."
+          : "Checking the revised output.",
+      );
+  }
+  if (
+    !entries.length ||
+    (["running", "checking", "halted", "halting"].includes(t.status) &&
+      !(
+        t.status === "checking" &&
+        t.events.some((e) => e.type === "browser_step")
+      ))
+  )
+    add(cap(t.status), t.summary, t.status);
+  return entries.join("");
+}
+
+export function detail(run, t, tasks) {
+  const example = demo(run) && t.root;
+  const expected = t.expected && JSON.parse(t.expected);
+  const checks = t.checks
+    .map(
+      (c, i) => `<tr>
+ <td>${link(run, c.files?.[0], (example ? "report" : "output") + " v" + (i + 1)) || "v" + (i + 1)}</td>
+ <td>${esc(c.browser || c.type === "test_requested" ? "See browser activity" : c.observed || c.evidence)}</td>
+ <td>${c.passed === null ? badge("ready", "Unchecked") : c.passed ? badge("done", "Passed") : badge("blocked", c.type === "test_requested" ? "Needs testing" : "Failed")}</td></tr>`,
+    )
+    .join("");
+  const last = t.checks.at(-1),
+    done = t.status === "done";
+  const files = (done ? t.published?.files : null) || last?.files || [];
+  const inputs = t.events.find((e) => e.type === "inputs")?.files || [];
+  const related = tasks.filter(
+    (o) => o.id === t.parent_id || o.parent_id === t.id || o.id === t.digest,
+  );
+  const calls =
+    t.attempts.filter((a) => a.started_at).length +
+    t.events.filter((e) => e.type === "tool_round").length;
+  const total = (key, filter) =>
+    money(t.attempts.filter(filter).reduce((s, a) => s + (a[key] || 0), 0));
+  const controls =
+    run.status === "running" ||
+    (run.status === "completed" &&
+      run.cloud_budget !== null &&
+      !tasks.some((t) => t.check_cmd) &&
+      (run.max_calls === null || run.calls_reserved < run.max_calls) &&
+      (!run.deadline || run.deadline > Date.now() / 1000));
+  return `<div class="topline">${breadcrumb(run, t)}<div class="actions">
+ ${continueButton(run, tasks)}
+ ${t.root && run.status === "failed" && !inputs.length && tasks.length === 1 && t.worker_id && !t.check_cmd && t.check_spec ? '<button data-action="retry">Try again</button>' : ""}
+ ${(controls && !["blocked", "halting", "halted"].includes(t.status)) || (t.status === "blocked" && run.status === "running") ? '<button data-action="guide">Guide</button>' : ""}
+ ${run.status === "running" && !["done", "halting", "halted", "failed"].includes(t.status) ? '<button class="danger" data-action="halt">Halt</button>' : ""}</div></div>
+ <div class="heading"><h1>${esc(t.title)}</h1>${badge(t.status)}</div>
+ ${downloads(t)}
+ ${
+   t.status === "needs_test"
+     ? `<div class="actions review-actions"><button class="primary" data-action="browser-test">Run browser agent</button><button class="text" data-action="result">Manual review</button></div>
+ <div class="alert review-note"><b>Browser review pending</b> ${reviewNote(last?.evidence)}${t.exports?.length ? `<br>Expected files · ${t.exports.map(esc).join(", ")}` : ""}</div>`
+     : ""
+ }
+ <p class="lead"><a href="${runLink(run)}">${name(run)}</a> / Owner: ${esc(t.owner)}</p>
+ ${t.status === "blocked" && last ? `<p class="alert">${esc(t.summary)}</p>` : ""}
+ <div class="split">
+ <section class="panel check"><h3 class="ribbon">Acceptance check</h3>
+ <div class="padded">${(t.check_spec || t.goal).includes("\n") ? formatted(t.check_spec || t.goal) : `<h2>${esc(t.check_spec || t.goal)}</h2>`}
+ ${brief(example ? "Fixture: A records 2 s. B records 1,500 ms." : t.check_spec ? t.goal : expected ? "Exact file contents" : t.check_cmd ? "Executable check" : t.document ? `Summary must contain text and fit within ${JSON.parse(t.document).limit} UTF-8 bytes.` : "No check defined")}
+ ${checks ? `<table class="${example ? "fixture" : ""}"><thead><tr><th>Artifact</th><th>${example ? "Observed order" : "Observed output"}</th><th>Check</th></tr></thead><tbody>${checks}</tbody></table>` : `<p class="alert">${esc(t.summary)}</p>`}
+ ${example ? '<p class="expected">Expected order</p><h3>B (1,500 ms), then A (2,000 ms)</h3>' : expected ? `<p class="expected">Expected · ${esc(expected.name)}</p><pre>${esc(expected.content)}</pre>` : ""}</div></section>
+ <section class="panel padded activity"><h3>Activity</h3><ol>${timeline(t, example)}</ol></section>
+ </div>
+ ${
+   last && t.status !== "needs_test"
+     ? `<section class="artifacts"><b>${done && last.passed ? (last.manual || last.browser ? "Browser-tested artifacts" : t.document ? "Summary · length checked" : t.check_spec && !t.expected && !t.check_cmd ? "Model-reviewed artifacts" : "Verified artifacts") : done ? "Artifacts" : "Latest candidate"}</b>
+ ${files.map((f) => link(run, f)).join("")}${link(run, last.check, `check-v${t.checks.length}.txt`)}
+ <span>${run.cloud_budget === null ? "Provider billed · cost unknown" : "Cloud spent " + total("actual_cost", () => true)}</span></section>`
+     : ""
+ }
+ <div class="row under"><a href="${runLink(run)}">← Task board</a>
+ <span>${calls} ${calls === 1 ? "call" : "calls"} · ${run.cloud_budget === null ? "No dollar cap" : total("est_cost", (a) => ["dispatched", "reserved"].includes(a.status)) + " reserved"}</span></div>
+ ${
+   t.source_notes
+     ? `<details class="panel padded source-notes"><summary>Compare with source excerpts</summary>
+ <p>Selected passages from the original files. Check important claims against the full text.</p>
+ <pre>${esc(t.source_notes)}</pre>${inputs.map((f) => link(run, f)).join(" ")}</details>`
+     : ""
+ }
+ <details class="panel padded"><summary>Inputs, dependencies and check history</summary>
+ ${formatted(t.goal)}
+ ${inputs.map((f) => link(run, f)).join(" ")}
+ ${related.map((o) => `<p>${o.id === t.parent_id ? "Parent" : o.id === t.digest ? "Shared digest" : "Dependency"} · <a href="${runLink(run, o)}">${esc(o.title)} →</a></p>`).join("")}
+ ${t.checks.map((c, i) => `<p>v${i + 1} · ${(c.files || []).map((f) => link(run, f)).join(" ")} ${link(run, c.check, "Evidence")} · ${esc(c.evidence)}</p>`).join("")}
+ </details>`;
+}
+
+export function workers(state) {
+  const list = state.workers.filter((w) => w.kind !== "scripted");
+  return `<div class="topline"><div class="label">Local controller</div><div class="actions"><button data-action="server">＋ External server</button><button data-action="cloud">＋ Add cloud worker</button><button data-action="add" class="primary">＋ Local model</button></div></div>
+ <h1>Workers</h1><p class="lead">Local models run in LM Studio or Ollama. Connect OpenAI, Anthropic or Hugging Face, or add a server over SSH. Remote workers require explicit selection.</p>
+ <div class="registry">${
+   list
+     .map((w) => {
+       const test = w.last_test && JSON.parse(w.last_test);
+       return `<section class="panel padded"><div class="row"><h3>${esc(w.name)}</h3>${badge(w.enabled ? "done" : "ready", w.enabled ? "Enabled" : "Disabled")}</div>
+ <p>${esc(w.endpoint || w.kind)} · ${w.provider ? esc(w.provider === "ssh" ? "SSH agent" : { keychain: "Myrmia Keychain", existing: "Existing Keychain", env: "Environment" }[w.credential_source]) + " · " : ""} ${w.est_cost_per_call === null ? "Unknown cost" : money(w.est_cost_per_call) + " per call"}</p>
+ <div class="row"><div class="actions">
+ <button data-action="tier" data-id="${esc(w.id)}">Tier ${w.tier} ⌄</button>
+ <button data-action="enable" data-id="${esc(w.id)}">${w.enabled ? "Disable" : "Enable"}</button>
+ ${w.local || w.provider ? `<button class="primary" data-action="test" data-id="${esc(w.id)}">Test · ${w.provider === "ssh" ? "SSH" : w.provider ? "cloud" : "$0"}</button>` : ""}</div>
+ <span>${test ? `${test.ok ? "Passed" : "Failed"} · ${esc(test.latency_s)}s · ${date(w.last_tested_at)}` : "Untested"}</span></div>
+ ${test && !test.ok ? `<p class="alert">${esc(test.error || test.content)}</p>` : ""}</section>`;
+     })
+     .join("") ||
+   `<section class="panel padded"><h2>Connect your first worker</h2><p>Start Ollama or LM Studio on this computer to discover available models.</p><button data-action="add">Discover models →</button></section>`
+ }</div>`;
+}

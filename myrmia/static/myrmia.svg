@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Myrmia</title>
+  <desc id="desc">Hovering short-tailed woodstar with a berry throat and two swept emerald wings.</desc>
+  <rect x="2" y="2" width="124" height="124" rx="34" fill="#fffaf0"/>
+  <path fill="#77ceab" d="M60 72Q40 45 52 12Q76 39 69 65Z"/>
+  <path fill="#103d38" d="M88 48L121 43L89 55ZM55 82L36 111L54 104L61 91Z"/>
+  <path fill="#0b795f" d="M52 92Q42 73 57 63Q65 59 67 49C72 29 96 34 98 50Q88 55 88 65Q86 86 52 92Z"/>
+  <path fill="#103d38" d="M97 50Q86 44 75 50L65 54Q73 55 80 60L90 58Z"/>
+  <path fill="#d93671" d="M72 56Q82 61 94 53Q91 69 78 78Z"/>
+  <path fill="#ff88a1" d="M78 63L91 58Q88 64 81 67Z"/>
+  <path fill="#fffaf0" d="M46 92L44 82Q59 69 66 55Q77 61 78 78Q68 90 46 92Z"/>
+  <path fill="#103d38" d="M17 24Q27 72 56 78L28 97Q65 96 76 70Q59 37 17 24Z"/>
+  <path fill="#0b926f" d="M17 24Q34 60 73 68Q58 35 17 24Z"/>
+  <path fill="#77ceab" d="M17 24Q40 45 66 55Q51 31 17 24Z"/>
+  <path fill="#fffaf0" d="M68 54L79 50L74 55Z"/>
+  <circle cx="85" cy="46" r="4.4" fill="#fffaf0"/>
+  <circle cx="85.7" cy="46" r="2.9" fill="#103d38"/>
+</svg>

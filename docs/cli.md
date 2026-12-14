@@ -1,0 +1,65 @@
+# Command line
+
+Use `python3 -m myrmia` from the checkout, or install with `python3 -m pip install -e .` in a virtual environment for the `myrmia` command.
+
+```sh
+python3 -m myrmia demo feedback
+python3 -m myrmia status
+python3 -m myrmia workers list
+python3 -m myrmia submit --help
+```
+
+Run `myrmia openjev status` to check support for the [local planning helper](routing.md#openjev-flash). Use `myrmia openjev install` to download it ahead of time.
+
+Use `myrmia ask "Your question"` to print a reviewed answer. Add `--input notes.txt` for a text file. `myrmia chat-server` runs the [local chat endpoint](prompt.md#plug-into-an-existing-chat-client). Both commands accept `--worker`, `--no-plan`, `--max-calls`, `--deadline` and `--allow-cloud`.
+
+[Feedback triage](board.md#inside-feedback-triage) ranks fixes by the number of users affected. The 14-call offline example uses Python for every task. Add `--workers lmstudio` or `--workers ollama` to classify the reviews and tickets with the first chat model discovered on that service. Python handles extraction, merging and ranking.
+
+Use `myrmia submit "Combine counts" --plan plan.json --wait` for a trusted task tree of your own. The [delegation example](tutorials.md#2-delegate-the-site-counts) builds the same plan structure in Python.
+
+For cloud workers, choose `--source existing` for a shared Keychain item, `keychain` for a Myrmia item or `env` for the environment. Use `python3 -m myrmia keys set --provider openai` to enter a new key at a hidden prompt, adding `--replace` to rotate it. For example, with an existing shared item, replace MODEL_ID with a discovered chat model. The last two commands authorize provider charges.
+
+```sh
+python3 -m myrmia keys list
+python3 -m myrmia workers discover --provider openai --source existing
+python3 -m myrmia workers add --id cloud-chat --provider openai --source existing --model MODEL_ID
+python3 -m myrmia workers test --id cloud-chat --allow-cloud
+python3 -m myrmia submit "Draft a two-line welcome" --worker cloud-chat --allow-cloud \
+  --check "Exactly two lines" --deadline 2m --max-calls 2 --wait
+```
+
+For a job with an executable check, replace WORKER_ID with the ID from `workers list`. In a fresh directory, create two input files and submit the job.
+
+```sh
+printf 'event,time_s\nA,2\n' > seconds.csv
+printf 'event,time_ms\nB,1500\n' > milliseconds.csv
+python3 -m myrmia submit "Merge both inputs into report.csv in chronological order with event,time_ms columns" \
+  --worker WORKER_ID --input seconds.csv --input milliseconds.csv \
+  --check-cmd "printf 'event,time_ms\\nB,1500\\nA,2000\\n' | diff - report.csv" \
+  --cloud-budget 0 --deadline 10m --max-calls 8 --wait
+```
+
+For unlimited calls use `--unlimited-calls` in place of `--max-calls`. Omit `--deadline` for no deadline. A plain submission with a pinned chat worker and UTF-8 inputs uses the same automatic document planning as the board. Explicit CLI plans and shell checks retain their own workspace and input rules.
+
+`submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.
+
+## Command reference
+
+Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcommand accepts `--help`.
+
+| Command | Options and behavior |
+| --- | --- |
+| `serve` | `--host` accepts localhost or 127.0.0.1. `--port` defaults to 8377. |
+| `demo [feedback]` | Rank customer issues. Uses offline Python workers and an 18-call limit. Specify `--max-calls` to change it. `--workers auto` tries local models first. |
+| `demo merge-csv` | `--workers scripted` is offline. Alternatives are `auto`, `lmstudio` and `ollama`. The demo waits and defaults to eight calls. |
+| `submit GOAL` | `--worker ID`, repeated `--input PATH`, `--check TEXT`, `--check-cmd COMMAND` or `--plan JSON_PATH`. Use a trusted command or plan only. |
+| Run limits | `--max-calls N` or `--unlimited-calls`, `--deadline DURATION`, `--cloud-budget USD` or `--allow-cloud` for a single pinned provider. `--wait` and `--timeout SECONDS` control inline execution. An inline controller timeout can fail a run. |
+| `status [RUN_ID]`, `artifacts RUN_ID` | Inspect run history, task state and files, including intermediate versions. |
+| `guide RUN_ID --note TEXT`, `halt RUN_ID` | Optionally scope to `--task ID`. Use the board or Python to continue a stopped run or reauthorize remote work. |
+| `keys list`, `keys set` | Save a Keychain item interactively with `--provider ID` and optional `--replace`. |
+| `workers list`, `workers discover` | Discovery accepts `--endpoint URL` (default LM Studio), or `--provider ID --source existing`. Alternatives are `env` and `keychain`. |
+| `workers add` | Set `--id`, `--model`, optional `--name`, `--tier` and `--disabled`. For local workers set `--endpoint` and `--cost 0`. For hosted workers set provider and source. |
+| `workers enable --id ID` | Add `--disabled` to disable. |
+| `workers test --id ID` | Authorize remote tests with `--allow-cloud`. |
+
+Advanced local worker options include `--kind openai`, `scripted` or `cli`, `--capabilities` (comma separated), and `--cmd-template`. The CLI adapter uses `{prompt}`, `{prompt_file}` and `{workspace}` substitutions. The external program controls its own tools and permissions. Only run trusted programs. Use the [Python API](python.md) for custom callbacks and [Workers](workers.md) for SSH setup.

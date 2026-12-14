@@ -1,69 +1,79 @@
-> [!IMPORTANT]
-> **Sippy is in the brainstorming phase. The product does not exist yet.** The walkthrough, commands, and screenshots below show the proposed experience. [Help shape Sippy in issue #1](https://github.com/ContextLab/sippy/issues/1) or [read the contributing guide](CONTRIBUTING.md).
+<img src="https://raw.githubusercontent.com/ContextLab/myrmia/main/myrmia/static/myrmia.svg" width="104" height="104" alt="Myrmia logo">
 
-<img src="docs/assets/sippy.svg" width="128" height="128" alt="Sippy, a smiling bubble tea with three tapioca pearls connected in a task tree">
+# Myrmia
 
-# Sippy
+Myrmia helps small models tackle bigger jobs. Give it a goal and a way to check the answer. It can divide the work among agents, use Python for exact calculations and retry a failed step. Follow each task on the live board or run everything from Python.
 
-Give an AI agent a job, a way to check its work, and a spending limit. Sippy routes the job to a local model or a hosted worker. That worker can finish it in one pass, ask for a hint, or delegate pieces that can be checked independently. You get the finished artifact and the evidence that it passed. If the run gets stuck, you get the work so far, the failed check or blocker, and what it would take to continue.
+**Python 3.10+** · macOS or Linux · Offline examples need no API keys
 
-- **Put idle hardware to work.** Run entirely on your laptop, add a GPU server, or use hosted workers. Set a $0 cloud budget for a local job. Track GPU time and queue delays separately from API spend.
-- **Set one budget for the whole job.** Before dispatch, Sippy reserves enough for the chosen route, including fallback and final verification. Sibling tasks draw from the same limit. A hard cash cap rules out workers whose maximum charge is unknown.
-- **Buy help where it counts.** A worker can ask a specialist one focused question, hand over a difficult step, or split independent work. One owner puts the pieces together and runs your original check on the assembled result.
-- **See what each worker is doing.** Open a card on the local board to inspect its inputs, output, latest check, and reserved and spent budget. Leave guidance or halt a task and its descendants.
+## Get started
 
-## Quick start · merge two instrument exports
+[Try the board offline](#try-the-board) or [install Myrmia](https://github.com/ContextLab/myrmia/blob/main/docs/install.md) and connect a worker.
 
-One instrument timestamps events in seconds and another in milliseconds. You want one CSV in time order. The two-row example below makes a units mix-up easy to spot.
-
-**1. Connect a local worker.** In the local board’s **Workers** view, add your running Ollama or LM Studio endpoint. Pick a discovered model, review the cost shown for its capability test, and run the test. Its dated result tells you which features work for that model on that endpoint.
-
-**2. Give Sippy a small job with a check.** Create the two inputs in an empty directory.
-
-```sh
-printf 'event,time_s\nA,2\n' > seconds.csv
-printf 'event,time_ms\nB,1500\n' > milliseconds.csv
-```
-
-Submit the two files through the board or use the proposed CLI below. The budget allows local compute and caps cloud spend at zero.
-
-```sh
-sippy submit "Merge the instrument exports into report.csv in chronological order" \
-  --input seconds.csv --input milliseconds.csv \
-  --check "The columns are event,time_ms and the rows are B,1500 then A,2000" \
-  --cloud-budget 0 --deadline 10m --max-calls 8
-```
-
-**3. Inspect the result.** Open the run on the board, or pass the run ID printed by `submit` to `sippy status` and `sippy artifacts`. In a successful run, the artifacts include this report and the check result for that exact version.
-
-```csv
-event,time_ms
-B,1500
-A,2000
-```
-
-### Inside the run
-
-In this split-route mockup, both CSV readers passed their individual checks. The assembled report still put A first. The owner keeps the root task open and sends the two offending rows back for repair.
-
-![Run board mockup showing two completed readers, a blocked root task, and one local worker repairing the timestamps. Cloud spend is zero.](docs/assets/run-board.png)
-
-Open the root card to see what changed. In the second mockup, the owner acknowledged a note about units, reran the original check, and published version 2. The failed version stays in the history.
-
-![Task detail mockup comparing the failed A-before-B order in version 1 with the verified B-before-A order in version 2, with links to the report and its check.](docs/assets/acceptance-check.png)
-
-Use **Guide** to leave a note. The owner acknowledges it and rechecks the work it affects. **Halt** immediately closes the selected branch to new work and prevents late results from being merged. The card shows **Halting** while running attempts are accounted for. A remote call already in flight may still incur a charge.
-
-## Bring your workers
-
-| Worker | How Sippy uses it |
+| Where to run | Setup |
 | --- | --- |
-| Ollama and LM Studio | Connect a local machine or a configured GPU server. Sippy manages the tool loop. The serving runtime handles Metal or CUDA, and models sharing a GPU share its capacity. |
-| Hugging Face Inference Providers | Select and test a model/provider pair. Sippy manages the tool loop and checks whether the route fits your data and spending limits. |
-| Claude Code, Codex, and Google Antigravity (`agy`) | Give the coding CLI a scoped job through its supported interface and collect its events and artifacts. Each adapter uses the account modes and workflows its provider permits. |
+| Your computer | [LM Studio or Ollama](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#find-local-models) |
+| Hosted API | [OpenAI, Anthropic, Gemini, OpenRouter or Hugging Face](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#connect-a-cloud-model) |
+| Your server | [SSH](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#connect-over-ssh) or a [Hugging Face endpoint](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#dedicated-hugging-face-endpoint) |
 
-Edit model tiers in **Workers** to express your preferences. Sippy considers the tools a job requires, where its data may go, available capacity, and how each eligible worker has performed on similar jobs. A calling agent gets the same controls as the board through `submit`, `status`, `artifacts`, `guide`, and `halt`.
+## Ask Myrmia
 
-## Help shape Sippy
+With a local model running, try `myrmia ask "Why does the Moon have phases?"` or use `import myrmia` and call `myrmia.ask("Why does the Moon have phases?")` in Python. Myrmia checks the answer before returning it. The default limit is 16 calls and 10 minutes. With local Ollama, [planning can download OpenJev Flash](https://github.com/ContextLab/myrmia/blob/main/docs/routing.md#openjev-flash) (5.6 GB, CC BY-NC 4.0). Set `MYRMIA_OPENJEV=off` to opt out.
 
-Have a task where a small local model does most of the work but sometimes needs help? Share a small example, what a correct result looks like, and what you would let the run spend. [Contributing guide](CONTRIBUTING.md) · [Design discussion](https://github.com/ContextLab/sippy/issues/1) · [MIT license](LICENSE)
+[Choose a default model](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#how-myrmia-chooses-a-worker), [connect a chat client](https://github.com/ContextLab/myrmia/blob/main/docs/prompt.md#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://github.com/ContextLab/myrmia/blob/main/docs/gallery.md).
+
+## Try the board
+
+From a source checkout, run
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+myrmia serve
+```
+
+Open the [project board](http://127.0.0.1:8377/#board) and choose **Watch live demo**. The demo uses 12 synthetic comments about a note-taking app. Four mention sync problems, four mention search and four mention exports. Which fix would help the most users?
+
+![The project board tracking the two feedback classification tasks](https://raw.githubusercontent.com/ContextLab/myrmia/main/docs/assets/board.png)
+
+Open the review and support tasks to see how the agents classified each comment. Then open **Rank product fixes** and download `priorities.txt`. Each comment represents a group of users. Counting people breaks the three-way tie.
+
+## Run the same analysis in Python
+
+```python
+from tempfile import TemporaryDirectory
+from myrmia import Client
+
+with TemporaryDirectory() as folder, Client(folder) as client:
+    run = client.feedback().wait(timeout=30)
+    assert run.status == "completed", run.snapshot()["run"]["error"]
+    print(run.artifacts()[0].read_text(), end="")
+```
+
+```text
+Top priority: Fix sync (60 of 120 users)
+1. Fix sync: 60 users (50%)
+2. Improve search: 36 users (30%)
+3. Repair exports: 24 users (20%)
+```
+
+Run `myrmia demo feedback` to save this analysis locally. Add `--workers ollama` or `--workers lmstudio` to let a local model classify the comments. Python still counts users and checks the answer. [Follow the steps](https://github.com/ContextLab/myrmia/blob/main/docs/harness.md#task-harness).
+
+## Read a collection of books
+
+In [The Wonderful Wizard of Oz](https://www.gutenberg.org/ebooks/55), the Tin Woodman thinks a Munchkin girl is still waiting for him. Who was she, and whom did she actually marry? The answer is in [The Tin Woodman of Oz](https://www.gutenberg.org/ebooks/960), eleven books later.
+
+Run [`python examples/books.py`](https://github.com/ContextLab/myrmia/blob/main/examples/books.py) to follow the clues through both novels. Add `--full` to search all [14 books](https://github.com/ContextLab/myrmia/blob/main/examples/oz/README.md) offline. Myrmia [splits long text into overlapping sections](https://github.com/ContextLab/myrmia/blob/main/docs/harness.md#document-harness) and combines summaries in stages. Workers can reopen the original passages to check details.
+
+**When does splitting help?** With Python finding passages and adding citations, Llama 3B answered [14 of 16 Oz questions](docs/oz-results.md) with supporting evidence. On [HotpotQA](docs/benchmark.md#a-harder-test-with-hotpotqa), splitting the articles among readers cost Qwen 14 exact answers on 64 questions. [Compare accuracy and token use](docs/frontier.md) or [train a router](docs/routing.md) to choose a worker for each request.
+
+## Use your own agents and inputs
+
+- [Register a model from Python](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#register-from-python) or [use a Python function or command-line program](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#run-your-own-code).
+- [Draft a plan on the board](https://github.com/ContextLab/myrmia/blob/main/docs/board.md), [submit a job in Python](https://github.com/ContextLab/myrmia/blob/main/docs/python.md) or [use the CLI](https://github.com/ContextLab/myrmia/blob/main/docs/cli.md).
+- [Explore the examples](https://github.com/ContextLab/myrmia/tree/main/examples), [choose a check](https://github.com/ContextLab/myrmia/blob/main/docs/checks.md) or [resume a stopped run](https://github.com/ContextLab/myrmia/blob/main/examples/resume.py).
+
+## Documentation and contributing
+
+See [installation and upgrades](https://github.com/ContextLab/myrmia/blob/main/docs/install.md), [building the full documentation](https://github.com/ContextLab/myrmia/blob/main/docs/development.md) and the [contributor guide](https://github.com/ContextLab/myrmia/blob/main/CONTRIBUTING.md). Myrmia is licensed under the [MIT License](https://github.com/ContextLab/myrmia/blob/main/LICENSE). The bundled Outfit font uses the [SIL Open Font License](https://github.com/ContextLab/myrmia/blob/main/myrmia/static/fonts/OFL.txt).

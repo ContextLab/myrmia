@@ -1,0 +1,284 @@
+"""The prompt interface uses the same persisted, reviewed tasks as the board."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+from collections.abc import Mapping
+from os import PathLike
+
+from . import board, openjev, planning, webplan
+from .api import Client, Job, LM_STUDIO, OLLAMA
+from .documents import DocumentOptions
+from .routing import Router
+
+
+class PromptError(RuntimeError):
+    """A prompt stopped without an accepted answer. Reopen run_id with Client.run."""
+
+    def __init__(self, run):
+        self.run_id = run.id
+        self.status = run.status
+        reason = run.snapshot()["run"]["error"]
+        if not reason:
+            reason = next(
+                (
+                    e["detail"]["evidence"]
+                    for e in reversed(run.events())
+                    if e["type"] == "test_requested"
+                ),
+                "No accepted output",
+            )
+        super().__init__(f"{self.run_id} ({self.status}) — {reason}")
+
+
+def local_default(client):
+    """Use an enabled local model, then probe loopback servers without installing anything."""
+    rows = client.workers()
+    local = [w for w in rows if w["enabled"] and board.local_worker(w)]
+    if local:
+        return min(local, key=lambda w: (w["tier"], w["name"], w["id"]))["id"]
+    for endpoint in (LM_STUDIO, OLLAMA):
+        try:
+            available = client.discover(endpoint=endpoint)
+        except (OSError, KeyError, TypeError, ValueError):
+            continue
+        for model in available:
+            if not any(
+                w["model"] == model and (not w["enabled"] or w["endpoint"] == endpoint)
+                for w in rows
+            ):
+                return client.add_worker(model, endpoint=endpoint)
+    raise ValueError("Start a local chat model in LM Studio or Ollama, or select a worker.")
+
+
+def web_parts(prompt):
+    """Give the implementer two independently checked, concrete handoffs."""
+    return [
+        dict(
+            goal=f"{role}\n\nOriginal creative brief:\n{prompt}\n\n"
+            "Return only your handoff to the developer, up to 300 words. "
+            "Honor the brief's exact names, selectors and constraints. Do not build the page.",
+            check=criterion,
+        )
+        for role, criterion in [
+            (
+                "Specify the behavior. Supply concise pseudocode for the core operation, "
+                "including initial state, updates and rendering. Trace a normal interaction "
+                "and a boundary case with concrete expected results. Include recovery or "
+                "undo semantics and export integrity where requested.",
+                "Review the handoff on paper. Independently work through its examples. "
+                "Check that the transitions and expected results agree with the brief, "
+                "including the boundary case. Flag any contradictions.",
+            ),
+            (
+                "Design the interface. Give a distinctive visual concept grounded in the "
+                "brief, a layout at desktop and 360px, and reusable CSS declarations for "
+                "type, colors, spacing and the main visual. Specify how controls communicate "
+                "state, focus and feedback while remaining readable and easy to touch.",
+                "Review the proposed design only. Check how its visual hierarchy, concrete "
+                "CSS and control placement serve this particular brief, including narrow "
+                "screens and legible state changes. Reject generic design advice.",
+            ),
+        ]
+    ]
+
+
+def complete(
+    client,
+    prompt,
+    *,
+    worker,
+    files,
+    check,
+    format,
+    max_calls,
+    deadline,
+    allow_cloud,
+    documents,
+    plan,
+    router=None,
+    page_data=None,
+):
+    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16000:
+        raise ValueError("Enter a prompt of 1 to 16,000 characters")
+    if format not in ("auto", "text", "html") or type(plan) is not bool:
+        raise ValueError("Use auto, text or html and a boolean plan")
+    if max_calls is not None and (type(max_calls) is not int or max_calls < 2):
+        raise ValueError("Allow at least two calls for a reviewed answer")
+    if check is not None and (not isinstance(check, str) or not check.strip()):
+        raise ValueError("Specify nonempty review criteria")
+    page = format == "html" or (
+        format == "auto"
+        and re.search(
+            r"\bsingle[- ](?:(?:standalone|offline|self[- ]contained) )?html (?:page|file)\b",
+            prompt,
+            re.I,
+        )
+    )
+    if page_data is not None and (not page or files):
+        raise ValueError("Use page_data with an HTML prompt and no document inputs")
+    encoded = webplan.encode_data(page_data) if page_data is not None else None
+    name = "index.html" if page else "response.txt"
+    decision = None
+    if router is not None:
+        if worker is not None or not isinstance(router, Router):
+            raise ValueError("Use a router or a fixed worker, never both")
+        decision = router.decide(prompt)
+        worker = decision.route.worker
+        plan = plan and decision.route.plan
+    job = Job(
+        prompt,
+        worker if worker is not None else local_default(client),
+        check or prompt,
+        files={} if files is None else files,
+        title=prompt.strip().splitlines()[0][:80],
+        max_calls=max_calls,
+        deadline=deadline,
+        allow_cloud=allow_cloud,
+        documents=DocumentOptions() if documents is None else documents,
+    )
+    body = job._body()
+    board.limits(body)
+    selected = board.selected_worker(client._controller, body)
+    if any(
+        f["name"].casefold() == name or f["name"].casefold().startswith("child-")
+        for f in body["files"]
+    ):
+        raise ValueError(f"Rename inputs named {name} or beginning with child-")
+    # Reuse attachment validation and the document scheduler's estimate before any inference.
+    minimum = 2
+    if job.files:
+        minimum = client.preview(job)["minimum"]
+    if page:
+        minimum += 1  # A browser judgment follows the action plan.
+    if max_calls is not None and max_calls < minimum:
+        raise ValueError(f"Allow at least {minimum} calls for generation and review")
+    assessment = None
+    if (
+        plan
+        and not page
+        and not job.files
+        and router is None
+        and not selected["provider"]
+        and selected["endpoint"] in {OLLAMA, LM_STUDIO}
+        and (max_calls is None or max_calls >= minimum + 2)
+    ):
+        label, score, attempted = openjev.assess(prompt)
+        if attempted:
+            if max_calls is not None:
+                body["max_calls"] -= 1
+                max_calls -= 1
+            plan = not openjev.direct(label, score)
+            assessment = dict(label=label, score=score, planning_allowed=plan)
+    adaptive = bool(page and plan and not job.files and (max_calls is None or max_calls >= 12))
+    if page:
+        body.update(
+            subtasks=web_parts(prompt)
+            if plan and not adaptive and (max_calls is None or max_calls >= minimum + 4)
+            else [],
+            instructions=""
+            if adaptive
+            else (
+                "Treat the original request as the creative brief. Implement one polished, "
+                "responsive HTML page with inline CSS and JavaScript, no external resources. "
+                "Integrate the behavior and visual design handoffs when supplied. Resolve "
+                "conflicts in favor of the brief. Use a distinctive visual hierarchy and "
+                "visible feedback. Preserve requested names, controls and identifiers. "
+                "Check initial state and transitions against the worked examples."
+            ),
+        )
+    elif plan and (max_calls is None or max_calls >= minimum + 1):
+        draft = planning.draft(selected, prompt, text_only=True)
+        # A draft may propose text, never authority, shell commands or higher limits.
+        if max_calls is not None:
+            body["max_calls"] -= 1
+        draft = draft or {"title": job.title, "subtasks": []}
+        body["title"] = draft["title"]
+        if draft["subtasks"] and (
+            max_calls is None or max_calls > minimum + 2 * len(draft["subtasks"])
+        ):
+            body["subtasks"] = draft["subtasks"]
+            body["instructions"] = (
+                "Use the independent analyses as notes. Return the answer in the user's requested format."
+            )
+    with client._store.atomic():
+        rid = board.submit(client._controller, body, options=job.documents, reply_name=name)[
+            "run_id"
+        ]
+        if assessment:
+            client._store.log_event(
+                rid, client._store.get_run(rid)["root_task_id"], "openjev", assessment
+            )
+        if decision is not None:
+            client._store.log_event(
+                rid,
+                client._store.get_run(rid)["root_task_id"],
+                "routing",
+                dict(
+                    label=decision.label,
+                    score=decision.score,
+                    reason=decision.reason,
+                    worker=worker,
+                    planning_allowed=plan,
+                ),
+            )
+        if adaptive or encoded:
+            tid = client._store.get_run(rid)["root_task_id"]
+            settings = {"pending": adaptive}
+            if encoded:
+                path = Path(client._store.state_dir, "runs", rid, "inputs", tid, "page-data.json")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(encoded)
+                settings["data"] = {
+                    "names": list(page_data),
+                    "sha256": hashlib.sha256(encoded).hexdigest(),
+                }
+                client._store.log_event(
+                    rid, tid, "inputs", {"files": [f"inputs/{tid}/page-data.json"]}
+                )
+            client._store.set_page_plan(tid, settings)
+    run = client.run(rid).wait(only=True)
+    if run.status != "completed":
+        raise PromptError(run)
+    (result,) = run.artifacts()
+    return result.read_text(encoding="utf-8")
+
+
+def ask(
+    prompt: str,
+    *,
+    state_dir: str | PathLike | None = None,
+    worker: str | None = None,
+    files: Mapping[str, str] | None = None,
+    check: str | None = None,
+    format: str = "auto",
+    max_calls: int | None = 16,
+    deadline: str | int | None = "10m",
+    allow_cloud: bool = False,
+    documents: DocumentOptions | None = None,
+    plan: bool = True,
+    router: Router | None = None,
+    page_data: dict[str, object] | None = None,
+) -> str:
+    """Return a reviewed response using a new Client. See Client.ask for options.
+
+    Use a separate state directory if another controller is running. Local discovery
+    never contacts a cloud provider. PromptError identifies a stopped run.
+    """
+    with Client(state_dir) as client:
+        return client.ask(
+            prompt,
+            worker=worker,
+            files=files,
+            check=check,
+            format=format,
+            max_calls=max_calls,
+            deadline=deadline,
+            allow_cloud=allow_cloud,
+            documents=documents,
+            plan=plan,
+            router=router,
+            page_data=page_data,
+        )

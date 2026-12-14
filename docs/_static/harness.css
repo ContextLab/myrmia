@@ -1,0 +1,184 @@
+[data-harness] {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 59% 41%;
+  margin: 1.15rem 0;
+  border-radius: 1rem;
+  border: 1px solid var(--color-foreground-border);
+  background: var(--color-background-secondary);
+}
+.map-canvas {
+  position: relative;
+  width: 100%;
+  align-self: center;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-foreground-border) 60%, transparent) 0.8px, transparent 1px) center / 14px 14px;
+  container-type: inline-size;
+}
+.map-canvas svg {
+  width: 100%;
+  display: block;
+}
+.map-canvas g {cursor: pointer; color: var(--color-foreground-muted)}
+.map-canvas .route {fill: none; stroke: currentColor; stroke-width: 1.5}
+.map-canvas .hit {fill: none; stroke: transparent; stroke-width: 15}
+.map-canvas text {
+  text-anchor: middle;
+  font: bold 13px system-ui, sans-serif;
+  fill: currentColor;
+  stroke: var(--color-background-secondary);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+.map-canvas g:hover, .map-canvas .selected {color: var(--color-brand-content)}
+.map-canvas g:hover .route, .map-canvas .selected .route {stroke-width: 2.8}
+[data-harness] button, .tree-jumps button, [data-walk] {
+  font: inherit;
+  color: inherit;
+  background: var(--color-background-primary);
+  border: 1px solid var(--color-foreground-border);
+  padding: .45rem .65rem;
+  border-radius: .6rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+[data-harness] button:hover, [data-walk]:hover {border-color: var(--color-brand-content)}
+[data-harness] button:focus-visible, [data-walk]:focus-visible {
+  outline: 3px solid #d93671;
+  outline-offset: 2px;
+}
+.map-canvas .map-node {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  height: 9.45cqw;
+  width: 29.5%;
+  border-radius: 2.3cqw;
+  padding: 0;
+  font-size: 3.25cqw;
+  letter-spacing: -.025em;
+  box-shadow: 0 2px 2px #091e1810;
+}
+.map-canvas .small {width: 24%}
+.map-canvas .choice {
+  background: #f9d4e2;
+  border-color: #dc8da9;
+  color: #692142;
+  clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+  border-radius: 0;
+}
+.map-canvas .start, .map-canvas .end {
+  background: #9ce2c3;
+  border-color: #68c19e;
+  color: #123a35;
+  border-radius: 3rem;
+}
+.map-canvas .warn {background: #ffe5ca; border-color: #d79c68; color: #663a14}
+.map-canvas .map-node[aria-pressed=true], .map-canvas .map-node:hover {
+  background: #07674f;
+  color: white;
+  border-color: #64c2a2;
+}
+.map-canvas .choice:focus-visible {box-shadow: inset 0 0 0 3px #d93671}
+.map-detail {
+  padding: 1.1rem;
+  background: var(--color-background-primary);
+  border-radius: 0 1rem 1rem 0;
+  border-left: 1px solid var(--color-foreground-border);
+  display: flex;
+  flex-direction: column;
+  font-size: .92rem;
+}
+.map-detail p {font-size: inherit; margin: .45rem 0 .9rem; line-height: 1.43}
+.map-title {display: block; font-size: 1.3rem; margin-top: .45rem; letter-spacing: -.035em}
+.map-label {
+  display: block;
+  color: var(--color-brand-content);
+  text-transform: uppercase;
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .085em;
+}
+.map-trace {
+  padding: .85rem;
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--color-brand-content) 8%, var(--color-background-primary));
+}
+.map-trace p {margin-bottom: 0}
+.map-top, .map-actions {display: flex; justify-content: space-between; align-items: center}
+.map-actions {margin-top: auto; padding-top: 1rem}
+.map-routes:empty, .map-close {display: none}
+.map-routes {margin-top: 1rem}
+.map-routes button {margin: .4rem .3rem 0 0; font-size: .82rem}
+.map-actions button:last-child, [data-walk] {
+  background: #07674f;
+  border-color: #07674f;
+  color: white;
+}
+.map-actions button:last-child:hover, [data-walk]:hover {background: #094536}
+@container (width < 616px) {
+  .map-canvas, .map-detail {grid-column: 1/-1}
+  .map-canvas {max-width: 435px; justify-self: center}
+  .map-detail {border: 0; border-top: 1px solid var(--color-foreground-border); border-radius: 0 0 1rem 1rem}
+  .map-detail.floating {
+    position: fixed;
+    z-index: 50;
+    inset: auto 0 0;
+    max-height: 65dvh;
+    overflow-y: auto;
+    box-shadow: 0 -8px 40px #10282438;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .floating .map-close {display: block}
+  .floating .map-top, .floating .map-actions {
+    position: sticky;
+    background: var(--color-background-primary);
+    z-index: 1;
+    padding-block: .4rem;
+  }
+  .floating .map-top {top: 0}
+  .floating .map-actions {bottom: 0}
+  .floating .map-files {max-height: min(12rem, 25dvh)}
+}
+@media print {
+  .map-detail, [data-walk] {display: none}
+  .map-canvas {grid-column: 1/-1; max-width: 420px}
+  [data-harness] {break-inside: avoid}
+}
+.map-file {
+  margin-top: .4rem;
+  font-size: .82rem;
+}
+.map-file summary {font-weight: 650; cursor: pointer}
+.map-file pre {
+  background: var(--color-background-primary);
+  font-size: .8rem;
+  padding: .6rem;
+  max-height: 11rem;
+  border-radius: .45rem;
+  overflow: auto;
+}
+.map-detail {min-width: 0}
+.map-files {
+  max-height: 14rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+body:has(.map-detail.floating) .back-to-top {visibility: hidden}
+#reading-tree {
+  padding: 1rem;
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-foreground-border);
+  border-radius: 1rem;
+  font-size: .9rem;
+}
+.tree-jumps {display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem}
+.tree-jumps button:hover {border-color: var(--color-brand-content)}
+.tree-node details {
+  margin: .25rem 0 .25rem clamp(.25rem, 1vw, .75rem);
+  padding-left: clamp(.4rem, 1.4vw, 1.1rem);
+  border-left: 2px solid var(--color-foreground-border);
+}
+.tree-node summary {cursor: pointer; padding: .3rem; font-weight: 650}
+.tree-node summary:hover, .tree-node summary:focus {color: var(--color-brand-content); text-decoration: underline}
+.tree-node p {margin: .3rem 0 .6rem .4rem; font-size: inherit}
+.tree-node pre, .map-file pre {white-space: pre-wrap; overflow-wrap: anywhere}
+.tree-node pre {max-height: 16rem; padding: .75rem; overflow: auto; background: var(--color-background-primary)}

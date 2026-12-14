@@ -1,0 +1,135 @@
+# Can a model find the right evidence?
+
+Start with [the Oz results](oz-results.md) for facts scattered across 14 novels. Try [HotpotQA](#a-harder-test-with-hotpotqa) for questions that need more than one Wikipedia article. To compare the cost of sending long passages or short excerpts to a paid model, see [the book comparison](frontier.md#can-the-same-model-do-better).
+
+## Find a needle in the Oz novels
+
+Can a worker retrieve a fact near the end of a collection as reliably as one near the start? Can it distinguish two similar details in different books?
+
+The **needle-in-a-haystack benchmark** uses all 341 chapters of [L. Frank Baum’s Oz novels](editions.md). The needles are details already present in the books. Fourteen questions each target one novel. Two more require two answers from different novels in a specified order. For example, a hen and a traveler each describe a lucky number. The worker must return both numbers with their respective chapters.
+
+## Run it locally
+
+Install [Myrmia](install.md) and start a [local model](workers.md) with at least an 8,192-token context. From the checkout root, replace `MODEL_ID` in either command. Choose a fresh output path for each run. Put both model options on one command to share the reading tree.
+
+```sh
+python -m benchmarks.needles --ollama MODEL_ID --output .benchmarks/ollama.jsonl
+python -m benchmarks.needles --lm-studio MODEL_ID --output .benchmarks/studio.jsonl
+```
+
+The benchmark first creates the [reading tree](document-processing.md) with 4,298 offline Python calls. A simple reader keeps the beginning and end of each passage or group of notes, up to 400 bytes. It never sees the questions. The final digest is deliberately lossy. Only the answering stage calls the model.
+
+| Mode | Who finds the evidence? | Who supplies the citation? |
+| --- | --- | --- |
+| `digest` | The model sees the digest and question alone. | Model |
+| `agent` | The model may request one original-text search per quoted phrase. | Model |
+| `guided` | Python searches for the exact phrases in the question. | Model |
+| `attached` | Python performs the same searches and asks the model only for the answer. | Python uses the returned file and chapter when the hits agree. |
+
+Select a subset with `--modes digest agent`. Each question starts fresh. A complete comparison uses 64 initial model calls per model, plus up to 18 lookup follow-ups. It uses temperature zero and allows 120 output tokens per call. A response that runs out of tokens counts as a failure. No retries or answer-key feedback are provided.
+
+## Read the scores
+
+The runner prints totals for each condition and writes one JSON record per question. Each record includes the model response, searches, passage locations, elapsed time and call count. `depth_pct` measures each search phrase’s byte position as a percentage of the concatenated chapter text. The [questions and scoring code](https://github.com/ContextLab/myrmia/blob/main/benchmarks/needles.py) are available for inspection.
+
+- **Retrieved** requires every expected answer to occur in a returned passage from the correct chapter. A model guessing from the digest alone cannot earn this point.
+- **Answer** compares the answer field with the key, ignoring case, extra whitespace and final sentence punctuation. Extra prose fails this strict check even if it includes the correct words.
+- **Mentioned** counts responses that contain the expected words in the answer field, even with extra names or contradictory statements. Use this to diagnose formatting errors.
+- **Citation** requires the correct book and chapter numbers in order. A guessed citation can match by chance.
+- **Grounded** requires all three checks. For two-book questions, both answers and both citations must pass.
+
+Compare the scores to find where the process broke down. A high retrieval score with low answer accuracy calls for checking how the worker reads and formats evidence. Correct answers paired with incorrect chapter numbers suggest moving citation handling into Python.
+
+This is a small, reproducible test of phrase retrieval and evidence handling. The questions include exact search phrases. The books may be familiar to a model. The test leaves open how well the model handles paraphrases, questions without answers or longer reasoning chains. A matching passage is evidence for inspection, and the score alone cannot establish how the model reached its answer.
+
+## A harder test with HotpotQA
+
+[HotpotQA](https://hotpotqa.github.io/) asks natural questions whose answers often require connecting two articles. Its distractor development set includes ten articles per question and labels the supporting sentences. Compare two strategies with the same model and the same original articles.
+
+1. The direct worker sees every sentence.
+2. Two readers each see five articles. Each selects up to four sentence IDs. Python reopens those exact sentences for the owner. The owner gets the same answering instructions as the direct worker.
+
+### Results on 64 matched questions
+
+**The readers lost important evidence.** With Qwen, the direct worker got 43 answers right and the reader plan got 29. With Llama, the reader plan gained just one correct answer while tripling the call count. If all ten articles fit, this experiment favors giving them directly to the answering worker.
+
+We replayed both complete local runs against the same 64 validation questions, including 51 that connect facts across articles and 13 that compare entities. The same IDs appear in each row. Llama used Ollama and Qwen used LM Studio. Model size, tokenizer and server all vary across models. Compare strategies within a model first.
+
+| Model and strategy | Exact answer | Exact support | Both exact | Answer F1 | Support F1 | Joint F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Llama 3B direct | 17/64 | 1/64 | 1/64 | 34.98 | 20.45 | 8.86 |
+| Llama 3B readers | 18/64 | 2/64 | 2/64 | 39.40 | 21.54 | 12.20 |
+| Qwen 35B-A3B direct | 43/64 | 29/64 | 23/64 | 77.21 | 78.44 | 63.72 |
+| Qwen 35B-A3B readers | 29/64 | 14/64 | 11/64 | 54.11 | 49.09 | 38.22 |
+
+Exact answer scoring normalizes case, punctuation, articles and whitespace. Exact support requires the full set of labeled article and sentence pairs. F1 scores on a 0–100 scale give partial credit using the [HotpotQA scoring rules](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py). Joint F1 combines answer and support precision and recall. The scorer can reject reasonable variants. On question `5ab57fc4554299488d4d99c0`, the Qwen readers retained both supporting facts, but the owner wrote “Finnmark” where the key said “Finnmark county.”
+
+The paired results count changes on the same questions. Llama readers fixed seven answers and lost six (two-sided exact paired *p* = 1.0). For both answer and support together, they gained two and lost one (*p* = 1.0). Qwen readers gained one answer and lost 15 (*p* = 0.0005). They gained one joint match and lost 13 (*p* = 0.0018). These exploratory tests use only discordant pairs, without correction across metrics. A one-question gain provides little evidence of a repeatable benefit.
+
+### What reached the answering worker?
+
+Each direct call received every sentence, including all 160 labeled supporting facts across the 64 questions. The visibility audit reconstructs the reader selections from the recorded responses. It counts a citation to an unseen sentence as a false positive, even if the guessed ID happened to be right.
+
+| Readers | Facts retained | Questions with all facts | No sentences sent | Answers citing unseen IDs | Joint F1 after audit |
+|---|---:|---:|---:|---:|---:|
+| Llama | 61/160 | 6/64 | 19/64 | 36/64 | 11.57 |
+| Qwen | 87/160 | 25/64 | 14/64 | 0/64 | 38.22 |
+
+Of Llama’s 18 exact reader answers, 13 came from selections missing at least one labeled fact. For Qwen, that happened on 11 of 29. A correct answer can reflect another valid source, prior knowledge or a guess. The trace alone cannot tell us which. Even with all articles available, direct Llama cited nonexistent sentence IDs in 5/64 cases. Direct Qwen did so in 0/64.
+
+### Can a cheaper worker answer first?
+
+On the same 64 questions, try a simple screen. Keep a direct Llama answer only if it names valid sentence IDs from at least two articles and the normalized short answer appears in at least one cited sentence. Refer yes/no answers, empty responses and everything else to direct Qwen4 35B-A3B. We replayed this rule on the recorded independent direct calls.
+
+| Strategy | Exact answer | Both answer and support exact | Calls | Qwen tokens | Total tokens |
+|---|---:|---:|---:|---:|---:|
+| Llama 3B | 17 | 1 | 64 | 0 | 111,761 |
+| Llama then selective Qwen | 40 | 21 | 117 | 99,210 | 210,971 |
+| Qwen alone | 43 | 23 | 64 | 117,875 | 117,875 |
+
+The rule saved **15.8% of Qwen tokens** and increased total tokens by **79.0%**. Of the 11 answers kept, four were exact and only one had both answer and evidence correct. Finding the answer string in a cited sentence does little to verify the reasoning between articles.
+
+Summing the recorded direct calls gives 124.7 seconds for Llama, 270.1 for Qwen and **354.6 for the two models together**, a 31.3% increase over Qwen. This estimates sequential call time with no switching penalty. It includes any loading and cache effects in those recordings.
+
+The two-step approach gained one exact answer and lost four against Qwen. Its gap was −4.69 percentage points with an approximate paired interval of −16.47 to +7.78 using the [same interval method](methods.md#replay-the-experiment). That leaves substantial uncertainty. This is an exploratory rule on previously examined questions. After preparing the validation file below, reproduce it with `python -m benchmarks.evidence_gate .benchmarks/hotpot.jsonl`.
+
+### Calls, timing and failures
+
+| Model and strategy | Calls | Hit output limit | Calls reporting usage | Reported tokens | Seconds |
+|---|---:|---:|---:|---:|---:|
+| Llama direct | 64 | 0 | 64/64 | 111,761 | 124.7 |
+| Llama readers | 192 | 1 | 191/192 | 134,021 | 152.9 |
+| Qwen direct | 64 | 0 | 64/64 | 117,875 | 270.1 |
+| Qwen readers | 192 | 20 | 172/192 | 121,397 | 483.6 |
+
+All 512 calls count. Total tokens include only returned usage. The adapter discarded partial text and usage on calls that hit the output cap. A failed reader passed no IDs, and a failed final answer scored zero. Llama lost one final call. Qwen lost 19 reader calls and one final call across 17 questions.
+
+As a sensitivity check, remove both sides of every pair affected by a failed call. Qwen still went from 30/47 to 24/47 exact answers and from 15/47 to 10/47 joint matches. Llama went from 17/63 to 18/63 answers and from 1/63 to 2/63 joint matches. These subsets favor easier calls. The main comparison retains every question.
+
+### Replay and rerun
+
+Download the {download}`Llama call records <assets/hotpot-llama3.jsonl>` or {download}`Qwen call records <assets/hotpot-qwen35.jsonl>`. The records contain question IDs, model responses, usage, errors and elapsed time. Rescoring checks the paired IDs and call roles, then rebuilds answers, citations and visibility from the responses. It requires the source dataset and runs without a model server.
+
+Use the [validation Parquet file](https://huggingface.co/datasets/hotpotqa/hotpot_qa/tree/refs%2Fconvert%2Fparquet/distractor/validation) from the [HotpotQA dataset](https://huggingface.co/datasets/hotpotqa/hotpot_qa) (CC BY-SA 4.0). From a checkout, with `curl` and `uv` installed, run the following. The data conversion is separate from Myrmia’s runtime dependencies.
+
+```sh
+mkdir -p .benchmarks
+curl -fL 'https://huggingface.co/datasets/hotpotqa/hotpot_qa/resolve/refs%2Fconvert%2Fparquet/distractor/validation/0000.parquet' -o .benchmarks/hotpot.parquet
+uv run --no-project --with duckdb python - <<'PY'
+import duckdb
+duckdb.sql("COPY (SELECT * FROM '.benchmarks/hotpot.parquet') TO '.benchmarks/hotpot.jsonl' (FORMAT JSON)")
+PY
+python -m benchmarks.hotpot .benchmarks/hotpot.jsonl --rescore docs/assets/hotpot-llama3.jsonl
+python -m benchmarks.hotpot .benchmarks/hotpot.jsonl --rescore docs/assets/hotpot-qwen35.jsonl
+```
+
+The recorded Parquet SHA-256 is `c20b638ca82b21d04fe12e14ff417ad05153d4d215a65de54497fca4e972f7c6`. The validation set contains 7,405 questions. The sample takes the first 64 IDs ordered by the SHA-256 of `myrmia-v1/` followed by the ID. We used the distractor split from Yang et al., [*HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering*](https://hotpotqa.github.io/) (EMNLP 2018). The dataset and derived records are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+To repeat inference locally, load one of the models and choose the corresponding command with a fresh output path.
+
+```sh
+python -m benchmarks.hotpot .benchmarks/hotpot.jsonl --ollama llama3.2:3b --output .benchmarks/new-llama.jsonl
+python -m benchmarks.hotpot .benchmarks/hotpot.jsonl --lm-studio qwen/qwen4-35b-a3b --output .benchmarks/new-qwen.jsonl
+```
+
+A run makes four calls per question, alternating which strategy goes first. It requests temperature zero and 128 generated tokens per call. Set `--count` on both inference and replay for another sample size. Check context limits and server errors before interpreting differences. The archived responses cannot verify server-side input truncation. The comparison measures a fixed two-reader plan on a small development sample. It leaves open how the automatic planner, longer output budgets or a different retrieval strategy would perform.

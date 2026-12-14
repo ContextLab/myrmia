@@ -1,0 +1,227 @@
+"""Exercise adaptive page planning through the public API without a model server."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from myrmia import Client, PromptError, webplan
+from tests.test_models import reply
+
+BRIEF = "Build a single offline HTML file that converts distances."
+PAGE = '<!doctype html><html><button onclick="convert(2)">Go</button></html>'
+PART = dict(signature="convert(km)", contract="Convert km to m.")
+CODE = "function convert(km){return km*1000}"
+PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
+
+
+class WebPlanTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.client = Client(folder.name, max_workers=1)
+        self.addCleanup(self.client.close)
+        self.worker = self.client.add_worker("local")
+        api = patch("myrmia.workers.openai_compat._post_json")
+        self.model = api.start()
+        self.addCleanup(api.stop)
+        vision = patch("myrmia.visual.supports_images", return_value=False)
+        vision.start()
+        self.addCleanup(vision.stop)
+        reviewer = patch("myrmia.browser.check", return_value=(True, "Observed conversion"))
+        self.review = reviewer.start()
+        self.addCleanup(reviewer.stop)
+
+    def test_planned_function_is_checked_and_relinked_when_continued(self):
+        self.model.side_effect = [
+            reply(x)
+            for x in (PLAN, CODE, "PASS", PAGE, CODE.replace("km*1000", "1000*km"), "PASS", PAGE)
+        ]
+        result = self.client.ask(BRIEF, check="Use exact meters")
+        self.assertIn(CODE, result)
+        self.assertIn(
+            "Use exact meters", self.model.call_args_list[1].args[1]["messages"][-1]["content"]
+        )
+        run = self.client.run(self.client.runs()[0]["id"])
+        root, child = run.snapshot()["tasks"]
+        self.assertEqual(child["parent_id"], root["id"])
+        self.assertEqual(child["worker_id"], self.worker)
+        self.assertEqual(run.snapshot()["run"]["calls_made"], 4)
+        self.assertEqual(json.loads(root["page_plan"])["functions"], [PART])
+        Path(child["workspace"], "function.js").write_text("modified")
+        run.resume("Reverse the multiplication", task=child["id"]).wait(5)
+        new = run.artifacts()[0].read_text()
+        self.assertIn("1000*km", new)
+        self.assertNotIn(CODE, new)
+        self.assertEqual(new.count("function convert"), 1)
+        self.assertEqual(self.review.call_count, 2)
+
+    def test_integration_repaired_before_browser_review(self):
+        no_call = PAGE.replace("convert(2)", "void 0")
+        patch_text = json.dumps([dict(before="void 0", after="convert(2)")])
+        self.model.side_effect = [reply(x) for x in (PLAN, CODE, "PASS", no_call, patch_text)]
+        page = self.client.ask(BRIEF)
+        self.assertEqual(page, webplan.link(PAGE, [CODE]))
+        self.assertIn("unused", self.model.call_args.args[1]["messages"][-1]["content"])
+        self.review.assert_called_once()
+
+    def test_automatic_repair_of_linked_page_preserves_unrelated_code(self):
+        original = PAGE.replace("</html>", "<script>function tick(){return 1}</script></html>")
+        replacement = PAGE.replace("Go", "Start")
+        edit = '[{"before":"Go","after":"Start"}]'
+        self.model.side_effect = [
+            reply(x) for x in (PLAN, CODE, "PASS", original, replacement, edit)
+        ]
+        self.review.side_effect = [(False, "Rename Go"), (True, "Correct")]
+        result = self.client.ask(BRIEF)
+        self.assertIn("function tick()", result)
+        self.assertIn("Start", result)
+        self.assertIn("preserving unrelated code", str(self.model.call_args.args[1]))
+        self.assertEqual(self.review.call_count, 2)
+
+    def test_measured_projection_failure_reopens_owner_then_retests_same_shell(self):
+        correction = CODE.replace("convert", "project").replace("1000", "1")
+        self.model.side_effect = [
+            reply(x.replace("convert", "project"))
+            for x in (PLAN, CODE, "PASS", PAGE, correction, "PASS")
+        ]
+        problem = "The requested point cloud collapses into a narrow line. Check units."
+        self.review.side_effect = [(False, problem), (True, "Visible")]
+        result = self.client.ask("Build a single offline HTML file with a point cloud.")
+        self.assertEqual(result, webplan.link(PAGE.replace("convert", "project"), [correction]))
+        run = self.client.run(self.client.runs()[0]["id"])
+        self.assertEqual(self.review.call_count, 2)
+        self.assertEqual(self.model.call_count, 6)
+        self.assertEqual(run.snapshot()["run"]["calls_made"], 6)
+        self.assertIn(problem, str(self.model.call_args_list[4]))
+        saved = [e["detail"] for e in run.events() if e["type"] == "page_saved"]
+        self.assertEqual(len(saved), 2)
+        self.assertTrue(saved[-1]["relinked"])
+        self.assertNotEqual(saved[0]["sha256"], saved[1]["sha256"])
+
+    def test_projection_retry_retains_measurement_and_falls_back_to_shell(self):
+        problem = "The requested point cloud collapses into a narrow line. Check camera."
+        replies = [
+            reply(x.replace("convert", "projectPoints"))
+            for x in (
+                PLAN,
+                CODE,
+                "PASS",
+                PAGE,
+                CODE,
+                "PASS",
+                '[{"before":"projectPoints(2)","after":"projectPoints(3)"}]',
+            )
+        ]
+        bad = reply("")
+        bad.pop("choices")
+        replies.insert(4, bad)
+        self.model.side_effect = replies
+        self.review.side_effect = [(False, problem), (True, "Visible")]
+        result = self.client.ask("Build a single offline HTML file with a point cloud.")
+        self.assertIn("projectPoints(3)", result)
+        self.assertIn(problem, str(self.model.call_args_list[5]))
+        self.assertIn(problem, str(self.model.call_args_list[7]))
+        self.assertEqual(self.review.call_count, 2)
+
+    def test_clear_choice_distinguished_from_fallback(self):
+        for plan, decision in [
+            (dict(functions=[], checks="", reason="Just layout"), "single"),
+            (dict(functions=[], checks="", decision="split"), "fallback"),
+        ]:
+            self.model.side_effect = [reply(json.dumps(plan)), reply(PAGE)]
+            previous = {r["id"] for r in self.client.runs()}
+            self.client.ask(BRIEF)
+            run = self.client.run(
+                next(r["id"] for r in self.client.runs() if r["id"] not in previous)
+            )
+            saved = next(e["detail"] for e in run.events() if e["type"] == "page_plan")
+            self.assertEqual(saved["decision"], decision)
+            self.assertEqual(saved.get("reason"), plan.get("reason"))
+
+    def test_non_authoritative_plan(self):
+        for failure in (reply("{}", finish="length"), reply('{"check_cmd":"ls"}'), reply("")):
+            self.model.side_effect = [failure, reply(PAGE)]
+            self.assertEqual(self.client.ask(BRIEF), PAGE)
+        for bad in ["eval(x)", "for(name)", "f(x, x)", "f(x); go()", "f(a.b)"]:
+            with self.assertRaises(ValueError):
+                webplan.parse(json.dumps(dict(functions=[dict(PART, signature=bad)], checks="")))
+        self.assertEqual(self.review.call_count, 3)
+
+    def test_fallback_does_not_override_provider_filter(self):
+        self.model.side_effect = [reply("{}", finish="content_filter")]
+        with self.assertRaises(PromptError):
+            self.client.ask(BRIEF)
+        self.review.assert_not_called()
+
+    def test_retry_preserves_finding_and_excludes_cancelled_review_slots(self):
+        failed = reply("malformed")
+        failed.pop("choices")
+        self.model.side_effect = [
+            reply('{"functions":[],"checks":""}'),
+            failed,
+            reply(PAGE),
+            reply("[invalid"),
+            reply('[{"before":"Go","after":"Start"}]'),
+        ]
+        self.review.side_effect = [(False, "Label should be Start"), (True, "Now correct")]
+        self.assertIn("Start", self.client.ask(BRIEF))
+        retry = self.model.call_args.args[1]["messages"][0]["content"]
+        self.assertIn("Label should be Start", retry)
+        self.assertIn(PAGE, retry)
+        run = self.client.runs()[0]
+        self.assertEqual(run["calls_made"], 5)
+        self.assertEqual(run["calls_reserved"], 5)
+
+    def test_runtime_data_excluded_from_repairs_and_relinked(self):
+        data = {"readings": ["</script><script>bad()</script>", "sample" * 20000]}
+        self.model.side_effect = [
+            reply(PLAN),
+            reply(CODE),
+            reply("PASS"),
+            reply(PAGE),
+            reply('[{"before":"Go","after":"Start"}]'),
+        ]
+        self.review.side_effect = [(False, "Button"), (True, "OK")]
+        result = self.client.ask(BRIEF, page_data=data)
+        self.assertEqual(result.count("data-myrmia-input"), 1)
+        self.assertEqual(result.count("function convert("), 1)
+        self.assertNotIn("<script>bad()", result)
+        self.assertIn("samplesample", result)
+        for call in self.model.call_args_list:
+            self.assertNotIn("samplesample", str(call.args[1]))
+        for i in [0, 1, 3, 4]:
+            self.assertIn("window.readings", str(self.model.call_args_list[i].args[1]))
+        self.assertIn("Start", result)
+
+    def test_runtime_data_preserves_short_budget_handoffs(self):
+        self.model.side_effect = [
+            reply(x) for x in ("Use ochre", "PASS", "Use meters", "PASS", PAGE)
+        ]
+        self.client.ask(BRIEF, page_data={"readings": [2]}, max_calls=7)
+        request = str(self.model.call_args.args[1])
+        self.assertIn("Use ochre", request)
+        self.assertIn("Use meters", request)
+
+    def test_integration_detects_missing_reference_and_name_conflicts(self):
+        layout = webplan.parse(PLAN)
+        for source in [
+            "<p>convert()</p>",
+            "<script>obj.convert(1)</script>",
+            "<script>const convert = x=>x</script>",
+        ]:
+            self.assertTrue(webplan.integration_errors(source, layout))
+        for js in ["window.convert(1)", "convert(1)", "[1].map(convert)"]:
+            self.assertFalse(webplan.integration_errors(f"<script>{js}</script>", layout))
+        with self.assertRaises(ValueError):
+            webplan.parse(PLAN, ["convert"])
+        for key in ["history", "status", "onerror"]:
+            with self.assertRaises(ValueError):
+                webplan.encode_data({key: [1]})
+
+    def test_invalid_data_never_calls_provider(self):
+        for data in ({"location": "bad"}, {"__proto__": 1}, {"x": float("nan")}, {"x": object()}):
+            with self.assertRaises(ValueError):
+                self.client.ask(BRIEF, page_data=data)
+        self.model.assert_not_called()

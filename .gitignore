@@ -1,8 +1,22 @@
+.myrmia/
+# Local state and tooling
+.sippy/
+.opencode/
+.omo/
+opencode.json
 .DS_Store
+.env
+.venv/
+
+# Python and build output
 __pycache__/
-*.pyc
+*.py[cod]
 *.egg-info/
 build/
 dist/
-.omo/
-.opencode/node_modules/
+.pytest_cache/
+.benchmarks/
+.ruff_cache/
+.coverage
+
+docs/_build/

@@ -1,4 +1,5 @@
 """Controller lifecycle tests: completion, repair, halt, reconciliation, budgets, settling."""
+
 import os
 import shutil
 import tempfile
@@ -6,12 +7,18 @@ import threading
 import time
 import unittest
 
-from sippy import store as st
-from sippy.store import Store
-from sippy.controller import (Controller, create_run_tree, halt_run,
-                              poll_until_settled, copy_inputs, parse_duration)
-from sippy.workers.base import WorkerResult
-from helpers import Scenario
+from myrmia import store as st
+from myrmia.controller import (
+    Controller,
+    copy_inputs,
+    create_run_tree,
+    halt_run,
+    parse_duration,
+    poll_until_settled,
+)
+from myrmia.store import Store
+from myrmia.workers.base import WorkerResult
+from tests.helpers import Scenario
 
 
 def wait_for(predicate, timeout=10.0, interval=0.01):
@@ -67,33 +74,36 @@ class TestPlannedTree(unittest.TestCase):
 
     def test_root_children_plan_links_parents(self):
         plan = {
-            "root": {"id": "root", "title": "R", "goal": "g",
-                     "children": ["c1", "c2"]},
-            "tasks": [{"id": "c1", "title": "C1", "goal": "g1"},
-                      {"id": "c2", "title": "C2", "goal": "g2"}],
+            "root": {"id": "root", "title": "R", "goal": "g", "children": ["c1", "c2"]},
+            "tasks": [
+                {"id": "c1", "title": "C1", "goal": "g1"},
+                {"id": "c2", "title": "C2", "goal": "g2"},
+            ],
         }
         rid = create_run_tree(self.store, "g", plan=plan)
         run = self.store.get_run(rid)
         root = self.store.get_task(run["root_task_id"])
         self.assertEqual(root["id"], f"{rid}:root")
         children = self.store.list_tasks(run_id=rid, parent_id=root["id"])
-        self.assertEqual(sorted(c["id"] for c in children),
-                         [f"{rid}:c1", f"{rid}:c2"])
+        self.assertEqual(sorted(c["id"] for c in children), [f"{rid}:c1", f"{rid}:c2"])
 
     def test_flat_plan_with_parent_refs(self):
-        plan = {"tasks": [
-            {"id": "root", "title": "R", "goal": "g"},
-            {"id": "c1", "title": "C1", "goal": "g1", "parent": "root"},
-        ]}
+        plan = {
+            "tasks": [
+                {"id": "root", "title": "R", "goal": "g"},
+                {"id": "c1", "title": "C1", "goal": "g1", "parent": "root"},
+            ]
+        }
         rid = create_run_tree(self.store, "g", plan=plan)
         root = self.store.get_task(f"{rid}:root")
         child = self.store.get_task(f"{rid}:c1")
         self.assertEqual(child["parent_id"], root["id"])
 
     def test_unknown_child_reference_raises(self):
-        plan = {"root": {"id": "root", "title": "R", "goal": "g",
-                         "children": ["nope"]},
-                "tasks": []}
+        plan = {
+            "root": {"id": "root", "title": "R", "goal": "g", "children": ["nope"]},
+            "tasks": [],
+        }
         with self.assertRaises(ValueError):
             create_run_tree(self.store, "g", plan=plan)
 
@@ -114,7 +124,7 @@ class TestControllerLifecycle(unittest.TestCase):
             art_dir = os.path.join(sc.store.state_dir, "runs", rid, "artifacts")
             files = os.listdir(art_dir)
             self.assertEqual(len(files), 1)
-            with open(os.path.join(art_dir, files[0])) as f:
+            with open(os.path.join(art_dir, files[0], "report.csv")) as f:
                 self.assertIn("B,1500", f.read())
 
     def test_check_failure_repairs_then_blocks(self):
@@ -138,30 +148,44 @@ class TestControllerLifecycle(unittest.TestCase):
 
     def test_halt_records_late_result_without_merging(self):
         gate = threading.Event()
+        entered = threading.Event()
 
         def responder(req):
+            entered.set()
             gate.wait(timeout=15)
             return WorkerResult(ok=True, content="late content", cost_usd=1.0)
 
         with Scenario(responder=responder) as sc:
-            sc.store.upsert_worker("w-script", "scripted", "scripted", tier=1,
-                                   enabled=True, model="csv-demo",
-                                   est_cost_per_call=1.0)
+            sc.store.upsert_worker(
+                "w-script",
+                "scripted",
+                "scripted",
+                tier=1,
+                enabled=True,
+                model="csv-demo",
+                est_cost_per_call=1.0,
+            )
             rid = sc.controller.submit("g", cloud_budget=1.0)
             sc.controller.tick()
-            self.assertTrue(wait_for(lambda: any(
-                a["status"] == st.ATTEMPT_DISPATCHED
-                for a in sc.store.list_attempts(run_id=rid))))
+            # Dispatch is persisted before the worker thread starts. A halt
+            # before entry can legitimately cancel the call without a receipt.
+            self.assertTrue(entered.wait(timeout=10))
+            self.assertEqual(sc.store.list_attempts(run_id=rid)[0]["status"], st.ATTEMPT_DISPATCHED)
             halt_run(sc.store, rid)
             gate.set()
-            self.assertTrue(wait_for(lambda: any(
-                a["status"] == st.ATTEMPT_LATE
-                for a in sc.store.list_attempts(run_id=rid))))
+            self.assertTrue(
+                wait_for(
+                    lambda: any(
+                        a["status"] == st.ATTEMPT_LATE for a in sc.store.list_attempts(run_id=rid)
+                    )
+                )
+            )
             run = sc.store.get_run(rid)
             self.assertEqual(run["status"], st.RUN_HALTED)
             self.assertEqual(run["budget_charged"], 1.0)
-            late = [a for a in sc.store.list_attempts(run_id=rid)
-                    if a["status"] == st.ATTEMPT_LATE][0]
+            late = [
+                a for a in sc.store.list_attempts(run_id=rid) if a["status"] == st.ATTEMPT_LATE
+            ][0]
             self.assertEqual(sc.store.get_receipt(late["id"]), "late content")
             art_dir = os.path.join(sc.store.state_dir, "runs", rid, "artifacts")
             self.assertFalse(os.path.exists(art_dir) and os.listdir(art_dir))
@@ -180,14 +204,18 @@ class TestControllerLifecycle(unittest.TestCase):
             return WorkerResult(ok=True, content="a done")
 
         with Scenario(responder=responder) as sc:
-            plan = {"tasks": [{"id": "a", "title": "A", "goal": "ga"},
-                              {"id": "b", "title": "B", "goal": "gb"}]}
+            plan = {
+                "tasks": [
+                    {"id": "a", "title": "A", "goal": "ga"},
+                    {"id": "b", "title": "B", "goal": "gb"},
+                ]
+            }
             rid = create_run_tree(sc.store, "g", plan=plan)
             sc.controller.tick()
             task_a = sc.store.get_task(f"{rid}:a")
-            self.assertTrue(wait_for(lambda:
-                                     sc.store.get_task(task_a["id"])["status"]
-                                     == st.TASK_DONE))
+            self.assertTrue(
+                wait_for(lambda: sc.store.get_task(task_a["id"])["status"] == st.TASK_DONE)
+            )
             sc.store.add_guidance(rid, "recheck A", task_id=task_a["id"])
             sc.controller.tick()
             self.assertTrue(wait_for(lambda: calls["a"] == 2))
@@ -202,21 +230,26 @@ class TestReconciliation(unittest.TestCase):
     def setUp(self):
         self.state_dir = tempfile.mkdtemp()
         self.store = Store(self.state_dir)
-        self.store.upsert_worker("w-script", "scripted", "scripted", tier=1,
-                                 enabled=True, model="csv-demo",
-                                 est_cost_per_call=1.0)
+        self.store.upsert_worker(
+            "w-script",
+            "scripted",
+            "scripted",
+            tier=1,
+            enabled=True,
+            model="csv-demo",
+            est_cost_per_call=1.0,
+        )
 
     def tearDown(self):
         self.store.close()
         shutil.rmtree(self.state_dir, ignore_errors=True)
 
-    def _orphan_dispatch(self, with_receipt):
-        rid = self.store.create_run("g", cloud_budget=1.0)
+    def _orphan_dispatch(self, with_receipt, budget=1.0):
+        rid = self.store.create_run("g", cloud_budget=budget)
         tid = self.store.create_task(rid, "root", "goal", check_cmd="true")
         self.store.set_task_status(tid, st.TASK_RUNNING)
         att_id = st.new_id("att")
-        self.assertTrue(self.store.reserve(rid, tid, att_id, "w-script",
-                                          "solve", 1.0))
+        self.assertTrue(self.store.reserve(rid, tid, att_id, "w-script", "solve", 1.0))
         self.assertTrue(self.store.mark_dispatched(att_id))
         if with_receipt:
             self.store.store_receipt(att_id, tid, rid, "receipt-content")
@@ -224,38 +257,47 @@ class TestReconciliation(unittest.TestCase):
 
     def test_orphan_receipt_is_charged_once_and_replay_converges(self):
         rid, tid, att_id = self._orphan_dispatch(with_receipt=True)
-        controller = Controller(self.store,
-                                scripted_responders={"csv-demo": okResponder()})
+        controller = Controller(self.store, scripted_responders={"csv-demo": okResponder()})
         try:
-            self.assertEqual(self.store.get_attempt(att_id)["status"],
-                             st.ATTEMPT_CHARGED)
+            self.assertEqual(self.store.get_attempt(att_id)["status"], st.ATTEMPT_CHARGED)
             run = controller.run_until_complete(rid, timeout=30)
             self.assertEqual(run["status"], st.RUN_COMPLETED)
             self.assertEqual(self.store.get_run(rid)["budget_charged"], 1.0)
         finally:
             controller.close()
-        controller = Controller(self.store,
-                                scripted_responders={"csv-demo": okResponder()})
+        controller = Controller(self.store, scripted_responders={"csv-demo": okResponder()})
         try:
-            self.assertEqual(self.store.get_attempt(att_id)["status"],
-                             st.ATTEMPT_CHARGED)
+            self.assertEqual(self.store.get_attempt(att_id)["status"], st.ATTEMPT_CHARGED)
             self.assertEqual(self.store.get_run(rid)["budget_charged"], 1.0)
         finally:
             controller.close()
 
-    def test_lost_dispatch_is_failed_and_task_requeued(self):
-        rid, tid, att_id = self._orphan_dispatch(with_receipt=False)
-        controller = Controller(self.store,
-                                scripted_responders={"csv-demo": okResponder()})
+    def test_lost_dispatch_cannot_reuse_the_same_dollar(self):
+        rid, tid, attempt = self._orphan_dispatch(with_receipt=False)
+        controller = Controller(self.store, scripted_responders={"csv-demo": okResponder()})
         try:
-            self.assertEqual(self.store.get_attempt(att_id)["status"],
-                             st.ATTEMPT_FAILED)
+            run = controller.run_until_complete(rid, timeout=5)
+            self.assertEqual(run["status"], st.RUN_FAILED)
+            self.assertEqual(run["budget_charged"], 1)
+            self.assertEqual(self.store.get_attempt(attempt)["actual_cost"], 1)
+            self.assertEqual(len(self.store.list_attempts(task_id=tid)), 1)
+        finally:
+            controller.close()
+
+    def test_lost_dispatch_is_failed_and_task_requeued(self):
+        rid, tid, att_id = self._orphan_dispatch(with_receipt=False, budget=2.0)
+        controller = Controller(
+            self.store,
+            scripted_responders={"csv-demo": lambda req: WorkerResult(ok=True, cost_usd=1)},
+        )
+        try:
+            self.assertEqual(self.store.get_attempt(att_id)["status"], st.ATTEMPT_FAILED)
             run = controller.run_until_complete(rid, timeout=30)
             self.assertEqual(run["status"], st.RUN_COMPLETED)
+            self.assertEqual(run["budget_charged"], 2)
             atts = self.store.list_attempts(task_id=tid)
             self.assertEqual(len(atts), 2)
-            self.assertEqual(sum(1 for a in atts
-                                if a["status"] == st.ATTEMPT_CHARGED), 1)
+            self.assertEqual(sum(1 for a in atts if a["status"] == st.ATTEMPT_CHARGED), 1)
         finally:
             controller.close()
 
@@ -263,9 +305,15 @@ class TestReconciliation(unittest.TestCase):
 class TestWorkerEligibility(unittest.TestCase):
     def _with_unknown_cost_worker(self):
         sc = Scenario()
-        sc.store.upsert_worker("w-unknown", "scripted", "unknown-cost", tier=1,
-                               enabled=True, model="csv-demo",
-                               est_cost_per_call=None)
+        sc.store.upsert_worker(
+            "w-unknown",
+            "scripted",
+            "unknown-cost",
+            tier=1,
+            enabled=True,
+            model="csv-demo",
+            est_cost_per_call=None,
+        )
         sc.store.set_worker_enabled("w-script", False)
         return sc
 
@@ -287,14 +335,13 @@ class TestWorkerEligibility(unittest.TestCase):
             self.assertEqual(len(atts), 1)
             self.assertEqual(atts[0]["worker_id"], "w-unknown")
 
-    def test_pinned_worker_reachable_under_finite_cap(self):
+    def test_pinned_worker_cannot_bypass_finite_cap(self):
         with self._with_unknown_cost_worker() as sc:
-            rid = sc.controller.submit("g", cloud_budget=0.0,
-                                       worker_id="w-unknown")
+            rid = sc.controller.submit("g", cloud_budget=0.0, worker_id="w-unknown")
             run = sc.controller.run_until_complete(rid, timeout=30)
-            self.assertEqual(run["status"], st.RUN_COMPLETED)
-            atts = sc.store.list_attempts(run_id=rid)
-            self.assertEqual(atts[0]["worker_id"], "w-unknown")
+            self.assertEqual(run["status"], st.RUN_FAILED)
+            self.assertIn("cost is unknown", run["error"])
+            self.assertEqual(sc.store.list_attempts(run_id=rid), [])
 
     def test_pinning_unknown_worker_blocks_task(self):
         with Scenario() as sc:
@@ -327,8 +374,7 @@ class TestSettleAndPoll(unittest.TestCase):
             timer = threading.Timer(0.1, lambda: halt_run(sc.store, rid))
             timer.start()
             try:
-                run = poll_until_settled(sc.store, rid, timeout=10,
-                                         poll_interval=0.01)
+                run = poll_until_settled(sc.store, rid, timeout=10, poll_interval=0.01)
                 self.assertEqual(run["status"], st.RUN_HALTED)
             finally:
                 timer.cancel()
@@ -336,8 +382,7 @@ class TestSettleAndPoll(unittest.TestCase):
     def test_poll_until_settled_raises_for_missing_run(self):
         with Scenario() as sc:
             with self.assertRaises(KeyError):
-                poll_until_settled(sc.store, "run-nope", timeout=1,
-                                   poll_interval=0.01)
+                poll_until_settled(sc.store, "run-nope", timeout=1, poll_interval=0.01)
 
 
 if __name__ == "__main__":

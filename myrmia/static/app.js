@@ -1,0 +1,1188 @@
+import { modelSearch, searchPanel, sshPanel, sshConnection } from "./models.js";
+import {
+  esc,
+  cap,
+  newerRun,
+  board,
+  detail,
+  workers,
+  projects,
+  replaySteps,
+  replayBoard,
+  tasksFor,
+  runLink,
+} from "./views.js";
+const $ = (selector) => document.querySelector(selector);
+const modal = $("dialog");
+let state,
+  run,
+  task,
+  grouped = false,
+  serial = 0,
+  timer;
+const toast = (text) => {
+  const notice = $("#notice");
+  notice.textContent = text;
+  notice.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => (notice.hidden = true), 4500);
+};
+
+async function api(path, body) {
+  const response = await fetch(
+    "/api/" + path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || "Request failed");
+  return data;
+}
+function countdown() {
+  for (const clock of document.querySelectorAll("[data-start]")) {
+    const seconds = Math.max(
+      0,
+      Math.floor(Date.now() / 1000 - Number(clock.dataset.start)),
+    );
+    clock.textContent =
+      Math.floor(seconds / 60) +
+      "m " +
+      String(seconds % 60).padStart(2, "0") +
+      "s";
+  }
+  if (!$("#timer")) return;
+  let left = Math.max(0, Math.ceil(run.deadline - Date.now() / 1000));
+  const pad = (n) => String(n).padStart(2, "0");
+  $("#timer").textContent = run.deadline
+    ? `${pad(Math.floor(left / 60))}m ${pad(left % 60)}s`
+    : "No deadline";
+}
+let playback, stepTimer;
+function advanceReplay() {
+  clearTimeout(stepTimer);
+  if (!playback || playback.paused) return;
+  stepTimer = setTimeout(() => {
+    if (++playback.index >= playback.steps.length) playback = null;
+    render();
+    advanceReplay();
+  }, 1100);
+}
+let renderedRoute, renderedMarkup;
+function updateMain(html) {
+  if (renderedMarkup === html && renderedRoute === location.hash) return;
+  const motion =
+    renderedRoute === location.hash &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const positions = new Map();
+  if (renderedRoute === location.hash)
+    for (const card of document.querySelectorAll("[data-task]")) {
+      positions.set(card.dataset.task, {
+        rect: card.getBoundingClientRect(),
+        status: card.dataset.status,
+      });
+    }
+  renderedRoute = location.hash;
+  renderedMarkup = html;
+  $("main").innerHTML = html;
+  if (!positions.size && !motion) return;
+  const movements = [];
+  for (const card of document.querySelectorAll("[data-task]")) {
+    const old = positions.get(card.dataset.task);
+    const rect = card.getBoundingClientRect();
+    if (!old) {
+      if (motion)
+        card.animate(
+          [
+            { opacity: 0, transform: "translateY(-12px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          300,
+        );
+    } else {
+      const dx = old.rect.x - rect.x,
+        dy = old.rect.y - rect.y;
+      if (motion && (dx || dy))
+        card.animate(
+          [
+            { transform: `translate(${dx}px,${dy}px)`, zIndex: 2 },
+            { transform: "translate(0,0)", zIndex: 2 },
+          ],
+          { duration: 460, easing: "cubic-bezier(.2,.75,.25,1)" },
+        );
+      if (old.status === card.dataset.status) continue;
+      if (motion)
+        card.animate(
+          [
+            { backgroundColor: "var(--color)" },
+            { backgroundColor: "var(--paper)" },
+          ],
+          950,
+        );
+    }
+    movements.push(
+      card.querySelector("h3").textContent + " · " + cap(card.dataset.status),
+    );
+  }
+  if (movements.length) $("#changes").textContent = movements.join(". ");
+}
+function render() {
+  const [view, id, tid] = location.hash.slice(1).split("/");
+  run =
+    state.runs.find((r) => encodeURIComponent(r.id) === id) ||
+    state.runs.at(-1);
+  const isWorkers = view === "workers";
+  for (const tab of ["workers", "board"])
+    $("#" + tab).setAttribute(
+      "aria-current",
+      (tab === "workers") === isWorkers ? "page" : "false",
+    );
+  let html;
+  task = null;
+  if (isWorkers) html = workers(state);
+  else if (!id || !run) html = projects(state, grouped);
+  else {
+    const tasks = tasksFor(state, run);
+    task = tasks.find((t) => encodeURIComponent(t.id) === tid);
+    if (playback && (playback.runId !== run.id || run.status === "running")) {
+      playback = null;
+      clearTimeout(stepTimer);
+    }
+    html = task
+      ? detail(run, task, tasks)
+      : playback
+        ? replayBoard(run, tasks, playback, grouped)
+        : board(run, tasks, grouped);
+    html = newerRun(state.runs, run) + html;
+  }
+  document.title =
+    (isWorkers
+      ? "Workers"
+      : !id
+        ? "Project board"
+        : task?.title || run?.title || "Run board") + " · Myrmia";
+  const active = document.activeElement;
+  const focus =
+    active.closest("main") &&
+    (active.getAttribute("href") || active.dataset.action);
+  const expanded =
+    renderedRoute === location.hash
+      ? Array.from(document.querySelectorAll("main details"), (d) => d.open)
+      : [];
+  updateMain(html);
+  document.querySelectorAll("main details").forEach((d, i) => {
+    if (expanded[i]) d.open = true;
+  });
+  if (focus)
+    Array.from(document.querySelectorAll("main a,main button"))
+      .find((el) => (el.getAttribute("href") || el.dataset.action) === focus)
+      ?.focus({ preventScroll: true });
+  countdown();
+}
+function reloadBoard() {
+  location.reload();
+}
+async function refresh() {
+  const request = ++serial;
+  const [, id] = location.hash.split("/");
+  try {
+    const snapshot = await api(id ? "state?run_id=" + id : "projects");
+    if (request !== serial) return;
+    if (state?.ui_revision && snapshot.ui_revision !== state.ui_revision) {
+      // A server restart can change the scripts. Preserve any draft until the dialog closes.
+      if (modal.open)
+        modal.addEventListener("close", reloadBoard, { once: true });
+      else reloadBoard();
+      return;
+    }
+    state = snapshot;
+    if (id && !state.runs.some((r) => encodeURIComponent(r.id) === id)) {
+      location.hash = "board";
+      return;
+    }
+    render();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+let suspendedRun;
+function restoreRun(worker) {
+  if (!suspendedRun) return;
+  const { form, eligible, hash } = suspendedRun;
+  suspendedRun = null;
+  if (location.hash !== hash) return;
+  // Before the first worker exists, the dialog only has connection buttons.
+  // Build the full form now that the worker has been registered.
+  if (!eligible.length) return newRun(worker?.id);
+  modal.replaceChildren(form);
+  if (worker) {
+    const select = form.elements.worker;
+    if (!eligible.some((w) => w.id === worker.id)) {
+      eligible.push(worker);
+      select.add(new Option(worker.name + " · " + worker.endpoint, worker.id));
+    }
+    select.value = worker.id;
+    select.dispatchEvent(new Event("input", { bubbles: true }));
+    select.onchange();
+  }
+  if (!modal.open) modal.showModal();
+  form.elements.goal.focus();
+}
+function dialog(title, body, label, handler) {
+  modal.innerHTML = `<form><div class="row"><h2 id="dialog-title">${title}</h2><button type="button" class="text close" aria-label="Close" data-action="close">×</button></div>
+ ${body}<div class="error" role="alert"></div>
+ ${label ? `<div class="actions end"><button type="button" data-action="close">Cancel</button><button class="primary" type="submit">${label}</button></div>` : ""}</form>`;
+  modal.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!handler) return;
+    const submit = e.submitter || e.target.querySelector("[type=submit]");
+    if (!submit || submit.disabled) return;
+    submit.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(e.target));
+      const response = await handler(data, e.target);
+      if (response?.id && suspendedRun) {
+        const snapshot = await api("projects");
+        state.workers = snapshot.workers;
+        restoreRun(snapshot.workers.find((w) => w.id === response.id));
+        await refresh();
+        return;
+      }
+      modal.close();
+      if (response?.run_id) location.hash = runLink({ id: response.run_id });
+      await refresh();
+    } catch (err) {
+      $(".error").textContent = err.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  if (!modal.open) modal.showModal();
+  modal.querySelector("textarea,input,select")?.focus();
+}
+const tierField = (value) =>
+  `<label>Tier<input name="tier" type="number" required min="1" max="99" value="${value}"></label>`;
+function limitFields(continuing = false) {
+  return `<div class="fields limits"><div><label><span>${continuing ? "Additional calls" : "Max calls"}<span id="minimum"></span></span><input type="number" name="max_calls" required min="${continuing ? 1 : 2}" value="8"></label>
+ <label class="consent"><input type="checkbox" name="unlimited"> Unlimited calls</label></div>
+ <div><label>${continuing ? "Time from now" : "Deadline"}<input name="deadline" value="10m" required></label>
+ <label class="consent"><input type="checkbox" name="untimed"> No deadline</label></div></div>
+ <p id="limit-note" hidden>Failed checks can trigger further repairs until the check passes or you halt the run. Worker errors and missing evidence can still stop work.</p>`;
+}
+function setupLimits(form, prior) {
+  const fields = form.elements;
+  function sync() {
+    fields.max_calls.disabled = fields.unlimited.checked;
+    fields.deadline.disabled = fields.untimed.checked;
+    form.querySelector("#limit-note").hidden = !fields.unlimited.checked;
+  }
+  fields.unlimited.onchange = fields.untimed.onchange = sync;
+  if (prior) {
+    fields.unlimited.checked = prior.max_calls === null;
+    fields.untimed.checked = !prior.deadline;
+  }
+  sync();
+}
+function readLimits(data) {
+  if (data.unlimited) data.max_calls = null;
+  if (data.untimed) data.deadline = null;
+  data.allow_cloud = data.allow_cloud === "on";
+  return data;
+}
+function newRun(preferredWorker) {
+  const eligible = state.workers
+    .filter((w) => w.enabled && (w.local || w.provider))
+    .sort((a, b) => Number(!a.local) - Number(!b.local));
+  dialog(
+    "New run",
+    ` ${
+      eligible.length
+        ? `<label>Worker<select name="worker"><button type="button"><selectedcontent></selectedcontent></button>${eligible.map((w) => `<option value="${esc(w.id)}">${esc(w.name)} · ${esc(w.endpoint)}</option>`).join("")}</select></label>
+ <div class="actions connections"><button type="button" data-action="add" class="text">＋ Local model</button><button type="button" data-action="cloud" class="text">＋ Cloud model</button><button type="button" data-action="server" class="text">＋ External server</button></div>
+ <label>Goal<textarea name="goal" required rows="3" placeholder="What would you like to make?"></textarea></label>
+ <section class="planner inset">
+ <button type="button" id="draft">Draft run</button>
+ <span id="draft-cost"></span>
+ <p id="draft-status" role="status"></p>
+ </section>
+ <label>Title<input name="title" required maxlength="90" placeholder="Feedback triage"></label>
+ <label>Instructions<textarea name="instructions" rows="3" placeholder="How should the worker approach the goal?"></textarea></label>
+ <label>Acceptance check<select name="mode"><option value="review">Agent review · browser for HTML</option><option value="page">Planned HTML page · browser review</option><option value="exact">Exact file contents</option></select></label>
+ <p role="status" id="mode-status" hidden></p>
+ <p class="inset" id="page-info" hidden>One offline page. The worker can delegate up to three calculations. Myrmia joins the code and tests the page in Chromium. Allow at least 12 calls including planning and review.</p>
+ <details class="subtasks"><summary>Split into subtasks · optional</summary>
+ <p>Each subtask gets the same worker and inputs. The owner combines the checked results and runs the final check.</p>
+ <div id="parts"></div><button type="button" data-action="part">＋ Add subtask</button></details>
+ <label hidden id="file-target">Output filename<input name="filename" placeholder="report.csv"></label>
+ <label><span id="criterion">What should the reviewer check?</span><textarea name="check" required rows="2" placeholder="What would a correct result look like?"></textarea></label>
+ <label id="attachments">Text files · optional<input type="file" multiple name="files"></label><p id="document-note" role="status"></p>
+ ${limitFields()}
+ <span id="local-limit">Local only · $0 cloud cap · Review calls count toward your limit</span>
+ <label id="cloud-limit" class="inset consent" hidden><input type="checkbox" disabled name="allow_cloud"><span>Send the goal, instructions, files, browser observations, checks and guidance to <b id="destination"></b>. <span id="charges">I accept provider charges without a dollar cap.</span> Reviews, retries and tool calls count toward the call limit.</span></label>`
+        : `<p>To submit your own job, connect a model.</p><div class="actions connections"><button type="button" data-action="add">Add local worker</button><button type="button" data-action="cloud">Add cloud worker</button><button type="button" data-action="server">External server</button></div>`
+    }<section class="inset demo-options"><b>Feedback triage</b>
+ <p>Rank fixes for a notes app using 12 synthetic comments from 120 users. Classify complaints with Python rules or a local model. Python checks every label and counts affected users.</p>
+ <div class="actions"><button type="button" data-action="feedback">Run offline</button>
+ ${eligible.length ? '<button hidden type="button" data-action="feedback-model">Classify with selected local model</button>' : ""}</div></section>
+ <section class="inset demo-options"><b>Instrument timeline</b><p>Practice repairing a CSV merge · $0</p>
+ <div class="actions"><button type="button" data-action="demo">Run demo</button><button type="button" data-action="limited">Try a 3-call limit</button></div></section>`,
+    eligible.length ? "Start run" : null,
+    async (data, form) => {
+      const files =
+        data.mode === "page" ? [] : Array.from(form.elements.files.files);
+      if (files.reduce((n, f) => n + f.size, 0) > 12000000)
+        throw Error("Choose up to 12 MB of text files.");
+      data.files = await Promise.all(
+        files.map(async (f) => {
+          let content;
+          try {
+            content = new TextDecoder("utf-8", { fatal: true }).decode(
+              await f.arrayBuffer(),
+            );
+          } catch {
+            throw Error("Choose a UTF-8 text document for " + f.name);
+          }
+          if (content.includes("\0") || content.startsWith("%PDF-"))
+            throw Error("Convert " + f.name + " to plain text first.");
+          return { name: f.name, content };
+        }),
+      );
+      data.subtasks =
+        data.mode === "page"
+          ? []
+          : Array.from(form.querySelectorAll(".part"), (row) => ({
+              goal: row.querySelector("textarea").value,
+              check: row.querySelector("label:last-child textarea").value,
+            }));
+      readLimits(data);
+      if (files.length) {
+        const note = form.querySelector("#document-note");
+        note.textContent =
+          "Checking the document size against the worker’s context…";
+        const plan = await api("document-plan", data);
+        if (!form.isConnected || !modal.open) throw Error("Draft closed");
+        note.textContent = plan.sections
+          ? plan.sections +
+            " sections · " +
+            plan.merges +
+            " merges across " +
+            plan.levels +
+            " levels · at least " +
+            plan.minimum +
+            " calls including the final task."
+          : "The input fits in one pass.";
+        if (data.max_calls !== null && +data.max_calls < plan.minimum) {
+          const suggested =
+            plan.minimum + Math.max(2, Math.ceil(plan.minimum / 5));
+          if (
+            !confirm(
+              note.textContent +
+                "\n\nRaise the limit to " +
+                suggested +
+                " to allow room for repairs and start this run?",
+            )
+          )
+            throw Error(
+              "Run paused. Adjust the call limit or choose Unlimited calls.",
+            );
+          data.max_calls = suggested;
+          form.elements.max_calls.value = suggested;
+        }
+      }
+      return api("submit", data);
+    },
+  );
+  const form = $("dialog form");
+  form.querySelector(".connections").onclick = (event) => {
+    if (event.target.closest("button"))
+      suspendedRun = { form, eligible, hash: location.hash };
+  };
+  if (eligible.length) {
+    const select = form.elements.worker;
+    if (eligible.some((w) => w.id === preferredWorker))
+      select.value = preferredWorker;
+    setupLimits(form);
+    form.elements.files.onchange = () => {
+      const files = Array.from(form.elements.files.files);
+      const bytes = files.reduce((n, f) => n + f.size, 0);
+      $("#document-note").textContent =
+        bytes > 1800
+          ? "Large documents are summarized in overlapping sections. Each section and merge uses a call on the selected worker."
+          : "";
+    };
+    const planner = setupPlanner(form, eligible);
+    form.elements.goal.focus();
+    select.onchange = () => {
+      const w = eligible.find((w) => w.id === select.value);
+      const feedback = form.querySelector('[data-action="feedback-model"]');
+      if (feedback) feedback.hidden = !w.local || !!w.provider;
+      const consent = $("[name=allow_cloud]");
+      consent.checked = false;
+      consent.disabled = $("#cloud-limit").hidden = !w.provider;
+      consent.required = $("#local-limit").hidden = !!w.provider;
+      $("#destination").textContent = w.endpoint;
+      $("#charges").textContent =
+        w.provider === "ssh"
+          ? "I authorize remote compute and any associated costs."
+          : "I accept provider charges without a dollar cap.";
+      planner(w);
+    };
+    select.onchange();
+    const criteria = { review: "", exact: "" };
+    let savedCalls = null;
+    let editedCalls = false;
+    form.elements.max_calls.addEventListener("input", () => {
+      editedCalls = true;
+      savedCalls = null;
+      form.elements.allow_cloud.checked = false;
+    });
+    form.elements.unlimited.addEventListener("change", () => {
+      form.elements.allow_cloud.checked = false;
+    });
+    let mode = "review";
+    $("[name=mode]").onchange = (e) => {
+      const notice = form.querySelector("#mode-status");
+      notice.hidden = true;
+      if (
+        e.target.value === "page" &&
+        (form.elements.files.files.length || form.querySelector(".part"))
+      ) {
+        e.target.value = mode;
+        notice.textContent =
+          "To plan an HTML page, first remove attachments and manual subtasks. Your current settings are unchanged.";
+        notice.hidden = false;
+        return;
+      }
+      form.elements.allow_cloud.checked = false;
+      criteria[mode === "exact" ? "exact" : "review"] =
+        form.elements.check.value;
+      mode = e.target.value;
+      const exact = mode === "exact";
+      form.elements.check.value = criteria[exact ? "exact" : "review"];
+      const planned = mode === "page";
+      $("#page-info").hidden = !planned;
+      for (const selector of [".subtasks", "#attachments", "#document-note"]) {
+        const section = form.querySelector(selector);
+        section.hidden = planned;
+        for (const input of section.querySelectorAll("textarea,input"))
+          input.disabled = planned;
+      }
+      const calls = form.elements.max_calls;
+      if (
+        planned &&
+        !editedCalls &&
+        +calls.value < 12 &&
+        !form.elements.unlimited.checked
+      ) {
+        savedCalls = calls.value;
+        calls.value = 16;
+      } else if (!planned && savedCalls !== null) {
+        if (+calls.value === 16) calls.value = savedCalls;
+        savedCalls = null;
+      }
+      updateLimit();
+      $("#file-target").hidden = !exact;
+      $("[name=filename]").required = exact;
+      $("#criterion").textContent = exact
+        ? "Expected text · ignores one final newline"
+        : "What should the reviewer check?";
+      $("[name=check]").placeholder = exact
+        ? "Paste the expected file here"
+        : "What would a correct result look like?";
+    };
+  }
+}
+function setupPlanner(form, workers) {
+  const fields = form.elements;
+  const button = form.querySelector("#draft");
+  const status = form.querySelector("#draft-status");
+  const submit = form.querySelector("[type=submit]");
+  const edited = new Set();
+  let request = 0;
+  function track(e) {
+    if (e.target === fields.goal || e.target === fields.worker) {
+      request++;
+      if (button.disabled)
+        status.textContent =
+          "Draft discarded because the goal or worker changed.";
+      else status.textContent = "";
+      button.disabled = submit.disabled = false;
+    } else if (e.target.closest(".subtasks")) edited.add("subtasks");
+    else if (e.target !== fields.check || fields.mode.value !== "exact")
+      edited.add(e.target.name);
+  }
+  form.addEventListener("input", track);
+  form.addEventListener("click", (e) => {
+    if (e.target.closest("[data-action=part],[data-action=remove-part]"))
+      edited.add("subtasks");
+  });
+  // A first local draft can start as the user tabs into the empty form.
+  // Paid calls and redrafts always need an explicit click.
+  let requested = false;
+  fields.goal.onblur = (e) => {
+    if (
+      !requested &&
+      !button.disabled &&
+      fields.goal.value.trim() &&
+      e.relatedTarget?.form === form &&
+      e.relatedTarget.matches("input,textarea,select") &&
+      e.relatedTarget !== fields.worker &&
+      workers.some(
+        (w) => w.id === fields.worker.value && w.local && !w.provider,
+      ) &&
+      !fields.title.value &&
+      !fields.instructions.value &&
+      !fields.check.value &&
+      fields.mode.value !== "exact"
+    )
+      draft(true);
+  };
+  button.onclick = () => draft(false);
+  async function draft(automatic) {
+    if (!fields.goal.reportValidity()) return;
+    const goal = fields.goal.value.trim();
+    if (!goal) return fields.goal.focus();
+    requested = true;
+    const worker = workers.find((w) => w.id === fields.worker.value);
+    const id = ++request;
+    const current = () => form.isConnected && modal.open && id === request;
+    button.disabled = submit.disabled = true;
+    status.textContent = "Drafting with " + worker.name + "…";
+    try {
+      const plan = await api("draft", {
+        worker: worker.id,
+        goal,
+        allow_cloud: !!worker.provider,
+        automatic,
+        skip_advice:
+          fields.mode.value !== "review" || !!fields.files?.files?.length,
+      });
+      if (!current()) return;
+      for (const name of ["title", "instructions", "check", "deadline"]) {
+        if (
+          edited.has(name) ||
+          (name === "check" && fields.mode.value === "exact")
+        )
+          continue;
+        fields[name].value = plan[name];
+      }
+      if (!edited.has("subtasks") && fields.mode.value !== "page") {
+        $("#parts").replaceChildren();
+        for (const part of plan.subtasks) addPart(part);
+        $(".subtasks").open = !!plan.subtasks.length;
+      }
+      updateLimit();
+      if (!edited.has("max_calls"))
+        fields.max_calls.value = Math.max(
+          +fields.max_calls.min,
+          plan.max_calls,
+        );
+      for (const field of [fields.instructions, fields.check]) {
+        field.style.height = "auto";
+        field.style.height = Math.min(245, field.scrollHeight + 4) + "px";
+      }
+      status.textContent =
+        (plan.openjev ? "OpenJev · " + plan.openjev + ". " : "") +
+        "Review the draft before starting. Your edits are preserved.";
+      button.textContent =
+        worker.provider === "ssh"
+          ? "Redraft · SSH"
+          : worker.provider
+            ? "Redraft · paid call"
+            : "Redraft";
+      if (document.activeElement === button)
+        status.scrollIntoView({ block: "nearest" });
+    } catch (error) {
+      if (current()) status.textContent = error.message;
+    } finally {
+      if (id === request) button.disabled = submit.disabled = false;
+    }
+  }
+  return (worker) => {
+    if (worker.provider === "ssh") {
+      button.textContent = "Draft run · SSH";
+      $("#draft-cost").textContent =
+        "Send only the goal to " +
+        worker.endpoint +
+        " for one remote call outside the run limit.";
+      return;
+    }
+    button.textContent = worker.provider
+      ? "Draft run · paid call"
+      : "Draft run";
+    $("#draft-cost").textContent = worker.provider
+      ? "Send only the goal to " +
+        worker.endpoint +
+        " for one billable call outside the run limit."
+      : "Local drafts run outside the call limit. OpenJev may download 5.6 GB on first use (CC BY-NC 4.0).";
+  };
+}
+function addPart(part = {}) {
+  $("#parts").insertAdjacentHTML(
+    "beforeend",
+    `<section class="inset part"><button class="text" type="button" data-action="remove-part">Remove</button><label>Subtask<textarea rows="2" placeholder="What should this task produce?" required></textarea></label><label>Subtask check<textarea rows="2" placeholder="How should it be checked?" required></textarea></label></section>`,
+  );
+  const [goal, check] = $("#parts .part:last-child").querySelectorAll(
+    "textarea",
+  );
+  goal.value = part.goal || "";
+  check.value = part.check || "";
+  return goal;
+}
+function updateLimit() {
+  const count = $("#parts").children.length;
+  const mode = $("[name=mode]").value;
+  const min = mode === "page" ? 12 : 2 * count + (mode === "exact" ? 1 : 2);
+  const limit = $("[name=max_calls]");
+  limit.min = min;
+  $("#minimum").textContent = count || mode === "page" ? " · min " + min : "";
+  $("[data-action=part]").disabled = count >= 12;
+}
+function addWorker() {
+  dialog(
+    "Add worker",
+    `<p>Use a local, unmetered model. Each test sends one short prompt.</p>
+ <label>Server<select id="service"><option value="1234">LM Studio</option><option value="11434">Ollama</option></select></label>
+ <label>Local endpoint<input name="endpoint" required type="url" value="http://127.0.0.1:1234/v1"></label>
+ <button type="button" data-action="discover">Show installed models</button>
+ ${searchPanel}
+ <label>Installed model<select name="model" required><option value="">Show installed models first</option></select></label>${tierField(1)}`,
+    "Add worker",
+    async (data) => {
+      const result = await api("workers", data);
+      if (!suspendedRun) location.hash = "workers";
+      return result;
+    },
+  );
+  const endpoint = $("[name=endpoint]");
+  const reset = modelSearch(modal, api);
+  endpoint.oninput = () => {
+    reset();
+    $("[name=model]").innerHTML =
+      '<option value="">Show installed models first</option>';
+  };
+  $("#service").onchange = (e) => {
+    endpoint.value = "http://127.0.0.1:" + e.target.value + "/v1";
+    endpoint.oninput();
+  };
+}
+async function cloudWorker(external = false) {
+  const parent = modal.open ? modal.querySelector("form") : null;
+  const { providers: cloud } = await api("providers", {});
+  if (parent && (!modal.open || !parent.isConnected)) return;
+  const providers = external
+    ? [
+        {
+          id: "ssh",
+          name: "SSH tunnel",
+          available: ["ssh"],
+          endpoint:
+            "Enter username@host or an SSH alias. Connect to list models, or set up Ollama for your account on an automatic port. Other users on the host can reach its loopback service.",
+        },
+        {
+          ...cloud.find((p) => p.id === "huggingface"),
+          id: "hf-endpoint",
+          name: "Hugging Face Inference Endpoint",
+          endpoint:
+            "Enter a dedicated Hugging Face endpoint serving an OpenAI-compatible API.",
+        },
+      ]
+    : cloud;
+  dialog(
+    external ? "Add external server" : "Add cloud worker",
+    `
+    <label>Provider<select name="provider">${providers.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
+    ${external ? '<label>Server address<input name="endpoint" required autocomplete="off"></label>' : ""}
+    <label>API key source<select name="source" required></select></label>
+    <section id="key-entry" class="inset" hidden>
+      <label>API key<input id="secret" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <p>Stored in macOS Keychain for Myrmia. Existing shared keys stay unchanged.</p>
+      <button type="button" data-action="save-key">Save to Keychain</button>
+    </section>
+    <p id="key-help"></p>
+    ${external ? sshPanel : ""}
+    <button type="button" data-action="models">${external ? "Show served models" : "Discover models"}</button>
+    <label hidden id="hosted-search">Search provider models<input type="search" autocomplete="off" id="filter-models"></label>
+    <label hidden>${external ? "Served models" : "Discovered models"}<select id="models"></select></label>
+    ${external ? searchPanel : ""}
+    <label>Chat model ID<input name="model" required placeholder="Choose above or enter a model ID" autocomplete="off"></label>
+    ${tierField(3)}
+    <span>Discovery contacts the provider. Adding a worker sends no prompts.</span>`,
+    "Add worker",
+    async (data) => {
+      if (data.provider === "ssh") {
+        const host = $("[name=endpoint]");
+        data.endpoint =
+          host.dataset.selected || host.dataset.setup || data.endpoint;
+        const existing = state.workers.find(
+          (w) =>
+            w.endpoint === data.endpoint && w.model === data.model && w.enabled,
+        );
+        if (existing) {
+          if (!suspendedRun) location.hash = "workers";
+          toast("This model is already available in Workers.");
+          return { id: existing.id };
+        }
+      }
+      const result = await api("workers", data);
+      if (!suspendedRun) location.hash = "workers";
+      return result;
+    },
+  );
+  const provider = $("[name=provider]"),
+    source = $("[name=source]");
+  const resetSearch = external ? modelSearch(modal, api) : null;
+  const resetSSH = external ? sshConnection(modal, api, resetSearch) : null;
+  const filter = $("#filter-models");
+  const discover = $("[data-action=models]"),
+    models = $("#models"),
+    help = $("#key-help");
+  let delay,
+    revision = 0;
+  async function listModels() {
+    clearTimeout(delay);
+    if (!filter.isConnected || !modal.open || !source.value) return;
+    const id = ++revision;
+    const query = filter.value.toLowerCase().trim();
+    const valid = () => id === revision && filter.isConnected && modal.open;
+    $(".error").textContent = "";
+    help.textContent = "Searching…";
+    models.closest("label").hidden = true;
+    try {
+      const data = await api("discover", {
+        provider: provider.value,
+        source: source.value,
+        endpoint: $("[name=endpoint]")?.value,
+      });
+      if (!valid()) return;
+      const options = data.models.filter((m) =>
+        m.toLowerCase().includes(query),
+      );
+      models.replaceChildren(
+        new Option("Choose a discovered model", ""),
+        ...options.map((m) => new Option(m, m)),
+      );
+      models.closest("label").hidden = !options.length;
+      help.textContent = options.length
+        ? options.length +
+          (options.length === 1 ? " model found." : " models found.") +
+          " Choose a chat model."
+        : "No models found. Enter a chat model ID manually.";
+    } catch (e) {
+      if (valid()) help.textContent = e.message;
+    }
+  }
+  discover.onclick = (e) => {
+    e.stopPropagation();
+    listModels();
+  };
+  filter.oninput = () => {
+    revision++;
+    clearTimeout(delay);
+    models.closest("label").hidden = true;
+    help.textContent = "Searching provider…";
+    delay = setTimeout(listModels, 500);
+  };
+  filter.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      listModels();
+    }
+  };
+  const current = () => providers.find((p) => p.id === provider.value);
+  $("#models").onchange = (event) => {
+    $("[name=model]").value = event.target.value;
+  };
+  $("[name=model]").oninput = () => {
+    $("#models").value = "";
+  };
+  source.onchange = () => {
+    resetSearch?.();
+    revision++;
+    clearTimeout(delay);
+    filter.value = "";
+    $("#hosted-search").hidden = provider.value === "ssh" || !source.value;
+    const p = current(),
+      adding = !source.value;
+    $("#secret").value = $("[name=model]").value = $(".error").textContent = "";
+    $("#models").replaceChildren();
+    $("#models").closest("label").hidden = true;
+    $("#key-entry").hidden = !adding || !p.mac;
+    $("[data-action=models]").disabled = $("dialog [type=submit]").disabled =
+      adding;
+    $("#key-help").textContent =
+      adding && !p.mac
+        ? `Set ${p.env} before starting Myrmia, then reopen this dialog.`
+        : p.endpoint;
+    resetSSH?.();
+  };
+  provider.onchange = () => {
+    const p = current();
+    if (external) {
+      const endpoint = $("[name=endpoint]");
+      endpoint.value = "";
+      endpoint.placeholder =
+        p.id === "ssh"
+          ? "username@host"
+          : "https://…endpoints.huggingface.cloud";
+      endpoint.oninput = () => source.onchange();
+      source.closest("label").hidden = p.id === "ssh";
+    }
+    const labels = {
+      ssh: "SSH agent",
+      existing: "Keychain · " + p.service,
+      env: "Environment · " + p.env,
+      keychain:
+        "Keychain · myrmia." + (p.id === "hf-endpoint" ? "huggingface" : p.id),
+    };
+    source.replaceChildren(
+      ...p.available.map((key) => new Option(labels[key], key)),
+    );
+    if (p.mac || !p.available.length)
+      source.add(
+        new Option(
+          p.mac
+            ? p.available.includes("keychain")
+              ? "Replace Myrmia key…"
+              : "Add a key…"
+            : "No key found",
+          "",
+        ),
+      );
+    source.onchange();
+  };
+  provider.onchange();
+  $("[data-action=save-key]").onclick = async (e) => {
+    e.stopPropagation();
+    const p = current(),
+      replace = p.available.includes("keychain");
+    if (
+      replace &&
+      !confirm(
+        "Replace the Myrmia key for " + p.name + " for all workers using it?",
+      )
+    )
+      return;
+    const key = $("#secret").value;
+    $("#secret").value = "";
+    provider.disabled = source.disabled = e.target.disabled = true;
+    try {
+      await api("key", {
+        provider: p.id === "hf-endpoint" ? "huggingface" : p.id,
+        key,
+        replace,
+      });
+      if (!replace) p.available.unshift("keychain");
+      if (provider.isConnected) provider.onchange();
+    } catch (err) {
+      if (provider.isConnected) $(".error").textContent = err.message;
+    } finally {
+      provider.disabled = source.disabled = e.target.disabled = false;
+    }
+  };
+}
+modal.addEventListener("close", () => {
+  if ($("#secret")) $("#secret").value = "";
+  if ($("#ssh-password")) $("#ssh-password").value = "";
+  if (suspendedRun) restoreRun();
+});
+async function act(action, button) {
+  const target = { run_id: run?.id, task_id: task?.id };
+  const id = button.dataset.id;
+  const worker = state.workers.find((w) => w.id === id);
+  switch (action) {
+    case "download":
+    case "reveal": {
+      const result = await api(action, {
+        run_id: button.dataset.run,
+        path: button.dataset.file,
+      });
+      toast(
+        (action === "download" ? "Saved to " : "Revealed ") +
+          result.folder +
+          "/" +
+          result.name,
+      );
+      return;
+    }
+    case "part": {
+      addPart().focus();
+      updateLimit();
+      return;
+    }
+    case "remove-part":
+      button.closest(".part").remove();
+      return updateLimit();
+    case "browser-test": {
+      const attempt = task.checks.at(-1).attempt;
+      const remote = run.cloud_budget === null;
+      return dialog(
+        "Test this candidate?",
+        `<p>Run the original worker in a fresh Chromium session. Browser planning, evaluation and any follow-up calls count toward the existing limit. The agent can publish a passing version or report failures. This test never rewrites the candidate.</p>${remote ? "<p>Authorize provider charges and sharing browser observations with this worker.</p>" : ""}`,
+        remote ? "Authorize test" : "Run test",
+        () => api("browser-test", { ...target, attempt, allow_cloud: remote }),
+      );
+    }
+    case "result": {
+      const attempt = task.checks.at(-1).attempt;
+      const names = task.exports || [];
+      dialog(
+        "Record browser test",
+        `<p>${esc(task.check_spec)}</p>
+        ${
+          names.length
+            ? `<p>Test exports and fallback paths in the target browser. Select each original download before renaming it. Myrmia records only its name and size. If a name differs, try a known download in the same browser.</p>
+        ${names
+          .map(
+            (name) => `<section class="inset export">
+        <label>Expected · ${esc(name)}<input type="file"></label>
+        <p role="status"></p>
+        <label class="consent"><input type="checkbox">I reopened the file and verified its contents.</label>
+        <details><summary>No exposed control?</summary><label>Explain why this export is unreachable<input type="text" maxlength="400"></label></details>
+        </section>`,
+          )
+          .join("")}`
+            : ""
+        }
+        <label>Result<select name="verdict" required><option value="">Choose a result</option><option value="note">Save observation and keep testing</option><option value="pass">Pass and publish</option><option value="fail">Fail and keep candidate</option></select></label>
+        <label>What did you try and observe?<textarea name="note" rows="4" required maxlength="4000"></textarea></label>`,
+        "Save result",
+        (data, form) =>
+          api("result", {
+            ...target,
+            attempt,
+            passed: data.verdict === "note" ? null : data.verdict === "pass",
+            note: data.note,
+            exports: Array.from(form.querySelectorAll(".export"), (row, i) => {
+              const file = row.querySelector("[type=file]").files[0];
+              const expected = names[i];
+              if (file)
+                return {
+                  expected,
+                  name: file.name,
+                  size: file.size,
+                  reopened: row.querySelector("[type=checkbox]").checked,
+                };
+              const unavailable = row.querySelector("[type=text]").value.trim();
+              return unavailable ? { expected, unavailable } : null;
+            }).filter(Boolean),
+          }),
+      );
+      modal.querySelectorAll(".export").forEach((row, i) => {
+        row.querySelector("[type=file]").onchange = (e) => {
+          const file = e.target.files[0];
+          row.querySelector("[type=checkbox]").checked = false;
+          row.querySelector("details").hidden = !!file;
+          const message = row.querySelector("[role=status]");
+          message.textContent = !file
+            ? ""
+            : file.name !== names[i]
+              ? "Filename mismatch. Save an observation to keep testing."
+              : !file.size
+                ? "The file is empty."
+                : "Name matches · " + file.size + " bytes";
+        };
+      });
+      return;
+    }
+    case "continue": {
+      const prior = run;
+      const remote = prior.cloud_budget === null;
+      const completed = prior.status === "completed";
+      dialog(
+        task ? "Continue task" : "Continue run",
+        `<p>Keep the same files, history and completed dependencies. Resume unfinished work and recheck the result.</p>
+         <label>What should change?${completed ? "" : " · optional"}<textarea name="note" maxlength="4000" rows="3" ${completed ? "required" : ""}></textarea></label>
+         ${limitFields(true)}
+         ${remote ? '<label class="consent inset"><input type="checkbox" required name="allow_cloud"><span>Send work to the original remote worker and authorize any charges without a dollar cap.</span></label>' : ""}`,
+        "Continue",
+        (data) => api("continue", { ...target, ...readLimits(data) }),
+      );
+      setupLimits(modal.querySelector("form"), prior);
+      return;
+    }
+    case "retry": {
+      if (
+        !state.workers.some(
+          (w) =>
+            w.enabled && (w.local || w.provider) && w.id === task.worker_id,
+        )
+      )
+        throw Error("Enable the original worker or start a new run.");
+      newRun();
+      const fields = $("dialog form").elements;
+      fields.worker.value = task.worker_id;
+      fields.worker.onchange();
+      fields.title.value = run.title || task.title;
+      fields.goal.value = task.goal;
+      fields.max_calls.value = run.max_calls ?? 8;
+      setupLimits(fields.worker.form, run);
+      const expected = task.expected && JSON.parse(task.expected);
+      if (expected) {
+        fields.mode.value = "exact";
+        fields.mode.dispatchEvent(new Event("change"));
+        fields.filename.value = expected.name;
+      }
+      fields.check.value = expected ? expected.content : task.check_spec;
+      for (const field of [fields.title, fields.max_calls, fields.check])
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    case "new":
+      return newRun();
+    case "history":
+      return dialog(
+        "Runs",
+        state.runs
+          .slice()
+          .reverse()
+          .map(
+            (r) =>
+              `<a class="history" href="${runLink(r)}"><small>${esc(r.id)} · ${esc(cap(r.status))}</small>${esc(r.title || r.goal)}</a>`,
+          )
+          .join("") + openingButton(),
+      );
+    case "close":
+      return modal.close();
+    case "replay": {
+      const steps = replaySteps(state);
+      if (!steps.length) throw Error("No recorded transitions for this run.");
+      playback = { runId: run.id, index: 0, paused: false, steps };
+      advanceReplay();
+      return render();
+    }
+    case "pause":
+      playback.paused = !playback.paused;
+      advanceReplay();
+      return render();
+    case "stop-replay":
+      playback = null;
+      clearTimeout(stepTimer);
+      return render();
+    case "group":
+      grouped = !grouped;
+      return render();
+    case "feedback":
+    case "feedback-model": {
+      const worker =
+        action === "feedback-model"
+          ? modal.querySelector("[name=worker]").value
+          : undefined;
+      const result = await api("feedback", { worker });
+      modal.close();
+      location.hash = runLink({ id: result.run_id });
+      return;
+    }
+    case "demo":
+    case "limited": {
+      const result = await api("demo", { limited: action === "limited" });
+      modal.close();
+      location.hash = runLink({ id: result.run_id });
+      return;
+    }
+    case "halt":
+      return dialog(
+        task && !task.root ? "Halt this branch?" : "Halt this run?",
+        `<p>Stop new work and ignore late results. Calls already sent can still incur a charge. Saved versions will remain available.</p>`,
+        "Halt",
+        () => api("halt", target),
+      );
+    case "guide":
+      return dialog(
+        "Guide task",
+        `<p>The next attempt will receive this note and rerun the check within the original limits.</p><label>Guidance<textarea rows="4" name="note" required maxlength="4000" placeholder="Keep timestamps in milliseconds."></textarea></label>`,
+        "Send guidance",
+        async (data) => {
+          await api("guide", { ...target, ...data });
+          toast("Guidance recorded");
+        },
+      );
+    case "server":
+    case "cloud":
+      try {
+        return await cloudWorker(action === "server");
+      } catch (error) {
+        suspendedRun = null;
+        throw error;
+      }
+    case "add":
+      return addWorker();
+    case "discover": {
+      const field = $("[name=endpoint]"),
+        endpoint = field.value;
+      const service = $("#service").value;
+      $(".error").textContent = "";
+      const data = await api("discover", { endpoint, service });
+      if (!field.isConnected || field.value !== endpoint) return;
+      const models = $("[name=model]");
+      models.replaceChildren(
+        ...data.models.map((model) => new Option(model, model)),
+      );
+      if (!data.models.length)
+        models.add(new Option("Download a model first", ""));
+      return;
+    }
+    case "test":
+      return dialog(
+        "Test worker",
+        `<p>Send a short chat prompt to ${esc(worker.name)} on ${esc(worker.endpoint)}. ${worker.provider === "ssh" ? "This uses the remote server over SSH." : worker.provider ? "The provider may charge for this call." : "Estimated cloud spend $0.00."}</p>`,
+        worker.provider ? "Authorize test" : "Run test",
+        async () => {
+          const result = await api("test", {
+            id,
+            allow_cloud: !!worker.provider,
+          });
+          toast(result.ok ? "Worker responded" : "Test failed");
+        },
+      );
+    case "tier":
+      return dialog("Edit tier", tierField(worker.tier), "Save", (data) =>
+        api("tier", { id, ...data }),
+      );
+    case "enable":
+      await api("enable", { id, enabled: !worker.enabled });
+      return refresh();
+  }
+}
+function openingButton() {
+  return '<button type="button" data-action="new" class="primary">＋ New run</button>';
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("dialog a")) modal.close();
+  const button = e.target.closest("button[data-action]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await act(button.dataset.action, button);
+  } catch (error) {
+    if (modal.open) $(".error").textContent = error.message;
+    else toast(error.message);
+  } finally {
+    button.disabled =
+      button.dataset.action === "part" && $("#parts")?.children.length >= 12;
+  }
+});
+window.addEventListener("hashchange", () => {
+  clearTimeout(stepTimer);
+  playback = null;
+  $("#notice").hidden = true;
+  modal.close();
+  window.scrollTo(0, 0);
+  refresh();
+});
+setInterval(countdown, 1000);
+const stream = new EventSource("/api/stream");
+stream.onmessage = () => {
+  $("#connection").textContent = "Local controller";
+  $("#connection").classList.add("live");
+  refresh();
+};
+stream.onerror = () => {
+  $("#connection").textContent = "Reconnecting…";
+  $("#connection").classList.remove("live");
+};
+refresh();

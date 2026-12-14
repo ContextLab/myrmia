@@ -1,4 +1,5 @@
-"""Tests for the Sippy store: atomic budget ledger, charge-once, claims, events."""
+"""Tests for the Myrmia store: atomic budget ledger, charge-once, claims, events."""
+
 import os
 import shutil
 import sqlite3
@@ -6,8 +7,8 @@ import tempfile
 import threading
 import unittest
 
-from sippy import store as st
-from sippy.store import Store
+from myrmia import store as st
+from myrmia.store import Store
 
 
 class StoreTestCase(unittest.TestCase):
@@ -35,6 +36,21 @@ class TestBudgetLedger(StoreTestCase):
         run = self.store.get_run(rid)
         self.assertEqual(run["budget_reserved"], 0)
         self.assertEqual(run["budget_charged"], 3)
+
+    def test_fractional_dollars_allow_exact_budget_including_tool_rounds(self):
+        rid = self.store.create_run("g", cloud_budget=0.3)
+        tid = self.mk_task(rid)
+        self.store.set_task_status(tid, st.TASK_RUNNING)
+        self.assertTrue(self.store.reserve(rid, tid, "first", "w", "solve", 0.1))
+        self.store.mark_dispatched("first")
+        self.assertTrue(self.store.next_round("first", 0.1))
+        self.assertTrue(self.store.reserve(rid, tid, "last", "w", "solve", 0.1))
+        self.assertFalse(self.store.next_round("first", 0.000001))
+        self.store.charge("first", 0.2)
+        self.store.charge("last", 0.1)
+        run = self.store.get_run(rid)
+        self.assertEqual(run["budget_charged"], 0.3)
+        self.assertEqual(run["budget_reserved"], 0)
 
     def test_reserve_rejects_over_budget(self):
         rid = self.store.create_run("g", cloud_budget=5)
@@ -94,7 +110,7 @@ class TestBudgetLedger(StoreTestCase):
         self.assertFalse(self.store.mark_dispatched("a1"))
         self.assertEqual(self.store.get_run(rid)["calls_made"], 1)
 
-    def test_failed_dispatched_attempt_releases_reservation(self):
+    def test_failed_dispatch_consumes_reserved_cost_once(self):
         rid = self.store.create_run("g", cloud_budget=3)
         tid = self.mk_task(rid)
         self.store.reserve(rid, tid, "a1", "w1", "solve", 3)
@@ -102,9 +118,9 @@ class TestBudgetLedger(StoreTestCase):
         self.assertTrue(self.store.mark_attempt_failed("a1", "boom"))
         run = self.store.get_run(rid)
         self.assertEqual(run["budget_reserved"], 0)
-        self.assertEqual(run["budget_charged"], 0)
-        # Budget is usable again.
-        self.assertTrue(self.store.reserve(rid, tid, "a2", "w1", "solve", 3))
+        self.assertEqual(run["budget_charged"], 3)
+        self.assertFalse(self.store.mark_attempt_failed("a1", "duplicate"))
+        self.assertFalse(self.store.reserve(rid, tid, "a2", "w1", "solve", 3))
 
 
 class TestConcurrentReservations(StoreTestCase):
@@ -224,6 +240,7 @@ class TestEventsAndGuidance(StoreTestCase):
     def test_dead_subscriber_does_not_break_ledger(self):
         def bad(ev):
             raise RuntimeError("subscriber died")
+
         self.store.subscribe(bad)
         rid = self.store.create_run("g", cloud_budget=1)
         tid = self.mk_task(rid)
@@ -274,11 +291,13 @@ class TestSchemaMigration(unittest.TestCase):
     def test_old_notnull_db_is_migrated_and_data_preserved(self):
         state_dir = tempfile.mkdtemp()
         try:
-            db = os.path.join(state_dir, "sippy.db")
+            db = os.path.join(state_dir, "myrmia.db")
             conn = sqlite3.connect(db)
             conn.execute(_OLD_RUNS_SCHEMA)
-            conn.execute("INSERT INTO runs (id, goal, cloud_budget, created_at,"
-                         " updated_at) VALUES ('run-old', 'g', 5, 1, 1)")
+            conn.execute(
+                "INSERT INTO runs (id, goal, cloud_budget, created_at,"
+                " updated_at) VALUES ('run-old', 'g', 5, 1, 1)"
+            )
             conn.commit()
             conn.close()
 
@@ -305,8 +324,9 @@ class TestSchemaMigration(unittest.TestCase):
 
 class TestWorkers(StoreTestCase):
     def test_upsert_and_list(self):
-        self.store.upsert_worker("w1", "openai", "W1", endpoint="http://x/v1",
-                                 model="m", tier=1, est_cost_per_call=0.5)
+        self.store.upsert_worker(
+            "w1", "openai", "W1", endpoint="http://x/v1", model="m", tier=1, est_cost_per_call=0.5
+        )
         w = self.store.get_worker("w1")
         self.assertEqual(w["model"], "m")
         self.assertEqual(w["est_cost_per_call"], 0.5)
@@ -315,8 +335,9 @@ class TestWorkers(StoreTestCase):
         self.assertEqual(self.store.get_worker("w1")["tier"], 2)
 
     def test_set_worker_enabled_preserves_fields(self):
-        self.store.upsert_worker("w1", "openai", "W1", endpoint="http://x/v1",
-                                 model="m", tier=1, est_cost_per_call=0.5)
+        self.store.upsert_worker(
+            "w1", "openai", "W1", endpoint="http://x/v1", model="m", tier=1, est_cost_per_call=0.5
+        )
         self.store.set_worker_enabled("w1", False)
         w = self.store.get_worker("w1")
         self.assertFalse(w["enabled"])

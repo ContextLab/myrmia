@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myrmia"
+dynamic = ["version"]
+description = "A harness for coordinating agents, checking their work and recursively summarizing long inputs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "myrmia/static/fonts/OFL.txt"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ContextLab/myrmia"
+Issues = "https://github.com/ContextLab/myrmia/issues"
+Documentation = "https://github.com/ContextLab/myrmia/tree/main/docs"
+
+[project.optional-dependencies]
+docs = ["sphinx==8.2.3", "furo==2025.12.19", "myst-parser==4.0.1"]
+release = ["build>=1.2", "twine>=6"]
+browser = ["playwright>=1.48"]
+routing = ["scikit-learn>=1.4"]
+
+[project.scripts]
+myrmia = "myrmia.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "myrmia.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["myrmia", "myrmia.workers", "myrmia.static", "myrmia.static.fonts"]
+
+[tool.setuptools.package-data]
+myrmia = ["py.typed", "static/*.*", "static/fonts/*"]
+
+[tool.ruff]
+line-length = 100

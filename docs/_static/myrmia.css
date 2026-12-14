@@ -1,0 +1,92 @@
+.sidebar-logo {
+  width: 5.25rem;
+  margin: 1.6rem auto 0.45rem;
+}
+.sidebar-brand-text {
+  text-align: center;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.sidebar-brand {
+  padding-block: 0 0.75rem;
+}
+article h1 {
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+article h2 {
+  letter-spacing: -0.02em;
+  margin-top: 1.8rem;
+}
+article p,
+article li {
+  line-height: 1.62;
+}
+article img {
+  border-radius: 0.85rem;
+}
+.highlight {
+  border-radius: 0.5rem;
+}
+article .sig {
+  overflow-wrap: anywhere;
+}
+article a:focus-visible {
+  outline: 3px solid #d93671;
+  outline-offset: 3px;
+}
+
+.sidebar-search::placeholder {
+  color: var(--color-foreground-muted);
+  opacity: 1;
+}
+
+.harness-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem 1.25rem;
+}
+.harness-flow a {
+  border: 1px solid var(--color-foreground-border);
+  border-radius: 1rem;
+  background: var(--color-background-secondary);
+  padding: 1rem 0.7rem;
+  color: var(--color-foreground-primary);
+  text-decoration: none;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  font-size: 0.94rem;
+}
+.harness-flow a:hover {
+  border-color: var(--color-brand-content);
+}
+.harness-flow strong:first-child {
+  color: var(--color-brand-content);
+  margin-bottom: 0.45rem;
+  font-size: 1.12rem;
+}
+.harness-flow a:hover strong:first-child {
+  text-decoration: underline;
+}
+.harness-flow [aria-hidden] {
+  color: var(--color-foreground-muted);
+}
+.harness-flow .branches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.harness-flow b {
+  background: #f6b4cd;
+  color: #123a35;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+}
+.harness-flow a:nth-child(2) b {
+  background: #9ce2c3;
+}

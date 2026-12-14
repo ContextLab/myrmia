@@ -1,0 +1,49 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -v
+      - run: for file in myrmia/static/*.js; do node --input-type=module --check < "$file" || exit 1; done
+      - run: python -m pip install .
+      - name: Run installed example outside checkout
+        run: cd "$RUNNER_TEMP" && myrmia demo feedback
+
+  release-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install '.[docs,browser,release,routing]'
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m tests.browser
+      - run: python -m sphinx -W --keep-going -b html docs "$RUNNER_TEMP/site"
+      - run: python -m unittest tests.markdown_build tests.test_routing
+      - run: python -m tests.docs_browser "$RUNNER_TEMP/site"
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check packaged code and examples outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel"
+          . "$RUNNER_TEMP/wheel/bin/activate"
+          python -m pip install dist/*.whl
+          tmp=$(mktemp -d)
+          tar -xzf dist/*.tar.gz -C "$tmp"
+          cd "$tmp"/myrmia-*/
+          cp -R tests examples benchmarks docs README.md "$tmp/"
+          python -m unittest discover -q
+          cd "$tmp"
+          MYRMIA_TEST_INSTALLED=1 python -m unittest discover -q
+          myrmia demo feedback
