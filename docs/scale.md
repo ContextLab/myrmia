@@ -74,7 +74,7 @@ python -m benchmarks.scale .benchmarks/reviews.zip --rescore docs/assets/scale.j
 python -m benchmarks.scale .benchmarks/reviews.zip --held-out --rescore docs/assets/escalation.jsonl
 ```
 
-The benchmark verifies the archive digest and sorts all 3,000 rows by SHA-256 of `scale-v1/<domain>/<line>`, with one-based line numbers. The first 288 rows form the first test. The next 288 distinct sentences, excluding repeats from the first sample, form the second. The scorer checks exact IDs, order and call counts, reconstructs routing and reports paired differences. Its final lines show batch number, key, Qwen, direct Llama, split Llama, optional hybrid and the corresponding correct counts.
+The benchmark verifies the archive digest and sorts all 3,000 rows by SHA-256 of `scale-v1/<domain>/<line>`, with one-based line numbers. The first 288 rows form the first test. The next 288 distinct sentences, excluding repeats from the first sample, form the second. The scorer checks exact IDs, order and call counts, reconstructs routing and reports the number correct for each review source and the differences between strategies. Its final lines show batch number, key, Qwen, direct Llama, split Llama, optional hybrid and the corresponding correct counts.
 
 ## Repeat with local models
 

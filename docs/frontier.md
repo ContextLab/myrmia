@@ -4,7 +4,7 @@ Suppose you pay for every question you send to a large model. Could a smaller mo
 
 ## When is it worth paying for help?
 
-Imagine sorting thousands of requests into a few categories. You can check a choice against an answer key, and a wrong choice sends work to the wrong person. We used three public tests with a single correct choice per question so we could count exactly how many mistakes each strategy made.
+If you could pay for a second opinion on only half the questions in a quiz, which ones would you pick? We used three public quizzes with answer keys. That lets us count how often the paid model corrects a mistake and how often it replaces a good answer with a bad one.
 
 - **[ARC-Challenge](https://huggingface.co/datasets/allenai/ai2_arc)** asks school science questions that tripped up simpler methods.
 - **[OpenBookQA](https://huggingface.co/datasets/allenai/openbookqa)** asks how a scientific fact applies to a situation. We give the choices without the supporting fact.
@@ -44,13 +44,17 @@ We picked the cutoff using 96 questions, then tested it on **96 different questi
 </section>
 ```
 
-**What did 40 paid calls buy?** We collected all 96 Kimi answers for comparison. Only 40 would have been needed in use. On the new questions, Flash got 87 right, the combination got **89**, and Kimi got **90**. The combination would cost $0.00929 versus $0.02262 for Kimi alone, a **59% saving**. That’s about 14 cents saved per thousand short questions. Flash still uses your computer’s time and power. Adding up the individual calls gives 28 seconds for Flash, 74 for the combination and 101 for Kimi.
+**What did 40 paid calls buy?** We collected all 96 Kimi answers for comparison. The rule would have sent 40 questions to Kimi. On those 40, Kimi fixed four of Flash’s mistakes and turned two correct answers into errors. Both models got 30 right and missed the same four. Across all 96 new questions, Flash got 87 right, the combination got **89**, and Kimi got **90**.
+
+The combination would cost $0.00929 versus $0.02262 for Kimi alone, a **59% saving**. That’s about 14 cents saved per thousand short questions. Flash still uses your computer’s time and power. Adding up the individual calls gives 28 seconds for Flash, 74 for the combination and 101 for Kimi.
 
 The first round looked better. The combination and Kimi both scored 92/96. Only the second round tests the rule on unseen questions. Moving the slider explores alternatives after seeing the answers. Myrmia’s [automatic planning helper](routing.md#openjev-flash) never sends a question to Kimi on its own.
 
 ### How do published models score?
 
-These are accuracy percentages. We took the first three rows from [Meta’s Llama 3 report, Tables 11 and 12](https://arxiv.org/pdf/2407.21783#page=31). The last three rows show our second round with the fixed cutoff.
+[Meta’s Llama 3 report, Tables 11 and 12](https://arxiv.org/pdf/2407.21783#page=31) gives accuracy for three pretrained models on larger samples with different prompts. Use those figures for context. **Only the last three rows use our exact questions.**
+
+We took 32 questions each from the ARC-Challenge and OpenBookQA test sets and the CommonsenseQA validation set. Flash scored the available choices. Kimi had to return the correct letter. Flash + Kimi used the cutoff we chose in the first round.
 
 | Source and model | ARC-Challenge | OpenBookQA | CommonsenseQA |
 |---|---:|---:|---:|
@@ -61,7 +65,7 @@ These are accuracy percentages. We took the first three rows from [Meta’s Llam
 | Our sample · Flash + Kimi | 100% | 90.6% | 87.5% |
 | Our sample · Kimi | 100% | 93.8% | 87.5% |
 
-**Read across the three tests.** On ARC, seven paid calls changed no grades. On OpenBookQA, 15 calls gained one correct answer. Each question here moves the score by 3.125 percentage points. The published models used different prompts and larger samples. Our perfect score on 32 ARC questions cannot establish a lead over a model tested across the benchmark. [Meta’s Table 2](https://arxiv.org/pdf/2407.21783#page=3) also reports 96.7% on ARC for both GPT-4o and Claude 3.5 Sonnet without worked examples.
+**Read across the three tests.** On ARC, seven paid calls changed no grades. On OpenBookQA, 15 calls gained one correct answer. Each question here moves the score by 3.125 percentage points. Our perfect score on 32 ARC questions cannot establish a lead over a model tested across the benchmark. [Meta’s Table 2](https://arxiv.org/pdf/2407.21783#page=3) also reports 96.7% on ARC for both GPT-4o and Claude 3.5 Sonnet without worked examples.
 
 ## Can the same model do better?
 

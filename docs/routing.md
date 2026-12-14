@@ -52,7 +52,7 @@ We trained the program on 7,961 messages. It looks for words and groups of chara
 
 **How does that compare?** On this same test set, [Casanueva et al., Table 3](https://aclanthology.org/2020.nlp4convai-1.5.pdf#page=4) report **93.66%** for BERT-Large trained on the full training set. Our CPU model scored **90.6%** when it also had to answer every request. The **96.0%** figure covers only the requests it kept. The other 353 still need a decision.
 
-Those 353 included 185 mistakes and 168 correct choices. Whether the extra check pays off depends on who takes those requests and how often they fix the mistakes. Removing six test messages also present in training gave 2,612 correct out of 2,721 accepted. We used scikit-learn 1.10.0 and the [original CSVs](https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Of the 353 requests sent for review, the classifier had **180 wrong and 173 right**. You can check the arithmetic by subtracting the 2,618 correct answers it kept from all 2,791 correct answers. Whether the extra check pays off depends on who takes those requests and how often they fix the mistakes. Removing six test messages also present in training gave 2,612 correct out of 2,721 accepted. We used scikit-learn 1.10.0 and the [original CSVs](https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Use the router with a live worker
 

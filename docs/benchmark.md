@@ -59,7 +59,7 @@ We tried both approaches on the same 64 questions from the development set. Of t
 
 **The readers lost important evidence.** With Qwen, the direct worker got 43 answers right and the reader plan got 29. With Llama, the reader plan gained just one correct answer while tripling the call count. If all ten articles fit, this experiment favors giving them directly to the answering worker.
 
-Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio.
+Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio. **Failures count.** In the Qwen reader plan, 19 reader calls hit the output limit and sent no evidence. One final answer also hit the limit. Even [excluding the 17 affected questions](#calls-timing-and-failures), direct Qwen got 30 of 47 right versus 24 with readers.
 
 | Model and strategy | Exact answer | Exact support | Both exact | Answer F1 | Support F1 | Joint F1 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -70,7 +70,7 @@ Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio
 
 ### How do published systems compare?
 
-[The QUARK paper, Table 1](https://aclanthology.org/2020.emnlp-main.711.pdf#page=4) reports results for systems trained for this task on the same version of HotpotQA. These are percentages and F1 scores on a 0–100 scale.
+[The QUARK paper, Table 1](https://aclanthology.org/2020.emnlp-main.711.pdf#page=4) reports results for systems trained for this task on the same version of HotpotQA. They used all 7,405 questions in the development set. Our sample covers 64 of them. Both percentages and F1 scores use a 0–100 scale.
 
 | System | Exact answer | Both exact | Joint F1 |
 |---|---:|---:|---:|
@@ -79,7 +79,7 @@ Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio
 | Our 64 questions · Qwen direct | 67.19% | 35.94% | 63.72 |
 | Our 64 questions · Qwen with readers | 45.31% | 17.19% | 38.22 |
 
-The direct Qwen answer rate looks close to QUARK’s. The gap widens when the sources must match too. The published systems faced the full development set, while we sampled 64 of 7,405 questions. Only the two Qwen rows isolate the effect of adding readers on our sample.
+The direct Qwen answer rate looks close to QUARK’s. The gap widens when the sources must match too. To judge whether adding readers helped, compare the two Qwen rows. They cover the same questions and include the effects of the output limits.
 
 The [official scorer](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py) ignores case, punctuation, articles and whitespace. It can reject reasonable variants. For example, the Qwen readers retained both supporting facts for one question, but the writer answered “Finnmark” where the key said “Finnmark county.”
 

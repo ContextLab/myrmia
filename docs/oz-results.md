@@ -6,9 +6,9 @@ We wrote [16 questions](benchmark.md#find-a-needle-in-the-oz-novels) about detai
 
 ## Same books, same sixteen questions
 
-Each model starts with a short summary of the collection. We changed which steps it had to perform.
+We deliberately made the summary small enough to lose details. Python keeps just the first and last 195 bytes of each long passage and repeats that step when combining notes. Both models start with the same summary. We varied who looks up the missing details and who writes the citation.
 
-1. **Digest only.** Answer from the summary. This shows which details survived.
+1. **Digest only.** Answer without opening a book. A correct answer could come from the summary, prior knowledge or a guess.
 2. **Worker searches.** Let the model request the original passage and cite it.
 3. **Python searches.** Look up the quoted phrase automatically. The model still writes the answer and citation.
 4. **Python searches and cites.** Give the model the matching text and ask only for the answer. Attach the book and chapter from the search result.

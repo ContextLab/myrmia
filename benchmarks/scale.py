@@ -337,6 +337,17 @@ def check_omissions(cases, records):
             print("Echoed reviews ending with the correct label", correct, "/", len(source))
 
 
+def scores_by_source(cases, rows):
+    """Count correct predictions and all reviews, including missing predictions."""
+    counts = {}
+    for batch, row in zip(cases, rows, strict=True):
+        for (key, (_, label)), prediction in zip(batch.items(), row, strict=True):
+            source = key.partition("/")[0]
+            right, total = counts.get(source, (0, 0))
+            counts[source] = right + (prediction == label), total + 1
+    return counts
+
+
 def summarize(cases, records, held_out=False):
     output = replay(cases, records, held_out)
     check_omissions(cases, records)
@@ -382,6 +393,8 @@ def summarize(cases, records, held_out=False):
                 **usage(calls),
             ),
         )
+        for source, (right, total) in sorted(scores_by_source(cases, rows).items()):
+            print(arm, source, f"{right}/{total}", f"{right / total:.1%}")
     for candidate in ("split", "hybrid") if held_out else ("split",):
         for control in ("small", "large"):
             win = loss = 0

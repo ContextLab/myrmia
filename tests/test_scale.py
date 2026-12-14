@@ -11,6 +11,18 @@ from benchmarks import scale
 
 
 class Scale(unittest.TestCase):
+    def test_source_counts_include_missing_answers(self):
+        cases = [
+            {"imdb/1": ("good", "P"), "yelp/9": ("bad", "N")},
+            {"imdb/7": ("poor", "N"), "yelp/5": ("great", "P")},
+        ]
+        self.assertEqual(
+            scale.scores_by_source(cases, ["PN", "?N"]),
+            {"imdb": (1, 2), "yelp": (1, 2)},
+        )
+        with self.assertRaises(ValueError):
+            scale.scores_by_source(cases, ["PN", "N"])
+
     def test_strict_labels(self):
         self.assertEqual(scale.labels("2 N\n1 P\n2 P\n3 neutral\n5 n\n6 P", 5), "P???N")
         self.assertEqual(scale.labels("1 P.\n2: N\n3 P because...", 3), "???")
