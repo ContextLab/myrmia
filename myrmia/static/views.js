@@ -162,15 +162,15 @@ export function tasksFor(state, run) {
     const status =
       t.status === "repair"
         ? "ready"
-        : t.status === "waiting"
-          ? "blocked"
-          : t.status === "halted" && pending
-            ? "halting"
-            : t.status;
+        : t.status === "halted" && pending
+          ? "halting"
+          : t.status;
     const last = checks.at(-1);
     const summary =
-      t.status === "waiting" && demo(current) && last && !last.passed
-        ? "Waiting for timestamp repair"
+      t.status === "waiting"
+        ? demo(current) && last && !last.passed
+          ? "Waiting for timestamp repair"
+          : "Waiting for inputs"
         : status === "halting"
           ? "Waiting for in-flight calls"
           : t.error ||
@@ -205,14 +205,10 @@ export function tasksFor(state, run) {
         t.files || (status === "done" && published?.files) || last?.files || [],
       started: t.started_at || latest?.started_at || t.updated_at,
       count: t.attempts_made ?? attempts.filter((a) => a.started_at).length,
-      phase:
-        t.status === "waiting"
-          ? "Waiting"
-          : t.status === "repair"
-            ? "Repair queued"
-            : cap(status),
+      phase: t.status === "repair" ? "Repair queued" : cap(status),
       status,
       role,
+      documentInfo,
       events,
       attempts,
       checks,
@@ -225,65 +221,105 @@ export function tasksFor(state, run) {
     };
   });
 }
+const working = (t) => ["running", "checking", "halting"].includes(t.status);
 const laneFor = (t) =>
   t.status === "done"
     ? "done"
-    : ["ready", "running", "checking"].includes(t.status)
+    : working(t)
       ? "running"
-      : "blocked";
+      : t.status === "ready" || t.status === "waiting"
+        ? "queued"
+        : "blocked";
+
+// Bound the DOM on long documents. Keep totals over the entire collection.
+const pageSize = 24;
+function limited(rows, key, view, render) {
+  const limit = view?.limits.get(key) || pageSize;
+  const more = rows.length - limit;
+  const control =
+    more > 0
+      ? `<button class="more" data-action="more" data-list="${esc(key)}" data-limit="${limit + pageSize}">Show ${Math.min(more, pageSize)} more · ${more} left</button>`
+      : "";
+  return rows.slice(0, limit).map(render).join("") + control;
+}
 
 function card(t, project) {
-  const live =
-    !t.recorded && ["running", "checking", "halting"].includes(t.status);
+  const live = !t.recorded && working(t);
   return `<article class="card ${t.status}" data-task="${esc(t.id)}" data-status="${esc(t.status)}"><a class="open-task" href="${runLink(t.run, t)}">
  <small>${esc(project ? t.run.id : t.role)}<span>${esc(t.phase)}</span></small>
  <h3>${esc(t.title)}</h3><p>${project && !t.root ? name(t.run) : t.root ? "Run owner" : t.document ? t.role : t.scripted ? "Local worker" : "Worker"} · ${esc(t.owner)}</p>
  <div class="summary">${esc(t.summary)}</div>
  ${live ? `<div class="elapsed">Attempt ${t.count || 1} · <time data-start="${t.started}"></time></div>` : ""}</a>${project ? downloads(t, true) : ""}</article>`;
 }
-function lanes(tasks, grouped, project = false) {
+function lanes(tasks, grouped, project = false, view) {
+  const columns = new Map();
+  for (const t of tasks) {
+    const key = grouped ? t.owner : laneFor(t);
+    if (!columns.has(key)) columns.set(key, []);
+    columns.get(key).push(t);
+  }
   const groups = grouped
-    ? [...new Set(tasks.map((t) => t.owner))]
-    : ["running", "blocked", "done"];
-  return `<div class="lanes ${grouped && groups.length === 1 ? "one" : ""}">${groups
+    ? [...columns.keys()]
+    : [
+        "running",
+        "queued",
+        ...(columns.has("blocked") ? ["blocked"] : []),
+        "done",
+      ];
+  const headings = {
+    running: "Running",
+    queued: "Queued",
+    blocked: "Needs attention",
+    done: "Done",
+  };
+  const empty = {
+    running: "No work in progress",
+    queued: "Nothing waiting",
+    done: "Completed tasks appear here",
+  };
+  return `<div class="lanes ${groups.length === 1 ? "one" : groups.length === 4 ? "four" : ""}">${groups
     .map((key) => {
-      const items = tasks.filter(
-        (t) => (grouped ? t.owner : laneFor(t)) === key,
+      const items = columns.get(key) || [];
+      const title = grouped ? key : headings[key];
+      // Show active work and eligible tasks before dependencies that must wait.
+      if (grouped)
+        items.sort((a, b) => Number(working(b)) - Number(working(a)));
+      if (!grouped && key === "queued")
+        items.sort(
+          (a, b) =>
+            Number(a.status === "waiting") - Number(b.status === "waiting"),
+        );
+      const list = limited(
+        items,
+        (grouped ? "worker:" : "lane:") + key,
+        view,
+        (t) => card(t, project),
       );
-      const title = grouped
-        ? key
-        : key === "blocked" &&
-            (project || items.some((t) => t.status === "needs_test"))
-          ? "Needs attention"
-          : cap(key);
-      const empty = {
-        running: "No work in progress",
-        blocked: "Nothing waiting",
-        done: "Completed tasks appear here",
-      };
       return `<section class="lane ${grouped ? "running" : key}">
       <h3>${esc(title)}<span>${items.length}</span></h3>
-      <div class="stack">${items.map((t) => card(t, project)).join("") || `<p class="empty-lane">${empty[key]}</p>`}</div></section>`;
+      <div class="stack">${list || `<p class="empty-lane">${empty[key]}</p>`}</div></section>`;
     })
     .join("")}</div>`;
 }
 function taskHeading(tasks, grouped, title) {
-  const active = tasks.filter((t) =>
-    ["running", "checking"].includes(t.status),
-  ).length;
+  const active = tasks.filter(working).length;
   return `<div class="boardtitle"><h2>${title}</h2><div>${active ? `<span class="pulse">${active} active</span> · ` : ""}${tasks.length} task${tasks.length === 1 ? "" : "s"} · <button class="text" data-action="group">Group by ${grouped ? "worker" : "status"} ﹀</button></div></div>`;
 }
-export function projects(state, grouped) {
+export function projects(state, grouped, view) {
   const tasks = tasksFor(state);
   const latest = state.runs.at(-1);
   const active = state.runs.filter((r) => r.status === "running");
   const current = active.at(-1) || latest;
+  const documentRuns = active.length ? active : latest ? [latest] : [];
   return `<div class="topline"><button class="text" data-action="history">Runs · ${state.runs.length} ⌄</button>
-    <div class="actions"><button data-action="feedback">▶ Watch live demo</button>${opening}</div></div>
+    <div class="actions"><button data-action="reading" title="Find Dorothy in three Oz excerpts with offline Python workers">▶ Reading Oz</button><button data-action="feedback">▶ Watch live demo</button>${opening}</div></div>
     <h1>Project board</h1>
-    <p class="lead">${active.length ? `${active.length} running · ` : ""}${current ? `${active.length ? "In progress" : "Latest run"} · <a class="current-run" href="${runLink(current)}">${name(current)} →</a>` : "Start a run or watch the Feedback triage demo."}</p>
-    ${current ? documentProgress(current, tasks) : ""}
-    ${taskHeading(tasks, grouped, "All tasks")}${lanes(tasks, grouped, true)}
+    <p class="lead">${active.length ? `${active.length} running · ` : ""}${current ? `${active.length ? "" : "Latest run · "}<a class="current-run" href="${runLink(current)}">${name(current)} →</a>` : "Try Reading Oz to follow three books, or watch the Feedback triage demo."}</p>
+    ${documentRuns
+      .reverse()
+      .map((r) => documentProgress(r, tasks, true, view))
+      .join("")}
+    ${taskHeading(tasks, grouped, "All tasks")}${lanes(tasks, grouped, true, view)}
     ${!current ? welcome() : ""}`;
 }
 
@@ -304,7 +340,7 @@ export function replaySteps(state) {
   }
   return steps;
 }
-export function replayBoard(run, tasks, playback, grouped) {
+export function replayBoard(run, tasks, playback, grouped, view) {
   const { steps, index, paused } = playback;
   const states = new Map();
   for (const step of steps.slice(0, index + 1)) states.set(step.id, step);
@@ -314,12 +350,7 @@ export function replayBoard(run, tasks, playback, grouped) {
       const step = states.get(t.id);
       return {
         ...t,
-        status:
-          step.status === "waiting"
-            ? "blocked"
-            : step.status === "repair"
-              ? "ready"
-              : step.status,
+        status: step.status === "repair" ? "ready" : step.status,
         phase: cap(step.status),
         recorded: true,
         summary: step.error || date(step.ts),
@@ -330,8 +361,8 @@ export function replayBoard(run, tasks, playback, grouped) {
     <button data-action="pause">${paused ? "Resume" : "Pause"}</button><button class="primary" data-action="stop-replay">Exit replay</button></div></div>
     <h1>${name(run)}</h1><p class="lead">Recorded activity · Step ${index + 1} of ${steps.length} · +${elapsed}s</p>
     <progress aria-label="Replay progress" max="${steps.length}" value="${index + 1}"></progress>
-    ${documentProgress(run, cards)}
-    ${taskHeading(cards, grouped, "Task replay")}${lanes(cards, grouped)}`;
+    ${documentProgress(run, cards, false, view)}
+    ${taskHeading(cards, grouped, "Task replay")}${lanes(cards, grouped, false, view)}`;
 }
 
 function continueButton(run, tasks) {
@@ -373,33 +404,103 @@ function feedbackProgress(run, tasks) {
   </section>`;
 }
 
-function documentProgress(run, tasks) {
-  const nodes = tasks.filter((t) => t.run_id === run.id && t.document);
-  if (!nodes.length) return "";
-  const levels = new Map();
-  for (const t of nodes) {
-    const { level } = JSON.parse(t.document);
-    if (!levels.has(level)) levels.set(level, []);
-    levels.get(level).push(t);
-  }
-  const consumers = tasks.filter((t) => t.run_id === run.id && t.digest);
-  const summary = [...levels.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([level, items]) => {
-      const count = items.filter((t) => t.status === "done").length;
-      const label = level ? "Merge " + level : "Sections";
-      const live = items.filter((t) =>
-        ["running", "checking"].includes(t.status),
-      ).length;
-      return `<div class="${live ? "working" : ""}"><b>${label}</b> ${count}/${items.length}<progress aria-label="${label}" max="${items.length}" value="${count}"></progress></div>`;
-    })
-    .join("");
-  const ready = nodes.every((t) => t.status === "done");
-  const root = tasks.find((t) => t.run_id === run.id && t.root);
-  return `<section class="panel padded document-progress"><h3>Document processing</h3><div>${summary}</div><p>${ready ? (consumers.length ? `One digest shared by ${consumers.length} tasks` : "Summary ready for the final task") : "Overlapping sections → ordered summaries → final task"}${ready && root && !root.recorded ? ` · <a href="${runLink(run, root)}">Review result and sources →</a>` : ""}</p></section>`;
+const finished = (items) => items.filter((t) => t.status === "done").length;
+
+function documentRow(run, file, items, view) {
+  const done = finished(items);
+  const active = items.filter(working);
+  const attention = items.find((t) => laneFor(t) === "blocked");
+  const next =
+    active[0] ||
+    attention ||
+    items.find((t) => t.status === "ready") ||
+    items.find((t) => t.status !== "done") ||
+    items.at(-1);
+  const label = file || "Collection summary";
+  const people = new Set((active.length ? active : items).map((t) => t.owner));
+  const worker = people.size === 1 ? esc(next.owner) : people.size + " workers";
+  const phase = active.length > 1 ? active.length + " active" : next.phase;
+  const key = "doc-" + items[0].id;
+  const open = view?.open.has(key);
+  const parts = open
+    ? limited(items, key, view, (t) => {
+        const { start, end, children } = t.documentInfo;
+        const title =
+          file && t.title.startsWith(file + " · ")
+            ? t.title.slice(file.length + 3)
+            : t.title;
+        const info = end
+          ? `Bytes ${start + 1}–${end}`
+          : children?.length
+            ? `${children.length} inputs`
+            : "";
+        return `<a class="doc-task" href="${runLink(run, t)}">
+      <span><b>${esc(title === "summary" ? "File summary" : title)} ↗</b><span class="doc-meta">${esc(info)}</span></span>
+      <span>${esc(t.owner)}</span>
+      ${badge(t.status, t.phase)}
+    </a>`;
+      })
+    : "";
+  return `<details class="doc-row" data-panel="${esc(key)}" ${open ? "open" : ""}>
+    <summary><span class="doc-name">${esc(label)}</span>
+      <span class="doc-meter">${done}/${items.length}<progress value="${done}" max="${items.length}" aria-label="${esc(label)} tasks completed"></progress></span>
+      <span class="doc-worker">${worker}</span>${badge(next.status, phase)}
+    </summary>
+    <div class="doc-parts">${parts}</div>
+  </details>`;
 }
 
-export function board(run, tasks, grouped) {
+function documentProgress(run, tasks, project, view) {
+  // Project rows arrive in update order. Node IDs preserve the source order.
+  const members = tasks.filter((t) => t.run_id === run.id);
+  const nodes = members
+    .filter((t) => t.documentInfo)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (!nodes.length) return "";
+  const levels = new Map(),
+    files = new Map();
+  for (const t of nodes) {
+    const { level, file } = t.documentInfo;
+    if (!levels.has(level)) levels.set(level, []);
+    levels.get(level).push(t);
+    if (!files.has(file)) files.set(file, []);
+    files.get(file).push(t);
+  }
+  const stages = [...levels.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([level, items]) => {
+      const count = finished(items);
+      const label = level ? "Merge " + level : "Sections";
+      return `<div class="${items.some(working) ? "working" : ""}"><b>${label}</b> ${count}/${items.length}<progress aria-label="${label}" max="${items.length}" value="${count}"></progress></div>`;
+    })
+    .join("");
+  const consumers = members.filter((t) => t.digest);
+  const done = finished(nodes);
+  const root = members.find((t) => t.root);
+  const ready = done === nodes.length;
+  const summary = ready
+    ? consumers.length
+      ? `One digest shared by ${consumers.length} tasks`
+      : "Summary ready for the final task"
+    : "Overlapping sections → ordered summaries → final task";
+  const count = files.size - Number(files.has(undefined));
+  const overview = project
+    ? `<a href="${runLink(run)}">${name(run)} ↗</a>`
+    : "";
+  const result =
+    ready && root && !root.recorded
+      ? ` · <a class="doc-result" href="${runLink(run, root)}">${root.status === "done" ? "Review result and sources" : "Final task · " + esc(root.phase)} →</a>`
+      : "";
+  return `<section class="panel document-progress" aria-label="Document processing · ${name(run)}">
+    <div class="doc-heading"><h2>Document processing</h2>${overview}
+    <span>${count ? count + (count === 1 ? " file" : " files") + " · " : ""}${done}/${nodes.length} tasks done</span></div>
+    <div class="doc-stages">${stages}</div>
+    ${limited([...files], "files:" + run.id, view, ([file, items]) => documentRow(run, file, items, view))}
+    <p>${summary}${result}</p>
+  </section>`;
+}
+
+export function board(run, tasks, grouped, view) {
   const active = run.status === "running";
   const halting = tasks.some((t) => t.status === "halting");
   return `<div class="topline">${breadcrumb(run)}<div class="actions">${continueButton(run, tasks)}${active ? '<button class="text" data-action="halt">Halt run</button>' : '<button data-action="replay">▶ Replay activity</button>'}${opening}</div></div>
@@ -416,9 +517,9 @@ export function board(run, tasks, grouped) {
  <div><small>${active ? "Time left" : "Run status"}</small>${active ? '<span id="timer">—</span>' : halting ? "Halting" : cap(run.status)}</div>
  </section>
  ${run.error ? `<p class="alert">${esc(run.error)}</p>` : ""}
- ${documentProgress(run, tasks)}
+ ${documentProgress(run, tasks, false, view)}
  ${run.id.startsWith("feedback-") ? feedbackProgress(run, tasks) : ""}
- ${taskHeading(tasks, grouped, "Task board")}${lanes(tasks, grouped)}`;
+ ${taskHeading(tasks, grouped, "Task board")}${lanes(tasks, grouped, false, view)}`;
 }
 
 function downloads(task, compact = false) {

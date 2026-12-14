@@ -31,7 +31,7 @@ Select a diagram to see what each agent received, produced and checked.
 
 ## Who decides how to split the work?
 
-By default, Myrmia asks a model whether to split your request. You can [edit a model’s plan](board.md#draft-a-run) or [choose a worker for each step](python.md#task-trees-and-callbacks). For long documents, Myrmia splits the text and combines summaries automatically. [Try all ten tutorials offline](tutorials.md).
+By default, Myrmia asks a model whether to split your request. You can [edit a model’s plan](board.md#draft-a-run) or [choose a worker for each step](python.md#task-trees-and-callbacks). For long documents, Python recognizes chapters and divides the text by size. Workers combine summaries in stages. For a specific question, [see how the model chose its own searches across 14 novels](discovery.md). [Try all ten tutorials offline](tutorials.md).
 
 ## Which product issue affects the most users?
 
@@ -64,6 +64,8 @@ frontier
 methods
 document-processing
 benchmark
+passage
+discovery
 oz-results
 scale
 checks

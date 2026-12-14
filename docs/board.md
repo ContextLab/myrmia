@@ -2,6 +2,19 @@
 
 [Install Myrmia](install.md) and run `myrmia serve`. Leave the terminal open. On the [project board](http://127.0.0.1:8377/#board), choose **Watch live demo**. The demo uses made-up feedback about a notes app. You can run it without a model or key.
 
+## Watch three books being read
+
+Choose **Reading Oz** on the project board. A local Python worker searches the opening excerpts of three Oz novels for Dorothy’s name. The demo runs offline and pauses briefly between tasks so you can watch it work.
+
+![Reading Oz with eight document tasks complete. Two sections of Ozma of Oz are running and its merges are waiting for inputs.](assets/reading.png)
+
+1. In **Document processing**, expand **01 The Wonderful Wizard of Oz.txt** with a click or the Enter key. Each section lists its byte range, status and assigned worker. The first two ranges overlap. The reader records the positions of matching words so the merge can remove duplicates.
+2. Select a section to open its task. Check **Activity** and the saved summary. Choose **Task board** to see every file and merge for this run.
+3. Expand **Collection summary** to follow the last two merges. The 17 document tasks cover nine sections and eight merges. A separate final task checks the merged counts against the unsplit excerpts.
+4. Choose **Review result and sources** and download `references.txt`. The excerpts contain 13, zero and five mentions respectively. The report includes the first match from each excerpt where Dorothy appears.
+
+The counts cover only these excerpts. See [how a reader follows clues across all 14 Oz novels](discovery.md) or try the [Oz retrieval benchmark](benchmark.md).
+
 ## Inside Feedback triage
 
 You have three weeks of customer feedback and time for one fix. Sync, search and exports each appear in four comments. Which fix would help the most users?
@@ -22,7 +35,9 @@ To see a repair, choose **New run → Instrument timeline → Try a 3-call limit
 
 ## Follow a project
 
-Cards move automatically between **Running**, **Needs attention** and **Done**. Open a card for checks, guidance and files. **Download** saves the result. A candidate is a draft awaiting review.
+**Running** counts active tasks, including checks in progress. **Queued** holds tasks waiting for a worker or for inputs. **Needs attention** appears when a task stops or needs review. Completed work moves to **Done**. Long lists show 24 entries at a time. Choose **Show more** to see the next group. Counts always cover the full list.
+
+Open a card for checks, guidance and files. **Download** saves the result. A candidate is a draft awaiting review.
 
 On macOS, **Show in Finder** selects the download in `~/Downloads/Myrmia` or the original if you haven’t saved a copy. Identical downloads share a file. Different files with the same name get a number before the extension. Other systems use browser downloads.
 
@@ -44,7 +59,7 @@ Choose **Runs** for a single job. **Replay activity** shows recorded changes wit
 
 Under **New run**, add up to 12 MB of UTF-8 text. Convert PDFs and other formats to plain text first. Myrmia [splits long files](document-processing.md) into overlapping sections and combines the summaries in stages. The board warns if the estimate exceeds your call limit.
 
-Open **Document processing** to [follow each stage](harness.md#document-harness) or download a summary. In Activity, choose **Read source** or **Read summary** to see what a worker consulted. Compare important claims with the originals.
+The project board shows each active reading job. Select its title to open the run board. **Document processing** counts completed sections and merges for each file. Expand a file to open a task and download its summary. For more than one file, **Collection summary** shows the merges that combine them. In Activity, choose **Read source** or **Read summary** to see what a worker consulted. Compare important claims with the originals. The [document walkthrough](harness.md#document-harness) explains how the stages fit together.
 
 ## Continue work
 

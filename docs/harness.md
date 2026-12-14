@@ -32,7 +32,9 @@ For your own dataset, [ask a model to propose assignments](tutorials.md#3-let-a-
 
 **Did the Tin Woodman’s sweetheart wait for him?** In Chapter 5 of [The Wonderful Wizard of Oz](https://www.gutenberg.org/ebooks/55), he thinks she’s still waiting. He never gives her name in that scene. Eleven books later, [The Tin Woodman of Oz](https://www.gutenberg.org/ebooks/960) lets her tell her side of the story.
 
-The walkthrough processes all 48 chapters of those two novels. [Try the full collection](tutorials.md#9-trace-a-relationship-across-the-oz-novels) to follow the same clues through all 14 of L. Frank Baum’s Oz novels.
+**Who made the decisions?** For this walkthrough we chose books 1 and 12. Python recognizes chapter headings, splits the 48 chapters and pairs summaries. We wrote rules for this particular story, including phrases such as “waiting for me to come” and “Your husband!” The rules extract the names from the text. A separate check already knows the names and chapters. Even the optional model gets three passages that Python picked for it.
+
+Use this diagram to see how a detail survives a merge. To see what a reader can discover without those clues, [start with the question and all 14 books](discovery.md). To watch sections move between workers, [open Reading Oz](board.md#watch-three-books-being-read).
 
 ```{raw} html
 <button hidden data-walk="inputs">Walk through the Tin Woodman’s story →</button>

@@ -14,6 +14,7 @@ from . import catalog, cloud, documents, downloads, openjev, planning, review, s
 from .artifacts import component
 from .controller import parse_duration
 from .demo import submit_demo, submit_feedback
+from .reading import submit_reading
 from .store import new_id
 from .workers import discover_models, worker_from_row
 from .workers.openai_compat import local_chat_model
@@ -77,7 +78,11 @@ def selected_worker(controller, body):
 
 def limits(body):
     calls = body.get("max_calls", 8)
-    calls = None if calls is None else int(calls)
+    # HTML forms submit strings. JSON booleans and floats must never become budgets.
+    if isinstance(calls, str) and calls.isdecimal():
+        calls = int(calls)
+    if calls is not None and type(calls) is not int:
+        raise ValueError("Enter a whole number of calls or select unlimited.")
     raw = body.get("deadline", "10m")
     duration = parse_duration(raw)
     if (calls is not None and calls < 1) or (raw is not None and not duration):
@@ -249,6 +254,8 @@ def change(controller, path, body):
         ):
             raise ValueError("Select a recorded result")
         return downloads.handle(source, reveal=path == "/api/reveal")
+    if path == "/api/reading":
+        return {"run_id": submit_reading(store, paced=True)}
     if path == "/api/feedback":
         return {"run_id": feedback_run(store, body.get("worker"), paced=True)}
     if path == "/api/demo":

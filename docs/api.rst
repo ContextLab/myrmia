@@ -30,6 +30,24 @@ Document options
 .. autoclass:: DocumentOptions
    :members:
 
+Search and follow-up questions
+------------------------------
+
+See :doc:`discovery` for a worked example.
+
+See :doc:`passage` for a comparison of article selection methods.
+
+.. autofunction:: select_articles
+
+.. autoclass:: PassageIndex
+   :members:
+
+.. autoclass:: Passage
+   :members:
+
+.. autoclass:: Reading
+   :members:
+
 Worker callbacks
 ----------------
 

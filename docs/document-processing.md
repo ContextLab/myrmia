@@ -2,7 +2,9 @@
 
 A reader can find a character’s name in one chapter, use that name to locate another scene and check the original dialogue there. Myrmia keeps the passages and summaries at each level available for these searches.
 
-[Explore the Oz novels](harness.md#document-harness) or run `python examples/books.py --full` from a checkout. The example uses the chapter texts of all 14 Oz novels by L. Frank Baum, with [editions from Project Gutenberg](editions.md). The Python workers run offline.
+**Choose the kind of reading you need.** For a specific question, [search all 14 books or a Python package](discovery.md) and let a model ask for more evidence. To summarize every section, use the reading plan below. [Watch the project board](board.md#watch-three-books-being-read) as sections become summaries.
+
+[Explore the scripted Oz example](harness.md#document-harness) or run `python examples/books.py --full` from a checkout. The example uses the chapter texts of all 14 Oz novels by L. Frank Baum, with [editions from Project Gutenberg](editions.md). The Python workers run offline.
 
 ## Plan from the collection down
 

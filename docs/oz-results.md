@@ -6,7 +6,7 @@ We wrote [16 questions](benchmark.md#find-a-needle-in-the-oz-novels) about detai
 
 ## Same books, same sixteen questions
 
-We deliberately made the summary small enough to lose details. Python keeps just the first and last 195 bytes of each long passage and repeats that step when combining notes. Both models start with the same summary. We varied who looks up the missing details and who writes the citation.
+We deliberately made the summary small enough to lose details. Python keeps just the first and last 195 bytes of each long passage and repeats that step when combining notes. All four strategies start with the same Myrmia summary and index of the books. The [benchmark script](https://github.com/ContextLab/myrmia/blob/main/benchmarks/needles.py) chooses who searches and who cites. The automatic planner plays no part.
 
 1. **Digest only.** Answer without opening a book. A correct answer could come from the summary, prior knowledge or a guess.
 2. **Worker searches.** Let the model request the original passage and cite it.
@@ -15,7 +15,19 @@ We deliberately made the summary small enough to lose details. Python keeps just
 
 Read **Answer** to see whether the words were right. **Grounded** also requires a correct citation and a matching source passage. A summary alone can never earn that point. The [long-prompt comparison](frontier.md#can-the-same-model-do-better) uses these same questions with different instructions and scores only the answers.
 
-↑ Higher is better for the number of questions that pass each check. ↓ Fewer model calls are better at the same accuracy.
+**With Python finding and citing the passages, Llama got 14 of 16 answers right and Qwen got 15.** The hummingbird marks strategies that can search the books with Myrmia. Switch from grounded answers to model calls to see who needed extra turns.
+
+```{raw} html
+<section class="experiment" hidden aria-label="Find and cite evidence in the Oz books">
+  <label>Compare by<select id="oz-metric"></select></label>
+  <div class="legend" id="oz-legend"></div>
+  <div class="bars" id="oz-bars"></div>
+  <p id="oz-note" aria-live="polite"></p>
+</section>
+```
+
+```{table}
+:class: oz-results
 
 | Worker | Evidence and citation | Retrieved ↑ | Answer ↑ | Citation ↑ | Grounded ↑ | Two-book grounded ↑ | Model calls ↓ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -27,12 +39,13 @@ Read **Answer** to see whether the words were right. **Grounded** also requires 
 | Qwen4 35B A3B | Worker searches | 15 | 15 | 13 | 13 | 2/2 | 34 |
 | Qwen4 35B A3B | Python searches | 16 | 16 | 13 | 13 | 2/2 | 16 |
 | Qwen4 35B A3B | Python searches and cites | 16 | 15 | 16 | 15 | 2/2 | 16 |
+```
 
-**Where did the smaller model struggle?** Llama made no successful searches on its own. With Python finding and citing passages it got 14 fully supported answers, compared with Qwen’s 15. For example, searching for “rich Munchkin himself” reopens book 1, chapter 3. Llama only needs to return *Boq*. Python supplies the location, giving `Boq | 1.3`.
+**Where did the smaller model struggle?** Llama never requested a passage, even when instructed to search. Searching for “rich Munchkin himself” reopens book 1, chapter 3. Llama only needs to return *Boq*. Python supplies the location, giving `Boq | 1.3`.
 
 The wording matters. Asked to give answers **and** citations from retrieved text, Llama mentioned the expected words 15 times but passed the exact answer check only once. One response reached its 120-token limit and counts as a miss. The last strategy also simplifies the answer prompt, so the gain cannot be attributed solely to citation handling. Qwen lost one exact answer on that simpler prompt.
 
-These questions contain unique quoted phrases. The index construction uses deterministic Python work, excluded from model call counts. The two models ran through different local servers. A one-question gap on this sample tells us little about equivalence on new problems. Compare [natural questions with distractors](benchmark.md#a-harder-test-with-hotpotqa) and [classification on fresh reviews](scale.md).
+These questions contain unique quoted phrases. The index construction uses deterministic Python work, excluded from model call counts. The two models ran through different local servers. A one-question gap on this sample tells us little about equivalence on new problems. See [how a model can follow clues across the books](discovery.md), [natural questions with distractors](benchmark.md#a-harder-test-with-hotpotqa) and [classification on fresh reviews](scale.md).
 
 ## Verify the scores
 

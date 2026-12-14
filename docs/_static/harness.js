@@ -101,7 +101,7 @@
         "The collection digest keeps just the shared subject, “Munchkin girl”. The worker needs a name and a marriage to answer the question. It can still search all the notes behind the digest."],
       enough: [220,682,"Evidence?","choice",
         "Decide whether the available evidence supports the answer. Search any completed level for context or reopen original passages for precise wording. Repeat as needed within the budget.",
-        "Use the description to find the girl’s name. Search again with her name to locate the conversation about her husband. Then check what she actually says."],
+        "The scripted reader uses the description to find the girl’s name. Search again with her name to locate the conversation about her husband. Then check what she actually says."],
       find: [76,682,"Summaries","work",
         "Search accepted notes across branches. Filter by section, chapter, file or collection, or navigate parent and child IDs. Unfinished summaries are unavailable.",
         "The first book’s Chapter 5 records the wait. Book 12, Chapter 18 identifies Nimmie Amee. Her name leads to Chapter 22, where she mentions her husband."],

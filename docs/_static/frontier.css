@@ -271,3 +271,47 @@
   flex-wrap: wrap;
   font-size: 0.82rem;
 }
+
+#oz-reading .oz-steps {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+#oz-reading button {
+  flex: 1 1 7rem;
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: 600;
+}
+#oz-reading button[aria-pressed=true] {
+  background: var(--color-brand-content);
+  color: var(--color-background-primary);
+}
+#oz-reading .oz-book {
+  display: grid;
+  grid-template-columns: minmax(9rem, 52%) 1fr 2rem;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem 0;
+  border-bottom: 1px solid var(--color-foreground-border);
+}
+#oz-reading .oz-book span:nth-child(2) {
+  background: var(--color-brand-content);
+  border-radius: .3rem;
+  height: .55rem;
+}
+#oz-reading summary {
+  cursor: pointer;
+  padding: .55rem .15rem;
+  font-weight: 600;
+  color: var(--color-brand-content);
+  border-bottom: 1px solid var(--color-foreground-border);
+}
+#oz-reading pre {
+  padding: .8rem;
+  background: var(--color-background-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 22rem;
+  overflow: auto;
+}

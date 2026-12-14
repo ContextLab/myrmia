@@ -289,6 +289,25 @@ p,
 .one {
   grid-template-columns: 1fr;
 }
+@media (min-width: 961px) {
+  .lanes.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .four .lane > h3 {
+    padding-inline: 0.75rem;
+    font-size: 1.05rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .lanes.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.more {
+  margin: 0.45rem auto;
+  display: block;
+  font-size: 0.86rem;
+}
 .lane {
   border-radius: 0.75rem;
   background: var(--soft);
@@ -296,6 +315,8 @@ p,
 .running {
   --color: var(--rose);
 }
+.queued,
+.waiting,
 .checking,
 .ready {
   --color: #b9dee6;
@@ -1320,12 +1341,34 @@ select option:checked {
 }
 .document-progress {
   margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  font-variant-numeric: tabular-nums;
 }
-.document-progress > div {
+.doc-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+}
+.doc-heading h2 {
+  font-size: 1.32rem;
+}
+.doc-heading a,
+.doc-result {
+  color: #07674f;
+  font-weight: 700;
+}
+.doc-heading span {
+  margin-left: auto;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.doc-stages {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: 0.9rem;
-  margin: 0.6rem 0;
+  margin: 0.85rem 0 0.45rem;
+  font-size: 0.89rem;
 }
 .document-progress .working b::before {
   content: "";
@@ -1345,6 +1388,115 @@ select option:checked {
   height: 0.55rem;
   margin: 0.4rem 0;
   accent-color: #067355;
+}
+.doc-row {
+  border-top: 1px solid var(--line);
+  font-size: 0.93rem;
+}
+.doc-row summary,
+.doc-task {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.6fr) minmax(6rem, 1fr) minmax(0, 1fr)
+    6.3rem;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.64rem 0.4rem;
+}
+.doc-row summary::-webkit-details-marker {
+  display: none;
+}
+.doc-row summary:hover,
+.doc-task:hover {
+  background: var(--soft);
+}
+.doc-name {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.doc-name::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  flex: none;
+  transform: rotate(-45deg);
+}
+.doc-row[open] .doc-name::before {
+  transform: rotate(45deg);
+}
+.doc-meter {
+  display: flex;
+  white-space: nowrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.84rem;
+}
+.doc-meter progress {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.doc-worker,
+.doc-meta,
+.doc-task > span:nth-child(2) {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.doc-row .badge {
+  font-size: 0.77rem;
+  justify-self: end;
+}
+.doc-row summary:has(.running) .doc-meter progress {
+  accent-color: #a71b52;
+}
+.doc-parts {
+  margin: 0 0.4rem 0.55rem 0.6rem;
+  padding-left: 0.55rem;
+  border-left: 0.18rem solid var(--line);
+}
+.doc-task {
+  font-size: 0.9rem;
+}
+.doc-task > span:first-child {
+  grid-column: span 2;
+}
+.doc-meta {
+  margin-left: 0.5rem;
+}
+.document-progress p {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .document-progress {
+    padding: 0.9rem;
+  }
+  .doc-heading span {
+    margin-left: 0;
+  }
+  .doc-row summary,
+  .doc-task {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.5rem;
+  }
+  .doc-row .badge {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .doc-worker {
+    text-align: right;
+  }
+  .doc-task > span:first-child {
+    grid-column: 1;
+  }
+  .doc-meta {
+    display: block;
+    margin: 0;
+  }
 }
 .document-progress p,
 #document-note,

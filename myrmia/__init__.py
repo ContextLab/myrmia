@@ -2,8 +2,10 @@
 
 __version__ = "0.1.0"
 
+from .articles import select_articles
 from .api import Client, Job, Run, LM_STUDIO, OLLAMA
 from .prompt import PromptError, ask
+from .discovery import PassageIndex, Passage, Reading
 from .documents import DocumentOptions
 from .openjev import openjev_choice, openjev_status
 from .routing import ConfidenceGate, Decision, DelegationPolicy, IntentClassifier, Route, Router
@@ -24,6 +26,10 @@ __all__ = [
     "Job",
     "Run",
     "DocumentOptions",
+    "select_articles",
+    "PassageIndex",
+    "Passage",
+    "Reading",
     "WorkerRequest",
     "WorkerResult",
     "LM_STUDIO",

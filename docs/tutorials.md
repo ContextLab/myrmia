@@ -170,6 +170,8 @@ Top priority: Fix sync (60 of 120 users)
 
 In [The Wonderful Wizard of Oz](https://www.gutenberg.org/ebooks/55), the Tin Woodman thinks his former sweetheart is waiting for him. What does she say when they meet again in [The Tin Woodman of Oz](https://www.gutenberg.org/ebooks/960)?
 
+Choose [a model-led search](discovery.md) to give the reader just the question and the books. The exercise below instead uses a **scripted search** to show how to reopen sources and check the answer.
+
 Run `python examples/books.py` for both novels. Add `--full` for [all 14 books](editions.md).
 
 [Follow the clues](harness.md#explore-the-actual-reading-tree). The Python reader uses rules specific to this question. Its summary records who mentions a husband. To find his name, the final worker has to reopen the original passage.

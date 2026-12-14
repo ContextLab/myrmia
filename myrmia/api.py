@@ -16,6 +16,7 @@ from . import board, cloud, library, ssh
 from .cli import default_state_dir
 from .controller import Controller, parse_duration
 from .demo import submit_demo
+from .discovery import PassageIndex
 from .documents import DocumentOptions
 from .routing import Router
 from .store import Store
@@ -160,6 +161,18 @@ class Run:
             skip=skip,
             offset=offset,
             size=size,
+        )
+
+    def passage_index(self, *, section_bytes: int = 900, workers: int = 4) -> PassageIndex:
+        """Rank passages from a saved document run, after verifying the original sections.
+
+        This builds a fresh search index. It does not create tasks or charge calls
+        against the run. Follow-up model calls use the callback you supply.
+        """
+        return PassageIndex(
+            library.original_texts(self._client._store, self.id),
+            section_bytes=section_bytes,
+            workers=workers,
         )
 
     def artifacts(self, task: str | None = None) -> list[Path]:
@@ -316,6 +329,10 @@ class Client:
     def runs(self) -> list[dict]:
         """List runs in creation order, including limits, charges and errors."""
         return self._store.list_runs()
+
+    def reading(self, *, paced: bool = False) -> Run:
+        """Trace mentions of Dorothy across three Oz excerpts using offline Python readers."""
+        return self.run(board.submit_reading(self._store, paced=paced))
 
     def feedback(
         self, *, worker: str | None = None, paced: bool = False, max_calls: int | None = 18

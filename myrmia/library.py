@@ -193,3 +193,57 @@ def reader(store, rid, attempt):
         )
 
     return read
+
+
+def original_texts(store, rid):
+    """Reopen inputs, checking all original sections and any uncovered gaps."""
+    with store.atomic():
+        run = store.get_run(rid)
+        if not run:
+            raise ValueError("Unknown run")
+        root = (
+            Path(store.state_dir).resolve()
+            / "runs"
+            / component(rid)
+            / "inputs"
+            / component(run["root_task_id"])
+        )
+        texts = {}
+        ranges = {}
+        digests = {}
+        remaining = 12_000_000
+        for row in store.document_nodes(rid):
+            meta = json.loads(row["document"])
+            if "file_sha256" in meta:
+                digests[meta["file"]] = meta["file_sha256"]
+            if meta["level"] or "sha256" not in meta:
+                continue
+            name = component(meta["file"])
+            if name not in texts:
+                path = root / name
+                if path.resolve() != path.absolute() or not path.is_file():
+                    raise ValueError("Saved input unavailable")
+                with path.open("rb") as f:
+                    texts[name] = f.read(remaining + 1)
+                remaining -= len(texts[name])
+                if remaining < 0:
+                    raise ValueError("Saved input too large")
+            ranges.setdefault(name, []).append((meta["start"], meta["end"]))
+            data = texts[name][meta["start"] : meta["end"]]
+            if hashlib.sha256(data).hexdigest() != meta["sha256"]:
+                raise ValueError("Saved input changed")
+    if not texts:
+        raise ValueError("This run has no document tree")
+    for name, raw in texts.items():
+        if name in digests:
+            if hashlib.sha256(raw).hexdigest() != digests[name]:
+                raise ValueError("Saved input changed")
+            continue
+        end = 0
+        for a, b in sorted(ranges[name]):
+            if raw[end:a].strip():
+                raise ValueError("Saved input changed")
+            end = max(end, b)
+        if raw[end:].strip():
+            raise ValueError("Saved input changed")
+    return {name: data.decode() for name, data in texts.items()}

@@ -510,7 +510,7 @@ def exercise_documents(page, url):
         assert not page.locator(".alert").count()
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.locator(".document-progress a").click()
+        page.locator(".doc-result").click()
         page.locator(".source-notes summary").click()
         assert "guide.md" in page.inner_text(".source-notes pre")
         page.locator(".activity").get_by_text("Read source", exact=False).wait_for()
@@ -518,6 +518,101 @@ def exercise_documents(page, url):
         page.get_by_text("Summary must contain text", exact=False).wait_for()
         page.click("#board")
         page.locator(".document-progress").wait_for()
+
+
+def exercise_reading(page, url):
+    """Watch the actual paced Python readers and open their source and result."""
+    page.set_default_timeout(15000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    with patch("myrmia.downloads.MAC", False):
+        page.set_viewport_size({"width": 360, "height": 800})
+        page.goto(url + "/#board")
+        page.get_by_role("button", name="Reading Oz", exact=False).click()
+        panel = page.get_by_role("region", name="Document processing · Reading Oz")
+        panel.locator(".doc-row summary .running").first.wait_for()
+        assert page.url.endswith("#board")
+        assert "3 files" in panel.inner_text()
+        assert panel.locator(".doc-row").count() == 4
+        row = panel.locator(".doc-row").first
+        assert "Wonderful Wizard of Oz" in row.inner_text()
+        assert "Oz reader" in row.inner_text()
+        summary = row.locator("summary")
+        summary.focus()
+        page.keyboard.press("Enter")
+        row.locator(".doc-task .done").first.wait_for()
+        assert row.get_attribute("open") is not None
+        assert summary.evaluate("el => el === document.activeElement")
+        assert row.get_by_role("progressbar", name="Wonderful Wizard", exact=False).evaluate(
+            "bar => bar.value > 0 && bar.value <= bar.max"
+        )
+        assert "Bytes 1–" in row.locator(".doc-task").first.inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        row.locator(".doc-task").first.click()
+        page.get_by_text("Summary must contain text", exact=False).wait_for()
+        page.locator(".under a").click()
+        panel.get_by_text("Collection summary").click()
+        panel.locator(".doc-row[open] .doc-task").first.wait_for()
+        panel.get_by_text("Review result and sources", exact=False).wait_for(timeout=35000)
+        assert panel.locator("progress").evaluate_all(
+            "bars => bars.length > 4 && bars.every(b => b.value === b.max)"
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        with page.expect_download() as result:
+            page.get_by_text("Download references.txt", exact=False).click()
+        assert result.value.suggested_filename == "references.txt"
+        report = result.value.path().read_text()
+        assert "The Wonderful Wizard of Oz.txt · 13 mentions" in report
+        assert "The Marvelous Land of Oz.txt · 0 mentions" in report
+        assert "Ozma of Oz.txt · 5 mentions" in report
+        assert not errors, errors
+    page.close()
+
+
+def exercise_large_collection(page, url):
+    """Stress the project renderer with a large snapshot without dispatching workers."""
+    run = dict(id="large", title="Archive", status="running")
+    tasks = []
+    for index in range(2400):
+        file = f"Book {index // 60}.txt"
+        tasks.append(
+            dict(
+                id=f"large:doc-{index:06d}",
+                run_id="large",
+                parent_id="large:root",
+                worker_id="reader",
+                title=f"{file} · section {index % 60 + 1}",
+                status=["running", "checking", "blocked", "waiting"][index]
+                if index < 4
+                else "ready",
+                document=json.dumps(dict(file=file, level=0, start=index, end=index + 100)),
+            )
+        )
+    page.route(
+        "**/api/projects",
+        lambda route: route.fulfill(
+            json=dict(runs=[run], tasks=tasks, workers=[dict(id="reader", name="Local reader")])
+        ),
+    )
+    page.set_default_timeout(5000)
+    page.goto(url + "/#board")
+    page.locator(".boardtitle").get_by_text("2 active", exact=True).wait_for()
+    assert page.locator(".lane.running h3 span").inner_text() == "2"
+    assert page.locator(".lane.queued h3 span").inner_text() == "2397"
+    assert page.locator(".lane.blocked h3 span").inner_text() == "1"
+    assert page.locator(".lane.queued .card").count() == 24
+    assert page.locator(".doc-row").count() == 24
+    assert not page.locator(".doc-task").count()
+    page.locator(".doc-row summary").first.click()
+    page.locator(".doc-row .more").click()
+    assert page.locator(".doc-task").count() == 48
+    page.locator(".doc-row summary").first.click()
+    page.locator(".doc-task").first.wait_for(state="detached")
+    page.locator(".document-progress > .more").click()
+    assert page.locator(".doc-row").count() == 40
+    page.locator(".lane.queued .more").click()
+    assert page.locator(".lane.queued .card").count() == 48
+    page.close()
 
 
 def exercise_invalid_downloads():
@@ -597,6 +692,8 @@ def main():
             exercise_agent(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_planned_page(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_documents(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
+            exercise_reading(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
+            exercise_large_collection(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             browser.close()
         finally:
             stop.set()

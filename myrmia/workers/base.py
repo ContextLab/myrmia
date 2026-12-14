@@ -13,7 +13,8 @@ class WorkerRequest:
     Verification calls can omit these fields and use a fresh workspace.
     For a reading task, meta["section"] is true and meta["document_scopes"]
     lists the roles this node completes (section, chapter, file or collection).
-    Intermediate merges can have an empty tuple.
+    Intermediate merges can have an empty tuple. On original sections,
+    document_file and document_start give the source name and UTF-8 byte offset.
     During a document task, lookup accepts the same arguments as Run.lookup.
     It is available only while the worker is running.
     """

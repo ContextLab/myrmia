@@ -7,6 +7,27 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from tests.document_charts import document_charts
+
+
+def discovery(page, folder):
+    page.goto((folder / "discovery.html").resolve().as_uri())
+    panel = page.locator("#oz-reading")
+    panel.wait_for()
+    assert panel.locator(".oz-book").count() == 14
+    assert sum(map(int, panel.locator(".oz-book strong").all_text_contents())) == 4804
+    for i in range(1, 5):
+        panel.locator("button").nth(i).click()
+        assert panel.locator("[data-passage]").count() == 17
+        if i in (2, 3):
+            passage = panel.locator('[data-passage="P04187"]')
+            passage.locator("summary").click()
+            assert "I married Chopfyt" in passage.inner_text()
+        else:
+            assert "Chopfyt" not in panel.inner_text()
+        panel.locator("details").first.locator("summary").click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
 
 def exercise(page, url, width):
     errors = []
@@ -350,6 +371,8 @@ if __name__ == "__main__":
                 viewport={"width": width, "height": 568 if width == 320 else 844},
                 color_scheme=scheme,
             )
+            discovery(page, Path(sys.argv[1]))
+            document_charts(page, Path(sys.argv[1]))
             reviews(page, Path(sys.argv[1], "scale.html").resolve().as_uri())
             frontier(page, Path(sys.argv[1], "frontier.html").resolve().as_uri())
             exercise(page, url, width)

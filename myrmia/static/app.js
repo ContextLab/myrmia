@@ -73,6 +73,7 @@ function advanceReplay() {
   }, 1100);
 }
 let renderedRoute, renderedMarkup;
+const limits = new Map();
 function updateMain(html) {
   if (renderedMarkup === html && renderedRoute === location.hash) return;
   const motion =
@@ -132,6 +133,19 @@ function updateMain(html) {
 }
 function render() {
   const [view, id, tid] = location.hash.slice(1).split("/");
+  const sameRoute = renderedRoute === location.hash;
+  if (!sameRoute) limits.clear();
+  const lists = {
+    limits,
+    open: new Set(
+      sameRoute
+        ? Array.from(
+            document.querySelectorAll("main .doc-row[open]"),
+            (d) => d.dataset.panel,
+          )
+        : [],
+    ),
+  };
   run =
     state.runs.find((r) => encodeURIComponent(r.id) === id) ||
     state.runs.at(-1);
@@ -144,7 +158,7 @@ function render() {
   let html;
   task = null;
   if (isWorkers) html = workers(state);
-  else if (!id || !run) html = projects(state, grouped);
+  else if (!id || !run) html = projects(state, grouped, lists);
   else {
     const tasks = tasksFor(state, run);
     task = tasks.find((t) => encodeURIComponent(t.id) === tid);
@@ -155,8 +169,8 @@ function render() {
     html = task
       ? detail(run, task, tasks)
       : playback
-        ? replayBoard(run, tasks, playback, grouped)
-        : board(run, tasks, grouped);
+        ? replayBoard(run, tasks, playback, grouped, lists)
+        : board(run, tasks, grouped, lists);
     html = newerRun(state.runs, run) + html;
   }
   document.title =
@@ -167,19 +181,37 @@ function render() {
         : task?.title || run?.title || "Run board") + " · Myrmia";
   const active = document.activeElement;
   const focus =
+    sameRoute &&
     active.closest("main") &&
     (active.getAttribute("href") || active.dataset.action);
-  const expanded =
-    renderedRoute === location.hash
-      ? Array.from(document.querySelectorAll("main details"), (d) => d.open)
-      : [];
+  const detailFocus =
+    sameRoute && active.closest("main summary")?.parentElement.dataset.panel;
+  const expanded = new Set(
+    sameRoute
+      ? Array.from(
+          document.querySelectorAll("main details:not(.doc-row)"),
+          (d, i) => d.open && i,
+        )
+      : [],
+  );
   updateMain(html);
-  document.querySelectorAll("main details").forEach((d, i) => {
-    if (expanded[i]) d.open = true;
+  document.querySelectorAll("main details:not(.doc-row)").forEach((d, i) => {
+    if (expanded.has(i)) d.open = true;
   });
+  if (detailFocus)
+    Array.from(document.querySelectorAll("main .doc-row"))
+      .find((d) => detailFocus === d.dataset.panel)
+      ?.querySelector("summary")
+      .focus({ preventScroll: true });
   if (focus)
     Array.from(document.querySelectorAll("main a,main button"))
-      .find((el) => (el.getAttribute("href") || el.dataset.action) === focus)
+      .find(
+        (el) =>
+          (el.getAttribute("href") || el.dataset.action) === focus &&
+          el.dataset.list === active.dataset.list &&
+          el.classList.contains("doc-task") ===
+            active.classList.contains("doc-task"),
+      )
       ?.focus({ preventScroll: true });
   countdown();
 }
@@ -328,6 +360,9 @@ function newRun(preferredWorker) {
  <p>Rank fixes for a notes app using 12 synthetic comments from 120 users. Classify complaints with Python rules or a local model. Python checks every label and counts affected users.</p>
  <div class="actions"><button type="button" data-action="feedback">Run offline</button>
  ${eligible.length ? '<button hidden type="button" data-action="feedback-model">Classify with selected local model</button>' : ""}</div></section>
+ <section class="inset demo-options"><b>Reading Oz</b>
+ <p>Find Dorothy in three book excerpts. Follow the sections, file summaries and combined result. Offline Python workers · $0</p>
+ <button type="button" data-action="reading">Start reading</button></section>
  <section class="inset demo-options"><b>Instrument timeline</b><p>Practice repairing a CSV merge · $0</p>
  <div class="actions"><button type="button" data-action="demo">Run demo</button><button type="button" data-action="limited">Try a 3-call limit</button></div></section>`,
     eligible.length ? "Start run" : null,
@@ -1066,6 +1101,20 @@ async function act(action, button) {
     case "group":
       grouped = !grouped;
       return render();
+    case "more":
+      limits.set(button.dataset.list, Number(button.dataset.limit));
+      return render();
+    case "reading": {
+      const result = await api("reading", {});
+      modal.close();
+      if (location.hash && location.hash !== "#board") {
+        location.hash = runLink({ id: result.run_id });
+      } else {
+        await refresh();
+        $(".document-progress")?.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
     case "feedback":
     case "feedback-model": {
       const worker =
@@ -1151,6 +1200,18 @@ async function act(action, button) {
 function openingButton() {
   return '<button type="button" data-action="new" class="primary">＋ New run</button>';
 }
+// Native details handles keyboard and pointer input. Only hydrate expanded files.
+document.addEventListener(
+  "toggle",
+  ({ target }) => {
+    if (
+      target.matches?.("main .doc-row") &&
+      target.open !== !!target.querySelector(".doc-task")
+    )
+      render();
+  },
+  true,
+);
 document.addEventListener("click", async (e) => {
   if (e.target.closest("dialog a")) modal.close();
   const button = e.target.closest("button[data-action]");

@@ -252,7 +252,15 @@ class Controller:
                 continue
             if (
                 w["kind"] == "scripted"
-                and w["model"] in {"csv-demo", "csv-walkthrough", "feedback-demo", "feedback-live"}
+                and w["model"]
+                in {
+                    "csv-demo",
+                    "csv-walkthrough",
+                    "feedback-demo",
+                    "feedback-live",
+                    "reading-live",
+                    "reading-demo",
+                }
                 and w["model"] not in self.scripted_responders
             ):
                 continue
@@ -586,6 +594,8 @@ class Controller:
                 "patch_only": patch_only,
                 "document_window": window,
                 "section": bool(doc),
+                "document_file": doc.get("file") if doc else None,
+                "document_start": doc.get("start") if doc else None,
                 "document_scopes": tuple(doc.get("scopes", ())) if doc else (),
                 "use_tools": worker_row["kind"] == "openai" and not direct,
             },

@@ -280,6 +280,7 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
                 if "file" in by_key[chapters[0]]["document"]["scopes"]
                 else reduce_group(chapters, "file", name, file=name)
             )
+            by_key[book]["document"]["file_sha256"] = hashlib.sha256(text.encode()).hexdigest()
             books.append(book)
     if not books:
         raise ValueError("The document contains no text.")

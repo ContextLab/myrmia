@@ -34,6 +34,18 @@ class PublicAPI(unittest.TestCase):
             self.assertEqual(len(run.snapshot()["tasks"]), 1)
             run.halt()
 
+    def test_call_limits_match_across_board_and_job(self):
+        from myrmia.board import limits
+
+        for value in (True, False, 1.9, 2.0):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    limits({"max_calls": value})
+                with self.assertRaises(ValueError):
+                    Job("goal", "worker", "check", max_calls=value)._body()
+        for value, expected in (("8", 8), (8, 8), (None, None)):
+            self.assertEqual(limits({"max_calls": value})[0], expected)
+
     def test_validation_before_dispatch(self):
         model = self.client.scripted("cb", lambda req: "ok")
         for name, files in [(".env", {}), ("child-info.txt", {}), ("OUT.txt", {"out.txt": "test"})]:

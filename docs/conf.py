@@ -20,7 +20,10 @@ html_css_files = ["myrmia.css", "harness.css", "gallery.css", "frontier.css"]
 html_js_files = [
     ("harness.js", {"defer": "defer"}),
     ("gallery.js", {"defer": "defer"}),
+    ("charts.js", {"defer": "defer"}),
     ("frontier.js", {"defer": "defer"}),
+    ("discovery.js", {"defer": "defer"}),
+    ("document-charts.js", {"defer": "defer"}),
 ]
 html_theme_options = {
     "source_repository": "https://github.com/ContextLab/myrmia/",
@@ -168,6 +171,7 @@ def frontier_results(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
+    app.connect("html-page-context", discovery_evidence)
     app.connect("html-page-context", frontier_results)
     app.connect("html-page-context", walkthrough_evidence)
     app.connect("html-page-context", gallery_examples)
@@ -175,6 +179,9 @@ def setup(app):
 
 
 def gallery_dependency(app, docname, source):
+    if docname == "discovery":
+        app.env.note_dependency("assets/discovery.jsonl", docname=docname)
+        app.env.note_dependency("../examples/oz/oz.zip", docname=docname)
     if docname == "frontier":
         for file in (
             "frontier.json",
@@ -254,3 +261,31 @@ def gallery_examples(app, pagename, templatename, context, doctree):
     raw = Path(app.srcdir, "gallery.json").read_text(encoding="utf-8")
     payload = html.escape(json.dumps(gallery_content(json.loads(raw)), ensure_ascii=False))
     context["body"] += f'<div hidden id="gallery-data" data-examples="{payload}"></div>'
+
+
+def discovery_evidence(app, pagename, templatename, context, doctree):
+    """Build the replay from the logged calls and original, byte-addressed sources."""
+    if pagename != "discovery":
+        return
+    import hashlib
+    import html
+    import json
+    from pathlib import Path
+    from zipfile import ZipFile
+
+    root = Path(app.srcdir)
+    with ZipFile(root.parent / "examples/oz/oz.zip") as archive:
+        texts = {name: archive.read(name).decode() for name in archive.namelist()}
+    runs = [
+        json.loads(line)
+        for line in (root / "assets/discovery.jsonl").read_text(encoding="utf-8").splitlines()[:2]
+    ]
+    digest = hashlib.sha256(json.dumps(texts, sort_keys=True).encode()).hexdigest()
+    for run in runs:
+        if run["corpus"] != digest:
+            raise ValueError("Discovery sources differ from the recorded novels")
+        for key, loc in run["locations"].items():
+            name, _, start, end, *_ = loc
+            loc.append(texts[name].encode()[start:end].decode())
+    payload = html.escape(json.dumps(runs, ensure_ascii=False))
+    context["body"] += f'<div hidden id="oz-trace" data-runs="{payload}"></div>'
