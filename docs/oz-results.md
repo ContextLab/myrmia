@@ -15,7 +15,9 @@ We deliberately made the summary small enough to lose details. Python keeps just
 
 Read **Answer** to see whether the words were right. **Grounded** also requires a correct citation and a matching source passage. A summary alone can never earn that point. The [long-prompt comparison](frontier.md#can-the-same-model-do-better) uses these same questions with different instructions and scores only the answers.
 
-| Worker | Evidence and citation | Retrieved | Answer | Citation | Grounded | Two-book grounded | Model calls |
+↑ Higher is better for the number of questions that pass each check. ↓ Fewer model calls are better at the same accuracy.
+
+| Worker | Evidence and citation | Retrieved ↑ | Answer ↑ | Citation ↑ | Grounded ↑ | Two-book grounded ↑ | Model calls ↓ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Llama 3.2 3B | Digest only | 0 | 0 | 0 | 0 | 0/2 | 16 |
 | Llama 3.2 3B | Worker searches | 0 | 0 | 0 | 0 | 0/2 | 16 |

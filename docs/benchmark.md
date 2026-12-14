@@ -61,7 +61,9 @@ We tried both approaches on the same 64 questions from the development set. Of t
 
 Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio. **Failures count.** In the Qwen reader plan, 19 reader calls hit the output limit and sent no evidence. One final answer also hit the limit. Even [excluding the 17 affected questions](#calls-timing-and-failures), direct Qwen got 30 of 47 right versus 24 with readers.
 
-| Model and strategy | Exact answer | Exact support | Both exact | Answer F1 | Support F1 | Joint F1 |
+↑ Higher is better for answer and evidence scores. ↓ Lower is better for errors, time, tokens and calls at the same accuracy.
+
+| Model and strategy | Exact answer ↑ | Exact support ↑ | Both exact ↑ | Answer F1 ↑ | Support F1 ↑ | Joint F1 ↑ |
 |---|---:|---:|---:|---:|---:|---:|
 | Llama 3B direct | 17/64 | 1/64 | 1/64 | 34.98 | 20.45 | 8.86 |
 | Llama 3B readers | 18/64 | 2/64 | 2/64 | 39.40 | 21.54 | 12.20 |
@@ -72,7 +74,7 @@ Compare rows for the same model first. Llama used Ollama and Qwen used LM Studio
 
 [The QUARK paper, Table 1](https://aclanthology.org/2020.emnlp-main.711.pdf#page=4) reports results for systems trained for this task on the same version of HotpotQA. They used all 7,405 questions in the development set. Our sample covers 64 of them. Both percentages and F1 scores use a 0–100 scale.
 
-| System | Exact answer | Both exact | Joint F1 |
+| System | Exact answer ↑ | Both exact ↑ | Joint F1 ↑ |
 |---|---:|---:|---:|
 | Published · QUARK | 67.75% | 44.35% | 72.26 |
 | Published · SAE with RoBERTa | 67.70% | 46.81% | 72.75 |
@@ -89,7 +91,7 @@ Looking at individual questions shows what the totals hide. Llama readers fixed 
 
 Each direct call received every sentence, including all 160 labeled supporting facts across the 64 questions. The visibility audit reconstructs the reader selections from the recorded responses. It counts a citation to an unseen sentence as a false positive, even if the guessed ID happened to be right.
 
-| Readers | Facts retained | Questions with all facts | No sentences sent | Answers citing unseen IDs | Joint F1 after audit |
+| Readers | Facts kept ↑ | All facts kept ↑ | Nothing sent ↓ | Unseen sources cited ↓ | Verified joint F1 ↑ |
 |---|---:|---:|---:|---:|---:|
 | Llama | 61/160 | 6/64 | 19/64 | 36/64 | 11.57 |
 | Qwen | 87/160 | 25/64 | 14/64 | 0/64 | 38.22 |
@@ -100,7 +102,7 @@ Of Llama’s 18 exact reader answers, 13 came from selections missing at least o
 
 Can we avoid a large-model call by checking the evidence in a small model’s answer? A sentence that actually contains the answer is easy to check, even without an answer key. We tried that rule on the same 64 questions. Keep a direct Llama answer only if it names valid sentence IDs from at least two articles and the normalized short answer appears in at least one cited sentence. Refer yes/no answers, empty responses and everything else to direct Qwen4 35B-A3B. We replayed this rule on the recorded independent direct calls.
 
-| Strategy | Exact answer | Both answer and support exact | Calls | Qwen tokens | Total tokens |
+| Strategy | Exact answer ↑ | Both exact ↑ | Calls ↓ | Qwen tokens ↓ | Total tokens ↓ |
 |---|---:|---:|---:|---:|---:|
 | Llama 3B | 17 | 1 | 64 | 0 | 111,761 |
 | Llama then selective Qwen | 40 | 21 | 117 | 99,210 | 210,971 |
@@ -114,7 +116,7 @@ The two-step approach gained one exact answer and lost four against Qwen. Its ga
 
 ### Calls, timing and failures
 
-| Model and strategy | Calls | Hit output limit | Calls reporting usage | Reported tokens | Seconds |
+| Model and strategy | Calls ↓ | Hit output limit ↓ | Calls reporting usage | Reported tokens ↓ | Seconds ↓ |
 |---|---:|---:|---:|---:|---:|
 | Llama direct | 64 | 0 | 64/64 | 111,761 | 124.7 |
 | Llama readers | 192 | 1 | 191/192 | 134,021 | 152.9 |

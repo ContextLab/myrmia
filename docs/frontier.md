@@ -1,6 +1,12 @@
 # How much work can a smaller model take on?
 
-Suppose you pay for every question you send to a large model. Could a smaller model working on your computer handle the easy ones? We tested two ways to spend less. One changes **who answers**. The other changes [how much the model reads](#can-the-same-model-do-better).
+Suppose you pay for every question you send to a large model. Could a smaller model working on your computer handle the easy ones? Try three comparisons. [Ask a paid model only when needed](#when-is-it-worth-paying-for-help), [send shorter passages](#can-the-same-model-do-better) or [share work between two local models](#what-if-both-models-run-locally).
+
+**How to read the charts.** A hummingbird marks where Myrmia helps choose an answer or find a passage. The other bars show models answering directly. Moving a slider uses saved responses, so you can explore without paying for calls.
+
+```{raw} html
+<div id="model-key"></div>
+```
 
 ## When is it worth paying for help?
 
@@ -10,7 +16,7 @@ If you could pay for a second opinion on only half the questions in a quiz, whic
 - **[OpenBookQA](https://huggingface.co/datasets/allenai/openbookqa)** asks how a scientific fact applies to a situation. We give the choices without the supporting fact.
 - **[CommonsenseQA](https://huggingface.co/datasets/tau/commonsense_qa)** tests everyday knowledge when several answers sound plausible.
 
-We chose **OpenJev Flash 9B** because it runs locally and scores each choice. **Kimi K3.1 Pro** is the paid alternative. We asked both models every question independently. Then we tried a rule on their saved answers. Keep Flash’s choice when its score reaches 0.90. Otherwise pay for Kimi’s answer. That minimum score is the **cutoff**.
+We chose **OpenJev Flash 9B** because it runs locally and scores each choice. **Kimi K3.1 Pro** is the paid alternative. We asked both models every question independently. Myrmia’s `openjev_choice` returns Flash’s choice and score. For the mixed row we applied our own rule to those records. Keep Flash’s choice when its score reaches 0.90. Otherwise use Kimi’s answer. That minimum score is the **cutoff**.
 
 We picked the cutoff using 96 questions, then tested it on **96 different questions**, 32 per test. The second round tells us how well the rule carried over. Compare the number right with the number of paid calls. Move the slider to see which answers change.
 
@@ -20,12 +26,14 @@ We picked the cutoff using 96 questions, then tested it on **96 different questi
     <label>Questions<select id="sample"><option value="repeat">New questions</option><option value="pilot">First round</option></select></label>
     <label>Test<select id="subject"><option value="all">All three tests</option><option value="arc">ARC-Challenge</option><option value="book">OpenBookQA</option><option value="cs">CommonsenseQA</option></select></label>
   </div>
-  <div class="legend">Correct answers <span id="setting"></span></div>
+  <div class="legend">Correct answers <span>↑ Higher is better</span></div>
+  <p class="caption" id="setting"></p>
   <div id="answers" class="bars"></div>
+  <div class="legend">Flash + Kimi <span>Compared with Kimi alone</span></div>
   <div class="stats" aria-live="polite">
-    <div>Paid calls<strong id="requests"></strong></div>
-    <div>API savings<strong id="reduction"></strong></div>
-    <div>Per 1,000 questions<strong id="projection"></strong></div>
+    <div>Kimi calls ↓<strong id="requests"></strong></div>
+    <div>API savings ↑<strong id="reduction"></strong></div>
+    <div>Cost per 1,000 ↓<strong id="projection"></strong></div>
   </div>
   <label class="slider" for="confidence">Keep Flash answers scoring at least <output id="threshold" for="confidence"></output></label>
   <input type="range" id="confidence" min="0" max="100" value="90">
@@ -56,13 +64,13 @@ The first round looked better. The combination and Kimi both scored 92/96. Only 
 
 We took 32 questions each from the ARC-Challenge and OpenBookQA test sets and the CommonsenseQA validation set. Flash scored the available choices. Kimi had to return the correct letter. Flash + Kimi used the cutoff we chose in the first round.
 
-| Source and model | ARC-Challenge | OpenBookQA | CommonsenseQA |
+| Accuracy by model | ARC-Challenge ↑ | OpenBookQA ↑ | CommonsenseQA ↑ |
 |---|---:|---:|---:|
 | Meta · Llama 3 8B, pretrained | 79.7% | 45.0% | 75.0% |
 | Meta · Llama 3 70B, pretrained | 92.9% | 47.6% | 84.1% |
 | Meta · Llama 3 405B, pretrained | 96.1% | 49.2% | 85.8% |
 | Our sample · Flash | 100% | 87.5% | 84.4% |
-| Our sample · Flash + Kimi | 100% | 90.6% | 87.5% |
+| Our sample · Myrmia with Flash + Kimi | 100% | 90.6% | 87.5% |
 | Our sample · Kimi | 100% | 93.8% | 87.5% |
 
 **Read across the three tests.** On ARC, seven paid calls changed no grades. On OpenBookQA, 15 calls gained one correct answer. Each question here moves the score by 3.125 percentage points. Our perfect score on 32 ARC questions cannot establish a lead over a model tested across the benchmark. [Meta’s Table 2](https://arxiv.org/pdf/2407.21783#page=3) also reports 96.7% on ARC for both GPT-4o and Claude 3.5 Sonnet without worked examples.
@@ -77,9 +85,9 @@ Compare each model with itself. The first chart counts exact answers. The second
 
 ```{raw} html
 <section class="experiment" aria-label="Oz answers and cost">
-  <div class="legend">Correct answers <span>14 single-book · 2 across books</span></div>
+  <div class="legend">Correct answers <span>↑ Higher is better</span></div>
   <div id="books" class="bars"></div>
-  <div class="legend">Kimi input tokens <span>Fewer cost less</span></div>
+  <div class="legend">Kimi input tokens <span>↓ Lower is better</span></div>
   <div id="volume" class="bars"></div>
 </section>
 ```
@@ -92,27 +100,42 @@ Exact phrases make search unusually effective. On [HotpotQA](benchmark.md#a-hard
 
 ## What if both models run locally?
 
-If neither model charges by the call, the practical question is whether you get an accurate answer sooner. A small model might be fast enough to justify an extra attempt. Checking every answer twice might erase that advantage.
+Suppose both models fit on your computer. Can you get close to Qwen’s accuracy while waiting less for answers? We compared **three ways to answer the same questions**.
 
-We used a separate set of 256 questions from each of the [same three tests](#when-is-it-worth-paying-for-help). We asked Llama 3.2 3B twice per question, changing the order of the choices, and Qwen 3.8 27B once. That gives **768 questions × 3 attempts = 2,304 recorded calls**.
+- **Llama 3B alone** answers every question once. It’s the fastest option in our timed sample.
+- **Myrmia with Llama and Qwen** starts with Llama. Myrmia keeps answers that score high enough and asks Qwen to answer the rest independently.
+- **Qwen 27B alone** answers every question once. It scored highest across all three quizzes at the starting settings.
 
-The chart adds up only the attempts each strategy would use. We chose a cutoff on the other two tests, allowing a limited number of wrong Llama answers that Qwen would have gotten right. With **Check reordered choices**, a first answer that clears the cutoff must also pass a second check after the choices move. Disagreement goes to Qwen.
+We used 256 new questions from each of the three quizzes above. We recorded two Llama answers (original and reordered choices) and one Qwen answer per question. That gave us **768 questions × 3 attempts = 2,304 calls**. The chart replays [Myrmia’s delegation rule](methods.md#how-the-policy-learns) on those answers. It counts only the calls each strategy would need. This tests Myrmia’s `DelegationPolicy` separately from the planning and review steps of `myrmia.ask()`.
+
+**Try the slider.** Myrmia learns a minimum Llama score from 512 practice questions on the other two quizzes. A 2% limit allows up to ten cases where accepting Llama would lose a correct Qwen answer. Relax the limit to try keeping more Llama answers on the 256 new questions. Only the Myrmia row changes.
 
 ```{raw} html
-<section class="experiment" aria-label="Local model accounting">
+<section class="experiment" aria-label="Compare local models with Myrmia delegation">
   <div class="pair">
     <label>Test<select id="bench"><option value="arc">ARC-Challenge</option><option value="book">OpenBookQA</option><option value="cs">CommonsenseQA</option></select></label>
-    <label>Llama attempts<select id="strategy"><option value="single">Answer once</option><option value="double">Check reordered choices</option></select></label>
+    <label>Myrmia’s rule<select id="strategy"><option value="single">Check Llama’s score</option><option value="double">Also reorder choices</option></select></label>
   </div>
+  <p id="rule" class="caption"></p>
+  <div class="legend">Correct answers <span>↑ Higher is better</span></div>
   <div class="bars" id="local-results"></div>
-  <label class="slider" for="risk">Mistakes allowed on practice questions <output id="amount" for="risk"></output></label>
+  <div class="legend">Myrmia’s workload <span>Compared with Qwen alone</span></div>
+  <div class="stats" aria-live="polite">
+    <div>Qwen calls ↓<strong id="qwen-calls"></strong></div>
+    <div>Qwen tokens saved ↑<strong id="saved"></strong></div>
+    <div>Total token change ↓<strong id="overall"></strong></div>
+  </div>
+  <label class="slider" for="risk">Allowed losses on practice questions <output id="amount" for="risk"></output></label>
   <input type="range" id="risk" min="0" max="7" value="2">
-  <p id="help"></p>
-  <p id="runtime"></p>
+  <p id="help" aria-live="polite"></p>
+  <div class="legend">Call time for 32 questions <span>↓ Lower is better</span></div>
+  <div class="bars" id="local-time"></div>
+  <p id="runtime" class="caption"></p>
+  <button type="button" id="reset-local">Reset local comparison</button>
   <details id="ledger">
     <summary>Where did the tokens go?</summary>
-    <p>Input + output, including unsuccessful attempts</p>
-    <dl><dt>Llama calls</dt><dd id="use"></dd><dt>Qwen follow-ups</dt><dd id="big-use"></dd><dt>Combined</dt><dd id="sum"></dd><dt>Qwen alone</dt><dd id="base-use"></dd></dl>
+    <p>Input + output tokens, including unsuccessful attempts. Lower is better for equal accuracy.</p>
+    <dl><dt>Myrmia · Llama</dt><dd id="use"></dd><dt>Myrmia · Qwen</dt><dd id="big-use"></dd><dt>Myrmia total</dt><dd id="sum"></dd><dt>Qwen alone</dt><dd id="base-use"></dd></dl>
     <label class="slider" for="ratio">Assumed price per Qwen token, relative to Llama <output for="ratio" id="price"></output></label>
     <input type="range" id="ratio" min="1" max="30" value="1">
     <p id="spend"></p>
@@ -121,6 +144,8 @@ The chart adds up only the attempts each strategy would use. We chose a cutoff o
 </section>
 ```
 
-**What mattered most?** With one Llama attempt and a 2% practice limit, the combination got 696/768 right, compared with 708 for Qwen. It processed 71% more tokens but took 32% less time on the [96 questions we timed](methods.md#does-the-extra-work-save-time). The practice limit cannot guarantee the same error rate on new work.
+**Across all three quizzes at the starting settings**, Myrmia got **696/768** right (90.6%), between Llama alone (551, 71.7%) and Qwen alone (708, 92.2%). It used **433 Qwen calls instead of 768**. Llama answered first on every question and supplied 335 final answers. The team processed 71% more tokens in total but took 32% less call time than Qwen on the [96 questions we timed](methods.md#does-the-extra-work-save-time).
+
+**What if the smaller model handles most questions?** We also tried a specialist, OpenJev Flash 9B, on [96 fresh questions](methods.md#what-happened-on-fresh-questions). Flash supplied 77 final answers. Qwen handled 19. Together they matched Qwen’s 86 correct answers with 39% less call time and 45% more tokens. Flash alone got 85. That small sample leaves considerable uncertainty about how well the rule will work on another task.
 
 [Check the data, timing, prices and scoring rules](methods.md) or download the {download}`new questions’ responses <assets/repeat.jsonl>`, {download}`first round <assets/pilot.jsonl>`, {download}`book answers <assets/haystack.jsonl>` and {download}`local comparison <assets/frontier.jsonl>`. The charts run offline.

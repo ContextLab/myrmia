@@ -247,6 +247,34 @@ def gallery(page, url, width):
     assert not errors, errors
 
 
+def reviews(page, url):
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(url)
+    chart = page.locator("#review-bars")
+    chart.locator(".bird").first.wait_for()
+    assert chart.locator(".bird").count() == 2
+    assert chart.locator(".bird").evaluate_all(
+        "els=>els.every(e=>getComputedStyle(e).backgroundImage.includes('myrmia.svg'))"
+    )
+    for i, values in enumerate(
+        [
+            ["267/288 · 92.7%", "247/288 · 85.8%", "274/288 · 95.1%", "283/288 · 98.3%"],
+            ["0", "0", "11", "12"],
+            ["12", "36", "59", "12"],
+            ["0", "0", "1,482", "6,756"],
+            ["6,261", "8,269", "16,012", "6,756"],
+            ["17.88 s", "20.83 s", "60.79 s", "103.08 s"],
+        ]
+    ):
+        page.select_option("#review-metric", str(i))
+        direction = "Higher is better" if i == 0 else "Lower is better"
+        assert direction in page.locator("#review-legend").inner_text()
+        assert chart.locator("strong").all_text_contents() == values
+        assert page.locator("#reviews").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    assert not errors, errors
+
+
 def frontier(page, url):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -259,6 +287,15 @@ def frontier(page, url):
     assert "89/96" in content("answers") and "90/96" in content("answers")
     assert content("requests") == "40 of 96" and content("reduction") == "58.9%"
     assert "13/16" in content("books") and "194,708" in content("volume")
+    assert page.locator("#model-key .model-label").count() == 5
+    for chart in ("answers", "books", "volume", "local-results", "local-time"):
+        assert page.locator(f"#{chart} .bird").count() == (2 if chart == "books" else 1)
+        direction = "Lower" if chart in ("volume", "local-time") else "Higher"
+        legend = page.locator(f".experiment .legend:has(~ #{chart})").last.inner_text()
+        assert direction + " is better" in legend
+    assert "248/256" in content("local-results") and "21.3 s" in content("local-time")
+    assert content("qwen-calls") == "167 of 256" and content("saved") == "33.4%"
+    assert content("overall") == "+75.9%"
     page.locator("#prices summary").click()
     assert "3,289 in + 320 out = $0.00929" in content("invoice")
     page.fill("#rate-out", "0")
@@ -289,14 +326,17 @@ def frontier(page, url):
             page.select_option("#strategy", mode)
             page.locator("#risk").press("Home")
             assert content("amount") == "0%"
-            initial_time = content("runtime")
+            initial_time = content("local-time")
             page.locator("#risk").press("End")
             assert content("amount") == "15%"
-            assert initial_time != content("runtime")
+            assert initial_time != content("local-time")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert page.locator(".experiment").evaluate_all(
                 "els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)"
             )
+    page.click("#reset-local")
+    assert content("amount") == "2%" and content("price") == "1×"
+    assert content("qwen-calls") == "167 of 256" and "248/256" in content("local-results")
     assert page.locator("a.reference.download").count() >= 4
     assert not errors, errors
 
@@ -310,6 +350,7 @@ if __name__ == "__main__":
                 viewport={"width": width, "height": 568 if width == 320 else 844},
                 color_scheme=scheme,
             )
+            reviews(page, Path(sys.argv[1], "scale.html").resolve().as_uri())
             frontier(page, Path(sys.argv[1], "frontier.html").resolve().as_uri())
             exercise(page, url, width)
             gallery(page, Path(sys.argv[1], "gallery.html").resolve().as_uri(), width)

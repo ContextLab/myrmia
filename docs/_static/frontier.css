@@ -145,8 +145,8 @@
 }
 .experiment .legend span {
   font-size: 0.8rem;
-  color: var(--color-foreground-muted);
-  font-weight: 400;
+  color: var(--color-brand-content);
+  font-weight: 600;
 }
 .experiment .bars {
   display: grid;
@@ -188,9 +188,6 @@
 .experiment .paid {
   background: #cf803e;
 }
-.experiment .server {
-  background: #a17cbf;
-}
 .experiment #invoice {
   white-space: pre-line;
   font-variant-numeric: tabular-nums;
@@ -208,4 +205,69 @@
 }
 .experiment .stats div {
   align-content: space-between;
+}
+
+:is(.experiment, #model-key) .model-label,
+:is(.experiment, #model-key) .model-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.experiment .model-label {
+  font-weight: 550;
+}
+.experiment .model-marks {
+  gap: 0.12rem;
+  color: var(--color-foreground-secondary);
+  flex-shrink: 0;
+}
+:is(.experiment, #model-key) .model-marks svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+:is(.experiment, #model-key) .bird {
+  width: 1.45rem;
+  height: 1.45rem;
+  background: url("myrmia.svg") center / contain no-repeat;
+  margin-right: 0.1rem;
+  border: 1px solid var(--color-foreground-border);
+  border-radius: 30%;
+}
+.experiment .bars > div {
+  align-items: center;
+}
+.experiment .track .large-model {
+  background: #ae75a2;
+}
+.experiment .track .split {
+  background: #41a6a3;
+}
+.experiment .track .server {
+  background: #a17cbf;
+}
+.experiment .stats {
+  margin-top: 0.65rem;
+}
+.experiment .stats div {
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+.experiment .bars strong {
+  margin-left: auto;
+}
+.experiment .bars:last-child {
+  margin-bottom: 0;
+}
+
+#model-key {
+  display: flex;
+  gap: 0.55rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
 }

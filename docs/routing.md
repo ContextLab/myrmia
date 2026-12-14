@@ -45,7 +45,9 @@ python -m benchmarks.intents .benchmarks/banking-train.csv .benchmarks/banking-t
 
 We trained the program on 7,961 messages. It looks for words and groups of characters associated with each destination. We used another 2,042 messages to decide how far the best match must lead the runner-up. We chose the smallest lead that kept errors among accepted requests at or below 5%, then tried it on 3,080 test messages.
 
-| Policy | Assigned | Correct among assigned | Deferred |
+↑ Higher is better for accuracy. ↓ Lower is better for the work left to do at the same accuracy.
+
+| Policy | Assigned | Accuracy on assigned ↑ | Deferred ↓ |
 |---|---:|---:|---:|
 | Always take the first choice | 3,080 | 2,791 (90.6%) | 0 |
 | Accept a gap of at least 0.3172 (rounded) | 2,727 | 2,618 (96.0%) | 353 |
@@ -98,7 +100,7 @@ One strategy asks Llama twice and sends disagreements to Qwen. The other asks on
 
 We chose a score cutoff of 0.97186 on 576 practice reviews. That kept 382 answers with seven errors, just under 2%. Then we tested on 576 different reviews in 24 batches. Each method got its own Qwen calls. Missing or unclear scores went to Qwen.
 
-| Method | Correct out of 576 | Sent to Qwen | Calls | Qwen tokens | All tokens |
+| Strategy | Correct out of 576 ↑ | Sent to Qwen ↓ | Calls ↓ | Qwen tokens ↓ | Total tokens ↓ |
 |---|---:|---:|---:|---:|---:|
 | Llama 3B | 521 (90.5%) | 0 | 24 | 0 | 12,615 |
 | Two Llama passes and disagreement | 553 (96.0%) | 63 | 117 | 2,595 | 31,539 |
@@ -113,7 +115,7 @@ We chose a score cutoff of 0.97186 on 576 practice reviews. That kept 382 answer
 
 For repeated tasks with labeled examples, a small CPU classifier can answer before either chat model sees the text. We trained the same word and character classifier used above on the 1,827 remaining distinct UCI sentences, excluding both earlier sets by case-folded text. We calibrated on the earlier 576 examples, then reused the same 576 evaluation cases as the table. This follow-up was designed after the first experiment. It is an exploratory comparison on a familiar test set.
 
-| Strategy | Correct | Qwen referrals | Language model tokens |
+| Strategy | Correct ↑ | Reviews sent to Qwen ↓ | Language model tokens ↓ |
 |---|---:|---:|---:|
 | Local classifier only | 491/576 (85.2%) | 0 | 0 |
 | Local classifier with Qwen | 557/576 (96.7%) | 273 | 7,285 |
