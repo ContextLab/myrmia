@@ -21,13 +21,16 @@ jobs:
 
   release-checks:
     runs-on: ubuntu-latest
+    env:
+      # Ubuntu's AppArmor profile allows the installed Chrome to start its sandbox.
+      CHROMIUM: /opt/google/chrome/chrome
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install '.[docs,browser,release,routing]'
-      - run: python -m playwright install --with-deps chromium
+      - run: '"$CHROMIUM" --version'
       - run: python -m tests.browser
       - run: python -m sphinx -W --keep-going -b html docs "$RUNNER_TEMP/site"
       - run: python -m unittest tests.markdown_build tests.test_routing
