@@ -6,21 +6,23 @@ Myrmia helps small models tackle bigger jobs. Give it a goal and a way to check 
 
 **Python 3.10+** · macOS or Linux · Offline examples need no API keys
 
+[Documentation](https://myrmia.readthedocs.io/en/latest/) · [Tutorials](https://myrmia.readthedocs.io/en/latest/tutorials.html) · [Interactive gallery](https://myrmia.readthedocs.io/en/latest/gallery.html) · [Benchmark results](https://myrmia.readthedocs.io/en/latest/frontier.html)
+
 ## Get started
 
-[Try the board offline](#try-the-board) or [install Myrmia](https://github.com/ContextLab/myrmia/blob/main/docs/install.md) and connect a worker.
+[Try the board offline](#try-the-board) or [install Myrmia](https://myrmia.readthedocs.io/en/latest/install.html) and connect a worker.
 
 | Where to run | Setup |
 | --- | --- |
-| Your computer | [LM Studio or Ollama](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#find-local-models) |
-| Hosted API | [OpenAI, Anthropic, Gemini, OpenRouter or Hugging Face](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#connect-a-cloud-model) |
-| Your server | [SSH](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#connect-over-ssh) or a [Hugging Face endpoint](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#dedicated-hugging-face-endpoint) |
+| Your computer | [LM Studio or Ollama](https://myrmia.readthedocs.io/en/latest/workers.html#find-local-models) |
+| Hosted API | [OpenAI, Anthropic, Gemini, OpenRouter or Hugging Face](https://myrmia.readthedocs.io/en/latest/workers.html#connect-a-cloud-model) |
+| Your server | [SSH](https://myrmia.readthedocs.io/en/latest/workers.html#connect-over-ssh) or a [Hugging Face endpoint](https://myrmia.readthedocs.io/en/latest/workers.html#dedicated-hugging-face-endpoint) |
 
 ## Ask Myrmia
 
-With a local model running, try `myrmia ask "Why does the Moon have phases?"` or use `import myrmia` and call `myrmia.ask("Why does the Moon have phases?")` in Python. Myrmia checks the answer before returning it. The default limit is 16 calls and 10 minutes. With local Ollama, [planning can download OpenJev Flash](https://github.com/ContextLab/myrmia/blob/main/docs/routing.md#openjev-flash) (5.6 GB, CC BY-NC 4.0). Set `MYRMIA_OPENJEV=off` to opt out.
+With a local model running, try `myrmia ask "Why does the Moon have phases?"` or use `import myrmia` and call `myrmia.ask("Why does the Moon have phases?")` in Python. Myrmia checks the answer before returning it. The default limit is 16 calls and 10 minutes. With local Ollama, [planning can download OpenJev Flash](https://myrmia.readthedocs.io/en/latest/routing.html#openjev-flash) (5.6 GB, CC BY-NC 4.0). Set `MYRMIA_OPENJEV=off` to opt out.
 
-[Choose a default model](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#how-myrmia-chooses-a-worker), [connect a chat client](https://github.com/ContextLab/myrmia/blob/main/docs/prompt.md#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://github.com/ContextLab/myrmia/blob/main/docs/gallery.md).
+[Choose a default model](https://myrmia.readthedocs.io/en/latest/workers.html#how-myrmia-chooses-a-worker), [connect a chat client](https://myrmia.readthedocs.io/en/latest/prompt.html#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://myrmia.readthedocs.io/en/latest/gallery.html).
 
 ## Try the board
 
@@ -58,22 +60,22 @@ Top priority: Fix sync (60 of 120 users)
 3. Repair exports: 24 users (20%)
 ```
 
-Run `myrmia demo feedback` to save this analysis locally. Add `--workers ollama` or `--workers lmstudio` to let a local model classify the comments. Python still counts users and checks the answer. [Follow the steps](https://github.com/ContextLab/myrmia/blob/main/docs/harness.md#task-harness).
+Run `myrmia demo feedback` to save this analysis locally. Add `--workers ollama` or `--workers lmstudio` to let a local model classify the comments. Python still counts users and checks the answer. [Follow the steps](https://myrmia.readthedocs.io/en/latest/harness.html#task-harness).
 
 ## Read a collection of books
 
 In [The Wonderful Wizard of Oz](https://www.gutenberg.org/ebooks/55), the Tin Woodman thinks a Munchkin girl is still waiting for him. Who was she, and whom did she actually marry? The answer is in [The Tin Woodman of Oz](https://www.gutenberg.org/ebooks/960), eleven books later.
 
-Run [`python examples/books.py`](https://github.com/ContextLab/myrmia/blob/main/examples/books.py) to follow the clues through both novels. Add `--full` to search all [14 books](https://github.com/ContextLab/myrmia/blob/main/examples/oz/README.md) offline. Myrmia [splits long text into overlapping sections](https://github.com/ContextLab/myrmia/blob/main/docs/harness.md#document-harness) and combines summaries in stages. Workers can reopen the original passages to check details.
+Run [`python examples/books.py`](https://github.com/ContextLab/myrmia/blob/main/examples/books.py) to follow the clues through both novels. Add `--full` to search all [14 books](https://github.com/ContextLab/myrmia/blob/main/examples/oz/README.md) offline. Myrmia [splits long text into overlapping sections](https://myrmia.readthedocs.io/en/latest/harness.html#document-harness) and combines summaries in stages. Workers can reopen the original passages to check details.
 
-**When does splitting help?** Our [Oz test](docs/oz-results.md) asks whether an agent can recover a detail left out of a summary and cite the right chapter. [HotpotQA](docs/benchmark.md#a-harder-test-with-hotpotqa) tests a harder case. Can two readers working separately recognize which facts the other needs? [Compare local and paid models](docs/frontier.md) or [choose a worker for each request](docs/routing.md).
+**When does splitting help?** Our [Oz test](https://myrmia.readthedocs.io/en/latest/oz-results.html) asks whether an agent can recover a detail left out of a summary and cite the right chapter. [HotpotQA](https://myrmia.readthedocs.io/en/latest/benchmark.html#a-harder-test-with-hotpotqa) tests a harder case. Can two readers working separately recognize which facts the other needs? [Compare local and paid models](https://myrmia.readthedocs.io/en/latest/frontier.html) or [choose a worker for each request](https://myrmia.readthedocs.io/en/latest/routing.html).
 
 ## Use your own agents and inputs
 
-- [Register a model from Python](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#register-from-python) or [use a Python function or command-line program](https://github.com/ContextLab/myrmia/blob/main/docs/workers.md#run-your-own-code).
-- [Draft a plan on the board](https://github.com/ContextLab/myrmia/blob/main/docs/board.md), [submit a job in Python](https://github.com/ContextLab/myrmia/blob/main/docs/python.md) or [use the CLI](https://github.com/ContextLab/myrmia/blob/main/docs/cli.md).
-- [Explore the examples](https://github.com/ContextLab/myrmia/tree/main/examples), [choose a check](https://github.com/ContextLab/myrmia/blob/main/docs/checks.md) or [resume a stopped run](https://github.com/ContextLab/myrmia/blob/main/examples/resume.py).
+- [Register a model from Python](https://myrmia.readthedocs.io/en/latest/workers.html#register-from-python) or [use a Python function or command-line program](https://myrmia.readthedocs.io/en/latest/workers.html#run-your-own-code).
+- [Draft a plan on the board](https://myrmia.readthedocs.io/en/latest/board.html), [submit a job in Python](https://myrmia.readthedocs.io/en/latest/python.html) or [use the CLI](https://myrmia.readthedocs.io/en/latest/cli.html).
+- [Explore the examples](https://github.com/ContextLab/myrmia/tree/main/examples), [choose a check](https://myrmia.readthedocs.io/en/latest/checks.html) or [resume a stopped run](https://github.com/ContextLab/myrmia/blob/main/examples/resume.py).
 
 ## Documentation and contributing
 
-See [installation and upgrades](https://github.com/ContextLab/myrmia/blob/main/docs/install.md), [building the full documentation](https://github.com/ContextLab/myrmia/blob/main/docs/development.md) and the [contributor guide](https://github.com/ContextLab/myrmia/blob/main/CONTRIBUTING.md). Myrmia is licensed under the [MIT License](https://github.com/ContextLab/myrmia/blob/main/LICENSE). The bundled Outfit font uses the [SIL Open Font License](https://github.com/ContextLab/myrmia/blob/main/myrmia/static/fonts/OFL.txt).
+See [installation and upgrades](https://myrmia.readthedocs.io/en/latest/install.html), [building the full documentation](https://myrmia.readthedocs.io/en/latest/development.html) and the [contributor guide](https://github.com/ContextLab/myrmia/blob/main/CONTRIBUTING.md). Myrmia is licensed under the [MIT License](https://github.com/ContextLab/myrmia/blob/main/LICENSE). The bundled Outfit font uses the [SIL Open Font License](https://github.com/ContextLab/myrmia/blob/main/myrmia/static/fonts/OFL.txt).

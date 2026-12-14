@@ -21,7 +21,7 @@ dependencies = []
 [project.urls]
 Repository = "https://github.com/ContextLab/myrmia"
 Issues = "https://github.com/ContextLab/myrmia/issues"
-Documentation = "https://github.com/ContextLab/myrmia/tree/main/docs"
+Documentation = "https://myrmia.readthedocs.io/en/latest/"
 
 [project.optional-dependencies]
 docs = ["sphinx==8.2.3", "furo==2025.12.19", "myst-parser==4.0.1"]
