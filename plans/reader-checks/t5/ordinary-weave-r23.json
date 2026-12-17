@@ -1,0 +1,787 @@
+{
+  "result": {
+    "answer": "Lethmere Mill\n\nSources\n- 10. 9.txt · bytes [182, 354)\n- 5. 4.txt · bytes [163, 344)\n- 1. 0.txt · bytes [164, 327)",
+    "calls": 35,
+    "checks": {
+      "bytes": true,
+      "challenge": true,
+      "claim": true,
+      "depth": true,
+      "display": true,
+      "metered": true,
+      "original_and_merges": true,
+      "receipts": true,
+      "replay": true,
+      "status": true,
+      "support": true,
+      "unchanged": true
+    },
+    "contract": {
+      "build": "455c19eb27d7b6e88766de2deefac1d3f22ea6391f5af1ed7ede76331242b001",
+      "case": "ordinary/weave",
+      "environment": {
+        "architecture": "arm64",
+        "backend": "llama.cpp-mac-arm64-apple-metal-advsimd-2.86.1",
+        "libraries": {
+          "libggml-base": "41c698e207630c235605c64236639805e0d0bf3eae8fc041e600d2df9a3197bb",
+          "libggml-blas": "7132eefad555968cb98dd7b6b91353c4c2daea4b7c71084fc34c46272b0e9110",
+          "libggml-cpu": "26059729c1b6c86947ecb81bd9d97f30ff475a3ae9dceadb5d2a662b8821d51a",
+          "libggml-metal": "fd9b4f1d9d0826ee3b996269413ee2bb102be32c69849134cd03db7548beaef0",
+          "libggml_llamacpp": "e9fce6b08f224d24c8aaaadccc760e1616922dc920caa5670cae1bfea247fe71",
+          "libllama": "91c43780b578867026cb0d1ca8ca5cbaff4d27d2cc9d9402b126bd0d30308647"
+        },
+        "platform": [
+          "Darwin",
+          "27.2.0",
+          "Darwin Kernel Version 27.2.0: Thu Oct 15 00:00:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6020"
+        ],
+        "python": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+        "threads": 4,
+        "weights": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff"
+      },
+      "fixture": "39c16264d17f6211b23d712aa88262bd0ff5860b266f7231a63b9078cc1bcc00",
+      "limits": {
+        "calls": 64,
+        "context": 1024,
+        "disk": 4294967296,
+        "memory": 8589934592,
+        "reserve": 8589934592,
+        "seconds": 600,
+        "slots": 1,
+        "threads": 4,
+        "usd": 0
+      },
+      "oracle": "e19c000f10fcfa4673c0a0391da73c5a983d4944a53e81f4fa60a685e1cc4324",
+      "prompts": "f40ac186adec69e3ea701ac02df16366e9864db454ac97f8cb6f0fa3dea3feb2",
+      "purpose": "correctness",
+      "sampling": "greedy",
+      "seed": 0,
+      "tokens": 65536,
+      "version": 1
+    },
+    "credited": [
+      486,
+      502,
+      517,
+      527,
+      520,
+      519,
+      533,
+      514,
+      529,
+      528
+    ],
+    "depth": 4,
+    "diagnostic": null,
+    "disk_before_export": 6361088,
+    "elapsed": 115.426,
+    "generated": 401,
+    "passed": true,
+    "plan": {
+      "challenge": 3,
+      "depth": 4,
+      "minimum_calls": 32,
+      "minimum_search": 3,
+      "probe_and_read_reservation": 4894,
+      "tree": 21
+    },
+    "prefill": 11617,
+    "replay": {
+      "assurance": "replay",
+      "calls": 35,
+      "checks": 34,
+      "id": "506eaaa542d3e3605a2f11b01dd843bf",
+      "status": "complete"
+    },
+    "reserved_tokens": 16057,
+    "sampled_rss": 4374626304,
+    "samples": 446,
+    "spans": [
+      [
+        9,
+        182,
+        354
+      ],
+      [
+        4,
+        163,
+        344
+      ],
+      [
+        0,
+        164,
+        327
+      ]
+    ],
+    "status": "complete",
+    "trace": [
+      {
+        "generated": 2,
+        "limit": 8,
+        "node": 0,
+        "parents": [],
+        "prefill": 100,
+        "prompt": "476edb5bb026551c602180cdc5e95a0d7183bf85e980baff39da32dee3d7d4f7",
+        "role": "probe",
+        "seq": -1,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 41,
+        "limit": 170,
+        "node": 1,
+        "parents": [],
+        "prefill": 306,
+        "prompt": "8d209670ee2e75282bc3aa1f39edd8193f52dd1a49ecbd498b333ad433bceea8",
+        "role": "read",
+        "seq": 1,
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 18,
+        "limit": 170,
+        "node": 2,
+        "parents": [],
+        "prefill": 304,
+        "prompt": "2c94cc7feb9e2e76264885bb765cb4f9fa093e7889bb9fb45c86639d6e8abff1",
+        "role": "read",
+        "seq": 2,
+        "sources": [
+          4,
+          5,
+          6
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 21,
+        "limit": 170,
+        "node": 3,
+        "parents": [],
+        "prefill": 312,
+        "prompt": "806da4b10587fadfeb973036321bd4e6de4e9327f6b251eca421a875931126d9",
+        "role": "read",
+        "seq": 3,
+        "sources": [
+          7,
+          8,
+          9
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 4,
+        "parents": [],
+        "prefill": 309,
+        "prompt": "5dfeab8b7d507c4ad2bd5dedb894fbbc324ce681d444000418de6f0a11c405a6",
+        "role": "read",
+        "seq": 4,
+        "sources": [
+          10,
+          11,
+          12
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 28,
+        "limit": 170,
+        "node": 5,
+        "parents": [],
+        "prefill": 314,
+        "prompt": "7d01928a76a7590a1029b5a2a7fb1220fc5fa87b378cb7f0caf25bfa6239bd30",
+        "role": "read",
+        "seq": 5,
+        "sources": [
+          13,
+          14,
+          15
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 9,
+        "limit": 170,
+        "node": 6,
+        "parents": [],
+        "prefill": 308,
+        "prompt": "fe9be81a62bb2351b3ac1fdee9dbfb4b18c553ad8281c9e67adac0c7742c7538",
+        "role": "read",
+        "seq": 6,
+        "sources": [
+          16,
+          17,
+          18
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 37,
+        "limit": 170,
+        "node": 7,
+        "parents": [],
+        "prefill": 315,
+        "prompt": "6c6f955a90bc0f905beb06df47f4d6c3123ff8aff65611c1f2233fe480cfde49",
+        "role": "read",
+        "seq": 7,
+        "sources": [
+          19,
+          20,
+          21
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 8,
+        "parents": [],
+        "prefill": 299,
+        "prompt": "b82410838f3b1af636bd6c491b8d06198531ae7db475a38a240ec39896c629fd",
+        "role": "read",
+        "seq": 8,
+        "sources": [
+          22,
+          23,
+          24
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 9,
+        "parents": [],
+        "prefill": 306,
+        "prompt": "31a6393eb6373972d66699ff03c3b3773e7ca116beaf06bbfff1943bd7eb1a2d",
+        "role": "read",
+        "seq": 9,
+        "sources": [
+          25,
+          26,
+          27
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 10,
+        "parents": [],
+        "prefill": 313,
+        "prompt": "cd0f0532355db087220e9b553018d3fbf6f75df3e6e2b9bf3e02587cb96a3795",
+        "role": "read",
+        "seq": 10,
+        "sources": [
+          28,
+          29,
+          30
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 25,
+        "limit": 170,
+        "node": 11,
+        "parents": [
+          1,
+          2
+        ],
+        "prefill": 238,
+        "prompt": "a29b8cb55936c9e1501b0e585bbd2aea62ecc2038c0c71a9f624785b9c10fdb8",
+        "role": "merge",
+        "seq": 11,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 31,
+        "limit": 170,
+        "node": 12,
+        "parents": [
+          3,
+          4
+        ],
+        "prefill": 202,
+        "prompt": "c7d25156908dcd6aacab15c92fdce36a1ccb4f177bcb0f855b57f49011320639",
+        "role": "merge",
+        "seq": 12,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 10,
+        "limit": 170,
+        "node": 13,
+        "parents": [
+          5,
+          6
+        ],
+        "prefill": 215,
+        "prompt": "7440641d8f300a4e5e79d2401ddf47066bc3f696967a21897dad3a97da71675c",
+        "role": "merge",
+        "seq": 13,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 31,
+        "limit": 170,
+        "node": 14,
+        "parents": [
+          7,
+          8
+        ],
+        "prefill": 218,
+        "prompt": "98ce6fa3001b50d97f1e6d7263ad5186d4078b62b9e61e2dd804a315a8338643",
+        "role": "merge",
+        "seq": 14,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 15,
+        "parents": [
+          9,
+          10
+        ],
+        "prefill": 178,
+        "prompt": "de15412fe6a874c2631652a9a7944ba501a604c5d70918ffa5e877854f224b0c",
+        "role": "merge",
+        "seq": 15,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 25,
+        "limit": 170,
+        "node": 16,
+        "parents": [
+          11,
+          12
+        ],
+        "prefill": 235,
+        "prompt": "93411cd33c4a6d1f1e7df75a825c2484d690457695c54c4f9805fb75966f2812",
+        "role": "merge",
+        "seq": 16,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 10,
+        "limit": 170,
+        "node": 17,
+        "parents": [
+          13,
+          14
+        ],
+        "prefill": 220,
+        "prompt": "a44bbf331e3e378675c9ad207c41da741200858672057cd0a6e793b514081c95",
+        "role": "merge",
+        "seq": 17,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 18,
+        "parents": [
+          15
+        ],
+        "prefill": 172,
+        "prompt": "a214bbde1eb53ef9390a122653d8fbcc1ee8d38a05b07c5b79778c77ec093243",
+        "role": "merge",
+        "seq": 18,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 25,
+        "limit": 170,
+        "node": 19,
+        "parents": [
+          16,
+          17
+        ],
+        "prefill": 213,
+        "prompt": "56f460bc7e6bdad2c635e368e4936c68a3aea99f2887ed5c1fe375eceb34895d",
+        "role": "merge",
+        "seq": 19,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 170,
+        "node": 20,
+        "parents": [
+          18
+        ],
+        "prefill": 172,
+        "prompt": "10b859070d5aeb4d30009343ceb136dd80839a09f4de4553e9ee8488b4faf398",
+        "role": "merge",
+        "seq": 20,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 25,
+        "limit": 170,
+        "node": 21,
+        "parents": [
+          19,
+          20
+        ],
+        "prefill": 206,
+        "prompt": "53a0fdfab0e075090e5d05dfde5e61b925af7e798b2badf6bcdc9b1de1beebef",
+        "role": "write",
+        "seq": 21,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 8,
+        "limit": 136,
+        "node": 21,
+        "parents": [
+          21
+        ],
+        "prefill": 218,
+        "prompt": "e14696b63ffe8269069026912b670b6b56c78d23357b6b0392ddaa03a14bcca8",
+        "role": "plan",
+        "seq": 22,
+        "sources": [],
+        "state": "accepted"
+      },
+      {
+        "generated": 6,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          22
+        ],
+        "prefill": 715,
+        "prompt": "f7041e7252a26638c820a4227e15dff9fa3733c3a94a16cc406821374fcdf35c",
+        "role": "search",
+        "seq": 23,
+        "sources": [
+          29,
+          16,
+          7,
+          10,
+          2,
+          20,
+          6,
+          14,
+          21,
+          28,
+          1,
+          4
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 4,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          22
+        ],
+        "prefill": 734,
+        "prompt": "5358b04cb4de93f8918ce4ca9682fb423820ea6836832c470964449febbae197",
+        "role": "search",
+        "seq": 24,
+        "sources": [
+          8,
+          13,
+          24,
+          26,
+          27,
+          19,
+          23,
+          3,
+          5,
+          9,
+          12,
+          17,
+          25
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          22
+        ],
+        "prefill": 380,
+        "prompt": "3fc5e344ad8105d2b33441a6435fcc41908eccd89e24c0eceb470827d11a581d",
+        "role": "search",
+        "seq": 25,
+        "sources": [
+          11,
+          15,
+          18,
+          22,
+          30
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 10,
+        "limit": 170,
+        "node": 21,
+        "parents": [
+          21
+        ],
+        "prefill": 307,
+        "prompt": "470e231d9127204ca96327e3bc08bd7d859a936c866764858f56c3b55dc63c6e",
+        "role": "answer",
+        "seq": 26,
+        "sources": [
+          29,
+          14,
+          2
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 3,
+        "limit": 16,
+        "node": 21,
+        "parents": [],
+        "prefill": 307,
+        "prompt": "99c37bd4a724327aaf7f4a9a367bb27b522676c2def05cd5097b66583ed08c54",
+        "role": "support",
+        "seq": 27,
+        "sources": [
+          29,
+          14,
+          2
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          26
+        ],
+        "prefill": 719,
+        "prompt": "374fc43139f92220d6f7e591b7ade7fa08d295aca94009093ea11832e5cfb3f5",
+        "role": "challenge",
+        "seq": 28,
+        "sources": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 16,
+        "node": 21,
+        "parents": [
+          26,
+          28
+        ],
+        "prefill": 375,
+        "prompt": "1330736ab858b6335b1f4c3ed735044f658210184f65d5cc80d97fc262f70813",
+        "role": "compare",
+        "seq": 29,
+        "sources": [
+          12
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          26
+        ],
+        "prefill": 724,
+        "prompt": "983f71f737a7088b8ea6e963b0656e3417eff34bfb3c04c1102af43c992c069d",
+        "role": "challenge",
+        "seq": 30,
+        "sources": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 16,
+        "node": 21,
+        "parents": [
+          26,
+          30
+        ],
+        "prefill": 372,
+        "prompt": "1f4820d319b43b0a2f711613ef20bde0afc40bde1de5853235cbd5e5c7629a9f",
+        "role": "compare",
+        "seq": 31,
+        "sources": [
+          24
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 4,
+        "limit": 80,
+        "node": 21,
+        "parents": [
+          26
+        ],
+        "prefill": 455,
+        "prompt": "cf23a8932de9df2644cf960aaeb04ecaab2dd1de5d6e42122a7b7259f6c79a56",
+        "role": "challenge",
+        "seq": 32,
+        "sources": [
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 16,
+        "node": 21,
+        "parents": [
+          26,
+          32
+        ],
+        "prefill": 426,
+        "prompt": "628676539eadd177229bba9b575ec8e79c6539a24aad88f55a9946ffffd9c753",
+        "role": "compare",
+        "seq": 33,
+        "sources": [
+          25,
+          29
+        ],
+        "state": "accepted"
+      },
+      {
+        "generated": 2,
+        "limit": 12,
+        "node": 21,
+        "parents": [
+          26
+        ],
+        "prefill": 430,
+        "prompt": "d583277701da9642f1903072f6293f4a0def2f0e1a3a617e29e588d2db83d874",
+        "role": "coverage",
+        "seq": 34,
+        "sources": [
+          29,
+          14,
+          2
+        ],
+        "state": "accepted"
+      }
+    ]
+  },
+  "post_run_audit": {
+    "replayed_after_close": true,
+    "private_claim_matches": true,
+    "private_support_matches": true,
+    "sources": [
+      29,
+      14,
+      2
+    ],
+    "locations": [
+      [
+        9,
+        182,
+        354
+      ],
+      [
+        4,
+        163,
+        344
+      ],
+      [
+        0,
+        164,
+        327
+      ]
+    ],
+    "expected_value_in_response_line": true,
+    "full_sentences_present": true,
+    "judgments": [
+      {
+        "seq": 27,
+        "role": "support",
+        "output": "SUPPORTED"
+      },
+      {
+        "seq": 29,
+        "role": "compare",
+        "output": "NO"
+      },
+      {
+        "seq": 31,
+        "role": "compare",
+        "output": "NO"
+      },
+      {
+        "seq": 33,
+        "role": "compare",
+        "output": "NO"
+      },
+      {
+        "seq": 34,
+        "role": "coverage",
+        "output": "MATCH"
+      }
+    ],
+    "fields": [
+      {
+        "question": "Which mill",
+        "status": "MATCH",
+        "turn": 34
+      }
+    ],
+    "peak_reserved_with_margin": 822
+  }
+}

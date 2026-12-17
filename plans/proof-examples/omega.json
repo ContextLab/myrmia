@@ -1,0 +1,30 @@
+{
+  "transitive": {
+    "proved": true,
+    "seconds": 0.3
+  },
+  "tri": {
+    "proved": false,
+    "seconds": 0.261
+  },
+  "odds": {
+    "proved": false,
+    "seconds": 0.247
+  },
+  "linear": {
+    "proved": true,
+    "seconds": 0.292
+  },
+  "false": {
+    "proved": false,
+    "seconds": 0.252
+  },
+  "chain": {
+    "proved": true,
+    "seconds": 0.874,
+    "depth": 6,
+    "steps": 79,
+    "statement_tokens": null,
+    "audit": "'Myrmia.result' depends on axioms: [propext, Quot.sound]"
+  }
+}

@@ -8,8 +8,8 @@ dynamic = ["version"]
 description = "A harness for coordinating agents, checking their work and recursively summarizing long inputs"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT AND OFL-1.1"
-license-files = ["LICENSE", "myrmia/static/fonts/OFL.txt"]
+license = "MIT AND OFL-1.1 AND LicenseRef-WordNet-3.0"
+license-files = ["LICENSE", "myrmia/static/fonts/OFL.txt", "myrmia/WORDNET-LICENSE.txt"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Operating System :: MacOS",
@@ -39,7 +39,7 @@ version = {attr = "myrmia.__version__"}
 include = ["myrmia", "myrmia.workers", "myrmia.static", "myrmia.static.fonts"]
 
 [tool.setuptools.package-data]
-myrmia = ["py.typed", "oz-openings.json", "static/*.*", "static/fonts/*"]
+myrmia = ["py.typed", "wordnet-modifiers.txt", "given-names.txt", "WORDNET-LICENSE.txt", "Ownership.lean", "oz-openings.json", "oz-scenes.json", "static/*.*", "static/fonts/*"]
 
 [tool.ruff]
 line-length = 100

@@ -1,5 +1,6 @@
 """Two text indexes, one cross-article search and one local HotpotQA answer."""
 
+from benchmarks import study_gate
 import argparse
 from collections import Counter
 import hashlib
@@ -33,9 +34,9 @@ def index(context, start, end):
     }
 
 
-def choose(question, articles):
+def choose(question, articles, *, limit=3):
     ordered = {key: articles[key] for key in sorted(articles)}
-    selected = select_articles(question, dict(ordered.values()))
+    selected = select_articles(question, dict(ordered.values()), limit=limit)
     return [key for key, (title, _) in ordered.items() if title in selected]
 
 
@@ -91,6 +92,7 @@ def revision_prompt(question, lines, draft):
 
 
 def respond(model, selected, body, start):
+    study_gate.legacy_entry("passage.respond")
     reply = model.run(WorkerRequest(prompt=body, temperature=0, max_output_tokens=128))
     return dict(
         selected=selected,
@@ -110,18 +112,20 @@ def request_text(question, context, selected, mode, draft=None):
 
 
 def predict(client, model, question, context, mode, draft=None):
+    study_gate.legacy_entry("passage.predict")
     start = time.monotonic()
     if mode == "revision":
         selected = draft["selected"]
     elif mode == "all":
         selected = list("ABCDEFGHIJ")
     else:
-        selected = retrieve(client, question, context)
+        selected = retrieve(client, question, context, limit=4 if mode == "four" else 3)
     body = request_text(question, context, selected, mode, draft)
     return respond(model, selected, body, start)
 
 
-def retrieve(client, question, context):
+def retrieve(client, question, context, *, limit=3):
+    study_gate.legacy_entry("passage.retrieve")
     def reader(request):
         first = request.meta["task_id"].endswith(":first")
         return json.dumps(index(context, 0, 5) if first else index(context, 5, 10))
@@ -132,7 +136,7 @@ def retrieve(client, question, context):
             parts.update(json.loads(path.read_text()))
         if set(parts) != set("ABCDEFGHIJ"):
             raise ValueError("Incomplete reader index")
-        return json.dumps(choose(question, parts))
+        return json.dumps(choose(question, parts, limit=limit))
 
     reader_id = client.scripted("index", reader)
     owner = client.scripted("join", merge)
@@ -145,6 +149,7 @@ def retrieve(client, question, context):
 
 
 def collect(dataset, output, mode, assets):
+    study_gate.legacy_entry("passage.collect")
     models = _get_json(scale.API + "tags")["models"]
     digest = next((m["digest"] for m in models if m["name"] == scale.SMALL), None)
     if digest != scale.WEIGHTS[scale.SMALL]:
@@ -180,7 +185,11 @@ def parse(lines, response, mode):
 def check_prompt(case, record, mode, draft=None):
     """Rebuild the prompt without consulting the answer key or support labels."""
     question, context = case["question"], case["context"]
-    selected = list("ABCDEFGHIJ") if mode == "all" else choose(question, index(context, 0, 10))
+    selected = (
+        list("ABCDEFGHIJ")
+        if mode == "all"
+        else choose(question, index(context, 0, 10), limit=4 if mode == "four" else 3)
+    )
     body = request_text(question, context, selected, mode, draft)
     digest = hashlib.sha256(body.encode()).hexdigest()
     if (
@@ -274,6 +283,7 @@ def totals(group):
 
 
 def replay(dataset, assets):
+    study_gate.legacy_entry("passage.replay")
     cases = hotpot.sample(dataset, 64)
     # Check the original inputs and labels here, separately from inference.
     canonical = json.dumps(cases, sort_keys=True, separators=(",", ":")).encode()
@@ -304,6 +314,7 @@ def replay(dataset, assets):
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("passage.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--assets", type=Path, default=Path("docs/assets"))

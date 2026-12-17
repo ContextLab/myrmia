@@ -4,13 +4,23 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from examples.books import novels
 from myrmia import Client, DocumentOptions, Job, PassageIndex
-from myrmia.reading import openings
+from myrmia.board import add_reading, change
+from myrmia.reading import openings, unpack
 
 
 class ReadingTests(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, READING
+
+        archived_functions(self, READING)
+
     def test_offline_replay(self):
         from benchmarks.discovery import OZ, replay
 
@@ -52,6 +62,112 @@ class ReadingTests(unittest.TestCase):
             original.write_text("changed")
             with self.assertRaisesRegex(ValueError, "changed"):
                 run.passage_index()
+
+    def test_standalone_markdown_answer_uses_entire_published_text(self):
+        with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:
+            path = Path(tmp, "runs", "example", "artifacts", "id", "report.md")
+            path.parent.mkdir(parents=True)
+            body = "    indented code\n\n" + "**Markdown response** " * 40 + "\n\n## Last line"
+            path.write_text(body)
+            task = dict(
+                id="one",
+                run_id="example",
+                status="done",
+                document=None,
+                digest=None,
+                parent_id=None,
+            )
+            detail = dict(attempt="id", files=["artifacts/id/report.md"])
+            state = dict(
+                tasks=[task],
+                events=[dict(task_id="one", type="artifact_published", detail=json.dumps(detail))],
+            )
+            add_reading(client._store, state, "one")
+            self.assertEqual(task["summary_text"], body)
+            self.assertEqual(task["reading"]["children"], [])
+
+    def test_card_loads_only_its_published_inputs_in_plan_order(self):
+        with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:
+            run = client.reading().wait(30)
+            store = client._store
+
+            def snapshot(key):
+                state = store.snapshot(run.id)
+                add_reading(store, state, run.id + ":" + key)
+                return {t["id"].split(":")[-1]: t for t in state["tasks"]}
+
+            tasks = snapshot("doc-000005")
+            merge = tasks["doc-000005"]
+            self.assertEqual(
+                merge["reading"]["children"], [run.id + ":doc-000004", run.id + ":doc-000003"]
+            )
+            self.assertEqual(
+                {k for k, t in tasks.items() if "summary_text" in t},
+                {"doc-000005", "doc-000004", "doc-000003"},
+            )
+            self.assertNotIn("passage", merge["reading"])
+            self.assertEqual(len(merge["oz"][0]["offsets"]), 13)
+            self.assertIn("gray Kansas prairie", merge["summary_text"])
+            self.assertIn("cyclone lifts the house", merge["summary_text"])
+            self.assertEqual(merge["summary_text"].count("2764"), 1)
+            self.assertIn("Tip carves", snapshot("doc-000010")["doc-000010"]["summary_text"])
+            self.assertIn(
+                "resting in his berth", snapshot("doc-000015")["doc-000015"]["summary_text"]
+            )
+            self.assertFalse(any("reading" in t for t in snapshot("missing").values()))
+            self.assertFalse(any("reading" in t for t in store.project_snapshot()["tasks"]))
+            root = snapshot("references")
+            self.assertEqual(root["references"]["reading"]["children"], [run.id + ":doc-000017"])
+
+            state = store.snapshot(run.id)
+            leaf = next(t for t in state["tasks"] if t["id"].endswith(":doc-000003"))
+            leaf["status"] = "ready"  # Reopened, with an older publication in history.
+            add_reading(store, state, leaf["id"])
+            self.assertNotIn("summary_text", leaf)
+            meta = json.loads(leaf["document"])
+            raw = openings()[meta["file"]].encode()
+            self.assertEqual(leaf["reading"]["passage"].encode(), raw[meta["start"] : meta["end"]])
+            path = Path(
+                tmp, "runs", run.id, "inputs", run.snapshot()["run"]["root_task_id"], meta["file"]
+            )
+            path.write_text("Replacement content")
+            task = snapshot("doc-000003")["doc-000003"]
+            self.assertIn("source_error", task["reading"])
+            self.assertNotIn("passage", task["reading"])
+            self.assertIn("summary_text", task)
+
+    def test_oz_downloads_match_the_story_on_old_and_new_cards(self):
+        with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:
+            run = client.reading().wait(30)
+            task_id = run.id + ":doc-000005"
+            published = next(
+                e["detail"]
+                for e in run.events()
+                if e["type"] == "artifact_published" and e["task_id"] == task_id
+            )
+            path = published["files"][0]
+            file = run.file(path)
+            story = file.read_text()
+            self.assertIn("13 mentions of Dorothy", story)
+            self.assertIn("cyclone lifts the house", story)
+            old = json.dumps(unpack(story)[0])
+            downloads = Path(tmp, "saved")
+            with (
+                client.board() as url,
+                patch("myrmia.downloads.MAC", True),
+                patch("myrmia.downloads.FOLDER", downloads),
+            ):
+                for version in (story, old):
+                    # Recreate a pre-upgrade artifact and its immutable receipt.
+                    file.write_text(version)
+                    with patch.object(client._store, "get_receipt", return_value=version):
+                        query = urlencode(dict(run_id=run.id, path=path, download=1))
+                        with urlopen(url + "/api/artifact/summary.txt?" + query) as response:
+                            self.assertEqual(response.read().decode(), story)
+                        args = dict(run_id=run.id, path=path)
+                        saved = change(client._controller, "/api/download", args)
+                        self.assertEqual((downloads / saved["name"]).read_text(), story)
+                        self.assertEqual(file.read_text(), version)
 
     def test_trailing_whitespace_has_a_file_digest(self):
         with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:

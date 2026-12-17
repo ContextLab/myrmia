@@ -1,5 +1,6 @@
 """Optional local OpenJev Flash 9B comparison with the paired Qwen calls."""
 
+from benchmarks import study_gate
 import argparse
 import json
 from pathlib import Path
@@ -22,6 +23,7 @@ EXPECTED = (
 
 def ask(port, question, choices):
     # Keys must be unique even on questions containing duplicate choices.
+    study_gate.legacy_entry("flash.ask")
     options = dict(zip(frontier.LETTERS[: len(choices)], choices, strict=True))
     payload = dict(
         model="openjev",
@@ -59,6 +61,7 @@ def ask(port, question, choices):
 
 
 def collect(folder, output, port):
+    study_gate.legacy_entry("flash.collect")
     ask(port, "Which is even?", ["two", "three"])
     cases = list(frontier.cases(folder))
     with output.open("x") as out:
@@ -184,6 +187,7 @@ def report(rows, records, timings):
 
 
 def main():
+    study_gate.legacy_entry("flash.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, default=Path("docs/assets"))
     parser.add_argument("--folder", type=Path, default=Path(".benchmarks/frontier"))

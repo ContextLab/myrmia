@@ -1,5 +1,6 @@
 """Fit on the earlier UCI samples, then compare referral rules on disjoint batches."""
 
+from benchmarks import study_gate
 import json
 from pathlib import Path
 from . import scale
@@ -8,6 +9,7 @@ N = 24
 
 
 def samples(path):
+    study_gate.legacy_entry("cascade.samples")
     train = scale.batches(path) + scale.batches(path, True)
     seen = {text.casefold() for batch in train for text, _ in batch.values()}
     fresh = []
@@ -19,6 +21,7 @@ def samples(path):
 
 
 def collect(path, target):
+    study_gate.legacy_entry("cascade.collect")
     train, test = samples(path)
     with target.open("x") as out:
         for i, batch in enumerate(train + test):
@@ -64,6 +67,7 @@ def routes(gate, row):
 
 
 def compare(path, source, target):
+    study_gate.legacy_entry("cascade.compare")
     train, test = samples(path)
     rows = list(map(json.loads, source.read_text().splitlines()))
     if [r["ids"] for r in rows] != [list(b) for b in train + test]:
@@ -103,6 +107,7 @@ def matched(row):
 
 
 def match_budget(path, source, target):
+    study_gate.legacy_entry("cascade.match_budget")
     train, test = samples(path)
     rows = list(map(json.loads, source.read_text().splitlines()))
     if [r["ids"] for r in rows] != [list(b) for b in train + test]:
@@ -121,6 +126,7 @@ def match_budget(path, source, target):
 
 
 def read_rows(folder, name, batches):
+    study_gate.legacy_entry("cascade.read_rows")
     rows = list(map(json.loads, (folder / f"router-{name}.jsonl").read_text().splitlines()))
     if [r["ids"] for r in rows] != [list(batch) for batch in batches]:
         raise ValueError("Unexpected review IDs or incomplete comparison")
@@ -128,6 +134,7 @@ def read_rows(folder, name, batches):
 
 
 def replay(path, folder):
+    study_gate.legacy_entry("cascade.replay")
     train, test = samples(path)
     rows = read_rows(folder, "small", train + test)
     large = read_rows(folder, "large", test)
@@ -208,6 +215,7 @@ def replay(path, folder):
 
 
 def main():
+    study_gate.legacy_entry("cascade.main")
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -229,4 +237,5 @@ def main():
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("cascade.main")
     main()

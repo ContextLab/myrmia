@@ -30,6 +30,11 @@ class DocumentOptions:
     fanout limits how many summaries a merge can read. Smaller contexts
     automatically reduce all these bounds. A context override must fit the
     worker's actual serving configuration.
+
+    Set evidence_fraction in (0, 1] to enable the paged text reader.
+    Supply context for byte estimates or use tokenizer="llama.cpp" with
+    a local llama-server. In this mode the evidence allowance replaces
+    section_bytes and fanout. summary_bytes and overlap_bytes still apply.
     """
 
     context: int | None = None
@@ -37,8 +42,16 @@ class DocumentOptions:
     overlap_bytes: int = 512
     summary_bytes: int = MAX_SUMMARY
     fanout: int = 6
+    evidence_fraction: float | None = None
+    tokenizer: str = "bytes"
 
     def __post_init__(self):
+        if self.evidence_fraction is not None and (
+            type(self.evidence_fraction) not in (int, float) or not 0 < self.evidence_fraction <= 1
+        ):
+            raise ValueError("evidence_fraction must be greater than zero and at most one")
+        if self.tokenizer not in ("bytes", "llama.cpp"):
+            raise ValueError("Choose bytes or llama.cpp token accounting")
         for name, minimum in (
             ("section_bytes", 1100),
             ("overlap_bytes", 4),
@@ -154,6 +167,10 @@ def chapter_ranges(text, budget=1200):
 
 def build(paths, worker, goal, check, folder, window=None, options=None):
     """Group leaves by worst-case summary size until one bounded digest remains."""
+    if paths and options and options.evidence_fraction is not None:
+        from . import paged
+
+        return paged.build(paths, worker, goal, check, options)
     documents = [(Path(p).name, Path(p).read_bytes().decode("utf-8")) for p in paths]
     total = sum(len(name.encode()) + len(text.encode()) + 16 for name, text in documents)
     overhead = len(goal.encode()) + len((check or "").encode())
@@ -312,6 +329,10 @@ def attach(plan, paths, worker, goal, check, folder, title, calls, options=None)
         raise ValueError(
             f"Document processing needs at least {minimum} calls including the final task. Choose Unlimited calls or increase the limit."
         )
+    if "paged" in tree:
+        from . import paged
+
+        return paged.attach(plan, tree, paths)
     # One digest is shared by manual subtasks. Do not duplicate long attachments in each prompt.
     for part in parts:
         part["inputs"] = []

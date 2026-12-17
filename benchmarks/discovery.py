@@ -1,5 +1,6 @@
 """Compare a single ranked search with model-led follow-ups on the same sources."""
 
+from benchmarks import study_gate
 import argparse
 import hashlib
 import json
@@ -55,6 +56,7 @@ def check_zip_times():
 
 def standard_library(root):
     """Use an explicit CPython Lib directory. Skip tests, GUI tools and generated configuration."""
+    study_gate.legacy_entry("discovery.standard_library")
     skip = {"site-packages", "test", "tests", "idlelib", "ensurepip", "tkinter", "turtledemo"}
     return {
         p.relative_to(root).as_posix(): p.read_bytes().decode()
@@ -66,6 +68,7 @@ def standard_library(root):
 
 
 def trial(files, question, worker, rounds, *, index=None):
+    study_gate.legacy_entry("discovery.trial")
     index = index or PassageIndex(files)
     calls = []
 
@@ -138,6 +141,7 @@ def renamed(files):
 
 
 def main():
+    study_gate.legacy_entry("discovery.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model")
     mode = parser.add_mutually_exclusive_group()
@@ -184,4 +188,5 @@ def main():
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("discovery.main")
     main()

@@ -103,7 +103,7 @@ class CLIWorker(Worker):
         return WorkerResult(
             ok=ok,
             cost_usd=self.est_cost_per_call or 0.0,
-            content=content.strip(),
+            content=content if ok else content.strip(),
             error="" if ok else proc.stderr.strip()[:1000],
             latency_s=latency,
             meta={"returncode": proc.returncode, "cli": self.cli_kind},

@@ -1,5 +1,6 @@
 """Warm local compute-time replay using Ollama's evaluation and wall-time counters."""
 
+from benchmarks import study_gate
 import argparse
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ STRIDE = 8
 
 
 def timed(model, text, *, quiz, confidence):
+    study_gate.legacy_entry("compute.timed")
     body = dict(
         model=model,
         messages=[dict(role="user", content=text)],
@@ -46,6 +48,7 @@ def timed(model, text, *, quiz, confidence):
 
 
 def measure(folder, archive, assets, output):
+    study_gate.legacy_entry("compute.measure")
     inputs = list(frontier.cases(folder))[::STRIDE]
     start = time.perf_counter()
     batches, requests = prefilter.prepare(archive)
@@ -106,6 +109,7 @@ REVIEW_ARMS = {
 
 
 def read(path):
+    study_gate.legacy_entry("compute.read")
     return list(map(json.loads, path.read_text().splitlines()))
 
 
@@ -184,6 +188,7 @@ def report(rows, records, *, dataset=None):
 
 def chart(rows, records):
     """Wall seconds per strategy on each timed subset, in frontier.report order."""
+    study_gate.legacy_entry("compute.chart")
     return {
         dataset: [
             round(v["wall"], 5) for v in report(rows, records, dataset=dataset)["quiz"].values()
@@ -193,6 +198,7 @@ def chart(rows, records):
 
 
 def main():
+    study_gate.legacy_entry("compute.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, default=Path("docs/assets"))
     parser.add_argument("--folder", type=Path, default=Path(".benchmarks/frontier"))

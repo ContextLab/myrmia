@@ -14,6 +14,8 @@ import uuid
 from contextlib import contextmanager
 from decimal import Decimal
 
+from . import pages
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     id TEXT PRIMARY KEY,
@@ -208,6 +210,8 @@ class Store:
         with self._lock:
             migrated = self._migrate_nullable_limits()
             self._conn.executescript(SCHEMA)
+            self._conn.executescript(pages.SCHEMA)
+            self._ensure_column("tasks", "paged", "TEXT")
             self._ensure_column("workers", "est_cost_per_call", "REAL")
             self._ensure_column("workers", "provider", "TEXT")
             self._ensure_column("workers", "credential_source", "TEXT")
@@ -431,6 +435,7 @@ class Store:
         repair_spec=None,
         expected=None,
         document=None,
+        paged=None,
         digest=None,
         source_notes=None,
         window=None,
@@ -462,6 +467,8 @@ class Store:
             )
             if reply_name:
                 self._conn.execute("UPDATE tasks SET reply_name=? WHERE id=?", (reply_name, tid))
+            if paged:
+                self._conn.execute("UPDATE tasks SET paged=? WHERE id=?", (json.dumps(paged), tid))
             if window:
                 self._conn.execute(
                     "UPDATE tasks SET source_notes=?,context_window=? WHERE id=?",
@@ -608,6 +615,8 @@ class Store:
         with self.atomic():
             if not reopen and self.get_task(task_id)["status"] == TASK_HALTED:
                 return
+            if status != TASK_DONE:
+                pages.withdraw(self._conn, task_id)
             if status == TASK_RUNNING:
                 self._conn.execute("DELETE FROM summary_reads WHERE consumer=?", (task_id,))
                 self._conn.execute("UPDATE tasks SET inputs_changed=0 WHERE id=?", (task_id,))
@@ -1117,6 +1126,9 @@ class Store:
         with self._lock:
             rows = self._conn.execute("""
                 SELECT t.id, t.title, t.run_id, t.parent_id, t.status, t.error, t.document, t.digest,
+                       CASE WHEN t.paged IS NOT NULL THEN json_object(
+                           'final',json_extract(t.paged,'$.final'),
+                           'spans',json_extract(t.paged,'$.spans')) END AS paged,
                        t.updated_at, t.worker_id, a.worker_id AS last_worker,
                        a.kind AS last_kind, a.status AS last_status, a.started_at,
                        (SELECT detail FROM events WHERE task_id=t.id

@@ -1,6 +1,5 @@
 """Save board results locally on macOS and reveal them without launching their contents."""
 
-import filecmp
 import os
 import shutil
 import subprocess
@@ -8,7 +7,7 @@ import sys
 import threading
 from pathlib import Path
 
-from .artifacts import component
+from .artifacts import component, same_content
 
 MAC = sys.platform == "darwin"
 FOLDER = Path.home() / "Downloads" / "Myrmia"
@@ -29,7 +28,7 @@ def _copy(source, save):
         if target.is_symlink():
             continue
         if target.exists():
-            if target.is_file() and filecmp.cmp(source, target, shallow=False):
+            if same_content(source, target):
                 return target
             continue
         if not save:

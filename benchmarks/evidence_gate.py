@@ -1,5 +1,6 @@
 """Replay a two-article citation check on the direct HotpotQA model calls."""
 
+from benchmarks import study_gate
 import argparse
 import json
 from pathlib import Path
@@ -24,6 +25,7 @@ def span_match(record, context):
 
 
 def replay(path, folder):
+    study_gate.legacy_entry("evidence_gate.replay")
     cases = {r["id"]: r for r in hotpot.sample(path, 64)}
     groups = []
     for model in ("llama3", "qwen35"):
@@ -68,6 +70,7 @@ def replay(path, folder):
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("evidence_gate.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--folder", type=Path, default=Path("docs/assets"))

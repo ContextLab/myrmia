@@ -2,6 +2,8 @@
 
 __version__ = "0.1.0"
 
+from .exact import extract_value, find_exact
+from .expression import evaluate_expression
 from .articles import select_articles
 from .api import Client, Job, Run, LM_STUDIO, OLLAMA
 from .prompt import PromptError, ask
@@ -20,6 +22,9 @@ __all__ = [
     "Route",
     "Router",
     "ask",
+    "find_exact",
+    "evaluate_expression",
+    "extract_value",
     "openjev_choice",
     "openjev_status",
     "PromptError",

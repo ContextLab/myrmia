@@ -32,6 +32,9 @@ jobs:
       - run: python -m pip install '.[docs,browser,release,routing]'
       - run: '"$CHROMIUM" --version'
       - run: python -m tests.browser
+      - run: python -m tests.complete_browser
+      - run: python -m tests.evidence_browser
+      - run: python -m tests.paged_browser
       - run: python -m sphinx -W --keep-going -b html docs "$RUNNER_TEMP/site"
       - run: python -m unittest tests.markdown_build tests.test_routing
       - run: python -m tests.docs_browser "$RUNNER_TEMP/site"

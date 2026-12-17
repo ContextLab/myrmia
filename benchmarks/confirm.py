@@ -1,5 +1,6 @@
 """Fresh paired calls with frozen Flash cutoffs, separate from the exploratory curves."""
 
+from benchmarks import study_gate
 import argparse
 import json
 import time
@@ -12,6 +13,7 @@ N = 32
 
 
 def cases(folder):
+    study_gate.legacy_entry("confirm.cases")
     initial = set()
     fresh = []
     for i, case in enumerate(frontier.cases(folder, count=frontier.COUNT + N)):
@@ -26,6 +28,7 @@ def cases(folder):
 
 
 def collect(folder, port, output):
+    study_gate.legacy_entry("confirm.collect")
     questions = list(cases(folder))
     flash.ask(port, "Which is even?", ["Two", "Three"])
     with output.open("x") as out:
@@ -42,6 +45,7 @@ def collect(folder, port, output):
 
 
 def complete(folder, source, output):
+    study_gate.legacy_entry("confirm.complete")
     rows = compute.read(source)
     with output.open("x") as out, scale.session(scale.LARGE, scale.check_models()):
         frontier.infer(scale.LARGE, "Which is even?", ["Two", "Three"], False)
@@ -103,6 +107,7 @@ def report(rows, previous):
 
 
 def main():
+    study_gate.legacy_entry("confirm.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=Path(".benchmarks/frontier"))
     parser.add_argument("--port", type=int, default=3000)
@@ -120,4 +125,5 @@ def main():
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("confirm.main")
     main()

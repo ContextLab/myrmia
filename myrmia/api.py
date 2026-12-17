@@ -163,6 +163,39 @@ class Run:
             size=size,
         )
 
+    def find_exact(self, query: str, *, ignore_ascii_case: bool = False):
+        """Yield every literal match in the saved sources, independent of the reader."""
+        from .exact import run_matches
+
+        return run_matches(self._client._store, self.id, query, ignore_ascii_case=ignore_ascii_case)
+
+    def scan(self, query="", *, kind="source", cursor=None, limit=8, max_pages=32):
+        """Scan paged sources or accepted summaries. Repeat with cursor until complete."""
+        from . import pages
+
+        return pages.scan(
+            self._client._store,
+            self.id,
+            query,
+            kind=kind,
+            cursor=cursor,
+            limit=limit,
+            max_pages=max_pages,
+        )
+
+    def trace(self, *, consumer=None, producer=None, after=0, limit=50):
+        """Read historical input links by full task ID in either direction."""
+        from . import pages
+
+        return pages.trace(
+            self._client._store,
+            self.id,
+            consumer=consumer,
+            producer=producer,
+            after=after,
+            limit=limit,
+        )
+
     def passage_index(self, *, section_bytes: int = 900, workers: int = 4) -> PassageIndex:
         """Rank passages from a saved document run, after verifying the original sections.
 
@@ -330,9 +363,18 @@ class Client:
         """List runs in creation order, including limits, charges and errors."""
         return self._store.list_runs()
 
+    @property
+    def complete_reader(self):
+        """Stage, preview, run and trace complete local document readings."""
+        return self._controller.readings
+
     def reading(self, *, paced: bool = False) -> Run:
         """Trace mentions of Dorothy across three Oz excerpts using offline Python readers."""
         return self.run(board.submit_reading(self._store, paced=paced))
+
+    def freight(self, category: str = "B") -> Run:
+        """Run the offline eight-part shipment example with class A or B in its glossary."""
+        return self.run(board.freight.submit(self._controller, category)["run_id"])
 
     def feedback(
         self, *, worker: str | None = None, paced: bool = False, max_calls: int | None = 18

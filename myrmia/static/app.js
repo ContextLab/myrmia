@@ -1,3 +1,5 @@
+import { resizeTrees } from "./tree.js";
+window.addEventListener("resize", resizeTrees);
 import { modelSearch, searchPanel, sshPanel, sshConnection } from "./models.js";
 import {
   esc,
@@ -131,12 +133,26 @@ function updateMain(html) {
   }
   if (movements.length) $("#changes").textContent = movements.join(". ");
 }
+function openPassage() {
+  const passage = Number(location.hash.split("/")[4]);
+  if (passage) {
+    const item = document.querySelectorAll(".tree-inspector .trace-source")[
+      passage - 1
+    ];
+    if (item) {
+      item.open = true;
+      item.scrollIntoView({ block: "nearest" });
+    }
+  }
+}
+
 function render() {
   const [view, id, tid] = location.hash.slice(1).split("/");
   const sameRoute = renderedRoute === location.hash;
   if (!sameRoute) limits.clear();
   const lists = {
     limits,
+    selected: location.hash.split("/")[3],
     open: new Set(
       sameRoute
         ? Array.from(
@@ -194,10 +210,16 @@ function render() {
         )
       : [],
   );
+  const inspector = $(".tree-inspector");
+  const scroll = sameRoute && inspector?.scrollTop;
   updateMain(html);
+  resizeTrees();
   document.querySelectorAll("main details:not(.doc-row)").forEach((d, i) => {
     if (expanded.has(i)) d.open = true;
   });
+  if (scroll && $(".tree-inspector")) $(".tree-inspector").scrollTop = scroll;
+  if (!sameRoute && $(".tree-inspector")) $(".tree-inspector").scrollTop = 0;
+  if (!sameRoute) openPassage();
   if (detailFocus)
     Array.from(document.querySelectorAll("main .doc-row"))
       .find((d) => detailFocus === d.dataset.panel)
@@ -220,9 +242,15 @@ function reloadBoard() {
 }
 async function refresh() {
   const request = ++serial;
-  const [, id] = location.hash.split("/");
+  const [, id, tid, selected] = location.hash.split("/");
   try {
-    const snapshot = await api(id ? "state?run_id=" + id : "projects");
+    const snapshot = await api(
+      id
+        ? "state?run_id=" +
+            id +
+            (tid || selected ? "&task_id=" + (tid || selected) : "")
+        : "projects",
+    );
     if (request !== serial) return;
     if (state?.ui_revision && snapshot.ui_revision !== state.ui_revision) {
       // A server restart can change the scripts. Preserve any draft until the dialog closes.
@@ -352,6 +380,11 @@ function newRun(preferredWorker) {
  <label hidden id="file-target">Output filename<input name="filename" placeholder="report.csv"></label>
  <label><span id="criterion">What should the reviewer check?</span><textarea name="check" required rows="2" placeholder="What would a correct result look like?"></textarea></label>
  <label id="attachments">Text files · optional<input type="file" multiple name="files"></label><p id="document-note" role="status"></p>
+ <details hidden id="page-options"><summary>Reading strategy</summary>
+ <label class="consent"><input type="checkbox" name="paged"><span>Use the experimental paged reader. Reread split passages after combining findings.</span></label>
+ <label>Evidence share (%)<input name="evidence_percent" type="number" min="1" max="100" value="60"></label>
+ <label>Token accounting<select name="accounting"><option value="bytes">Conservative UTF-8 byte estimate</option><option value="llama.cpp">Local llama.cpp tokenizer</option></select></label>
+ <label>Active window in tokens<input name="active_context" type="number" min="1024" placeholder="Required for byte estimates"></label></details>
  ${limitFields()}
  <span id="local-limit">Local only · $0 cloud cap · Review calls count toward your limit</span>
  <label id="cloud-limit" class="inset consent" hidden><input type="checkbox" disabled name="allow_cloud"><span>Send the goal, instructions, files, browser observations, checks and guidance to <b id="destination"></b>. <span id="charges">I accept provider charges without a dollar cap.</span> Reviews, retries and tool calls count toward the call limit.</span></label>`
@@ -360,6 +393,8 @@ function newRun(preferredWorker) {
  <p>Rank fixes for a notes app using 12 synthetic comments from 120 users. Classify complaints with Python rules or a local model. Python checks every label and counts affected users.</p>
  <div class="actions"><button type="button" data-action="feedback">Run offline</button>
  ${eligible.length ? '<button hidden type="button" data-action="feedback-model">Classify with selected local model</button>' : ""}</div></section>
+ <section class="inset demo-options"><b>Trace a shipment</b><p>Change the definition in part 8. Follow how eight rules decide which depot can ship chilled food. Offline Python workers · $0</p>
+ <div class="actions"><button type="button" data-action="freight" data-category="A">Run class A</button><button type="button" data-action="freight" data-category="B">Run class B</button></div></section>
  <section class="inset demo-options"><b>Reading Oz</b>
  <p>Find Dorothy in three book excerpts. Follow the sections, file summaries and combined result. Offline Python workers · $0</p>
  <button type="button" data-action="reading">Start reading</button></section>
@@ -443,6 +478,7 @@ function newRun(preferredWorker) {
     setupLimits(form);
     form.elements.files.onchange = () => {
       const files = Array.from(form.elements.files.files);
+      $("#page-options").hidden = !files.length;
       const bytes = files.reduce((n, f) => n + f.size, 0);
       $("#document-note").textContent =
         bytes > 1800
@@ -930,6 +966,8 @@ async function act(action, button) {
   const id = button.dataset.id;
   const worker = state.workers.find((w) => w.id === id);
   switch (action) {
+    case "find":
+      return findDialog(button.dataset.run);
     case "download":
     case "reveal": {
       const result = await api(action, {
@@ -1104,6 +1142,14 @@ async function act(action, button) {
     case "more":
       limits.set(button.dataset.list, Number(button.dataset.limit));
       return render();
+    case "freight": {
+      const result = await api("freight", {
+        category: button.dataset.category,
+      });
+      modal.close();
+      location.hash = runLink({ id: result.run_id });
+      return;
+    }
     case "reading": {
       const result = await api("reading", {});
       modal.close();
@@ -1213,6 +1259,13 @@ document.addEventListener(
   true,
 );
 document.addEventListener("click", async (e) => {
+  const source = e.target.closest(".tree-source");
+  if (source && source.getAttribute("href") === location.hash &&
+      !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+    e.preventDefault();
+    openPassage();
+    return;
+  }
   if (e.target.closest("dialog a")) modal.close();
   const button = e.target.closest("button[data-action]");
   if (!button) return;
@@ -1232,7 +1285,7 @@ window.addEventListener("hashchange", () => {
   playback = null;
   $("#notice").hidden = true;
   modal.close();
-  window.scrollTo(0, 0);
+  if (!location.hash.split("/")[3]) window.scrollTo(0, 0);
   refresh();
 });
 setInterval(countdown, 1000);
@@ -1247,3 +1300,82 @@ stream.onerror = () => {
   $("#connection").classList.remove("live");
 };
 refresh();
+
+function findDialog(rid) {
+  dialog(
+    "Find exact text",
+    `<p>Search every byte, including overlapping matches. Case sensitive. No model calls.</p>
+    <label>Literal text<input name="literal" required placeholder="Chilled food is class"></label>
+    ${rid ? "<p>Leave files empty to search this run’s originals.</p>" : ""}
+    <label>Local files<input name="sources" type="file" multiple ${rid ? "" : "required"}></label>
+    <p>Selected files stream to the local controller without being saved.</p>
+    <button class="primary" type="submit">Search</button>
+    <section id="exact-results" aria-live="polite"></section>`,
+    "",
+    null,
+  );
+  const form = modal.querySelector("form");
+  const results = form.querySelector("#exact-results");
+  const button = form.querySelector("[type=submit]");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    results.textContent = "Scanning…";
+    const query = form.elements.literal.value;
+    const files = Array.from(form.elements.sources.files);
+    try {
+      const scan = async (file, skip) => {
+        if (!file) return api("find", { run_id: rid, query, skip });
+        const header = JSON.stringify({ name: file.name, query, skip }) + "\n";
+        const response = await fetch("/api/find-file", {
+          method: "POST",
+          body: new Blob([header, file], { type: "application/octet-stream" }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw Error(data.error || "File scan failed");
+        return data;
+      };
+      const section = async (file, target, skip = 0) => {
+        const { rows, total } = await scan(file, skip);
+        const end = skip + rows.length;
+        target.innerHTML = `<h3>${esc(file?.name || "Run sources")} · ${total.toLocaleString()} ${total === 1 ? "match" : "matches"}</h3>
+          ${rows
+            .map(
+              (
+                hit,
+              ) => `<div><b>${esc(hit.file)} · bytes [${hit.start}, ${hit.end})</b>
+          ${(hit.nodes || []).map((id) => `<a href="${runLink({ id: rid })}//${encodeURIComponent(id)}">Open ${esc(id.split(":").at(-1))} ↗</a>`).join(" ")}
+          <p class="reading-text">${hit.text
+            .split(query)
+            .map(esc)
+            .join("<mark>" + esc(query) + "</mark>")}</p></div>`,
+            )
+            .join("")}
+          ${skip ? '<button type="button" value="-20">Previous</button>' : ""}
+          ${end < total ? '<button type="button" value="20">Next 20</button>' : ""}`;
+        for (const b of target.querySelectorAll("button"))
+          b.onclick = async () => {
+            b.disabled = true;
+            try {
+              await section(file, target, skip + Number(b.value));
+              target.scrollIntoView({ block: "nearest" });
+            } catch (error) {
+              target.textContent = error.message;
+            }
+          };
+      };
+      results.innerHTML = "";
+      for (const file of files.length ? files : [null]) {
+        const target = document.createElement("section");
+        target.textContent = "Scanning…";
+        results.append(target);
+        await section(file, target);
+      }
+    } catch (error) {
+      results.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}

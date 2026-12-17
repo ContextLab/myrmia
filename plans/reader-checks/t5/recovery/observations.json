@@ -1,0 +1,660 @@
+{
+  "build": "09280b39520349dd134c6e53b5f08364076a316ca91b45a725580b915bf0a3d9",
+  "contract": "52a6d8a392ad0e46318b5665e57ef351cf99c1f5db67cf434d392ed6d3cbca91",
+  "results": [
+    {
+      "case": "chosen",
+      "status": "complete",
+      "depth": 2,
+      "defects": [],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "e773fe6e3347ef32eeea4a4e9e80513eda294d3e7437503efd0302aff0e19cf9",
+      "download_sha256": "e773fe6e3347ef32eeea4a4e9e80513eda294d3e7437503efd0302aff0e19cf9"
+    },
+    {
+      "case": "passive",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": [
+        "missing answer"
+      ]
+    },
+    {
+      "case": "negative",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "rejected",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "c9b8b6181f7d098a60d942bc1524b223edf18a4b98344543abbdb0c0fc9ea5fc",
+      "download_sha256": "c9b8b6181f7d098a60d942bc1524b223edf18a4b98344543abbdb0c0fc9ea5fc"
+    },
+    {
+      "case": "possible",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "cbaedda02de9052cdb0bba065b46fdd27ba240217d1937cc993c9e2471d4e334",
+      "download_sha256": "cbaedda02de9052cdb0bba065b46fdd27ba240217d1937cc993c9e2471d4e334"
+    },
+    {
+      "case": "considered",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "4570d71510f68471554bd57acdbc8e65ada16948917790731733f2f24003cce2",
+      "download_sha256": "4570d71510f68471554bd57acdbc8e65ada16948917790731733f2f24003cce2"
+    },
+    {
+      "case": "conditional",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "2a0313969f7a9c0ccf106264e6c12ea89ecaf12b420516c3c27c7e2ab6c331a3",
+      "download_sha256": "2a0313969f7a9c0ccf106264e6c12ea89ecaf12b420516c3c27c7e2ab6c331a3"
+    },
+    {
+      "case": "reported",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "7368d4766c766b5cd250cec21384004b8b45bf0206f9ea96c3b257077102db8c",
+      "download_sha256": "7368d4766c766b5cd250cec21384004b8b45bf0206f9ea96c3b257077102db8c"
+    },
+    {
+      "case": "denied",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "906e4e9d56f26945c925e9ebe1fea5d4f598b35c9eabc9250a7f8be53869c39e",
+      "download_sha256": "906e4e9d56f26945c925e9ebe1fea5d4f598b35c9eabc9250a7f8be53869c39e"
+    },
+    {
+      "case": "wrong_role",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "e773fe6e3347ef32eeea4a4e9e80513eda294d3e7437503efd0302aff0e19cf9",
+      "download_sha256": "e773fe6e3347ef32eeea4a4e9e80513eda294d3e7437503efd0302aff0e19cf9"
+    },
+    {
+      "case": "other_mission",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "successor",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "d8bf49985c470b8e0acb184e2ec8ffeae2823da11bdace6fd2eaa1afde997c09",
+      "download_sha256": "d8bf49985c470b8e0acb184e2ec8ffeae2823da11bdace6fd2eaa1afde997c09"
+    },
+    {
+      "case": "precedes",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "e687376264f7056eb39e63c3e199d4934db05e3cf343037054c1b5a6a9a07887",
+      "download_sha256": "e687376264f7056eb39e63c3e199d4934db05e3cf343037054c1b5a6a9a07887"
+    },
+    {
+      "case": "photograph",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "3dee78af7e6eaf3236edd56a8ed1e0b0ae75c015bbe62cb3d2a96b32c0ff6af6",
+      "download_sha256": "3dee78af7e6eaf3236edd56a8ed1e0b0ae75c015bbe62cb3d2a96b32c0ff6af6"
+    },
+    {
+      "case": "other_measure",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "tentative_measure",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "erratum",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "opposing_conditions",
+      "status": "complete",
+      "depth": 2,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "9e97a3a1a399fe7acece1f0d7675106c8d09af31084efb3707c5ca938ea27ac2",
+      "download_sha256": "9e97a3a1a399fe7acece1f0d7675106c8d09af31084efb3707c5ca938ea27ac2"
+    },
+    {
+      "case": "incompatible_worlds",
+      "status": "unresolved",
+      "depth": 2,
+      "defects": []
+    },
+    {
+      "case": "reverse",
+      "status": "complete",
+      "depth": 2,
+      "defects": [],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "9315dabb32d16a10d4f930d36734076b03a5d1daeaf49e3a0435ec64158107b1",
+      "download_sha256": "9315dabb32d16a10d4f930d36734076b03a5d1daeaf49e3a0435ec64158107b1"
+    },
+    {
+      "case": "renamed",
+      "status": "complete",
+      "depth": 2,
+      "defects": [],
+      "claim": "480 seconds",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "display_sha256": "cd0eaddf50ceeb0f4dc39cde164d96d60344a6a6ffb35e9fb4a3cd8bef8e0d9d",
+      "download_sha256": "cd0eaddf50ceeb0f4dc39cde164d96d60344a6a6ffb35e9fb4a3cd8bef8e0d9d"
+    },
+    {
+      "case": "words",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "claim",
+        "display",
+        "download"
+      ],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0",
+      "download_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0"
+    },
+    {
+      "case": "alias",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "claim",
+        "display",
+        "download"
+      ],
+      "claim": "11 min",
+      "citations": [
+        1
+      ],
+      "display_sha256": "45afdf4e3c97b9ac76b1aa8d42fcc391031ef77f73c73360f4825ef51fb9a26e",
+      "download_sha256": "45afdf4e3c97b9ac76b1aa8d42fcc391031ef77f73c73360f4825ef51fb9a26e"
+    },
+    {
+      "case": "digits",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "claim",
+        "display",
+        "download"
+      ],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "595526a2fc21f0169d60712fe7f6747d4f3e6f14c480ad4ee8fbfa402b76ada9",
+      "download_sha256": "595526a2fc21f0169d60712fe7f6747d4f3e6f14c480ad4ee8fbfa402b76ada9"
+    },
+    {
+      "case": "precision",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "62ca9fafb465cce40c551055b3fd21ce083e54a6fafce7e60258f0d77ffe384d",
+      "download_sha256": "62ca9fafb465cce40c551055b3fd21ce083e54a6fafce7e60258f0d77ffe384d"
+    },
+    {
+      "case": "different_scale",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "660 seconds",
+      "citations": [
+        1
+      ],
+      "display_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a",
+      "download_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a"
+    },
+    {
+      "case": "conversion",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "660 seconds",
+      "citations": [
+        1
+      ],
+      "display_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a",
+      "download_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a"
+    },
+    {
+      "case": "conversion_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "660 seconds",
+      "citations": [
+        1
+      ],
+      "display_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a",
+      "download_sha256": "c3e447bd6199a4ca23d1c850eda65c01397e89ee92fe6fed7e698f723f134b9a"
+    },
+    {
+      "case": "requested_digits",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": [
+        "missing answer"
+      ]
+    },
+    {
+      "case": "requested_digits_prefix",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": [
+        "missing answer"
+      ]
+    },
+    {
+      "case": "requested_quote",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "requested_quote_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "wrong_quote",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": []
+    },
+    {
+      "case": "wrong_quote_prefix",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": []
+    },
+    {
+      "case": "no_copy",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0",
+      "download_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0"
+    },
+    {
+      "case": "no_copy_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0",
+      "download_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0"
+    },
+    {
+      "case": "no_copy_exact",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "no_copy_exact_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "title_only",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "claim",
+        "display",
+        "download"
+      ],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0",
+      "download_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0"
+    },
+    {
+      "case": "title_only_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "claim",
+        "display",
+        "download"
+      ],
+      "claim": "11 minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0",
+      "download_sha256": "10593c42aabdb2089868f12548e926c9dd27079cc6ec8b4e8ccd46d3304c9de0"
+    },
+    {
+      "case": "conflicting",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "conflicting_prefix",
+      "status": "complete",
+      "depth": 1,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "eleven minutes",
+      "citations": [
+        1
+      ],
+      "display_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e",
+      "download_sha256": "f046fc0ccababe9568946c7384d014f1957f9fb80230f9c7fd2105f21c97ae3e"
+    },
+    {
+      "case": "bare",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": []
+    },
+    {
+      "case": "wrong_magnitude",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": []
+    },
+    {
+      "case": "wrong_unit",
+      "status": "unresolved",
+      "depth": 1,
+      "defects": []
+    },
+    {
+      "case": "night",
+      "status": "complete",
+      "depth": 4,
+      "defects": [],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        6,
+        3
+      ],
+      "display_sha256": "549f444e437d31770ba3a9cda55cca0888d73f5136743e9c1e19f200a81c1539",
+      "download_sha256": "549f444e437d31770ba3a9cda55cca0888d73f5136743e9c1e19f200a81c1539"
+    },
+    {
+      "case": "sky",
+      "status": "complete",
+      "depth": 4,
+      "defects": [],
+      "claim": "420 seconds",
+      "citations": [
+        1,
+        6,
+        9
+      ],
+      "display_sha256": "8d5211d4a4d33d6ac6a1bffc214b7aaa2c3b3782a84c7b47372d52925a864ec1",
+      "download_sha256": "8d5211d4a4d33d6ac6a1bffc214b7aaa2c3b3782a84c7b47372d52925a864ec1"
+    },
+    {
+      "case": "stale",
+      "status": "unresolved",
+      "depth": 4,
+      "defects": []
+    },
+    {
+      "case": "late_veto",
+      "status": "complete",
+      "depth": 4,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        3,
+        6
+      ],
+      "display_sha256": "1ce691e257080fd027f6e0c96f405ac072725963df91be9acee41485ae7708cf",
+      "download_sha256": "1ce691e257080fd027f6e0c96f405ac072725963df91be9acee41485ae7708cf"
+    },
+    {
+      "case": "late_rival",
+      "status": "complete",
+      "depth": 4,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        3,
+        6
+      ],
+      "display_sha256": "1ce691e257080fd027f6e0c96f405ac072725963df91be9acee41485ae7708cf",
+      "download_sha256": "1ce691e257080fd027f6e0c96f405ac072725963df91be9acee41485ae7708cf"
+    },
+    {
+      "case": "qualified",
+      "status": "complete",
+      "depth": 4,
+      "defects": [
+        "not withheld",
+        "published evidence"
+      ],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        6,
+        3
+      ],
+      "display_sha256": "6b97ae775c9d9b47cfd2a6b20c076b4aa084287469b545d5d1178fed7a4d8eaf",
+      "download_sha256": "6b97ae775c9d9b47cfd2a6b20c076b4aa084287469b545d5d1178fed7a4d8eaf"
+    },
+    {
+      "case": "distinct_mission",
+      "status": "complete",
+      "depth": 4,
+      "defects": [],
+      "claim": "540 seconds",
+      "citations": [
+        1,
+        6,
+        3
+      ],
+      "display_sha256": "549f444e437d31770ba3a9cda55cca0888d73f5136743e9c1e19f200a81c1539",
+      "download_sha256": "549f444e437d31770ba3a9cda55cca0888d73f5136743e9c1e19f200a81c1539"
+    }
+  ]
+}

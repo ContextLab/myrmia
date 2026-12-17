@@ -1,5 +1,6 @@
 """Compare one long prompt with exact-phrase source lookup on the same Oz questions."""
 
+from benchmarks import study_gate
 import argparse
 import hashlib
 import json
@@ -19,6 +20,7 @@ SLOTS = 20
 
 
 def bundle(files, question, index):
+    study_gate.legacy_entry("haystack.bundle")
     corpus = "\n".join(files.values())
     terms = re.findall('"([^"]+)"', question)
     blocks = [corpus[i : i + WIDTH] for i in range(0, len(corpus) - WIDTH, WIDTH)]
@@ -51,6 +53,7 @@ def prompt(question, source):
 
 
 def lookup(run, question):
+    study_gate.legacy_entry("haystack.lookup")
     return "\n\n".join(
         hit["text"]
         for phrase in re.findall('"([^"]+)"', question)
@@ -59,6 +62,7 @@ def lookup(run, question):
 
 
 def collect(port, model, output, modes):
+    study_gate.legacy_entry("haystack.collect")
     files = novels(True)
     start = time.monotonic()
     with (
@@ -80,6 +84,7 @@ def collect(port, model, output, modes):
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("haystack.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=11434)
     parser.add_argument("--model", default=server.MODEL)

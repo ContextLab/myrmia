@@ -27,9 +27,18 @@ For automated browser checks, install Playwright in a development environment an
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 -m tests.browser
+python3 -m tests.complete_browser
+python3 -m tests.evidence_browser
+python3 -m tests.paged_browser
 ```
 
 Keep the two modules sent over SSH compatible with stock Python 3.6. Use `python3 -m unittest tests.test_registry tests.test_models` for offline fixtures. When updating the pinned Ollama version, check the official Linux amd64 archive digest and run setup twice on an authorized test host with an unused port. Verify the second pass reuses the model, the worker returns exactly `OK` over SSH, and a small exact-file run passes. Avoid committing hostnames or credentials.
+
+On a Mac where the Chromium test process fails at `MachPortRendezvousServer`
+with bootstrap error 141, set `MYRMIA_TEST_SINGLE_PROCESS=1` for these offline
+tests. Each page gets a fresh Chromium process. This setting applies only
+to the test fixtures. It leaves the user’s browser, security settings and
+the production validator unchanged.
 
 See [development and release checks](docs/development.md) for the strict documentation build, installed-package tests and review checklist. Update the relevant example and its expected output in [tutorials](docs/tutorials.md) together. Run `python3 -m unittest tests.test_tutorials -v` to check the README and tutorial output. If you change either diagram, run the [documentation browser tests](tests/docs_browser.py) against the rebuilt HTML.
 

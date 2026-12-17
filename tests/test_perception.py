@@ -44,7 +44,13 @@ class BrowserTests(unittest.TestCase):
         path = os.getenv("CHROMIUM") or driver.chromium.executable_path
         if not Path(path).is_file():
             raise unittest.SkipTest("Install Playwright Chromium or set CHROMIUM")
-        cls.browser = driver.chromium.launch(executable_path=path, chromium_sandbox=True)
+        from tests.browser_runtime import IsolatedPages, single_process
+
+        cls.browser = (
+            IsolatedPages(driver, chromium_sandbox=True)
+            if single_process()
+            else driver.chromium.launch(executable_path=path, chromium_sandbox=True)
+        )
         cls.addClassCleanup(cls.browser.close)
 
     def test_screen_difference_ignores_fixed_background(self):

@@ -125,6 +125,7 @@ def complete(
     if router is not None:
         if worker is not None or not isinstance(router, Router):
             raise ValueError("Use a router or a fixed worker, never both")
+        # Routing is a caller-provided callback. It may itself submit a job.
         decision = router.decide(prompt)
         worker = decision.route.worker
         plan = plan and decision.route.plan
@@ -165,7 +166,8 @@ def complete(
         and selected["endpoint"] in {OLLAMA, LM_STUDIO}
         and (max_calls is None or max_calls >= minimum + 2)
     ):
-        label, score, attempted = openjev.assess(prompt)
+        with client._controller.inference_slots:
+            label, score, attempted = openjev.assess(prompt)
         if attempted:
             if max_calls is not None:
                 body["max_calls"] -= 1
@@ -190,7 +192,8 @@ def complete(
             ),
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
-        draft = planning.draft(selected, prompt, text_only=True)
+        with client._controller.inference_slots:
+            draft = planning.draft(selected, prompt, text_only=True)
         # A draft may propose text, never authority, shell commands or higher limits.
         if max_calls is not None:
             body["max_calls"] -= 1

@@ -1,5 +1,6 @@
 """Reproduce the local, server and hosted comparison. Paid collection requires explicit flags."""
 
+from benchmarks import study_gate
 import argparse
 import json
 import os
@@ -20,6 +21,7 @@ CUTOFF = 0.90
 
 
 def fresh(folder):
+    study_gate.legacy_entry("pilot.fresh")
     width = frontier.COUNT + 2 * confirm.N
     previous = set()
     rows = []
@@ -35,6 +37,7 @@ def fresh(folder):
 
 
 def prompts(folder, stage):
+    study_gate.legacy_entry("pilot.prompts")
     cases = confirm.cases(folder) if stage == "pilot" else fresh(folder)
     for d, key, q, choices, _ in cases:
         yield d, key, frontier.prompt(q, choices, False)[0], 64
@@ -54,6 +57,7 @@ def usd(r):
 
 
 def hosted(folder, stage, output, org, budget):
+    study_gate.legacy_entry("pilot.hosted")
     if not org or not 0 < budget <= 1:
         raise ValueError("Specify the billing organization and a positive estimate limit up to $1")
     headers = {"Authorization": "Bearer " + os.environ["HF_TOKEN"], "X-HF-Bill-To": org}
@@ -96,6 +100,7 @@ def hosted(folder, stage, output, org, budget):
 
 
 def local_flash(cases, output):
+    study_gate.legacy_entry("pilot.local_flash")
     with output.open("x") as out:
         for d, key, q, choices, gold in cases:
             start = time.monotonic()
@@ -236,6 +241,7 @@ def book_scores(records):
 
 def chart(assets):
     """Compute the browser chart directly from the downloadable responses."""
+    study_gate.legacy_entry("pilot.chart")
     previous = compute.read(Path(__file__).resolve().parents[1] / "docs/assets/frontier.jsonl")
     prior = {(r["dataset"], r["id"]) for r in previous}
     result = {"books": list(book_scores(compute.read(assets / "haystack.jsonl")))}
@@ -273,6 +279,7 @@ def chart(assets):
 
 
 def rescore(assets):
+    study_gate.legacy_entry("pilot.rescore")
     report = chart(assets)
     for name in ("pilot", "repeat"):
         print(name, summarize(compute.read(assets / (name + ".jsonl"))))
@@ -283,6 +290,7 @@ def rescore(assets):
 def pack(folder, raw, destination):
     """Join the seven collection files, checking IDs and keys against the source datasets."""
 
+    study_gate.legacy_entry("pilot.pack")
     def load(name):
         return compute.read(raw / (name + ".jsonl"))
 
@@ -317,6 +325,7 @@ def pack(folder, raw, destination):
 
 
 def main():
+    study_gate.legacy_entry("pilot.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=Path(".benchmarks/frontier"))
     parser.add_argument("--assets", type=Path, default=Path("docs/assets"))
@@ -356,4 +365,5 @@ def main():
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("pilot.main")
     main()

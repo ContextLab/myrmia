@@ -1,5 +1,6 @@
 """Paired HotpotQA distractor evaluation. Run with python -m benchmarks.hotpot --help."""
 
+from benchmarks import study_gate
 import argparse
 import hashlib
 import json
@@ -19,6 +20,7 @@ from myrmia.workers.openai_compat import local_chat_model
 
 def sample(path, count):
     """Freeze the order using question IDs alone. No filtering for length or difficulty."""
+    study_gate.legacy_entry("hotpot.sample")
     with path.open() as source:
         rows = sorted(
             map(json.loads, source),
@@ -83,6 +85,7 @@ def parse_answer(lines, response):
 
 def predict(client, model, question, context, mode):
     """Give workers only the question and source text. Gold never enters a task."""
+    study_gate.legacy_entry("hotpot.predict")
     lines = passages(context)
     traces = []
     start = time.monotonic()
@@ -276,12 +279,14 @@ def rescore(cases, records):
 
 
 def replay(dataset, saved, count):
+    study_gate.legacy_entry("hotpot.replay")
     cases = {r["id"]: r for r in sample(dataset, count)}
     records = list(map(json.loads, saved.read_text().splitlines()))
     return rescore(cases, records)
 
 
 def main():
+    study_gate.legacy_entry("hotpot.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "dataset", type=Path, help="Distractor validation JSONL, Hugging Face schema"

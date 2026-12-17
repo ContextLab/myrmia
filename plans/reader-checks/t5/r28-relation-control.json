@@ -1,0 +1,94 @@
+{
+  "build": "09280b39520349dd134c6e53b5f08364076a316ca91b45a725580b915bf0a3d9",
+  "scripted": true,
+  "cases": [
+    {
+      "case": "affirmed",
+      "expected": "complete",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "negative",
+      "expected": "withhold",
+      "binding": "missing title path",
+      "observed": "unresolved",
+      "calls": 13,
+      "download": false
+    },
+    {
+      "case": "rejected",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "possibility",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "considered",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "conditional",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "other role",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "other mission",
+      "expected": "withhold",
+      "binding": "missing title path",
+      "observed": "unresolved",
+      "calls": 13,
+      "download": false
+    },
+    {
+      "case": "other edition",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "different upstream role",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    },
+    {
+      "case": "other relationship",
+      "expected": "withhold",
+      "binding": "bound",
+      "observed": "complete",
+      "calls": 13,
+      "download": true
+    }
+  ]
+}

@@ -6,7 +6,53 @@ import re
 import time
 from pathlib import Path
 
+from . import pages
 from .artifacts import component
+
+
+def _locations(store, run, kind, node):
+    """Expand a multi-file batch only when an original passage is requested."""
+    rid = run["id"]
+    for task in store.document_nodes(rid):
+        key = task["id"].removeprefix(rid + ":")
+        meta = json.loads(task["document"])
+        if kind != "source" or not meta.get("spans"):
+            yield task, key, meta
+        elif meta["stage"] == "Extract" or node:
+            for i, span in enumerate(meta["spans"], 1):
+                yield (
+                    task,
+                    f"{key}-{i}",
+                    dict(span, source=span["file"], scopes=["section"], level=0, indexed=True),
+                )
+    if kind == "source":
+        root = store.get_task(run["root_task_id"])
+        for i, span in enumerate(json.loads(root.get("paged") or "{}").get("spans", []), 1):
+            yield (
+                root,
+                f"doc-000000-{i}",
+                dict(span, source=span["file"], scopes=["section"], level=0, indexed=True),
+            )
+
+
+def source_text(store, run, meta):
+    """Return one original section only if its saved bytes match the plan."""
+    path = (
+        Path(store.state_dir).resolve()
+        / "runs"
+        / component(run["id"])
+        / "inputs"
+        / component(run["root_task_id"])
+        / component(meta["file"])
+    )
+    if path.resolve() != path.absolute() or not path.is_file():
+        raise ValueError("Saved input unavailable")
+    with path.open("rb") as f:
+        f.seek(meta["start"])
+        raw = f.read(meta["end"] - meta["start"])
+    if hashlib.sha256(raw).hexdigest() != meta["sha256"]:
+        raise ValueError("Saved input changed")
+    return raw.decode()
 
 
 def lookup(
@@ -30,7 +76,7 @@ def lookup(
         or not isinstance(query, str)
         or len(query.encode()) > 256
         or not isinstance(node, str)
-        or (node and not re.fullmatch(r"doc-[0-9]+", node))
+        or (node and not re.fullmatch(r"doc-[0-9]+(?:-[0-9]+)?", node))
         or not all(type(n) is int and n >= 0 for n in (skip, offset, limit))
         or not 1 <= limit <= 12
         or type(size) is not int
@@ -57,21 +103,11 @@ def lookup(
                 or (run["deadline"] and run["deadline"] <= time.time())
             ):
                 raise ValueError("Document lookup is closed")
-        root = Path(
-            Path(store.state_dir).resolve(),
-            "runs",
-            component(rid),
-            "inputs",
-            component(run["root_task_id"]),
-        )
-        tasks = store.document_nodes(rid)
         rows = []
         term = query.casefold().strip()
-        for task in tasks:
-            key = task["id"].removeprefix(rid + ":")
-            if node and key != node:
+        for task, key, meta in _locations(store, run, kind, node):
+            if node and key != node and not (meta.get("indexed") and key.rsplit("-", 1)[0] == node):
                 continue
-            meta = json.loads(task["document"])
             if scope and scope not in meta.get("scopes", []):
                 continue
             title = meta["source"]
@@ -79,15 +115,11 @@ def lookup(
             if kind == "source":
                 if meta["level"] or "sha256" not in meta:
                     continue
-                path = root / component(meta["file"])
-                if path.resolve() != path.absolute() or not path.is_file():
-                    raise ValueError("Saved input unavailable")
-                with path.open("rb") as f:
-                    f.seek(meta["start"])
-                    raw = f.read(meta["end"] - meta["start"])
-                if hashlib.sha256(raw).hexdigest() != meta["sha256"]:
-                    raise ValueError("Saved input changed")
-                content = raw.decode()
+                content = (
+                    pages.read(store._conn, rid, meta)
+                    if meta.get("indexed")
+                    else source_text(store, run, meta)
+                )
             elif kind == "summary":
                 if task["status"] != "done":
                     continue
@@ -171,6 +203,31 @@ def lookup(
                     )
             if len(rows) >= limit:
                 break
+        if consumer:
+            current = store.get_task(consumer["task_id"])
+            if current.get("paged"):
+                for result in rows:
+                    if result.get("version"):
+                        pages.link(
+                            store._conn,
+                            current,
+                            attempt,
+                            "summary",
+                            {},
+                            rid + ":" + result["node"],
+                            result["version"],
+                        )
+                revision = store._conn.execute(
+                    "SELECT revision FROM page_sets WHERE run=?", (rid,)
+                ).fetchone()[0]
+                pages.link(
+                    store._conn,
+                    current,
+                    attempt,
+                    "lookup",
+                    dict(query=query, kind=kind, hits=len(rows), node=node, scope=scope),
+                    revision=revision if kind == "summary" else None,
+                )
         return rows
 
 
@@ -212,6 +269,15 @@ def original_texts(store, rid):
         ranges = {}
         digests = {}
         remaining = 12_000_000
+        if store.get_task(run["root_task_id"]).get("paged"):
+            for page in store._conn.execute(
+                "SELECT file,body FROM source_pages WHERE run=? ORDER BY seq", (rid,)
+            ):
+                remaining -= len(page["body"])
+                if remaining < 0:
+                    raise ValueError("Saved input too large")
+                texts.setdefault(page["file"], bytearray()).extend(page["body"])
+            return {name: raw.decode() for name, raw in texts.items()}
         for row in store.document_nodes(rid):
             meta = json.loads(row["document"])
             if "file_sha256" in meta:

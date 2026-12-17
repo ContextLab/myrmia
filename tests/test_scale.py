@@ -11,6 +11,12 @@ from benchmarks import scale
 
 
 class Scale(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, SCALE
+
+        archived_functions(self, SCALE)
+
     def test_source_counts_include_missing_answers(self):
         cases = [
             {"imdb/1": ("good", "P"), "yelp/9": ("bad", "N")},

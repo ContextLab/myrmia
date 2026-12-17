@@ -1,5 +1,6 @@
 """Try a local specialist before invoking a language model on UCI reviews."""
 
+from benchmarks import study_gate
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ from . import scale, cascade
 
 
 def prepare(path):
+    study_gate.legacy_entry("prefilter.prepare")
     calibration, test = cascade.samples(path)
     seen = {text.casefold() for batch in calibration + test for text, _ in batch.values()}
     examples = []
@@ -38,6 +40,7 @@ def prepare(path):
 
 def pending(batches, requests):
     """Keep each referral within its original batch for paired resampling."""
+    study_gate.legacy_entry("prefilter.pending")
     for batch, request in zip(batches, requests, strict=True):
         ids = [request["ids"][i] for i in request["indices"]]
         if ids:
@@ -45,6 +48,7 @@ def pending(batches, requests):
 
 
 def collect(path, output):
+    study_gate.legacy_entry("prefilter.collect")
     batches, requests = prepare(path)
     loaded = scale.check_models()
     with output.open("x") as out, scale.session(scale.LARGE, loaded):
@@ -55,6 +59,7 @@ def collect(path, output):
 
 
 def evaluate(path, folder, source):
+    study_gate.legacy_entry("prefilter.evaluate")
     batches, requests = prepare(path)
     baseline = cascade.read_rows(folder, "large", batches)
     calls = list(map(json.loads, source.read_text().splitlines()))
@@ -99,6 +104,7 @@ def evaluate(path, folder, source):
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("prefilter.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--folder", type=Path, default=Path("docs/assets"))

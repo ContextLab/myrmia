@@ -1,0 +1,30 @@
+{
+  "transitive": {
+    "attempts": 11,
+    "sha256": "bc974f564b8aa2dc41969d6d2d6b6ec812dddf5b35d0a89d29951a70edb66b8e"
+  },
+  "tri": {
+    "attempts": 1,
+    "sha256": "af648ff0b00f98ab8048f5e0d4e3abcc176b59cd33adef38ffd8b0832d0e47d1"
+  },
+  "odds": {
+    "attempts": 1,
+    "sha256": "7af4e8454afcb8f6b32879ebb842ad6e330796a7f33d4c930f22003a81853e18"
+  },
+  "linear": {
+    "attempts": 1,
+    "sha256": "9a123717636829fcd0ead8c70b69813d64c0ee59f646d429b2528becabd9336e"
+  },
+  "counterexample": {
+    "attempts": 3,
+    "sha256": "dfd675d7a347779a8e99b7458aad72a24b163b4975d1024527f5b8a3828e5baf"
+  },
+  "chain": {
+    "sha256": "a757ef68609dd4829914e08bf3286324f61738eac3ccc763582a6e3d055ee9c0",
+    "stronger_rejected": true,
+    "witness": 1200,
+    "depth": 6,
+    "steps": 79,
+    "audit": "'Myrmia.result' depends on axioms: [propext, Quot.sound]"
+  }
+}

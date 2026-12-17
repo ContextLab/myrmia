@@ -12,6 +12,12 @@ RECORDS = Path(__file__).resolve().parents[1] / "docs/assets/oz.jsonl"
 
 
 class OzScores(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, OZ_SCORES
+
+        archived_functions(self, OZ_SCORES)
+
     def test_published_numbers(self):
         groups = replay(RECORDS)
         self.assertEqual(len(groups), 8)

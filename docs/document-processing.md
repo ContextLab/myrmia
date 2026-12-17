@@ -2,6 +2,8 @@
 
 A reader can find a character’s name in one chapter, use that name to locate another scene and check the original dialogue there. Myrmia keeps the passages and summaries at each level available for these searches.
 
+For a model reading with receipts for every input byte, use the [complete reader](instances.md).
+
 **Choose the kind of reading you need.** For a specific question, [search all 14 books or a Python package](discovery.md) and let a model ask for more evidence. To summarize every section, use the reading plan below. [Watch the project board](board.md#watch-three-books-being-read) as sections become summaries.
 
 [Explore the scripted Oz example](harness.md#document-harness) or run `python examples/books.py --full` from a checkout. The example uses the chapter texts of all 14 Oz novels by L. Frank Baum, with [editions from Project Gutenberg](editions.md). The Python workers run offline.
@@ -16,6 +18,8 @@ A model can read only so much text in one call. This limit is its **context wind
 4. **Group summaries.** Combine neighboring sections, then chapters, then books. Repeat until one summary remains. A lone summary moves ahead unchanged.
 
 The board and `Job` accept up to 12 MB of text. Myrmia reads it into memory and limits the plan to 32,768 tasks. Preview estimates the minimum calls. Allow extra for repairs, searches and tools.
+
+To pack across files by context fraction, reread early passages with later definitions, or scan every literal match, try the [experimental paged reader](paged.md).
 
 ## Merge from the sections up
 
@@ -71,6 +75,6 @@ Search can read completed summaries and original passages immediately. When a wo
 
 With room in the context and spare calls, Myrmia offers a model a read-only lookup before it commits an answer. For example, the model can reply `LOOKUP {"query":"Munchkin girl named","kind":"summary","scope":"chapter"}`. Myrmia adds bounded evidence to the prompt and charges the follow-up as another call. A reader or merger can request one lookup, and an answering task can request up to three. A model can answer without using this option. For a required search, use a Python worker like the one in the tutorial.
 
-On the [board](board.md), open a task’s history to follow a source or summary read. Choose **Review result and sources → Compare with source excerpts** to see selected passages and download originals. The final acceptance check evaluates the deliverable. Multi-part text reviews with source excerpts require two distinct quotes from the output. Myrmia also checks some literal commands against relevant excerpts.
+On the [board](board.md#read-summaries-on-your-own-project), open a section card to read its summary and original passage. Open a merge card to compare its output with the ordered inputs. A task’s history also links to extra sources and summaries the worker looked up. Choose **Review result and sources → Compare with source excerpts** to see selected passages and download originals. The final acceptance check evaluates the deliverable. Multi-part text reviews with source excerpts require two distinct quotes from the output. Myrmia also checks some literal commands against relevant excerpts.
 
 Evidence can be incomplete. A correct quote from a report only proves that the report contains those words. Compare important claims with the original, especially names, numbers and exceptions. For exact totals or lossless transformations, use a parser and an independent executable check.

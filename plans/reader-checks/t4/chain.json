@@ -1,0 +1,1042 @@
+{
+  "kind": "Scripted mechanism check only. No language model or benchmark.",
+  "context": 1024,
+  "slots": 1,
+  "scheduler": "linked",
+  "revision": 22,
+  "goal": "[Atlas/2024/E2] What is the country of the birthplace of the parent of the parent of the author of work[Rain]?",
+  "levels": 5,
+  "inputs": [
+    "[Atlas/2024/E2] city[Åbo] belongs to country[Finland].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather. A short unrelated diary entry about food and weather.",
+    "[Atlas/2024/E2] person[Nora] has parent person[Kai].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day.",
+    "[Atlas/2024/E2] person[Kai] was born in city[Åbo].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates. Travel journal and exhibition dates.",
+    "[Atlas/2024/E2] person[Mira#1] has parent person[Nora].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day.",
+    "[Atlas/2024/E2] person[Mira#1] wrote work[Rain].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+  ],
+  "pages": [
+    [
+      24,
+      23,
+      11
+    ],
+    [
+      12,
+      1,
+      2
+    ],
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      6,
+      7,
+      8
+    ],
+    [
+      9,
+      10,
+      13,
+      14
+    ],
+    [
+      15,
+      16,
+      17,
+      18
+    ],
+    [
+      19,
+      20,
+      21,
+      22
+    ]
+  ],
+  "turns": [
+    {
+      "seq": -1,
+      "role": "probe",
+      "parents": [],
+      "sources": [],
+      "reply": "OK",
+      "excerpt": null
+    },
+    {
+      "seq": 1,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        1
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 2,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        2
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 3,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        3
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 4,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        4
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 5,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        5
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 6,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        6
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 7,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        7
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 8,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        8
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 9,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        9
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 10,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        10
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 11,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        11
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 12,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        12
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 13,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        13
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 14,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        14
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 15,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        15
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 16,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        16
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 17,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        17
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 18,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        18
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 19,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        19
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 20,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        20
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 21,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        21
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 22,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        22
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 23,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        23
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 24,
+      "role": "read",
+      "parents": [],
+      "sources": [
+        24
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 25,
+      "role": "merge",
+      "parents": [
+        1,
+        2
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 26,
+      "role": "merge",
+      "parents": [
+        3,
+        4
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 27,
+      "role": "merge",
+      "parents": [
+        5,
+        6
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 28,
+      "role": "merge",
+      "parents": [
+        7,
+        8
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 29,
+      "role": "merge",
+      "parents": [
+        9,
+        10
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 30,
+      "role": "merge",
+      "parents": [
+        11,
+        12
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 31,
+      "role": "merge",
+      "parents": [
+        13,
+        14
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 32,
+      "role": "merge",
+      "parents": [
+        15,
+        16
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 33,
+      "role": "merge",
+      "parents": [
+        17,
+        18
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 34,
+      "role": "merge",
+      "parents": [
+        19,
+        20
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 35,
+      "role": "merge",
+      "parents": [
+        21,
+        22
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 36,
+      "role": "merge",
+      "parents": [
+        23,
+        24
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 37,
+      "role": "merge",
+      "parents": [
+        25,
+        26
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 38,
+      "role": "merge",
+      "parents": [
+        27,
+        28
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 39,
+      "role": "merge",
+      "parents": [
+        29,
+        30
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 40,
+      "role": "merge",
+      "parents": [
+        31,
+        32
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 41,
+      "role": "merge",
+      "parents": [
+        33,
+        34
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 42,
+      "role": "merge",
+      "parents": [
+        35,
+        36
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 43,
+      "role": "merge",
+      "parents": [
+        37,
+        38
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 44,
+      "role": "merge",
+      "parents": [
+        39,
+        40
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 45,
+      "role": "merge",
+      "parents": [
+        41,
+        42
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 46,
+      "role": "merge",
+      "parents": [
+        43,
+        44
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 47,
+      "role": "merge",
+      "parents": [
+        45
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 48,
+      "role": "write",
+      "parents": [
+        46,
+        47
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 49,
+      "role": "plan",
+      "parents": [
+        48
+      ],
+      "sources": [],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 50,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        24,
+        23,
+        11
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 51,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        12,
+        1,
+        2
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 52,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        3,
+        4,
+        5
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 53,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        6,
+        7,
+        8
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 54,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        9,
+        10,
+        13,
+        14
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 55,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 56,
+      "role": "search",
+      "parents": [
+        49
+      ],
+      "sources": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "reply": "NONE",
+      "excerpt": null
+    },
+    {
+      "seq": 57,
+      "role": "binding",
+      "parents": [],
+      "sources": [
+        24
+      ],
+      "reply": "YES",
+      "excerpt": "Statement: [Atlas/2024/E2] person[Mira#1] wrote work[Rain].\nOriginal 1:\n[Atlas/2024/E2] person[Mira#1] wrote work[Rain].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+    },
+    {
+      "seq": 58,
+      "role": "binding",
+      "parents": [
+        57
+      ],
+      "sources": [
+        23
+      ],
+      "reply": "YES",
+      "excerpt": "Statement: [Atlas/2024/E2] person[Mira#1] has parent person[Nora].\nChecked connector: person[Mira#1] in Atlas/2024/E2\nPrior 57: YES\nOriginal 1:\n[Atlas/2024/E2] person[Mira#1] has parent person[Nora].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+    },
+    {
+      "seq": 59,
+      "role": "binding",
+      "parents": [
+        58
+      ],
+      "sources": [
+        11
+      ],
+      "reply": "YES",
+      "excerpt": "Statement: [Atlas/2024/E2] person[Nora] has parent person[Kai].\nChecked connector: person[Nora] in Atlas/2024/E2\nPrior 58: YES\nOriginal 1:\n[Atlas/2024/E2] person[Nora] has parent person[Kai].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+    },
+    {
+      "seq": 60,
+      "role": "binding",
+      "parents": [
+        59
+      ],
+      "sources": [
+        12
+      ],
+      "reply": "YES",
+      "excerpt": "Statement: [Atlas/2024/E2] person[Kai] was born in city[Åbo].\nChecked connector: person[Kai] in Atlas/2024/E2\nPrior 59: YES\nOriginal 1:\n[Atlas/2024/E2] person[Kai] was born in city[Åbo].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+    },
+    {
+      "seq": 61,
+      "role": "binding",
+      "parents": [
+        60
+      ],
+      "sources": [
+        1
+      ],
+      "reply": "YES",
+      "excerpt": "Statement: [Atlas/2024/E2] city[Åbo] belongs to country[Finland].\nChecked connector: city[Åbo] in Atlas/2024/E2\nPrior 60: YES\nOriginal 1:\n[Atlas/2024/E2] city[Åbo] belongs to country[Finland].\nThis record comes from the public reading room of the municipal collection. The catalog staff replaced the paper index with a card catalogue before starting a digital inventory. Each drawer was checked twice, first against the accession register and then against the old shelf list. Visitors may consult the register in the reading room. Staff return the cards to the original drawer at the end of each day."
+    },
+    {
+      "seq": 62,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        1
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 63,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        2
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 64,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        3
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 65,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        4
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 66,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        5
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 67,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        6
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 68,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        7
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 69,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        8
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 70,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        9
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 71,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        10
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 72,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        11
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 73,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        12
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 74,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        13
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 75,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        14
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 76,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        15
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 77,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        16
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 78,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        17
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 79,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        18
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 80,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        19
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 81,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        20
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 82,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        21
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 83,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        22
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 84,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        23
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 85,
+      "role": "fallback",
+      "parents": [],
+      "sources": [
+        24
+      ],
+      "reply": "ABSENT",
+      "excerpt": null
+    },
+    {
+      "seq": 86,
+      "role": "conclude",
+      "parents": [
+        48,
+        60,
+        61
+      ],
+      "sources": [],
+      "reply": "VALUE \"Finland\"",
+      "excerpt": "Initial guess appears below as the first prior and may be wrong.\nVerified conclusion: VALUE \"Finland\"\nPrior 48: NONE\nPrior 60: YES\nPrior 61: YES"
+    },
+    {
+      "seq": 87,
+      "role": "rival",
+      "parents": [
+        86,
+        61
+      ],
+      "sources": [],
+      "reply": "ONE",
+      "excerpt": null
+    },
+    {
+      "seq": 88,
+      "role": "review",
+      "parents": [
+        86,
+        61,
+        87
+      ],
+      "sources": [],
+      "reply": "YES",
+      "excerpt": "Checked conclusion: VALUE \"Finland\"\nResponse: VALUE \"Finland\"\nPrior 86: VALUE \"Finland\"\nPrior 61: YES\nPrior 87: ONE"
+    }
+  ],
+  "answer": "Finland\n\nSources\n- 24. 23 · bytes [0, 456)\n- 23. 22 · bytes [0, 463)\n- 11. 10 · bytes [0, 460)\n- 12. 11 · bytes [0, 459)\n- 1. 0 · bytes [0, 463)",
+  "replay": "complete",
+  "sha256": {
+    "myrmia/bindings.py": "6008f16f408b13412796e5be60078f8d66b3abdafa9a15b0193b7e15b5fe9117",
+    "myrmia/occurrences.py": "537f88f3a879c6479f707398149cc32d20f4f6910c95765d51fd0e563f6add91",
+    "myrmia/ledger.py": "c0e7c5c6292bc2ee4ed05dacf6ee173f7afc79ddc627b6e977ce7abe08baa0f8",
+    "myrmia/evidence.py": "300e43a6939a40aa0fa7f98a448d6f820bba0085c107b7e8a0c0dae7e82fe53b",
+    "myrmia/relations.py": "0ec44e45fbf595933bf8ae0564fc7c92746d1882b6e0e82bf0676c3895def2b0",
+    "tests/test_occurrences.py": "460cdf516965a17d5e95f5cd7f52b0b50d031e3d1fc8132c3a552517e3cc3686"
+  }
+}

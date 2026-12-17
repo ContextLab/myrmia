@@ -24,6 +24,12 @@ def row(dataset="arc", small="A", score=0.9, second="D", large="B"):
 
 
 class Delegation(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, FRONTIER
+
+        archived_functions(self, FRONTIER)
+
     def test_only_losses_count_and_ties_are_indivisible(self):
         cases = [(0.9, True, False), (0.8, False, True), (0.8, False, True), (0.5, True, True)]
         policy = DelegationPolicy.fit(cases, max_loss=0.25)
@@ -227,6 +233,12 @@ class Delegation(unittest.TestCase):
 
 
 class PaidComparison(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, FRONTIER
+
+        archived_functions(self, FRONTIER)
+
     def test_replay_paid_credits_and_unseen_answers(self):
         from benchmarks import pilot
 

@@ -73,6 +73,11 @@ def exercise(page, url):
     page.locator(".feedback-track a").first.click()
     page.get_by_text("Inputs, dependencies and check history").click()
     page.get_by_text("Shared digest", exact=False).wait_for()
+    digest = page.locator(".reading-input .reading-text")
+    assert "R1 | 18" in digest.inner_text() and "T6 | 14" in digest.inner_text()
+    page.locator(".reading-input a").click()
+    page.get_by_text("Merged summary", exact=True).wait_for()
+    assert "one record per cohort ID" in page.inner_text(".reading")
     page.locator("#board").click()
     page.locator('[data-action="new"]').click()
     page.locator('[data-action="demo"]').click()
@@ -491,7 +496,9 @@ def exercise_documents(page, url):
             and "acceptance checker" not in prompt
         ):
             return reply('LOOKUP {"kind":"source","node":"doc-000001"}')
-        return reply("PASS. Notes covered." if "acceptance checker" in prompt else "Project notes.")
+        return reply(
+            "PASS. Notes covered." if "acceptance checker" in prompt else "**Project** notes."
+        )
 
     with (
         patch("myrmia.documents.context", return_value=4096),
@@ -516,6 +523,14 @@ def exercise_documents(page, url):
         page.locator(".activity").get_by_text("Read source", exact=False).wait_for()
         page.locator(".activity").get_by_role("link", name="guide.md", exact=False).click()
         page.get_by_text("Summary must contain text", exact=False).wait_for()
+        assert page.inner_text(".reading-output .reading-text") == "Project notes."
+        assert page.inner_text(".reading-output .reading-text strong") == "Project"
+        assert "Project guide and notes." in page.inner_text(".reading .passage")
+        page.locator(".reading-output a").click()
+        page.get_by_text("Merged summary", exact=True).wait_for()
+        assert page.locator(".reading-input .reading-text").first.inner_text() == "Project notes."
+        assert page.locator(".reading-input .reading-text strong").first.inner_text() == "Project"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.click("#board")
         page.locator(".document-progress").wait_for()
 
@@ -550,6 +565,9 @@ def exercise_reading(page, url):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         row.locator(".doc-task").first.click()
         page.get_by_text("Summary must contain text", exact=False).wait_for()
+        page.get_by_text("Section summary", exact=True).wait_for()
+        assert page.locator(".passage mark").count() == 3
+        assert "3 mentions of Dorothy" in page.inner_text(".reading-output")
         page.locator(".under a").click()
         panel.get_by_text("Collection summary").click()
         panel.locator(".doc-row[open] .doc-task").first.wait_for()
@@ -565,6 +583,24 @@ def exercise_reading(page, url):
         assert "The Wonderful Wizard of Oz.txt · 13 mentions" in report
         assert "The Marvelous Land of Oz.txt · 0 mentions" in report
         assert "Ozma of Oz.txt · 5 mentions" in report
+        page.click("#board")
+        page.locator('[data-task^="reading-"][data-task$=":doc-000005"] .open-task').first.click()
+        page.get_by_text("Merged summary", exact=True).wait_for()
+        assert "8 + 6 matches − 1 repeated = 13" in page.inner_text(".reading")
+        story = page.inner_text(".reading-output .reading-text")
+        assert "cyclone lifts the house" in story
+        with page.expect_download() as summary_download:
+            page.get_by_text("Download summary.txt", exact=False).click()
+        assert summary_download.value.suggested_filename == "summary.txt"
+        assert story in summary_download.value.path().read_text()
+        assert page.locator(".reading-input mark").all_text_contents() == ["2764", "2764"]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator(".reading-input a").last.click()
+        page.get_by_text("Section summary", exact=True).wait_for()
+        assert page.locator(".passage mark").count() == 6
+        page.locator(".reading-output a").click()
+        page.get_by_text("Merged summary", exact=True).wait_for()
+        assert "13 mentions" in page.inner_text(".reading-output")
         assert not errors, errors
     page.close()
 
@@ -672,7 +708,10 @@ def exercise_routing(page):
 
 @patch.dict(os.environ, {"MYRMIA_OPENJEV": "off"})
 def main():
-    exercise_invalid_downloads()
+    from tests.browser_runtime import chromium, fixture_browser_args
+
+    with fixture_browser_args():
+        exercise_invalid_downloads()
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as playwright:
         store = Store(tmp)
         controller = Controller(store)
@@ -682,15 +721,19 @@ def main():
         thread.start()
         ticker.start()
         try:
-            browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            browser = chromium(playwright)
             exercise_routing(browser.new_page())
             exercise_canvas(browser.new_page())
             exercise(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_first_worker(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_models(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_auto_draft(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
-            exercise_agent(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
-            exercise_planned_page(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
+            agent_page = browser.new_page()
+            with fixture_browser_args():
+                exercise_agent(agent_page, f"http://127.0.0.1:{server.server_port}")
+            planned_page = browser.new_page()
+            with fixture_browser_args():
+                exercise_planned_page(planned_page, f"http://127.0.0.1:{server.server_port}")
             exercise_documents(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_reading(browser.new_page(), f"http://127.0.0.1:{server.server_port}")
             exercise_large_collection(browser.new_page(), f"http://127.0.0.1:{server.server_port}")

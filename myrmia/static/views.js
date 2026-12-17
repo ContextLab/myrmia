@@ -1,3 +1,5 @@
+import * as markdownIt from "./markdown-it.min.js";
+import { drawTree, topology } from "./tree.js";
 export const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -6,6 +8,7 @@ export const esc = (value) =>
         c
       ],
   );
+const sourceText = (text) => esc(text).replace(/\r/g, "&#13;");
 export const money = (value) =>
   value == null ? "Unlimited" : "$" + value.toFixed(2);
 export const cap = (text) =>
@@ -17,29 +20,30 @@ const badge = (status, text = cap(status)) =>
 const demo = (run) =>
   /^csv-\d+$/.test(run.id) && run.title === "Instrument timeline";
 const name = (run) => esc(run.title || run.goal.split("\n")[0]);
-function formatted(text) {
-  const inline = (value) =>
-    esc(value)
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/`([^`]+)`/g, "<code>$1</code>");
-  const rows = [];
-  let list;
-  for (const line of text.split(/\r?\n/)) {
-    const item = line.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.+)/);
-    const kind = item ? (item[1] ? "ol" : "ul") : null;
-    if (list && list !== kind) rows.push(`</${list}>`);
-    if (kind && kind !== list)
-      rows.push(kind === "ol" ? `<ol start="${item[1]}">` : "<ul>");
-    list = kind;
-    if (item) rows.push(`<li>${inline(item[2])}</li>`);
-    else if (/^#{1,6} |^[^:]{1,55}:\s*$/.test(line))
-      rows.push(
-        `<strong class="section-title">${inline(line.replace(/^#+ /, ""))}</strong>`,
-      );
-    else if (line.trim()) rows.push(`<p>${inline(line)}</p>`);
-  }
-  if (list) rows.push(`</${list}>`);
-  return `<div class="prose">${rows.join("")}</div>`;
+// Vendored npm markdown-it 14.1.1 browser build. Never load model-supplied
+// resources or let a relative link navigate the local controller.
+const markdown = (globalThis.markdownit ?? markdownIt.default)({ html: false, breaks: true });
+markdown.validateLink = (url) => /^https?:\/\//i.test(url);
+// The board's content security policy disallows inline styles.
+for (const rule of ["th_open", "td_open"]) {
+  markdown.renderer.rules[rule] = (tokens, index, options, env, renderer) => {
+    const token = tokens[index];
+    const align = /^text-align:(left|right|center)$/.exec(token.attrGet("style"));
+    if (align) token.attrs[token.attrIndex("style")] = ["class", "align-" + align[1]];
+    return renderer.renderToken(tokens, index, options);
+  };
+}
+markdown.renderer.rules.image = (tokens, index, options, env, renderer) =>
+  markdown.utils.escapeHtml(
+    renderer.renderInlineAsText(tokens[index].children, options, env),
+  );
+markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
+  tokens[index].attrSet("rel", "noreferrer noopener");
+  tokens[index].attrSet("target", "_blank");
+  return renderer.renderToken(tokens, index, options);
+};
+export function formatted(text) {
+  return `<div class="prose">${markdown.render(String(text ?? ""))}</div>`;
 }
 function reviewNote(value) {
   if (!value || value === "Test this page in a browser and record the result.")
@@ -248,7 +252,7 @@ function card(t, project) {
   return `<article class="card ${t.status}" data-task="${esc(t.id)}" data-status="${esc(t.status)}"><a class="open-task" href="${runLink(t.run, t)}">
  <small>${esc(project ? t.run.id : t.role)}<span>${esc(t.phase)}</span></small>
  <h3>${esc(t.title)}</h3><p>${project && !t.root ? name(t.run) : t.root ? "Run owner" : t.document ? t.role : t.scripted ? "Local worker" : "Worker"} · ${esc(t.owner)}</p>
- <div class="summary">${esc(t.summary)}</div>
+ <div class="summary">${t.documentInfo && t.status === "done" ? (t.documentInfo.level ? "Read merged summary →" : "Read section summary →") : esc(t.summary)}</div>
  ${live ? `<div class="elapsed">Attempt ${t.count || 1} · <time data-start="${t.started}"></time></div>` : ""}</a>${project ? downloads(t, true) : ""}</article>`;
 }
 function lanes(tasks, grouped, project = false, view) {
@@ -312,12 +316,22 @@ export function projects(state, grouped, view) {
   const current = active.at(-1) || latest;
   const documentRuns = active.length ? active : latest ? [latest] : [];
   return `<div class="topline"><button class="text" data-action="history">Runs · ${state.runs.length} ⌄</button>
-    <div class="actions"><button data-action="reading" title="Find Dorothy in three Oz excerpts with offline Python workers">▶ Reading Oz</button><button data-action="feedback">▶ Watch live demo</button>${opening}</div></div>
+    <div class="actions"><button data-action="find">Search files</button><button data-action="reading" title="Find Dorothy in three Oz excerpts with offline Python workers">▶ Reading Oz</button><button data-action="feedback">▶ Watch live demo</button>${opening}</div></div>
     <h1>Project board</h1>
     <p class="lead">${active.length ? `${active.length} running · ` : ""}${current ? `${active.length ? "" : "Latest run · "}<a class="current-run" href="${runLink(current)}">${name(current)} →</a>` : "Try Reading Oz to follow three books, or watch the Feedback triage demo."}</p>
     ${documentRuns
       .reverse()
-      .map((r) => documentProgress(r, tasks, true, view))
+      .map((r) => {
+        const members = tasks.filter((t) => t.run_id === r.id);
+        return (
+          (members.some((t) => t.document || t.paged)
+            ? traceMap(r, members, view)
+            : "") +
+          (members.some((t) => t.paged)
+            ? ""
+            : documentProgress(r, tasks, true, view))
+        );
+      })
       .join("")}
     ${taskHeading(tasks, grouped, "All tasks")}${lanes(tasks, grouped, true, view)}
     ${!current ? welcome() : ""}`;
@@ -500,11 +514,188 @@ function documentProgress(run, tasks, project, view) {
   </section>`;
 }
 
+function sourceSpans(t) {
+  if (t.reading?.source_error)
+    return '<p class="alert">' + esc(t.reading.source_error) + '</p>';
+  const list = t.reading?.passages || [];
+  return list
+    .map(
+      (s) =>
+        `<details class="trace-source"><summary>${esc(s.file)}${s.reference ? " · via " + esc(s.reference) : ""} · bytes ${s.start.toLocaleString()}–${s.end.toLocaleString()} (end excluded)</summary><div class="reading-text passage">${sourceText(s.text)}</div></details>`,
+    )
+    .join("");
+}
+
+function historyPanel(t) {
+  const rows = t.reading?.history;
+  if (!rows?.length) return "";
+  return `<details class="trace-history"><summary>Evidence history · ${rows.length}${t.reading.more ? "+" : ""} reads</summary>
+  ${rows
+    .map((r) => {
+      const d = r.detail;
+      return `<div><small>${esc(r.attempt)} · ${esc(r.kind)}</small>
+      ${
+        r.version
+          ? `<p>${esc(r.producer)} · ${esc(r.version)}</p><div class="reading-text">${formatted(r.summary)}</div>`
+          : d.file
+            ? `<p>${esc(d.file)} · bytes [${d.start}, ${d.end})</p>`
+            : d.query !== undefined
+              ? `<p>“${esc(d.query)}” · ${d.hits} matches ${d.shown != null ? " · " + d.shown + " supplied to reader" : ""} ${d.complete === false ? "· incomplete scan" : ""}</p>`
+              : esc(r.producer)
+      }
+    </div>`;
+    })
+    .join("")}
+  ${t.reading.more ? "<p>First 100 reads shown. Use Run.trace to page through the rest.</p>" : ""}
+  </details>`;
+}
+
+function traceMap(run, tasks, view) {
+  const index = new Map(tasks.map((t) => [t.id, t]));
+
+  const selected = tasks.find(
+    (t) => encodeURIComponent(t.id) === view?.selected,
+  );
+  const current = selected || tasks.find(working) || tasks.find((t) => t.root);
+  if (!current || !tasks.some((t) => t.root)) return "";
+  const path = (t) => runLink(run) + "//" + encodeURIComponent(t.id);
+  const graph = topology(tasks);
+  const here = graph.nodes.get(current.id);
+  const groups = new Map();
+  for (const t of tasks.slice().sort((a, b) => a.id.localeCompare(b.id))) {
+    const d = t.documentInfo;
+    const label = t.root
+      ? "Answer"
+      : d?.stage === "Merge"
+        ? d.pass === 2
+          ? "Reconcile"
+          : "Combine"
+        : d?.stage || (d ? (d.level ? "Merge" : "Read") : "Subtasks");
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(t);
+  }
+  const strip = [...groups]
+    .map(([label, items]) => {
+      const target =
+        items.find(working) ||
+        items.find((t) => t.status !== "done") ||
+        items[0];
+      return `<a href="${path(target)}" class="${items.includes(current) ? "picked" : ""}"><b>${esc(label)}</b> ${finished(items)}/${items.length}
+      <progress value="${finished(items)}" max="${items.length}" aria-label="${esc(label)} completed"></progress></a>`;
+    })
+    .join("");
+  const neighbors = (label, list, side, children = false) =>
+    list.length
+      ? `<div class="trace-side ${side}"><small>${label} · ${list.length}</small>
+    ${limited(list, "trace:" + current.id + label, view, ({ t, reason }) => `<div><a href="${path(t)}" class="trace-node ${t.status}"><b>${esc(t.title)} ↗</b><span>${esc(reason || t.phase)}</span></a>${children && t.summary_text != null ? summaryText(t) : ""}</div>`)}
+    </div>`
+      : "";
+  const packed = current.events.findLast((e) => e.type === "evidence_packed");
+  const earlier = index.get(current.reading?.earlier);
+  const calls = tasks.flatMap((t) =>
+    t.events.filter((e) => e.type === "document_call"),
+  );
+  const tokens = calls.every(
+    (e) =>
+      Number.isFinite(e.prompt_tokens) && Number.isFinite(e.completion_tokens),
+  )
+    ? calls.reduce((sum, e) => sum + e.prompt_tokens + e.completion_tokens, 0)
+    : null;
+  const usage = calls.length
+    ? ` · ${calls.length} model call${calls.length === 1 ? "" : "s"}${tokens === null ? "" : " · " + tokens.toLocaleString() + " total tokens"}`
+    : "";
+  const scans = current.events.filter((e) => e.type === "document_scan");
+
+  const activity = tasks
+    .flatMap((t) =>
+      t.events
+        .filter((e) => e.type === "evidence_packed")
+        .map((e) => ({ e, t })),
+    )
+    .sort((a, b) => a.e.id - b.e.id);
+  const chart = activity.length
+    ? `<div class="trace-activity">
+    <small>Evidence per attempt · ${activity.length > 48 ? "last 48 of " : ""}${activity.length}</small>
+    <div class="trace-bars">${activity
+      .slice(-48)
+      .map(({ t, e }) => {
+        const description =
+          t.title +
+          " · " +
+          e.evidence.toLocaleString() +
+          " / " +
+          e.ceiling.toLocaleString() +
+          (e.tokenizer === "bytes" ? " estimated tokens" : " tokens");
+        return `<a title="${esc(description)}" aria-label="${esc(description)}" href="${path(t)}" class="${current.id === t.id ? "picked" : ""}">
+       <svg viewBox="0 0 10 30" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="10" y="${30 - (30 * e.evidence) / e.ceiling}" height="${(30 * e.evidence) / e.ceiling}" rx="1"/></svg></a>`;
+      })
+      .join("")}</div>
+    <small>Share of evidence allowance</small></div>`
+    : "";
+  const meter = packed
+    ? `<div class="trace-meter"><span>Evidence · ${packed.evidence.toLocaleString()} / ${packed.ceiling.toLocaleString()} ${packed.tokenizer === "bytes" ? "estimated tokens" : "tokens"}</span>
+    <meter min="0" max="${packed.window}" value="${packed.evidence}" aria-label="Evidence in context"></meter><small>${packed.window.toLocaleString()} context window</small></div>`
+    : "";
+  return `<section class="panel trace-map" aria-label="Reading trace">
+    <div class="doc-heading"><h2>Reading trace</h2><button data-action="find" data-run="${esc(run.id)}">Find exact text</button><span aria-live="polite">${run.status === "running" ? "Live · " : ""}${finished(tasks)} of ${tasks.length} tasks done${usage}</span></div>
+    ${current.worker_id === "freight-reader" ? `<p>Offline Python rules · Change only part 8 to compare decisions. <button data-action="freight" data-category="${run.title.endsWith("A") ? "B" : "A"}">Run class ${run.title.endsWith("A") ? "B" : "A"} ↗</button></p>` : ""}
+    <div class="trace-workspace">
+      <div class="tree-panel">
+        ${drawTree(graph, current, path, esc)}
+        <div class="trace-strip">${strip}</div>${chart}
+      </div>
+      <div class="tree-inspector">
+      <div class="trace-center"><small>${selected ? "Selected node" : "Following activity"}</small><a href="${runLink(run, current)}" class="trace-node selected ${current.status}"><b>${esc(current.title)} ↗</b><span>${esc(current.phase)}</span></a>
+      ${meter}</div>
+      <div class="trace-actions"><a href="${path(current)}">${selected ? "Selected" : "Inspect this task"} · ${esc(current.role)}</a>
+       ${selected ? `<a href="${runLink(run)}">Follow activity ↗</a>` : ""}
+       <a href="${runLink(run, current)}">Open card →</a></div>
+    <div class="trace-detail">
+    ${
+      selected
+        ? `<div class="trace-answer">
+       ${earlier?.summary_text != null ? `<div class="trace-comparison"><div><a href="${path(earlier)}">First reading ↗</a>${summaryText(earlier)}</div><div><b>Rereading</b>` : ""}
+       ${current.summary_text != null ? summaryText(current) : current.status === "done" ? formatted(current.checks.at(-1)?.observed || "") : esc(current.summary)}
+       ${earlier?.summary_text != null ? "</div></div>" : ""}
+       </div>`
+        : ""
+    }
+      ${neighbors("Children", here.children, "from", true)}
+      ${neighbors("Parent", here.parent ? [here.parent] : [], "to")}
+      ${neighbors(
+        "Additional inputs",
+        here.incoming.map((e) => ({
+          t: e.source.t,
+          reason: [...e.labels].join(", "),
+        })),
+        "from",
+      )}
+      ${neighbors(
+        "Also used by",
+        here.outgoing.map((e) => ({
+          t: e.target.t,
+          reason: [...e.labels].join(", "),
+        })),
+        "to",
+      )}
+     ${
+       selected
+         ? `<div class="trace-evidence">
+       ${sourceSpans(current)}${historyPanel(current)}${current.reading?.passage != null ? `<details><summary>Original passage</summary><div class="reading-text passage">${sourceText(current.reading.passage)}</div></details>` : ""}
+       ${scans.map((s) => `<p>“${esc(s.query)}” · ${s.hits} matches · ${s.complete ? "scan complete" : "more pages available"}</p>`).join("")}
+     </div>`
+         : ""
+     }
+     </div></div></div>
+  </section>`;
+}
+
 export function board(run, tasks, grouped, view) {
   const active = run.status === "running";
   const halting = tasks.some((t) => t.status === "halting");
   return `<div class="topline">${breadcrumb(run)}<div class="actions">${continueButton(run, tasks)}${active ? '<button class="text" data-action="halt">Halt run</button>' : '<button data-action="replay">▶ Replay activity</button>'}${opening}</div></div>
  <h1>${name(run)}</h1>${brief(run.title || run.goal.includes("\n") ? run.goal : run.check_spec || "Run overview")}
+ <div class="run-totals">
  ${downloads(tasks.find((t) => t.root))}
  <section class="panel metrics">
  ${
@@ -515,9 +706,10 @@ export function board(run, tasks, grouped, view) {
  }
  <div><small>Calls used</small>${run.calls_made}${run.max_calls === null ? " · Unlimited" : " of " + run.max_calls}</div>
  <div><small>${active ? "Time left" : "Run status"}</small>${active ? '<span id="timer">—</span>' : halting ? "Halting" : cap(run.status)}</div>
- </section>
+ </section></div>
  ${run.error ? `<p class="alert">${esc(run.error)}</p>` : ""}
- ${documentProgress(run, tasks, false, view)}
+ ${tasks.some((t) => t.document || t.paged) ? traceMap(run, tasks, view) : ""}
+ ${!tasks.some((t) => t.paged) ? documentProgress(run, tasks, false, view) : ""}
  ${run.id.startsWith("feedback-") ? feedbackProgress(run, tasks) : ""}
  ${taskHeading(tasks, grouped, "Task board")}${lanes(tasks, grouped, false, view)}`;
 }
@@ -576,7 +768,13 @@ function timeline(t, example) {
     if (event.type === "continued")
       add("Continued", "Previous status · " + cap(event.previous));
     if (event.type === "document_lookup") {
-      const link = runLink(t.run, { id: t.run.id + ":" + event.node });
+      const indexed = /^(doc-\d+)-(\d+)$/.exec(event.node);
+      const target = indexed?.[1] === "doc-000000"
+        ? t.run.root_task_id
+        : t.run.id + ":" + (indexed?.[1] || event.node);
+      const link = indexed
+        ? runLink(t.run) + "//" + encodeURIComponent(target) + "/" + indexed[2]
+        : runLink(t.run, { id: target });
       entries.push(
         `<li class="checking"><b>Read ${esc(event.kind)} · ${esc(event.bytes)} bytes</b><p><a href="${link}">${esc(event.source)} ↗</a></p></li>`,
       );
@@ -700,6 +898,114 @@ function timeline(t, example) {
   return entries.join("");
 }
 
+function summaryText(t, repeated = new Set()) {
+  if (t.summary_text == null)
+    return `<p>${t.status === "done" ? "Saved summary unavailable." : "No published summary yet."}</p>`;
+  if (!t.oz) return `<div class="reading-text">${formatted(t.summary_text)}</div>`;
+  return t.oz
+    .map(
+      ({ file, offsets, story }) =>
+        `<div class="reading-matches">
+      ${t.oz.length > 1 ? `<strong>${esc(file)}</strong>` : ""}
+      <div class="reading-text">${esc(story)}</div>
+      ${
+        offsets.length
+          ? `<details ${repeated.size ? "open" : ""}>
+        <summary>${offsets.length} ${offsets.length === 1 ? "mention" : "mentions"} of Dorothy</summary>
+        <p>Byte offsets from 0 · ${offsets.map((n) => (repeated.has(file + ":" + n) ? `<mark title="Repeated in another input">${esc(n)}</mark>` : esc(n))).join(", ")}</p>
+      </details>`
+          : "<p>0 mentions of Dorothy</p>"
+      }
+    </div>`,
+    )
+    .join("");
+}
+
+function readingPanel(run, t, tasks) {
+  if (!t.reading) return "";
+  const { children, passage, source_error } = t.reading;
+  const byId = new Map(tasks.map((child) => [child.id, child]));
+  const parent = byId.get(t.parent_id);
+  const inputs = children.map((key) => byId.get(key)).filter(Boolean);
+  const meta = t.documentInfo;
+  const oz = t.oz;
+  let context = "";
+  if (t.reading.passages?.length || (t.paged && source_error)) {
+    context = `<div class="reading-context"><h3>Original evidence</h3>${sourceSpans(t)}${inputs.map((child) => `<h3><a href="${runLink(run, child)}">Input summary ↗</a></h3>${summaryText(child)}`).join("")}</div>`;
+  } else if (meta && !meta.level && meta.start != null && meta.end != null) {
+    const text = sourceText(passage);
+    context = `<div class="reading-context">
+      <div class="doc-heading"><h3>Original passage</h3><span>Bytes ${meta.start + 1}–${meta.end}</span></div>
+      ${
+        passage == null
+          ? `<p>${esc(source_error || "Passage unavailable.")}</p>`
+          : `<div class="reading-text passage">${oz ? text.replace(/\bDorothy\b/g, "<mark>Dorothy</mark>") : text}</div>`
+      }
+    </div>`;
+  } else if (inputs.length || meta) {
+    const repeated = new Set();
+    let explanation = "";
+    if (meta) {
+      explanation =
+        "The worker was asked to combine these summaries in order and remove overlap.";
+      const matches = inputs.map((child) => child.oz);
+      if (oz && matches.length && matches.every(Boolean)) {
+        const seen = new Set();
+        for (const { file, offsets } of matches.flat()) {
+          for (const n of offsets) {
+            const key = file + ":" + n;
+            if (seen.has(key)) repeated.add(key);
+            seen.add(key);
+          }
+        }
+        const count = (matches) =>
+          matches.reduce((total, { offsets }) => total + offsets.length, 0);
+        const counts = matches.map(count);
+        const repeats = counts.reduce((a, b) => a + b, 0) - count(oz);
+        explanation = `${counts.join(" + ")} matches${repeats ? " − " + repeats + " repeated" : ""} = ${count(oz)} distinct mentions. The reader counts each byte offset once per book. ${meta.file ? "It joins the scene notes in order." : "It keeps the opening sentence from each book."}`;
+      } else if (
+        t.worker_id === "feedback-demo" ||
+        t.worker_id === "feedback-live"
+      ) {
+        explanation =
+          "The reader keeps one record per cohort ID, even when a comment appears in overlapping sections.";
+      }
+    }
+    const label = (child) => {
+      const prefix = meta?.file && meta.file + " · ";
+      return prefix && child.title.startsWith(prefix)
+        ? child.title.slice(prefix.length)
+        : child.title;
+    };
+    context = `<div class="reading-context">
+      <h3>${meta ? (t.status === "done" ? "How the summaries were combined" : "Summaries to combine") : "Document summary"}</h3>
+      ${explanation ? `<p>${esc(explanation)}</p>` : ""}
+      <div class="reading-inputs">${inputs
+        .map(
+          (child, i) => `
+        <div class="reading-input">
+          <div class="doc-heading"><a href="${runLink(run, child)}">${meta ? i + 1 + ". " : ""}${esc(label(child))}&nbsp;→</a>
+          ${child.status === "done" ? "" : badge(child.status, child.phase)}</div>
+          ${summaryText(child, repeated)}
+        </div>`,
+        )
+        .join("")}</div>
+    </div>`;
+  }
+  return `<section class="panel reading" aria-label="Document reader">
+     ${
+       meta || t.summary_text != null
+         ? `<div class="reading-output"><div class="doc-heading">
+       <h2>${!meta ? "Answer" : meta.level ? "Merged summary" : "Section summary"}</h2>
+       ${parent ? `<a href="${runLink(run, parent)}">${parent.document ? "Open next merge" : "Open final task"} →</a>` : ""}
+     </div>${summaryText(t)}</div>`
+         : ""
+     }
+     ${context}
+     ${oz ? '<p class="reading-credit">Offline demo · Reviewed scene notes accompany the passages. Python counts mentions and combines the notes.</p>' : ""}
+  </section>`;
+}
+
 export function detail(run, t, tasks) {
   const example = demo(run) && t.root;
   const expected = t.expected && JSON.parse(t.expected);
@@ -707,7 +1013,7 @@ export function detail(run, t, tasks) {
     .map(
       (c, i) => `<tr>
  <td>${link(run, c.files?.[0], (example ? "report" : "output") + " v" + (i + 1)) || "v" + (i + 1)}</td>
- <td>${esc(c.browser || c.type === "test_requested" ? "See browser activity" : c.observed || c.evidence)}</td>
+ <td>${c.browser || c.type === "test_requested" ? "See browser activity" : (t.document || t.summary_text != null) && c.passed ? esc(c.evidence) : !expected && !t.check_cmd && !example && c.observed ? formatted(c.observed) : esc(c.observed || c.evidence)}</td>
  <td>${c.passed === null ? badge("ready", "Unchecked") : c.passed ? badge("done", "Passed") : badge("blocked", c.type === "test_requested" ? "Needs testing" : "Failed")}</td></tr>`,
     )
     .join("");
@@ -736,6 +1042,9 @@ export function detail(run, t, tasks) {
  ${(controls && !["blocked", "halting", "halted"].includes(t.status)) || (t.status === "blocked" && run.status === "running") ? '<button data-action="guide">Guide</button>' : ""}
  ${run.status === "running" && !["done", "halting", "halted", "failed"].includes(t.status) ? '<button class="danger" data-action="halt">Halt</button>' : ""}</div></div>
  <div class="heading"><h1>${esc(t.title)}</h1>${badge(t.status)}</div>
+ ${t.document || t.paged ? `<a class="doc-result" href="${runLink(run)}//${encodeURIComponent(t.id)}">Trace inputs and uses →</a>` : ""}
+ ${readingPanel(run, t, tasks)}
+ ${historyPanel(t)}
  ${downloads(t)}
  ${
    t.status === "needs_test"

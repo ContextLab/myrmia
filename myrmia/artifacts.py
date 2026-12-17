@@ -1,10 +1,20 @@
 """Keep inputs and candidate versions separate from mutable task workspaces."""
 
 import csv
-import filecmp
 import io
 import shutil
 from pathlib import Path
+
+
+def same_content(left, right):
+    """Compare current bytes even when an edit preserves file size and mtime."""
+    if not right.is_file() or left.stat().st_size != right.stat().st_size:
+        return False
+    with left.open("rb") as a, right.open("rb") as b:
+        while chunk := a.read(65536):
+            if chunk != b.read(len(chunk)):
+                return False
+        return not b.read(1)
 
 
 def apply_edits(original, text):
@@ -133,10 +143,7 @@ def save_version(root, task, attempt, content):
                 or not src.is_file()
                 or any(part.startswith(".") for part in rel.parts)
                 or src.name.startswith("child-")
-                or (
-                    (original := root / "inputs" / task["id"] / rel).exists()
-                    and filecmp.cmp(src, original, shallow=False)
-                )
+                or same_content(src, root / "inputs" / task["id"] / rel)
             ):
                 continue
             dest = folder / rel

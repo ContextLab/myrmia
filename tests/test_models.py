@@ -557,6 +557,7 @@ class ModelActions(unittest.TestCase):
                 )
             )
         rid = run["id"]
+        self.assertEqual(run["calls_reserved"], run["calls_made"])
         attempt = self.store.list_attempts(run_id=rid)[0]["id"]
 
         def check(source, rubric, ask, report, stopped):

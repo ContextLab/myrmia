@@ -51,6 +51,42 @@
     });
   }
 
+  if (el("count-metric")) {
+    tableChart("count", {
+      table: "count-results",
+      styles: [llamaPlan, llamaPlan],
+      metrics: [
+        {
+          column: 2,
+          label: "Exact answers",
+          note: "The same 256 questions went to both settings. A missing answer counts as incorrect.",
+        },
+        {
+          column: 1,
+          label: "All facts visible",
+          note: "The fourth article supplied the last missing evidence for 14 questions. The model still had to use it correctly.",
+        },
+        {
+          column: 3,
+          label: "Answer and evidence",
+          note: "The model had to give the exact answer and cite every required sentence with no extra citations.",
+        },
+        {
+          column: 4,
+          label: "Joint F1",
+          ...f1,
+          note: "This score gives partial credit for answering and citing the right sentences together.",
+        },
+        {
+          column: 6,
+          label: "Reported tokens",
+          lower: true,
+          note: "Each setting made 256 calls. The totals include prompt and response tokens on calls that reported usage.",
+        },
+      ],
+    });
+  }
+
   if (el("passage-metric")) {
     tableChart("passage", {
       table: "passage-results",

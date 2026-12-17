@@ -1,5 +1,6 @@
 """Compare a local specialist to a larger server on the frozen fresh questions."""
 
+from benchmarks import study_gate
 import json
 import time
 from myrmia.workers.openai_compat import _post_json
@@ -10,6 +11,7 @@ MODEL = "qwen4:35b-a3b-bf16"
 
 
 def call(port, model, prompt, limit=1, context=32768):
+    study_gate.legacy_entry("server.call")
     body = dict(
         model=model,
         messages=[dict(role="user", content=prompt)],
@@ -34,6 +36,7 @@ def call(port, model, prompt, limit=1, context=32768):
 
 
 def collect(port, folder, path):
+    study_gate.legacy_entry("server.collect")
     with path.open("x") as out:
         for d, key, q, choices, _ in confirm.cases(folder):
             a = call(port, MODEL, frontier.prompt(q, choices, False)[0])

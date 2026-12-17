@@ -10,6 +10,12 @@ from myrmia import ConfidenceGate
 
 
 class Cascade(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, CASCADE
+
+        archived_functions(self, CASCADE)
+
     def test_scores_use_label_token_and_printed_number(self):
         tokens = ["2", " N", "\n", "1", " P"]
         items = [dict(token=t, logprob=0 if t == " P" else -1) for t in tokens]

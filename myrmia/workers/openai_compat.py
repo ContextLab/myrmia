@@ -131,6 +131,21 @@ def lookup_message(request, content, budget):
     if len(content.encode()) > 600:
         raise ValueError("Lookup request too long")
     args = json.loads(content.removeprefix("LOOKUP").strip())
+    if request.scan:
+        if (
+            not isinstance(args, dict)
+            or set(args) - {"query", "kind", "cursor"}
+            or not isinstance(args.get("query"), str)
+            or not args["query"].strip()
+        ):
+            raise ValueError("Supply a literal query and optional kind or cursor")
+        result = request.scan(**args, limit=1)
+        lines = [f"[{r['file']} @ byte {r['start']}] {r['text']}" for r in result["rows"]]
+        if result["cursor"]:
+            lines.append(
+                "Scan incomplete. Continue with the same query and cursor " + result["cursor"]
+            )
+        return "\n".join(lines) or "No literal match in this snapshot."
     if not isinstance(args, dict) or set(args) - {
         "query",
         "kind",
@@ -215,7 +230,27 @@ class OpenAICompatWorker(Worker):
         window = request.meta.get("document_window")
         lookups = request.meta.get("lookups", 0)
         token_limit = request.max_output_tokens
-        if window and lookups and request.lookup and window - len(prompt.encode()) >= 1250:
+        budget = request.meta.get("budget")
+        evidence_tokens = request.meta.get("evidence_tokens", 0)
+        if (
+            budget
+            and request.scan
+            and lookups
+            and request.meta.get("allow_scan")
+            and budget.ceiling - evidence_tokens >= 600
+        ):
+            prompt += (
+                '\nIf a definition is missing, reply only with LOOKUP {"query":"literal phrase"} '
+                "to search original files. Case sensitive. Optional cursor continues an incomplete scan. "
+                "Otherwise answer directly."
+            )
+        elif (
+            not budget
+            and window
+            and lookups
+            and request.lookup
+            and window - len(prompt.encode()) >= 1250
+        ):
             if request.meta.get("section"):
                 prompt += (
                     "\nSummarize the passage even if the owner requests a lookup. "
@@ -249,6 +284,8 @@ class OpenAICompatWorker(Worker):
             "temperature": request.temperature,
             "stream": False,
         }
+        if budget and request.meta.get("section") and not self.provider:
+            payload["stop"] = ["\n\n"]
         if self.provider and self.provider != "ssh":
             payload.pop("temperature")
             if self.provider == "openai":
@@ -274,6 +311,13 @@ class OpenAICompatWorker(Worker):
         calls = 0
         last_error = ""
         while True:
+            if budget:
+                try:
+                    if use_tools or image:
+                        raise ValueError("Paged jobs require text-only requests")
+                    rendered = budget.check(messages, token_limit, evidence_tokens)
+                except (ValueError, OSError) as exc:
+                    return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
             remaining = request.timeout_s - (time.time() - started)
             if remaining <= 0 or (calls and not request.meta.get("next_round", lambda: True)()):
                 return WorkerResult(
@@ -394,6 +438,8 @@ class OpenAICompatWorker(Worker):
                         error="Local reviewer echoed image data. Request a text response.",
                         meta={"retryable": False},
                     )
+            if budget and request.meta.get("record_usage") and isinstance(data, dict):
+                request.meta["record_usage"](data.get("usage") or {}, evidence_tokens, rendered)
             latency = round(time.time() - started, 3)
             try:
                 choice = data["choices"][0]
@@ -433,14 +479,20 @@ class OpenAICompatWorker(Worker):
                         + evidence
                         + "\nUse the evidence to finish your assigned task."
                     )
-                    if window - len(prompt.encode()) < 1100 or not lookups:
+                    if budget:
+                        evidence_tokens += budget.count(evidence)
+                    if (not budget and window - len(prompt.encode()) < 1100) or not lookups:
                         lookups = 0
                         prompt += "\nAnswer now without another lookup."
                     messages[0] = {"role": "user", "content": prompt}
                     token_key = (
                         "max_completion_tokens" if self.provider == "openai" else "max_tokens"
                     )
-                    payload[token_key] = min(token_limit, window - len(prompt.encode()) - 256)
+                    payload[token_key] = (
+                        token_limit
+                        if budget
+                        else min(token_limit, window - len(prompt.encode()) - 256)
+                    )
                     request.meta["lookup_round"] = True
                     continue
                 if not content.strip() and not wrote_file:

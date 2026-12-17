@@ -14,6 +14,12 @@ from tests.test_models import reply
 
 
 class Needles(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, NEEDLES
+
+        archived_functions(self, NEEDLES)
+
     def test_questions_have_independent_evidence_in_the_archive(self):
         corpus = novels(True)
         self.assertEqual(len(corpus), 14)

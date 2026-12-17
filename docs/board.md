@@ -4,16 +4,54 @@
 
 ## Watch three books being read
 
-Choose **Reading Oz** on the project board. A local Python worker searches the opening excerpts of three Oz novels for Dorothy’s name. The demo runs offline and pauses briefly between tasks so you can watch it work.
+Choose **Reading Oz** on the project board. A local Python worker searches the opening excerpts of three Oz novels for Dorothy’s name. The demo runs offline and pauses briefly between tasks so you can watch it work. Each section has a short, reviewed scene note tied to the exact passage. The reader counts the mentions at run time, combines the notes in order and removes duplicate matches. It makes no model calls.
 
 ![Reading Oz with eight document tasks complete. Two sections of Ozma of Oz are running and its merges are waiting for inputs.](assets/reading.png)
 
 1. In **Document processing**, expand **01 The Wonderful Wizard of Oz.txt** with a click or the Enter key. Each section lists its byte range, status and assigned worker. The first two ranges overlap. The reader records the positions of matching words so the merge can remove duplicates.
-2. Select a section to open its task. Check **Activity** and the saved summary. Choose **Task board** to see every file and merge for this run.
-3. Expand **Collection summary** to follow the last two merges. The 17 document tasks cover nine sections and eight merges. A separate final task checks the merged counts against the unsplit excerpts.
-4. Choose **Review result and sources** and download `references.txt`. The excerpts contain 13, zero and five mentions respectively. The report includes the first match from each excerpt where Dorothy appears.
+2. Click **section 3** in the list or on its task card. **Section summary** describes how Dorothy tries to reach the cellar. Expand **6 mentions of Dorothy** to see where the matches occur. Read the original passage below it. Each occurrence of Dorothy’s name is highlighted.
+3. Click **Open next merge**. The first two sections contributed eight matches and the third contributed six. Both inputs include byte offset 2764, highlighted in each list. The reader counts that mention once, giving **13 distinct mentions**. Click either input title to follow it back to its sources. **Download summary.txt** saves the same narrative, count and positions as plain text.
+4. Follow **Open next merge** through the collection, which keeps the opening sentence from each book. Then choose **Open final task** to download `references.txt`. The 17 document tasks cover nine sections and eight merges. A separate final task checks the counts against the unsplit excerpts. The three books have 13, zero and five mentions respectively. The report includes the first match from each excerpt where Dorothy appears.
+
+![The Wizard of Oz summary with both inputs. Offset 2764 is highlighted in both, showing why fourteen matches give thirteen distinct mentions.](assets/reading-merge.png)
 
 The counts cover only these excerpts. See [how a reader follows clues across all 14 Oz novels](discovery.md) or try the [Oz retrieval benchmark](benchmark.md).
+
+## Follow a reading decision as it changes
+
+Choose **New run → Trace a shipment → Run class B**. Eight short files describe two depots, their checks and a glossary. In the **Reading trace**, click **Root** to read the final answer and both child summaries. Solid lines show the task hierarchy. Dashed arrows show additional inputs such as a shared summary, a passage found by searching or a clause from another branch. They point from the source to its consumer. Click a node to follow its parent, children and other connections. Click a filename below an extraction to open that exact range. Use **+**, **−** and **Fit** to navigate a large tree, or toggle **cross-links** to isolate the hierarchy.
+
+Choose **Find exact text** and enter `Chilled food is class`. The result links to the original extraction. To [search large files directly](paged.md#what-exact-retrieval-guarantees), choose **Search files** on the project board.
+
+A selection remains pinned while new summaries arrive. **Follow activity** returns to the running task. The evidence bars show how much of each attempt’s initial evidence allowance the worker received. They are separate from total billed tokens.
+
+Expand the filename to read a passage at its original byte range. **Evidence history** includes previous attempts and the summary versions they read. Switch to **Run class A** to repeat the experiment after changing only the definition in part 8. This example uses local Python rules. It makes no inference requests. The board counts each scripted task as a call.
+
+Select **Revisit** to compare the first reading with the second. In this local Qwen run the first summary flagged two missing rules. The reader followed the references, retrieved the rules and the glossary, then approved West. Expand the last passage to check the class definition. The top of the trace shows the number of model responses and, when the worker reports usage, total prompt and completion tokens.
+
+![Reading trace comparing Qwen’s two readings of the shipment rules. The second has direct evidence from parts 6, 7 and 8.](assets/reading-trace.png)
+
+For your own text files, expand **Reading strategy**, select the experimental reader, and set the evidence percentage and active context or use a local llama.cpp tokenizer. [Read about the two passes and their limitations](paged.md).
+
+## Trace an answer to the original text
+
+Choose **Reader** in the navigation bar. Select **Evidence · short answer** for a question or **Evidence · sectioned report** for a longer reading. Add the UTF-8 files in reading order. Preview stores and checks the upload locally. It does not contact the model. Review the call estimates, time and disk limits and verification choice before starting. The estimates can increase when a claim needs extra checks. Start authorizes the [evidence reader](evidence.md) to install missing components on demand and run locally.
+
+**Local receipt replay** is the default verification mode. For an optional Lean check, choose **Delivery** to check the transfer of inputs or **Closure** to include recorded support dependencies. A short answer task also allows **Unresolved only**, which can release a diagnostic but cannot publish an answer. The kernel and compiled checker have different trust assumptions. The compiled checker also relies on its compiler and runtime. Open **Verification details** after the run to see which check succeeded and what it assumed.
+
+1. Watch **Model coverage**. Each file has its own byte count, even when two names match. Choose **All ranges** to inspect gaps. Select a node to follow its reading through the tree. Dashed links show additional reads. Zoom and node selection survive a reload.
+2. Open **Inspect the evidence ledger**. **Searches** shows pending and answered inquiries. **Exchanges** links a scratchpad request to the calls that answered it. **Calls** includes retries. The number on a button identifies a call attempt. Its detail also shows the logical turn and token counts when available.
+3. In a published result, select the decision beneath an assertion. If an assertion spans several sentences, **Trace a sentence** opens their shared decision. Open the proposal and support check to compare the candidate, its premises and the exact model prompt. **Dissent** lists challenged and unsupported decisions. **Conflicts** links incompatible relations when the controller recorded them.
+4. Select a document range to see the original text. The first byte is included and the last is excluded. Follow **Used by** back through the calls that read that passage. An input can provide context without becoming a citation. Use the decision’s **Support** list to see what was cited.
+5. Download the Markdown result and **manifest.json**. The manifest maps UTF-8 byte intervals in the download to assertion text, decision IDs and source ranges, with SHA-256 digests for each rendered assertion and the whole file. Large results open a few assertions at a time. The download includes the entire published result.
+
+Delivery and verification checks cannot establish whether the model interpreted the evidence correctly. A paused run can show the work so far. An unresolved run offers a diagnostic download and withholds the answer. The board rechecks the saved outcome before showing a publication or starting a download.
+
+## Read summaries on your own project
+
+Open a section card to compare the full published summary with its original passage. A merge card shows the combined text and the input summaries in the order the worker received them. Open an input to trace a claim back to a source. For a shared summary, start with **Document summary** on the task that used it.
+
+The panel updates as workers finish. When a task reopens, the previous summary stays in its check history until a new version passes. A changed or missing source is flagged. A length check alone cannot establish that a summary is accurate.
 
 ## Inside Feedback triage
 

@@ -1,5 +1,6 @@
 """One-pass, locally scored retrieval benchmark over Baum's fourteen Oz novels."""
 
+from benchmarks import study_gate
 import argparse
 import json
 import re
@@ -102,6 +103,7 @@ MODES = ("digest", "agent", "guided", "attached")
 
 def summarize(request):
     """Build a query-independent extractive digest without using the test questions."""
+    study_gate.legacy_entry("needles.summarize")
     if not request.meta["section"]:
         Path(request.workspace, "index.txt").write_text("Index ready")
         return "Index ready"
@@ -115,6 +117,7 @@ def summarize(request):
 
 
 def index(client, files):
+    study_gate.legacy_entry("needles.index")
     job = Job(
         "Preserve the beginning and end of each passage.",
         client.scripted("index", summarize),
@@ -179,6 +182,7 @@ def score(case, response, passages):
 
 def trial(worker, run, digest, question, mode):
     """Keep the model blind to the scoring key. Record the text actually provided."""
+    study_gate.legacy_entry("needles.trial")
     passages = []
     searches = []
 
@@ -258,6 +262,7 @@ def trial(worker, run, digest, question, mode):
 
 
 def main():
+    study_gate.legacy_entry("needles.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lm-studio", metavar="MODEL")
     parser.add_argument("--ollama", metavar="MODEL")
@@ -311,4 +316,5 @@ def main():
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("needles.main")
     main()

@@ -1,12 +1,14 @@
 """Offline tests for the article search, evidence audit and paired replay."""
 
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock
 
-from benchmarks import hotpot, passage
+from benchmarks import article_count, hotpot, passage
 from myrmia import Client, WorkerResult, select_articles
 
 ASSETS = Path(__file__).resolve().parents[1] / "docs/assets"
@@ -27,6 +29,12 @@ def example():
 
 
 class Passage(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, PASSAGE
+
+        archived_functions(self, PASSAGE)
+
     def test_public_article_selection(self):
         articles = {
             "Lakes": "The park has several lakes.",
@@ -61,6 +69,44 @@ class Passage(unittest.TestCase):
             self.assertEqual(passage.retrieve(client, row["question"], row["context"]), selected)
         visible = passage.evidence(row["context"], selected)
         self.assertEqual(visible["I1"], ("Port", 1, "It is in Westland."))
+
+    def test_paired_article_count_replays_exact_prompts_and_rejects_wrong_arm(self):
+        rows = [example(), dict(example(), id="second")]
+        model = Mock()
+        model.run.return_value = WorkerResult(
+            ok=True,
+            content="Evidence [E1,I1].\nAnswer: Westland",
+            usage={"total_tokens": 27, "prompt_tokens": 20, "completion_tokens": 7},
+        )
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()):
+            path = Path(folder, "paired.jsonl")
+            article_count.collect(rows, path, model)
+            calls = list(map(json.loads, path.read_text().splitlines()))
+            self.assertEqual([len(c["selected"]) for c in calls], [3, 4, 4, 3])
+            for call, recorded in zip(model.run.call_args_list, calls, strict=True):
+                request = call.args[0]
+                self.assertEqual(request.temperature, 0)
+                self.assertEqual(request.max_output_tokens, 128)
+                self.assertEqual(
+                    request.prompt,
+                    passage.linked_prompt(
+                        rows[0]["question"],
+                        passage.evidence(rows[0]["context"], recorded["selected"]),
+                    ),
+                )
+            groups = article_count.replay(rows, path)
+            self.assertEqual(
+                article_count.paired_usage(groups), dict(questions=2, three=54, four=54)
+            )
+            groups["four"][0]["calls"][0]["usage"] = {}
+            self.assertEqual(
+                article_count.paired_usage(groups), dict(questions=1, three=27, four=27)
+            )
+            self.assertEqual(article_count.coverage_changes(groups)[("already complete", 0)], 2)
+            for invalid in (calls[:-1], [calls[1], calls[0], *calls[2:]], calls + [calls[0]]):
+                path.write_text("".join(json.dumps(row) + "\n" for row in invalid))
+                with self.assertRaises(ValueError):
+                    article_count.replay(rows, path)
 
     def test_exact_original_prompt_and_matched_control(self):
         row = example()

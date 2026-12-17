@@ -53,6 +53,16 @@ def cmd_chat(args):
             pass
 
 
+def cmd_find(args):
+    from .exact import find_exact, extract_value
+
+    if args.value:
+        print(extract_value(args.input, args.query, until=args.until))
+    else:
+        for match in find_exact(args.input, args.query):
+            print(json.dumps(match, ensure_ascii=False))
+
+
 def cmd_ask(args):
     from .prompt import ask
     from pathlib import Path
@@ -337,6 +347,14 @@ def build_parser():
     jev = sub.add_parser("openjev", help="check or prepare the local decision model")
     jev.add_argument("action", choices=("status", "install"), default="status", nargs="?")
     jev.set_defaults(func=cmd_openjev)
+    find = sub.add_parser("find", help="scan whole files for a literal without a model")
+    find.add_argument("query")
+    find.add_argument("input", nargs="+")
+    find.add_argument("--value", action="store_true", help="extract text following a unique marker")
+    find.add_argument(
+        "--until", default="\n", help="required closing delimiter for --value (default newline)"
+    )
+    find.set_defaults(func=cmd_find)
     ask = sub.add_parser("ask", help="print the reviewed answer to one prompt")
     ask.add_argument("prompt")
     chat = sub.add_parser("chat-server", help="serve non-streaming chat completions locally")

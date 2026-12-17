@@ -16,7 +16,8 @@ class WorkerRequest:
     Intermediate merges can have an empty tuple. On original sections,
     document_file and document_start give the source name and UTF-8 byte offset.
     During a document task, lookup accepts the same arguments as Run.lookup.
-    It is available only while the worker is running.
+    Paged jobs also supply scan with the arguments of Run.scan. Both
+    capabilities expire when the worker attempt ends.
     """
 
     prompt: str
@@ -27,6 +28,7 @@ class WorkerRequest:
     temperature: float = 0.2
     meta: dict = field(default_factory=dict)
     lookup: Callable[..., list[dict]] | None = None
+    scan: Callable[..., dict] | None = None
 
 
 @dataclass

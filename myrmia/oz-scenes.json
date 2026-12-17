@@ -1,0 +1,56 @@
+[
+  {
+    "file": "01 The Wonderful Wizard of Oz.txt",
+    "start": 0,
+    "sha256": "2819b30200334494cca0a7adeb35ca423a91f77bb02f2dcb7c4f7cbfb5c4dd64",
+    "text": "Dorothy lives with Aunt Em and Uncle Henry in a one-room house on the gray Kansas prairie."
+  },
+  {
+    "file": "01 The Wonderful Wizard of Oz.txt",
+    "start": 1333,
+    "sha256": "d4ea844442dfd6010e38447b8408006abebd5d960c185583bc49ec08f2768e50",
+    "text": "Her little dog Toto keeps her laughing, even as Uncle Henry watches the darkening sky."
+  },
+  {
+    "file": "01 The Wonderful Wizard of Oz.txt",
+    "start": 2713,
+    "sha256": "300497f2bc46ce1979691b9d0f9180cd99f627289bed5907f39190a0138a0bb3",
+    "text": "Dorothy catches Toto but cannot reach the cellar before a cyclone lifts the house into the air."
+  },
+  {
+    "file": "02 The Marvelous Land of Oz.txt",
+    "start": 0,
+    "sha256": "1eac498be73b3b88397d8790b816a4e387203e6f999910a67a9849de301e3048",
+    "text": "Tip slips away from his chores to climb trees, chase rabbits and fish."
+  },
+  {
+    "file": "02 The Marvelous Land of Oz.txt",
+    "start": 1638,
+    "sha256": "aa34eb301cade39080b69008b627dcc582688968115de464fe83ad9f2fb137b2",
+    "text": "Tip carves a grinning pumpkin head to frighten his guardian, Mombi."
+  },
+  {
+    "file": "02 The Marvelous Land of Oz.txt",
+    "start": 3216,
+    "sha256": "a7d0cb44c6665be4b153e84beba9273f9e8618e1b4906d41b6d0caa4e73405bc",
+    "text": "While Mombi is away, Tip builds a jointed wooden body for the pumpkin head."
+  },
+  {
+    "file": "03 Ozma of Oz.txt",
+    "start": 0,
+    "sha256": "2214f92309ed7879539d815edc0e8980199487d3e171787ac523981dd2533848",
+    "text": "A storm tosses a ship so violently that even the sailors have to cling to the railings."
+  },
+  {
+    "file": "03 Ozma of Oz.txt",
+    "start": 1540,
+    "sha256": "146ea3d59b1fbff0e2432bd4275eed17241ae11ee863f92f672f3972266388c0",
+    "text": "Dorothy is sailing to Australia with Uncle Henry and urges the passengers to stay below deck."
+  },
+  {
+    "file": "03 Ozma of Oz.txt",
+    "start": 3162,
+    "sha256": "7507675271cdbbf7b7c5860421d991b73e8789776afff8e430b01f178b7080fa",
+    "text": "Unaware that Uncle Henry is resting in his berth, Dorothy goes on deck to look for him."
+  }
+]

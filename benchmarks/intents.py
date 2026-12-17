@@ -1,5 +1,6 @@
 """Test local routing on the published BANKING77 split, reserving calibration data."""
 
+from benchmarks import study_gate
 import argparse
 import csv
 import hashlib
@@ -14,6 +15,7 @@ DIGESTS = {
 
 
 def read(path, split):
+    study_gate.legacy_entry("intents.read")
     if hashlib.sha256(path.read_bytes()).hexdigest() != DIGESTS[split]:
         raise ValueError("Expected the original BANKING77 " + split + " CSV")
     with path.open(encoding="utf-8", newline="") as file:
@@ -61,6 +63,7 @@ def evaluate(train, test):
 
 
 if __name__ == "__main__":
+    study_gate.legacy_entry("intents.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("train", type=Path)
     parser.add_argument("test", type=Path)

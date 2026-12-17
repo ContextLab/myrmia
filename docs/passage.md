@@ -59,6 +59,49 @@ The adapter dropped text and token counts when a call reached 128 output tokens.
 
 The benchmark uses a fixed Myrmia plan with two scripted indexing tasks and one scripted merge per search. The table counts model calls only. Times include those Python tasks and vary with model loading and other activity. We ran each new variant in a separate block. When packaging the selector we moved word splitting from the readers into the merge. Every selection and prompt hash still matches. Timings describe the recorded runs only.
 
+## Does a fourth article help?
+
+**Keep three articles for routine questions.** Four brought more evidence into view and produced four more answers with exactly the right citations. They also used 21% more tokens on comparable calls and gave one fewer correct answer overall.
+
+Why try four? On the first 64 questions, three articles missed some required evidence in five of the seven cases where ten articles got the answer right and three got it wrong. A search-only check on the next 256 questions found all the evidence for 229 with three articles, 241 with four and 242 with five. We picked four to test whether filling in those gaps would improve the answers.
+
+We then took **256 different questions**. Each had ten candidate articles. For each question we ran the same two Python readers, the same search and the same Llama 3.2 3B evidence-first prompt twice. Only the number of selected articles changed. We alternated which setting went first.
+
+```{raw} html
+<section class="experiment" hidden aria-label="Three versus four articles">
+  <label>Compare article counts by<select id="count-metric"></select></label>
+  <div class="legend" id="count-legend"></div>
+  <div class="bars" id="count-bars"></div>
+  <p id="count-note" aria-live="polite"></p>
+</section>
+```
+
+```{table}
+:class: count-results
+
+| Llama 3B | All facts visible ↑ | Exact answers ↑ | Answer and evidence ↑ | Joint F1 ↑ | Calls ↓ | Reported tokens ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 articles | 217/256 | 104/256 | 15/256 | 32.45 | 256 | 159,106 |
+| 4 articles | 231/256 | 103/256 | 19/256 | 33.07 | 256 | 192,769 |
+```
+
+**Where did the answers change?** On the 14 questions where the fourth article supplied the missing facts, it fixed three answers and lost none. On the 217 questions where the model already had all the evidence, it fixed nine and lost fourteen. It fixed one more answer among the 25 questions still missing evidence. Overall, 13 gains and 14 losses give no evidence of an accuracy improvement (two-sided paired exact *p* = 1). The small change in joint F1 also needs replication. We cannot tell before answering which questions have complete evidence. That breakdown uses the answer key only for scoring.
+
+Each setting hit the 128-token output limit four times. We counted these as failed answers. The adapter did not report usage for those calls. On the 248 questions with both counts available, three articles used 156,212 tokens and four used 189,428. The local CPU run took about 56 minutes in total. Separate model work overlapped part of the run, and successive prompts could reuse cached text. Treat these times as a record of this run.
+
+### Reproduce the paired comparison
+
+Use the [HotpotQA validation file](benchmark.md#replay-and-rerun) and run `python -m benchmarks.article_count .benchmarks/hotpot.jsonl` from the checkout. It verifies the questions, order, article selections and prompt hashes, then scores the {download}`512 recorded responses <assets/article-count.jsonl>` offline. The sample skips the first 320 questions in the same hashed ID order as the earlier experiment and takes the next 256 with ten candidates, skipping three shorter sets.
+
+To run inference again, add `--collect .benchmarks/new-count.jsonl` with the pinned Llama 3.2 3B model in local Ollama. This makes 512 model calls. The recorded comparison used Ollama’s bundled `llama-server` (build `59b716523`) on the CPU with the same verified weights, temperature zero and 4,096 tokens per slot. Different servers can change token counts or answers. To use that setup, set `GGUF` to the local model file named by `MODEL_SHA256` in `benchmarks/article_count.py` and run the server and benchmark in separate terminals.
+
+```sh
+llama-server -m "$GGUF" --host 127.0.0.1 --port 18194 --alias llama3.2:3b \
+  -c 16384 -np 4 -ngl 0 --device none -t 8
+python -m benchmarks.article_count .benchmarks/hotpot.jsonl \
+  --gguf "$GGUF" --collect .benchmarks/new-count.jsonl
+```
+
 ## Try the selector
 
 Call `select_articles` on a short list of candidates. It compares every pair locally and returns titles in input order. It has no answer key. This example uses two articles to show how a link survives the search.

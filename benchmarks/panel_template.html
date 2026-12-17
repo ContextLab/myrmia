@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>HotpotQA · Myrmia</title>
+<style>
+:root{color-scheme:light;--ink:#142738;--muted:#526678;--paper:#f4f6f7;--rule:#d7dfe4;--accent:#005e5d;--pale:#ddf2ed}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1150px;padding:24px 3vw 56px;font:14px/1.52 system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}
+header,nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{border-bottom:2px solid var(--ink);padding-bottom:13px;justify-content:space-between}
+small,header span{color:var(--muted);font-size:12px}
+header b{letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{margin:0;line-height:1.24}h1{font-size:23px}h2{font-size:18px;margin:18px 0 10px}h3{font-size:15px;margin-top:14px}
+section,article{background:white;padding:16px;border:1px solid var(--rule);border-radius:8px;margin-top:14px}
+p{margin:7px 0}li{margin:3px 0}
+button,input,select{font:inherit;color:inherit;border:1px solid #9eafb8;background:white;border-radius:5px;padding:5px 10px;max-width:100%}
+input{flex:1;min-width:125px}button{cursor:pointer}button:disabled{opacity:.45;cursor:auto}
+:focus-visible{outline:3px solid #ac5900;outline-offset:2px}button:not(:disabled):hover,button[aria-pressed=true]{color:white;background:var(--accent)}
+.scroll{overflow:auto;max-height:430px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;width:100%;white-space:nowrap}
+th,td{text-align:right;padding:6px 9px;border-bottom:1px solid var(--rule)}
+thead th{color:var(--muted);position:sticky;top:0;background:white}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white}
+thead th:first-child{z-index:2}
+tr[data-focus] td{background:var(--pale)}
+nav{margin-top:16px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-weight:600}
+pre,code{font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{padding:10px;background:var(--paper);max-height:280px;overflow:auto}
+#question{margin:10px 0 6px}#gold{color:var(--muted)}
+#decision{padding-left:12px;border-left:3px solid var(--accent)}
+#methods{margin:14px 0 8px}#methods button{font-size:13px}
+#answer{white-space:pre-wrap;font-size:16px;font-weight:600}
+#position{min-width:64px;text-align:center}
+@media(max-width:580px){body{padding-top:12px;font-size:13px}section,article{padding:10px}h1{font-size:20px}th,td{padding:5px}nav input{flex-basis:100%}}
+</style>
+<header><b>Myrmia / Evidence reader</b><h1>HotpotQA</h1><span id="sample"></span></header>
+<main>
+<section>
+<p id="decision"></p>
+<div id="totals"></div>
+<small>All scheduled trials count. Scores range from 0 to 1. EM requires an exact match. Joint F1 combines answer and supporting facts.</small>
+<details><summary>Paired differences in joint F1</summary><div id="paired"></div>
+<small>Each difference is the first method minus the second. Intervals use 20,000 paired bootstrap samples. This is an exploratory comparison.</small></details>
+<details id="audit"><summary>Blinded citation review</summary><div id="reviews"></div><p id="agreement"></p></details>
+<details><summary>Usage and source coverage</summary><div id="costs"></div><small>Elapsed seconds include host delays and any sleep during an active trial. Peak memory is the largest individual process measurement. Missing receipts are counted separately.</small></details>
+</section>
+<nav aria-label="Browse questions">
+<input type="search" id="find" aria-label="Search questions by text or ID" placeholder="Search questions or IDs">
+<select id="filter" aria-label="Filter questions">
+<option value="all">All questions</option><option value="rated">Independently reviewed</option>
+<option value="wins">Evidence beats matched on joint F1</option>
+<option value="losses">Evidence trails matched on joint F1</option>
+<option value="stops">Evidence withheld an answer</option>
+</select>
+<button id="prev">Previous</button><span id="position" aria-live="polite"></span><button id="next">Next</button>
+</nav>
+<article id="item">
+<small id="qid"></small><h2 id="question"></h2><p id="gold"></p>
+<div class="row" id="methods" aria-label="Choose a method"></div>
+<div id="scores"></div><h3>Submitted answer</h3><p id="answer"></p>
+<p id="status"></p><h3>Supporting facts</h3><p id="refs"></p>
+<small>Sentence indices start at zero. A scored reference can still be invalid, invisible or insufficient for the answer.</small>
+<ol id="passages"></ol>
+<div id="judgment"></div>
+<details><summary>Source delivery, retrieval and citations</summary><pre id="retrieval"></pre></details>
+<details><summary>Model calls and token counts</summary><p id="usage"></p><div id="calls"></div></details>
+</article>
+</main>
+<footer><p><small id="hash"></small></p></footer>
+<script type="application/json" id="payload"><!--DATA--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent);
+const {summary:s,items,modes}=data, names={reader:"Original",matched:"Matched",evidence:"Evidence",prefix:"Prefix",full:"Full context",no_challenge:"No challenge",no_retrieval:"No retrieval"};
+const num=n=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:3});
+const node=(tag,text)=>{const el=document.createElement(tag);if(text!=null) el.textContent=text;return el};
+function table(id,columns,rows,focus=-1){
+ const box=node("div"), t=node("table"), h=t.createTHead().insertRow(), b=t.createTBody();
+ box.className="scroll"; box.tabIndex=0;
+ columns.forEach(label=>h.append(node("th",label)));
+ rows.forEach((values,i)=>{const r=b.insertRow();if(i===focus)r.dataset.focus="";values.forEach(v=>r.append(node("td",typeof v==="number"?num(v):v??"—")))});
+ box.append(t);$(id).replaceChildren(box);
+}
+const totals=modes.map(k=>s.totals[k]), metricNames=["EM","F1","Support EM","Support F1","Joint EM","Joint F1"];
+const metrics=x=>data.metrics.map(m=>x[m]), byMode=f=>modes.map((m,i)=>[names[m],...f(totals[i],m)]);
+const panel=data.kind==="panel";
+$("sample").textContent=(panel?"Exploratory panel":"Development example")+" · "+s.n+(s.n===1?" question":" questions")+" · "+modes.length*s.n+" trials";
+$("decision").textContent=panel?(s.qa_gate?"The QA criteria passed. Report quality is evaluated separately.":"The QA criteria were not met. Every scheduled trial is included."):"Development data only. These questions were excluded from the evaluation.";
+table("totals",["Method",...metricNames,"Completed","Calls"],byMode(x=>[...metrics(x),x.status.complete||0,x.calls]),modes.indexOf("evidence"));
+table("costs",["Method","Input tokens","Output tokens","Seconds","Peak MiB","Missing receipts","Scratchpad","Invalid","Unseen","Delivery recall","Citation recall"],byMode(x=>[x.input_tokens,x.output_tokens,x.seconds,x.peak_rss_bytes/1048576,x.unknown_usage,x.scratchpad,x.invalid,x.unseen,x.delivery_recall,x.citation_recall]));
+table("paired",["Comparison","Difference","95% lower","95% upper","Wins","Ties","Losses"],Object.entries(s.paired_joint_f1).map(([k,v])=>[k.split("_minus_").map(m=>names[m]).join(" − "),v.difference,v.low,v.high,v.wins,v.ties,v.losses]));
+$("audit").hidden=!panel;
+if(panel){
+ table("reviews",["Method","Supported","Issued","Unsupported","Failures","Abstentions","Invalid","Unsupported / issued"],byMode((x,m)=>{const v=s.audit.totals[m];return [v.supported,v.issued,v.unsupported,v.failures,v.abstentions,v.invalid,v.unsupported_per_issued]}));
+ $("agreement").textContent=s.audit.n+" questions per method. Initial agreement "+num(100*s.audit.agreement)+"%. "+s.audit.disagreements+" disagreements adjudicated. Citation length may reveal a method.";
+}
+$("hash").textContent="Study SHA-256 · "+data.study;
+let subset=items, pos=0, method="evidence";
+const refs=arr=>arr.map(([title,n])=>title+" ["+n+"]").join(" · ")||"No sentence references";
+function show(){
+ const row=subset[pos];
+ $("prev").disabled=pos===0;$("next").disabled=pos+1>=subset.length;
+ $("position").textContent=(row?pos+1:0)+" / "+subset.length;
+ $("item").hidden=!row;
+ if(!row)return;
+ const a=row.arms[method];
+ $("qid").textContent=row.id+" · Trial "+a.trial+" · "+a.id;
+ $("question").textContent=row.question;
+ $("gold").textContent="Benchmark answer · "+row.answer+"  /  "+refs(row.gold);
+ $("methods").replaceChildren(...modes.map(m=>{
+  const button=node("button",names[m]);button.setAttribute("aria-pressed",String(m===method));
+  button.onclick=()=>{method=m;show();$("methods").querySelector('[aria-pressed=true]').focus()};return button;
+ }));
+ table("scores",["Method",...metricNames,"Calls","Seconds"],[[names[method],...metrics(a.scores),a.calls,a.seconds]],0);
+ $("answer").textContent=a.answer||"No answer issued";
+ $("status").textContent=a.status+" · "+num(a.input_tokens)+" input and "+num(a.output_tokens)+" generated tokens · "+a.unknown_usage+" missing receipts";
+ $("refs").textContent=refs(a.sources)+" · "+a.invalid+" invalid · "+a.unseen+" unseen";
+ $("passages").replaceChildren(...a.exhibits.map(e=>{
+  const entry=node("li");
+  entry.append(node("b",e.identity_only||"No visible title"),node("span",e.visible?"":" · Outside delivered text"),node("p",e.cited||"No sentence cited"));
+  return entry;
+ }));
+ const review=a.review, div=$("judgment"); div.replaceChildren();
+ if(review){
+  div.append(node("h3","Citation review · "+review.verdict+(review.adjudicated?" · adjudicated":"")));
+  const list=node("ul");review.links.forEach(text=>list.append(node("li",text)));div.append(list);
+ }else div.append(node("p","Outside the independent review sample."));
+ const fields=["delivery_recall","retrieval_recall","citation_recall","visible_citation_recall","unavailable","visible_pairs","spans","ends","ranges","retrieval"];
+ $("retrieval").textContent=JSON.stringify(Object.fromEntries(fields.map(k=>[k,a[k]])),null,2);
+ $("usage").textContent=a.probes+" probes · "+a.scratchpad+" scratchpad entries · "+a.inquiries+" inquiries. A dash indicates an unavailable or inapplicable field.";
+ table("calls",["Turn","Role","Node","Parents","Source units","Input","Generated"],a.turns.map(t=>[t.seq,t.role,t.node,t.parents?.join(", "),t.units?.join(", "),t.input_tokens,t.output_tokens]));
+}
+function filter(){
+ const query=$("find").value.trim().toLowerCase(), kind=$("filter").value;
+ subset=items.filter(row=>{
+  const a=row.arms.evidence, diff=a.scores.joint_f1-row.arms.matched.scores.joint_f1;
+  return (row.id+" "+row.question).toLowerCase().includes(query) &&
+  ({all:true,rated:!!a.review,wins:diff>0,losses:diff<0,stops:!a.answer})[kind]
+ });
+ pos=0;show();
+}
+$("prev").onclick=()=>{pos--;show()};$("next").onclick=()=>{pos++;show()};
+$("find").oninput=filter;$("filter").onchange=filter;show();
+</script>
+</html>

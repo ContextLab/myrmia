@@ -1,5 +1,6 @@
 """Matched local model comparison on UCI Sentiment Labelled Sentences."""
 
+from benchmarks import study_gate
 import argparse
 import hashlib
 import json
@@ -28,6 +29,7 @@ CHUNK = 8
 
 
 def ordered_cases(path):
+    study_gate.legacy_entry("scale.ordered_cases")
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA:
         raise ValueError("Expected the UCI Sentiment Labelled Sentences archive")
     cases = {}
@@ -42,6 +44,7 @@ def ordered_cases(path):
 
 
 def batches(path, held_out=False):
+    study_gate.legacy_entry("scale.batches")
     cases = ordered_cases(path)
     ids = list(cases)
     if held_out:
@@ -69,6 +72,7 @@ def prompt(texts):
 
 
 def call(model, texts, *, confidence=False):
+    study_gate.legacy_entry("scale.call")
     payload = dict(
         model=model,
         messages=[dict(role="user", content=prompt(texts))],
@@ -122,6 +126,7 @@ def label_scores(text, tokens, count):
 
 
 def trial(client, arm, texts):
+    study_gate.legacy_entry("scale.trial")
     start = time.monotonic()
     calls = {}
     model = ARMS[arm]
@@ -180,6 +185,7 @@ def route_reviews(texts, results):
 
 
 def check_models():
+    study_gate.legacy_entry("scale.check_models")
     with urllib.request.urlopen(API + "tags", timeout=10) as response:
         available = {m["name"]: m["digest"] for m in json.load(response)["models"]}
     for tag, digest in WEIGHTS.items():
@@ -193,6 +199,7 @@ def check_models():
 @contextmanager
 def session(model, loaded):
     """Release only models absent from the initial Ollama process list."""
+    study_gate.legacy_entry("scale.session")
     try:
         yield
     finally:
@@ -206,6 +213,7 @@ def session(model, loaded):
 
 
 def run(path, target, held_out=False):
+    study_gate.legacy_entry("scale.run")
     cases = batches(path, held_out)
     pending = {}
     loaded = check_models()
@@ -419,6 +427,7 @@ def summarize(cases, records, held_out=False):
 
 
 def main():
+    study_gate.legacy_entry("scale.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path, help="UCI archive, still zipped")
     parser.add_argument(

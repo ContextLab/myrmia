@@ -1,6 +1,6 @@
 # Can a model find the right evidence?
 
-**What helped most?** Two readers working separately often dropped the link between articles. [Searching across their combined results](passage.md) kept all required evidence in 49 of 64 cases, up from 6. Llama then gave 21 correct answers using three articles, compared with 22 using all ten. The shorter prompts used about 63% fewer reported tokens.
+**What helped most?** Two readers working separately often dropped the link between articles. [Searching across their combined results](passage.md) kept all required evidence in 49 of 64 cases, up from 6. Llama then gave 21 correct answers using three articles, compared with 22 using all ten. The shorter prompts used about 63% fewer reported tokens. On [256 new questions](passage.md#does-a-fourth-article-help), adding a fourth article recovered missing evidence on 14 questions but gave one fewer exact answer overall.
 
 Start with [the Oz results](oz-results.md) for facts scattered across 14 novels. Try [HotpotQA](#a-harder-test-with-hotpotqa) for questions that need more than one Wikipedia article. To compare the cost of sending long passages or short excerpts to a paid model, see [the book comparison](frontier.md#can-the-same-model-do-better).
 

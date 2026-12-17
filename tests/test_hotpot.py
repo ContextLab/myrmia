@@ -12,6 +12,12 @@ CONTEXT = {"title": list("ABCDEFGHIJ"), "sentences": [["entry", "detail"]] * 10}
 
 
 class Hotpot(unittest.TestCase):
+    def setUp(self):
+        # Isolate this legacy unit test from the production study launcher.
+        from tests.study_fixtures import archived_functions, HOTPOT
+
+        archived_functions(self, HOTPOT)
+
     def test_rescore_checks_predictions_and_ignores_failed_reader(self):
         direct = dict(
             id="q",

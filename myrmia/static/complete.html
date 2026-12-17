@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Myrmia · Complete reader</title>
+    <link rel="icon" href="/static/myrmia.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/complete.css" />
+    <script type="module" src="/static/complete.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/#board"
+          ><img src="/static/myrmia.svg" alt="" />myrmia</a
+        >
+        <a href="/#board">Project board</a>
+        <a href="/#workers">Workers</a>
+        <a href="/static/complete.html" aria-current="page">Reader</a>
+        <span id="connection" role="status">Connecting</span>
+      </nav>
+    </header>
+    <main>
+      <div class="row">
+        <h1>Complete reader</h1>
+        <a class="button" href="/static/complete.html" id="new" hidden
+          >New reading</a
+        >
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div id="setup" class="columns">
+        <section>
+          <h2>Read every document</h2>
+          <p>
+            Preview stages the original UTF-8 text on this controller. No model
+            receives text until you start.
+          </p>
+          <form id="upload">
+            <fieldset disabled>
+              <label
+                >Reading method
+                <select name="method" id="method">
+                  <option value="text">Complete reading</option>
+                  <option value="answer">Evidence · short answer</option>
+                  <option value="report">Evidence · sectioned report</option>
+                </select>
+              </label>
+              <p id="native-info" hidden>
+                Local Llama 3.2 3B · reads all files, reopens sources and checks
+                citations. Starting installs missing runtime components and the
+                model on demand. No source text is sent to a model service. A
+                cited answer can still be wrong. Review the supporting passages.
+              </p>
+              <label
+                >Task<textarea
+                  name="goal"
+                  rows="3"
+                  required
+                  placeholder="Summarize the main events across these books."
+                ></textarea>
+              </label>
+              <label
+                >Text files in reading order<input
+                  name="files"
+                  type="file"
+                  required
+                  multiple
+              /></label>
+              <label id="pin-field"
+                >Pin lines beginning with (optional)
+                <input
+                  name="pin"
+                  type="text"
+                  placeholder="For example, Chapter "
+                />
+              </label>
+              <label id="worker-field"
+                >Local model<select name="worker" required></select
+              ></label>
+              <p id="missing" hidden>
+                Add a dedicated local Llama 3 Instruct llama-server in
+                <a href="/#workers">Workers</a> before previewing.
+              </p>
+              <div class="limits">
+                <label
+                  >Context tokens<input
+                    name="context"
+                    type="number"
+                    min="1024"
+                    max="131072"
+                    value="8192"
+                    required
+                /></label>
+                <label
+                  >Evidence %<input
+                    name="fraction"
+                    type="number"
+                    min="10"
+                    max="80"
+                    value="60"
+                    required
+                /></label>
+                <label
+                  >Slots<input
+                    name="slots"
+                    type="number"
+                    min="1"
+                    value="1"
+                    required
+                /></label>
+                <label
+                  >Call limit<input
+                    name="max_calls"
+                    type="number"
+                    min="1"
+                    max="1000000000"
+                    value="100"
+                    required
+                /></label>
+              </div>
+              <fieldset id="evidence-options" hidden disabled>
+                <label id="section-field"
+                  >Report sections
+                  <input
+                    name="sections"
+                    type="number"
+                    min="2"
+                    placeholder="Automatic"
+                  />
+                </label>
+                <label
+                  >Verification
+                  <select name="assurance">
+                    <option value="replay">Local receipt replay</option>
+                    <option value="delivery-kernel">
+                      Delivery · Lean kernel
+                    </option>
+                    <option value="closure-kernel">
+                      Closure · Lean kernel
+                    </option>
+                    <option value="diagnostic-kernel">
+                      Unresolved only · Lean kernel
+                    </option>
+                    <option value="delivery-compiled">
+                      Delivery · compiled checker
+                    </option>
+                    <option value="closure-compiled">
+                      Closure · compiled checker
+                    </option>
+                    <option value="diagnostic-compiled">
+                      Unresolved only · compiled checker
+                    </option>
+                  </select>
+                </label>
+                <p id="proof-scope"></p>
+                <details>
+                  <summary>Time and disk limits</summary>
+                  <div class="limits">
+                    <label
+                      >Seconds<input
+                        type="number"
+                        name="max_seconds"
+                        min="1"
+                        placeholder="Default"
+                    /></label>
+                    <label
+                      >Disk (MiB)<input
+                        type="number"
+                        name="disk"
+                        min="1"
+                        placeholder="Default"
+                    /></label>
+                  </div>
+                </details>
+              </fieldset>
+              <button class="primary">Preview reading</button>
+            </fieldset>
+            <p id="staging" role="status"></p>
+          </form>
+        </section>
+        <section>
+          <h2>Recent readings</h2>
+          <div id="recent"></div>
+        </section>
+      </div>
+      <div id="run" hidden>
+        <section>
+          <div class="row">
+            <h2 id="goal"></h2>
+            <strong id="status"></strong>
+          </div>
+          <p id="plan"></p>
+          <p id="work"></p>
+          <p id="tree-work" hidden></p>
+          <p id="scratch-work" hidden></p>
+          <div id="resources" hidden></div>
+          <div id="live-evidence" hidden></div>
+          <details id="verification" hidden>
+            <summary>Verification details</summary>
+            <pre></pre>
+          </details>
+          <p id="reason" hidden></p>
+          <form id="authorize" hidden>
+            <p id="consent"></p>
+            <div class="actions">
+              <label
+                >Total call limit<input
+                  id="budget"
+                  type="number"
+                  min="1"
+                  max="1000000000"
+                  required
+              /></label>
+              <label id="seconds-field" hidden
+                >Seconds<input type="number" id="seconds-budget" min="1"
+              /></label>
+              <label id="disk-field" hidden
+                >Disk (bytes)<input type="number" id="disk-budget" min="1"
+              /></label>
+              <button class="primary" id="start">Start reading</button>
+            </div>
+          </form>
+          <button id="stop" hidden>Stop reading</button>
+        </section>
+        <section id="diagnostic" hidden>
+          <div class="row">
+            <h2>Unresolved</h2>
+            <button id="save-diagnostic">Download diagnostic</button>
+          </div>
+          <p id="diagnosis"></p>
+        </section>
+        <section id="publication" hidden>
+          <div class="row">
+            <h2>Published result</h2>
+            <div class="actions">
+              <button id="download">Download summary.txt</button>
+              <button id="manifest" hidden>Download manifest.json</button>
+            </div>
+          </div>
+          <p id="model-warning" hidden>
+            Delivery was checked. The model can misinterpret evidence even when
+            all sources are cited.
+          </p>
+          <div class="passage" id="answer"></div>
+          <div class="actions" id="section-pages" hidden></div>
+        </section>
+        <section id="ledger" hidden>
+          <details id="audit">
+            <summary>Inspect the evidence ledger</summary>
+            <p id="ledger-note"></p>
+            <div class="actions" id="indexes">
+              <button data-kind="calls">Calls</button>
+              <button data-kind="questions">Searches</button>
+              <button data-kind="decisions">Decisions</button>
+              <button data-kind="dissent">Dissent</button>
+              <button data-kind="relations">Relations</button>
+              <button data-kind="conflicts">Conflicts</button>
+              <button data-kind="issues">Questions</button>
+              <button data-kind="requests">Requests</button>
+              <button data-kind="messages">Exchanges</button>
+            </div>
+            <form id="event-search" hidden>
+              <label
+                >Search checked events or document names
+                <input id="event-query" type="search" maxlength="128" />
+              </label>
+              <button type="submit">Find events</button>
+            </form>
+            <h3 tabindex="-1" id="page-name"></h3>
+            <div id="turns"></div>
+            <div class="actions" id="page-controls"></div>
+          </details>
+        </section>
+        <div class="columns">
+          <section id="trace">
+            <div class="row">
+              <h2>Reading tree</h2>
+              <div class="actions">
+                <button id="root">Root</button>
+                <button id="minus" aria-label="Zoom out">−</button>
+                <button id="plus" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+            <div id="map"></div>
+            <div id="tree"></div>
+            <div id="detail"></div>
+          </section>
+          <section>
+            <h2>Model coverage</h2>
+            <p id="coverage"></p>
+            <progress
+              aria-label="Fully covered documents"
+              id="meter"
+            ></progress>
+            <p>
+              Delivery measures what reached the model. Check the findings for
+              accuracy. Byte ranges exclude the end.
+            </p>
+            <div id="documents"></div>
+            <div class="actions">
+              <button id="previous">Previous files</button>
+              <button id="next">Next files</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

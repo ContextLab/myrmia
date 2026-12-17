@@ -87,7 +87,15 @@ def validate_plan(plan):
 def _validate_node(spec):
     if not isinstance(spec, dict) or not spec.get("goal"):
         raise ValueError("Each task requires a goal")
-    if {"document", "digest", "originals", "window", "source_notes", "reply_name"} & spec.keys():
+    if {
+        "document",
+        "digest",
+        "originals",
+        "window",
+        "source_notes",
+        "reply_name",
+        "paged",
+    } & spec.keys():
         raise ValueError("Document dependencies are generated internally")
     for key in ("goal", "title", "worker", "check", "check_cmd"):
         value = spec.get(key)
@@ -144,12 +152,17 @@ def create_planned_tree(store, run_id, plan, run_dir):
             repair_spec=spec.get("repair"),
             expected=spec.get("expected"),
             document=spec.get("document"),
+            paged=spec.get("paged"),
             source_notes=spec.get("source_notes"),
             window=spec.get("window"),
             reply_name=spec.get("reply_name"),
             digest=f"{run_id}:{spec['digest']}" if spec.get("digest") else None,
         )
         artifacts.save_inputs(store, run_id, task_id, spec.get("originals", spec.get("inputs")))
+        if spec.get("paged") and not parent_id:
+            from . import pages
+
+            pages.ingest(store, run_id, Path(run_dir, "inputs", task_id), spec["originals"])
         created[tid] = task_id
         return task_id
 

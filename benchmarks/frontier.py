@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from benchmarks import study_gate
 import hashlib
 import json
 import math
@@ -33,6 +34,7 @@ ARMS = {"small": scale.SMALL, "rotated": scale.SMALL, "large": scale.LARGE}
 
 
 def cases(folder, *, count=COUNT):
+    study_gate.legacy_entry("frontier.cases")
     import pyarrow.parquet as pq
 
     for dataset, (_, _, digest) in SOURCES.items():
@@ -67,6 +69,7 @@ def prompt(question, choices, rotated):
 
 
 def infer(model, question, choices, rotated):
+    study_gate.legacy_entry("frontier.infer")
     text, _ = prompt(question, choices, rotated)
     payload = dict(
         model=model,
@@ -98,6 +101,7 @@ def infer(model, question, choices, rotated):
 
 
 def collect(folder, arm):
+    study_gate.legacy_entry("frontier.collect")
     target = folder / f"{arm}.jsonl"
     done = target.read_text().splitlines() if target.exists() else []
     loaded = scale.check_models()
@@ -143,6 +147,7 @@ def validate(record, arm):
 
 
 def load_calls(folder, arm):
+    study_gate.legacy_entry("frontier.load_calls")
     records = list(map(json.loads, (folder / f"{arm}.jsonl").read_text().splitlines()))
     for record in records:
         validate(record, arm)
@@ -320,6 +325,7 @@ def report(rows):
 
 
 def download(folder):
+    study_gate.legacy_entry("frontier.download")
     folder.mkdir(parents=True, exist_ok=True)
     for name, (repo, split, digest) in SOURCES.items():
         path = folder / f"{name}.parquet"
@@ -333,6 +339,7 @@ def download(folder):
 
 
 def main():
+    study_gate.legacy_entry("frontier.main")
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)

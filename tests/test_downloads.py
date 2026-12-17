@@ -1,11 +1,12 @@
 """Named downloads and Finder integration without touching the user's desktop."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from myrmia import downloads
+from myrmia import artifacts, downloads
 from myrmia.board import change
 from tests.helpers import Scenario
 
@@ -33,6 +34,35 @@ class Downloads(unittest.TestCase):
         self.assertEqual(result["name"], "résumé (2).csv")
         self.assertEqual((self.folder / self.source.name).read_text(), "A,B")
         self.assertEqual((self.folder / result["name"]).read_text(), "C,D")
+
+    def test_same_size_edit_with_original_timestamp_is_not_reused(self):
+        downloads.handle(self.source, reveal=False)
+        downloads.handle(self.source, reveal=False)
+        saved = self.folder / self.source.name
+        stamp = saved.stat().st_mtime_ns
+        saved.write_text("C,D")
+        os.utime(saved, ns=(stamp, stamp))
+        result = downloads.handle(self.source, reveal=False)
+        self.assertEqual(saved.read_text(), "C,D")
+        self.assertEqual((self.folder / result["name"]).read_text(), "A,B")
+
+    def test_version_keeps_edited_input_even_if_timestamp_is_preserved(self):
+        root = self.source.parent
+        original = root / "inputs" / "task" / "input.txt"
+        candidate = root / "work" / "input.txt"
+        for path in (original, candidate):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"a" * 65536 + b"b")
+        task = {"id": "task", "workspace": candidate.parent}
+        self.assertEqual(
+            artifacts.save_version(root, task, "first", ""), ["versions/first/response.txt"]
+        )
+        stamp = candidate.stat().st_mtime_ns
+        candidate.write_bytes(b"a" * 65536 + b"c")
+        os.utime(candidate, ns=(stamp, stamp))
+        files = artifacts.save_version(root, task, "second", "")
+        self.assertEqual(files, ["versions/second/input.txt"])
+        self.assertEqual((root / files[0]).read_bytes(), candidate.read_bytes())
 
     @patch("myrmia.downloads.subprocess.run")
     def test_select_original_then_matching_copy(self, cmd):

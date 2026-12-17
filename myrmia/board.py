@@ -10,11 +10,24 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import catalog, cloud, documents, downloads, openjev, planning, review, servers
+from . import (
+    catalog,
+    cloud,
+    documents,
+    downloads,
+    exact,
+    freight,
+    library,
+    pages,
+    openjev,
+    planning,
+    review,
+    servers,
+)
 from .artifacts import component
 from .controller import parse_duration
 from .demo import submit_demo, submit_feedback
-from .reading import submit_reading
+from .reading import READERS, legacy_summary, submit_reading, unpack
 from .store import new_id
 from .workers import discover_models, worker_from_row
 from .workers.openai_compat import local_chat_model
@@ -31,7 +44,18 @@ LOCAL = {"localhost", "127.0.0.1"}
 # Keep assets paired with the running API until restart, even during live edits.
 UI_ASSETS = {
     name: (STATIC / name).read_bytes()
-    for name in ("app.js", "models.js", "views.js", "style.css", "index.html")
+    for name in (
+        "complete.html",
+        "complete.js",
+        "complete.css",
+        "app.js",
+        "tree.js",
+        "models.js",
+        "views.js",
+        "markdown-it.min.js",
+        "style.css",
+        "index.html",
+    )
 }
 UI_REVISION = hashlib.sha256(b"".join(UI_ASSETS.values())).hexdigest()[:16]
 
@@ -122,6 +146,12 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
     else:
         worker = selected_worker(controller, body)
     calls, deadline = limits(body)
+    if options is None and body.get("paged") and body.get("files"):
+        options = documents.DocumentOptions(
+            evidence_fraction=float(body.get("evidence_percent") or 60) / 100,
+            context=int(body["active_context"]) if body.get("active_context") else None,
+            tokenizer=body.get("accounting") or "bytes",
+        )
     if not goal or not check:
         raise ValueError("Enter a goal and acceptance check")
     if body.get("mode") == "page":
@@ -238,6 +268,13 @@ def feedback_run(store, worker, *, paced, max_calls=18):
 
 def change(controller, path, body):
     store = controller.store
+    if path == "/api/find":
+        rid = body["run_id"]
+        return exact.result_page(
+            exact.run_matches(store, rid, body["query"]),
+            body.get("skip", 0),
+            source_locator(store.list_tasks(run_id=rid)),
+        )
     if path in {"/api/download", "/api/reveal"}:
         rid, relative = body["run_id"], body["path"]
         if not store.get_run(rid) or Path(relative).parts[:1] not in [
@@ -253,7 +290,18 @@ def change(controller, path, body):
             for event in store.list_events(rid, limit=-1)
         ):
             raise ValueError("Select a recorded result")
+        converted = legacy_export(store, rid, source)
+        if converted is not None:
+            with tempfile.TemporaryDirectory() as tmp:
+                readable = Path(tmp, source.name)
+                readable.write_text(converted, encoding="utf-8")
+                saved = downloads.handle(readable, reveal=False)
+                if path == "/api/reveal":
+                    return downloads.handle(readable, reveal=True)
+                return saved
         return downloads.handle(source, reveal=path == "/api/reveal")
+    if path == "/api/freight":
+        return freight.submit(controller, body.get("category"))
     if path == "/api/reading":
         return {"run_id": submit_reading(store, paced=True)}
     if path == "/api/feedback":
@@ -272,10 +320,12 @@ def change(controller, path, body):
             and not body.get("files")
             and not body.get("skip_advice")
         ):
-            label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
+            with controller.inference_slots:
+                label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
             if attempted:
                 advice = "One writer" if openjev.direct(label, score) else "Let the planner decide"
-        result = planning.draft(row, goal)
+        with controller.inference_slots:
+            result = planning.draft(row, goal)
         if advice:
             if advice == "One writer":
                 result["subtasks"] = []
@@ -344,6 +394,9 @@ def change(controller, path, body):
             else local_endpoint(body["endpoint"])
         )
         action = catalog.install if path == "/api/install" else catalog.options
+        if path == "/api/install" and body["service"] == "ssh":
+            with controller.inference_slots:
+                return action(endpoint, body)
         return action(endpoint, body)
     if path == "/api/discover":
         if "provider" in body:
@@ -394,7 +447,8 @@ def change(controller, path, body):
     elif path == "/api/test" and (local_worker(row) or row["provider"]):
         if row["provider"] and body.get("allow_cloud") is not True:
             raise ValueError("Confirm provider billing before testing this worker")
-        result = worker_from_row(row).test()
+        with controller.inference_slots:
+            result = worker_from_row(row).test()
         if row["provider"]:
             result["cost_usd"] = None
         store.record_worker_test(wid, result)
@@ -414,6 +468,238 @@ def artifact_path(state_dir, rid, relative):
     ):
         raise ValueError("File unavailable")
     return file
+
+
+def legacy_export(store, rid, file):
+    """Offer a human-readable copy of a historical Oz index, preserving its original."""
+    if file.name != "summary.txt" or not rid.startswith("reading-"):
+        return None
+    attempt = store.get_attempt(file.parent.name)
+    if not attempt or attempt["run_id"] != rid or attempt["worker_id"] not in READERS:
+        return None
+    task = store.get_task(attempt["task_id"])
+    if not task["document"]:
+        return None
+    text = file.read_text(encoding="utf-8")
+    if text.startswith("{") and text == store.get_receipt(attempt["id"]):
+        return legacy_summary(store, task, text)
+    return None
+
+
+def source_locator(tasks):
+    """Index source ranges, including overlaps. A match can touch several leaves."""
+    from bisect import bisect_left
+    from collections import defaultdict
+
+    ranges = defaultdict(list)
+    for task in tasks:
+        meta = documents.summary_task(task) or {}
+        spans = meta.get("spans", [])
+        if meta.get("stage") == "Revisit":
+            continue
+        if "sha256" in meta:
+            spans = [meta]
+        if not meta and task.get("paged"):
+            spans = json.loads(task["paged"]).get("spans", [])
+        for span in spans or ():
+            ranges[span["file"]].append((span["start"], span["end"], task["id"]))
+    for entries in ranges.values():
+        entries.sort()
+
+    def locate(s):
+        entries = ranges.get(s["file"], [])
+        # Extraction batches advance both endpoints in order. Overlap belongs to both.
+        i = bisect_left(entries, (s["start"],))
+        while i and entries[i - 1][1] > s["start"]:
+            i -= 1
+        seen = set()
+        while i < len(entries) and entries[i][0] < s["end"]:
+            start, end, node = entries[i]
+            if end > s["start"] and node not in seen:
+                seen.add(node)
+                yield node
+            i += 1
+
+    return locate
+
+
+def add_trace_edges(store, state, rid):
+    """Link extra original excerpts and searches back to the leaves that cover them."""
+    tasks = {t["id"]: t for t in state["tasks"] if t["run_id"] == rid}
+    if not any(t.get("paged") for t in tasks.values()):
+        return
+    locate = source_locator(tasks.values())
+    attempts = {}
+    with store._lock:
+        events = state.get("events")
+        if events is None:
+            events = store._conn.execute(
+                "SELECT task_id,type,detail FROM events WHERE run_id=? AND type='evidence_packed' ORDER BY id",
+                (rid,),
+            )
+        for event in events:
+            if event["type"] == "evidence_packed":
+                attempts[event["task_id"]] = json.loads(event["detail"])["attempt"]
+        links = {}
+        for row in store._conn.execute(
+            "SELECT consumer,attempt,kind,detail FROM page_reads WHERE run=? AND kind IN ('source','search') ORDER BY id",
+            (rid,),
+        ):
+            tid = row["consumer"]
+            if tid not in tasks or row["attempt"] != attempts.get(tid):
+                continue
+            detail = json.loads(row["detail"])
+            if row["kind"] == "search":
+                if detail["scope"] != "source":
+                    continue
+                spans = detail["spans"]
+                label = "Search · " + (detail["query"] or "full scan")
+            else:
+                if not detail.get("reference") and tasks[tid]["document"]:
+                    continue
+                spans = [detail]
+                label = detail.get("reference") or "Original evidence"
+            for span in spans:
+                for node in locate(span):
+                    if node != tid:
+                        links.setdefault((tid, node), {})[label] = None
+        for (tid, node), labels in links.items():
+            tasks[tid].setdefault("source_links", []).append(dict(node=node, labels=list(labels)))
+
+
+def add_reading(store, state, task_id):
+    """Load published text for just the open card and its direct document inputs."""
+    tasks = {t["id"]: t for t in state["tasks"]}
+    task = tasks.get(task_id)
+    if not task:
+        return
+    rid = task["run_id"]
+    meta = documents.summary_task(task)
+    config = json.loads(task.get("paged") or "{}")
+    if meta:
+        children = [rid + ":" + key for key in meta["children"]]
+        if task.get("digest"):
+            children.append(task["digest"])
+    else:
+        children = [
+            t["id"]
+            for t in tasks.values()
+            if t["document"] and (t["parent_id"] == task_id or t["id"] == task["digest"])
+        ]
+        if config.get("final"):
+            children = [rid + ":" + config["final"]]
+        if not config and task["status"] == "done":
+            # A check event only contains a preview. A workspace task may
+            # have written its actual answer to a file instead of the receipt.
+            publication = next(
+                (
+                    json.loads(e["detail"])
+                    for e in reversed(state["events"])
+                    if e["task_id"] == task_id and e["type"] == "artifact_published"
+                ),
+                None,
+            )
+            if publication:
+                paths = publication.get("files", [])
+                if len(paths) == 1 and Path(paths[0]).suffix.lower() in {
+                    ".txt",
+                    ".md",
+                    ".markdown",
+                }:
+                    try:
+                        file = artifact_path(store.state_dir, rid, paths[0])
+                        task["summary_text"] = file.read_bytes().decode("utf-8")
+                    except (ValueError, OSError, RuntimeError):
+                        pass
+                elif not paths:
+                    task["summary_text"] = store.get_receipt(publication["attempt"])
+        if not children and not config and task.get("summary_text") is None:
+            return
+
+    # Use publication IDs from this snapshot. Later repairs can change the latest
+    # version, and observed text in check events can be truncated.
+    requested = {task_id, *children}
+    if config.get("final"):
+        requested.update(
+            t["id"] for t in tasks.values() if t["parent_id"] == task_id and t["document"]
+        )
+    earlier = None
+    if meta and meta.get("stage") == "Revisit":
+        # Compare the same ranges across passes, independently of task numbering.
+        for node in tasks.values():
+            if node["run_id"] != rid or not node["document"]:
+                continue
+            first = documents.summary_task(node)
+            if first.get("stage") == "Extract" and first["spans"] == meta["spans"]:
+                earlier = node["id"]
+                requested.add(earlier)
+                break
+    published = {
+        e["task_id"]: json.loads(e["detail"])["attempt"]
+        for e in state["events"]
+        if e["type"] == "artifact_published" and e["task_id"] in requested
+    }
+    panel = task["reading"] = {"children": children}
+    if earlier:
+        panel["earlier"] = earlier
+    if config:
+        with store.atomic():
+            current = next(
+                (
+                    json.loads(e["detail"])["attempt"]
+                    for e in reversed(state["events"])
+                    if e["task_id"] == task_id and e["type"] == "evidence_packed"
+                ),
+                None,
+            )
+            spans = (meta or config).get("spans", [])
+            if current:
+                spans = [
+                    json.loads(r[0])
+                    for r in store._conn.execute(
+                        "SELECT detail FROM page_reads WHERE attempt=? AND kind='source' ORDER BY id",
+                        (current,),
+                    )
+                ]
+            try:
+                panel["passages"] = [
+                    dict(
+                        file=s["file"],
+                        start=s["start"],
+                        end=s["end"],
+                        reference=s.get("reference"),
+                        text=pages.read(store._conn, rid, s),
+                    )
+                    for s in spans
+                ]
+            except ValueError:
+                panel["source_error"] = "Source verification failed."
+            history = pages.trace(store, rid, consumer=task_id, limit=100)
+            panel["history"] = history["rows"]
+            panel["more"] = history["next"] is not None
+            for row in history["rows"]:
+                if row["version"]:
+                    row["summary"] = store.get_receipt(row["version"])
+        if not meta and task["status"] == "done" and task_id in published:
+            task["summary_text"] = store.get_receipt(published[task_id])
+    for key in requested:
+        node = tasks.get(key)
+        if node and node["document"] and node["status"] == "done" and key in published:
+            text = store.get_receipt(published[key])
+            if text and node["worker_id"] in READERS:
+                text = legacy_summary(store, node, text)
+                hits, stories = unpack(text)
+                node["oz"] = [
+                    dict(file=name, offsets=offsets, story=" ".join(stories.get(name, [])))
+                    for name, offsets in hits.items()
+                ]
+            node["summary_text"] = text
+    if meta and not meta["level"] and "sha256" in meta:
+        run = next(r for r in state["runs"] if r["id"] == rid)
+        try:
+            panel["passage"] = library.source_text(store, run, meta)
+        except (OSError, ValueError, RuntimeError):
+            panel["source_error"] = "The saved passage is missing or has changed."
 
 
 def add_downloads(state_dir, state):
@@ -449,9 +735,13 @@ class Handler(BaseHTTPRequestHandler):
     def send(self, body, kind="application/json", code=200, filename=None):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode()
+        self.send_headers(filename, kind, len(body), code)
+        self.wfile.write(body)
+
+    def send_headers(self, filename, kind, size, code=200):
         self.send_response(code)
         self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(size))
         if filename:
             fallback = "".join(
                 c if c.isascii() and (c.isalnum() or c in " ._()-") else "_" for c in filename
@@ -468,7 +758,6 @@ class Handler(BaseHTTPRequestHandler):
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
         )
         self.end_headers()
-        self.wfile.write(body)
 
     def allowed(self):
         host = self.headers.get("Host")
@@ -486,6 +775,19 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", 0))
             if (
+                self.path == "/api/find-file"
+                and self.headers.get_content_type() == "application/octet-stream"
+            ):
+                if length <= 0:
+                    raise ValueError("Missing file length")
+                header = self.rfile.readline(min(length, 65536))
+                if not header.endswith(b"\n"):
+                    raise ValueError("Search header too long")
+                options = json.loads(header)
+                source = exact.chunks(self.rfile, length - len(header))
+                hits = exact.matches(options["name"], source, options["query"])
+                return self.send(exact.result_page(hits, options.get("skip", 0)))
+            if (
                 self.headers.get_content_type() != "application/json"
                 or not 0 < length <= 32_000_000
             ):
@@ -493,7 +795,26 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError("Expected an object")
-            result = change(self.controller, self.path, body)
+            if self.path.startswith("/api/complete/"):
+                action = self.path.removeprefix("/api/complete/")
+                if action == "tile":
+                    from .evidence_views import tile
+
+                    result = tile(self.controller.readings, **body)
+                elif action == "evidence":
+                    from .evidence_views import page
+
+                    result = page(self.controller.readings, **body)
+                elif action in {"list", "begin", "block", "seal", "view", "start", "stop", "trace"}:
+                    result = getattr(self.controller.readings, action)(**body)
+                    if action == "list":
+                        result["native_worker"] = not hasattr(
+                            self.controller.readings, "native_factory"
+                        )
+                else:
+                    raise ValueError("Unknown reading action")
+            else:
+                result = change(self.controller, self.path, body)
         except (KeyError, ValueError, OSError, TypeError, AttributeError, OverflowError) as exc:
             self.send({"error": str(exc)}, code=400)
         except Exception:
@@ -508,12 +829,46 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         query = parse_qs(url.query)
         rid = query.get("run_id", [None])[0]
+        if url.path == "/api/complete/export":
+            from .evidence_views import download
+
+            sent = False
+
+            def send_export(filename, kind, size):
+                nonlocal sent
+                sent = True
+                self.send_headers(filename, kind, size)
+
+            try:
+                download(
+                    self.controller.readings,
+                    query.get("id", [None])[0],
+                    query.get("kind", [None])[0],
+                    send_export,
+                    self.wfile.write,
+                )
+            except Exception:
+                # A mid-stream error leaves a short body, never a second response
+                # inside the attachment. Browsers check the declared byte count.
+                if sent:
+                    self.close_connection = True
+                else:
+                    self.send({"error": "Verified export unavailable"}, code=400)
+            return
         if url.path in {"/api/state", "/api/projects"}:
             state = (
                 self.store.project_snapshot()
                 if url.path == "/api/projects"
                 else self.store.snapshot(rid)
             )
+            if url.path == "/api/projects":
+                active = [run for run in state["runs"] if run["status"] == "running"]
+                for run in active or state["runs"][-1:]:
+                    add_trace_edges(self.store, state, run["id"])
+            elif rid:
+                add_trace_edges(self.store, state, rid)
+            if url.path == "/api/state" and rid and query.get("task_id"):
+                add_reading(self.store, state, query["task_id"][0])
             add_downloads(self.store.state_dir, state)
             state["ui_revision"] = UI_REVISION
             state["finder"] = downloads.MAC
@@ -536,11 +891,11 @@ class Handler(BaseHTTPRequestHandler):
                     and unquote(url.path) != f"/api/artifact/{file.name}"
                 ):
                     raise ValueError("Filename mismatch")
+                converted = legacy_export(self.store, rid, file)
+                content = converted.encode() if converted is not None else file.read_bytes()
                 if query.get("download") == ["1"]:
-                    return self.send(
-                        file.read_bytes(), "application/octet-stream", filename=file.name
-                    )
-                return self.send(file.read_bytes(), "text/plain; charset=utf-8")
+                    return self.send(content, "application/octet-stream", filename=file.name)
+                return self.send(content, "text/plain; charset=utf-8")
             except (ValueError, OSError, RuntimeError):
                 pass
         name = "index.html" if url.path == "/" else url.path.removeprefix("/static/")

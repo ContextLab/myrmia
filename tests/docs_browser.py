@@ -1,6 +1,5 @@
 """Exercise both interactive diagrams from a built site without an HTTP server."""
 
-import os
 import re
 import sys
 from pathlib import Path
@@ -363,9 +362,11 @@ def frontier(page, url):
 
 
 if __name__ == "__main__":
+    from tests.browser_runtime import chromium
+
     url = Path(sys.argv[1], "harness.html").resolve().as_uri()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        browser = chromium(pw)
         for width, scheme in [(1220, "light"), (390, "dark"), (320, "light")]:
             page = browser.new_page(
                 viewport={"width": width, "height": 568 if width == 320 else 844},

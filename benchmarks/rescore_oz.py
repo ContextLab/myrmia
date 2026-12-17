@@ -1,5 +1,6 @@
 """Replay recorded answer and citation checks against the bundled novels."""
 
+from benchmarks import study_gate
 import argparse
 import json
 import re
@@ -76,6 +77,7 @@ def _verify_trial(case, row, hits):
 
 
 def replay(path):
+    study_gate.legacy_entry("rescore_oz.replay")
     books = novels(full=True)
     chapters = {
         f"{int(name[:2])}.{heading.split()[1]}": (name, heading, offset, text.encode())
@@ -116,6 +118,7 @@ def replay(path):
 
 
 def main():
+    study_gate.legacy_entry("rescore_oz.main")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     for key, group in replay(parser.parse_args().path).items():
