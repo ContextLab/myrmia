@@ -169,6 +169,7 @@ class _Machine:
         self.renewing = set()
         self.updates = {}
         self.failed = {}
+        self.halted = {}
         self.retries = Counter()
         self.counts = Counter()
         self.order = {}
@@ -372,6 +373,8 @@ class _Machine:
         return frame
 
     def ready(self):
+        if self.halted:
+            return [], False
         todo = [k for k in self.active if k not in self.done and k not in self.failed]
         available = sorted(
             (k for k in todo if all(x in self.done for x in self.needs(k))), key=self.order.get
@@ -387,7 +390,14 @@ class _Machine:
             return [], "calls"
         chosen = available[: limits.slots]
         frames = []
-        cost = limits.context * len(todo)
+        # A completed result may need to lose its authority even when no
+        # budget remains for computing a replacement.
+        reserve = sum(
+            _size(value)
+            for name, value in getattr(self.method, "amendments", {}).items()
+            if not self.updates[name]
+        )
+        cost = limits.context * len(todo) + reserve
         # Reuse only the size of an unchanged lower bound. Every chosen frame
         # is rebuilt in full. The ticket has constant width. The attempt number
         # can change width even for an otherwise untouched job.
@@ -438,32 +448,54 @@ class _Machine:
         if self.retries[k] > self.limits.retries:
             self.failed[k] = reason
 
-    def check_replies(self, responses):
+    def check_replies(self, responses, *, abandoned=False):
         decisions = []
         require(self.waiting and len(responses) == len(self.waiting), "Unmatched replies")
         for frame, item in zip(self.waiting, responses):
             require(
                 type(item) is dict
-                and set(item) in ({"ticket", "fault"}, {"ticket", "value"})
+                and ("cleanup" not in item or item["cleanup"] is True)
+                and set(item) - {"cleanup"} in ({"ticket", "fault"}, {"ticket", "value"})
                 and item["ticket"] == frame["ticket"],
                 "Malformed or stale delivery",
             )
             if "fault" in item:
                 require(
-                    item["fault"] in ("failure", "malformed", "stale", "oversized"), "Invalid fault"
+                    item["fault"]
+                    in (
+                        ("interrupted",)
+                        if abandoned
+                        else ("admission", "failure", "malformed", "stale", "oversized")
+                    ),
+                    "Invalid fault",
                 )
-                decisions.append(None)
-                continue
-            try:
-                _bounded(item["value"], self.limits.reply)
-            except OverflowError as err:
-                raise ValueError("Unbounded reply") from err
+                recover = getattr(self.method, "fault", None)
+                if recover is None:
+                    decisions.append(None)
+                    continue
             names = self.needs(frame["job"]["name"])
             verify_handoffs(names, {k: self.done[k][1:] for k in names}, frame["inputs"])
-            decision = self.method.check(_copy(frame), _copy(item["value"]))
+            if "fault" in item:
+                decision = recover(_copy(frame), item["fault"])
+            else:
+                try:
+                    _bounded(item["value"], self.limits.reply)
+                except OverflowError as err:
+                    raise ValueError("Unbounded reply") from err
+                # A failed live recheck must be journaled before releasing the
+                # reservation. Replay may never rewrite a committed observation.
+                confirm = getattr(self.method, "confirm_delivery", None)
+                if confirm is not None:
+                    observed = confirm(_copy(frame), _copy(item["value"]))
+                    if self.rows is None:
+                        require(_size(observed) <= self.limits.reply, "Unbounded confirmation")
+                        item["value"] = observed
+                    else:
+                        require(_json(observed) == _json(item["value"]), "Changed delivery price")
+                decision = self.method.check(_copy(frame), _copy(item["value"]))
             require(
                 type(decision) is Decision
-                and decision.action in ("ask", "accept", "retry", "unsolved"),
+                and decision.action in ("ask", "accept", "retry", "unsolved", "halt"),
                 "Invalid checker decision",
             )
             action, value, state = _copy([decision.action, decision.value, decision.state])
@@ -476,6 +508,8 @@ class _Machine:
             k = frame["job"]["name"]
             job = self.jobs[k]
             owner = self.tasks[k].number
+            if item.get("cleanup"):
+                self.halted[k] = "worker lease cleanup failed"
             if decision is None:
                 self.retry(k, item["fault"])
                 continue
@@ -502,6 +536,8 @@ class _Machine:
                     self.link(seq, self.done[dep["name"]][0], "uses", i)
             elif action == "retry":
                 self.retry(k, value)
+            elif action == "halt":
+                self.halted[k] = value
             elif action == "unsolved":
                 self.failed[k] = value
             else:
@@ -529,7 +565,9 @@ class _Machine:
         key = payload["key"]
         change = payload["change"]
         require(
-            not self.waiting and key in self.discovered and _size(change) <= self.limits.reply,
+            not self.waiting
+            and (key in self.discovered or key in getattr(self.method, "amendments", {}))
+            and _size(change) <= self.limits.reply,
             "Invalid revision",
         )
         require(
@@ -586,10 +624,15 @@ class _Machine:
             and (action != "finish" or type(payload["replies"]) is list),
             "Unexpected event payload",
         )
+        if action == "abandon":
+            return self.check_replies(self._abandoned(), abandoned=True)
         if action == "finish":
             return self.check_replies(payload["replies"])
         if action == "revise":
             self.check_change(payload)
+
+    def _abandoned(self):
+        return [dict(ticket=f["ticket"], fault="interrupted") for f in self.waiting]
 
     def transition(self, action, payload, decisions):
         self.record("execution", action, payload, 1)
@@ -599,10 +642,8 @@ class _Machine:
             self.settle(payload["replies"], decisions)
         elif action == "abandon":
             require(self.waiting, "No reservation")
-            for f in self.waiting:
-                self.abandoned += 1
-                self.retry(f["job"]["name"], "interrupted")
-            self.waiting = []
+            self.abandoned += len(self.waiting)
+            self.settle(self._abandoned(), decisions)
         elif action == "revise":
             self.revise(payload)
         else:
@@ -645,7 +686,8 @@ class _Machine:
     def report(self):
         ready, blocked = self.ready() if not self.waiting else ([], False)
         gaps = {k: v for k, v in self.failed.items() if k in self.active}
-        complete = all(k in self.done for k in self.roots)
+        gaps.update(self.halted)
+        complete = not self.halted and all(k in self.done for k in self.roots)
         if complete:
             status = "complete"
         elif self.waiting or ready:
@@ -753,15 +795,28 @@ class Work:
     def _invoke(self, worker, frame, limit):
         controller = self.graph._reader.controller
         ticket = frame["ticket"]
+        item = None
         try:
             # Keep a per-worker reference too, even if shutdown itself is interrupted.
             with (
                 controller.local_pool.reserve() if os.name == "posix" else nullcontext(),
                 controller.inference_slots,
             ):
-                response = worker(_copy(frame))
+                prompt = _copy(frame)
+                try:
+                    item = self._delivery(ticket, worker(prompt), limit)
+                except Exception:
+                    item = dict(ticket=ticket, fault="failure")
         except Exception:
-            return dict(ticket=ticket, fault="failure")
+            if item is None:
+                return dict(ticket=ticket, fault="admission")
+            # A release error must not rewrite a received reply, a known
+            # non-call, or a terminal pricing failure as a worker failure.
+            item["cleanup"] = True
+        return item
+
+    @staticmethod
+    def _delivery(ticket, response, limit):
         if type(response) is not Envelope:
             return dict(ticket=ticket, fault="malformed")
         if type(response.ticket) is not str or response.ticket != ticket:
@@ -779,6 +834,9 @@ class Work:
 
     def run(self, worker, *, waves=None, after_commit=None):
         """Drain checked jobs or stop at a committed wave. A hook may simulate a crash."""
+        return self._drain(worker, self.inspect, waves=waves, after_commit=after_commit)
+
+    def _drain(self, worker, final, *, waves=None, after_commit=None):
         require(waves is None or _integer(waves), "Invalid wave limit")
         g = self.graph
         with self._driver():
@@ -810,4 +868,4 @@ class Work:
                     ]
                     commit("finish", dict(replies=[future.result() for future in futures]))
                 n += 1
-            return self.inspect()
+            return final()

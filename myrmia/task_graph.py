@@ -153,6 +153,7 @@ class TaskGraph:
         self._closing = False
         self._compiling = False
         self._edition = False
+        self._adaptive = False
         if create:
             folder.mkdir(exist_ok=True, mode=0o700)
             with self.path.open("xb"):
@@ -184,8 +185,8 @@ class TaskGraph:
                 with self._snapshot():
                     self.root = self._by_seq(1)
                     self.objects = self._by_seq(2)
-                    self._edition = self._is_edition()
-                    if self._edition:
+                    self._set_kind()
+                    if self._edition or self._adaptive:
                         self._active()
                     require(self.root.kind == "task" and self.objects.kind == "object")
             reader._graphs.add(self)
@@ -259,7 +260,7 @@ class TaskGraph:
                     "SELECT * FROM graphs WHERE id=? AND project=?", (self.id, self.project)
                 ).fetchone()
                 require(anchor, "Unauthorized graph")
-                if self._edition:
+                if self._edition or self._adaptive:
                     self._active()
                 self._count, self._head, self._secret = (
                     anchor["count"],
@@ -362,8 +363,10 @@ class TaskGraph:
             is not None
         )
 
-    def _is_edition(self):
-        return json.loads(self._resolve(self.root)["meta"])["policy"].get("formal") == "editions-1"
+    def _set_kind(self):
+        policy = json.loads(self._resolve(self.root)["meta"])["policy"]
+        self._edition = policy.get("formal") == "editions-1"
+        self._adaptive = policy.get("adaptive") == "myrmia.dispatch.1"
 
     def _active(self):
         require(
@@ -867,8 +870,8 @@ def _stage(
                     result = compile_program(graph)
                 finally:
                     graph._compiling = False
-            graph._edition = graph._is_edition()
-            if graph._edition:
+            graph._set_kind()
+            if graph._edition or graph._adaptive:
                 graph._active()
         return result
     except BaseException:
