@@ -281,3 +281,11 @@ If worker slot cleanup fails after a reply, the controller preserves the observa
 Confirmed costs for rejected replies use a compact record. If that record would also exceed the byte budget the run halts. A failure releasing the outer driver lease after a committed wave propagates to the caller. The committed wave can then be replayed without repeating the prediction.
 
 If a worker changes identity during a call, valid returned text is measured twice with the assigned tokenizer before discard. This accounts for the text at the configured rate. It cannot establish how much compute the changed worker used, and the response earns no credit.
+
+## Checking the review of a published short answer
+
+For the three registered prose controls in both schedules, the development observer checks the decision selected for publication. It verifies the request, answer, ordered citations and original text used for support. Each page of the challenge scan must name that decision, cover the next original passages in order, and receive a comparison for every flagged group. The final field review must judge that same answer. A page reviewed for another draft cannot fill a gap.
+
+The procedural check and the independent answer key have separate verdicts. A judge can still agree to an incorrect answer. These direct checks require one final field, intact original paragraphs, explicit comparisons and full evidence in the review prompts. An unsupported review format receives no credit. These checks run in the correctness harness and do not establish factual reliability for ordinary user requests.
+
+For those controls the observer also compares the recorded schedule, task, run, context, evidence fraction and worker slots with the planned settings. Every source and parent handle must be an integer. A direct writer must depend on the exact root writing turn.

@@ -19,6 +19,7 @@ from myrmia.native_worker import Worker
 from .check_contract import PROSE_CASES, Registrar, contract
 from .correctness_oracle import coverage, spans
 from .hard_cases import cases
+from .prose_review import final_scan
 from .hotpot_v2_runner import goal
 from .study_gate import build, claim, need
 
@@ -232,7 +233,9 @@ def observe(reader, rid, view, fixture, oracle, receipts):
     replay = ledger.replay(reader, rid) if terminal else None
     turns = []
     trace = []
+    accepted = []
     with reader.connection(rid) as db:
+        cfg = json.loads(db.execute("select config from run").fetchone()[0])
         units = {
             uid: (i, a, b) for uid, i, a, b in db.execute("select id,file,start,end from ev_units")
         }
@@ -260,6 +263,8 @@ def observe(reader, rid, view, fixture, oracle, receipts):
                     limit=q["limit"],
                 )
             )
+            if row["state"] == "accepted":
+                accepted.append((q, row["output"]))
             if row["state"] == "accepted" and q["role"] in ("read", "merge", "write"):
                 turns.append(
                     (
@@ -277,24 +282,31 @@ def observe(reader, rid, view, fixture, oracle, receipts):
             for r, p in db.execute("select request,proof from ev_turns order by id")
         ]
         published = (
-            db.execute("""select body,sources from ev_results r join ev_decisions d
+            db.execute("""select r.decision,r.body,d.claim,d.sources,d.state,d.reason from ev_results r join ev_decisions d
             on r.decision=d.id order by r.id""").fetchall()
             if view["status"] == "complete"
             else []
         )
-        refs = [units[u] for _, s in published for u in json.loads(s)]
-        checks = positive(fixture, oracle, refs, [body for body, _ in published], view["answer"])
-        challenges = [r for r in trace if r["role"] == "challenge" and r["state"] == "accepted"]
+        refs = [units[u] for row in published for u in json.loads(row[3])]
+        checks = positive(fixture, oracle, refs, [row[1] for row in published], view["answer"])
         checks.update(
-            challenge=bool(challenges)
-            and set(units) == {uid for r in challenges for uid in r["sources"]},
+            challenge=final_scan(fixture, rid, published, accepted),
             status=view["status"] == oracle["status"],
             receipts=bool(bound) and bound == receipts and len(bound) == view["calls"],
             original_and_merges=delivered(fixture["files"], units, turns, tree),
             bytes=credited == [len(t.encode()) for _, t in fixture["files"]],
             depth=depth >= oracle["depth"],
             replay=bool(
-                replay and replay["status"] == view["status"] and replay["calls"] == view["calls"]
+                replay
+                and replay["status"] == view["status"]
+                and replay["calls"] == view["calls"]
+                and cfg["id"] == rid
+                and cfg["goal"] == fixture["task"]
+                and cfg["scheduler"] == fixture["scheduler"]
+                and cfg["scheduler"] in ("ordinary", "linked")
+                and cfg["fraction"] == fixture["fraction"]
+                and cfg["context"] == 1024
+                and cfg["slots"] == 1
             ),
         )
         return dict(
@@ -431,7 +443,10 @@ def execute(name, state, authority, ticket):
         )
         (out / "result.json").write_bytes(canonical(record))
         guard.check()
-        require(record["passed"], "Correctness check failed. Preserve this result and diagnose before advancing.")
+        require(
+            record["passed"],
+            "Correctness check failed. Preserve this result and diagnose before advancing.",
+        )
         return record
     finally:
         guard.stop.set()

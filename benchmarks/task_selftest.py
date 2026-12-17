@@ -28,6 +28,7 @@ def main():
     sys.addaudithook(protect_studies)
     modules = {row.oracle for row in rows()} | {
         "test_task_assessment",
+        "test_prose_review",
         "test_task_gates",
         "test_task_observer",
         "test_task_projections",
