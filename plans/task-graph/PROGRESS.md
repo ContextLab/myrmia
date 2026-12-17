@@ -238,3 +238,17 @@ The combined 134-test run through the graph, folds, work queue and finite rules 
 The next review passed 2,880 combinations of declarations and eight additional contract mutations. The other reviewer found a replay defect on requests with three or more steps. After solving with a valid non-default plan, an implicit evaluation on reopen rebuilt the default plan and then rejected the difference. The new test reproduced this in both the controlled and caller-formal paths. Both now replay the verified solution when the caller omits the plan. Explicit incompatible plans still fail. The two-path regression passed in 0.649 seconds.
 
 Two fresh independent reviews returned clean. Combined verification passed 57 tests in 40.596 seconds including 11 controlled Client tests. The reviewers also exercised all plan shapes, split Unicode, the numeric domain boundary, concurrent evaluations, interrupted publication and resealed histories with recomputed decision anchors. Both documentation examples were checked offline.
+
+### P5c — capability and attribution rules
+
+First the assessment module was absent. A new adversarial test then exposed that a modified assessment could attach a false bound or bypass a veto. `resolve` now replays the assessment from the profile, probes and receipt for the requested target. The 24 tests below passed in 3.021 seconds. They use invented observations only, including separate trials for abstention, no route, malformed outputs, corrections, duplicate worlds, changed profiles and false bounds. [Definitions and trust limits](../../docs/task-graphs.md#interpret-a-worker-assessment).
+
+```sh
+PYTHONPATH=. python -B -m unittest tests.test_task_ability tests.test_task_assessment tests.test_task_projections
+```
+
+This component calculates decisions from trusted observations. Persisting them, invalidating dependent claims and testing the full adaptive operator matrix remain necessary. There is no calibrated model result here.
+
+Two reviewers reproduced an unnecessary split just above the calibration limit and a crash while hashing a malformed Unicode prediction. Both new tests failed before repair. A demand now binds the measured prompt size, difficulty, profile and target. Physical capacity drives object splits and the calibrated range independently limits attribution. A malformed response counts as one wrong prediction. All 26 checks passed in 2.984 seconds.
+
+Two fresh reviews returned clean on these calculations, including 25 threshold cases, 1,728 routing and attribution trials and 220 additional mutation checks. The independent study gate still controls E9.2 including completion and genuine model use.
