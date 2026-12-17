@@ -368,6 +368,26 @@ class Client:
         """Stage, preview, run and trace complete local document readings."""
         return self._controller.readings
 
+    def stage_expression(
+        self, documents, *, project, max_bits=4096, scratch_bytes=1 << 30, **options
+    ):
+        """Stage an exact integer expression split across adjacent documents."""
+        from .task_fold import stage
+
+        return stage(self, documents, project, max_bits, scratch_bytes, options)
+
+    def stage_query(self, goal, documents, *, project, **options):
+        """Stage a caller-supplied formal relation over ordered JSON fact arrays."""
+        from .task_query import instruction
+
+        return self.stage_task(
+            instruction(goal),
+            documents,
+            project=project,
+            policy={"formal": "relations-1"},
+            **options,
+        )
+
     def stage_task(self, goal, documents, *, project, **options):
         """Stage a new task with complete, ordered inputs. No inference on upload."""
         return self.complete_reader.stage_task(goal, documents, project=project, **options)

@@ -39,7 +39,7 @@ version = {attr = "myrmia.__version__"}
 include = ["myrmia", "myrmia.workers", "myrmia.static", "myrmia.static.fonts"]
 
 [tool.setuptools.package-data]
-myrmia = ["py.typed", "wordnet-modifiers.txt", "given-names.txt", "WORDNET-LICENSE.txt", "Ownership.lean", "oz-openings.json", "oz-scenes.json", "static/*.*", "static/fonts/*"]
+myrmia = ["py.typed", "wordnet-modifiers.txt", "given-names.txt", "WORDNET-LICENSE.txt", "Ownership.lean", "TaskLogic.lean", "oz-openings.json", "oz-scenes.json", "static/*.*", "static/fonts/*"]
 
 [tool.ruff]
 line-length = 100

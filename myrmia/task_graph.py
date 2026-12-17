@@ -323,15 +323,61 @@ class TaskGraph:
     def _connect(self, a, b, role, pos=0):
         self._put("link", role, {}, source=a, target=b, pos=pos)
 
+    def _formal(self):
+        policy = json.loads(self._resolve(self.root)["meta"])["policy"]
+        return policy.get("formal") in ("relations-1", "integer-expression-1")
+
+    def _formal_bounds(self, *, completed=None):
+        """Only annotations can flank a committed derivation. Objects close at staging."""
+
+        def marker(role):
+            rows = self._db.execute(
+                "SELECT seq FROM graph.entries WHERE kind='proof' AND role=? LIMIT 2", (role,)
+            ).fetchall()
+            require(len(rows) <= 1, "Duplicate formal marker")
+            return rows[0][0] if rows else None
+
+        start = marker("originals")
+        end = marker("conclusion")
+        require(
+            start and (completed is None or completed == (end is not None)),
+            "Invalid formal lifecycle",
+        )
+        require(
+            not self._db.execute(
+                """SELECT 1 FROM graph.entries
+        WHERE seq>? AND (kind='object' OR (kind='link' AND role IN ('part','input'))) LIMIT 1""",
+                (start,),
+            ).fetchone(),
+            "Changed object ownership",
+        )
+        if end is not None:
+            require(
+                end > start
+                and not self._db.execute(
+                    """SELECT 1 FROM graph.entries WHERE seq>?
+            AND (kind IN ('task','object','result','execution','retire') OR
+                 (kind='link' AND role NOT IN ('mentions','disputes','replies'))) LIMIT 1""",
+                    (end,),
+                ).fetchone(),
+                "Extended formal computation",
+            )
+        return start, end
+
     def _link(self, source, target, role):
         require(role in ("uses", "mentions", "requires", "cites", "disputes", "replies"))
         with self._snapshot(write=True):
-            self._connect(self._resolve(source)["seq"], self._resolve(target)["seq"], role)
+            origin = self._resolve(source)
+            require(
+                role in ("mentions", "replies", "disputes") or not self._formal(),
+                "Formal evidence cannot be extended",
+            )
+            self._connect(origin["seq"], self._resolve(target)["seq"], role)
 
     def _task(self, parent, operator, spec, *, scope="run"):
         with self._snapshot(write=True):
             p = self._resolve(parent)
-            require(parent.kind == "task")
+            require(parent.kind == "task" and not self._formal())
             child = self._put("task", operator, spec, scope=scope)
             self._connect(p["seq"], child.number, "subtask")
             return child
@@ -339,7 +385,7 @@ class TaskGraph:
     def _result(self, task, value, premises, *, previous=None):
         with self._snapshot(write=True):
             owner = self._resolve(task)["seq"]
-            require(task.kind == "task")
+            require(task.kind == "task" and (previous is not None or not self._formal()))
             number, revision = None, 1
             if previous is not None:
                 old = self._resolve(previous)
@@ -507,6 +553,42 @@ class TaskGraph:
                 complete=accepted == count and delivered == size and count > 0,
             )
 
+    def fold(self, *, limit=None):
+        """Process up to limit additional expression fragments and persist the continuation."""
+        from .task_fold import fold
+
+        return fold(self, limit)
+
+    def verified_fold(self):
+        """Check the completed fold against the staged byte streams."""
+        from .task_fold import verified_fold
+
+        return verified_fold(self)
+
+    def evaluate(self, proposal=None):
+        """Solve a staged formal query and persist the checked derivation."""
+        from .task_query import evaluate
+
+        return evaluate(self, proposal)
+
+    def check(self, answer):
+        """Check an external derivation against this run's originals."""
+        from .task_query import check
+
+        return check(self, answer)
+
+    def verified_result(self):
+        """Reconstruct and verify the committed derivation and handoffs."""
+        from .task_query import verified_result
+
+        return verified_result(self)
+
+    def proof(self, *, install=True):
+        """Export a freshly checked Lean proof for the committed formal answer."""
+        from .task_query import proof
+
+        return proof(self, install=install)
+
     def audit(self):
         """Replay the anchored log, including superseded versions, in bounded memory."""
         with self._lock:
@@ -648,6 +730,8 @@ def stage(
 
             for i, child in enumerate(graph._pack(originals(), fanout)):
                 graph._connect(graph.objects.number, child.number, "part", i)
+            if graph._formal():
+                graph._put("proof", "originals", {})
         return graph
     except BaseException:
         graph.close()

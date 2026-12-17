@@ -26,6 +26,9 @@ class _Frames:
         self.page = bytearray()
         self.offset = 0
 
+    def boundary(self, total, factor, op, value, digits):
+        """A persisted fold can inspect the reference state at each cut."""
+
     def push(self, total, factor, op):
         a, b = (v.to_bytes(v.bit_length() // 8 + 1, "little", signed=True) for v in (total, factor))
         payload = a + b + _TAIL.pack(len(a), len(b), op)
@@ -66,6 +69,10 @@ def evaluate_expression(blocks, *, max_bits=4096, scratch_bytes=1 << 30, directo
     No prefix result is returned on malformed input, overflow or failed I/O.
     Scratch storage is private, temporary and allocated only when called.
     """
+    return _evaluate(blocks, max_bits=max_bits, scratch_bytes=scratch_bytes, directory=directory)
+
+
+def _evaluate(blocks, *, max_bits, scratch_bytes, directory=None, frame_factory=_Frames):
     if type(max_bits) is not int or not 1 <= max_bits <= 2**31:
         raise ValueError("Invalid integer bit limit")
     if type(scratch_bytes) is not int or scratch_bytes < 0:
@@ -78,7 +85,7 @@ def evaluate_expression(blocks, *, max_bits=4096, scratch_bytes=1 << 30, directo
 
     plus, minus, multiply = b"+-*"
     with TemporaryFile(dir=directory) as scratch:
-        frames = _Frames(scratch, scratch_bytes)
+        frames = frame_factory(scratch, scratch_bytes)
         total, factor, op = 0, 1, plus
         value = None
         digits = False
@@ -114,6 +121,7 @@ def evaluate_expression(blocks, *, max_bits=4096, scratch_bytes=1 << 30, directo
                         continue
                     total, factor, op = result, 1, token
                 value = None
+            frames.boundary(total, factor, op, value, digits)
         if frames.offset or frames.page:
             raise ValueError("Unclosed parenthesis")
         if value is None:
