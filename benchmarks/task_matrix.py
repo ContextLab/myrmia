@@ -16,9 +16,10 @@ import tempfile
 from pathlib import Path
 import re
 import sqlite3
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "4403c41e49111826aedcfd2720f18c5b6590e1ddce49354625579f3b542fa3d3"
+PIN = "6038c1db68e21f4e0db21f7955c570046c7a06851c16a686c6f9eb786545f945"
 GIB = 1 << 30
 DOCS = (
     "plans/task-graph/README.md",
@@ -34,6 +35,7 @@ DOCS = (
     "plans/trustgraph-integration.md",
     "plans/evidence-integration.md",
     "plans/lean-ledger.md",
+    "plans/task-graph/ISOLATION.md",
 )
 # Each row expands to required artifacts from an independent observer.
 BASE = {
@@ -176,6 +178,11 @@ def check(ok, why="Invalid certification evidence"):
         raise ValueError(why)
 
 
+def reviewer_id(value):
+    """Canonical comparison only. Keep the original assigned identifier in the artifact."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", value).casefold())
+
+
 def data(value):
     return json.dumps(
         value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")
@@ -272,6 +279,13 @@ def _base(stage, schedule, case, claims):
         "report": "test_report_checks",
         "translation": "test_task_cases",
         "recovery-controls": "test_measured_answers",
+        "invalid-plan": "test_task_projections",
+        "operators": "test_task_projections",
+        "adaptive": "test_task_projections",
+        "negative-receipts": "test_task_observer",
+        "board": "test_task_projections",
+        "wheel": "test_task_projections",
+        "on-demand": "test_task_projections",
     }.get(case)
     return _row(
         stage,
@@ -351,7 +365,7 @@ def _extras(stage, schedule):
                     f"{schedule}/recursive/{fault}/{fallback}",
                     f"base-receipt {fault} fallback-availability {outcome} blocked-stale",
                     source="E3",
-                    oracle="test_task_cases",
+                    oracle="test_task_observer",
                     mode="replay",
                 )
     if stage == 6:
@@ -515,7 +529,7 @@ def _manifest(selected, build, environment, bindings, synthetic):
         check(type(b["seed"]) is int and b["seed"] == 0)
         people = b["reviewers"]
         check(type(people) is list and all(type(p) is str and p == p.strip() and p for p in people))
-        check(len(set(people)) == len(people) >= 2)
+        check(len(set(map(reviewer_id, people))) == len(people) >= 2)
         specs.append(dict(row=asdict(row), bindings=b))
     return dict(
         version=1,

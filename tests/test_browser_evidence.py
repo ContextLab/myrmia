@@ -9,6 +9,7 @@ import unittest
 import wave
 
 from myrmia import browser, review
+from tests.browser_runtime import fixture_browser_args
 
 
 def wav(frames):
@@ -20,6 +21,11 @@ def wav(frames):
 
 
 class Evidence(unittest.TestCase):
+    def setUp(self):
+        browser_options = fixture_browser_args()
+        browser_options.__enter__()
+        self.addCleanup(browser_options.__exit__, None, None, None)
+
     def test_wav_and_csv(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root, "tone.wav")

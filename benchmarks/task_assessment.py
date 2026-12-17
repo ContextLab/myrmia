@@ -382,6 +382,11 @@ def assess(profile, worlds, observations):
             type(r.raw) is tuple and bool(r.raw) == r.routed and len(r.raw) <= 3,
             "Invalid proposal count",
         )
+        require(
+            type(r.probes) is tuple
+            and all(type(item) is tuple and len(item) == 2 for item in r.probes),
+            "Unstable probes",
+        )
         require(tuple(k for k, _ in r.probes) == tuple(k for k, _ in w.probes), "Probe order")
         passed = all(
             type(value) is str and value == truth(q)

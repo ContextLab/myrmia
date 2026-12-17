@@ -180,6 +180,7 @@ class Assessment(unittest.TestCase):
         r = self.runs[0]
         changes = [
             dict(probes=r.probes[:-1]),
+            dict(probes=iter((k, "bad") for k, _ in r.probes)),
             dict(probes=r.probes[::-1]),
             dict(probes=r.probes + r.probes),
             dict(probes=tuple((k, "bad") for k, _ in r.probes)),

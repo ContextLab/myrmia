@@ -136,7 +136,12 @@ class Matrix(unittest.TestCase):
         self.frozen = self.freeze(self.rows)
         self.log = self.open()
 
-    def freeze(self, rows):
+    def test_distinct_reviewers(self):
+        for names in (["First", "FIRST"], ["René", "René"]):
+            with self.assertRaises(ValueError):
+                self.freeze(self.rows, names)
+
+    def freeze(self, rows, names=None):
         return m.freeze(
             rows,
             self.build,
@@ -151,7 +156,7 @@ class Matrix(unittest.TestCase):
                     tokenizer=digest("tokenizer"),
                     backend=digest("backend"),
                     seed=0,
-                    reviewers=["first", "second"],
+                    reviewers=names or ["first", "second"],
                 )
                 for r in rows
             },

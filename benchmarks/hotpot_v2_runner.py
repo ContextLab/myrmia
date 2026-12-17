@@ -726,7 +726,7 @@ class Development(Evidence):
         with self.change():
             seal = ledger.tag(self.key, [self.variant, status, ledger.state_hash(self.db)])
             self.db.execute("INSERT INTO development VALUES(?,?)", (status, seal))
-            self.db.execute("UPDATE run SET status='paused',error='Development only'")
+            self.reader.pause(self.db, "Development only")
 
 
 def development(reader, rid, mode):

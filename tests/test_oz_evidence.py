@@ -68,8 +68,9 @@ class OzTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
-        self.books, self.files = oz.inventory()
-        self.events = oz.anchors(self.books, self.files)
+        from tests.literary_fixture import install
+
+        self.books, self.files, self.events = install(self, oz, self.folder)
         self.report = [
             dict(
                 book=i,
@@ -91,12 +92,14 @@ class OzTest(unittest.TestCase):
             ch = file["chapters"][e["chapter"] - 1]
             self.assertTrue(ch["start"] <= e["start"] < e["end"] <= ch["end"])
             self.assertFalse(e["required"] in oz.TASK or e["paraphrase"] in oz.TASK)
-        self.assertIn("cyclone", self.events[0]["required"])
-        self.assertIn("earthquake", self.events[6]["required"])
+        self.assertEqual("Lane 1 flooded", self.events[0]["required"])
+        self.assertEqual("Lane 4 flooded", self.events[6]["required"])
         with patch("myrmia.native_worker.Worker.__init__", side_effect=AssertionError):
             prereg = oz.preregister(self.folder / "prereg")
         self.assertEqual(prereg["event_hash"], oz.KEY)
         self.assertNotIn("benchmarks/oz_events.py", oz.code())
+        self.assertIn("benchmarks/oz_evidence.py", oz.code())
+        self.assertEqual(oz.code()["library.zip"], oz.ARCHIVE)
 
     def test_verify_production_read_shapes_and_mutations(self):
         with oz.Client(self.folder / "state", max_workers=1) as client:

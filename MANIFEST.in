@@ -5,6 +5,7 @@ include examples/oz/oz.zip examples/oz/README.md
 recursive-include benchmarks *.py *.html
 include plans/task-graph/README.md plans/task-graph/IMPLEMENTATION.md
 include plans/task-graph/EXPERIMENTS.md plans/task-graph/Composition.lean
+include plans/task-graph/ISOLATION.md
 include plans/reader-checks/t5/recovery/expectations.json
 include plans/answer-equivalence.md plans/semantic-evidence.md plans/relation-recovery.md
 include plans/trustgraph-integration.md plans/evidence-integration.md plans/lean-ledger.md

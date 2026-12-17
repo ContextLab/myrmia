@@ -259,7 +259,7 @@ class Script:
             "challenge": "NONE",
             "answer": "Helsinki | A",
             "support": "SUPPORTED",
-            "coverage": "MATCH" if "field ::=" in req.get("grammar", "") else "YES",
+            "coverage": "MATCH" if "field ::=" in (req.get("grammar") or "") else "YES",
         }[req["role"]]
         tokens = self.prepare(req["text"], req["limit"])
         proof = dict(

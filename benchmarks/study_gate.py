@@ -125,7 +125,8 @@ def spec_digest(name, spec):
     need(
         type(spec["reviewers"]) is list
         and spec["reviewers"]
-        and all(type(item) is str and item.strip() for item in spec["reviewers"])
+        and all(type(item) is str and item and item.strip() == item for item in spec["reviewers"])
+        and len(set(map(task_matrix.reviewer_id, spec["reviewers"]))) == len(spec["reviewers"])
     )
     limits = spec["limits"]
     need(

@@ -651,7 +651,10 @@ class Formal(unittest.TestCase):
         self.r.native_factory = Writer
         for reply, expected in (
             ("West", "complete"),
-            ("East", "paused"),
+            # Revision 22+ records a permitted but unsupported alternative
+            # as an indeterminate decision. Unlisted values remain malformed.
+            ("East", "unresolved"),
+            ("North", "paused"),
             ("UNKNOWN", "unresolved"),
         ):
             Writer.answer = reply
@@ -667,6 +670,8 @@ class Formal(unittest.TestCase):
                     self.assertFalse(
                         db.execute("SELECT 1 FROM ev_turns WHERE role='review'").fetchone()
                     )
+            if expected == "unresolved":
+                self.assertEqual(state["diagnostic"]["code"], "indeterminate")
             if expected != "paused":
                 self.assertEqual(ledger.replay(self.r, rid)["status"], expected)
 

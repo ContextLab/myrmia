@@ -53,6 +53,7 @@ MUSEUM = (
 NEEDLES = "needles.summarize needles.index needles.trial "
 
 OZ_EVIDENCE = (
+    "oz_evidence.frozen_layout oz_evidence.measurements "
     "oz_evidence.inventory oz_evidence.write oz_evidence.completion_record oz_evidence.code "
     "oz_evidence.inspect_pdf oz_evidence.render oz_evidence.anchors oz_evidence.preregister oz_evidence.run "
     "oz_evidence.score oz_evidence.commit_usage oz_evidence.verified_usage "
