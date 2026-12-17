@@ -368,6 +368,14 @@ class Client:
         """Stage, preview, run and trace complete local document readings."""
         return self._controller.readings
 
+    def stage_task(self, goal, documents, *, project, **options):
+        """Stage a new task with complete, ordered inputs. No inference on upload."""
+        return self.complete_reader.stage_task(goal, documents, project=project, **options)
+
+    def task_graph(self, run, *, project):
+        """Reopen an anchored task graph in this project."""
+        return self.complete_reader.task_graph(run, project=project)
+
     def reading(self, *, paced: bool = False) -> Run:
         """Trace mentions of Dorothy across three Oz excerpts using offline Python readers."""
         return self.run(board.submit_reading(self._store, paced=paced))

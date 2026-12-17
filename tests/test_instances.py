@@ -731,3 +731,149 @@ class Instances(unittest.TestCase):
         self.assertEqual(result["overview"][-1]["links"], list(range(1, 9)))
         self.assertEqual(result["nodes"][0]["links"], list(range(1, 9)))
         self.assertIn(result["root"], self.reader.view(rid, node=1)["nodes"][0]["links"])
+
+    def test_buffered_aliases_share_the_flushed_snapshot(self):
+        path = self.path / "input.txt"
+        for graph in (False, True):
+            with path.open("w+b") as writer, path.open("rb") as reader:
+                writer.write(b"sample")
+                docs = [path, ("reader", reader), ("writer", writer)]
+                if graph:
+                    run = self.c.stage_task("read", docs, project="inputs")
+                    self.assertEqual(
+                        [b"".join(run.stream(s)) for s in run.sources()],
+                        [b"read"] + [b"sample"] * 3,
+                    )
+                else:
+                    rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                    self.assertEqual(self.finish(rid)["credited"], 18)
+
+    def test_buffered_wrapper_and_path_share_the_flushed_snapshot(self):
+        for graph in (False, True):
+            with tempfile.NamedTemporaryFile(mode="w+b") as writer:
+                writer.write(b"sample")
+                docs = [writer.name, ("writer", writer)]
+                if graph:
+                    run = self.c.stage_task("read", docs, project="inputs")
+                    self.assertEqual(
+                        [b"".join(run.stream(s)) for s in run.sources()],
+                        [b"read"] + [b"sample"] * 2,
+                    )
+                else:
+                    rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                    self.assertEqual(self.finish(rid)["credited"], 12)
+
+    def test_buffered_subclass_and_path(self):
+        class Writer(io.BufferedRandom):
+            pass
+
+        path = self.path / "file.txt"
+        for graph in (False, True):
+            with Writer(io.FileIO(path, "w+b")) as writer:
+                writer.write(b"held")
+                docs = [path, ("writer", writer)]
+                if graph:
+                    run = self.c.stage_task("read", docs, project="input")
+                    self.assertEqual(
+                        [b"".join(run.stream(s)) for s in run.sources()],
+                        [b"read", b"held", b"held"],
+                    )
+                else:
+                    rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                    self.assertEqual(self.finish(rid)["credited"], 8)
+
+    def test_delegated_writer_and_path(self):
+        class Writer(io.BufferedIOBase):
+            def __init__(self, handle):
+                self.handle = handle
+
+            def flush(self):
+                if not self.handle.closed:
+                    self.handle.flush()
+
+            def writable(self):
+                return True
+
+            def seek(self, *args):
+                return self.handle.seek(*args)
+
+            def tell(self):
+                return self.handle.tell()
+
+            def read(self, n):
+                return self.handle.read(n)
+
+        class WithDescriptor(Writer):
+            def fileno(self):
+                return self.handle.fileno()
+
+        path = self.path / "file.txt"
+
+        class NoWritable(Writer):
+            writable = io.IOBase.writable
+
+        class Plain:
+            def __init__(self, handle):
+                self.read, self.write = handle.read, handle.write
+                self.seek, self.tell, self.flush = handle.seek, handle.tell, handle.flush
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                pass
+
+        for factory in (Writer, WithDescriptor, Plain, NoWritable):
+            for graph in (False, True):
+                with path.open("w+b") as f, factory(f) as writer:
+                    f.write(b"held")
+                    docs = [path, ("writer", writer)]
+                    if graph:
+                        run = self.c.stage_task("read", docs, project="input")
+                        self.assertEqual(
+                            [b"".join(run.stream(s)) for s in run.sources()],
+                            [b"read", b"held", b"held"],
+                        )
+                    else:
+                        rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                        self.assertEqual(self.finish(rid)["credited"], 8)
+
+    def test_memory_and_buffered_aliases(self):
+        for graph in (False, True):
+            with io.BytesIO() as base, io.BufferedRandom(base) as writer:
+                writer.write(b"held")
+                docs = [("base", base), ("writer", writer)]
+                if graph:
+                    run = self.c.stage_task("read", docs, project="input")
+                    self.assertEqual(
+                        [b"".join(run.stream(s)) for s in run.sources()],
+                        [b"read", b"held", b"held"],
+                    )
+                else:
+                    rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                    self.assertEqual(self.finish(rid)["credited"], 8)
+
+    def test_outer_provider_flushes_its_own_buffer(self):
+        class Wrapper:
+            def __init__(self, raw):
+                self.file = raw
+                self.buffer = io.BufferedRandom(raw)
+
+            def __getattr__(self, name):
+                return getattr(self.buffer, name)
+
+        path = self.path / "file.txt"
+        for graph in (False, True):
+            writer = Wrapper(io.FileIO(path, "w+b"))
+            with writer.buffer:
+                writer.write(b"held")
+                docs = [path, ("writer", writer)]
+                if graph:
+                    run = self.c.stage_task("read", docs, project="input")
+                    self.assertEqual(
+                        [b"".join(run.stream(s)) for s in run.sources()],
+                        [b"read", b"held", b"held"],
+                    )
+                else:
+                    rid = self.reader.stage(docs, worker=self.w, goal="read")["id"]
+                    self.assertEqual(self.finish(rid)["credited"], 8)

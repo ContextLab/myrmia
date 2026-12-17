@@ -64,6 +64,7 @@ routing
 frontier
 methods
 document-processing
+task-graphs
 paged
 instances
 evidence

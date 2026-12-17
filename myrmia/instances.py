@@ -13,6 +13,7 @@ import shutil
 import sqlite3
 import threading
 import time
+import weakref
 from concurrent.futures import Future
 from contextlib import contextmanager
 from pathlib import Path
@@ -160,6 +161,120 @@ def verify_files(db, sealing=False):
     return hashes.hexdigest()
 
 
+@contextmanager
+def prepared_sources(documents):
+    """Fix occurrence identity before reading. Verify the bytes again before sealing."""
+
+    def identity(stat):
+        return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+    def fingerprint(stream):
+        stream.seek(0)
+        h = hashlib.sha256()
+        total = 0
+        for data in iter(lambda: stream.read(BLOCK), b""):
+            if type(data) is not bytes or len(data) > BLOCK:
+                raise ValueError("Expected a bounded binary stream")
+            total += len(data)
+            h.update(data)
+        if stream.tell() != total:
+            raise ValueError("Stream changed or lost bytes")
+        stream.seek(0)
+        return h.digest()
+
+    if isinstance(documents, (list, tuple)):
+        documents = tuple(documents)
+
+    def descriptor(stream):
+        try:
+            fd = stream.fileno()
+        except (AttributeError, io.UnsupportedOperation):
+            return None
+        return identity(os.fstat(fd))
+
+    def flush(stream):
+        # Always synchronize the provider itself. An underlying raw file
+        # knows nothing about buffers held in a wrapper.
+        method = getattr(stream, "flush", None)
+        if callable(method):
+            method()
+
+    entries = []
+    streams = {}
+    descriptors = {}
+    # Capture both in-memory and file snapshots after synchronization.
+    # For a lazy iterable the submission boundary is each yield.
+    paths = {}
+    buffers = {}
+    if isinstance(documents, (list, tuple)):
+        # Synchronization is part of submission. A delegated stream may
+        # buffer a file that is also supplied as a path but have no fileno.
+        # Flush all trusted writers before taking any file identity.
+        handles = {i: item[1] for i, item in enumerate(documents) if isinstance(item, tuple)}
+        for stream in handles.values():
+            flush(stream)
+        buffers = {
+            i: hashlib.sha256(io.BytesIO.getbuffer(item[1])).digest()
+            for i, item in enumerate(documents)
+            if isinstance(item, tuple) and isinstance(item[1], io.BytesIO)
+        }
+        paths = {
+            i: Path(item).stat() for i, item in enumerate(documents) if not isinstance(item, tuple)
+        }
+        standard = (io.FileIO, io.BufferedReader, io.BufferedRandom, io.BytesIO)
+        descriptors = {
+            i: descriptor(stream) for i, stream in handles.items() if type(stream) in standard
+        }
+        for i, stream in handles.items():
+            if i not in descriptors:
+                descriptors[i] = descriptor(stream)
+    for i, item in enumerate(documents):
+        if isinstance(item, tuple):
+            name, stream = item
+            if i not in descriptors:
+                flush(stream)
+                if isinstance(stream, io.BytesIO):
+                    buffers[i] = hashlib.sha256(io.BytesIO.getbuffer(stream)).digest()
+            current = descriptor(stream)
+            if descriptors.setdefault(i, current) != current:
+                raise ValueError("Stream changed before fingerprinting")
+            stream.seek(0, 2)
+            entries.append((name, stream.tell(), stream, None))
+            streams[i] = fingerprint(stream)
+            if i in buffers and buffers[i] != streams[i]:
+                raise ValueError("Stream changed before ingestion")
+        else:
+            path = Path(item)
+            stat = paths.get(i) or path.stat()
+            entries.append((path.name, stat.st_size, path, identity(stat)))
+
+    @contextmanager
+    def open_checked(i):
+        _, size, item, stat = entries[i]
+        stream = item.open("rb") if stat else item
+        try:
+            if stat and identity(os.fstat(stream.fileno())) != stat:
+                raise ValueError("Source changed before ingestion")
+            stream.seek(0)
+            copied = hashlib.sha256()
+            yield stream, copied
+            if stream.tell() != size or copied.digest() != (
+                fingerprint(stream) if stat else streams[i]
+            ):
+                raise ValueError("Source changed during ingestion")
+        finally:
+            if stat:
+                stream.close()
+
+    yield entries, open_checked
+    for i, (_, _, item, stat) in enumerate(entries):
+        if not stat and (fingerprint(item) != streams[i] or descriptor(item) != descriptors[i]):
+            raise ValueError("Stream changed before sealing")
+    for _, _, item, stat in entries:
+        if stat and identity(item.stat()) != stat:
+            raise ValueError("Source changed before sealing")
+
+
 class Reader:
     """Controller-owned complete reader. Mutation is serialized, inference uses the shared pool."""
 
@@ -170,6 +285,7 @@ class Reader:
         self.folder = Path(controller.store.state_dir) / "complete"
         self.lock = threading.RLock()
         self.active = {}
+        self._graphs = weakref.WeakSet()
         self.native = None
         self.clock_origins = {}
         self.closed = False
@@ -406,120 +522,55 @@ class Reader:
             db.execute("UPDATE run SET manifest=?,status='ready',secret=NULL", (sealed,))
             return cfg
 
+    def stage_task(self, goal, documents, *, project, **options):
+        """Create an addressable revision, without loading a model."""
+        from .task_graph import stage
+
+        with self.lock:
+            return stage(self, goal, documents, project=project, **options)
+
+    def task_graph(self, run, *, project):
+        from .task_graph import TaskGraph
+
+        with self.lock:
+            return TaskGraph(self, project, run)
+
+    def task_runs(self, *, project):
+        from .task_graph import runs
+
+        with self.lock:
+            return runs(self, project)
+
     def stage(self, documents, **options):
         """Accept paths or (display name, seekable binary stream) pairs, including duplicates."""
 
-        def identity(stat):
-            return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-
-        def fingerprint(stream):
-            stream.seek(0)
-            h = hashlib.sha256()
-            for data in iter(lambda: stream.read(BLOCK), b""):
-                h.update(data)
-            stream.seek(0)
-            return h.digest()
-
-        if isinstance(documents, (list, tuple)):
-            documents = tuple(documents)
-
-        def descriptor(stream):
-            try:
-                fd = stream.fileno()
-            except (AttributeError, io.UnsupportedOperation):
-                return None
-            return identity(os.fstat(fd))
-
-        def flush(stream):
-            if isinstance(stream, io.BufferedIOBase) and stream.writable():
-                stream.flush()
-
-        entries = []
-        streams = {}
-        descriptors = {}
-        if isinstance(documents, (list, tuple)):
-            for item in documents:
-                if isinstance(item, tuple):
-                    flush(item[1])
-            descriptors = {
-                i: descriptor(item[1])
-                for i, item in enumerate(documents)
-                if isinstance(item, tuple)
-            }
-            buffers = {
-                i: hashlib.sha256(item[1].getbuffer()).digest()
-                for i, item in enumerate(documents)
-                if isinstance(item, tuple) and isinstance(item[1], io.BytesIO)
-            }
-        else:
-            buffers = {}
-        # Take metadata for a concrete collection before calling a user-supplied
-        # stream. For a lazy iterable the submission boundary is each yield.
-        paths = (
-            {
-                i: Path(item).stat()
-                for i, item in enumerate(documents)
-                if not isinstance(item, tuple)
-            }
-            if isinstance(documents, (list, tuple))
-            else {}
-        )
-        for i, item in enumerate(documents):
-            if isinstance(item, tuple):
-                name, stream = item
-                if i not in descriptors:
-                    flush(stream)
-                current = descriptor(stream)
-                if descriptors.setdefault(i, current) != current:
-                    raise ValueError("Stream changed before fingerprinting")
-                stream.seek(0, 2)
-                entries.append((name, stream.tell(), stream, None))
-                streams[i] = fingerprint(stream)
-                if i in buffers and buffers[i] != streams[i]:
-                    raise ValueError("Stream changed before ingestion")
-            else:
-                path = Path(item)
-                stat = paths.get(i) or path.stat()
-                entries.append((path.name, stat.st_size, path, identity(stat)))
-        ticket = self.begin((dict(name=n, size=s) for n, s, _, _ in entries), **options)
-        chain = ""
-        for i, (name, size, item, stat) in enumerate(entries):
-            chain = extend(chain, i, name, size)
-            stream = item.open("rb") if stat else item
-            try:
-                if stat and identity(os.fstat(stream.fileno())) != stat:
-                    raise ValueError("Source changed before ingestion")
-                stream.seek(0)
-                copied = hashlib.sha256()
-                for offset in range(0, size, BLOCK):
-                    length = min(BLOCK, size - offset)
-                    data = bytearray()
-                    while len(data) < length:
-                        piece = stream.read(length - len(data))
-                        if not piece:
-                            raise ValueError("Unexpected source range, file ended early")
-                        data.extend(piece)
-                    data = bytes(data)
-                    copied.update(data)
-                    chain = extend(chain, i, offset, digest(data))
-                    self.block(**ticket, file=i, offset=offset, data=data, sha256=digest(data))
-                if copied.digest() != (fingerprint(stream) if stat else streams[i]):
-                    raise ValueError("Source changed during ingestion")
-            finally:
-                if stat:
-                    stream.close()
-        for i, (_, _, item, stat) in enumerate(entries):
-            if not stat and (fingerprint(item) != streams[i] or descriptor(item) != descriptors[i]):
-                raise ValueError("Stream changed before sealing")
-        for _, _, item, stat in entries:
-            if stat and identity(item.stat()) != stat:
-                raise ValueError("Source changed before sealing")
+        with prepared_sources(documents) as (entries, open_checked):
+            ticket = self.begin((dict(name=n, size=s) for n, s, _, _ in entries), **options)
+            chain = ""
+            for i, (name, size, _, _) in enumerate(entries):
+                chain = extend(chain, i, name, size)
+                with open_checked(i) as (stream, copied):
+                    for offset in range(0, size, BLOCK):
+                        length = min(BLOCK, size - offset)
+                        data = bytearray()
+                        while len(data) < length:
+                            piece = stream.read(length - len(data))
+                            if not piece:
+                                raise ValueError("Unexpected source range, file ended early")
+                            data.extend(piece)
+                        data = bytes(data)
+                        copied.update(data)
+                        chain = extend(chain, i, offset, digest(data))
+                        self.block(**ticket, file=i, offset=offset, data=data, sha256=digest(data))
         return self.seal(**ticket, chain=chain)
 
     def close(self):
         with self.lock:
             self.closed = True
             jobs = list(self.active.items())
+            graphs = list(self._graphs)
+        for graph in graphs:
+            graph.close()
         for rid, t in jobs:
             self.stop(rid)
             t.join()
