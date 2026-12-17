@@ -129,6 +129,28 @@ def _manifest(jobs, roots, limits, judge):
     )
 
 
+def verify_handoffs(dependencies, accepted, observed):
+    """Compare each input occurrence with the authoritative result at that version.
+
+    The caller supplies ordered dependency names and a mapping to (Ref, value).
+    Equal answers from other producers cannot substitute for the intended input.
+    """
+    require(type(observed) is list and len(observed) == len(dependencies), "Missing handoff")
+    for key, given in zip(dependencies, observed):
+        require(key in accepted, "No accepted producer")
+        ref, value = accepted[key]
+        expected = dict(
+            name=key,
+            scope=ref.scope,
+            number=ref.number,
+            revision=ref.revision,
+            digest=ref.digest,
+            value=value,
+        )
+        require(_json(given) == _json(expected), "Changed input occurrence")
+    return True
+
+
 class _Machine:
     """Recompute every decision, dispatch, handoff and link from committed events."""
 
@@ -144,12 +166,15 @@ class _Machine:
         self.history = {}
         self.dynamic = {}
         self.resume = {}
+        self.renewing = set()
         self.updates = {}
         self.failed = {}
         self.retries = Counter()
         self.counts = Counter()
         self.order = {}
         self.waiting = []
+        self.floor = {}
+        self.consumers = {}
         self.traffic = self.calls = self.abandoned = self.events = 0
         self.rows = None
 
@@ -232,6 +257,11 @@ class _Machine:
             ),
             "Invalid program fields",
         )
+        expected = getattr(self.method, "program_digest", None)
+        if expected is not None:
+            require(
+                sha256(_json(config).encode()).hexdigest() == expected, "Wrong compiled program"
+            )
         self.limits = limits = Limits(**config["limits"])
         require(
             config["format"] == 1 and config["judge"] == self.method.name and _id(self.method.name),
@@ -275,6 +305,7 @@ class _Machine:
                 self.link(seq, original.number, "uses")
         for k, j in self.jobs.items():
             for pos, dep in enumerate(j["needs"]):
+                self.consumers.setdefault(dep, set()).add(k)
                 self.link(self.tasks[k].number, self.tasks[dep].number, "requires", pos)
         self.activate(self.roots)
 
@@ -345,6 +376,10 @@ class _Machine:
         available = sorted(
             (k for k in todo if all(x in self.done for x in self.needs(k))), key=self.order.get
         )
+        if getattr(self.method, "resume_first", False):
+            ready_subscribers = [k for k in available if k in self.resume or k in self.renewing]
+            if ready_subscribers:
+                available = ready_subscribers
         if not available:
             return [], False
         limits = self.limits
@@ -353,16 +388,27 @@ class _Machine:
         chosen = available[: limits.slots]
         frames = []
         cost = limits.context * len(todo)
-        # Charge the lower bound for each job before retaining any more frames.
+        # Reuse only the size of an unchanged lower bound. Every chosen frame
+        # is rebuilt in full. The ticket has constant width. The attempt number
+        # can change width even for an otherwise untouched job.
+        digits = len(str(self.calls + 1))
         for k in [*chosen, *(x for x in todo if x not in chosen)]:
-            frame = self.frame(k, len(frames) if k in chosen else 0, lower=k not in chosen)
-            if frame is None or _size(frame) + limits.reply > limits.context:
+            if k not in chosen and k in self.floor:
+                size = self.floor[k] + digits
+            else:
+                frame = self.frame(k, len(frames) if k in chosen else 0, lower=k not in chosen)
+                if frame is None:
+                    return [], "context"
+                size = _size(frame) + limits.reply
+                if k in chosen:
+                    frames.append(frame)
+                else:
+                    self.floor[k] = size - digits
+            if size > limits.context:
                 return [], "context"
-            cost += _size(frame) + limits.reply
+            cost += size
             if self.traffic + cost > limits.traffic:
                 return [], "traffic"
-            if k in chosen:
-                frames.append(frame)
         return frames, False
 
     def reserve(self):
@@ -372,6 +418,7 @@ class _Machine:
         self.waiting = frames
         for frame in frames:
             k = frame["job"]["name"]
+            self.floor.pop(k, None)
             self.counts[k] += 1
             self.calls += 1
             self.order[k] = self.calls
@@ -386,6 +433,8 @@ class _Machine:
 
     def retry(self, k, reason):
         self.retries[k] += 1
+        if self.jobs[k]["op"] in getattr(self.method, "subscriptions", ()):
+            self.renewing.add(k)
         if self.retries[k] > self.limits.retries:
             self.failed[k] = reason
 
@@ -409,6 +458,8 @@ class _Machine:
                 _bounded(item["value"], self.limits.reply)
             except OverflowError as err:
                 raise ValueError("Unbounded reply") from err
+            names = self.needs(frame["job"]["name"])
+            verify_handoffs(names, {k: self.done[k][1:] for k in names}, frame["inputs"])
             decision = self.method.check(_copy(frame), _copy(item["value"]))
             require(
                 type(decision) is Decision
@@ -429,6 +480,8 @@ class _Machine:
                 self.retry(k, item["fault"])
                 continue
             action, value, state = decision
+            if action != "retry":
+                self.renewing.discard(k)
             info = dict(ticket=frame["ticket"], value=value, state=state)
             seq, _ = self.record(
                 "request" if action == "ask" else "note", action, info, owner, scope=job["scope"]
@@ -441,6 +494,7 @@ class _Machine:
                     "Unknown or repeated request",
                 )
                 self.dynamic[k].append(value)
+                self.consumers.setdefault(value, set()).add(k)
                 self.resume[k] = state
                 self.activate([value])
                 self.link(seq, self.tasks[value].number, "requests")
@@ -466,6 +520,8 @@ class _Machine:
                 for i, dep in enumerate(self.needs(k)):
                     self.link(index, self.done[dep][0], "depends", i)
                 self.done[k] = (index, ref, value)
+                for parent in self.consumers.get(k, ()):
+                    self.floor.pop(parent, None)
                 self.history[k] = ref
         self.waiting = []
 
@@ -484,6 +540,7 @@ class _Machine:
         require(self.traffic + _size(change) <= self.limits.traffic, "No amendment budget")
 
     def revise(self, payload):
+        self.floor.clear()
         key = payload["key"]
         change = payload["change"]
         self.traffic += _size(change)
@@ -503,6 +560,10 @@ class _Machine:
             for old in self.provenance[k]:
                 self.record("retire", "obsolete", {}, old, self.tasks[key].number)
             self.provenance[k].clear()
+            if self.dynamic[k]:
+                # The old continuation cannot survive a changed premise. Keep
+                # its priority while reacquiring the subscription, even on retry.
+                self.renewing.add(k)
             self.resume.pop(k, None)
             self.dynamic[k].clear()
             self.failed.pop(k, None)
@@ -657,11 +718,15 @@ class Work:
         spec = _manifest(jobs, roots, limits, self.method)
         g = self.graph
         with self._driver(), g._snapshot(write=True):
-            machine = _Machine(g, self.method)
-            require(machine.prefix() == g._count, "Expected fresh staged inputs")
-            machine.record("execution", "program", spec, 1)
-            machine.init(spec)
+            self._declare(spec)
         return self
+
+    def _declare(self, spec):
+        g = self.graph
+        machine = _Machine(g, self.method)
+        require(machine.prefix() == g._count, "Expected fresh staged inputs")
+        machine.record("execution", "program", spec, 1)
+        machine.init(spec)
 
     def _load(self):
         machine = _Machine(self.graph, self.method)

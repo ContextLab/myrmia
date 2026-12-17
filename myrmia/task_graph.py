@@ -141,6 +141,7 @@ class TaskGraph:
         self._verified = None
         self._closed = False
         self._closing = False
+        self._compiling = False
         if create:
             folder.mkdir(exist_ok=True, mode=0o700)
             with self.path.open("xb"):
@@ -216,6 +217,12 @@ class TaskGraph:
         with self._lock:
             if self._closed or self._reader.closed:
                 raise RuntimeError("Closed task graph")
+            if self._compiling and not write and not create:
+                # The private compiler reads its just-staged inputs under the
+                # creating transaction and this same reentrant lock.
+                require(self._db.in_transaction and self._writing)
+                yield
+                return
             require(
                 os.path.samestat(self._identity, self.path.lstat())
                 and os.path.samestat(self._authority, (self.path.parent / "catalog.db").lstat()),
@@ -696,6 +703,32 @@ def stage(
     reader, goal, documents, *, project, block_size=4096, request_block=4096, fanout=32, policy=None
 ):
     """Store a complete revision. Ingestion grants no credit for delivery or inference."""
+    return _stage(
+        None,
+        reader,
+        goal,
+        documents,
+        project=project,
+        block_size=block_size,
+        request_block=request_block,
+        fanout=fanout,
+        policy=policy,
+    )
+
+
+def _stage(
+    compile_program,
+    reader,
+    goal,
+    documents,
+    /,
+    *,
+    project,
+    block_size=4096,
+    request_block=4096,
+    fanout=32,
+    policy=None,
+):
     require(type(goal) is str and goal.strip(), "Missing request")
     require(
         _integer(block_size, 1, 1 << 20)
@@ -760,8 +793,33 @@ def stage(
             for i, child in enumerate(graph._pack(originals(), fanout)):
                 graph._connect(graph.objects.number, child.number, "part", i)
             graph._put("proof", "originals", {})
-        return graph
+            result = graph
+            if compile_program is not None:
+                graph._compiling = True
+                try:
+                    result = compile_program(graph)
+                finally:
+                    graph._compiling = False
+        return result
     except BaseException:
-        graph.close()
-        graph.path.unlink(missing_ok=True)
+        # An interruption can arrive after SQLite commits but before the
+        # snapshot returns. Keep the run unless rollback is confirmed.
+        discard = False
+        try:
+            db = graph._db
+            discard = (
+                not db.in_transaction
+                and os.path.samestat(graph._authority, (graph.path.parent / "catalog.db").lstat())
+                and db.execute("SELECT 1 FROM graphs WHERE id=?", (graph.id,)).fetchone() is None
+            )
+        except (OSError, sqlite3.Error):
+            pass
+        finally:
+            graph.close()
+        if (
+            discard
+            and graph.path.exists()
+            and os.path.samestat(graph._identity, graph.path.lstat())
+        ):
+            graph.path.unlink(missing_ok=True)
         raise

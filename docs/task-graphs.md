@@ -123,3 +123,47 @@ Inspect `queue.inspect().tasks` to find task references. Page through `message`,
 The scripted limits use canonical JSON bytes. Each call charges its full frame, reserved reply and one context allowance for the checked scratch message. Updates also consume traffic. The scheduler checks a lower bound for outstanding work and reprices after each wave. Calls share the controller's slot semaphore and the machine's local pool. This interface holds the active program and checked values in memory. It provides no tokenizer, model delivery credit or empirical accuracy claim.
 
 The scheduler checks local pool availability before charging the batch. A busy pool leaves the existing queue resumable. Proposals must be JSON data with string keys and at most 64 nested containers. This is a limit on an individual message. Reference another job to carry a deeper computation across messages. A waiting worker must yield a request to the controller. It cannot recursively launch another queue while holding an inference slot.
+
+## Run finite rules over originals
+
+Use `myrmia.task_rules` when the calling application knows the exact fields and rules. Each field address is a triple of document index, first byte and exclusive end byte, all zero based. A field can cross fragments. The joined bytes must be valid UTF-8.
+
+```python
+from tempfile import TemporaryDirectory
+from myrmia import Client, task_rules
+
+with TemporaryDirectory() as folder, Client(folder) as client:
+    documents = [("question", b"Same person?"), ("names", b"AdaAda")]
+    steps = {
+        "first": ("field", (1, 0, 3)),
+        "second": ("field", (1, 3, 6)),
+        "same": ("equal", "first", "second"),
+    }
+    queue = task_rules.stage(client, documents, steps, {"same": (0, 0, 12)}, project="names")
+    report = queue.run(task_rules.propose)
+    assert report.answers["@output:same"]["value"] is True
+    assert task_rules.reopen(queue.graph).inspect() == report
+```
+
+Each output names a step and the question span it answers. The original request records the full formal program. Every result depends on a scan of all request and document fragments. The checker reassembles the exact byte ranges and verifies each intermediate value. Scripted workers receive text or lossless bytes. This provides no native delivery receipts. The formal caller is responsible for assigning the question's meaning and declaring complete tables.
+
+* `("path", start, rows)` follows a functional relation from a starting field to a terminal. Each row is a pair of addresses. Duplicate keys and cycles along the requested path are invalid.
+* `("unique", scope, rows, deferred)` reads all declared scope and value pairs. Missing, conflicting and pending results remain distinct. For a deferred row, pass its zero-based index in the list and later call `queue.revise(step_name, index)` to confirm discovery in the same original. Changing the original requires new staging.
+* `("is", step, literal)` compares text exactly. `("equal", left, right)` asks for the right step through the shared journal, then resumes with both results. Boolean `all` and `any` require every named operand to be checked. `when` takes a condition and a text step. `choices` collects the selected options in order.
+* Check the result's `kind` before reading `value`. A completed scan may return a specific gap. Failed tests are named in `failed`. Omit no required field. The checker cannot discover a missing declaration outside the supplied specification.
+
+By default an incorrect JSON proposal is replaced with a checked computation. Set `complete=False` to leave that obligation unsolved instead. Transport faults consume the queue retry allowance. Large fields, tables or programs must fit the chosen queue budgets. This API does not parse natural language.
+
+The default finite-rule limits allow 8,192 bytes per scripted frame, including a 2,048-byte reply. These are byte limits for the local queue. A 320-byte fragment can require up to 1,920 bytes of JSON escaping plus the enclosing message. Increase these allowances for larger fields. Questions must contain non-whitespace text. A deferred assignment outside the requested scope has no effect and cannot be used to reopen the answer.
+
+When the register changes, the finite solver wakes ready subscribers before running their parents. Each checked result must fit the configured reply bound even if the checker computed it itself. If a large list of conflicting values exceeds that bound, inspect the queue's `oversized` gap and restage with an adequate budget.
+
+When multiple inputs are missing or contradictory, an `unresolved` result lists the distinct gaps in first-use order. The dependency links still preserve every use. A stale continuation consumes its retry before any parent in the next wave starts.
+
+Finite-rule submission validates and registers the program in the same transaction as the originals. If a field is outside its document or the program is invalid, the submission rolls back. Previously completed runs stay available.
+
+If submission is interrupted just after the transaction commits, use `client.complete_reader.task_runs(project="names")` to find the committed run, then open it using `task_rules.reopen(client.task_graph(run_id, project="names"))`.
+
+Choose nonblank text names for steps and outputs. Numeric-looking strings are fine. Python numeric keys would change under JSON serialization and are rejected before submission.
+
+The built-in checker binds its fallback policy and limits to the program. Start a new run to use different settings. If the worker's first request has a stale ticket, the finite scheduler gives its retry the same priority as an interrupted renewal.

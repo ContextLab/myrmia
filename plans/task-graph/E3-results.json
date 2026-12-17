@@ -1,0 +1,666 @@
+{
+  "stage": "P4 scripted E3 component checks only",
+  "native_inferences": 0,
+  "started": "Thu Dec 17 21:33:19 UTC 2026",
+  "parent_commit": "9521a8c84678b65b2cbad374507028e7d85383f4",
+  "files": {
+    "benchmarks/task_cases.py": "03699d6f235865235cc73f576d3af71ef806b585bf64b84bb076580a1314caee",
+    "tests/task_rule_audit.py": "eb562f0df3ceed5e5ea545b9252bd70d39ca5d9e8e4bd92bec7a980c12b76443",
+    "tests/task_rule_interrupt.py": "f256604edf37628bb709f1525107864a241e1fd4b44f44c256677d4eef9c65b2",
+    "tests/task_rule_matrix.py": "f4875d4ba6774ebdb2f09214c3a39b982537cbd22992b0816110145244081bbd",
+    "tests/test_task_rules.py": "e06b7688341cf20c9e14279dd9f9e2e65887a3447c6d4e20baeaf72e94214919",
+    "myrmia/task_work.py": "5f771588e83c28d0e0ccafe4c13d49ced22a4dec2dc28c9ff2ed0c0f798bd4b7",
+    "myrmia/task_rules.py": "443663b8a965da33ad31d46a55d2fdfb32279eb77af5b26d3cedaabd3b6de220",
+    "myrmia/task_graph.py": "2f97047f90beac31eb3bbd209dfdc04300496c6092cce103d71c51413af1a39e",
+    "myrmia/native.py": "385db40b8ea7edcd06e762172cb2776d0bec0614415800377e424476e7342db5",
+    "myrmia/native_worker.py": "4024d242c187661002a85af4853b0ba8dbb9ebc5d4ef9cb45cf904d19119eecd"
+  },
+  "platform": [
+    "Python 3.12.11",
+    "Apple M2 Max",
+    "ProductName:\t\tmacOS",
+    "ProductVersion:\t\t27.2.1",
+    "BuildVersion:\t\t26B131"
+  ],
+  "weights": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+  "raw_log_sha256": "400cb2b2bf875eaf0828b96e0e7166f250c7ba52e3a2dbe418c64418d9580c08",
+  "prior_logs": [
+    {
+      "attempt": 1,
+      "rows": 8,
+      "digest": "0d3c7509a1a122b4bb4e7b7e34ca602645b898ebe087dd7b6375cce18abccae8",
+      "stderr": "333a2da6110d6d7eae9d7e2a658e1d7e68118800746adb7e79d8cdb848b66918"
+    },
+    {
+      "attempt": 2,
+      "rows": 64,
+      "digest": "9719a8c8ba85ca4820fdf48a82800df7ab6d30a2b36c76f78a729feb6cbdd0f6",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 3,
+      "rows": 64,
+      "digest": "76e7fa2c1e55f2a60104249bdf93b7bb4787573e4279a30267c0b6e220a5af33",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 4,
+      "rows": 64,
+      "digest": "b893c830ccaefa1025327604bfc6ac6ef11c47cf6df9afb9425c884f9ccc8f27",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 5,
+      "rows": 64,
+      "digest": "3c227735514935b7163f4f79ef5b98a8b529237ddf47588d4f6aab3e41491b1b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 6,
+      "rows": 64,
+      "digest": "eb9ba9ba1162c20e94cce8b2d8a4e5daad91142e237bad3640badde68bf77246",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 7,
+      "rows": 64,
+      "digest": "31885b6df923c2d2f6458473ef005cfe5132c0ecd06ff32335a8ab523e7cf4c3",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 8,
+      "rows": 64,
+      "digest": "35559577838ac2eb511a2fd421d6db8c2a69ac3d22e4b650ae2cf83812b51dd9",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 9,
+      "rows": 64,
+      "digest": "fd6f4ee63d0f9b669565fb46dfc971fe44d91cd57786648cf9d1dcef1a1810fa",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 10,
+      "rows": 64,
+      "digest": "02b22bcd4ac68c0b3de38a08abcef0aad8c9600dcecb26fe01a9a80ad793c9aa",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 11,
+      "rows": 64,
+      "digest": "9f318bc0e14cb749ce6b1bb61fb40ddce50495317d676817209a8f81af14a837",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 12,
+      "rows": 64,
+      "digest": "9751d76897386a536c6c22a47097b3643f9ed89ca4f4545f05871ccc015233b0",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 13,
+      "rows": 64,
+      "digest": "8e48c79a936f8e9c80fca9830077643381fbf590d10da7da9147b474bf83e933",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 14,
+      "rows": 64,
+      "digest": "e75ef1abafcbe0137fad3359518b7ba0c53bf043359d65d6892ae83a2433d959",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 15,
+      "rows": 64,
+      "digest": "77a47fbe326ee0028ab64b1d367bbc2551fab5b842d43aab9080f1095f048b62",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "attempt": 16,
+      "rows": 64,
+      "digest": "92258eb85da63073ec8f78edc2fa11669575e575704da1c8f2df88b502ac0827",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "interruptions": [
+    {
+      "slots": 2,
+      "stops": {
+        "reserve": 122,
+        "abandon": 122,
+        "finish": 122
+      },
+      "calls": 476,
+      "abandoned": 239,
+      "invoked": 237,
+      "traffic": 3040253
+    },
+    {
+      "slots": 1,
+      "stops": {
+        "reserve": 237,
+        "abandon": 237,
+        "finish": 237
+      },
+      "calls": 474,
+      "abandoned": 237,
+      "invoked": 237,
+      "traffic": 3030646
+    }
+  ],
+  "totals": {
+    "calls": {
+      "min": 235,
+      "max": 237,
+      "sum": 15152
+    },
+    "mutations": {
+      "min": 724,
+      "max": 734,
+      "sum": 46800
+    },
+    "traffic": {
+      "min": 1499528,
+      "max": 1513426,
+      "sum": 96704272
+    },
+    "peak": {
+      "min": 752,
+      "max": 776,
+      "sum": 49027
+    },
+    "seconds": {
+      "min": 1.589,
+      "max": 3.205,
+      "sum": 130.001
+    }
+  },
+  "columns": [
+    "original one slot",
+    "original two slots",
+    "permuted one slot",
+    "permuted two slots"
+  ],
+  "results": [
+    {
+      "domain": "freight",
+      "variant": 0,
+      "expected_and_observed": [
+        [
+          "West",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        768,
+        766,
+        773,
+        769
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 1,
+      "expected_and_observed": [
+        [
+          "East",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        767,
+        762,
+        769,
+        772
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 2,
+      "expected_and_observed": [
+        [
+          null,
+          null
+        ],
+        "missing"
+      ],
+      "calls": [
+        235,
+        235,
+        235,
+        235
+      ],
+      "peak_tokens": [
+        763,
+        766,
+        763,
+        766
+      ],
+      "rejected_mutations": [
+        724,
+        724,
+        724,
+        724
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 3,
+      "expected_and_observed": [
+        [
+          null,
+          null
+        ],
+        "conflict"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        770,
+        765,
+        773,
+        773
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 4,
+      "expected_and_observed": [
+        [
+          "West",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        769,
+        762,
+        761,
+        768
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 5,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 3"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        762,
+        775,
+        768,
+        761
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 6,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 4"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        775,
+        767,
+        762,
+        768
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "freight",
+      "variant": 7,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 5"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        766,
+        769,
+        769,
+        759
+      ],
+      "rejected_mutations": [
+        730,
+        730,
+        730,
+        730
+      ],
+      "witness_tokens": 1451
+    },
+    {
+      "domain": "archive",
+      "variant": 0,
+      "expected_and_observed": [
+        [
+          "Cedar",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        758,
+        768,
+        764,
+        764
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 1,
+      "expected_and_observed": [
+        [
+          "Pine",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        769,
+        773,
+        764,
+        762
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 2,
+      "expected_and_observed": [
+        [
+          null,
+          null
+        ],
+        "missing"
+      ],
+      "calls": [
+        235,
+        235,
+        235,
+        235
+      ],
+      "peak_tokens": [
+        765,
+        766,
+        774,
+        766
+      ],
+      "rejected_mutations": [
+        728,
+        728,
+        728,
+        728
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 3,
+      "expected_and_observed": [
+        [
+          null,
+          null
+        ],
+        "conflict"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        770,
+        764,
+        762,
+        767
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 4,
+      "expected_and_observed": [
+        [
+          "Cedar",
+          true
+        ],
+        "authorized"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        761,
+        772,
+        762,
+        763
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 5,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 3"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        767,
+        776,
+        766,
+        762
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 6,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 4"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        758,
+        769,
+        761,
+        752
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    },
+    {
+      "domain": "archive",
+      "variant": 7,
+      "expected_and_observed": [
+        [
+          null,
+          false
+        ],
+        "failed 5"
+      ],
+      "calls": [
+        237,
+        237,
+        237,
+        237
+      ],
+      "peak_tokens": [
+        760,
+        770,
+        768,
+        758
+      ],
+      "rejected_mutations": [
+        734,
+        734,
+        734,
+        734
+      ],
+      "witness_tokens": 1462
+    }
+  ]
+}
