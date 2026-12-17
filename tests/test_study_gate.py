@@ -1,5 +1,6 @@
 """No dataset access, runtime or external service is used by these tests."""
 
+from contextlib import nullcontext
 from pathlib import Path
 import tempfile
 import unittest
@@ -31,6 +32,10 @@ class StudyGateTests(unittest.TestCase):
             disk=4096,
             memory=4096,
         )
+        # Simulate only the independently audited, full journal. No benchmark files.
+        self.audit = patch.object(gate.Dispatcher, "_check_evidence", return_value=nullcontext())
+        self.verified = self.audit.start()
+        self.addCleanup(self.audit.stop)
         self.effects = Mock()
         self.effects.read.return_value = b"data"
         self.effects.rank.return_value = self.effects.infer.return_value = b"result"
@@ -78,6 +83,12 @@ class StudyGateTests(unittest.TestCase):
         return self.dispatcher.execute(
             job or self.job, *(approval or self.approval()), self.effects
         )
+
+    def test_missing_real_journal_blocks_even_a_reviewed_release(self):
+        self.audit.stop()
+        with self.assertRaises(PermissionError):
+            self.submit()
+        self.assertFalse(self.effects.mock_calls)
 
     def test_first_offline_and_single_use(self):
         self.submit()
@@ -395,6 +406,7 @@ class StudyGateTests(unittest.TestCase):
             (root / "examples/data.zip").write_bytes(b"secret")
             with (
                 patch.object(gate, "ROOT", root),
+                patch.object(gate, "RUNTIME", (root / "myrmia").resolve()),
                 patch.object(gate, "matrix_digest", return_value="x"),
                 patch.object(Path, "read_bytes", side_effect=AssertionError),
             ):

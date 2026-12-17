@@ -48,7 +48,7 @@ jobs:
           tmp=$(mktemp -d)
           tar -xzf dist/*.tar.gz -C "$tmp"
           cd "$tmp"/myrmia-*/
-          cp -R tests examples benchmarks docs README.md "$tmp/"
+          cp -R tests examples benchmarks docs plans README.md "$tmp/"
           python -m unittest discover -q
           cd "$tmp"
           MYRMIA_TEST_INSTALLED=1 python -m unittest discover -q

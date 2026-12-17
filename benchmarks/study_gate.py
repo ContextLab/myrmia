@@ -15,53 +15,17 @@ from pathlib import Path
 import re
 import time
 
+import myrmia
 from myrmia.delivery import canonical, digest
+from benchmarks import task_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = Path(myrmia.__file__).resolve().parent
 PLAN = "959b6155ec68d7f464dc774f72dcad0e39b5cab8d777b103557d6f33abfcc541"
-MATRIX = {
-    "T0": ("authorization", "oracle", "scorer-controls", "negative-receipts"),
-    "T1": ("delivery", "interleaved", "split-retry", "prefill-mutations"),
-    "T2": ("exact", "expression", "restart", "multi-slot", "resource-stop"),
-    "T3": ("routing", "verdicts", "refusal", "invalidation"),
-    "T4": ("typed-joins", "fallback", "cycles", "pagination", "polarity"),
-    "T5": (
-        "weave",
-        "weave_changed",
-        "radio",
-        "weave_missing",
-        "weave_disputed",
-        "dev0",
-        "dev1",
-        "dev7",
-        "dev14",
-        *(
-            f"{suite}-{case}"
-            for suite in ("freight", "museum", "fresh-museum")
-            for case in ("base", "changed", "missing", "conflict")
-        ),
-    ),
-    "T6": (
-        "lean-valid",
-        "lean-mutants",
-        "assurance-matrix",
-        "scale-restart",
-        "math-proofs",
-        "math-counterexamples",
-        "math-composition",
-    ),
-    "T7": ("software-tests", "wheel", "on-demand", "board", "report", "scale"),
-    "T8": ("rebuild", "independent-review"),
-}
 
 
 def required():
-    for stage, checks in MATRIX.items():
-        for name in checks:
-            if stage in ("T3", "T4", "T5", "T7"):
-                yield from (f"{s}/{name}" for s in ("ordinary", "linked"))
-            else:
-                yield name
+    return (r.name for r in task_matrix.rows())
 
 
 def matrix_digest():
@@ -70,22 +34,55 @@ def matrix_digest():
         n: digest((ROOT / "plans" / n).read_bytes())
         for n in ("evidence-integration.md", "lean-ledger.md")
     }
-    return digest(canonical([1, PLAN, inherited, MATRIX, list(required())]))
+    need(task_matrix.commitment() == task_matrix.PIN)
+    return digest(canonical([2, PLAN, inherited, task_matrix.PIN, list(required())]))
 
 
 def build():
     """Pin all runtime, test and study sources, including untracked modules."""
     files = {}
-    for folder in ("myrmia", "benchmarks", "tests", "examples"):
-        for path in sorted((ROOT / folder).rglob("*")):
-            if (
-                path.suffix in {".py", ".lean", ".js", ".html", ".css"}
-                and path.is_file()
-                and not path.is_symlink()
-                and not path.name.startswith(".")
-                and path.name != "oz_events.py"
-            ):
+    for name in (
+        "pyproject.toml",
+        "MANIFEST.in",
+        "docs/conf.py",
+        "README.md",
+        "CONTRIBUTING.md",
+        "examples/data/README.md",
+        "examples/data/penguins.csv",
+        "examples/data/ridgecrest.json",
+        "examples/oz/README.md",
+        "LICENSE",
+        ".readthedocs.yaml",
+    ):
+        path = ROOT / name
+        need(not path.is_symlink())
+        if path.is_file():
+            files[name] = digest(path.read_bytes())
+    for folder in ("myrmia", "benchmarks", "tests", "examples", "docs"):
+        base = ROOT / folder
+        need(not base.is_symlink())
+        for path in sorted(base.rglob("*")):
+            rel = path.relative_to(base)
+            if "__pycache__" in rel.parts or (folder == "docs" and rel.parts[0] == "_build"):
+                continue
+            need(not path.is_symlink())
+            if not path.is_file() or path == ROOT / "benchmarks/oz_events.py":
+                continue
+            code = path.suffix in {".py", ".lean", ".js", ".mjs", ".html", ".css"}
+            shipped = folder == "myrmia" or (
+                folder == "docs" and path.suffix in {".md", ".rst", ".png", ".json", ".jsonl"}
+            )
+            if (code or shipped) and path.name != ".DS_Store":
                 files[str(path.relative_to(ROOT))] = digest(path.read_bytes())
+    if RUNTIME != (ROOT / "myrmia").resolve():
+        need((RUNTIME / "__init__.py").is_file())
+        for path in sorted(RUNTIME.rglob("*")):
+            rel = path.relative_to(RUNTIME)
+            if "__pycache__" in rel.parts or path.name == ".DS_Store":
+                continue
+            need(not path.is_symlink())
+            if path.is_file():
+                files["installed/" + rel.as_posix()] = digest(path.read_bytes())
     return digest(canonical([files, matrix_digest()]))
 
 
@@ -160,9 +157,12 @@ def claim(state, nonce, record):
 class Dispatcher:
     """Use only controller-owned keys, state and handlers, never caller-supplied paths."""
 
-    def __init__(self, state, approval_key, review_key, build_id, environment_id, specs):
+    def __init__(
+        self, state, approval_key, review_key, build_id, environment_id, specs, *, evidence=None
+    ):
         need(all(type(k) is bytes and len(k) >= 32 for k in (approval_key, review_key)))
         need(approval_key != review_key and sha(build_id))
+        self.evidence = evidence
         self.state = state
         self.approval_key = approval_key
         self.review_key = review_key
@@ -170,6 +170,24 @@ class Dispatcher:
         need(sha(environment_id) and set(specs) == set(required()))
         self.environment_id = environment_id
         self.specs = {k: spec_digest(k, v) for k, v in specs.items()}
+
+    def _check_evidence(self, checks):
+        """No offline access or dispatch without full replay against current sources."""
+        need(self.evidence is not None)
+        journal, read, oracle, environment = self.evidence
+        need(type(journal) is task_matrix.Journal)
+        need(
+            journal.build == self.build_id == build()
+            and journal.environment == self.environment_id == environment()
+        )
+        try:
+            specs, artifacts = journal.release(read, oracle)
+        except (ValueError, OSError, KeyError) as exc:
+            raise PermissionError("Incomplete independent verification") from exc
+        need(self.specs == {k: spec_digest(k, v) for k, v in specs.items()})
+        need(artifacts == {name: item["artifact"] for name, item in checks.items()})
+        need(self.build_id == build() and self.environment_id == environment())
+        return journal.admission()
 
     def execute(self, job, authorization, release, handler):
         # Copy first. Nothing in the untrusted job is followed as a path.
@@ -235,7 +253,13 @@ class Dispatcher:
             )
         expiry = permit["expires"]
         need(type(expiry) is int and time.time() < expiry)
-        claim(self.state, permit["nonce"], permit)
+        admission = self._check_evidence(checks)
+        try:
+            with admission:
+                need(time.time() < expiry)
+                claim(self.state, permit["nonce"], permit)
+        except ValueError as exc:
+            raise PermissionError("Evidence withdrawn during admission") from exc
         deadline = min(expiry, time.time() + job["seconds"])
         need(time.time() < deadline)
         raw = handler.read(job["dataset"])
