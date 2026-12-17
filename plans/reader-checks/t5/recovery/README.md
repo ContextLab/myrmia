@@ -1,9 +1,9 @@
 # Offline controls for recovering a missing relation
 
-These controls supplement the [design](../../../relation-recovery.md). They stay outside the frozen reader build so its observed failures can still be reproduced. They use public development text and scripted replies. Run the unit tests from the repository root with assertions enabled. The baseline intentionally requires the earlier build. On the development Mac run `.benchmarks/instances/env/bin/python -B .benchmarks/graph-checks/r28/reproduce_oracles.py` to extract the frozen archive, test it and check the historical failure after later source changes.
+These controls supplement the [design](../../../relation-recovery.md). They stay outside the frozen reader build so its observed failures can still be reproduced. They use public development text and scripted replies. Run the unit tests from the repository root with assertions enabled. The baseline intentionally requires the earlier build. Use a Git checkout with history through 96f7d3a. Run `python -I -B plans/reader-checks/t5/recovery/reproduce.py` to reconstruct the earlier source tree in a temporary directory, check all 254 original file hashes and seven control files, run the 13 control tests, and reproduce the 52 observations byte for byte. The [restoration data](history/restore.json) reverses only three files that changed between the archive and the first commit. The historical stop instruction is confined to the temporary snapshot. No run cache, weights or study inputs are needed. Success means the known failure was reproduced.
 
 ```sh
-MYRMIA_CPU_THREADS=4 PYTHONPATH=. .benchmarks/instances/env/bin/python -B -m unittest discover -s plans/reader-checks/t5/recovery -v
+MYRMIA_CPU_THREADS=4 PYTHONPATH=. python -B -m unittest discover -s plans/reader-checks/t5/recovery -v
 ```
 
 ## Final review
@@ -21,7 +21,7 @@ This first control covers an uninterrupted, single-field case in which all final
 Run the [historical diagnostic](baseline.py) from the archived revision 28 checkout with the controls alongside it. Its default exit code is 1 when any expected outcome fails. A harness error also fails the command. A complete observation report is required to distinguish the two.
 
 ```sh
-MYRMIA_CPU_THREADS=4 PYTHONPATH=. .benchmarks/instances/env/bin/python -B plans/reader-checks/t5/recovery/baseline.py
+MYRMIA_CPU_THREADS=4 PYTHONPATH=. python -B plans/reader-checks/t5/recovery/baseline.py
 ```
 
 Append `--check-snapshot` to verify only that the observations, including all failures, match [the recorded run](observations.json) byte for byte. The [unit tests](test_worlds.py) independently exercise the checker. A successful snapshot check or unit test run cannot clear the reader.

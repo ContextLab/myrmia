@@ -1,0 +1,54 @@
+{
+  "restore": {
+    "benchmarks/prose_check.py": [
+      [
+        433,
+        434,
+        [
+          "        require(record[\"passed\"], \"Correctness check failed. Stop for human review.\")\n"
+        ]
+      ]
+    ],
+    "benchmarks/study_gate.py": [
+      [
+        20,
+        21,
+        [
+          "PLAN = \"fc403c735f0e1e79f378d6e365884fdefb43fe252fcd65bde4e7e6d7f71253e9\"\n"
+        ]
+      ]
+    ],
+    "plans/trustgraph-integration.md": [
+      [
+        2,
+        3,
+        [
+          "Planning draft, 16 December 2026. Development and inference are paused. No part of this document authorizes an installation, experiment, benchmark, publication or restart. It extends the [evidence design](evidence-integration.md) and [Lean contract](lean-ledger.md). Their stronger requirements still apply. Proposed thresholds below are acceptance criteria, not observed model performance.\n"
+        ]
+      ],
+      [
+        57,
+        58,
+        [
+          "Development remains paused. These are future requirements. Implement the **entire test harness before running any benchmark**. All comparative studies count as benchmarks, including offline scheduler comparisons, small scored panels, solver comparisons and ablations. The only model calls allowed during future development are individually authorized correctness checks against fixed oracles. They use known regression inputs or separately authored test fixtures, no held-out questions, no competing arms, no leaderboard and no comparative tuning. Reproduce one failure at a time. Stop that stage when a prerequisite fails. No automatic transition to a study.\n"
+        ]
+      ],
+      [
+        85,
+        86,
+        [
+          "Use fresh runs for each previously seen correctness fixture on the candidate being certified. Assert against its oracle immediately, with a human stop on failure. No aggregate or cross-arm score. Use a 1,024-token model window, evidence fraction 0.6, one local Llama 3.2 3B slot, four CPU threads and at least three merge levels for the deep cases. Require exact receipt-bound input delivery and independent replay through the final published or diagnostic decision. No answer pins, special directions, forced tool calls or domain-specific solution route.\n"
+        ]
+      ]
+    ]
+  },
+  "controls": {
+    "expectations.json": "52a6d8a392ad0e46318b5665e57ef351cf99c1f5db67cf434d392ed6d3cbca91",
+    "final_review.py": "8fc0e143aa2924cb9229ba251675a106b66467105957c01038912a4c656599b3",
+    "baseline.py": "b0bcb0c7767071df7f3867184e3b91284e20582d3f2ba8b24ed55eb32d4e9bfe",
+    "worlds.py": "0ee320dd8b8e95534a04c16b544ccf78e65690443db539ada6ebaf9609d1b49f",
+    "observations.json": "b05f4f5ee4b031d0a1f2e47f1f2e82535a273bb98d763e6bac17f37e16658d59",
+    "test_worlds.py": "df0fae69d023059d9a587cc98637cfbb9bc863bb292ee78b35d88f86e991dd70",
+    "test_final_review.py": "da0fda4877cb0f5c5c7a0778bbbc1c2b05792d2cbe24bf110185ba24b5b01954"
+  }
+}
