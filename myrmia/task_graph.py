@@ -140,6 +140,7 @@ class TaskGraph:
         self._reader = reader
         self._verified = None
         self._closed = False
+        self._closing = False
         if create:
             folder.mkdir(exist_ok=True, mode=0o700)
             with self.path.open("xb"):
@@ -177,6 +178,11 @@ class TaskGraph:
             raise
 
     def close(self):
+        # Never wait on graph I/O while excluding a checker's source lookup.
+        with self._reader.lock:
+            if self._reader.drivers.get(self.id) is self:
+                raise RuntimeError("Stop the active queue before closing its graph")
+            self._closing = True
         with self._lock:
             if not self._closed:
                 self._db.close()
@@ -323,6 +329,13 @@ class TaskGraph:
     def _connect(self, a, b, role, pos=0):
         self._put("link", role, {}, source=a, target=b, pos=pos)
 
+    def _has_work(self):
+        return (
+            self._db.execute("""SELECT 1 FROM graph.entries
+            WHERE kind='execution' AND role='program' LIMIT 1""").fetchone()
+            is not None
+        )
+
     def _formal(self):
         policy = json.loads(self._resolve(self.root)["meta"])["policy"]
         return policy.get("formal") in ("relations-1", "integer-expression-1")
@@ -367,6 +380,7 @@ class TaskGraph:
     def _link(self, source, target, role):
         require(role in ("uses", "mentions", "requires", "cites", "disputes", "replies"))
         with self._snapshot(write=True):
+            require(not self._has_work(), "Queue owns the graph")
             origin = self._resolve(source)
             require(
                 role in ("mentions", "replies", "disputes") or not self._formal(),
@@ -376,6 +390,7 @@ class TaskGraph:
 
     def _task(self, parent, operator, spec, *, scope="run"):
         with self._snapshot(write=True):
+            require(not self._has_work(), "Queue owns the graph")
             p = self._resolve(parent)
             require(parent.kind == "task" and not self._formal())
             child = self._put("task", operator, spec, scope=scope)
@@ -384,6 +399,7 @@ class TaskGraph:
 
     def _result(self, task, value, premises, *, previous=None):
         with self._snapshot(write=True):
+            require(not self._has_work(), "Queue owns the graph")
             owner = self._resolve(task)["seq"]
             require(task.kind == "task" and (previous is not None or not self._formal()))
             number, revision = None, 1
@@ -518,6 +534,7 @@ class TaskGraph:
     def _credit(self, leaf, payload, receipt, authenticate):
         """Controller only. Authenticate actual exposure before crediting an occurrence."""
         with self._snapshot(write=True):
+            require(not self._has_work(), "Queue owns the graph")
             row = self._resolve(leaf)
             require(
                 leaf.kind == "object"
@@ -552,6 +569,18 @@ class TaskGraph:
                 delivered=delivered,
                 complete=accepted == count and delivered == size and count > 0,
             )
+
+    def start_work(self, jobs, roots, method, *, limits=None):
+        """Declare checked jobs. The caller supplies the trusted, deterministic method."""
+        from .task_work import Limits, Work
+
+        return Work(self, method).start(jobs, roots, Limits() if limits is None else limits)
+
+    def work(self, method):
+        """Reopen the shared queue with the matching judge."""
+        from .task_work import Work
+
+        return Work(self, method)
 
     def fold(self, *, limit=None):
         """Process up to limit additional expression fragments and persist the continuation."""
@@ -730,8 +759,7 @@ def stage(
 
             for i, child in enumerate(graph._pack(originals(), fanout)):
                 graph._connect(graph.objects.number, child.number, "part", i)
-            if graph._formal():
-                graph._put("proof", "originals", {})
+            graph._put("proof", "originals", {})
         return graph
     except BaseException:
         graph.close()

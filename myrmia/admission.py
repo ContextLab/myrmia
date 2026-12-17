@@ -12,6 +12,25 @@ from pathlib import Path
 import threading
 
 
+class InferenceSlots(threading.BoundedSemaphore):
+    """Track context-managed occupancy across all controller callback paths."""
+
+    _local = threading.local()
+
+    @classmethod
+    def occupied(cls):
+        return getattr(cls._local, "depth", 0) > 0
+
+    def __enter__(self):
+        acquired = self.acquire()
+        self._local.depth = getattr(self._local, "depth", 0) + 1
+        return acquired
+
+    def __exit__(self, *args):
+        self._local.depth -= 1
+        self.release()
+
+
 class Pool:
     def __init__(self, path=None):
         self.path = path or Path.home() / ".cache" / "myrmia" / "local-inference.lock"

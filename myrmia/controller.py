@@ -50,10 +50,10 @@ class Controller:
         self.store = store
         self.scripted_responders = scripted_responders or {}
         self.max_workers = max_workers
-        from .admission import Pool
+        from .admission import Pool, InferenceSlots
 
         self.local_pool = Pool()
-        self.inference_slots = threading.BoundedSemaphore(max_workers)
+        self.inference_slots = InferenceSlots(max_workers)
         self.repair_limit = repair_limit
         self.task_attempt_limit = task_attempt_limit
         self._executor = ThreadPoolExecutor(

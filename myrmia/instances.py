@@ -286,6 +286,8 @@ class Reader:
         self.lock = threading.RLock()
         self.active = {}
         self._graphs = weakref.WeakSet()
+        self.drivers = {}
+        self.closing_work = False
         self.native = None
         self.clock_origins = {}
         self.closed = False
@@ -566,6 +568,8 @@ class Reader:
 
     def close(self):
         with self.lock:
+            if self.drivers:
+                raise RuntimeError("Stop active queues before closing the reader")
             self.closed = True
             jobs = list(self.active.items())
             graphs = list(self._graphs)

@@ -82,3 +82,44 @@ Use `graph = client.stage_expression([("a", b"7-(3+("), ("b", b"29))")], project
 The parser accepts unsigned decimal literals, parentheses, ASCII whitespace and binary addition, subtraction and multiplication. It carries unfinished numbers and an on-disk stack across fragments and files. Limits default to 4,096 magnitude bits per intermediate and one GiB of active stack. The append-only history uses additional disk. Syntax and overflow errors provide no answer. The second streaming parser verifies the integer independently. This result is a deterministic check. It has no Lean theorem. Neither formal operation runs a model or credits a fragment as read by a model.
 
 A correct final number can hide an incorrect intermediate step. Replay checks each saved continuation against the independent parser, including unfinished digits, arithmetic, stack pages and input links. A later annotation can use a mention. It cannot extend a verified result's evidence.
+
+## Coordinate checked jobs
+
+A queue can run a fixed library of jobs over staged inputs. The local application defines named jobs and a versioned checker. A worker receives a copy of its current frame and returns an envelope with the same ticket. Its proposal has no authority on its own.
+
+```python
+from tempfile import TemporaryDirectory
+from myrmia import Client
+from myrmia.task_work import Job, Decision, Envelope, Limits
+
+class Check:
+    name = "example.length.1"
+
+    def check(self, frame, reply):
+        if type(reply) is int and reply == len(frame["text"]):
+            return Decision("accept", reply)
+        return Decision("retry", "wrong length")
+
+def propose(frame):
+    return Envelope(frame["ticket"], len(frame["text"]))
+
+with TemporaryDirectory() as folder, Client(folder) as client:
+    graph = client.stage_task("Count characters", [("line", b"abc")], project="work")
+    fragment = next(graph.leaves(list(graph.sources())[1]))
+    jobs = (Job("count", "length", source=fragment),)
+    queue = graph.start_work(jobs, ("count",), Check(), limits=Limits(slots=1))
+    assert queue.run(propose).answers == {"count": 3}
+    assert graph.work(Check()).inspect().calls == 1
+```
+
+Use a fresh open graph for each program. Give each distinct obligation a unique name, including different interpretations or scopes. A job's optional parent precedes it in the declaration. Its ordered `needs` can reference jobs anywhere, including forward references. A worker can also propose a new dependency. The checker returns `Decision("ask", job_name, continuation)` when authorized. That persists a subscription and releases the slot. Multiple subscribers share the same named job. On resumption the worker receives the exact checked values, result numbers, revisions and digests. Each source is one staged fragment. A fragment crossing a UTF-8 character boundary uses a lossless `hex` field in place of `text`.
+
+The checker must be deterministic, handle malformed proposals and validate all required inputs. It may accept a result, ask, retry, or return `Decision("unsolved", reason)`. For a correction within the same input version, implement `change(job, prior_updates, change)` and approve only independently supported amendments. Call `queue.revise(job_name, change)` between waves. Old results, messages and attempts of affected jobs retire together. Reopen by project and run ID with the same versioned checker. Inspection independently reconstructs dispatch, subscriptions and results, running the checker again. A changed checker version is rejected. Trust in a supplied checker remains a caller assumption.
+
+Inspect `queue.inspect().tasks` to find task references. Page through `message`, `attempt`, `requires` and `result` edges. Follow a request's `requests` edge to its target, or follow a result's `depends` links to the exact premises. The shared journal belongs to the queue. Jobs can share a run's data subject to the local checker. Scope labels disambiguate tasks and do not provide separate access control within that run.
+
+`run(propose, waves=1)` stops after a committed batch. Finish active queues before closing the client. Reservations charge attempts before dispatch. An interrupted batch spends its reservation and resumes subject to the remaining retry, traffic and call limits. A blocked budget, an unsolved obligation and a dependency cycle have distinct reports. Workers must return within a bounded time. The scripted adapter waits for the whole wave and cannot interrupt an arbitrary Python callback. Local callback code runs in the controller's trust domain.
+
+The scripted limits use canonical JSON bytes. Each call charges its full frame, reserved reply and one context allowance for the checked scratch message. Updates also consume traffic. The scheduler checks a lower bound for outstanding work and reprices after each wave. Calls share the controller's slot semaphore and the machine's local pool. This interface holds the active program and checked values in memory. It provides no tokenizer, model delivery credit or empirical accuracy claim.
+
+The scheduler checks local pool availability before charging the batch. A busy pool leaves the existing queue resumable. Proposals must be JSON data with string keys and at most 64 nested containers. This is a limit on an individual message. Reference another job to carry a deeper computation across messages. A waiting worker must yield a request to the controller. It cannot recursively launch another queue while holding an inference slot.

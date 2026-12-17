@@ -316,7 +316,12 @@ class Client:
         if self._serving:
             raise RuntimeError("Exit the board context before closing the client")
         if not self._closed:
-            self._closed = True
+            reader = self._controller.readings
+            with reader.lock:
+                if reader.drivers:
+                    raise RuntimeError("Stop active task queues before closing the client")
+                reader.closing_work = True
+                self._closed = True
             self._controller.close()
             self._store.close()
 
