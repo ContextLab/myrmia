@@ -167,3 +167,37 @@ If submission is interrupted just after the transaction commits, use `client.com
 Choose nonblank text names for steps and outputs. Numeric-looking strings are fine. Python numeric keys would change under JSON serialization and are rejected before submission.
 
 The built-in checker binds its fallback policy and limits to the program. Start a new run to use different settings. If the worker's first request has a stale ticket, the finite scheduler gives its retry the same priority as an interrupted renewal.
+
+## Interpreting an edition query
+
+The edition language defines an exact path over scoped facts. To inspect a request without giving the interpreter any document facts or candidate answers, pass its UTF-8 blocks in order.
+
+```python
+from myrmia.task_intent import discover
+
+request = b"Use either edition 1 or edition 2. Start at Ada. Follow writing then editing and return every endpoint."
+pending = discover([request])
+assert pending.status == "ambiguous"
+assert pending.goal is None
+print(pending.question)
+for reading in pending.readings:
+    print(reading)
+defined = discover([request, b" The selected edition is 2."])
+assert defined.goal == pending.readings[1]
+```
+
+Choose one query. Each returns the set of all final endpoints. Each intermediate target becomes the next source. Replace `Ada`, `writing`, and `editing` with case-sensitive identifiers beginning with a letter and containing only Unicode letters and alphanumeric characters. Use one or more steps separated by ` then `. The first two forms set a default for the whole path. The third requires an explicit edition at every step.
+
+* `Return everyone reached from Ada by writing then editing in edition 1`
+* `In edition 1, from Ada follow writing then editing and return every endpoint`
+* `From Ada follow writing in edition 1 then editing in edition 2 and return every endpoint`
+* `From Ada follow writing then editing and return every endpoint`
+* `Follow writing then editing and return every endpoint` with a separate `Start at Ada` definition
+
+Separate clauses with periods in any order. A final period is optional. Use the exact spelling and spacing within clauses. Surrounding ASCII whitespace is ignored. Edition and step numbers start at one, in ASCII decimal with at most 76 digits and no leading zeros.
+
+* Supply a missing default with `Use edition 3` or give every step an edition with clauses like `For step 2 use edition 4`. A step definition takes precedence over a default. It must agree with explicit per-step editions. A default cannot accompany an explicitly scoped path.
+* To name two possible defaults, use `Use either edition 1 or edition 2` in place of a single default. This requires at least one step that uses the default. The two ordered alternatives persist when a separate `The selected edition is 2` resolves them. Only a selection within the pair counts. The solver cannot use a lucky match in the fact table to resolve the choice.
+* The interpreter preserves the request digest, all parsed clauses with half-open byte ranges, and any open question. Unassigned text, missing definitions and conflicting instructions block evaluation. Matching declarations can repeat. Each interpretation test uses invented facts to show where an alternative scope changes the result. Without an explicit choice the control changes the last edition. A choice keeps both readings in the original order even after selection. Each comparison in `defined.contrasts` provides a full simple path and `.local()` yields the smallest test for each disputed step in isolation. Each local test uses one fact. The full path needs one fact per step to keep all endpoints distinct. If cycles are allowed, a smaller full example may exist.
+
+This grammar gives words a declared meaning. The parser and its vocabulary remain trusted. It cannot establish that arbitrary English expresses the user's intent. The original request can span many model windows. The controller stores the clauses and contrasts in memory and buffers one clause during parsing.

@@ -204,3 +204,19 @@ python -B -m tests.task_rule_interrupt
 ```
 
 Two fresh reviewers returned clean for this implementation. The first checked preservation across operand changes. One separate review attempt ended without a verdict and received no credit. Its replacement also passed all 69 queue and rule unit tests. The component evidence above was collected separately by the main runner.
+
+### P5a — controlled specification discovery
+
+The first E4 component interprets the edition language without access to target objects, a proposal or a worker. It retains the clause locations, open questions and typed alternatives. A synthetic path distinguishes readings even when both would return the same real answer. The first test run failed to import the new interpreter. With it present, the six interpretation tests passed along with the existing task logic and case tests. The long-instruction test places an exception before 3,200 intervening declarations and splits a Unicode subject across byte boundaries. The 2,001-step case tests translation only. The [grammar and limitations](../../docs/task-graphs.md#interpreting-an-edition-query) specify the trust boundary.
+
+```sh
+MYRMIA_TEST_LEAN=1 PYTHONPATH=. python -B -m unittest tests.test_task_intent tests.test_task_logic tests.test_task_cases
+```
+
+The ordinary Client, durable pre-answer ordering, revisions and kernel binding follow in P5b. Capability tests and adaptive routing remain required for P5. This component alone gives no measured model reliability.
+
+The first reviewer pair found that using `by` or `follow` as a relation could cause a valid query to be withheld. Three of 27 added keyword controls reproduced the problem. Subject parsing now stops after the first separator. The combined suite has 32 tests.
+
+The reviewers also pointed out that cycles can sometimes distinguish paths using fewer facts. The added eighth test checks a minimal one-fact control for each disputed step alongside the full simple path. The docs now specify which scope changes when a choice was resolved. The combined suite now has 33 tests.
+
+Two fresh reviewers returned clean. The combined 33-test run passed in 14.294 seconds. Their additional independent checks included 29,160 grammar trials and 20,480 keyword and Unicode cases respectively.
