@@ -382,7 +382,11 @@ class Client:
         return stage(self, documents, project, max_bits, scratch_bytes, options)
 
     def stage_query(self, goal, documents, *, project, **options):
-        """Stage a caller-supplied formal relation over ordered JSON fact arrays."""
+        """Stage a formal goal or a controlled edition request over JSON fact arrays."""
+        if type(goal) is str:
+            from .task_edition import stage
+
+            return stage(self.complete_reader,goal,documents,project=project,**options)
         from .task_query import instruction
 
         return self.stage_task(

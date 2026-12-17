@@ -201,3 +201,33 @@ Separate clauses with periods in any order. A final period is optional. Use the 
 * The interpreter preserves the request digest, all parsed clauses with half-open byte ranges, and any open question. Unassigned text, missing definitions and conflicting instructions block evaluation. Matching declarations can repeat. Each interpretation test uses invented facts to show where an alternative scope changes the result. Without an explicit choice the control changes the last edition. A choice keeps both readings in the original order even after selection. Each comparison in `defined.contrasts` provides a full simple path and `.local()` yields the smallest test for each disputed step in isolation. Each local test uses one fact. The full path needs one fact per step to keep all endpoints distinct. If cycles are allowed, a smaller full example may exist.
 
 This grammar gives words a declared meaning. The parser and its vocabulary remain trusted. It cannot establish that arbitrary English expresses the user's intent. The original request can span many model windows. The controller stores the clauses and contrasts in memory and buffers one clause during parsing.
+
+## Solve a controlled query and check its proof
+
+Pass an edition instruction as text to `Client.stage_query`. Use the JSON arrays described under [Check a formal question](#check-a-formal-question). Editions are integers. The request has its own source object. Staging and `interpret()` work offline without Lean. For this text interface, the first `evaluate()` requests a kernel check and can provision Lean on demand. Once the solution is committed, `evaluate()` replays it with the chosen plan and saved kernel record, without invoking Lean again. An explicit different plan requires a new run. Use `install=False` on the evaluation and proof methods to require an existing installation.
+
+```python
+from tempfile import TemporaryDirectory
+from myrmia import Client
+
+with TemporaryDirectory() as folder, Client(folder) as client:
+    graph = client.stage_query(
+        "Return everyone reached from Ada by writing then editing in edition 1",
+        [("first", b'[[1,"Ada","writing","Ben"]]'),
+         ("second", b'[[1,"Ben","editing","Cal"],[2,"Ben","editing","Dee"]]')],
+        project="editions",
+    )
+    assert graph.interpret().status == "defined"
+    assert graph.evaluate().answer == ("Cal",)
+    assert graph.check_proof(graph.proof())
+    revised = graph.revise_query(
+        "From Ada follow writing in edition 1 then editing in edition 2 and return every endpoint"
+    )
+    assert revised.evaluate().answer == ("Dee",)
+```
+
+For an unresolved instruction, inspect `graph.interpret().question` and the alternatives before asking for an evaluation. Only the caller can issue a changed request through `revise_query`. Supply the whole replacement instruction including any new definition. Revision copies the original documents in order into a new run and starts with zero delivery credits. Keep the returned graph and its new ID. A successful revision makes older handles and results unavailable and removes superseded runs from `task_runs`. The original files remain in the local state directory. A failed staging transaction leaves the previous version current.
+
+The controller commits the instruction, readings, synthetic predictions, assessment and route before attempting a solution. This route uses a finite relation evaluator and requires a proof. It makes zero model calls. The assessment records applicability and leaves worker confidence unset. The Python adapter checks the exact original wording against the parsed declarations. It collapses repeated equality constraints while retaining every source occurrence, ordered path step and fact. Lean resolves the declarations, checks the binding to the solved contract and verifies its answer. The `delivered` theorem connects the two checks. Trust still includes controlled vocabulary, byte parsing, symbol assignment, grounded facts, the local controller and pinned toolchain.
+
+`graph.check(answer)` checks a proposed derivation in Python. `graph.verified_result()` replays the published derivation and checks the reconstructed proof against the committed kernel record. `graph.proof()` and `graph.check_proof(proof)` rerun Lean. The checker executes only regenerated source. Even a correct proof for another version is rejected. A kernel error or resource limit blocks publication. Keep the exact inputs and the controller catalog with the proof. Both evaluation and revision may need memory proportional to the full input, and large proof terms can exceed checker limits.

@@ -109,6 +109,11 @@ def _row(graph):
 
 
 def evaluate(graph, proposal=None):
+    if proposal is None:
+        with graph._snapshot():
+            committed = _row(graph) is not None
+        if committed:
+            return verified_result(graph)
     goal, pages, key, refs = inputs(graph)
     answer = logic.execute(goal, pages, proposal, context=key)
     logic.verify(goal, pages, answer, context=key)
@@ -119,46 +124,49 @@ def evaluate(graph, proposal=None):
                 graph._put(**item)
             graph._put("proof", "conclusion", {})
     saved = verified_result(graph)
-    require(saved == answer, "Run already has a different derivation")
+    require(proposal is None or saved == answer, "Run already has a different derivation")
     return saved
+
+
+def _replay(graph, goal, pages, key, refs):
+    row = _row(graph)
+    require(row is not None, "Missing derivation")
+    meta = json.loads(row["meta"])
+    seal, plan, steps, roots, value = _frozen(meta["certificate"])
+    answer = logic.Answer(
+        seal, logic.Plan(*plan), tuple(logic.Step(*s) for s in steps), roots, value
+    )
+    logic.verify(goal, pages, answer, context=key)
+    base = meta["base"]
+    require(type(base) is int and refs[-1].number <= base < row["seq"])
+    records = graph._db.execute("""SELECT * FROM graph.entries WHERE seq>? ORDER BY seq""", (base,))
+    for item in _records(graph, refs, answer, base):
+        record = records.fetchone()
+        require(
+            record is not None
+            and record["meta"] == _json(item.pop("info"))
+            and all(record[k] == v for k, v in item.items())
+            and record["scope"] == "run"
+            and record["revision"] == 1
+            and record["seq"] == record["number"]
+            and not record["raw"],
+            "Broken execution link",
+        )
+        if record["kind"] != "link":
+            graph._resolve(graph._ref(record))
+        if record["role"] == "query":
+            require(record["seq"] == row["seq"])
+    return answer, base, record["seq"]
 
 
 def verified_result(graph):
     goal, pages, key, refs = inputs(graph)
     with graph._snapshot():
-        row = _row(graph)
-        require(row is not None, "Missing derivation")
-        meta = json.loads(row["meta"])
-        seal, plan, steps, roots, value = _frozen(meta["certificate"])
-        answer = logic.Answer(
-            seal, logic.Plan(*plan), tuple(logic.Step(*s) for s in steps), roots, value
-        )
-        logic.verify(goal, pages, answer, context=key)
-        base = meta["base"]
-        require(type(base) is int and refs[-1].number <= base < row["seq"])
-        records = graph._db.execute(
-            """SELECT * FROM graph.entries WHERE seq>? ORDER BY seq""", (base,)
-        )
-        for item in _records(graph, refs, answer, base):
-            record = records.fetchone()
-            require(
-                record is not None
-                and record["meta"] == _json(item.pop("info"))
-                and all(record[k] == v for k, v in item.items())
-                and record["scope"] == "run"
-                and record["revision"] == 1
-                and record["seq"] == record["number"]
-                and not record["raw"],
-                "Broken execution link",
-            )
-            if record["kind"] != "link":
-                graph._resolve(graph._ref(record))
-            if record["role"] == "query":
-                require(record["seq"] == row["seq"])
+        answer, base, last = _replay(graph, goal, pages, key, refs)
         start, end = graph._formal_bounds(completed=True)
         require(
             start <= base
-            and end == record["seq"] + 1
+            and end == last + 1
             and not graph._db.execute(
                 """SELECT 1 FROM graph.entries WHERE seq>? AND seq<=?
             AND (kind IN ('task','object','result','execution','retire') OR

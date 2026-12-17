@@ -220,3 +220,21 @@ The first reviewer pair found that using `by` or `follow` as a relation could ca
 The reviewers also pointed out that cycles can sometimes distinguish paths using fewer facts. The added eighth test checks a minimal one-fact control for each disputed step alongside the full simple path. The docs now specify which scope changes when a choice was resolved. The combined suite now has 33 tests.
 
 Two fresh reviewers returned clean. The combined 33-test run passed in 14.294 seconds. Their additional independent checks included 29,160 grammar trials and 20,480 keyword and Unicode cases respectively.
+
+### P5b — controlled requests through Client and the kernel
+
+[Client example and trust boundary](../../docs/task-graphs.md#solve-a-controlled-query-and-check-its-proof). The first E4 Client tests failed on the former formal-goal-only API. The first six tests then passed in 18.960 seconds. They include independent observations of all seven stored decisions for two versions, failed checks, cross-handle retirement and ten resealed reorderings. Both frozen phrasings give Cal in both worlds. The mixed-edition request returns Cal and then Dee. The ordinary caller-supplied goal path retains its prior proof format.
+
+An additional run with 3,200 identical defaults exceeded Lean's recursion limit. The adapter now collapses duplicate equality constraints after checking every clause against its original bytes. Both the 3,203-clause Client regression and the independent same-input-seal substitution test passed in 4.274 seconds. The latter generates a real proof of the rival interpretation in each world. A mismatched contract with the true declarations fails inside Lean, even on the lucky case. Proof text includes no raw request or document code. Only explicit evaluation of a controlled query or proof checking can initiate checker installation for this path.
+
+```sh
+MYRMIA_TEST_LEAN=1 PYTHONPATH=. python -B -m unittest tests.test_task_edition
+```
+
+The assessment here is restricted to the deterministic route. Model probes, capability estimates and adaptive routing remain separate P5 work. No sealed study ran.
+
+The combined 134-test run through the graph, folds, work queue and finite rules passed in 133.403 seconds. The first review nevertheless found a weakness in the independent inverse of the parser. A bad parse could present two labels as one by including separator text inside an identifier. Two conflicting forms could also be lowered to valid declarations by erasing the difference between explicit scopes and overrides. The Client already rejected these inputs or parsed them correctly. The new inverse test reproduced the undetected mutation. The inverse now validates token boundaries, arity, typed identifiers, byte ranges and the two syntax restrictions before constructing typed declarations. Those grammar checks remain in the trusted adapter. The other reviewer independently rejected all 42 pairwise event swaps across two versions. A new regression also supersedes a request during proof checking. Ten simultaneous revision trials from separate handles each produced one current child. A separate Client cannot hold the same state directory concurrently.
+
+The next review passed 2,880 combinations of declarations and eight additional contract mutations. The other reviewer found a replay defect on requests with three or more steps. After solving with a valid non-default plan, an implicit evaluation on reopen rebuilt the default plan and then rejected the difference. The new test reproduced this in both the controlled and caller-formal paths. Both now replay the verified solution when the caller omits the plan. Explicit incompatible plans still fail. The two-path regression passed in 0.649 seconds.
+
+Two fresh independent reviews returned clean. Combined verification passed 57 tests in 40.596 seconds including 11 controlled Client tests. The reviewers also exercised all plan shapes, split Unicode, the numeric domain boundary, concurrent evaluations, interrupted publication and resealed histories with recomputed decision anchors. Both documentation examples were checked offline.

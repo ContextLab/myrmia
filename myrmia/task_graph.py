@@ -92,6 +92,9 @@ CREATE UNIQUE INDEX graph.once ON entries(source,kind) WHERE kind IN ('accept','
 _CATALOG = """CREATE TABLE IF NOT EXISTS graphs(
  id TEXT PRIMARY KEY, project TEXT NOT NULL, key BLOB NOT NULL,
  count INTEGER NOT NULL, head TEXT NOT NULL)"""
+_EDITIONS = """CREATE TABLE IF NOT EXISTS editions(
+ id TEXT PRIMARY KEY, parent TEXT UNIQUE, version INTEGER NOT NULL,
+ request TEXT NOT NULL, prelude TEXT NOT NULL, completion TEXT)"""
 _TYPES = ("task", "object", "result", "note", "request", "proof", "execution")
 
 
@@ -109,9 +112,16 @@ def runs(reader, project):
     require(path.is_file() and not path.is_symlink())
     db = sqlite3.connect(path)
     try:
+        current = ""
+        if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='editions'"
+        ).fetchone():
+            current = " AND NOT EXISTS (SELECT 1 FROM editions WHERE parent=graphs.id)"
         return [
             r[0]
-            for r in db.execute("SELECT id FROM graphs WHERE project=? ORDER BY rowid", (project,))
+            for r in db.execute(
+                "SELECT id FROM graphs WHERE project=?" + current + " ORDER BY rowid", (project,)
+            )
         ]
     finally:
         db.close()
@@ -142,6 +152,7 @@ class TaskGraph:
         self._closed = False
         self._closing = False
         self._compiling = False
+        self._edition = False
         if create:
             folder.mkdir(exist_ok=True, mode=0o700)
             with self.path.open("xb"):
@@ -155,6 +166,7 @@ class TaskGraph:
         try:
             if create:
                 db.execute(_CATALOG)
+                db.execute(_EDITIONS)
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("ATTACH DATABASE ? AS graph", (str(self.path),))
             for name in ("main", "graph"):
@@ -172,6 +184,9 @@ class TaskGraph:
                 with self._snapshot():
                     self.root = self._by_seq(1)
                     self.objects = self._by_seq(2)
+                    self._edition = self._is_edition()
+                    if self._edition:
+                        self._active()
                     require(self.root.kind == "task" and self.objects.kind == "object")
             reader._graphs.add(self)
         except BaseException:
@@ -244,6 +259,8 @@ class TaskGraph:
                     "SELECT * FROM graphs WHERE id=? AND project=?", (self.id, self.project)
                 ).fetchone()
                 require(anchor, "Unauthorized graph")
+                if self._edition:
+                    self._active()
                 self._count, self._head, self._secret = (
                     anchor["count"],
                     anchor["head"],
@@ -329,6 +346,8 @@ class TaskGraph:
         return row
 
     def get(self, ref):
+        if self._edition and type(ref) is Ref and ref.kind in ("result", "proof"):
+            self.verified_result()
         with self._snapshot():
             row = self._resolve(ref)
             return Node(ref, row["role"], json.loads(row["meta"]), row["raw"])
@@ -343,9 +362,22 @@ class TaskGraph:
             is not None
         )
 
+    def _is_edition(self):
+        return json.loads(self._resolve(self.root)["meta"])["policy"].get("formal") == "editions-1"
+
+    def _active(self):
+        require(
+            self._db.execute(
+                """SELECT 1 FROM editions WHERE id=?
+        AND NOT EXISTS (SELECT 1 FROM editions WHERE parent=?)""",
+                (self.id, self.id),
+            ).fetchone(),
+            "Unknown or superseded query",
+        )
+
     def _formal(self):
         policy = json.loads(self._resolve(self.root)["meta"])["policy"]
-        return policy.get("formal") in ("relations-1", "integer-expression-1")
+        return policy.get("formal") in ("relations-1", "integer-expression-1", "editions-1")
 
     def _formal_bounds(self, *, completed=None):
         """Only annotations can flank a committed derivation. Objects close at staging."""
@@ -407,6 +439,7 @@ class TaskGraph:
     def _result(self, task, value, premises, *, previous=None):
         with self._snapshot(write=True):
             require(not self._has_work(), "Queue owns the graph")
+            require(not self._edition, "Revise the instruction instead")
             owner = self._resolve(task)["seq"]
             require(task.kind == "task" and (previous is not None or not self._formal()))
             number, revision = None, 1
@@ -601,26 +634,60 @@ class TaskGraph:
 
         return verified_fold(self)
 
-    def evaluate(self, proposal=None):
+    def interpret(self):
+        """Replay a controlled request without solving it."""
+        from .task_edition import inspect
+
+        return inspect(self).spec
+
+    def revise_query(self, request):
+        """Stage a changed instruction against exactly these documents."""
+        from .task_edition import revise
+
+        return revise(self, request)
+
+    def check_proof(self, supplied, *, install=True):
+        """Compare an edition certificate to the reconstructed one and run Lean."""
+        from .task_edition import check_proof
+
+        return check_proof(self, supplied, install=install)
+
+    def evaluate(self, proposal=None, *, install=True):
         """Solve a staged formal query and persist the checked derivation."""
+        if self._edition:
+            from .task_edition import evaluate
+
+            return evaluate(self, proposal, install=install)
         from .task_query import evaluate
 
         return evaluate(self, proposal)
 
     def check(self, answer):
         """Check an external derivation against this run's originals."""
+        if self._edition:
+            from .task_edition import check
+
+            return check(self, answer)
         from .task_query import check
 
         return check(self, answer)
 
     def verified_result(self):
         """Reconstruct and verify the committed derivation and handoffs."""
+        if self._edition:
+            from .task_edition import validated
+
+            return validated(self)[0]
         from .task_query import verified_result
 
         return verified_result(self)
 
     def proof(self, *, install=True):
         """Export a freshly checked Lean proof for the committed formal answer."""
+        if self._edition:
+            from .task_edition import proof
+
+            return proof(self, install=install)
         from .task_query import proof
 
         return proof(self, install=install)
@@ -800,6 +867,9 @@ def _stage(
                     result = compile_program(graph)
                 finally:
                     graph._compiling = False
+            graph._edition = graph._is_edition()
+            if graph._edition:
+                graph._active()
         return result
     except BaseException:
         # An interruption can arrive after SQLite commits but before the

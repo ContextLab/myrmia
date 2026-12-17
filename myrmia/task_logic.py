@@ -462,7 +462,7 @@ class Proof:
     version: str
 
 
-def _specialize(goal, pages, answer, context):
+def _specialize(goal, pages, answer, context, *, extra_labels=()):
     from pathlib import Path
     from .lean import VERSION
     from .task_query import instruction
@@ -474,7 +474,7 @@ def _specialize(goal, pages, answer, context):
         == "4f1d34d2098a9f9facbb226ef532717195872fcb74f9fd359908d186ec0cc050",
         "Changed kernel declarations",
     )
-    labels = {goal.start, goal.binder, goal.unit, *goal.domain, *dict(goal.scores)}
+    labels = {*extra_labels, goal.start, goal.binder, goal.unit, *goal.domain, *dict(goal.scores)}
     for page in pages:
         for fact in page:
             labels.update(fact)
@@ -593,7 +593,7 @@ end Myrmia
     return Proof(code, symbols, VERSION)
 
 
-def _kernel(proof, install):
+def _kernel(proof, install, *, extra_theorems=()):
     import os
     import subprocess
     import tempfile
@@ -622,7 +622,10 @@ def _kernel(proof, install):
         )
         result = run("-DwarningAsError=true", "-M2048", "-s32768", str(path))
         require(result.returncode == 0, "Kernel rejected derivation or exceeded a limit")
-        audit(result.stdout, ("assoc", "decomposition", "boundToOriginal", "solves", "certified"))
+        audit(
+            result.stdout,
+            ("assoc", "decomposition", "boundToOriginal", "solves", "certified", *extra_theorems),
+        )
 
 
 def prove(goal, pages, answer, *, context="", install=True):
