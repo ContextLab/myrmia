@@ -25,3 +25,5 @@ include plans/stage-1/README.md plans/stage-1/observations.json plans/stage-1/tr
 include plans/published-benchmarks.md
 
 include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
+
+recursive-include plans/allocation *.md *.json *.html

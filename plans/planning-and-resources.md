@@ -1,6 +1,8 @@
 # Can Myrmia finish the work it starts?
 
-**Implementation plan for review · baseline `403151b` · no new performance claim**
+**Approved plan · baseline `403151b` · Stage 1 remains open**
+
+[Observed results and strict walkthroughs](allocation/README.md) cover the first activated implementation. Neither matched build delivered a usable Client result. Subsequent fixes have separate test evidence. D and E retain the prerequisites below.
 
 [Roadmap](practical-plan.md) · [Design](practical-design.md) · [Build sequence](practical-implementation.md) · [Observed runs](stage-1/README.md)
 

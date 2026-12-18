@@ -13,8 +13,14 @@ Read the [intake comparison](plans/stage-1/README.md), [tram calls](plans/stage-
 and [figure calls](plans/stage-1/figure.html) alongside the [Stage 0 baseline](plans/stage-0/README.md).
 All 12 repeat submissions archived the originals. None completed the user's job.
 Submission history, bounded project access, scratch notes and early failure records are available.
-The [next plan for review](plans/planning-and-resources.md) covers task interpretation,
-capacity, and reserving time for verification and delivery. It has no live results yet.
+The [planning and resource allocation work](plans/planning-and-resources.md) now includes
+an [observed comparison](plans/allocation/README.md) and strict Qwen walkthroughs for
+[Figure 8](plans/allocation/figure.html#candidate-strict-02) and
+[tram reachability](plans/allocation/tram.html#candidate-strict-10).
+Both matched builds delivered 0/8 usable Client results. Do not credit later fixes to
+those runs. A separate [two-site question](plans/allocation/sites.html#extra-35b-ask)
+reopened successfully with Qwen. A [later document split](plans/allocation/claim.html#extra-35b-claim)
+blocked before any reader send. Preserve the original prompts and frozen work before any further trials.
 Keep the delivery, recovery and independent evaluation gates open in the
 [implementation sequence](plans/practical-implementation.md).
 The [roadmap](plans/practical-plan.md) maps the goals to evidence.

@@ -1,0 +1,99 @@
+# Did Myrmia finish more work?
+
+**No usable Client delivery in either group of eight.** The board returned one draft in four attempts on the candidate and none on the reference. That draft corrupted a source fact. The [Stage 1 gate](../planning-and-resources.md#4-implementation-order-and-acceptance-tests) stays open. Both builds preserved all submitted files. A shorter wait on failed attempts tells us little about how well the harness solves problems.
+
+**Start with the [strict tram walkthrough](tram.html#candidate-strict-10).** The writer had the two complete files. It gave a plausible answer under an assumption, then the checker started to say PASS and ran out of output. Myrmia kept the text as a candidate and reported failure. Compare the [strict figure walkthrough](figure.html#candidate-strict-02), which stopped before a run existed. Each page starts with the original request. Use the attempt links, expand the events in time order, and unfold commentary separately. The numbered messages and replies are what the application recorded. No observer wrote a child prompt, supplied an interpretation, approved a draft or repaired an answer.
+
+[All attempts and counts](observations.json) · [Original materials](../stage-0/README.md#what-the-evaluator-supplied) · [Historical intake results](../stage-1/README.md) · [Agreed plan](../planning-and-resources.md)
+
+## First outcomes
+
+Reference `403151b` and candidate `ede94ec` used separate installed snapshots. Each cell links to the observed sequence and gives elapsed observer seconds, including setup inside the observer. “Start” means the discovered Gemma model failed to start on the local service, with an HTTP 500 and Metal error. “Draft limit” means generation ended at 1,800 tokens with incomplete JSON. “Review limit” means the checker stopped at 1,024 tokens. These are distinct from running out of the ten-minute submission window.
+
+| Cell | Job | Interface | Selection | Reference | Candidate |
+| --- | --- | --- | --- | --- | --- |
+| 01 | Figure | Client | Default | [Start · 28.86](figure.html#reference-main-01) | [Start · 25.84](figure.html#candidate-main-01) |
+| 02 | Figure | Client | Fixed | [Draft limit · 123.47](figure.html#reference-main-02) | [Draft limit · 176.04](figure.html#candidate-main-02) |
+| 03 | Figure | Board | Default | [Start · 26.34](figure.html#reference-main-03) | [Start · 28.90](figure.html#candidate-main-03) |
+| 04 | Figure | Board | Fixed | [Draft limit · 158.73](figure.html#reference-main-04) | [Draft limit · 136.70](figure.html#candidate-main-04) |
+| 05 | Application | Client | Default | [Start · 22.49](app.html#reference-main-05) | [No change producer · 0.63](app.html#candidate-main-05) |
+| 06 | Application | Client | Fixed | [Deadline · 600.29](app.html#reference-main-06) | [No change producer · 0.20](app.html#candidate-main-06) |
+| 07 | Claim | Client | Default | [Section too small · 0.29](claim.html#reference-main-07) | [Section too small · 0.24](claim.html#candidate-main-07) |
+| 08 | Claim | Client | Fixed | [Draft limit · 168.93](claim.html#reference-main-08) | [Planner timeout · 37.66](claim.html#candidate-main-08) |
+| 09 | Tram | Client | Default | [Start · 25.60](tram.html#reference-main-09) | [Three failed starts · 64.25](tram.html#candidate-main-09) |
+| 10 | Tram | Client | Fixed | [Draft limit · 127.01](tram.html#reference-main-10) | [Review limit · 137.53](tram.html#candidate-main-10) |
+| 11 | Tram | Board | Default | [Start · 29.83](tram.html#reference-main-11) | [Start · 25.17](tram.html#candidate-main-11) |
+| 12 | Tram | Board | Fixed | [Draft limit · 107.62](tram.html#reference-main-12) | [Incorrect draft · 72.19](tram.html#candidate-main-12) |
+
+Both default and fixed Client conditions delivered 0/4 per build. Each default board group returned 0/2 drafts. Fixed board went from 0/2 to 1/2 drafts and remained at zero usable drafts. The board observer stopped at the first response. These four cells test drafting only. Every stopped Client attempt stays in its original group. No demonstrated avoidable refusal in these cells. An unused balance alone cannot show a successful route existed.
+
+* **Figure.** The fixed candidate planners received the index and 20 short samples. Neither asked for notebook contents or obtained a readable plot from the binary PDF. One fragment speculated about what the figure showed. No code, recreated curves or uncertainty bands could be checked. Board text areas changed CRLF to LF in 03 and 04, including diagnostic 04. Client requests matched the original bytes. The HTML preserves the original and the submitted goal separately.
+* **Application.** On reference 06 a proposed change plan replaced implementation. Three analysis children were assigned. A worker invented rendering tests after seeing a file listing. The actual test checked duplicate options. A verifier could not read the requested dependency file despite about 232 seconds remaining. Two other requests timed out. The root never ran. Thirteen of sixteen sends, including planning, yielded two intermediate text versions and no patch. The candidate recognized the requested change before spending a call. Its ordinary text route still cannot produce and test that repository change.
+* **Claim.** The two copies of the brief left 820 bytes for a section against a minimum of 1,100 in 07. In 08 the candidate estimated nine sections, four merges, writing and review. The draft saw XML metadata without article bodies. Its 37.44-second share expired with fifteen calls and about 563 seconds left. No reader started. The article pair was supplied by the evaluator. Independent search and a claim-by-claim review were never tested here.
+* **Tram.** The files do not label the first column. The rubric checks separate editions. On that reading, edition 7 reaches Museum, Park and Abbey. Edition 6 has no departure from Quay. Treating the labels as lines and allowing transfers adds Canal. The candidate writer gave the line-7 alternative but missed the edition-6 case and denied an explicit Theatre → Quay edge. The reviewer returned no visible verdict. Fourteen calls and about 463 seconds remained. The board draft rewrote Hill → Abbey as Hill → Canal for 7. The model supplied no call limit. The parser's default of six never replaced the form's eight. One call was used.
+
+## Separate diagnostics and sole-model runs
+
+| Attempt | Reference | Candidate |
+| --- | --- | --- |
+| Board 04 | [Draft limit · 108.54](figure.html#reference-more-04) | [Draft limit · 92.91](figure.html#candidate-more-04) |
+| Client 10 | [Wrong answer accepted · 202.04](tram.html#reference-more-10) | [Review limit · 109.45](tram.html#candidate-more-10) |
+| Board 12 | [Draft limit · 88.15](tram.html#reference-more-12) | [Draft awaiting review · 63.79](tram.html#candidate-more-12) |
+| Sole-model Client 02 | Outside reference | [Draft limit · 116.16](figure.html#candidate-strict-02) |
+| Sole-model Client 10 | Outside reference | [Review limit · 130.49](tram.html#candidate-strict-10) |
+
+The reference tram planner flagged an ambiguity. The assignment dropped its caution and substituted the original request for its check. Despite seeing both files, writer and checker pooled the editions without stating the assumption. The published bytes reopened identically and failed independent grading. The candidate diagnostic writer contradicted its own table about returning to Quay in two and four rides. Its checker returned empty text. The later board draft copied the edges correctly and called out undefined labels. It still favored unrestricted traversal. No one submitted it.
+
+Neither strict attempt split. In 02 the planner sampled 865 bytes from 20 files and reached the limit with fifteen calls unused. In 10 the direct writer correctly excluded Quay and acknowledged the transfer assumption. It missed the edition-6 reading. Both the answer and supporting files reached the checker. Its partial PASS had a length stop. Fourteen calls and about 470 seconds remained. No published file appeared. Counting that verdict as success would hide a failure.
+
+## Six later observations outside the comparison
+
+**One small delivery reopened successfully.** These separate development questions do not change the twelve primary outcomes per build. They exercise the ordinary interface after fixes and preserve the first stop in every case. The examples are already public in the repository or drawn from an exposed question. They give no estimate of performance on held-out work.
+
+### Where the models differed
+
+On `9571034` the [two-site example](sites.html#extra-35b-ask) used the question and both original texts from the [prompt guide](../../docs/prompt.md). We supplied them as a folder to both workflows, without a tutorial check. The first messages matched across model sizes within each workflow except for model selection. All returned model IDs matched. No tool operation ran.
+
+| Workflow | Seconds | Sends | What the user got |
+| --- | ---: | ---: | --- |
+| [Qwen4-35B Client](sites.html#extra-35b-ask) | 33.14 | 2 | South by 550 ms, with the conversion. The published file reopened byte for byte. |
+| [Qwen4-35B direct](sites.html#extra-35b-direct) | 29.05 | 1 | Same correct answer with units. |
+| [Llama 3.2 3B Client](sites.html#extra-3b-ask) | 30.90 | 6 | Failure. All three candidates were saved. |
+| [Llama 3.2 3B direct](sites.html#extra-3b-direct) | 360.19 | 1 | Repeated read requests within one generation. The response hit the length limit. |
+
+The smaller writer echoed the index. Its first repair named South with the right magnitude but wrote the subtraction backwards. Its checker missed the sign error and invented a number-only format. Myrmia passed that advice along. The next answer was just “950 ms”. The wrong advice and lost goal matter independently of the writer’s ability. The two families differ in training and tokenization. This example cannot isolate model size, establish general superiority or show a gain over direct answering. The [direct adapter](../../benchmarks/project_comparison.py) has no Run or published file. We reopened submissions in a new Client using the same state directory.
+
+### What actually split
+
+* [Three Oz passages](oz.html#extra-35b-oz) on `9571034` used the [reading example’s goal and texts](../../myrmia/reading.py) through ordinary Client intake. The forecast included three readers, a merge, writing and review. The draft received 3,147 of 13,267 source bytes and timed out. No tree or answer followed. The independent counts of Dorothy were 13, 0 and 5.
+* [Question about published research](claim.html#extra-35b-claim) on `888c234` repeated 08 separately. The only send included the full 872-byte prompt, both filenames and 1,626 of 90,559 XML bytes. The draft timed out after 37.44 seconds. Myrmia kept fifteen calls for nine readers, four merges, writing and review. It created fourteen tasks covering both files. Each reader reservation was released before dispatch because server occupancy was unresolved. All tasks stopped, leaving about 562 seconds. **No reader saw a prompt.** The trace shows document splitting only. The final error left out the earlier timeout. No reply confirmed the served model on either document attempt.
+
+Both used `Client.ask` with `files` and `sole_model=True` targeting Qwen4-35B. No observer imposed a split. Before launch we allowed five ten-minute starts plus fifteen minutes of setup, 2 GB and two readers for up to 25 minutes each. The later claim case had one ten-minute start, five minutes of setup, 1 GB and two readers for up to 20 minutes each. Both batches used a local CPU service, one slot and four threads. The extra timings measure the public call including its wait. They exclude setup and subsequent inspection.
+
+## What changed after observation
+
+Later changes protect checks and source reads, retain prior evidence during repairs, keep qualifying questions in document assignments and warn the planner when it cannot take another turn. The checker now has explicit instructions to preserve requested details and avoid invented constraints. After an interrupted send, confirmed busy service can wait within the budget. Unknown occupancy still blocks dispatch. The walkthroughs include task claims stored against task IDs which the original Run view skipped. No stored outcome was changed.
+
+These corrections have offline test evidence. Their effect on real deliveries is unmeasured. No observed stop proves that an alternative schedule could have succeeded. The parallel evaluation work in [5A](../practical-implementation.md) still needs disjoint calibration and held-out runs, matched controls, and independent fresh-user testing. No published benchmark score or general small-model capability follows from these records.
+
+## Cost and observation limits
+
+| Group | Observer seconds | Sends / replies | Known input / output tokens | Reported cached input | Recorded queue / service seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Reference primary | 1,419.46 | 23 / 16 | 23,378 / 16,062 | 9,191 | Unavailable |
+| Candidate primary | 705.34 | 12 / 5 | 6,331 / 6,754 | 227 | 0.02 / 695.28 |
+| Reference diagnostics | 398.73 | 5 / 5 | 4,474 / 6,423 | 2,555 | Unavailable |
+| Candidate diagnostics | 266.16 | 4 / 4 | 4,345 / 4,743 | 3,282 | <0.01 / 262.97 |
+| Candidate strict | 246.65 | 3 / 3 | 3,714 / 3,647 | 2,624 | <0.01 / 246.09 |
+| Extra controls and Oz | 538.87 | 11 / 10 | 4,429 / 5,265 | 201 | 0.02 / 538.59 |
+| Extra claim | 37.92 | 1 / 0 | Unknown | Unknown | <0.01 / 37.44 |
+
+Service is application transport time, including failed waits. Usage on failed transports is unknown. The reference primary exercised 11 draft, 10 solve and 2 review sends. Candidate primary exercised 7 drafts, 4 solves and 1 review. These counts include repeated startup errors. They do not imply reduced compute. Loading, prefill, generation, tool and storage costs were not reliably separated. Peak memory, energy, other service work and real project owners' effort were unmeasured. External inference charges were $0.
+
+### Reproducing the comparison
+
+1. Use the source revisions above with Python 3.12 in fresh environments. Reconstruct the [frozen public cases](../stage-0/README.md#what-the-evaluator-supplied) with the named revisions, separators and original bytes. Check the input manifests, request digests, settings, call payloads and captured first outcomes. Keep checks and expected answers outside the job. Use fresh application state per cell. Preserve failed starts. Run 01–12 in order, then 04, 10 and 12 separately. On the candidate also run 02 and 10 with `sole_model=True`.
+2. The observed host was an Apple M2 Max with 96 GiB unified memory. Default Client used local discovery. The board registered the first eligible Ollama model, with LM Studio offline. For fixed calls register the only worker on `http://127.0.0.1:18543/v1` and disable OpenJev. The dedicated Ollama-bundled llama-server used CPU, four threads, 32,768 context, one slot, no warm-up and a fresh process per build. The default service was left as found. Cache could carry between cases. The file and GGUF metadata identify `Qwen4-35B-A3B-Q4_K_M.gguf` and Qwen4-35B-A3B. The server lists 56,376,690,560 parameters. The model labels and response IDs agree. The parameter count and exact weight provenance remain unverified. Only the strict trials required single-model enforcement on the matched builds.
+3. Call `Client.ask` with the exact request, using `project` for nested directories and `files` for the flat UTF-8 cases. Keep the default 16 calls and ten minutes. In Chromium, add the materials before requesting a draft, with eight calls and ten minutes. Never approve on the user's behalf. Reopen any returned publication, compare bytes and grade against the original rubric. An explicit failure, an unverified version, a draft and a verified publication are distinct outcomes.
+4. The predeclared 32 starts allowed 320 minutes of submission windows, 60 minutes of overhead, 15 GB local storage and two independent readers per record. Both arms ran sequentially with separate model service from other trials. Engineering and low-priority offline tests overlapped both arms. A development test could also reach reference tokenizer metadata. Treat differences as whole-build observations only. No causal scheduling, accuracy or speed claim follows. Observer hashes include extra unused helper files in one reference diagnostic directory. The active scripts were unchanged apart from the strict switch. Reproduction can yield different model outputs.
+5. Two independent readers examined each record, including the individual requests, responses, tools, intermediate versions and first stops. The walkthroughs render application events and public replies. They omit private provider internals and strip the model's local directory. Recorded payload digests cover the displayed rendering. Raw states, screenshots, source bundles and service logs remain local. The [data file](observations.json) records the build per observation. Later fixes are outside these original results.
