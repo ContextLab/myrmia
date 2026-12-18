@@ -152,13 +152,21 @@ def paths(client, arms):
         docs = [("facts", json.dumps(facts).encode())]
         for arm in arms:
             with measure(f"path-{edition}", arm) as (meter, lookup, row):
-                if arm in ("single", "json"):
-                    meter.constrained = arm == "json"
+                if arm in ("single", "json", "guided"):
+                    meter.constrained = arm != "single"
                     prompt = (
                         query
                         + " Rows are [edition,source,relation,target]. Reply with a JSON array of sorted names only.\n"
                         + json.dumps(facts)
                     )
+                    if arm == "guided":
+                        prompt = (
+                            "Find editors in the directory below. First collect Ada's mentors "
+                            "from edition 1 only. For each of those people, look up their editor "
+                            f"in edition {edition} only. Skip anyone without that entry. Return "
+                            "only the resulting editors as a sorted JSON array of names.\n"
+                            + "\n".join(f"Edition {s}. {x}'s {r} is {y}." for s, x, r, y in facts)
+                        )
                     output = meter(prompt)
                     try:
                         values = json.loads(output)
@@ -182,7 +190,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--paths",
         nargs="+",
-        choices=("single", "json", "exact", "split", "replan"),
+        choices=("single", "json", "guided", "exact", "split", "replan"),
         help="run just these path comparisons",
     )
     args = parser.parse_args()
