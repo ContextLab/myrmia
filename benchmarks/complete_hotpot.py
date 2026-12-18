@@ -12,7 +12,7 @@ import json
 import time
 from pathlib import Path
 
-from myrmia import Client
+from myrmia import Client, delivery, instances
 from myrmia.delivery import Llama, digest
 from . import hotpot
 
@@ -161,8 +161,8 @@ def metadata(dataset, rows):
             for p in [
                 Path(__file__),
                 Path(hotpot.__file__),
-                Path("myrmia/delivery.py"),
-                Path("myrmia/instances.py"),
+                Path(delivery.__file__),
+                Path(instances.__file__),
             ]
         },
     )
