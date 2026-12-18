@@ -1,5 +1,7 @@
 # What work would someone entrust to Myrmia?
 
+[One-minute review and roadmap](practical-plan.md) · [Technical design](practical-design.md) · [Evaluation protocol](practical-evaluation.md)
+
 **Proposed scope and evaluation plan.** These are jobs to try. None of the entries below is a claim that Myrmia can already complete it.
 
 The useful unit of work is a person getting something they can use. Can a lab mate install the app? Can a collaborator remake the figure when a spreadsheet changes? Can a reader find the passage that justifies a surprising conclusion? How much of the work did the person still have to do?
@@ -18,13 +20,13 @@ Give it the existing sheets, including their quirks. Have two people actually re
 
 ### 2. Take a research question through to a paper
 
-> Does spacing practice help people remember rare words a week later? Here are our pilot data and task code. Work out what we can conclude, run the follow-up analyses we need and write it up for the lab.
+> Does spacing practice help people remember rare words a week later? Here are our pilot data and task code. Design and run a computational experiment comparing competing explanations on these data. Give us the code, analyze the results and write a paper for the lab that explains what we can conclude.
 
-Check which question the design can answer. Look for a plan dated before the new analyses, working code, exclusions, uncertainty, competing explanations, failed analyses and a manuscript whose numbers reproduce. Distinguish existing observations, simulations and proposed new data collection. A study requiring new participants can stop at a runnable protocol pending approval. Score the remaining work explicitly.
+Check which question the design can answer. Look for a plan dated before the new analyses, working code, exclusions, uncertainty, competing explanations, failed analyses and a manuscript whose numbers reproduce. Distinguish existing observations, simulations and proposed new data collection. A protocol alone is partial. Verify a real run and distinguish computational results from evidence for a causal claim. If a separate study requires new participants, leave collection pending approval.
 
 ### 3. Review a literature and check the evidence
 
-> Our review says retrieval practice transfers to new contexts. Would you keep that sentence? Update the review and give me the evidence behind your recommendation.
+> Our review says retrieval practice transfers to new contexts. Would you keep that sentence? Update the review, read each included paper and show how the sources support or challenge each claim.
 
 Check the search boundary, missing studies, overlapping samples and contrary results. For each included paper, ask which text was accessible and actually examined, including relevant methods, tables and supplements. Look up each consequential claim in the cited source. Record partial support, conflicts and inaccessible material. A list of plausible citations earns no credit for reading the papers.
 
@@ -32,7 +34,7 @@ Check the search boundary, missing studies, overlapping samples and contrary res
 
 > I think the convergence argument in my draft still works if we drop the independence assumption. Can we do that? Give me something I can put in the paper.
 
-Check that the statement, definitions and quantifiers survived translation. Accept a proof, a counterexample that meets the remaining hypotheses, or an honest partial result with the open step identified. Have an independent reader check the argument. When a formal proof is supplied, rebuild it and compare its theorem with the original claim. Report those judgments separately.
+Check that the statement, definitions and quantifiers survived translation. Accept a proof, a counterexample that meets the remaining hypotheses, or an honest partial result with the open step identified. Only a complete argument resolves the claim. Have an independent reader check the argument. When a formal proof is supplied, rebuild it and compare its theorem with the original claim. Report those judgments separately.
 
 ### 5. Make a collection of 100 books useful
 
@@ -42,7 +44,7 @@ Account for every volume and unreadable section. Inspect a sample across periods
 
 ### 6. Deliver a public-facing website
 
-> Turn this archive into a beautiful site for our exhibition. Visitors will mostly use phones. The curators need to update it after you leave.
+> Turn this archive into a beautiful site for our exhibition. Visitors will mostly use phones. The curators need to update it after you leave. Create graphics, test the visitor experience and give us a defensive security review before launch.
 
 Have visitors find an item, follow a related work and share a stable link. Have a curator replace a photograph. Review the visuals at real screen sizes, original graphics, asset credits, keyboard access, interaction recordings and performance. For a defensive security review, document data flows, access boundaries, dependency status and which protections were actually checked. Record any review still needed. Keep public deployment subject to the owner's permission.
 

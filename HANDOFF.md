@@ -9,7 +9,9 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
-Start with [practical projects and how to evaluate them](plans/practical-scope.md).
+Start with the [one-minute review and delivery plan](plans/practical-plan.md).
+The [project briefs](plans/practical-scope.md), [design](plans/practical-design.md)
+and [evaluation protocol](plans/practical-evaluation.md) describe proposed work.
 Measure what a person gets through the ordinary interface with their original
 materials. Keep evaluator checks separate. Preserve the first outcome, any
 questions and the work left to the person. Record specialized setups and
@@ -20,7 +22,9 @@ The current request sets aside further work on altered run records. The previous
 reader experiment stopped during P6b. Its staged snapshot and review notes are
 preserved locally, outside this implementation. Its results remain uncertified.
 Keep ordinary source checks, budgets, and independent answer verification.
-Use only public development examples and synthetic inputs here. No held-out study,
+Use public development examples and synthetic inputs for the earlier work below.
+The proposed practical trials also allow explicitly authorized project materials.
+No held-out study,
 paid calls, release, or claim of general reliability follows from this work.
 
 ## Ten further path questions
