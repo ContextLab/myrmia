@@ -19,5 +19,6 @@ include examples/data/ridgecrest.json
 include HANDOFF.md
 recursive-include plans/small-worker *.md *.jsonl *.html
 include plans/practical-scope.md plans/practical-plan.md plans/practical-design.md plans/practical-evaluation.md
+include plans/published-benchmarks.md
 
 include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json

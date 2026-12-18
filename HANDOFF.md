@@ -12,6 +12,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 Start with the [one-minute review and delivery plan](plans/practical-plan.md).
 The [project briefs](plans/practical-scope.md), [design](plans/practical-design.md)
 and [evaluation protocol](plans/practical-evaluation.md) describe proposed work.
+The [published benchmark plan](plans/published-benchmarks.md) adds three
+external comparisons with separate scoring and a small development pilot.
 Measure what a person gets through the ordinary interface with their original
 materials. Keep evaluator checks separate. Preserve the first outcome, any
 questions and the work left to the person. Record specialized setups and
