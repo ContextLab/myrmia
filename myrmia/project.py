@@ -182,6 +182,17 @@ def named(entries, text):
     }
 
 
+_EXCLUSION = re.compile(
+    r"(?i)\b(?:not|excluding|except|instead of|without|ignore|skip|exclude)\b(?=\s)"
+)
+
+
+def without_exclusions(text):
+    return "\n".join(
+        _EXCLUSION.split(clause, maxsplit=1)[0] for clause in re.split(r"[.!?;](?=\s|$)|\n", text)
+    )
+
+
 def exclusive(entries, text):
     """Recognize a direct source restriction in a user instruction."""
     selected = set()
@@ -190,11 +201,7 @@ def exclusive(entries, text):
             r"(?i)\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
             clause,
         ):
-            source = re.split(
-                r"(?i)\b(?:not|excluding|except|instead of|without|ignore|skip|exclude)\b(?=\s)",
-                clause[match.end() :],
-                maxsplit=1,
-            )[0]
+            source = _EXCLUSION.split(clause[match.end() :], maxsplit=1)[0]
             ids = named(entries, source)
             # Recognize explicit relative filenames in a source list. Do
             # not widen an unavailable or conflicting list to every file.
@@ -218,19 +225,35 @@ def exclusive(entries, text):
     return selected or None
 
 
-def selection(session, proposal=None):
+def child_selection(entries, parent, child):
+    check = child.get("check") or child.get("check_spec")
+    fields = [child.get("goal"), check]
+    chosen = exclusive(entries, "\n".join(v for v in fields if isinstance(v, str)))
+    if chosen and parent and not chosen <= parent:
+        raise ValueError("Conflicting source selection between the assignment and its parent.")
+    return chosen or parent
+
+
+def selection(session, proposal=None, *, task=None):
     opts = session.request["options"]
     if not opts.get("has_project"):
         return None
     revised = session.events("source_selection")
-    if revised:
-        return set(revised[-1]["data"]["files"])
     if proposal is not None:
         opts = opts | {key: proposal.get(key) for key in ("instructions", "check")}
     fields = [session.request["goal"], opts.get("instructions")]
     if opts.get("mode") != "exact":
         fields.append(opts.get("check"))
-    return exclusive(session.files, "\n".join(filter(None, fields)))
+    chosen = (
+        set(revised[-1]["data"]["files"])
+        if revised
+        else exclusive(session.files, "\n".join(filter(None, fields)))
+    )
+    if task:
+        child = session.store.get_task(task)
+        if child and child["parent_id"]:
+            return child_selection(session.files, chosen, child)
+    return chosen
 
 
 def unseen(entries, overview_text, goal):
@@ -255,7 +278,7 @@ def command(session, role, obj):
         if type(i) is not int or not 0 <= i < len(session.files):
             raise ValueError("Unknown file id")
         entry = session.files[i]
-        if (selected := selection(session)) and i not in selected:
+        if (selected := selection(session, task=role.get("task"))) and i not in selected:
             raise ValueError("File outside the requested source selection")
         if not entry["text"]:
             return dict(binary=True, path=entry["path"], size=entry["size"], unsupported=True)

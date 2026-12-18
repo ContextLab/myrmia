@@ -74,6 +74,12 @@ def brief(goal, files):
 def _classify(goal, files, names, required):
     unreadable = [f for f in files if not f["text"]]
     if unreadable:
+        from . import project
+
+        # A file named as an explicit exclusion is not a request to read it.
+        # Keep other instructions intact, including separate binary requests.
+        if project.exclusive(files, goal):
+            goal = project.without_exclusions(goal)
         content = re.search(
             r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
             goal,
@@ -113,7 +119,7 @@ def _classify(goal, files, names, required):
     return "unknown", "scope needs inspection"
 
 
-def supplied(session, room=1800, *, readable_only=False, proposal=None):
+def supplied(session, room=1800, *, readable_only=False, proposal=None, task=None):
     """Use the same rendered range inventory as the actual small-file handoff."""
     from . import project
 
@@ -127,7 +133,7 @@ def supplied(session, room=1800, *, readable_only=False, proposal=None):
         return sum(f["size"] + len(f["path"].encode()) + 16 for f in session.files) <= 7900
     if room < 160:
         return False
-    selected = project.selection(session, proposal)
+    selected = project.selection(session, proposal, task=task)
     data = json.loads(project.overview(session.root, session.files, min(1800, room), selected))
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
@@ -353,6 +359,9 @@ def check_revision(session, text):
                 )
         if selected:
             named = selected
+            for child in session.store.list_tasks(run_id=run["id"]):
+                if child["parent_id"]:
+                    project.child_selection(session.files, selected, child)
             session.event(
                 "source_selection", files=sorted(selected), changed=selected != prior_files
             )

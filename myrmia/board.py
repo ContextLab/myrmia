@@ -125,11 +125,16 @@ def limits(body):
     return calls, duration
 
 
-def needs_write(body, files, name):
+def needs_write(body, files, name, options=None):
     if name or body.get("mode") in ("exact", "page"):
         return False
     kind, *_ = allocation.outputs(body["goal"], files, body.get("instructions"), body.get("check"))
-    return kind == "artifact"
+    write = kind == "artifact"
+    if write and files and _context(body, options).get("accounting"):
+        raise ValueError(
+            "Unmet requirement: paged document answers cannot perform a workspace write. Name a single output or use ordinary document reading."
+        )
+    return write
 
 
 def output_name(body, files):
@@ -299,6 +304,9 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 objective, criterion = part["goal"].strip(), part["check"].strip()
                 if not objective or not criterion:
                     raise ValueError("Enter a goal and acceptance check for each subtask")
+                session = submission.current.get()
+                if session and session.request["options"].get("has_project"):
+                    project.child_selection(session.files, project.selection(session), part)
                 children.append(
                     dict(
                         id=f"part-{n}",
@@ -517,6 +525,10 @@ def draft(controller, body, *, directory=None):
                 page = resources.html_output(resolved)
                 if session.request["options"].get("has_project"):
                     readers = allocation.discovery(session, proposal=proposal)
+                    for part in body.get("subtasks", result["subtasks"]) or []:
+                        project.child_selection(
+                            session.files, project.selection(session, proposal), part
+                        )
                 if files:
                     revised = preview_draft(result)
                     readers = revised["sections"] + revised["merges"]
@@ -611,7 +623,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             )
         if body.get("mode") != "page":
             kwargs["reply_name"] = output_name(body, session.files)
-        write = needs_write(body, session.files, kwargs.get("reply_name"))
+        write = needs_write(body, session.files, kwargs.get("reply_name"), kwargs.get("options"))
         if not preview and body.get("mode") != "page":
             if write:
                 session.event(

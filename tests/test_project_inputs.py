@@ -1137,6 +1137,102 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count, 6)
 
+    def test_excluded_binary(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        (folder / "b.pdf").write_bytes(b"%PDF-\x01\x02")
+        goal = "Use only a.txt, not b.pdf. What is its last word?"
+        job = Job(goal, self.worker, "Check", project=folder, max_calls=2)
+        self.post.side_effect = [reply("ALPHAMARKER"), reply("PASS")]
+        self.assertEqual(self.client.preview(job)["minimum"], 2)
+        self.assertEqual(self.client.submit(job).wait(4).status, "completed")
+        for call in self.post.call_args_list:
+            self.assertIn("ALPHAMARKER", str(call))
+            self.assertNotIn("BETAMARKER", str(call))
+
+    def test_paged_workspace_write(self):
+        from myrmia import Job, DocumentOptions
+
+        goal = "Modify main.py to print 2."
+        job = Job(
+            goal,
+            self.worker,
+            "Changes implemented.",
+            files={"main.py": "print(1)"},
+            max_calls=3,
+            documents=DocumentOptions(evidence_fraction=0.6, context=32768),
+        )
+        for action in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "workspace"):
+                action(job)
+        with self.assertRaisesRegex(ValueError, "workspace"):
+            self.client._change(
+                "draft",
+                worker=self.worker,
+                goal=goal,
+                paged=True,
+                attachments=[dict(name="main.py", content="print(1)")],
+            )
+        self.post.assert_not_called()
+
+    def test_long_workspace_write(self):
+        from myrmia import Job
+
+        goal = "Modify the logic in the summary function."
+        job = Job(
+            goal,
+            self.worker,
+            "Changes implemented.",
+            files={"main.py": "print(1)\n" + "#" * 9500},
+            max_calls=4,
+        )
+        args = json.dumps(dict(path="main.py", content="print(2)"))
+        tool = dict(id="file", type="function", function=dict(name="write_file", arguments=args))
+        self.post.side_effect = [reply("facts"), reply(tools=[tool]), reply(None), reply("PASS")]
+        run = self.client.submit(job).wait(4)
+        self.assertIn("tools", self.post.call_args_list[1].args[1])
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual([f.name for f in run.artifacts()], ["main.py"])
+
+    def test_child_selection(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        parts = [dict(goal="Use only a.txt. What is the word?", check="Check word from file.")]
+        job = Job(
+            "Use only b.txt. List code words.",
+            self.worker,
+            "Check",
+            project=folder,
+            subtasks=parts,
+            max_calls=5,
+        )
+        for action in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "source selection"):
+                action(job)
+        self.post.assert_not_called()
+        self.post.side_effect = [
+            reply(x)
+            for x in ('MYRMIA {"read":1,"offset":0}', "ALPHAMARKER", "PASS", "ALPHAMARKER", "PASS")
+        ]
+        run = self.client.submit(
+            Job(
+                "List code words.",
+                self.worker,
+                "Check",
+                project=folder,
+                subtasks=parts,
+                max_calls=5,
+            )
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        for call in self.post.call_args_list[:3]:
+            self.assertNotIn("BETAMARKER", str(call))
+            self.assertIn("ALPHAMARKER", str(call))
+        self.assertIn("outside the requested source selection", str(self.post.call_args_list[1]))
+        self.assertIn("BETAMARKER", str(self.post.call_args_list[-1]))
+
     def test_proposed_source_selection(self):
         from myrmia import Job
 
@@ -1708,6 +1804,9 @@ class ProjectTests(unittest.TestCase):
         tool = dict(id="write", type="function", function=dict(name="write_file", arguments=args))
         self.post.side_effect = [reply(tools=[tool]), reply(None), reply("PASS")]
         run = self.client.submit(replace(job, max_calls=3)).wait(4)
+        instructions = str(self.post.call_args_list[0].args[1]["messages"])
+        self.assertIn("write_file", instructions)
+        self.assertNotIn("Answer now", instructions)
         self.assertEqual([p.read_text() for p in run.artifacts()], ["print(2)"])
         self.assertEqual(
             [

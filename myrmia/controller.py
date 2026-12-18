@@ -804,7 +804,12 @@ class Controller:
             prompt += (
                 "\nDeliver a complete, standalone page with inline CSS and JS. End with </html>."
             )
-        if task.get("context_window") and not direct:
+        if not task["parent_id"] and not direct and self.store.write_pending(run["id"]):
+            req_write = True
+            prompt += "\nUse write_file for the requested changes. A follow-up call is reserved to finish after writing."
+        else:
+            req_write = False
+        if task.get("context_window") and not direct and not req_write:
             output = re.search(
                 r"(?:\b(?:in|as|to|write|create|produce|return|save)\s+)`?([\w-]+\.(?:txt|md|csv|json))\b",
                 task["goal"],
@@ -890,6 +895,7 @@ class Controller:
                 "document_start": doc.get("start") if doc else None,
                 "document_scopes": tuple(doc.get("scopes", ())) if doc else (),
                 "use_tools": worker_row["kind"] == "openai" and not direct,
+                "write_required": req_write,
             },
         )
         if prepared:
