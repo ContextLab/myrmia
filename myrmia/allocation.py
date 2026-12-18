@@ -340,6 +340,62 @@ def timing(session, worker, role, seconds, complete):
         )
 
 
+def _remaining_steps(store, graph, profile):
+    # Deduct elapsed service only while a transport actually holds a slot.
+    with store._lock:
+        active = dict(store.active_sends)
+    now = time.monotonic()
+    steps = []
+    for key, (op, deps) in graph.items():
+        duration = profile[op]["conservative"]
+        if key in active:
+            start, end = active[key]
+            duration = max(0, min(start + duration, end) - now)
+        steps.append(resources.Step(key, duration, deps))
+    return steps
+
+
+def commitments(session, worker):
+    """Rebuild the earlier queue from remaining operations, not expired forecasts."""
+    from . import submission
+
+    store = session.store
+    slots = store.service_slots
+    busy = []
+    unknown = 0
+
+    def endpoint(row):
+        return (row["endpoint"] or "").replace("://localhost:", "://127.0.0.1:").rstrip("/")
+
+    with store._lock:
+        for run in store.list_runs(active_only=True):
+            rid = run["id"]
+            if rid == session.row.get("run_id"):
+                break
+            if run["deadline"] and store.remaining_time(rid) <= 0:
+                continue
+            prior = submission.load(store, rid)
+            if not prior:
+                continue
+            root = store.get_task(run["root_task_id"])
+            other = store.get_worker(root["worker_id"]) if root else None
+            if not other or endpoint(other) != endpoint(worker):
+                continue
+            graph = store.unfinished(rid)
+            if not graph:
+                continue
+            history = samples(store, identity(other, slots, prior))
+            if not all(op in history for op, _ in graph.values()):
+                unknown += 1
+                continue
+            steps = _remaining_steps(store, graph, history)
+            schedule = resources.schedule(steps, slots, busy=busy)
+            busy.extend(
+                interval for interval in schedule.intervals.values() if interval[2] > interval[1]
+            )
+    return busy, unknown
+
+
 def decide(
     session, worker, *, parts, readers=0, exact=False, browser=False, manual=False, eligible=True
 ):
@@ -356,6 +412,7 @@ def decide(
     cash = resources.cash_calls(
         session.request["options"].get("cloud_budget"), worker.get("est_cost_per_call")
     )
+    busy, unknown = commitments(session, worker)
     options = []
     for n in dict.fromkeys((parts, 0)):
         count = resources.minimum(parts=n, readers=readers, exact=exact, browser=browser)
@@ -381,6 +438,7 @@ def decide(
                     ),
                     slots,
                     left,
+                    busy=busy,
                 )
                 row[mode] = estimate.finish
             row.update(timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest)
@@ -398,6 +456,8 @@ def decide(
     session.event(
         "allocation",
         options=options,
+        busy=busy,
+        unknown_jobs=unknown,
         slots=slots,
         available_calls=balance,
         remaining_s=left,
@@ -407,7 +467,15 @@ def decide(
     )
     if chosen is None:
         raise ValueError("No admissible route: " + options[0]["rejected"])
+    if not rid:
+        session.route = dict(parts=chosen["parts"], readers=readers, exact=exact, browser=browser)
     return chosen["parts"]
+
+
+def confirm(session, worker):
+    """Reprice against competing submissions inside the transaction creating the Run."""
+    if session and session.route and session.store.list_runs(active_only=True):
+        decide(session, worker, manual=True, **session.route)
 
 
 def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False):
@@ -428,6 +496,12 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
     execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
         remaining
     )
+    busy, _ = commitments(session, worker)
+    if busy:
+        execution += min(
+            max((end for i, _, end in busy if i == lane), default=0)
+            for lane in range(session.store.service_slots)
+        )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     skip = draft is None or execution + draft >= remaining
     session.event(
@@ -485,25 +559,20 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 for a in store.list_attempts(rid)
             )
         save = resources.save_allowance(seconds)
-        if planning and session.work and store.service_slots > 1 and all(floors[1:]):
+        busy, _ = commitments(session, worker)
+        if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
             steps = resources.workload(**session.work, profile=dict(profile, save=0))
-            hold = resources.schedule(steps, store.service_slots).finish
+            hold = resources.schedule(steps, store.service_slots, busy=busy).finish
             budget = resources.allocate(seconds, [floors[0], hold], protected=save)[0]
-        elif not planning and store.service_slots > 1 and all(floors) and role["attempt"] in graph:
-            # Each tool continuation starts a new service interval. Only deduct
-            # elapsed time on the actual transport still holding a slot.
-            with store._lock:
-                active = dict(store.active_sends)
-            now = time.monotonic()
-            steps = []
-            for key, (op, deps) in graph.items():
-                duration = history[op]["conservative"]
-                if key in active:
-                    start, end = active[key]
-                    duration = max(0, min(start + duration, end) - now)
-                steps.append(resources.Step(key, duration, deps))
-            estimate = resources.schedule(steps, store.service_slots, seconds - save)
+        elif (
+            not planning
+            and (store.service_slots > 1 or busy)
+            and all(floors)
+            and role["attempt"] in graph
+        ):
+            steps = _remaining_steps(store, graph, history)
+            estimate = resources.schedule(steps, store.service_slots, seconds - save, busy=busy)
             if estimate.status != "fits":
                 raise ValueError("Remaining parallel schedule: " + estimate.status)
             job = role["attempt"]

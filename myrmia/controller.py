@@ -40,6 +40,39 @@ __all__ = [
 _PAGE_LIMIT = 96 * 1024
 
 
+def default_worker(workers, cloud_budget, scripted_responders=()):
+    """Apply the same tier and cost ordering at enqueue and dispatch."""
+    candidates = []
+    for w in workers:
+        if w["provider"]:
+            continue
+        if (
+            w["kind"] == "scripted"
+            and w["model"]
+            in {
+                "csv-demo",
+                "csv-walkthrough",
+                "feedback-demo",
+                "feedback-live",
+                "freight-reader",
+                "reading-live",
+                "reading-demo",
+            }
+            and w["model"] not in scripted_responders
+        ):
+            continue
+        cost = w["est_cost_per_call"]
+        if cost is None and cloud_budget is not None:
+            # A finite hard cash cap rules out workers whose maximum
+            # charge is unknown.
+            continue
+        candidates.append((w["tier"], cost if cost is not None else float("inf"), w["name"], w))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda c: (c[0], c[1], c[2]))
+    return candidates[0][3]
+
+
 class Controller:
     def __init__(
         self,
@@ -428,36 +461,7 @@ class Controller:
             raise RuntimeError(
                 f"task {task['id']} pins unknown/disabled worker {task['worker_id']!r}"
             )
-        cloud_budget = run["cloud_budget"]
-        candidates = []
-        for w in workers:
-            if w["provider"]:
-                continue
-            if (
-                w["kind"] == "scripted"
-                and w["model"]
-                in {
-                    "csv-demo",
-                    "csv-walkthrough",
-                    "feedback-demo",
-                    "feedback-live",
-                    "freight-reader",
-                    "reading-live",
-                    "reading-demo",
-                }
-                and w["model"] not in self.scripted_responders
-            ):
-                continue
-            cost = w["est_cost_per_call"]
-            if cost is None and cloud_budget is not None:
-                # A finite hard cash cap rules out workers whose maximum
-                # charge is unknown.
-                continue
-            candidates.append((w["tier"], cost if cost is not None else float("inf"), w["name"], w))
-        if not candidates:
-            return None
-        candidates.sort(key=lambda c: (c[0], c[1], c[2]))
-        return candidates[0][3]
+        return default_worker(workers, run["cloud_budget"], self.scripted_responders)
 
     def _notes(self, task, run):
         return [
@@ -901,6 +905,7 @@ class Controller:
                 attempt_id,
                 worker.est_cost_per_call,
                 lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
+                discovery=bool(req.meta.get("source_progress")),
             )
             if req.lookup or req.scan:
                 req.meta["lookups"] = self.store.offer_lookups(
@@ -1039,6 +1044,28 @@ class Controller:
                 if not self._closed(run["id"], task["id"]):
                     self.store.set_task_status(task["id"], st.TASK_READY)
             return
+        if (
+            att["kind"] == "plan"
+            and result
+            and result.meta.get("context_stop")
+            and att["status"] == st.ATTEMPT_RESERVED
+        ):
+            from . import submission
+
+            session = submission.load(self.store, run["id"])
+            if session and session.request["origin"] == "ask":
+                with self.store.atomic():
+                    if self._closed(run["id"], task["id"]):
+                        return
+                    self.store.release(attempt_id)
+                    self.store.log_event(
+                        run["id"], task["id"], "plan_fallback", {"reason": result.error}
+                    )
+                    webplan.install(
+                        self.store, task, dict(functions=[], checks="", decision="fallback")
+                    )
+                    self.store.set_task_status(task["id"], st.TASK_READY)
+                return
         if (
             att["kind"] == "plan"
             and result

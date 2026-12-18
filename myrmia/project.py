@@ -158,6 +158,20 @@ def overview(root, entries, room):
     return compact(data)
 
 
+def unseen(entries, overview_text, goal):
+    """First unseen byte per incomplete source. Prefer files named in the request."""
+    shown = {s["id"]: len(s["text"].encode()) for s in json.loads(overview_text).get("samples", [])}
+    missing = {
+        f["id"]: shown.get(f["id"], 0)
+        for f in entries
+        if f["text"] and shown.get(f["id"], 0) < f["size"]
+    }
+    named = {
+        i: start for i, start in missing.items() if entries[i]["path"].casefold() in goal.casefold()
+    }
+    return named or missing
+
+
 def command(session, role, obj):
     if not isinstance(obj, dict):
         raise ValueError("Expected one project operation")

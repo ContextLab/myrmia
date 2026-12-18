@@ -156,7 +156,7 @@ A failed check alone never switches models. For a team with different models han
 | `myrmia chat-server` | Same local default or `--worker ID`. The server chooses once at startup. |
 | **New run** or Python `Job` | Use the selected ID for the job, its subtasks and model reviews. The board lists enabled local models before remote ones, then sorts each group by tier and name. |
 | [Explicit plan](python.md#task-trees-and-callbacks) | Set `worker` on each task, including the root. A child does not inherit the root’s choice. An unknown or disabled ID blocks the task. |
-| A plan task without an ID, or plain `myrmia submit` without `--worker` | Eligible local models, callbacks and commands compete by tier, then lower estimated cost per call, then name. A finite budget excludes unknown costs. Pin an ID if these values tie. |
+| A plan task without an ID, or plain `myrmia submit` without `--worker` | Eligible local models, callbacks and commands compete by tier, then lower estimated cost per call, then name. A finite budget excludes unknown costs. Pin an ID if these values tie. When a plain CLI job with `--check` selects a chat worker, Myrmia records that worker at submission and applies the same review and budget checks as an explicitly selected worker. |
 
 Remote tests and runs require consent even at tier 1. For Python, select a remote ID directly or through a configured route and pass `allow_cloud=True`. The CLI uses `--worker ID --allow-cloud` for prompts and jobs. A remote continuation needs fresh consent. Use `Job` for remote work with subtasks. `submit_plan` and CLI `--plan` exclude provider workers, including SSH.
 

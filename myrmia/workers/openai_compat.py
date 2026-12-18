@@ -419,7 +419,7 @@ class OpenAICompatWorker(Worker):
                     return WorkerResult(
                         ok=False,
                         error="Project context cannot fit with reply reserve",
-                        meta={"retryable": False},
+                        meta={"retryable": False, "context_stop": True},
                     )
                 payload[output_key] = min(token_limit, remaining_output)
             if budget:
@@ -824,6 +824,8 @@ class OpenAICompatWorker(Worker):
                                 continue
                             break
                         project_pages.pop(0)
+                    if fitted := request.meta.get("fitted_page"):
+                        fitted(answer)
                     continue
                 if request.lookup and re.match(r"^LOOKUP\s+\{", content.strip()):
                     try:

@@ -896,7 +896,7 @@ class Store:
         )
         return True
 
-    def next_round(self, attempt_id, cost, *, lookup=False):
+    def next_round(self, attempt_id, cost, *, lookup=False, discovery=False):
         """Account for another HTTP completion in the same tool loop."""
         with self.atomic():
             attempt = self.get_attempt(attempt_id)
@@ -914,7 +914,7 @@ class Store:
                 return False
             # A tool fallback is optional even if it isn't a document lookup.
             if self.has_submission(run["id"]) and self.document_spare_calls(run["id"]) in (
-                {0, 1} if self.discovery_pending(run["id"]) else {0}
+                {0, 1} if not discovery and self.discovery_pending(run["id"]) else {0}
             ):
                 return False
             if lookup:

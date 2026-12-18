@@ -176,6 +176,10 @@ def cmd_submit(args):
             plan = json.load(f)
         validate_plan(plan)
     deadline_s = parse_duration(args.deadline)
+    if not args.worker and args.check and not args.check_cmd and not args.plan:
+        from .controller import default_worker
+
+        worker = default_worker(store.list_workers(enabled_only=True), args.cloud_budget)
     if (
         worker
         and worker["kind"] == "openai"
@@ -205,7 +209,7 @@ def cmd_submit(args):
         run_id = board.observed_submit(
             intake,
             dict(
-                worker=args.worker,
+                worker=worker["id"],
                 goal=args.goal,
                 check=args.check,
                 files=files,

@@ -17,6 +17,30 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 
 class WebPlanTests(unittest.TestCase):
+    def test_optional_page_plan_too_large(self):
+        from myrmia import browser, DocumentOptions
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, criterion + " Initial snapshot: button#go")
+            ask(browser.JUDGE, criterion + " Clicked Go, result 4")
+            return True, "Tested"
+
+        self.review.side_effect = check
+        self.model.side_effect = [reply(x) for x in (PAGE, "actions", "PASS")]
+        goal = BRIEF + " Consider these values for inspiration: " + ", ".join(map(str, range(420)))
+        with patch("myrmia.documents._get_json", return_value={}):
+            run = self.client.submit_prompt(
+                goal,
+                worker=self.worker,
+                check="Verify Go triggers conversion",
+                max_calls=16,
+                documents=DocumentOptions(context=4096),
+            ).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        self.assertEqual(run.snapshot()["run"]["calls_made"], 3)
+        self.assertEqual(self.model.call_count, 3)
+        self.assertIn(goal, str(self.model.call_args_list[0].args[1]))
+
     def test_screenshot_window(self):
         from myrmia import browser, DocumentOptions
 

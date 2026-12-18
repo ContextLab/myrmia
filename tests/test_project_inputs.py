@@ -974,6 +974,89 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Two remaining"):
                 self.client._controller.test_candidate(run.id, aid)
 
+    def test_unpinned_cli_uses_selected_worker(self):
+        from myrmia.cli import main
+
+        with self.assertRaisesRegex(SystemExit, "insufficient calls"):
+            main(
+                [
+                    "--state-dir",
+                    str(self.state),
+                    "submit",
+                    "Write a single HTML page.",
+                    "--check",
+                    "Test in a browser",
+                    "--max-calls",
+                    "2",
+                ]
+            )
+        self.assertEqual(self.trace()["request"]["goal"], "Write a single HTML page.")
+        self.post.assert_not_called()
+
+    def test_discovery_requires_new_relevant_bytes(self):
+        folder = self.root.parent / "color"
+        folder.mkdir()
+        (folder / "a.txt").write_text("unrelated")
+        (folder / "b.txt").write_text("x" * 6000 + "AMBER")
+        for file_id, offset, good in [(0, 0, False), (1, 0, False), (1, 5500, True)]:
+            with self.subTest(file=file_id, offset=offset):
+                self.post.side_effect = [
+                    reply("MYRMIA " + json.dumps(dict(read=file_id, offset=offset))),
+                    reply("AMBER" if good else "RED"),
+                    reply("PASS"),
+                ]
+                run = self.client.submit_prompt(
+                    "What is the last word of b.txt?",
+                    project=folder,
+                    worker=self.worker,
+                    plan=False,
+                    max_calls=3,
+                ).wait(4)
+                self.assertEqual(bool(run.artifacts()), good)
+                events = run.submission_trace()["events"]
+                self.assertEqual(any(e["kind"] == "source_read" for e in events), good)
+
+    def test_existing_service_commitments(self):
+        from myrmia import Job, allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        with intake(self.client._store, "fixture", goal) as sample:
+            worker = self.client._store.get_worker(self.worker)
+            for role in ("solve", "verify"):
+                for _ in range(3):
+                    allocation.timing(sample, worker, role, 30, True)
+        job = Job(goal, self.worker, "Check", max_calls=2, deadline=90)
+        first = self.client.submit(job)
+        with self.assertRaisesRegex(ValueError, "forecast_miss"):
+            self.client.submit(job)
+        first.halt()
+        self.client.submit(job).halt()
+        # Force both callers to finish their initial estimate before linking.
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        barrier = threading.Barrier(2, timeout=5)
+        original = allocation.decide
+        local = threading.local()
+
+        def wait_for_estimates(*args, **kw):
+            result = original(*args, **kw)
+            if not getattr(local, "waiting", False):
+                local.waiting = True
+                barrier.wait()
+            return result
+
+        with (
+            patch.object(allocation, "decide", side_effect=wait_for_estimates),
+            ThreadPoolExecutor(2) as pool,
+        ):
+            jobs = [pool.submit(self.client.submit, job) for _ in range(2)]
+            errors = [str(j.exception()) for j in jobs if j.exception()]
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("forecast_miss", errors[0])
+        self.post.assert_not_called()
+
     def test_cli_pinned_checked_submit_is_inspectable(self):
         from myrmia.cli import main
         from contextlib import redirect_stdout

@@ -119,6 +119,7 @@ class Submission:
         self.work = None
         self.deferred = []
         self.identity_failure = False
+        self.route = None
         if limits := self.events("limits"):
             latest = limits[-1]["data"]
             self.deadline = latest["deadline"]
@@ -141,7 +142,10 @@ class Submission:
                 self._until = time.monotonic() + residual
 
     def event(self, kind, **data):
-        if kind in ("window", "document_estimate") and self.store._pending is not None:
+        if (
+            kind in ("window", "document_estimate", "allocation")
+            and self.store._pending is not None
+        ):
             self.deferred.append((kind, data))
         with self.store.atomic():
             self.store._conn.execute(
@@ -402,6 +406,11 @@ class Submission:
 
         def record(event, **data):
             if event == "receive":
+                progress = req.meta.pop("source_progress", None)
+                if progress:
+                    req.meta.pop("needs_source", None)
+                    if self.store.discovery_pending(self.row["run_id"]):
+                        self.event("source_read", role=role, call=data["call"], **progress)
                 reported = data.get("model")
                 if req.meta.get("sole_model") and reported != req.meta["sole_model"]:
                     self.identity_failure = True
@@ -601,6 +610,7 @@ class Submission:
                         raise ValueError("Retrieved evidence cannot fit and no reads remain")
                     else:
                         req.meta["needs_source"] = True
+        overview = "{}"
         if self.files and not document:
             available = room - len(context.encode()) - 8
             if (
@@ -615,9 +625,10 @@ class Submission:
                     )
                 req.meta["needs_source"] = True
             if available >= 160:
-                context += "\n" + project.overview(
+                overview = project.overview(
                     self.root, self.files, min(available, 3500 if planning else 1800)
                 )
+                context += "\n" + overview
             else:
                 context += f"\n{len(self.files)} files available by index."
         if not planning and (self.store.discovery_pending(rid) or req.meta.get("needs_source")):
@@ -658,11 +669,21 @@ class Submission:
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 answer = dict(error=str(exc)[:240])
             self.event("workspace", role=role, command=content, result=answer)
-            if not planning and answer.get("text"):
-                req.meta.pop("needs_source", None)
-            if not planning and answer.get("text") and self.store.discovery_pending(rid):
-                self.event("source_read", role=role, file=answer["id"], start=answer["start"])
             return project.compact(answer)
+
+        if not planning and options.get("has_project"):
+            missing = project.unseen(self.files, overview, goal)
+
+            def fitted_page(compact):
+                # The worker adapter can shorten the page before the next send.
+                page = json.loads(compact)
+                file = page.get("id")
+                if file in missing and page.get("text"):
+                    end = page["start"] + len(page["text"].encode())
+                    if end > missing[file]:
+                        req.meta["source_progress"] = dict(file=file, start=page["start"], end=end)
+
+            req.meta["fitted_page"] = fitted_page
 
         req.meta["exchange"] = exchange
 
