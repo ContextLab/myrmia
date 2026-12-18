@@ -113,7 +113,7 @@ def _classify(goal, files, names, required):
     return "unknown", "scope needs inspection"
 
 
-def supplied(session, room=1800, *, readable_only=False):
+def supplied(session, room=1800, *, readable_only=False, proposal=None):
     """Use the same rendered range inventory as the actual small-file handoff."""
     from . import project
 
@@ -127,7 +127,7 @@ def supplied(session, room=1800, *, readable_only=False):
         return sum(f["size"] + len(f["path"].encode()) + 16 for f in session.files) <= 7900
     if room < 160:
         return False
-    selected = project.selection(session)
+    selected = project.selection(session, proposal)
     data = json.loads(project.overview(session.root, session.files, min(1800, room), selected))
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
@@ -135,11 +135,14 @@ def supplied(session, room=1800, *, readable_only=False):
     return selected <= full if selected else len(full) == sum(f["text"] for f in session.files)
 
 
-def discovery(session):
+def discovery(session, proposal=None):
     """Include a retrieval continuation when answering needs omitted project text."""
     if not session.request["options"].get("has_project") or not session.files:
         return 0
-    return int(any(f["text"] for f in session.files) and not supplied(session, readable_only=True))
+    return int(
+        not supplied(session, readable_only=True, proposal=proposal)
+        and any(f["text"] for f in session.files)
+    )
 
 
 UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}

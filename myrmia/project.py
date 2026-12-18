@@ -195,17 +195,38 @@ def exclusive(entries, text):
                 clause[match.end() :],
                 maxsplit=1,
             )[0]
-            selected.update(named(entries, source))
+            ids = named(entries, source)
+            # Recognize explicit relative filenames in a source list. Do
+            # not widen an unavailable or conflicting list to every file.
+            paths = {entry["path"].casefold() for entry in entries if entry["id"] in ids}
+            for item in re.split(r"(?i),\s*|\s+and\s+", source):
+                item = item.lstrip(" '\"`").casefold()
+                if any(
+                    item.startswith(path) and item[len(path) : len(path) + 1] in " '\"`"
+                    for path in paths
+                ):
+                    continue
+                if match := re.match(r"(?i)(?:[\w.-]+/)+[\w.-]+|[\w.-]+\.[a-z][\w-]*\b", item):
+                    raise ValueError(
+                        f"Unavailable source selection: {match[0]}. Choose a readable attached file."
+                    )
+            if selected and ids and ids != selected:
+                raise ValueError(
+                    "Conflicting source selection. Specify one consistent set of files."
+                )
+            selected.update(ids)
     return selected or None
 
 
-def selection(session):
+def selection(session, proposal=None):
     opts = session.request["options"]
     if not opts.get("has_project"):
         return None
     revised = session.events("source_selection")
     if revised:
         return set(revised[-1]["data"]["files"])
+    if proposal is not None:
+        opts = opts | {key: proposal.get(key) for key in ("instructions", "check")}
     fields = [session.request["goal"], opts.get("instructions")]
     if opts.get("mode") != "exact":
         fields.append(opts.get("check"))

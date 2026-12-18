@@ -1105,6 +1105,57 @@ class ProjectTests(unittest.TestCase):
         for call in self.post.call_args_list[2:]:
             self.assertNotIn("ALPHAMARKER", str(call))
 
+    def test_proposed_source_selection(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        (folder / "b.txt").write_text("x" * 10000)
+        goal = "What is the color?"
+        proposal = dict(
+            json.loads(PLAN),
+            instructions="Use only a.txt.",
+            subtasks=[dict(goal="Read the color", check="Color")],
+        )
+        self.post.side_effect = [
+            reply(json.dumps(proposal)),
+            reply("alpha"),
+            reply("PASS"),
+            reply("alpha"),
+            reply("PASS"),
+        ]
+        fields = self.client.draft(goal, self.worker, project=folder, max_calls=5)
+        data = self.trace()
+        cost = next(e["data"] for e in data["events"] if e["kind"] == "proposal_cost")
+        self.assertEqual(cost["minimum"] + cost["used"], 5)
+        self.assertIsNone(data["request"]["options"]["instructions"])
+        job = Job(goal, self.worker, project=folder, **fields)
+        self.assertEqual(self.client.preview(job)["minimum"], 5)
+        self.assertEqual(self.client.submit(job).wait(4).status, "completed")
+        self.assertEqual(self.post.call_count, 5)
+
+    def test_unresolved_source_selection(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        for restriction, instructions in [
+            ("missing.txt", ""),
+            ("sub/a.txt", ""),
+            ("a.txt and missing.txt", ""),
+            ("a.txt", "Use only b.txt."),
+        ]:
+            job = Job(
+                f"Use only {restriction}. What is its last word?",
+                self.worker,
+                "Correct",
+                instructions=instructions,
+                project=folder,
+                max_calls=2,
+            )
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "source selection"):
+                    action(job)
+        self.post.assert_not_called()
+
     def test_selection_control(self):
         from benchmarks.project_comparison import direct
 

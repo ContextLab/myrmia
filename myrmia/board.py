@@ -515,6 +515,8 @@ def draft(controller, body, *, directory=None):
                 resolved = output_name(proposal, session.files)
                 write = needs_write(proposal, session.files, resolved)
                 page = resources.html_output(resolved)
+                if session.request["options"].get("has_project"):
+                    readers = allocation.discovery(session, proposal=proposal)
                 if files:
                     revised = preview_draft(result)
                     readers = revised["sections"] + revised["merges"]
