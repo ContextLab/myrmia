@@ -714,15 +714,27 @@ class Submission:
             fields = [goal, options.get("instructions")]
             if options.get("mode") != "exact":
                 fields.append(options.get("check"))
-            missing = project.unseen(self.files, overview, "\n".join(filter(None, fields)))
+            # A child's assignment can narrow access, but cannot change what
+            # the original question requires the root to retrieve.
+            parent_files = project.selection(self)
+            parent_view = (
+                project.overview(self.root, self.files, 1800, parent_files)
+                if tid != owner
+                else overview
+            )
             discovery = self.events("discovery")
             specific = discovery and discovery[-1]["data"].get("files")
-            if selected := specific or selected_files:
-                missing = {
-                    i: start
-                    for i, start in project.unseen(self.files, overview, "").items()
-                    if i in selected and (not selected_files or i in selected_files)
-                }
+            parent_missing = project.unseen(
+                self.files, parent_view, "" if specific else "\n".join(filter(None, fields))
+            )
+            visible = project.unseen(self.files, overview, "")
+            missing = {
+                i: max(start, visible[i])
+                for i, start in parent_missing.items()
+                if i in visible
+                and (not specific or i in specific)
+                and (not selected_files or i in selected_files)
+            }
 
             def fitted_page(compact):
                 # The worker adapter can shorten the page before the next send.

@@ -1195,6 +1195,47 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual([f.name for f in run.artifacts()], ["main.py"])
 
+    def test_parent_discovery_with_child_scope(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        for name, color in (("a.txt", "RED"), ("b.txt", "AMBER")):
+            (folder / name).write_text("x" * 6000 + color)
+        goal = "What is the last word of b.txt?"
+        for manual in (False, True):
+            for i, name in enumerate(("a.txt", "b.txt")):
+                with self.subTest(manual=manual, name=name):
+                    parts = [
+                        dict(goal=f"Use only {name}. Find the last word.", check="Check the word.")
+                    ]
+                    color = "AMBER" if i else "RED"
+                    turns = [] if manual else [json.dumps(dict(json.loads(PLAN), subtasks=parts))]
+                    turns += [f'MYRMIA {{"read":{i},"offset":6000}}', color, "PASS", color, "PASS"]
+                    self.post.side_effect = [reply(t) for t in turns]
+                    if manual:
+                        run = self.client.submit(
+                            Job(
+                                goal,
+                                self.worker,
+                                "Check",
+                                subtasks=parts,
+                                project=folder,
+                                max_calls=5,
+                            )
+                        )
+                    else:
+                        run = self.client.submit_prompt(
+                            goal, worker=self.worker, project=folder, max_calls=6
+                        )
+                    run.wait(4)
+                    reads = [
+                        e["data"]["file"]
+                        for e in run.submission_trace()["events"]
+                        if e["kind"] == "source_read"
+                    ]
+                    self.assertEqual(reads, [1] if i else [])
+                    self.assertEqual(bool(run.artifacts()), bool(i), run.snapshot()["run"])
+
     def test_child_selection(self):
         from myrmia import Job
 
@@ -2830,6 +2871,10 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             direct(self.client, self.worker, goal, folder)
             control = self.trace()
             self.assertEqual(compare_initial_view(ordinary, control), expected)
+            for e in control["events"]:
+                if e["kind"] == "receive":
+                    e["kind"] = "not_sent"
+            self.assertEqual(compare_initial_view(ordinary, control), "unpaired")
             control["events"] = []
             self.assertEqual(compare_initial_view(ordinary, control), "unpaired")
 
@@ -3021,6 +3066,24 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 check="Return a patch for main.py.",
                 plan=False,
             )
+
+    def test_imperative_text_attachment(self):
+        from myrmia import Job
+
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        files = {"test.txt": "Result 01\n" * 247}
+        goal = "Summarize these results."
+        for parts in ([], [dict(goal="Find observations.", check="Use the source.")]):
+            count = 2 + 2 * len(parts)
+            self.post.reset_mock()
+            self.post.side_effect = [reply("Result 01"), reply("PASS")] * (1 + len(parts))
+            job = Job(goal, self.worker, "Correct", files=files, subtasks=parts, max_calls=count)
+            self.assertEqual(self.client.preview(job)["minimum"], count)
+            run = self.client.submit(job).wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, count)
+            for call in self.post.call_args_list:
+                self.assertIn(files["test.txt"], call.args[1]["messages"][-1]["content"])
 
     def test_short_job_and_json_context_parity(self):
         from myrmia import Job

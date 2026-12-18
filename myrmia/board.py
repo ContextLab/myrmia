@@ -179,7 +179,7 @@ def output_name(body, files):
                 )
     if not name and "patch" in required:
         name = "changes.patch"
-    if not name and kind == "text" and body.get("files") and goal.strip().endswith("?"):
+    if not name and kind == "text" and body.get("files"):
         name = "response.txt"
     if name:
         allocation.check_source_output(

@@ -56,7 +56,15 @@ def direct(client, worker, goal, folder, *, calls=16, seconds=600):
 def _initial_view(trace):
     """Extract the recorded folder index and samples from the first actual request."""
     first = next((e["data"] for e in trace["events"] if e["kind"] == "send"), None)
-    if not first or not trace["files"]:
+    if not first or not trace["files"] or not first.get("call"):
+        return None
+    outcomes = [
+        e["kind"]
+        for e in trace["events"]
+        if e["kind"] in ("not_sent", "transport_error", "receive")
+        and e["data"].get("call") == first["call"]
+    ]
+    if outcomes != ["receive"]:
         return None
     messages = first["payload"].get("messages", [])
     if not messages or not isinstance(messages[-1].get("content"), str):
