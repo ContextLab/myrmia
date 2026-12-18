@@ -1047,6 +1047,48 @@ class ProjectTests(unittest.TestCase):
             advice.assert_not_called()
         self.assertEqual(self.post.call_count, 1)
 
+    def test_cold_queue(self):
+        self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("Bravo"), reply("PASS")]
+        a = self.client.submit_prompt(
+            "Say Alpha", worker=self.worker, max_calls=2, plan=False, deadline=2
+        )
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            self.client.ask("Say Bravo", worker=self.worker, max_calls=2, plan=False, deadline=4)
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            self.client.draft("Say Bravo", self.worker, max_calls=3, deadline=4)
+        b = self.client.submit_prompt(
+            "Say Bravo", worker=self.worker, max_calls=2, plan=False, deadline=4
+        )
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            b.wait(only=True)
+        self.post.assert_not_called()
+        self.assertEqual(b.wait(4).status, "completed")
+        self.assertEqual(a.status, "completed")
+        self.assertIn("Alpha", str(self.post.call_args_list[0]))
+
+    def test_partial_history(self):
+        from myrmia import Job, allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        parts = [dict(goal="Name one", check="color")] * 2
+        with Client(self.root.parent / "two-slots", service_slots=2) as client:
+            wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            with intake(client._store, "fixture", goal) as s:
+                for _ in range(3):
+                    allocation.timing(s, client._store.get_worker(wid), "solve", 0.8, True)
+            self.post.side_effect = [
+                reply(json.dumps(dict(json.loads(PLAN), subtasks=parts))),
+                reply("red, blue"),
+                reply("PASS"),
+            ]
+            with self.assertRaisesRegex(ValueError, "forecast_miss"):
+                client.submit(
+                    Job(goal, wid, "Two colors", subtasks=parts, deadline=2.6, max_calls=7)
+                )
+            self.assertEqual(client.ask(goal, worker=wid, max_calls=7, deadline=2.6), "red, blue")
+            self.assertEqual(self.post.call_count, 3)
+
     def test_conflicting_draft(self):
         from myrmia import allocation
         from myrmia.submission import intake

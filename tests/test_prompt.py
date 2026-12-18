@@ -218,7 +218,8 @@ class PromptTests(unittest.TestCase):
     def test_prompt_does_not_advance_other_runs(self):
         self.post.side_effect = [reply("sky"), reply("PASS")]
         with Client(self.folder) as client:
-            queued = client.submit(Job("other", self.local, "ok"))
+            # A timed predecessor is protected separately in test_cold_queue.
+            queued = client.submit(Job("other", self.local, "ok", deadline=None))
             self.assertEqual(client.ask("color", max_calls=2), "sky")
             self.assertEqual(queued.snapshot()["run"]["calls_made"], 0)
             queued.halt()

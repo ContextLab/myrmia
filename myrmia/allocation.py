@@ -538,8 +538,8 @@ def commitments(session, worker, *, timed_only=False):
 def check_isolation(session, worker):
     """An isolated waiter cannot advance the queue whose time it would use."""
     if session and worker:
-        busy, _ = commitments(session, worker, timed_only=True)
-        if resources.first_free(session.store.service_slots, busy) > 0:
+        busy, unknown = commitments(session, worker, timed_only=True)
+        if congested(session, busy, unknown):
             raise ValueError(
                 "An earlier job has reserved this service. Wait for the queue or use submit_prompt and wait()."
             )
@@ -590,37 +590,34 @@ def decide(
             row["rejected"] = "required split or unqualified direct route"
         measured = roles <= history.keys()
         if measured or busy or roles.intersection(history):
-            for mode in ("expected", "conservative"):
+            for mode in ("expected", "conservative") if measured else ("conservative",):
                 profile = {k: history[k][mode] if k in history else 0 for k in roles}
                 profile["save"] = resources.save_allowance(left)
-                estimate = resources.schedule(
-                    resources.workload(
-                        parts=n,
-                        readers=readers,
-                        profile=profile,
-                        exact=exact,
-                        browser=browser,
-                        write=write,
-                    ),
-                    slots,
-                    left,
-                    busy=busy,
+                steps = resources.workload(
+                    parts=n,
+                    readers=readers,
+                    profile=profile,
+                    exact=exact,
+                    browser=browser,
+                    write=write,
                 )
-                if measured:
-                    row[mode] = estimate.finish
-            if measured:
-                row.update(
-                    timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest
-                )
-            else:
-                row["known_seconds"] = max(
-                    estimate.finish,
-                    resources.first_free(slots, busy) + resources.save_allowance(left),
-                )
-            if estimate.status != "fits":
-                row["rejected"] = estimate.status
-            elif not measured and left is not None and row["known_seconds"] >= left:
-                row["rejected"] = "forecast_miss"
+                if not measured:
+                    # The dispatch cutoff budgets partially known service
+                    # serially. Do not rely on speculative overlap at intake.
+                    row["known_seconds"] = resources.first_free(slots, busy) + sum(
+                        s.seconds for s in steps
+                    )
+                    if left is not None and row["known_seconds"] >= left:
+                        row["rejected"] = "forecast_miss"
+                    continue
+                estimate = resources.schedule(steps, slots, left, busy=busy)
+                row[mode] = estimate.finish
+                if mode == "conservative":
+                    row.update(
+                        timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest
+                    )
+                    if estimate.status != "fits":
+                        row["rejected"] = estimate.status
         options.append(row)
     valid = [o for o in options if not o.get("rejected")]
     chosen = valid[0] if valid else None

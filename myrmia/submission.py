@@ -526,9 +526,16 @@ class Submission:
             ]
             if options.get("mode") != "exact":
                 fields.append(("Parent acceptance check", options.get("check")))
+            parent = []
             for label, text in fields:
-                if text and text not in req.prompt:
-                    req.prompt += "\n" + label + " (context only): " + text
+                if text and text not in req.prompt and text not in [v for _, v in parent]:
+                    parent.append((label, text))
+            if parent:
+                req.prompt = (
+                    "\n".join(f"{label} (context only): {text}" for label, text in parent)
+                    + "\n\n"
+                    + req.prompt
+                )
         from .documents import active_window
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
