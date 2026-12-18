@@ -28,6 +28,8 @@ python3 -m myrmia submit "Draft a two-line welcome" --worker cloud-chat --allow-
   --check "Exactly two lines" --deadline 2m --max-calls 2 --wait
 ```
 
+When a CLI worker has a fixed `--cost`, a checked submission uses that amount for each call, including review and follow-up calls. The original `--cloud-budget` stays in force when calls are extended. For instance, a worker priced at $0.01 per call needs at least $0.02 to write and review an answer. This accounting relies on the registered price. Provider billing with unknown charges still requires explicit authorization.
+
 For a job with an executable check, replace WORKER_ID with the ID from `workers list`. In a fresh directory, create two input files and submit the job.
 
 ```sh
@@ -41,7 +43,7 @@ python3 -m myrmia submit "Merge both inputs into report.csv in chronological ord
 
 For unlimited calls use `--unlimited-calls` in place of `--max-calls`. Omit `--deadline` for no deadline. A plain submission with a pinned chat worker and UTF-8 inputs uses the same automatic document planning as the board. Explicit CLI plans and shell checks retain their own workspace and input rules.
 
-`submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.
+`submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. On linked runs, the CLI and board both check root guidance against the requested output. If a revision and its checks cannot fit, Myrmia leaves the publication in place. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.
 
 ## Command reference
 

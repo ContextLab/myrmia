@@ -124,21 +124,11 @@ class Controller:
         attempts = self.store.list_attempts()
         reserved = {a["id"] for a in attempts if a["status"] == st.ATTEMPT_RESERVED}
         for att in attempts:
-            if (
-                att["status"] == st.ATTEMPT_CHARGED
-                and att["kind"] != "verify"
-                and att["id"] + "-review" in reserved
-                and self.store.get_task(att["task_id"])["status"]
-                in (st.TASK_RUNNING, st.TASK_CHECKING)
-            ):
-                self._process_receipt(att)
-            elif att["status"] == st.ATTEMPT_DISPATCHED:
+            if att["status"] == st.ATTEMPT_DISPATCHED:
                 receipt = self.store.get_receipt(att["id"])
                 if self.store.get_task(att["task_id"])["status"] == st.TASK_HALTED:
                     self.store.mark_late(att["id"])
                     self.store.charge(att["id"], att["est_cost"])
-                elif receipt is not None and att["kind"] != "verify":
-                    self._process_receipt(att)
                 else:
                     worker = self.store.get_worker(att["worker_id"])
                     if receipt is not None:
@@ -158,6 +148,15 @@ class Controller:
                         continue
                     else:
                         self.store.mark_attempt_failed(att["id"], "Lost dispatch on restart")
+        # Reconcile all sends first. A verdict can be durable before the
+        # corresponding publication, and sibling receipts can arrive out of order.
+        for run in self.store.list_runs(active_only=True):
+            for task in self.store.list_tasks(run_id=run["id"]):
+                if task["status"] not in (st.TASK_RUNNING, st.TASK_CHECKING):
+                    continue
+                att = self.store.current_producer(task["id"])
+                if att and att["status"] == st.ATTEMPT_CHARGED:
+                    self._process_receipt(att)
         for aid in reserved:
             self.store.release(aid)
         for run in self.store.list_runs(active_only=True):
@@ -173,12 +172,8 @@ class Controller:
                     continue
             for task in tasks:
                 if task["status"] in (st.TASK_RUNNING, st.TASK_CHECKING):
-                    attempts = [
-                        a
-                        for a in self.store.list_attempts(task_id=task["id"])
-                        if a["status"] != st.ATTEMPT_CANCELLED
-                    ]
-                    if attempts and attempts[-1]["status"] == st.ATTEMPT_CHARGED:
+                    producer = self.store.current_producer(task["id"])
+                    if producer and producer["status"] == st.ATTEMPT_CHARGED:
                         self._block(
                             task,
                             run,
@@ -200,7 +195,16 @@ class Controller:
             # Terminal run: the spend is real, the result is never merged.
             self.store.charge(att["id"], att["est_cost"])
             return
-        self._process_success(att, task, run, receipt, att["est_cost"], recovering=True)
+        if task["inputs_changed"] or any(not n["acked_at"] for n in self._notes(task, run)):
+            self.store.set_task_status(task["id"], st.TASK_READY)
+            return
+        if task["check_cmd"] and task["status"] == st.TASK_CHECKING:
+            # A command may already have had side effects.
+            return
+        try:
+            self._process_success(att, task, run, receipt, att["est_cost"], recovering=True)
+        except (OSError, ValueError) as exc:
+            self._block(task, run, f"Could not recover saved work: {exc}")
 
     # -- run lifecycle ------------------------------------------------------------
     def submit(
@@ -365,14 +369,8 @@ class Controller:
                 self.store.set_task_status(
                     tid, status, prior if status == st.TASK_REPAIR else None, reopen=True
                 )
-            # Price the proposed graph inside the response transaction. A
-            # shortfall rolls back the reopened tasks and leaves the question pending.
-            if interactive:
-                required = len(self.store.unfinished(rid))
-                if st.exceeds_calls(run, required):
-                    raise ValueError(
-                        f"Rechecking this answer needs {required} calls. Extend the allowance before answering."
-                    )
+            # Roll back the whole transition, including any pending answer, on a shortfall.
+            self.store.require_reopen_budget(rid)
             if note:
                 self.store.add_guidance(rid, note, target)
 
@@ -648,13 +646,14 @@ class Controller:
                 and task["attempts_made"]
             ):
                 latest = self.store.get_run(run["id"])
-                if latest["max_calls"] is not None:
+                available = self.store.available_calls(latest)
+                if available is not None:
                     held = self.store.mandatory_roles(run["id"], None)
                     outstanding = sum(
                         a["status"] in (st.ATTEMPT_RESERVED, st.ATTEMPT_DISPATCHED)
                         for a in self.store.list_attempts(run["id"])
                     )
-                    if latest["calls_reserved"] + len(held) - outstanding > latest["max_calls"]:
+                    if len(held) - outstanding > available:
                         self._block(
                             task, run, "No remaining calls for a retry with all required checks"
                         )
@@ -1125,16 +1124,20 @@ class Controller:
                     tid, st.TASK_WAITING if draft["functions"] else st.TASK_READY
                 )
             return
-        paths = artifacts.save_version(root, task, att["id"], content)
-        if self.store.has_submission(rid) and not (
-            recovering
-            and any(
-                e["type"] == "artifact_version"
-                and json.loads(e["detail"]).get("attempt") == att["id"]
-                for e in self.store.list_events(rid, limit=-1)
-            )
-        ):
-            self.store.log_event(rid, tid, "artifact_version", dict(attempt=att["id"], files=paths))
+        paths = None
+        if recovering:
+            for e in self.store.list_events(rid, limit=-1):
+                if e["type"] == "artifact_version":
+                    version = json.loads(e["detail"])
+                    if version.get("attempt") == att["id"]:
+                        paths = version["files"]
+                        break
+        if paths is None:
+            paths = artifacts.save_version(root, task, att["id"], content)
+            if self.store.has_submission(rid):
+                self.store.log_event(
+                    rid, tid, "artifact_version", dict(attempt=att["id"], files=paths)
+                )
         if (
             task["check_spec"]
             and not task["check_cmd"]
@@ -1177,6 +1180,22 @@ class Controller:
         elif task["expected"]:
             passed, evidence = artifacts.compare(root, paths, json.loads(task["expected"]))
         else:
+            slot = att["id"] + "-review"
+            if recovering and task["check_spec"] and not task["check_cmd"]:
+                review = self.store.get_attempt(slot)
+                if not review:
+                    return
+                if review["status"] != st.ATTEMPT_RESERVED:
+                    # Browser receipts contain individual interaction steps.
+                    # Only the ordinary rubric returns a standalone verdict.
+                    verdict = self.store.get_receipt(slot)
+                    if not page and review["status"] == st.ATTEMPT_CHARGED and verdict is not None:
+                        bodies = "\n".join(
+                            Path(root, name).read_text(errors="replace") for name in paths
+                        )
+                        passed, evidence = self._rubric_verdict(task, bodies, verdict)
+                        self._finish_check(task, run, att["id"], paths, passed, evidence)
+                    return
             if page:
                 # The reviewer may time out before it can produce a check event.
                 self.store.log_event(
@@ -1761,7 +1780,11 @@ class Controller:
             if self._closed(run["id"], task["id"]):
                 self.store.mark_late(attempt_id)
             self.store.charge(attempt_id, result.cost_usd)
-        text = (result.content or "").strip()
+        return self._rubric_verdict(task, bodies, result.content)
+
+    @staticmethod
+    def _rubric_verdict(task, bodies, content):
+        text = (content or "").strip()
         upper = text.upper()
         if upper.split() and upper.split()[0].rstrip(":.") == "PASS":
             if documents.needs_quotes(task):

@@ -339,6 +339,9 @@ def decide(
         balance = None if session.limit is None else session.limit - session.used
     slots = session.store.service_slots
     history = samples(session.store, identity(worker, slots, session))
+    cash = resources.cash_calls(
+        session.request["options"].get("cloud_budget"), worker.get("est_cost_per_call")
+    )
     options = []
     for n in dict.fromkeys((parts, 0)):
         count = resources.minimum(parts=n, readers=readers, exact=exact, browser=browser)
@@ -350,6 +353,8 @@ def decide(
         row = dict(parts=n, minimum=count, timing="unknown")
         if balance is not None and balance < count:
             row["rejected"] = "insufficient calls for required work and checks"
+        if cash is not None and cash < count:
+            row["rejected"] = "cash budget cannot cover required work and checks"
         if not n and parts and (manual or not eligible):
             row["rejected"] = "required split or unqualified direct route"
         if roles <= history.keys():

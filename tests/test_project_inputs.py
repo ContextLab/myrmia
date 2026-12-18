@@ -591,6 +591,29 @@ class ProjectTests(unittest.TestCase):
                 self.assertIn("County Alpha for both parts", str(call.args[1]))
                 self.assertIn(q["task"], str(call.args[1]))
 
+    def test_resuming_requires_room_for_integration_and_check(self):
+        from myrmia import Job
+
+        run = self.client.submit(
+            Job(
+                "Write the two reports",
+                self.worker,
+                "Complete",
+                max_calls=6,
+                subtasks=[
+                    dict(goal="Local " + key, check="Correct") for key in ("parks", "schools")
+                ],
+            )
+        )
+        run.halt()
+        before = run.snapshot()["run"]
+        with self.assertRaisesRegex(ValueError, "6 calls"):
+            run.resume(max_calls=4)
+        self.assertEqual(run.snapshot()["run"], before)
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("X"), reply("PASS")] * 3
+        self.assertEqual(run.resume(max_calls=6).wait(4).status, "completed")
+
     def test_interactive_stop_reopen_and_reply(self):
         self.post.side_effect = [
             reply('MYRMIA\n{"question":"Which county?"}'),
@@ -828,6 +851,88 @@ class ProjectTests(unittest.TestCase):
             run.record_test(aid, True, "Clicked")
         self.assertFalse(run.artifacts())
         self.assertEqual(len(run.candidates()), 1)
+
+    def test_guide_rejects_short_revision(self):
+        self.post.side_effect = [reply("Hello."), reply("PASS")]
+        run = self.client.submit_prompt(
+            "Say hello.", worker=self.worker, max_calls=3, plan=False
+        ).wait()
+        with self.assertRaisesRegex(ValueError, "2 calls"):
+            run.guide("Say it more formally.")
+        self.assertEqual(run.status, "completed")
+        self.assertEqual(run.artifacts()[0].read_text(), "Hello.")
+
+    def test_cli_guide_preserves_delivery(self):
+        from myrmia.cli import main
+
+        run = self.client.submit_prompt(
+            "Explain the bug.", worker=self.worker, plan=False, max_calls=2
+        )
+        for target in ([], ["--task", run.snapshot()["run"]["root_task_id"]]):
+            with self.assertRaisesRegex(SystemExit, "new request"):
+                main(
+                    [
+                        "--state-dir",
+                        str(self.state),
+                        "guide",
+                        run.id,
+                        "--note",
+                        "Provide a patch.",
+                        *target,
+                    ]
+                )
+        self.assertEqual(self.client._store.list_guidance(run.id), [])
+
+    def test_cli_preserves_cost(self):
+        from myrmia.cli import main
+        from contextlib import redirect_stdout
+        import io
+
+        def invoke(*args):
+            with redirect_stdout(io.StringIO()) as out:
+                main(["--state-dir", str(self.state), *args])
+            return out.getvalue().strip()
+
+        invoke(
+            "workers",
+            "add",
+            "--id",
+            "priced",
+            "--endpoint",
+            "http://127.0.0.1:18543/v1",
+            "--model",
+            "mock",
+            "--cost",
+            "0.01",
+        )
+        with self.assertRaisesRegex(ValueError, "enabled local"):
+            self.client._change(
+                "submit", worker="priced", goal="Answer", check="Correct", cloud_budget=0.02
+            )
+        args = (
+            "submit",
+            "Answer",
+            "--worker",
+            "priced",
+            "--check",
+            "Correct",
+            "--max-calls",
+            "2",
+            "--cloud-budget",
+        )
+        with self.assertRaisesRegex(SystemExit, "Invalid cloud budget"):
+            invoke(*args, "-1")
+        with self.assertRaisesRegex(SystemExit, "budget"):
+            invoke(*args, "0.01")
+        rid = invoke(*args, "0.02")
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        run = self.client.run(rid).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(run.snapshot()["run"]["cloud_budget"], 0.02)
+        self.assertEqual(run.snapshot()["run"]["budget_charged"], 0.02)
+        with self.assertRaisesRegex(ValueError, "budget"):
+            run.resume("Say more", max_calls=2)
+        self.assertEqual(run.status, "completed")
 
     def test_cli_pinned_checked_submit_is_inspectable(self):
         from myrmia.cli import main
@@ -1107,6 +1212,18 @@ class ProjectTests(unittest.TestCase):
             run.respond(q["id"], "Read the attached PDF and summarize it.")
 
     def test_interruption_before_review(self):
+        self.interrupt("review")
+
+    def test_interruption_before_exact(self):
+        self.interrupt("exact")
+
+    def test_interruption_after_review(self):
+        self.interrupt("PASS")
+
+    def test_interruption_after_rejection(self):
+        self.interrupt("FAIL incorrect")
+
+    def interrupt(self, stage):
         import subprocess
         import sys
 
@@ -1114,25 +1231,40 @@ class ProjectTests(unittest.TestCase):
         code = """
 import os, sys
 from unittest.mock import patch
-from myrmia import Client
+from myrmia import Client, Job
 from tests.test_models import reply
 client = Client(sys.argv[1])
-client._store.claim_task = lambda *args: os._exit(45)
-with patch("myrmia.workers.openai_compat._post_json", return_value=reply("ALPHA")), patch("myrmia.documents._get_json", return_value={}):
-    client.submit_prompt("Return ALPHA", worker=sys.argv[2], plan=False, max_calls=2).wait(5)
+worker, stage = sys.argv[2:]
+stop = lambda *args, **kwargs: os._exit(45)
+if stage in ("review", "exact"):
+    client._store.claim_task = stop
+else:
+    client._controller._finish_check = stop
+with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"),reply(stage)]), patch("myrmia.documents._get_json", return_value={}):
+    if stage=="exact":
+        client.submit(Job("Write ALPHA to result.txt",worker,"ALPHA",filename="result.txt",max_calls=1)).wait(5)
+    else:
+        client.submit_prompt("Return ALPHA", worker=worker, plan=False, max_calls=2).wait(5)
 """
         process = subprocess.run(
-            [sys.executable, "-c", code, str(self.state), self.worker], timeout=12
+            [sys.executable, "-c", code, str(self.state), self.worker, stage], timeout=12
         )
         self.assertEqual(process.returncode, 45)
         self.post.return_value = reply("PASS")
-        with Client(self.state) as client:
+        with Client(self.state, repair_limit=0) as client:
             run = client.run(client.submissions()[0]["run_id"]).wait(3)
             self.assertEqual([p.read_text() for p in run.candidates()], ["ALPHA"])
-            self.assertEqual(run.status, "completed")
-            self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
-            self.assertEqual(self.post.call_count, 1)
-            self.assertIn("ALPHA", str(self.post.call_args.args[1]))
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 1 if stage == "exact" else 2)
+            self.assertEqual(self.post.call_count, int(stage == "review"))
+            if stage == "review":
+                self.assertIn("ALPHA", str(self.post.call_args.args[1]))
+            if stage.startswith("FAIL"):
+                self.assertEqual(run.status, "failed")
+                self.assertIn("incorrect", run.snapshot()["run"]["error"])
+                self.assertFalse(run.artifacts())
+            else:
+                self.assertEqual(run.status, "completed")
+                self.assertEqual(run.artifacts()[0].read_text(), "ALPHA")
 
     def test_requested_patch_with_explanation(self):
         from myrmia.board import output_name

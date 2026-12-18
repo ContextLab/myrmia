@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 from graphlib import CycleError, TopologicalSorter
 from math import isfinite
 from statistics import median
@@ -70,6 +71,20 @@ class Schedule:
 def planned_page():
     """Page policy holds a plan, three function pairs, browser work and a repair pair."""
     return 1 + minimum(parts=3, browser=True) + 2
+
+
+def cash_calls(cap, price, charged=0, reserved=0):
+    """Number of further calls at a pinned worker's registered price."""
+    if cap is None:
+        return None
+    if not isfinite(cap) or cap < 0:
+        raise ValueError("Invalid cloud budget")
+    if price is None or not isfinite(price) or price < 0:
+        return 0
+    if not price:
+        return None
+    left = Fraction(str(cap)) - Fraction(str(charged)) - Fraction(str(reserved))
+    return max(0, left // Fraction(str(price)))
 
 
 def minimum(*, readers=0, parts=0, exact=False, browser=False):

@@ -190,7 +190,9 @@ def cmd_submit(args):
         # The board may already own the scheduler. Enqueue without starting
         # another controller, as for the legacy CLI plan path below.
         intake = SimpleNamespace(
-            store=store, submit=lambda goal, **kw: create_run_tree(store, goal, **kw)
+            store=store,
+            cli_budget=args.cloud_budget,
+            submit=lambda goal, **kw: create_run_tree(store, goal, **kw),
         )
         try:
             files = [
@@ -306,7 +308,12 @@ def cmd_guide(args):
     if run is None:
         print(f"no such run: {args.run_id}", file=sys.stderr)
         sys.exit(1)
-    gid = store.add_guidance(args.run_id, args.note, task_id=args.task)
+    from .submission import guide
+
+    try:
+        gid = guide(store, args.run_id, args.note, args.task)
+    finally:
+        store.close()
     print(
         f"guidance #{gid} recorded; the owner will acknowledge it on the next"
         " attempt and recheck affected work"

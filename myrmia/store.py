@@ -671,6 +671,33 @@ class Store:
                 deps = (key,)
         return graph
 
+    def available_calls(self, run):
+        """Linked jobs pin every branch to the same worker and price."""
+        calls = None if run["max_calls"] is None else run["max_calls"] - run["calls_reserved"]
+        if run["cloud_budget"] is not None and self.has_submission(run["id"]):
+            owner = self.get_task(run["root_task_id"])
+            worker = self.get_worker(owner["worker_id"]) if owner else None
+            if worker:
+                cash = resources.cash_calls(
+                    run["cloud_budget"],
+                    worker["est_cost_per_call"],
+                    run["budget_charged"],
+                    run["budget_reserved"],
+                )
+                if cash is not None:
+                    return cash if calls is None else min(calls, cash)
+        return calls
+
+    def require_reopen_budget(self, rid):
+        """Check a proposed revision inside its transaction, before invalidating prior work."""
+        if self.has_submission(rid):
+            required = len(self.unfinished(rid))
+            available = self.available_calls(self.get_run(rid))
+            if available is not None and required > available:
+                raise ValueError(
+                    f"Reopening this work needs {required} calls. Check the remaining budget before continuing."
+                )
+
     def mandatory_roles(self, rid, current):
         return [op for key, (op, _) in self.unfinished(rid).items() if key != current]
 
@@ -694,7 +721,8 @@ class Store:
         """Do not offer optional lookups at the expense of unstarted tree nodes."""
         with self._lock:
             run = self.get_run(rid)
-            if run["max_calls"] is None:
+            available = self.available_calls(run)
+            if available is None:
                 return None
             remaining = (
                 self._conn.execute(
@@ -717,7 +745,7 @@ class Store:
                     AND a.status IN ('reserved','dispatched'))))""",
                     (rid,),
                 ).fetchone()[0]
-            return max(0, run["max_calls"] - run["calls_reserved"] - remaining)
+            return max(0, available - remaining)
 
     def document_nodes(self, rid):
         with self._lock:
@@ -1080,6 +1108,19 @@ class Store:
         return True
 
     # -- attempts / receipts ----------------------------------------------------
+    def current_producer(self, tid):
+        """The latest producer reserved since this task entered its current execution."""
+        with self._lock:
+            row = self._conn.execute(
+                """SELECT a.* FROM events e JOIN attempts a
+                   ON a.id=json_extract(e.detail,'$.attempt') AND a.task_id=e.task_id
+                   WHERE e.task_id=? AND e.type='reserve' AND a.kind!='verify'
+                   AND e.id>COALESCE((SELECT MAX(id) FROM events WHERE task_id=? AND type='task_status'),0)
+                   ORDER BY e.id DESC LIMIT 1""",
+                (tid, tid),
+            ).fetchone()
+            return dict(row) if row else None
+
     def get_attempt(self, attempt_id):
         with self._lock:
             row = self._conn.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
@@ -1186,6 +1227,8 @@ class Store:
                     # The dependency may finish its revision before this attempt returns.
                     # Leave the attempt in flight but prevent stale publication.
                     self._conn.execute("UPDATE tasks SET inputs_changed=1 WHERE id=?", (target,))
+            if run["status"] == RUN_COMPLETED:
+                self.require_reopen_budget(run_id)
             row = self._conn.execute(
                 "SELECT COALESCE(MAX(revision), 0) + 1 AS next FROM guidance WHERE run_id=?",
                 (run_id,),

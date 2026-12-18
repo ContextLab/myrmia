@@ -31,6 +31,15 @@ def load(store, key):
     return Submission(store, dict(row)) if row else None
 
 
+def guide(store, rid, note, task_id=None):
+    """Public guidance must keep the selected delivery route on every interface."""
+    with store.atomic():
+        run = store.get_run(rid)
+        if run and (not task_id or task_id == run["root_task_id"]):
+            allocation.check_revision(load(store, rid), note)
+        return store.add_guidance(rid, note, task_id)
+
+
 def recover(store):
     """The controller owns intake. A lost draft never starts a run on its own."""
     with store.atomic():

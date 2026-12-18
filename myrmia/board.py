@@ -96,7 +96,14 @@ def local_worker(row):
 
 def selected_worker(controller, body):
     worker = controller.store.get_worker(body["worker"])
-    if not worker or not worker["enabled"] or not (local_worker(worker) or worker["provider"]):
+    # Only the command-line enqueue adapter supplies this budget. Board
+    # request fields cannot opt into CLI worker registration rules.
+    cli = hasattr(controller, "cli_budget") and worker and worker["kind"] == "openai"
+    if (
+        not worker
+        or not worker["enabled"]
+        or not (cli or local_worker(worker) or worker["provider"])
+    ):
         raise ValueError("Choose an enabled local worker or cloud model")
     remote = bool(worker["provider"])
     if remote and body.get("allow_cloud") is not True:
@@ -327,7 +334,7 @@ def start_run(controller, body, worker, goal, check, calls, deadline, plan, inpu
             goal,
             check_spec=check,
             worker_id=worker["id"],
-            cloud_budget=None if remote else 0.0,
+            cloud_budget=None if remote else getattr(controller, "cli_budget", 0.0),
             inputs=inputs,
             plan=plan,
             title=body.get("title", "").strip() or "Task",
@@ -518,6 +525,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         store,
         "preview" if preview else "submit",
         body.get("goal"),
+        **({"cloud_budget": controller.cli_budget} if hasattr(controller, "cli_budget") else {}),
         has_project=directory is not None or bool(body.get("project")),
         **_context(body, kwargs.get("options")),
         **{
@@ -704,10 +712,10 @@ def change(controller, path, body):
                 )
             ):
                 raise ValueError("Use Continue for remote work or the CLI for shell checks.")
-            if run and body.get("task_id") in (None, run["root_task_id"]):
-                allocation.check_revision(submission.load(store, run["id"]), body["note"])
             return {
-                "guidance_id": store.add_guidance(body["run_id"], body["note"], body.get("task_id"))
+                "guidance_id": submission.guide(
+                    store, body["run_id"], body["note"], body.get("task_id")
+                )
             }
     if path == "/api/halt":
         controller.halt(body["run_id"], body.get("task_id"))
