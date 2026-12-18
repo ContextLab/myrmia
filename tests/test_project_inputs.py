@@ -317,3 +317,14 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("tool", [m["role"] for m in sent[2]["messages"]])
         self.assertNotIn("provider-private", str(trace))
         self.assertEqual(run.status, "completed")
+
+    def test_prefixed_draft_is_recorded_verbatim_and_not_executed(self):
+        self.post.return_value = reply("MYRMIA " + PLAN)
+        fields = self.client.draft("Compare", self.worker, project=self.root)
+        self.assertEqual(fields["title"], "Compare")
+        trace = self.client.trace(fields["draft_id"])
+        events = {e["kind"]: e["data"] for e in trace["events"]}
+        self.assertEqual(events["receive"]["content"], "MYRMIA " + PLAN)
+        self.assertIn("draft_prefix", events)
+        self.assertNotIn("workspace", events)
+        self.assertEqual(self.post.call_count, 1)

@@ -573,6 +573,13 @@ class OpenAICompatWorker(Worker):
             tool_calls = msg.get("tool_calls")
             if not tool_calls:
                 content = msg.get("content") or ""
+                if content.strip().startswith("MYRMIA") and (
+                    normalize := request.meta.get("prefixed_draft")
+                ):
+                    if draft_text := normalize(content):
+                        if record:
+                            record("draft_prefix", call=cid, removed="MYRMIA")
+                        content = draft_text
                 if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
                     if rounds >= max_rounds:
                         return WorkerResult(
