@@ -39,7 +39,11 @@ class Lookup:
     check. Control success only enables a proposal. It confers no accuracy bound.
     """
 
-    def __init__(self, predict, *, fits=None, max_rows=8, max_calls=128, max_bytes=2048):
+    def __init__(
+        self, predict, *, fits=None, max_rows=8, max_calls=128, max_bytes=2048, replan=False
+    ):
+        require(type(replan) is bool)
+        self.replan = replan
         require(callable(predict) and (fits is None or callable(fits)))
         require(_integer(max_calls, 0) and _integer(max_rows) and _integer(max_bytes))
         self.predict, self.fits = predict, fits
@@ -72,7 +76,7 @@ class Lookup:
                     return indices
         except Exception:
             self.stats["errors"] += 1
-        self.stats["vetoes" if probe else "repaired"] += 1
+        self.stats["vetoes" if probe else "wrong"] += 1
         return None
 
     def _qualify(self, width):
@@ -101,7 +105,10 @@ class Lookup:
             text = _pair(key, row[:-1])
             if self._fits(text):
                 self.stats["comparisons"] += 1
-                return self._ask(text, [0] if row[:-1] == key else [], pair=True)
+                reply = self._ask(text, [0] if row[:-1] == key else [], pair=True)
+                if reply is None:
+                    self.stats["repaired"] += 1
+                return reply
         self.stats["tool"] += 1
         return None
 
@@ -130,13 +137,23 @@ class Lookup:
                 expected = [i for i, row in enumerate(rows[lo:hi]) if row[:-1] == key]
                 if fits and self.stats["calls"] < self.max_calls and self._qualify(len(key)):
                     proposal = self._ask(text, expected)
-                    indices = expected if proposal is None else proposal
-                    found.extend(lo + i for i in indices)
-                elif fits and self.stats["calls"] < self.max_calls:
+                    if proposal is not None:
+                        found.extend(lo + i for i in proposal)
+                        continue
+                    if not self.replan:
+                        self.stats["repaired"] += 1
+                        found.extend(lo + i for i in expected)
+                        continue
+                    # This failed group and all later groups of the same arity
+                    # must now qualify for a smaller operation independently.
+                    self._ready[len(key)] = False
+                    self.stats["demotions"] += 1
+                if fits and self.stats["calls"] < self.max_calls:
                     self.stats["task_splits"] += 1
                     for i in range(lo, hi):
                         proposal = self._single(key, rows[i])
-                        if rows[i][:-1] == key if proposal is None else bool(proposal):
+                        matched = rows[i][:-1] == key if proposal is None else bool(proposal)
+                        if matched:
                             found.append(i)
                 else:
                     self.stats["tool"] += 1

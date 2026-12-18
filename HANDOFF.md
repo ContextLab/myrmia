@@ -35,3 +35,14 @@ paid calls, release, or claim of general reliability follows from this work.
    on the formal queries. Spell out which translations and decisions remain
    outside those proofs. These development tests give no credit for unmet
    [original experiments](plans/task-graph/EXPERIMENTS.md).
+
+## Follow-up after the first larger model
+
+The first OpenJev 9B path trial passed three checks and missed four of six
+target lookups. Compare a second, explicitly exploratory policy on the same
+two paths. On the first wrong set prediction, retire set lookup for keys of
+that width in this run. Try smaller comparisons with their own controls for
+the missed group and later groups. Require the same verified endpoints,
+preserve the original miss and charge all calls within the 32-call budget.
+Report incorrect proposals, exact repairs, accepted contributions and time.
+An improvement on these examples cannot establish a population gain.

@@ -80,11 +80,11 @@ class Meter:
 def measure(label, arm):
     meter = Meter()
     row = dict(case=label, arm=arm)
-    lookup = Lookup(meter, fits=fits, max_rows=3, max_calls=32)
+    lookup = Lookup(meter, fits=fits, max_rows=3, max_calls=32, replan=arm == "replan")
     start = time.perf_counter()
     yield meter, lookup, row
     row["seconds"] = round(time.perf_counter() - start, 3)
-    if arm == "split":
+    if arm in ("split", "replan"):
         require(lookup.stats["calls"] == len(meter.records), "Missing model call")
         row["route"] = dict(lookup.stats)
     row["calls"] = len(meter.records)
@@ -114,7 +114,7 @@ def decisions(client):
                             row["status"] = "does not fit"
                             continue
                         run = client.stage_decision(parts, project="development")
-                        result = run.solve(lookup=lookup if arm == "split" else None)
+                        result = run.solve(lookup=lookup if arm in ("split", "replan") else None)
                         require(result == open_decision(run.graph).result(), "Reopen mismatch")
                         require(
                             result.destinations == ((expected[0],) if expected[0] else ())
@@ -138,7 +138,7 @@ def decisions(client):
                         )
 
 
-def paths(client):
+def paths(client, arms):
     facts = [
         [1, "Ada", "mentor", "Ben"],
         [1, "Ada", "mentor", "Cal"],
@@ -150,7 +150,7 @@ def paths(client):
     for edition, expected in ((1, ["Finn"]), (2, ["Dee", "Eve"])):
         query = f"From Ada follow mentor in edition 1 then editor in edition {edition} and return every endpoint."
         docs = [("facts", json.dumps(facts).encode())]
-        for arm in ("single", "json", "exact", "split"):
+        for arm in arms:
             with measure(f"path-{edition}", arm) as (meter, lookup, row):
                 if arm in ("single", "json"):
                     meter.constrained = arm == "json"
@@ -167,7 +167,7 @@ def paths(client):
                 else:
                     graph = client.stage_query(query, docs, project="development", block_size=16)
                     answer = graph.evaluate(
-                        lookup=lookup if arm == "split" else None, install=False
+                        lookup=lookup if arm in ("split", "replan") else None, install=False
                     )
                     require(graph.verified_result() == answer, "Unverified result")
                     values = list(answer.answer)
@@ -179,6 +179,12 @@ def paths(client):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("model", choices=MODELS)
+    parser.add_argument(
+        "--paths",
+        nargs="+",
+        choices=("single", "json", "exact", "split", "replan"),
+        help="run just these path comparisons",
+    )
     args = parser.parse_args()
     folder = Path.home() / (
         ".lmstudio/models/lmstudio-community/Qwen4-35B-A3B-GGUF"
@@ -211,5 +217,6 @@ if __name__ == "__main__":
         flush=True,
     )
     with tempfile.TemporaryDirectory() as directory, Client(directory) as client:
-        paths(client)
-        decisions(client)
+        paths(client, args.paths or ("single", "json", "exact", "split"))
+        if not args.paths:
+            decisions(client)

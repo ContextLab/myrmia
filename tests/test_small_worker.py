@@ -80,6 +80,29 @@ class SmallWorker(unittest.TestCase):
         with self.assertRaises(ValueError):
             lookup.select((1,), ((True, 2),))
 
+    def test_failure_after_controls(self):
+        def worker(text):
+            if text.startswith("Do these"):
+                _, left, right, _ = text.splitlines()
+                return "yes" if left[10:] == right[10:] else "no"
+            if lookup.stats["targets"]:
+                return "[]"
+            return answer(text)
+
+        for budget in (4, 7, 8, 13):
+            lookup = Lookup(worker, max_calls=budget, replan=True)
+            rows = (("b", 1), ("a", 2), ("b", 3))
+            for _ in range(2):
+                self.assertEqual(lookup.select(("b",), rows), (0, 2))
+            self.assertLessEqual(lookup.stats["calls"], budget)
+            self.assertEqual(lookup.stats["demotions"], 1)
+            self.assertEqual(lookup.stats["wrong"], 1)
+            if budget == 13:
+                self.assertEqual(lookup.stats["accepted"], 6)
+                self.assertEqual(lookup.stats["repaired"], 0)
+            else:
+                self.assertGreater(lookup.stats["tool"], 0)
+
     def test_unknown(self):
         case = next(dispatch_cases(0))
         for parts in (
