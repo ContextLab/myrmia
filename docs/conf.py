@@ -151,17 +151,17 @@ def frontier_results(app, pagename, templatename, context, doctree):
         return
     import html
     import json
-    import sys
+    from hashlib import sha256
     from pathlib import Path
 
-    root = Path(app.srcdir).parent
-    sys.path.insert(0, str(root))
-    try:
-        from benchmarks.pilot import chart
-
-        report = json.dumps(chart(root / "docs" / "assets"), separators=(",", ":"))
-    finally:
-        sys.path.pop(0)
+    # Present the previous public report. Building the guide cannot launch
+    # a scorer or grant permission for another benchmark.
+    assets = Path(app.srcdir) / "assets"
+    archive = json.loads((assets / "pilot-chart.json").read_text())
+    for name in ("frontier.jsonl", "pilot.jsonl", "repeat.jsonl", "haystack.jsonl"):
+        if sha256((assets / name).read_bytes()).hexdigest() != archive["inputs"][name]:
+            raise ValueError(f"Published pilot chart no longer matches {name}")
+    report = json.dumps(archive["report"], separators=(",", ":"))
     data = (Path(app.srcdir) / "assets" / "frontier.json").read_text()
     timing = (Path(app.srcdir) / "assets" / "timing.json").read_text()
     context["body"] += (
@@ -185,6 +185,7 @@ def gallery_dependency(app, docname, source):
     if docname == "frontier":
         for file in (
             "frontier.json",
+            "pilot-chart.json",
             "frontier.jsonl",
             "pilot.jsonl",
             "repeat.jsonl",
@@ -192,7 +193,6 @@ def gallery_dependency(app, docname, source):
             "timing.json",
         ):
             app.env.note_dependency("assets/" + file, docname=docname)
-        app.env.note_dependency("../benchmarks/pilot.py", docname=docname)
     if docname == "gallery":
         app.env.note_dependency("gallery.json", docname=docname)
 

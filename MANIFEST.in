@@ -13,6 +13,6 @@ recursive-include tests *.py
 prune docs/_build
 include examples/data/penguins.csv examples/data/README.md
 include docs/gallery.json
-include docs/assets/frontier.json docs/assets/timing.json
+include docs/assets/frontier.json docs/assets/timing.json docs/assets/pilot-chart.json
 recursive-include docs/assets *.jsonl
 include examples/data/ridgecrest.json

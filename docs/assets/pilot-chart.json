@@ -1,0 +1,1699 @@
+{
+  "source": "December 14 published chart, b396798",
+  "inputs": {
+    "frontier.jsonl": "01aa7fae2568e87e6a3fddee4851b29e59f9393e6785d5bcc9ec2508471e6fb8",
+    "pilot.jsonl": "f754e8410e81c3b3e855bdfae5532fc6e7efa954b0ae3a875f0892817c36566a",
+    "repeat.jsonl": "695af1d6fdb4e37b58890b68b8ea7c1527fc6e1504d7ccba411fcbf2a35daba8",
+    "haystack.jsonl": "753764fdb0082c7431b716019a86ce81d83e341e23dfb8713c3a9a77748c074a"
+  },
+  "report": {
+    "books": [
+      {
+        "model": "llama3.2:3b",
+        "mode": "long",
+        "correct": 10,
+        "cross": 0,
+        "tokens_in": 194111,
+        "tokens_out": 65,
+        "seconds": 242.248,
+        "usd": 0
+      },
+      {
+        "model": "llama3.2:3b",
+        "mode": "lookup",
+        "correct": 13,
+        "cross": 2,
+        "tokens_in": 4755,
+        "tokens_out": 71,
+        "seconds": 5.495,
+        "usd": 0
+      },
+      {
+        "model": "moonshotai/Kimi-K3.1-Pro:deepinfra",
+        "mode": "long",
+        "correct": 16,
+        "cross": 2,
+        "tokens_in": 194708,
+        "tokens_out": 159,
+        "seconds": 24.773,
+        "usd": 0.3714557
+      },
+      {
+        "model": "moonshotai/Kimi-K3.1-Pro:deepinfra",
+        "mode": "lookup",
+        "correct": 16,
+        "cross": 2,
+        "tokens_in": 4670,
+        "tokens_out": 159,
+        "seconds": 14.463,
+        "usd": 0.0103835
+      },
+      {
+        "model": "qwen4:35b-a3b-bf16",
+        "mode": "long",
+        "correct": 16,
+        "cross": 2,
+        "tokens_in": 198216,
+        "tokens_out": 62,
+        "seconds": 187.762,
+        "usd": 0
+      }
+    ],
+    "pilot": [
+      {
+        "dataset": "arc",
+        "score": 0.9955982291874087,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9983959637352746,
+        "flash": true,
+        "kimi": true,
+        "inputs": 96,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9749866631420862,
+        "flash": true,
+        "kimi": true,
+        "inputs": 91,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.6393292804903701,
+        "flash": true,
+        "kimi": true,
+        "inputs": 101,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9491848886861243,
+        "flash": true,
+        "kimi": true,
+        "inputs": 88,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9959139615084496,
+        "flash": true,
+        "kimi": true,
+        "inputs": 68,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8152473126834513,
+        "flash": false,
+        "kimi": false,
+        "inputs": 73,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9869352534947594,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9511156199985082,
+        "flash": true,
+        "kimi": true,
+        "inputs": 64,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.994353084943575,
+        "flash": true,
+        "kimi": true,
+        "inputs": 116,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.5950825042205399,
+        "flash": false,
+        "kimi": true,
+        "inputs": 99,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9777193178570208,
+        "flash": true,
+        "kimi": true,
+        "inputs": 110,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9845258055702093,
+        "flash": true,
+        "kimi": true,
+        "inputs": 70,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.991476182517256,
+        "flash": true,
+        "kimi": true,
+        "inputs": 109,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9419705135534545,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.996901947672331,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8644459724660647,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9900896942446769,
+        "flash": true,
+        "kimi": true,
+        "inputs": 83,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9601070659270399,
+        "flash": true,
+        "kimi": true,
+        "inputs": 118,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9865356408631096,
+        "flash": true,
+        "kimi": true,
+        "inputs": 107,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9973585841804825,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.6118314745232563,
+        "flash": false,
+        "kimi": true,
+        "inputs": 118,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9656200128722862,
+        "flash": true,
+        "kimi": true,
+        "inputs": 85,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9472895880612419,
+        "flash": true,
+        "kimi": true,
+        "inputs": 62,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9103285871955051,
+        "flash": true,
+        "kimi": true,
+        "inputs": 117,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9680277214949434,
+        "flash": true,
+        "kimi": true,
+        "inputs": 132,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9756336013453594,
+        "flash": true,
+        "kimi": true,
+        "inputs": 130,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9486493923812894,
+        "flash": true,
+        "kimi": true,
+        "inputs": 100,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9932665645814461,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.995220432746324,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9771005484731412,
+        "flash": true,
+        "kimi": true,
+        "inputs": 122,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9883584003560675,
+        "flash": true,
+        "kimi": true,
+        "inputs": 94,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.912861523966871,
+        "flash": true,
+        "kimi": true,
+        "inputs": 66,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9669814325916165,
+        "flash": true,
+        "kimi": true,
+        "inputs": 70,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9525359833871211,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9780215401705264,
+        "flash": true,
+        "kimi": true,
+        "inputs": 86,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9699570592770069,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.8945208398069688,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.8192353052497927,
+        "flash": true,
+        "kimi": true,
+        "inputs": 91,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.6951282927406118,
+        "flash": false,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "book",
+        "score": 0.8304459453347075,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9467930947758986,
+        "flash": true,
+        "kimi": true,
+        "inputs": 76,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.32724090004270734,
+        "flash": false,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.8698710724407958,
+        "flash": true,
+        "kimi": true,
+        "inputs": 68,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.6058667389546558,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9044936660850299,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9881506356525644,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.934921235775753,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.30995361420751993,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "book",
+        "score": 0.9950657992844385,
+        "flash": true,
+        "kimi": true,
+        "inputs": 95,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.36260933528444944,
+        "flash": false,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "book",
+        "score": 0.9670756412521128,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.7464374644526245,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9879082792296933,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9857066986486887,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "book",
+        "score": 0.9881935960564835,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.948974697056141,
+        "flash": true,
+        "kimi": true,
+        "inputs": 63,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.962901095379157,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9819582112416742,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9781965369077145,
+        "flash": true,
+        "kimi": true,
+        "inputs": 85,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9592167322021421,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9696238725573282,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9570068946105277,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "book",
+        "score": 0.9966307820082754,
+        "flash": true,
+        "kimi": true,
+        "inputs": 66,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.445254334208465,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9617889751598256,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9927834667072297,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9580975889006283,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9810391076897148,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7102190461517087,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6688722105336505,
+        "flash": false,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6066116433326231,
+        "flash": true,
+        "kimi": false,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8833144858344599,
+        "flash": false,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6602510439064162,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6805003047275495,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9712380857708498,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7710051874222396,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.36166509345966563,
+        "flash": true,
+        "kimi": true,
+        "inputs": 90,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8895794299090388,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.5308456639158462,
+        "flash": true,
+        "kimi": true,
+        "inputs": 88,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9846239763817252,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9585417487588369,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9356811985082885,
+        "flash": false,
+        "kimi": false,
+        "inputs": 71,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9900545628447065,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6457096015928215,
+        "flash": false,
+        "kimi": true,
+        "inputs": 67,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.727066597282175,
+        "flash": false,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9940302329244105,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.853244965828822,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7916719427117672,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7153834119632376,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9588124925491082,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.5774955075287206,
+        "flash": true,
+        "kimi": false,
+        "inputs": 73,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.3853009689737702,
+        "flash": false,
+        "kimi": true,
+        "inputs": 82,
+        "outputs": 8,
+        "server": false
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8088562999480794,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8364700437558932,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8,
+        "server": true
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9774510420168604,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8,
+        "server": true
+      }
+    ],
+    "repeat": [
+      {
+        "dataset": "arc",
+        "score": 0.98943496844089,
+        "flash": true,
+        "kimi": true,
+        "inputs": 75,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9934598543466198,
+        "flash": true,
+        "kimi": true,
+        "inputs": 76,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9732557438018344,
+        "flash": true,
+        "kimi": true,
+        "inputs": 112,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9909033170663784,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9134433299299909,
+        "flash": true,
+        "kimi": true,
+        "inputs": 93,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9853799633128684,
+        "flash": true,
+        "kimi": true,
+        "inputs": 88,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9550765436335251,
+        "flash": true,
+        "kimi": true,
+        "inputs": 106,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8775909472490857,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9304905353552789,
+        "flash": true,
+        "kimi": true,
+        "inputs": 132,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9880190163103887,
+        "flash": true,
+        "kimi": true,
+        "inputs": 84,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.5857312052354771,
+        "flash": true,
+        "kimi": true,
+        "inputs": 65,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.7752343709995373,
+        "flash": true,
+        "kimi": true,
+        "inputs": 141,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8919300962177736,
+        "flash": true,
+        "kimi": true,
+        "inputs": 131,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9849010596671326,
+        "flash": true,
+        "kimi": true,
+        "inputs": 79,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.41497561064369026,
+        "flash": true,
+        "kimi": true,
+        "inputs": 87,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9759657506245714,
+        "flash": true,
+        "kimi": true,
+        "inputs": 120,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9935404043144318,
+        "flash": true,
+        "kimi": true,
+        "inputs": 88,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9948040307466406,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9186747414297642,
+        "flash": true,
+        "kimi": true,
+        "inputs": 83,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9872631110371023,
+        "flash": true,
+        "kimi": true,
+        "inputs": 89,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9893821721126016,
+        "flash": true,
+        "kimi": true,
+        "inputs": 114,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9838864201366232,
+        "flash": true,
+        "kimi": true,
+        "inputs": 127,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9951130132609992,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9765736093704452,
+        "flash": true,
+        "kimi": true,
+        "inputs": 90,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.995845919948377,
+        "flash": true,
+        "kimi": true,
+        "inputs": 117,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8814037470092084,
+        "flash": true,
+        "kimi": true,
+        "inputs": 157,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.983676933300382,
+        "flash": true,
+        "kimi": true,
+        "inputs": 116,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9730373650897607,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9443242992652898,
+        "flash": true,
+        "kimi": true,
+        "inputs": 67,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.8455226205731545,
+        "flash": true,
+        "kimi": true,
+        "inputs": 122,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9761902542705664,
+        "flash": true,
+        "kimi": true,
+        "inputs": 119,
+        "outputs": 8
+      },
+      {
+        "dataset": "arc",
+        "score": 0.9404175540580707,
+        "flash": true,
+        "kimi": true,
+        "inputs": 116,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.7982285634622815,
+        "flash": true,
+        "kimi": true,
+        "inputs": 87,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.7850575285301661,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.7797172675327855,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9764714225557103,
+        "flash": true,
+        "kimi": true,
+        "inputs": 86,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.4767847855536101,
+        "flash": false,
+        "kimi": true,
+        "inputs": 83,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9800247510786919,
+        "flash": true,
+        "kimi": true,
+        "inputs": 142,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.7255481617234978,
+        "flash": true,
+        "kimi": false,
+        "inputs": 66,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9943192946275985,
+        "flash": true,
+        "kimi": true,
+        "inputs": 63,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9830830225657384,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9252741236376196,
+        "flash": false,
+        "kimi": true,
+        "inputs": 82,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.4178594222059417,
+        "flash": false,
+        "kimi": false,
+        "inputs": 75,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.4754180709500901,
+        "flash": false,
+        "kimi": true,
+        "inputs": 66,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9492635423581844,
+        "flash": true,
+        "kimi": true,
+        "inputs": 64,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9876680493745702,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9705452953273924,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.6923416697168137,
+        "flash": true,
+        "kimi": true,
+        "inputs": 82,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9899780155678335,
+        "flash": true,
+        "kimi": true,
+        "inputs": 68,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9944477032740997,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9537117402372454,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9877950145002459,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9758712901170022,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.584086287144093,
+        "flash": true,
+        "kimi": true,
+        "inputs": 68,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.5312015055558607,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.33770718930277144,
+        "flash": true,
+        "kimi": true,
+        "inputs": 70,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9591542527449136,
+        "flash": true,
+        "kimi": true,
+        "inputs": 64,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9535942786020448,
+        "flash": true,
+        "kimi": true,
+        "inputs": 109,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9504816442187783,
+        "flash": true,
+        "kimi": true,
+        "inputs": 95,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.8475832833216038,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.8797141865534692,
+        "flash": true,
+        "kimi": true,
+        "inputs": 63,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.8494284766532026,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.7925461827718688,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "book",
+        "score": 0.9915109995752738,
+        "flash": true,
+        "kimi": true,
+        "inputs": 69,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.4841701061413154,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6803260106119181,
+        "flash": true,
+        "kimi": true,
+        "inputs": 83,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7372031386449646,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.5920061488313682,
+        "flash": false,
+        "kimi": false,
+        "inputs": 92,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9930251657690283,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6641373435106867,
+        "flash": true,
+        "kimi": true,
+        "inputs": 89,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9928520556189366,
+        "flash": true,
+        "kimi": true,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9820452955087438,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9570048494624869,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.906750085528051,
+        "flash": true,
+        "kimi": true,
+        "inputs": 68,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.718809215577333,
+        "flash": true,
+        "kimi": true,
+        "inputs": 89,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6732989168242425,
+        "flash": true,
+        "kimi": false,
+        "inputs": 70,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9810880340527046,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.994025938240204,
+        "flash": true,
+        "kimi": true,
+        "inputs": 73,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9125554750801423,
+        "flash": true,
+        "kimi": true,
+        "inputs": 76,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9954236978579789,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7712098696266338,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.4544733748292217,
+        "flash": false,
+        "kimi": false,
+        "inputs": 78,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.587838644408004,
+        "flash": false,
+        "kimi": false,
+        "inputs": 71,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6475297767040283,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8878370913907114,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6668130798936319,
+        "flash": false,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9632838003826386,
+        "flash": true,
+        "kimi": true,
+        "inputs": 80,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9854525026798722,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.6111507675933351,
+        "flash": false,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.5410548604866002,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8622798087234185,
+        "flash": true,
+        "kimi": true,
+        "inputs": 78,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9648537076792346,
+        "flash": true,
+        "kimi": true,
+        "inputs": 72,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9513690158178987,
+        "flash": true,
+        "kimi": true,
+        "inputs": 77,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.7794498451267476,
+        "flash": true,
+        "kimi": true,
+        "inputs": 81,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.8845577148879459,
+        "flash": true,
+        "kimi": true,
+        "inputs": 70,
+        "outputs": 8
+      },
+      {
+        "dataset": "cs",
+        "score": 0.9530903304054404,
+        "flash": true,
+        "kimi": true,
+        "inputs": 74,
+        "outputs": 8
+      }
+    ]
+  }
+}
