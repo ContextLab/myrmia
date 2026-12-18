@@ -14,7 +14,7 @@
 
 **Limit.** A proof can establish an exact property of a stated task. Matching an open-ended request, judging quality and predicting future performance need separate evidence. An unresolved obligation stays visible.
 
-[21 project briefs](practical-scope.md) · [How the harness should work](practical-design.md) · [How to test it](practical-evaluation.md)
+[Implementation sequence](practical-implementation.md) · [21 project briefs](practical-scope.md) · [How the harness should work](practical-design.md) · [How to test it](practical-evaluation.md)
 
 ## Starting point
 

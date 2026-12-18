@@ -9,7 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
-Start with the [one-minute review and delivery plan](plans/practical-plan.md).
+Start with the [implementation decision and work sequence](plans/practical-implementation.md).
+The [roadmap](plans/practical-plan.md) maps the goals to evidence.
 The [project briefs](plans/practical-scope.md), [design](plans/practical-design.md)
 and [evaluation protocol](plans/practical-evaluation.md) describe proposed work.
 The [published benchmark plan](plans/published-benchmarks.md) adds three
@@ -26,8 +27,9 @@ preserved locally, outside this implementation. Its results remain uncertified.
 Keep ordinary source checks, budgets, and independent answer verification.
 Use public development examples and synthetic inputs for the earlier work below.
 The proposed practical trials also allow explicitly authorized project materials.
-No held-out study,
-paid calls, release, or claim of general reliability follows from this work.
+No held-out study, paid calls, release, or claim of general reliability follows
+from this work. The next step after user approval is Stage 0 observation.
+Planning changes alone do not authorize starting those trials.
 
 ## Ten further path questions
 

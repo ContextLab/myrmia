@@ -1,0 +1,204 @@
+# Implementing Myrmia for real projects
+
+**Proposed sequence for review.** No product change, experiment or benchmark result is implied. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
+
+## One-minute decision
+
+**What would change for a user?** Give Myrmia a project folder and a goal. Get back usable files, a short account of what worked and an optional walkthrough of how it happened. Myrmia chooses the approach and writes the worker prompts. A request that needs a decision or exceeds resources stops visibly.
+
+**First checkpoint.** Capture 12 ordinary attempts or documented blockers on the unchanged product. Then deliver one complete, observable path from a request and its original files through a saved result the user can reopen. Compare the before and after runs without concealing either failure. The first two walkthroughs cover the tram question and a real figure reproduction.
+
+**Next.** Add checked recursive work, shared context and recovery. Exercise those capabilities on six substantial projects and 15 other jobs. Keep the implementation general enough that adding a benchmark requires no product edits.
+
+**Decision about usefulness.** Does a 3B model finish more unfamiliar projects with Myrmia than it does directly under equal limits? Verify what the worker contributed. Separately measure 9B and 35B, simpler tools and three published suites. Show time, cost, silent errors and remaining human effort even if the results are unfavorable.
+
+**What approval would start.** The first work item is observation. No product edits precede it. Budget the next step from observed costs. Documentation, regression tests and a clean repository are part of every increment. Paid execution, publication and private uploads require separate authorization.
+
+[Design](practical-design.md) · [Roadmap](practical-plan.md) · [21 briefs](practical-scope.md) · [Evaluation](practical-evaluation.md) · [Benchmark rules](published-benchmarks.md)
+
+## How to use this plan
+
+The numbered items below are reviewable changes. Letters divide the corresponding roadmap stage. The design owns system behavior, the evaluation documents own study rules and this file owns build order. Start each change with a failing example, then implement the smallest general change, rerun the affected checks and update the named guides. Keep the acceptance record with the build. A successful technical test cannot replace a required real run.
+
+| Roadmap | Work items | Design sections | Decision before advancing |
+| --- | --- | --- | --- |
+| 0 | 0 | 6 | Have we preserved the unassisted starting point? |
+| 1 | 1A–1C | 1, 4, 6 | Can a person submit, inspect and reopen an outcome? |
+| 2 | 2A–2C | 1–5 | Can a weak planner find a valid split and a small worker contribute? |
+| 3 | 3A–3B | 1, 3–5 | Does coordination survive new evidence, changes and interruption? |
+| 4 | 4A–4D | 4–7 | Can an independent person actually use each of the six deliveries? |
+| 5 | 5A–5C | 2, 6–7 | Where do matched comparisons support or fail to support the claim? |
+| 6 | 6 | 5–8 | Can a new maintainer reproduce the result from scratch? |
+
+Follow the numbered stages in order, with two parallel tracks.
+
+* Start **5A** immediately after 0. Reserve the data partitions and freeze comparison rules before any tuning. Establish text parity first. Verify the other tools as they become available. Each pilot waits for its own prerequisites.
+* Start **4A** after 1C. Its tools and the coordination tests in 3B must both pass before 4B.
+
+Keep an unmet gate open and continue unrelated work. Never weaken it to match what the current system produced.
+
+## 0. Record the unchanged experience
+
+**Owner — independent evaluator.** Freeze the checkout, public instructions, case order, input permissions, state and model configuration before submission. Use the [pre-edit matrix](practical-evaluation.md#2-build-evidence-in-increasing-difficulty) exactly. Four Client cases × two conditions plus two board cases × two conditions gives 12 records. Use the public substitutions in the [roadmap](practical-plan.md#what-the-first-iteration-should-deliver) if real requests are unavailable. Preserve the original directory, spreadsheet or other input even when it cannot be attached.
+
+1. Use a clean workspace per attempt. Capture setup through opening the result with outside observation only. No source patches, graph selection, human conversions or hidden checks. The existing [prompt path](../myrmia/prompt.py) can consult an auxiliary model before submission. Check the actual model roles and record an unverifiable or blocked Qwen-only condition honestly.
+2. Save what the user saw, supplied and received, the available raw records, elapsed time, help required and missing observations. Distinguish launch failure, input refusal, question, partial output and successful delivery. Never treat a later run as the original.
+3. Close this item only with 12 records. Freeze a failure list, identify the earliest broken step, estimate the next iteration from measured activity and record the first proposed fix. A blocker counts for observation only. No one selects the best output.
+
+**First handoff.** An independent reader must be able to tell which actions the person took, where the product took over and what remained undone. Store the private records locally. Add a shareable index of permitted findings and limitations to the project handoff.
+
+## 1. Make one whole run observable
+
+### 1A. Preserve the request and every attempt
+
+**Owner — API and storage.** Reproduce a failure before run creation and one after a model call. In [api.py](../myrmia/api.py), [prompt.py](../myrmia/prompt.py), [board.py](../myrmia/board.py) and [cli.py](../myrmia/cli.py), route ordinary submissions through one intake service. Allocate a submission ID before validation and planning. Keep it distinct from later run and worker attempt IDs. Link the submission to the existing Run when created. Keep rejected attempts inspectable. Capture outside failures that precede any process separately.
+
+**Enforce limits from the first inference.** Create a submission-level ledger with the original deadline, resource limits, model policy and permissions before any inference. Every planner, helper, fallback, embedding, reviewer and model-backed tool must go through the same admission check. In fixed mode allow only the chosen model and runtime. Bypass any optional incompatible classifier, log the bypass and use the selected model for planning. Block a required substitution or unknown identity. If the returned identity cannot be confirmed, preserve the attempt and disqualify the sole-model claim. Retain the as-shipped path as a separate condition.
+
+Reserve before a call. Charge accepted, failed and abandoned calls under the original submission. When a run is created, atomically link that ledger and carry forward the remaining allowance exactly once. Never restart the clock. Test a blocked auxiliary model, interruption before and after planning, rejection before run creation and a resumed run with exactly the expected balance. Stage 3A extends this accounting across concurrent branches.
+
+Use [Store](../myrmia/store.py) for attempt lifecycle, indexes and event ordering. Add versioned records for the request, source snapshot, interpretation, links to graph and run IDs, actual calls and artifacts. Keep large content in project-local files referenced by the records. Commit state before notification. Extend the existing event stream. Do not create a second queue. Test old runs, interrupted migration, failure before notification, reopening and isolation between two projects with identical names.
+
+### 1B. Accept and return a project without breaking short answers
+
+**Owner — API and files.** Preserve the string return and existing arguments of `Client.ask`, the text job API and scripted plans. Add a general asynchronous submission returning the existing `Run` handle, with a prompt, attachments, limits and optional model selection. No user must choose a solver. Route equivalent CLI and board submissions to the same service. Provide status, halt, resume and paths to saved artifacts through the handle. Preserve current IDs and reads for old runs.
+
+Extend [input handling](../myrmia/runs.py) and [artifacts](../myrmia/artifacts.py) with a manifest of relative names, media types, sizes, content identities and versions. Preserve binary data and nested files, including duplicate basenames in different folders. Reject ambiguous paths and report unsupported items before processing. Keep originals read-only. Work on isolated copies and promote only a complete version of a file set to the delivery area. Distinguish execution status from fulfillment. Persist a result manifest with a status per requested item. Until a fulfillment check exists, label the set unassessed or partial. Expose partial files through a separate result view on the Run, CLI and board, preserving the current completed-only behavior of `Run.artifacts()`. Saving files alone never establishes completion. Test nested inputs, a binary round trip, an oversized file, cancellation mid-save and downloading after restart.
+
+**Distinguish recovery, clarification and extension.** A crash or reconnect restores the same submission, remaining allowances and original deadline. Expiry stays a stop. Preserve the existing `Run.resume()` operation as an explicit extension with new limits. Never invoke it automatically. Show the extra calls and deadline to the person before continuation and log old and new limits separately. An extension starts a separate evaluation segment.
+
+When work needs a decision, save the exact first stop, question, relevant scope and pending version. Offer an explicit response through the Run handle, CLI and board for a clarification, changed brief or permission decision. Store the reply as a versioned event against that question or request. Reject stale or duplicate responses. A denial leaves the affected action blocked. A note alone never grants permission. Continue only within the surviving budget. Keep the assisted or interactive segment distinct from the original unattended attempt. Test a late reply after restart, a denial, an expired budget and a separately requested extension on each interface. Document these differences alongside the submission API.
+
+### 1C. Show the user what happened
+
+**Owner — runtime and board.** Observe the model transport, tool and controller boundaries, including pre-run planning, failed calls, reviews and Python work. Record actual messages by role, settings, input versions and windows, model identity, token and budget changes, checks and consumers. Never retain credentials. Keep the exact authorized record local and label missing or redacted evidence. Check deterministic runs with recording on and off.
+
+Extend [board views](../myrmia/static) and downloads with linked time, task and object views. Show only observed structure. Add richer graph links as stages 2 and 3 land. Ship local, clickable before-and-after walkthroughs for the two [specified Qwen cases](practical-evaluation.md#3-show-exactly-what-happened). Keep annotations optional. Show the first natural split later if neither splits. Verify every message and returned artifact against the capture, keyboard navigation, reconnect and downloads on desktop and mobile. A missing browser or model leaves the affected claim open.
+
+**Checkpoint.** From ordinary entry, reopen an actual delivered file and an explicit failure. Give a new user the updated [prompt](../docs/prompt.md), [CLI](../docs/cli.md), [Python](../docs/python.md) and [board](../docs/board.md) guides. Have them repeat the process in a clean profile. Report the changes, the untouched original attempts and what the new interface still cannot do.
+
+## 2. Let the harness decide what to ask and verify
+
+### 2A. Interpret without looking at an answer
+
+**Owner — planning.** Connect [planning](../myrmia/planning.py), [controlled intent](../myrmia/task_intent.py) and [bounded translation](../myrmia/task_question.py) to general intake. Recognize supported shapes from the supplied request and files. Keep unsupported meanings visible. Persist obligations with original spans, unresolved references, scope, acceptable alternatives, checks and assumptions. Read long instructions with the same bounded hierarchy as other inputs. Keep source bytes, interpretation and evidence versions distinct. Isolate discovery from prior answers and derived notes until interpretation and routing freeze.
+
+Test paraphrases, a late exception, ambiguous readings, conflicting instructions and a plausible answer to the wrong question. Changing only an old answer must leave a deterministic planner's interpretation and initial route unchanged. Inspect a real ordinary-language submission without selecting the translator manually.
+
+On a material clarification or revised brief, freeze a new interpretation from authorized inputs, compare obligations and invalidate superseded work before continuing. Until 3B can establish safe selective reuse, repeat affected project work conservatively within the existing limits. Test the same question answered in two different ways and verify that neither answer leaks across revisions.
+
+### 2B. Compose and qualify every worker call
+
+**Owner — workers.** Extend [assessment](../myrmia/task_ability.py), [dispatch](../myrmia/task_dispatch.py), [prompt generation](../myrmia/task_prompts.py) and [workspace access](../myrmia/task_context.py). Build each assignment from the active obligation, its role, evidence, exceptions, available tools and output contract. Include the means to fetch omitted material and report insufficient context. Count actual formatted input and reserve output and tool room before sending. Page or split if it will not fit. Stop repeated ineffective requests.
+
+Test local competence for planner, worker and reviewer using independent controls before relying on their output. Keep profile keys and veto rules from [design §2](practical-design.md#2-decide-what-this-worker-can-do). Missing calibration permits checked or clearly tentative routes only. Replay tasks with the original messages and accessible workspace alone. Check the adequate, reasoning-only, data-only, combined and impossible cases with different context limits. Verify all generated prompts and charge probes and retries.
+
+**Calibration before reliance.** The evaluation owner reserves disjoint source families in 5A before tuning. For each capability range, predeclare the sampling rule, minimum coverage, maximum tolerated error among answered cases and confidence method. Freeze the policy, then run it end to end on independently labeled calibration cases, including routing, retries and abstentions. Report counts, coverage, conditional error and uncertainty. Require the coverage threshold and an upper error bound below the limit before allowing unaided empirical reliance. A failed local control still vetoes that route. Test unsupported, sparse, shifted and failed profiles. Route to a checked tool, return a permitted tentative result or stop when unqualified. Invalidate calibration on relevant model, runtime, prompt, context, operator or policy changes. Recalibrate on fresh cases before restoring eligibility. No calibration establishes formal correctness.
+
+### 2C. Recurse and check each boundary
+
+**Owner — task rules and verification.** Start with scoped paths, shared-key joins and ordered folds. Extend [graph](../myrmia/task_graph.py), [logic](../myrmia/task_logic.py), [fold](../myrmia/task_fold.py) and [proof translation](../myrmia/task_translation.py) together. Each rule specifies applicability, smaller obligations, boundary state, combination, progress measure and proof or test obligations. Enumerate applicable rules even when the model suggests a bad split. Backtrack across compatible witnesses within a finite budget. Track work on task versions and object ranges independently.
+
+Require a two-level automatic reasoning split through normal entry. Check exact reconstruction after independent object splits, including duplicate rows, cross-boundary references and overlap. Test a split that succeeds by luck, a wrong witness, missing branches and an incapable planner. Check formal preconditions, instantiated combination and final theorem in Lean where supported. Reject a valid proof of a changed statement. Log the actual strength of all other checks.
+
+**Checkpoint.** Exercise real 3B-only work, record all fallbacks and identify a checked intermediate a downstream node used. If none contributes, keep that limitation visible. Cover the ability, dispatch, context, prompts, question, intent, graph, logic, edition and fold suites in [tests](../tests). Update [small workers](../docs/small-workers.md), [task graphs](../docs/task-graphs.md) and [formal verification](../docs/formal-verification.md) with supported tasks, examples and limits.
+
+## 3. Coordinate, revise and resume
+
+### 3A. Make shared work durable
+
+**Owner — runtime.** Bridge [finite jobs](../myrmia/task_work.py), [scratchpad requests](../myrmia/scratch.py) and the live worker workspace through one project-scoped interface. The run store owns scheduling and draws all branch reservations from the submission ledger created in 1A. Graph storage owns versioned objects and their derivations. Reference graph IDs from the run. Write durable outputs before committing their run references and reconcile interrupted writes on restart. Avoid assuming an atomic transaction across databases.
+
+Persist addressed notes, cited computations, questions, replies, subscriptions and resumable work. Keep tentative notes distinct from checked inputs. Support any authorized cross-depth link. Release a slot while waiting, deduplicate equivalent work, preserve incompatible scopes and detect unresolved cycles. Merge file edits against a known base. Reject stale writes and surface conflicting changes. Reserve shared resources before dispatch, including verification and final delivery. Retain costs of abandoned attempts and reconcile uncertain side effects before resuming.
+
+### 3B. Reopen only what changed
+
+**Owner — runtime and evidence.** Maintain reverse dependencies for facts, views, searched ranges, filters, coverage and empty searches. Within one snapshot, a newly found exception invalidates affected negative claims, consumers, reviews, downloads and display before reuse. A changed original creates a new snapshot with fresh full coverage. Rebind unaffected computations only after checking their dependencies again. Test both paths, stale responses and restart at every commit boundary.
+
+**Checkpoint.** Run the [eight-part E3 controls](task-graph/EXPERIMENTS.md#e3-required-eight-part-experiment), including true cross-depth dependence, opaque inputs, essential evidence beyond context, two domains, serial and parallel schedules, failed workers, changed glossary and missing or conflicting facts. Show a required native intermediate and its downstream use. Test replacement and removal separately on diagnostic copies. Repeat cross-file changes in a large repository and recover a book detail absent from summaries. Verify the board reflects the same revisions. Extend the work, rules, instances and evidence board tests. Update [document processing](../docs/document-processing.md), [instances](../docs/instances.md) and board recovery instructions.
+
+## 4. Produce work that survives independent use
+
+### 4A. Add general tools behind one permission boundary
+
+**Owner — tools.** After 1C, define a tool request carrying project, task, version, allowed action, input handles, remaining resources and intended output. Return exit status, bounded output, linked full logs, changed files and charges. Implement file reads and edits first, then isolated local builds, commands, tests, workbook operations and rendering, browser interaction, authorized source retrieval and the proof checker. Extend existing [browser checks](../myrmia/browser.py) and [Lean integration](../myrmia/lean.py). Adapt the same tools for direct use. Keep compute and filesystem limits enforceable across child processes. Deny unavailable actions explicitly. Do not silently switch to a cloud service.
+
+Test a failed build, timeout, cancellation, unavailable site, oversized response, write conflict, out-of-scope file and denied external action. Require ordinary submission and an inspectable artifact or error for each tool family. Document allowed operations, installation, data handling, cancellation and recovery in [worker setup](../docs/workers.md), [checks](../docs/checks.md) and [troubleshooting](../docs/troubleshooting.md).
+
+### 4B. Plan open-ended work and check the assembled result
+
+**Owner — controller and verification.** After 3B and 4A, add a general exploratory route in [planning](../myrmia/planning.py) and the [controller](../myrmia/controller.py) for obligations outside the formal rule library. Derive proposed children, necessary context, dependencies, output interfaces, integration checks and a merge procedure from the frozen request. Verify that every requirement is assigned or explicitly open and that downstream consumers can use the planned outputs. Challenge assumptions with counterexamples. Try a bounded alternative when coverage or compatibility fails. An exploratory split stays labeled empirical. If a direct route works, keep it direct. A worker unable to plan must be able to reduce the problem or stop with a precise gap.
+
+Use a single fulfillment decision for direct and split project routes. Before indicating completion, reopen the exact candidate delivery through the same read path used for downloads. Check completeness and compatibility against frozen obligations, current source and evidence versions and product-owned tests. Record verified, empirically checked, tentative, failed and unassessed claims and the scope of each check. Check the delivered bytes again after promotion. Old runs without such evidence retain their original execution history and show fulfillment as unassessed.
+
+When an integration check fails, feed the product's finding to the affected branch only. Recheck dependent outputs and the final assembly under the shared budget. Never consult external grading data. Stop if a required item remains open, evidence is stale or the repair budget is spent. Preserve useful files with a partial status, explain the unmet obligation and distinguish it from a stopped process on every interface.
+
+**Test.** Start from an ordinary open-ended request. Exercise individually passing components that disagree about a file format after assembly, plus a missing required file. With room to repair, require targeted rework and a successful fresh integration check. Without it, require visible partial delivery and no complete label. Repeat after a source revision, on restart and through Client, CLI and board. Test that a delayed result cannot overwrite the current status. Add regressions to the controller and API suites. Document the status meanings and recovery path in the checks and board guides.
+
+### 4C. First three projects
+
+**Owner — application team with separate evaluators.** After 4B, use the [six sustained project criteria](practical-evaluation.md#2-build-evidence-in-increasing-difficulty). Use the owner's original goals and authorized inputs. The following are evaluator obligations, never worker scripts.
+
+| Project | Build the reusable capability | Independently demonstrate |
+| --- | --- | --- |
+| Existing materials to a working app | Multi-file edits, dependency setup, tests, migration and persistence | A second person installs it, reconciles history and uses it concurrently. Test a follow-up change separately. |
+| Research through manuscript | Dated design, reproducible execution, analysis and linked writing | Rerun the actual experiment from source, check uncertainty and regenerate every reported number, figure and caption. A proposal alone stays partial. |
+| Literature review | Source acquisition, document and supplement coverage, claim-to-passage links | Inspect every included paper and material claim. Expose contradictory findings, unsupported statements and inaccessible texts. |
+
+### 4D. Three more projects
+
+| Project | Build the reusable capability | Independently demonstrate |
+| --- | --- | --- |
+| Mathematical proof | Statement tracking, lemma dependencies, proof or disproof | Compare assumptions and quantifiers, check each step and rebuild any formal proof. Keep unresolved steps explicit. |
+| Synthesis of 100 books | Collection inventory, hierarchical reading, cross-book disagreements and source reopening | Account for all 100, check citations and neglected works, then ask a new question whose evidence was omitted from summaries. |
+| Website | Original graphics, responsive rendering, real interaction and editable content | Review visual quality, asset rights, phone and keyboard use, downloads, curator update and defensive security controls. Record unchecked protections. |
+
+**Checkpoint.** Preserve all six untouched results, including failed and partial attempts. Reopen delivered files in their intended applications. Record user repair time and a later change where possible. A missing corpus, permission or runtime leaves that project open. Add a runnable public tutorial for each demonstrated workflow with failure and recovery instructions. Update [tutorials](../docs/tutorials.md) and the documentation index. Retain examples of unsuccessful outcomes.
+
+## 5. Find out whether the harness helped
+
+### 5A. Build the comparison outside the product
+
+**Owner — evaluation engineering.** After 0 and before tuning, reserve separate development, calibration and final source families, with previously exposed work limited to development. Keep new additions disjoint under the same rules. Freeze the [direct workflow and comparison conditions](practical-evaluation.md#1-protect-the-ordinary-experience). Archive the system message, context rules, tools and output format before evaluation exposure. Verify equal access with scripted and real calls on development fixtures. Use the same budgets and tool capabilities. Keep graders, reference files, private labels and reviewer feedback outside both arms. Log interventions as separate assisted attempts. Ensure an observer cannot feed a hint back into the run. Prove that known positive, incorrect, missing and ungradable outputs are distinguished before trusting a scorer.
+
+Maintain one benchmark runner and a small adapter per suite under `benchmarks/`. An adapter only transports permitted materials and converts a frozen output format. Use the [published protocol](published-benchmarks.md) for exact versions, selection, isolation, grading and denominator rules.
+
+| Pilot, after prerequisites | Cases | Acceptance before scale |
+| --- | --- | --- |
+| QASPER, after 0 and text adapter parity | 12 training papers, one question each | Confirm ID mapping, failure handling, duplicates, fabricated citations, tables and text-only versus full Evidence F1. Keep validation out of tuning. |
+| SpreadsheetBench 2 Verified, after 4A | 6 XLSX tasks, two per category | Check pinned recalculation, golden and unchanged controls, retained files and ungradable inputs. |
+| Terminal-Bench 2.1, after 4A | 6 eligible tasks | Confirm isolation, image compatibility, original timeouts and post-run native verification. Keep excluded tasks in the inventory. |
+
+The two 3B arms require 48 initial pilot attempts before controls or repetitions. Start serially. Measure setup, storage, RAM, elapsed time, inference and tool time, tokens, charges and human review separately. Price the full matrix by stratum, including ceilings for retries and grading. Freeze total limits before scaling. If the environment cannot support a suite, record why. Never substitute a different benchmark or grader silently.
+
+### 5B. Test breadth and fix real failures
+
+**Owner — independent authors, reviewers and implementers in separate roles.** After 4D and 5A, freeze a development candidate. Have fresh subagents devise the [ten additional jobs](practical-evaluation.md#2-build-evidence-in-increasing-difficulty). Preserve the first outcomes for the whole set before tuning. For every case, different fresh subagents check the delivered work and the entire internal process. Keep their findings out of measured runs. Exercise the remaining five briefs separately and track all 21 without double counting.
+
+Use diagnostic copies to cross prompt wording and context sufficiency, vary model size on identical fitting inputs and remove one orchestration mechanism at a time. Trace consumed 3B contributions. Remove or perturb them to distinguish genuine help from exact recomputation. Record uncertain causes. Correct the earliest general failure, rerun affected cases as development regressions and review with new independent reviewers until clean. No repaired case supplies new evidence of transfer.
+
+### 5C. Freeze and test on fresh work
+
+**Owner — independent evaluation.** Recheck the 5A partition by project and source family. Require current 2B calibration for any route relying on it. Before opening fresh jobs, freeze the exact candidate, models and settings, admissible population, budgets, sampling unit, planned sample size, effect threshold, confidence procedure, safety and quality limits and treatment of blocked or censored cases. Choose numerical limits using measured pilot variance, available resources and acceptable user risk. Do not choose them from final outcomes.
+
+Run autonomous versus matched multi-call direct 3B first, including projects with evidence beyond one context. Also report tool-only controls where available, one call where eligible, and separate matched 9B and 35B comparisons. Enforce model identity across all roles. Report paired unattended completion, silent errors, uncertainty, cost, assisted completion and remaining user time under the [predeclared decision](practical-evaluation.md#5-decide-whether-it-helped). Apply the separate contribution requirement to oversized jobs.
+
+Run all three published comparisons on the frozen build. Report the native scores and assigned counts separately by suite and arm, with pilot exposure labeled. Do not combine them or count them as proof of ordinary usefulness. Preserve negatives, failures, ineligible comparisons and incomplete suites. Follow the same fresh review process for final outcomes and internal traces. If a result requires a product fix, version the candidate and reserve new jobs for a new claim. Release the public methods and limitations in [benchmark documentation](../docs/benchmark.md) only within the permitted distribution scope.
+
+## 6. Keep the repository usable and deliver a reproducible build
+
+**Owner — each change author, then an independent maintainer.** Start these checks with the first change. Finish with a clean-room rehearsal. Keep the [contribution guide](../CONTRIBUTING.md), [development guide](../docs/development.md) and repository CI workflow in `.github/workflows/test.yml` aligned.
+
+| Location | Rule for every change |
+| --- | --- |
+| `myrmia/` | Extend existing responsibilities. Keep API, scheduling, storage, tools and checks separable. Share one controller across interfaces. No benchmark names, task answers or evaluator imports in product branches. Document new interfaces and ownership. |
+| `tests/` | Pair each behavior with a success and a failure regression. Keep fixtures small and offline. Mark real-model, browser and toolchain requirements explicitly. A skipped check cannot count as passing. |
+| `benchmarks/` and `examples/` | Separate evaluation from runnable user examples. Reuse shared runners and parsers. Keep raw runs, weights, corpora, private prompts, generated sites and caches out of version control. Use ignored local storage such as `.benchmarks/`. |
+| `docs/`, README and contribution guide | Update affected instructions, defaults, compatibility, limits, examples and troubleshooting in the same commit as behavior. Test code snippets and links. Keep one canonical guide for each workflow. Link to it from other entry points. |
+| `plans/` and [handoff](../HANDOFF.md) | Keep design, roadmap, implementation sequence and evaluation protocols distinct. Record item, build, command, expected and observed results, open risks, review disposition and next action. Link to existing evidence instead of duplicating logs. Mark superseded guidance and preserve historical work. |
+
+**Change and rollback discipline.** Use small commits organized by capability, with explicit file lists and no unrelated formatting. Check the staged diff, generated files, package manifests, links and working tree each time. Avoid wholesale module moves. Update imports, source maps, tests and packaging together when necessary. Test migration on copies of prior state, back up before a real migration, make retries idempotent and restore the compatible application and saved snapshot together if migration fails. Keep pre-existing work and stashes intact.
+
+**Final verification.** Use fresh state and the repository's supported Python matrix. Run focused suites during each item, then full unittest discovery, static JavaScript checks, real desktop and mobile browser tests, strict Sphinx and documentation browser checks. Build wheel and source archive from the reviewed tree, run strict package checks, inspect their contents and repeat tests and tutorials outside the checkout in isolated installs. Check the pinned Lean path, offline behavior and optional dependency failures. Keep expensive live trials outside routine CI. Document unmet platform checks.
+
+Fresh reviewers independently reproduce the public path and audit the requirements against evidence. For each substantive finding, fix the cause, rerun affected checks and repeat review on the revised tree until a full round is clean. Only after the implementation and its evidence have passed, commit the final handoff, push the reviewed branch without rewriting history, and verify remote revision, clean fresh checkout and working links. Keep publication separate. A clean plan review authorizes no implementation or publication.
