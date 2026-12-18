@@ -88,6 +88,7 @@ class Automatic(unittest.TestCase):
         )
 
     def test_atlas_keeps_unaccepted_page_and_uses_runtime_data(self):
+        self.mock("myrmia.documents.context").return_value = 32768
         self.model.side_effect = [reply(PLAN), reply(PAGE)]
         self.review.return_value = (None, "No verdict")
         status, result = self.bench("atlas", [True])

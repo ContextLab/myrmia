@@ -107,8 +107,10 @@ Use that view to check the original request, estimates, remaining allowance, gen
 
 Answer a pending question from the trace to continue with the remaining calls and original deadline. A denial blocks further work. A draft still requires your explicit acceptance. [How the budget works](prompt.md#how-the-budget-works).
 
+A request such as “Save a file as report.md” can use a direct text reply saved under the requested name. Choose a name distinct from the inputs. A request that needs an unreadable binary attachment stops with an explanation. For a folder question with missing text ranges, the estimate includes at least one more call to retrieve evidence. Further lookups may be necessary. A review can still be mistaken, so inspect the evidence behind a passing answer.
+
 ## Continue work
 
 Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. The call allowance is additional and the new deadline runs from now. Remote continuations require fresh consent.
 
-**Unlimited calls** and **No deadline** are independent choices on new and continued runs. With both selected, repeated acceptance failures can consume calls indefinitely until you choose **Halt**. Individual requests still time out. Worker errors, missing evidence or failed dependencies can stop a run. Cloud providers may charge for every request.
+**Unlimited calls** and **No deadline** are independent choices on new and continued runs. The repair limit still applies to repeated acceptance failures. Choose **Halt** to stop work sooner. Individual requests still time out. Worker errors, missing evidence or failed dependencies can stop a run. Cloud providers may charge for every request.

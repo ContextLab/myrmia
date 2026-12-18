@@ -76,6 +76,8 @@ def context(worker):
         return metadata(_get_json, url, timeout=timeout, remaining=worker.get("_remaining"))
 
     def report(size, method):
+        if "fallback" not in method:
+            worker["_verified"] = size
         if session := current.get():
             session.event("window", source=method, window=size)
         return size
@@ -119,15 +121,28 @@ def context(worker):
                     ssh_json, endpoint, "api/ps", timeout=6, remaining=worker.get("_remaining")
                 )["models"]:
                     if row["name"] == worker["model"] and row.get("context_length"):
-                        return int(row["context_length"])
+                        return report(int(row["context_length"]), "SSH")
             except (OSError, KeyError, TypeError, ValueError):
                 pass
-            for row in ssh_json(endpoint, "models", timeout=6)["data"]:
+            for row in metadata(
+                ssh_json, endpoint, "models", timeout=6, remaining=worker.get("_remaining")
+            )["data"]:
                 if row["id"] == worker["model"] and row.get("context_length"):
-                    return int(row["context_length"])
+                    return report(int(row["context_length"]), "SSH")
     except (OSError, KeyError, TypeError, ValueError):
         pass
     return report(DEFAULT_CONTEXT, "fallback")
+
+
+def active_window(worker, cap=None):
+    """An explicit or persisted size is a ceiling. Only a measured window can lower it."""
+    from .submission import current
+
+    probe = dict(worker, _verified=None)
+    if session := current.get():
+        probe.setdefault("_remaining", session.remaining)
+    size = context(probe)
+    return min(size, cap) if cap and probe["_verified"] else cap or size
 
 
 def sections(text, budget, overlap=512):
@@ -207,7 +222,7 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
     if not documents:
         return None
     options = options or DocumentOptions()
-    window = window or options.context or context(worker)
+    window = active_window(worker, window or options.context)
     budget = min(options.section_bytes, window - 1536 - overhead)
     from .submission import current
 

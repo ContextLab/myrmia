@@ -57,6 +57,7 @@ def recover(store):
 
 @contextmanager
 def intake(store, origin, goal, **options):
+    started = time.monotonic()
     sid = "sub-" + uuid.uuid4().hex
     request = dict(origin=origin, goal=goal, options=options)
     with store.atomic():
@@ -65,6 +66,7 @@ def intake(store, origin, goal, **options):
             (sid, time.time(), json.dumps(request, default=str)),
         )
     session = load(store, sid)
+    session.started = started
     token = current.set(session)
     try:
         yield session
@@ -227,7 +229,8 @@ class Submission:
             if rid:
                 if self.deadline is not None:
                     self.store._conn.execute(
-                        "UPDATE runs SET deadline=MIN(deadline,?) WHERE id=?", (self.deadline, rid)
+                        "UPDATE runs SET deadline=MIN(deadline,?) WHERE id=?",
+                        (min(self.deadline, time.time() + self.remaining()), rid),
                     )
                     self.store.remaining_time(rid, checkpoint=True)
                 self.store.log_event(
@@ -305,7 +308,9 @@ class Submission:
         self.deadline = self.row["created"] + seconds if seconds else None
         self.event("limits", calls=calls, deadline=self.deadline)
         if self.deadline is not None:
-            self._until = time.monotonic() + self.deadline - time.time()
+            self._until = min(
+                self.started + seconds, time.monotonic() + self.deadline - time.time()
+            )
 
     def remaining(self):
         if self.deadline is not None:
@@ -369,6 +374,15 @@ class Submission:
         if not planning:
             rid = self.row["run_id"]
             req.meta["remaining"] = lambda: self.store.remaining_time(rid, checkpoint=True)
+
+            def service(interval):
+                with self.store._lock:
+                    if interval is None:
+                        self.store.active_sends.pop(role["attempt"], None)
+                    else:
+                        self.store.active_sends[role["attempt"]] = interval
+
+            req.meta["service"] = service
         if hasattr(self.store, "transport_slot"):
             req.meta["slot"] = lambda timeout, stopped: self.store.transport_slot(
                 worker, timeout, stopped
@@ -409,12 +423,13 @@ class Submission:
                     req.prompt = (
                         "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
                     )
-        from .documents import context as active_window
+        from .documents import active_window
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
+        req.meta["refresh_window"] = lambda cap: active_window(worker, cap)
         if not self.files and not self.request["options"].get("shared"):
             if not self.row["run_id"] or len(self.store.list_tasks(self.row["run_id"])) == 1:
-                limit = int(self.request["options"].get("context") or 0) or active_window(worker)
+                limit = active_window(worker, int(self.request["options"].get("context") or 0))
                 req.meta["project_window"] = limit
                 self.event("context", role=role, window=limit, files=0)
                 return
@@ -433,7 +448,9 @@ class Submission:
                 evidence_fraction=1,
             )
             size = paged.Budget(worker, paged.configuration(worker, bounds)).window
-        size = size or int(options.get("context") or 0) or active_window(worker)
+        size = active_window(worker, size or int(options.get("context") or 0))
+        if budget and budget.window > size:
+            raise ValueError("Active window is smaller than the paged document budget")
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
         self.event("context", role=role, window=size, files=len(self.files))
@@ -466,8 +483,8 @@ class Submission:
                 options.get("has_project")
                 and not planning
                 and self.store.document_spare_calls(rid) == 0
-                and allocation.supplied(self)
-                and not allocation.supplied(self, available)
+                and allocation.supplied(self, readable_only=True)
+                and not allocation.supplied(self, available, readable_only=True)
             ):
                 raise ValueError(
                     "Project evidence cannot fit before review and no further reads are affordable"

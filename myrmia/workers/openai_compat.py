@@ -428,6 +428,19 @@ class OpenAICompatWorker(Worker):
                 )
             try:
                 with slot(wait, stopped) if slot else nullcontext() as token:
+                    refresh = request.meta.get("refresh_window")
+                    if project_window and refresh and (calls or time.monotonic() - queued > 0.1):
+                        active_window = refresh(project_window)
+                        if active_window < project_window:
+                            if record:
+                                record(
+                                    "context_stop", window=active_window, previous=project_window
+                                )
+                            return WorkerResult(
+                                ok=False,
+                                error="Active context shrank before dispatch",
+                                meta={"retryable": False},
+                            )
                     remaining = min(
                         wait - (time.monotonic() - queued),
                         request.timeout_s - (time.monotonic() - started),
@@ -483,6 +496,9 @@ class OpenAICompatWorker(Worker):
                     rounds += 1
                     service = time.monotonic()
                     complete = False
+                    active = request.meta.get("service")
+                    if active:
+                        active((service, cutoff))
                     try:
                         from ..admission import bounded
 
@@ -507,6 +523,8 @@ class OpenAICompatWorker(Worker):
                             else False
                         )
                     finally:
+                        if active:
+                            active(None)
                         if timing := request.meta.get("timing"):
                             timing(time.monotonic() - service, complete)
             except TimeoutError as exc:
@@ -565,6 +583,12 @@ class OpenAICompatWorker(Worker):
                         ).decode(errors="replace")[:500]
                 except Exception:
                     pass
+                if exc.code >= 500 and "llama-server startup failed" in body.lower():
+                    return WorkerResult(
+                        ok=False,
+                        error=f"HTTP {exc.code}: {body}",
+                        meta={"retryable": False, "http_status": exc.code},
+                    )
                 # LM Studio can wrap an engine failure in HTTP 400, even with
                 # a healthy discovery endpoint. Dropping tools won't fix it.
                 if "engine protocol predict" in body.lower() and "compute error" in body.lower():
@@ -692,7 +716,7 @@ class OpenAICompatWorker(Worker):
                 if (
                     request.meta.get("clarify")
                     and finish == "stop"
-                    and content.strip().startswith("MYRMIA ")
+                    and re.match(r"MYRMIA\s+", content.strip())
                 ):
                     try:
                         obj = json.loads(content.strip()[7:])

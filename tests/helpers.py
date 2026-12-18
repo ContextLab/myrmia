@@ -13,9 +13,12 @@ class Scenario:
     """A test fixture holding a state dir, store, controller, and a scripted
     worker whose responses are driven by a callable the test supplies."""
 
-    def __init__(self, responder=None, cloud_budget=0.0, max_calls=8, max_workers=4):
+    def __init__(
+        self, responder=None, cloud_budget=0.0, max_calls=8, max_workers=4, service_slots=1
+    ):
         self.state_dir = tempfile.mkdtemp()
         self.store = Store(self.state_dir)
+        self.store.service_slots = service_slots
         self.responder = responder or (lambda req: WorkerResult(ok=True, content=""))
         self.calls = []  # every WorkerRequest the scripted worker received
 

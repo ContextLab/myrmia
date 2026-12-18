@@ -126,7 +126,7 @@ class ProjectTests(unittest.TestCase):
     def test_no_unbudgeted_project_call(self):
         self.post.side_effect = [reply('MYRMIA {"list":0}')]
         with self.assertRaises(ValueError):
-            self.ask(project=self.root, max_calls=3)
+            self.ask(project=self.root, max_calls=4)
         self.assertEqual(self.post.call_count, 1)
         self.assertIsNone(self.trace()["run"])
 
@@ -332,7 +332,7 @@ class ProjectTests(unittest.TestCase):
     def test_short_attachment_keeps_explicit_window_after_preview(self):
         from myrmia import DocumentOptions
 
-        self.get.side_effect = AssertionError("Explicit window bypasses discovery")
+        self.get.return_value = {}  # Unknown capacity retains the explicit window.
         self.post.side_effect = [reply(PLAN), reply("candidate"), reply("PASS")]
         self.assertEqual(
             self.ask(files={"a": "x" * 5000}, documents=DocumentOptions(context=16384)), "candidate"
@@ -500,7 +500,7 @@ class ProjectTests(unittest.TestCase):
 
     def test_interactive_stop_reopen_and_reply(self):
         self.post.side_effect = [
-            reply('MYRMIA {"question":"Which county?"}'),
+            reply('MYRMIA\n{"question":"Which county?"}'),
             reply("A"),
             reply("PASS"),
         ]
@@ -842,3 +842,181 @@ class ProjectTests(unittest.TestCase):
         run = self.client.submit(job).wait(6)
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual(self.post.call_count, 8)
+
+    def test_worker_rechecks_active_capacity(self):
+        from myrmia import DocumentOptions
+
+        options = DocumentOptions(context=16384)
+        run = self.client.submit_prompt(
+            "Summarize the record",
+            worker=self.worker,
+            files={"data": "z" * 8200 + "SECRET"},
+            documents=options,
+            plan=False,
+            max_calls=8,
+        )
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 1024
+        self.assertEqual(run.wait().status, "failed")
+        with self.assertRaisesRegex(PromptError, "context"):
+            self.client.ask("Say " + "z" * 1400, worker=self.worker, documents=options, plan=False)
+        self.post.assert_not_called()
+
+    def test_board_checker_sees_tail_and_digest(self):
+        from myrmia import Job
+
+        for window, n, marker in [(4096, 2296, "SECRET"), (16384, 8200, "READER")]:
+            self.get.return_value["default_generation_settings"]["n_ctx"] = window
+            self.post.side_effect = ([reply("READER")] if n > 7900 else []) + [
+                reply("answer"),
+                reply("PASS"),
+            ]
+            job = Job(
+                "Summarize the record",
+                self.worker,
+                "Correct",
+                files={"data": "z" * n + "SECRET"},
+                max_calls=2 + int(n > 7900),
+            )
+            run = self.client.submit(job).wait()
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            for sent in self.post.call_args_list[-2:]:
+                self.assertIn(marker, str(sent.args[1]["messages"]))
+
+    def test_mixed_folder_and_output_requirements(self):
+        from myrmia import Job
+
+        goal = "What is the last line of a/notes?"
+        job = Job(goal, self.worker, "Correct", project=self.root, max_calls=2)
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        with self.assertRaisesRegex(ValueError, "ranges"):
+            self.client.ask(goal, worker=self.worker, project=self.root, max_calls=2)
+        with self.assertRaisesRegex(ValueError, "binary"):
+            self.client.submit(
+                Job(
+                    "Read the attached PDF and summarize it",
+                    self.worker,
+                    "Correct",
+                    project=self.root,
+                )
+            )
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("contents"), reply("PASS")]
+        run = self.client.submit(
+            Job("Save a file as foo.md", self.worker, "Correct", max_calls=2)
+        ).wait()
+        self.assertEqual([p.name for p in run.artifacts()], ["foo.md"])
+
+    def test_advice_and_requested_actions(self):
+        from myrmia import allocation, resources
+
+        for goal in [
+            "Can you explain how to build a single HTML page?",
+            "Which frameworks should I use for a single HTML page?",
+            "Please tell me how to create a patch",
+        ]:
+            self.assertFalse(resources.page_request(goal))
+            self.assertEqual(allocation.brief(goal, [{"text": True}])[0], "text")
+        for goal in [
+            "Could you apply a patch to fix these files?",
+            "Please explain and update the source files.",
+        ]:
+            self.assertEqual(allocation.brief(goal, [{"text": True}])[0], "artifact")
+
+    def test_clock_jump_during_intake(self):
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "ask", "Read") as session:
+            with patch("time.time", return_value=session.row["created"] - 120):
+                session.limits(2, 5)
+                self.assertLessEqual(session.remaining(), 5)
+
+    def test_queue_failure_is_not_a_negative_verdict(self):
+        from contextlib import nullcontext
+
+        with tempfile.TemporaryDirectory() as d, Client(d) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            self.post.return_value = reply("candidate")
+            with patch.object(
+                client._store,
+                "transport_slot",
+                side_effect=[nullcontext(), ValueError("Stopped while queued for inference")],
+            ):
+                run = client.submit_prompt("Say A", worker=worker, plan=False, max_calls=6).wait()
+            self.assertEqual(run.status, "failed")
+            self.assertEqual(len(run.candidates()), 1)
+            self.assertEqual(len(run.submission_trace()["attempts"]), 2)
+            self.assertEqual(self.post.call_count, 1)
+
+    def test_parallel_review_deducts_elapsed_service(self):
+        import time
+        from myrmia import Job, allocation
+        from myrmia.submission import intake
+        from itertools import count
+
+        with tempfile.TemporaryDirectory() as d, Client(d, service_slots=2) as client:
+            wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            goal = "Compare both lists"
+            with intake(client._store, "fixture", goal) as s:
+                w = client._store.get_worker(wid)
+                for _ in range(3):
+                    allocation.timing(s, w, "solve", 1.2, True)
+                    allocation.timing(s, w, "verify", 0.4, True)
+                s.finish("fixture")
+            sequence = count()
+
+            def send(url, payload, **options):
+                index = next(sequence)
+                if index < 2:
+                    time.sleep([1.10, 1.30][index])
+                return reply("PASS" if "acceptance checker" in str(payload) else "Both")
+
+            self.post.side_effect = send
+            job = Job(
+                goal,
+                wid,
+                "verify",
+                max_calls=6,
+                deadline=5.6,
+                subtasks=[dict(goal="Read " + i, check="accurate") for i in "ab"],
+            )
+            run = client.submit(job).wait(7)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, 6)
+            self.assertFalse(client._store.active_sends)
+
+    def test_startup_error_stops_immediately(self):
+        import io
+        from urllib.error import HTTPError
+
+        self.post.side_effect = HTTPError(
+            "local", 500, "startup", {}, io.BytesIO(b"llama-server startup failed")
+        )
+        run = self.client.submit_prompt("Say A", worker=self.worker, plan=False).wait()
+        self.assertEqual(run.status, "failed")
+        self.assertEqual(self.post.call_count, 1)
+        self.assertIn("startup failed", run.submission_trace()["run"]["error"])
+
+    def test_warm_costs_protect_the_writer_and_review(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        with intake(self.client._store, "fixture", goal) as s:
+            w = self.client._store.get_worker(self.worker)
+            for _ in range(3):
+                for role in ("draft", "solve", "verify"):
+                    allocation.timing(s, w, role, 30, True)
+            s.finish("fixture")
+        self.post.side_effect = [reply("blue red"), reply("PASS")]
+        run = self.client.submit_prompt(goal, worker=self.worker, deadline=100).wait()
+        self.assertEqual(run.status, "completed")
+        self.assertEqual(
+            [
+                e["data"]["role"]["kind"]
+                for e in run.submission_trace()["events"]
+                if e["kind"] == "send"
+            ],
+            ["solve", "verify"],
+        )

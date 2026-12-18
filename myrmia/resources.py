@@ -13,14 +13,20 @@ SINGLE_PAGE = re.compile(
 )
 
 
+def lead(goal):
+    return re.sub(r"(?i)^(?:(?:(?:can|could|will|would) you|please|just)\s+)+", "", goal.strip())
+
+
+ADVICE = re.compile(
+    r"(?i)^(?:explain|describe|review|suggest|advise|is|what|which|how|why|where|when|tell me how|show me how|do not|don't|never)\b"
+)
+
+
 def page_request(goal):
     """Do not treat an example, exclusion or request for advice as a build."""
     if not SINGLE_PAGE.search(goal):
         return False
-    if re.match(
-        r"(?i)^\s*(?:(?:please|just)\s+)*(?:explain|describe|review|is|what|how|do not|don't|never)\b",
-        goal,
-    ):
+    if ADVICE.match(lead(goal)):
         return bool(
             re.search(r"(?i)(?:and|then|[.\n])\s*(?:build|create|deliver|write)\b[^.\n]*html", goal)
         )

@@ -5,8 +5,17 @@ import json
 import math
 import platform
 import re
+import time
 
 from . import resources
+
+
+def named_file(goal):
+    match = re.search(
+        r"(?i)\b(?:save|write|output|return|deliver|create)\b[^.\n]*\b(?:as|to)\s+[`'\"]?([\w-]+\.\w+)\b",
+        goal,
+    )
+    return match[1] if match else None
 
 
 def brief(goal, files):
@@ -15,7 +24,7 @@ def brief(goal, files):
     # unmodified brief remains authoritative in the generated assignment.
     instruction = re.sub(r"(?i)\b(?:do not|don't|never)\b[^.\n,]*[.,]?", "", goal).strip()
     lead = instruction.splitlines()[0] if instruction else ""
-    lead = re.sub(r"(?i)^(?:(?:can|could|will|would) you |please )+", "", lead)
+    lead = resources.lead(lead)
     if (
         any(not f["text"] for f in files)
         and re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", instruction)
@@ -24,27 +33,22 @@ def brief(goal, files):
         )
     ):
         return "binary", "reading a binary attachment"
-    if re.match(
-        r"(?i)(?:explain|review|suggest|advise|describe|how (?:can|do|would) (?:I|we))\b", lead
-    ):
+    if resources.ADVICE.match(lead):
         secondary = re.search(
-            r"(?i)(?:\band\b|\bthen\b|[.\n,])\s*(?:also\s+)?((?:provide|return|deliver|create|build|save|write|patch|fix|modify|implement)\b.*)",
+            r"(?i)(?:\band\b|\bthen\b|[.\n,])\s*(?:also\s+)?((?:provide|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
             instruction,
         )
         if not secondary:
             return "text", "reviewed response"
         lead = secondary[1]
-    if re.search(
-        r"(?i)\b(?:save|write|output|return|deliver|create)\b[^.\n]*\b(?:as|to)\s+[`'\"]?[\w-]+\.\w+\b",
-        instruction,
-    ):
+    if named_file(instruction):
         return "artifact", "named file"
     edit = re.match(
         r"(?i)(?:please\s+)?(?:implement|patch|modify|fix|update|refactor|migrate|add|remove|change)\b",
         lead,
     )
     artifact = re.search(
-        r"(?i)\b(?:deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
+        r"(?i)\b(?:apply|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
         instruction,
     )
     advice = re.match(
@@ -84,13 +88,13 @@ def brief(goal, files):
     return "unknown", "scope needs inspection"
 
 
-def supplied(session, room=1800):
+def supplied(session, room=1800, *, readable_only=False):
     """Use the same rendered range inventory as the actual small-file handoff."""
     from . import project
 
     if not session.files:
         return True
-    if not all(f["text"] for f in session.files):
+    if not readable_only and not all(f["text"] for f in session.files):
         return False
     if session.request["origin"] == "ask" and not session.request["options"].get("has_project"):
         # The classic inline text path renders complete workspace files on
@@ -102,7 +106,19 @@ def supplied(session, room=1800):
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
     }
-    return len(full) == len(session.files)
+    return len(full) == sum(f["text"] for f in session.files)
+
+
+def discovery(session):
+    """Include a retrieval continuation when answering needs omitted project text."""
+    if not session.request["options"].get("has_project") or not session.files:
+        return 0
+    kind, _ = brief(session.request["goal"], session.files)
+    return int(
+        kind == "text"
+        and any(f["text"] for f in session.files)
+        and not supplied(session, readable_only=True)
+    )
 
 
 def contract(session, *, text_only):
@@ -120,7 +136,9 @@ def contract(session, *, text_only):
         unreadable=[f["id"] for f in session.files if not f["text"]],
         reviewed_text_only=text_only,
     )
-    if text_only and kind in ("artifact", "binary"):
+    if kind == "binary":
+        raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
+    if text_only and kind == "artifact":
         raise ValueError(
             f"Unmet requirement: {output}. This route returns reviewed text only. No artifact was delivered."
         )
@@ -238,6 +256,26 @@ def decide(
     return chosen["parts"]
 
 
+def protect_execution(session, worker, readers, browser):
+    """Before optional routing or drafting, price the smallest supported route."""
+    remaining = session.remaining()
+    if remaining is None:
+        return False
+    history = samples(session.store, identity(worker, session.store.service_slots, session))
+    roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
+    if not all(role in history for role in roles):
+        return False
+    execution = sum(history[role]["conservative"] for role in roles) + min(1, remaining * 0.02)
+    draft = history.get("draft", {}).get("conservative")
+    skip = draft is None or execution + draft >= remaining
+    session.event(
+        "preflight", remaining_s=remaining, execution_s=execution, draft_s=draft, skip_optional=skip
+    )
+    if skip:
+        session.event("direct", reason="preserve execution and checks before optional planning")
+    return skip
+
+
 def share(remaining, operations):
     if remaining is None:
         return None
@@ -278,10 +316,18 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             )
         save = min(1, seconds * 0.02)
         if not planning and store.service_slots > 1 and all(floors) and role["attempt"] in graph:
-            steps = [
-                resources.Step(k, history[op]["conservative"], deps)
-                for k, (op, deps) in graph.items()
-            ]
+            # Each tool continuation starts a new service interval. Only deduct
+            # elapsed time on the actual transport still holding a slot.
+            with store._lock:
+                active = dict(store.active_sends)
+            now = time.monotonic()
+            steps = []
+            for key, (op, deps) in graph.items():
+                duration = history[op]["conservative"]
+                if key in active:
+                    start, end = active[key]
+                    duration = max(0, min(start + duration, end) - now)
+                steps.append(resources.Step(key, duration, deps))
             estimate = resources.schedule(steps, store.service_slots, seconds - save)
             if estimate.status != "fits":
                 raise ValueError("Remaining parallel schedule: " + estimate.status)

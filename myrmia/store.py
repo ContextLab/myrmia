@@ -222,6 +222,7 @@ class Store:
         self._lookup_offers = {}
         self.service_slots = 1
         self._countdowns = {}
+        self.active_sends = {}
         self._sub_lock = threading.Lock()
         with self._lock:
             migrated = self._migrate_nullable_limits()

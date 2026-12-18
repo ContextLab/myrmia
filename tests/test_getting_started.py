@@ -69,7 +69,8 @@ class GettingStarted(unittest.TestCase):
                 outputs = ("OK", "BA", "PASS correct")
                 if route == "anthropic":
                     self.post.side_effect = [
-                        {"content": [{"type": "text", "text": s}]} for s in outputs
+                        {"stop_reason": "end_turn", "content": [{"type": "text", "text": s}]}
+                        for s in outputs
                     ]
                 else:
                     self.post.side_effect = [reply(s) for s in outputs]

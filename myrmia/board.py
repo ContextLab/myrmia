@@ -324,7 +324,12 @@ def _context(body, options=None):
 def draft(controller, body, *, directory=None):
     goal = body.get("goal")
     with submission.intake(
-        controller.store, "draft", goal, worker=body.get("worker"), **_context(body)
+        controller.store,
+        "draft",
+        goal,
+        worker=body.get("worker"),
+        has_project=directory is not None or bool(body.get("project")),
+        **_context(body),
     ) as session:
         # Older clients supplied only a flag or filenames to suppress advice.
         files = body.get("attachments", [])
@@ -344,7 +349,8 @@ def draft(controller, body, *, directory=None):
             if body.get("mode") == "page"
             else resources.minimum(exact=body.get("mode") == "exact")
         )
-        readers = 0
+        readers = allocation.discovery(session)
+        session.minimum += readers
         count = len(body.get("subtasks") or [])
         page = bool(body.get("mode") != "exact" and resources.page_request(goal or ""))
         session.minimum += 2 * count + int(page and body.get("mode") != "page")
@@ -433,6 +439,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         store,
         "preview" if preview else "submit",
         body.get("goal"),
+        has_project=directory is not None or bool(body.get("project")),
         **_context(body, kwargs.get("options")),
         **{
             k: body.get(k)
@@ -475,13 +482,43 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             if calls < 1:
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
+        discovery = allocation.discovery(session)
         if not preview and body.get("mode") != "page":
-            allocation.contract(session, text_only=False)
+            kind = allocation.contract(session, text_only=False)
+            if (
+                kind == "artifact"
+                and allocation.brief(body["goal"], session.files)[1] == "named file"
+            ):
+                name = component(allocation.named_file(body["goal"]))
+                if body.get("mode") == "exact":
+                    if name != body["filename"].strip():
+                        raise ValueError("Requested output filename differs from the exact check")
+                elif (
+                    name.startswith("child-")
+                    or name.casefold() in {f["path"].casefold() for f in session.files}
+                    or not name.lower().endswith(
+                        (
+                            ".txt",
+                            ".md",
+                            ".csv",
+                            ".json",
+                            ".py",
+                            ".html",
+                            ".css",
+                            ".js",
+                            ".xml",
+                            ".tsv",
+                        )
+                    )
+                ):
+                    raise ValueError("Choose a distinct, supported text output filename")
+                else:
+                    kwargs["reply_name"] = name
             estimate = submit(controller, data, True, **kwargs)
             allocation.decide(
                 session,
                 selected_worker(controller, body),
-                readers=estimate["sections"] + estimate["merges"],
+                readers=estimate["sections"] + estimate["merges"] + discovery,
                 parts=len(body.get("subtasks") or []),
                 exact=body.get("mode") == "exact",
                 manual=True,
@@ -498,7 +535,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             )
         if preview:
             result = submit(controller, data, True, **kwargs)
-            result["minimum"] += session.used
+            result["minimum"] += session.used + discovery
             session.event("preview", estimate=result)
             session.finish("preview")
         else:

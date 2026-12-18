@@ -168,7 +168,8 @@ class ReviewTests(unittest.TestCase):
 
 class DigestTests(unittest.TestCase):
     def setUp(self):
-        self.sc = Scenario()
+        # The test holds one in-flight consumer while another reader runs.
+        self.sc = Scenario(service_slots=2)
         self.addCleanup(self.sc.close)
         self.started = threading.Event()
         self.release = threading.Event()

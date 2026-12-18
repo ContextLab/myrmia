@@ -21,6 +21,8 @@ The board and `Job` accept up to 12 MB of text. Myrmia reads it into memory and 
 
 To pack across files by context fraction, reread early passages with later definitions, or scan every literal match, try the [experimental paged reader](paged.md).
 
+A supplied context size sets a ceiling. When a matching service reports a smaller active window, Myrmia uses the smaller value. It checks again for each worker, including the checker. A window that shrinks after planning can stop the run. Without a matching measurement, the explicit value still applies.
+
 ## Merge from the sections up
 
 Without overrides, Myrmia plans for up to 12,000 bytes per section, 1,152 bytes per summary and six children per merge. A smaller context can lower all three. The [book tutorial](tutorials.md#9-trace-a-relationship-across-the-oz-novels) uses tighter bounds. Pass this configuration as `Job(documents=options, ...)`.

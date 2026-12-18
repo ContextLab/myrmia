@@ -205,12 +205,8 @@ def _complete(
         minimum = resources.minimum(readers=readers, browser=True)
     if max_calls is not None and max_calls < minimum:
         raise ValueError(f"Allow at least {minimum} calls for generation and review")
-    need_read = bool(
-        project is not None
-        and kind == "text"
-        and not allocation.supplied(session)
-        and all(f["text"] for f in session.files)
-    )
+    need_read = allocation.discovery(session)
+    readers += need_read
     if need_read:
         minimum += 1
         session.event(
@@ -240,6 +236,8 @@ def _complete(
             "direct", reason="short question and complete text fit one reviewed assignment"
         )
         plan = False
+    if plan and allocation.protect_execution(session, selected, readers, page):
+        plan = False
     assessment = None
     if (
         plan
@@ -247,6 +245,9 @@ def _complete(
         and not session.files
         and not sole_model
         and router is None
+        and not allocation.samples(
+            session.store, allocation.identity(selected, session.store.service_slots, session)
+        )
         and not selected["provider"]
         and selected["endpoint"] in {OLLAMA, LM_STUDIO}
         and (max_calls is None or max_calls >= minimum + 2)
@@ -283,7 +284,7 @@ def _complete(
             ),
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
-        qualified = kind == "text" and (bool(readers) or allocation.supplied(session))
+        qualified = kind == "text" and (bool(readers - need_read) or allocation.supplied(session))
         try:
             draft = planning.draft(selected, prompt, text_only=True)
         except ValueError as exc:
@@ -322,7 +323,7 @@ def _complete(
                     session,
                     selected,
                     parts=len(draft["subtasks"]),
-                    readers=revised["sections"] + revised["merges"],
+                    readers=revised["sections"] + revised["merges"] + need_read,
                     eligible=qualified,
                 )
             except ValueError as exc:
