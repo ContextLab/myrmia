@@ -48,6 +48,13 @@ class Meter:
     def __call__(self, text):
         require(fits(text), "Prompt too large")
         schema = {"type": "array", "items": {"type": "string"}}
+        if self.constrained == "path":
+            schema = {
+                "type": "object",
+                "properties": {"start": {"type": "string"}, "moves": schema},
+                "required": ["start", "moves"],
+                "additionalProperties": False,
+            }
         if self.constrained in ("workspace", "joins"):
             number = {"type": "integer", "minimum": 0}
             pair = {"type": "array", "items": number, "minItems": 2, "maxItems": 2}

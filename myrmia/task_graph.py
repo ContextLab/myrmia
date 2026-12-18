@@ -653,6 +653,12 @@ class TaskGraph:
 
         return inspect(self).spec
 
+    def answer_question(self, *, worker, install=True):
+        """Translate an English endpoint question and check each applicable edition."""
+        from .task_question import answer_question
+
+        return answer_question(self, worker, install=install)
+
     def revise_query(self, request):
         """Stage a changed instruction against exactly these documents."""
         from .task_edition import revise

@@ -49,6 +49,48 @@ with TemporaryDirectory() as folder, Client(folder) as client:
    A formal goal uses Python verification by default. Request its Lean
    certificate explicitly with `graph.proof()`.
 
+## Start with an English question
+
+For a short question about the endpoints of an exact number of forward
+moves, use `answer_question` on a fresh unassigned graph. It asks a model
+to choose a starting name and ordered links using the question and the
+relation names found in the files. The first call consumes part of the
+same budget as the later path workers.
+
+```python
+from myrmia.task_prompts import PathWorker
+
+def ask(client, files, predict, fits):
+    question = "Starting at Quay, which stops can I reach after exactly four tram rides?"
+    graph = client.stage_query(question, files, project="tram")
+    worker = PathWorker(predict, fits=fits, max_calls=12)
+    result = graph.answer_question(worker=worker, install=False)
+    if result.clarification:
+        print(result.clarification)
+    for reading in result.readings:
+        print(reading.edition, reading.request, reading.answer)
+    return result
+```
+
+Use JSON arrays of `[edition, source, relation, target]` rows with positive
+integer editions. The first reply should be a JSON object with a string
+`start` and an ordered array of strings `moves`. The transport in
+`benchmarks/tram_trace.py` switches to the workspace schema for later calls.
+Inspect `result.prompt` and `result.reply` to review the translation.
+
+The controller checks for a single named start, known links and a matching
+move count after “exactly” (digits up to 32 or words one through twelve).
+Names in the path must be alphanumeric and start with a letter. A question
+can specify one edition. Otherwise Myrmia reports each available edition
+separately, up to eight. Each reading has a separate `graph_id` that can be
+reopened with `client.task_graph`. The original question stays unassigned.
+
+The model can still choose the wrong link or miss a condition. Inspect
+each generated request before relying on its meaning. Lean checks the
+answer against that request and the supplied records. The
+{download}`interactive tram run <../plans/small-worker/ten/tram.html>`
+shows the actual translation, model calls and Python fallback steps.
+
 ## Let the harness write each prompt
 
 The user provides the original request and input files once. Choose a worker

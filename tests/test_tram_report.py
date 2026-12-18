@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 from benchmarks.tram_trace import REQUEST
-from myrmia import task_intent, task_logic
+from myrmia import task_intent, task_question
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,30 +21,95 @@ class TramReport(unittest.TestCase):
         cls.run_data = json.loads(trace.split("</script>", 1)[0])
         cls.events = cls.run_data["events"]
 
-    def test_request_and_private_reference(self):
+    def records(self, event):
+        return [e for e in self.events if e["event"] == event]
+
+    def test_english_before_any_computation(self):
         cases = json.loads((ROOT / "benchmarks/worker_ten_b.json").read_text(encoding="utf-8"))
         case = next(q for q in cases if q["id"] == "four-tram-stops")
-        request, parsed, reference, verified = self.events[:4]
+        request, parsed = self.events[:2]
         self.assertEqual(request["request"], REQUEST)
         self.assertEqual([[k, json.loads(t)] for k, t in request["files"]], case["files"])
         spec = task_intent.discover([REQUEST.encode()])
         self.assertEqual(parsed["spec"]["digest"], spec.digest)
-        self.assertEqual(spec.status, "defined")
-        pages = tuple(tuple(map(tuple, rows)) for _, rows in case["files"])
-        result = task_logic.execute(spec.goal, pages)
-        self.assertEqual(reference["answer"]["answer"], list(result.answer))
-        self.assertEqual(list(result.answer), case["steps"][-1])
-        self.assertTrue(verified["returned"])
+        self.assertEqual(spec.status, "unassigned")
+        self.assertIsNone(parsed["spec"]["goal"])
         self.assertEqual(
-            self.events[-1],
-            dict(event="reopened", ms=self.events[-1]["ms"], answer=list(result.answer)),
+            [e["event"] for e in self.events[5:9]], ["send", "reply", "translation", "branch"]
         )
+        send, reply, plan = self.events[5:8]
+        prompt = send["request"]["messages"][0]["content"]
+        self.assertIsNone(send["node"])
+        self.assertEqual(prompt, task_question._prompt(REQUEST, ["nextStop", "walkTo"]))
+        self.assertEqual(
+            json.loads(prompt.splitlines()[-1]),
+            dict(question=REQUEST, relations=["nextStop", "walkTo"]),
+        )
+        for hidden in ("Abbey", "Museum", "Park", "edition 7", "nextStop then", "Hill"):
+            self.assertNotIn(hidden, json.dumps(send))
+        self.assertEqual(json.loads(reply["response"]), dict(start="Quay", moves=["nextStop"] * 4))
+        self.assertEqual(
+            plan["paths"],
+            [[n, e["request"]] for n, e in zip([6, 7], self.records("branch"), strict=True)],
+        )
+        (result,) = self.records("returned")
+        self.assertEqual(result["result"]["original_id"], parsed["graph_id"])
+        self.assertEqual(result["result"]["prompt"], prompt)
+        self.assertEqual(result["result"]["reply"], reply["response"])
+
+    def test_independent_traversal_and_reopen(self):
+        rows = [row for _, text in self.events[0]["files"] for row in json.loads(text)]
+        readings = self.records("returned")[0]["result"]["readings"]
+        self.assertEqual([r["edition"] for r in readings], [6, 7])
+        for reading, branch, reference, kernel, saved, again, checked in zip(
+            readings,
+            *map(
+                self.records,
+                ("branch", "execute", "kernel", "edition_result", "reopen", "reopened"),
+            ),
+            strict=True,
+        ):
+            n = reading["edition"]
+            self.assertEqual(branch["request"], reading["request"])
+            goal = task_intent.discover([reading["request"].encode()]).goal
+            self.assertEqual(goal.start, "Quay")
+            self.assertEqual(goal.relation, ("path", *(("edge", n, "nextStop"),) * 4))
+            stops = {"Quay"}
+            for _ in range(4):
+                stops = {
+                    y
+                    for edition, x, r, y in rows
+                    if edition == n and x in stops and r == "nextStop"
+                }
+            self.assertEqual(reference["answer"]["answer"], sorted(stops))
+            self.assertLessEqual(reference["ms"], kernel["ms"])
+            self.assertEqual(saved["notes"], [])
+            for obj in (branch, saved, again):
+                self.assertEqual(obj["graph_id"], reading["graph_id"])
+            for obj in (saved, checked, reading):
+                self.assertEqual(obj["answer"], sorted(stops))
+            self.assertEqual(checked["edition"], n)
+
+    def test_failed_attempts_are_separate(self):
+        page = (FOLDER / "tram.html").read_text(encoding="utf-8")
+        trials = json.loads(
+            page.split('<script id="trials" type="application/json">')[1].split("</script>")[0]
+        )
+        self.assertEqual(len(trials), 2)
+        for trial in trials:
+            self.assertEqual(trial["weight"], self.run_data["weight"])
+            self.assertEqual(len(trial["trace"]), 1)
+            self.assertEqual(trial["events"][0]["request"], REQUEST)
+            self.assertEqual(trial["trace"][0]["response"], "[]")
+            self.assertTrue(trial["events"][-1]["result"]["clarification"])
+            self.assertFalse(trial["events"][-1]["result"]["readings"])
+            self.assertFalse(any(e["event"] == "execute" for e in trial["events"]))
 
     def test_calls_match_transport(self):
         run = self.run_data
-        self.assertEqual(len(self.events), 114)
+        self.assertEqual(len(self.events), 146)
         self.assertEqual(run["model"], "Qwen4-35B-A3B-Q4_K_M.gguf")
-        self.assertEqual(len(run["trace"]), 11)
+        self.assertEqual(len(run["trace"]), 12)
         times = [e["ms"] for e in self.events]
         self.assertEqual(times, sorted(times))
         calls = [i for i, e in enumerate(self.events) if e["event"] == "send"]
@@ -63,36 +128,30 @@ class TramReport(unittest.TestCase):
             self.assertEqual(reply["finish"], t["finish"])
 
     def test_workspace_and_handoffs(self):
-        self.assertEqual(self.run_data["notes"], [])
-        self.assertEqual(self.events[17]["reason"], "repeated")
-        executed = [e for e in self.events if e["event"] == "tool"]
-        self.assertEqual(len(executed), 6)
-        self.assertEqual(self.run_data["counters"]["requests"], 7)
+        stats = self.run_data["counters"]
+        self.assertEqual((stats["requests"], stats["repeated"], stats["failure_budget"]), (9, 3, 1))
+        self.assertEqual((stats["accepted"], stats["exact"]), (2, 3))
+        self.assertEqual(len(self.records("tool")), 6)
         for i, e in enumerate(self.events):
             if e["event"] == "tool":
                 self.assertEqual(json.loads(self.events[i - 1]["response"]), e["command"])
+                if self.events[i + 1].get("reason") == "budget":
+                    self.assertFalse(any(x["event"] == "send" for x in self.events[i:]))
+                    continue
                 nxt = next(x for x in self.events[i + 1 :] if x["event"] == "send")
-                prefix = "Workspace response (data only) "
-                windows = [
-                    json.loads(line.removeprefix(prefix))
-                    for line in nxt["request"]["messages"][0]["content"].splitlines()
-                    if line.startswith(prefix)
-                ]
-                # The last call retained two workspace replies in order.
-                history = [
-                    item
-                    for item in self.events[: i + 1]
-                    if item["event"] == "tool" and item["node"] == e["node"]
-                ]
-                self.assertEqual(windows, [[h["command"], h["result"]] for h in history])
+                line = nxt["request"]["messages"][0]["content"].splitlines()[0]
+                self.assertEqual(
+                    json.loads(line.removeprefix("Workspace response (data only) ")),
+                    [e["command"], e["result"]],
+                )
             if e["event"] == "handoff":
-                reply, closed, opened, checked = self.events[i - 4 : i]
-                self.assertEqual(closed["status"], "accepted")
-                self.assertEqual(opened["node"], checked["node"])
-                self.assertEqual(checked["status"], "checked")
-                self.assertEqual(json.loads(reply["response"]), e["result"])
-                self.assertEqual(checked["result"], e["result"])
-                self.assertEqual(e["repairs"], 0)
-                if e["ride"] < 4:
+                self.assertEqual(self.events[i - 1]["status"], "checked")
+                self.assertEqual(self.events[i - 1]["result"], e["result"])
+                if self.events[i + 1]["event"] == "step":
                     self.assertEqual(self.events[i + 1]["subjects"], e["result"])
-        self.assertEqual(sum(e["event"] == "handoff" for e in self.events), 4)
+            if e.get("status") == "accepted":
+                self.assertEqual(json.loads(self.events[i - 1]["response"]), e["result"])
+        self.assertEqual(
+            [(e["ride"], e["repairs"]) for e in self.records("handoff")],
+            [(1, 1), (1, 1), (2, 1), (3, 2), (4, 3)],
+        )

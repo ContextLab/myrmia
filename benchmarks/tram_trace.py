@@ -1,4 +1,4 @@
-"""Record one controlled text request with the stock path worker and local Qwen."""
+"""Record an English question and its actual translation and execution by Myrmia."""
 
 from dataclasses import asdict
 from hashlib import sha256
@@ -10,15 +10,13 @@ import time
 
 from myrmia import Client
 from myrmia import task_edition as edition, task_logic as logic
+from myrmia import task_question
 from myrmia.task_context import Workspace
 from myrmia.task_prompts import PathWorker
 from . import small_worker as local
 from .prompt_quality import server
 
-REQUEST = (
-    "In edition 7, from Quay follow nextStop then nextStop then nextStop then nextStop "
-    "and return every endpoint."
-)
+REQUEST = "Starting at Quay, which stops can I reach after exactly four tram rides?"
 
 
 def capture(weight):
@@ -26,8 +24,12 @@ def capture(weight):
     files = next(c["files"] for c in cases if c["id"] == "four-tram-stops")
     docs = [(label, json.dumps(rows).encode()) for label, rows in files]
     meter = local.Meter()
-    meter.constrained = "workspace"
-    worker = PathWorker(meter, fits=local.fits, max_calls=12)
+
+    def predict(text):
+        meter.constrained = "path" if worker.space is None else "workspace"
+        return meter(text)
+
+    worker = PathWorker(predict, fits=local.fits, max_calls=12)
     events = []
     start = time.monotonic()
 
@@ -44,7 +46,11 @@ def capture(weight):
             if code is local.post.__code__:
                 fields = frame.f_locals
                 if fields["path"] == "v1/chat/completions":
-                    record("send", node=len(worker.space.nodes), request=fields["data"])
+                    record(
+                        "send",
+                        node=len(worker.space.nodes) if worker.space else None,
+                        request=fields["data"],
+                    )
             elif code is PathWorker._step.__code__:
                 f = frame.f_locals
                 record("step", ride=f["index"], subjects=f["subjects"], edge=f["edge"])
@@ -52,7 +58,21 @@ def capture(weight):
                 f = frame.f_locals
                 record("assign", role=f["role"], expected=f["expected"])
             return
-        if code is local.post.__code__:
+        if code is task_question._requests.__code__:
+            record("translation", paths=value[0], clarification=value[1])
+        elif (
+            code is edition.stage.__code__
+            and frame.f_back.f_code is task_question.answer_question.__code__
+        ):
+            record("branch", request=frame.f_locals["request"], graph_id=value.id)
+        elif code is edition.evaluate.__code__:
+            record(
+                "edition_result",
+                answer=value.answer,
+                graph_id=frame.f_locals["graph"].id,
+                notes=worker.space.notes,
+            )
+        elif code is local.post.__code__:
             f = frame.f_locals
             if f["path"] == "tokenize":
                 text = f["data"]["content"]
@@ -113,16 +133,16 @@ def capture(weight):
             with Client(folder) as client:
                 record("input", request=REQUEST, files=[(k, raw.decode()) for k, raw in docs])
                 graph = client.stage_query(REQUEST, docs, project="tram", block_size=48, fanout=2)
-                rid = graph.id
-                record("parsed", spec=asdict(graph.interpret()))
-                result = graph.evaluate(worker=worker, install=False)
-                record("returned", answer=result.answer)
+                record("parsed", spec=asdict(graph.interpret()), graph_id=graph.id)
+                result = graph.answer_question(worker=worker, install=False)
+                record("returned", result=asdict(result))
             with Client(folder) as client:
-                record("reopen")
-                again = client.task_graph(rid, project="tram").verified_result()
-                if again != result:
-                    raise ValueError("Saved result differs")
-                record("reopened", answer=again.answer)
+                for reading in result.readings:
+                    record("reopen", edition=reading.edition, graph_id=reading.graph_id)
+                    again = client.task_graph(reading.graph_id, project="tram").verified_result()
+                    if again.answer != reading.answer:
+                        raise ValueError("Saved result differs")
+                    record("reopened", edition=reading.edition, answer=again.answer)
         finally:
             sys.setprofile(previous)
     return dict(
@@ -132,7 +152,6 @@ def capture(weight):
         max_calls=worker.max_calls,
         events=events,
         counters=dict(worker.stats),
-        notes=worker.space.notes,
         trace=meter.records,
     )
 

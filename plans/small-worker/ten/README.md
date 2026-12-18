@@ -1,11 +1,23 @@
 # Ten more questions for the small-worker harness
 
 [Open the Qwen4-35B execution trace](tram.html) in a browser. On GitHub,
-download the HTML file first. This is a separate run of the same tram
-records starting with a controlled text request. It is excluded from the
-formal-goal comparisons below. The report includes each message, response,
-workspace request, handoff and final check. The JSON download contains the
-recorded events. To make a fresh capture with the same local setup, run
+download the HTML file first. This separate run starts with just the two
+tram files and the question “Starting at Quay, which stops can I reach
+after exactly four tram rides?” It is excluded from the formal-goal
+comparisons below.
+
+Qwen chose Quay and four `nextStop` moves. The question left the edition
+open, so Myrmia ran both. Edition 6 had no outgoing ride from Quay.
+Edition 7 returned Abbey, Museum and Park. Qwen supplied the first two
+ride results in edition 7. Python supplied the empty set in edition 6 and
+finished edition 7 when the shared 12 calls ran out. Lean checked each
+generated request and its answer. Matching “tram rides” to `nextStop`
+was a model judgment.
+
+The report includes each message, response, workspace request, handoff
+and final check. The JSON download contains the completed run. Expand
+the section under call 1 to inspect two separate earlier attempts that
+stopped at translation. To make a fresh capture with the same local setup, run
 `python3.12 -B -m benchmarks.tram_trace > tram-run.json` from the project
 root. The recorder observes the stock path worker without changing its
 prompts, decisions or answers.
