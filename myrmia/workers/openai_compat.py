@@ -26,6 +26,16 @@ def _request_bytes(messages, payload):
     # UTF-8 content once, keeping role, tool fields and framing overhead.
     def visible(m):
         content = m.get("content")
+        if isinstance(content, list):
+            from ..visual import FRAME_ALLOWANCE
+
+            # The model receives a frame, not its base64 transport encoding.
+            return len(json.dumps(dict(m, content=[])).encode()) + sum(
+                FRAME_ALLOWANCE
+                if block.get("type") == "image_url"
+                else len(json.dumps(block, ensure_ascii=False).encode())
+                for block in content
+            )
         if not isinstance(content, str):
             return len(json.dumps(m, ensure_ascii=False).encode())
         return len(content.encode()) + len(

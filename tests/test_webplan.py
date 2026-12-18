@@ -17,6 +17,41 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 
 class WebPlanTests(unittest.TestCase):
+    def test_screenshot_window(self):
+        from myrmia import browser, DocumentOptions
+
+        image = "PRIVATE_FRAME" * 2000
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "T " * 3000, screenshot=image)
+            ask("Judge", "Evaluate")
+            return True, "observed"
+
+        self.review.side_effect = check
+        worker = self.client.add_worker("vision", endpoint="http://127.0.0.1:1234/v1")
+        with (
+            patch("myrmia.visual.supports_images", return_value=True),
+            patch("myrmia.documents._get_json", return_value={}),
+        ):
+            for cap in (4096, 16384):
+                self.model.reset_mock()
+                self.model.side_effect = [
+                    reply(x)
+                    for x in (json.dumps(dict(functions=[], checks="Click")), PAGE, "plan", "PASS")
+                ]
+                run = self.client.submit_prompt(
+                    BRIEF, worker=worker, max_calls=12, documents=DocumentOptions(context=cap)
+                ).wait(5)
+                trace = run.submission_trace()
+                self.assertNotIn("PRIVATE_FRAME", json.dumps(trace))
+                if cap == 4096:
+                    self.assertEqual(self.model.call_count, 2)
+                    self.assertFalse(run.artifacts())
+                    self.assertTrue(any(e["kind"] == "context_stop" for e in trace["events"]))
+                else:
+                    self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                    self.assertIn(image, str(self.model.call_args_list[2].args[1]))
+
     def test_browser_wait_cannot_outlive_vision_probe(self):
         import threading
 

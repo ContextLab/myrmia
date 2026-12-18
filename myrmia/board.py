@@ -136,6 +136,8 @@ def output_name(body, files):
         body.get("instructions"),
         None if body.get("mode") == "exact" else body.get("check"),
     )
+    if problem := allocation.patch_conflict(required):
+        raise ValueError(problem)
     if extra := body.get("instructions"):
         goal += "\n\n" + extra
     if body.get("mode") == "exact":
@@ -147,8 +149,8 @@ def output_name(body, files):
     if body.get("mode") == "page" or resources.page_request(goal) or resources.html_output(name):
         allocation.check_page_outputs(name, required)
         if not resources.html_output(name):
-            # An export produced by the page is not the page itself.
-            return "index.html"
+            # Apply the same collision check to implicit and explicit names.
+            name = "index.html"
     else:
         for item in required:
             if item in allocation.UNSUPPORTED:

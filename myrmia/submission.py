@@ -494,8 +494,6 @@ class Submission:
             and not req.meta.get("section")
         ):
             req.meta["clarify"] = True
-        if req.meta.get("screenshot"):
-            return
         rid = self.row["run_id"]
         if rid and not planning:
             notes = [n["note"] for n in applicable_notes()]
@@ -509,6 +507,15 @@ class Submission:
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
         req.meta["refresh_window"] = lambda cap: active_window(worker, cap)
+        if req.meta.get("screenshot"):
+            # Browser observations have their own evidence. Retain the user
+            # revisions and window check without adding a file tool loop.
+            from .visual import FRAME_ALLOWANCE
+
+            limit = active_window(worker, int(self.request["options"].get("context") or 0))
+            req.meta["project_window"] = limit
+            self.event("context", role=role, window=limit, image_estimate=FRAME_ALLOWANCE)
+            return
         if not self.files and not self.request["options"].get("shared"):
             if not self.row["run_id"] or len(self.store.list_tasks(self.row["run_id"])) == 1:
                 limit = active_window(worker, int(self.request["options"].get("context") or 0))

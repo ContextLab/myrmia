@@ -1267,7 +1267,7 @@ class Controller:
                 planning = system.startswith(browser.PLAN)
                 aid = st.new_id("eval") + ("-review" if planning else "")
                 with self.store.atomic():
-                    if planning and st.exceeds_calls(self.store.get_run(rid), 2):
+                    if planning and not self.store.can_fund(rid, 2):
                         raise ValueError("Browser plan retry would consume the evaluation call.")
                     if not self.store.reserve(
                         rid, tid, aid, worker["id"], "verify", first["est_cost"]
@@ -1398,7 +1398,7 @@ class Controller:
                 raise ValueError("Enable the original chat worker to run tests.")
             if worker["provider"] and (allow_cloud is not True or run["cloud_budget"] is not None):
                 raise ValueError("Confirm provider billing for browser testing")
-            if st.exceeds_calls(run, 2):
+            if not self.store.can_fund(rid, 2):
                 raise ValueError("Two remaining calls are required for a new browser test.")
             slot = st.new_id("review") + "-review"
             self.store.set_run_status(rid, st.RUN_ACTIVE)
@@ -1805,7 +1805,7 @@ class Controller:
             not self.repair_limit
             or layout.get("projection_repaired")
             or not evidence.startswith("The requested point cloud collapses into a narrow line.")
-            or st.exceeds_calls(self.store.get_run(run["id"]), 4)
+            or not self.store.can_fund(run["id"], 4)
         ):
             return False
         matches = [
@@ -1854,7 +1854,7 @@ class Controller:
         with self.store.atomic():
             if self._closed(rid, tid):
                 return None
-            if st.exceeds_calls(self.store.get_run(rid), 2) or not self.store.reserve(
+            if not self.store.can_fund(rid, 2) or not self.store.reserve(
                 rid, tid, slot, worker["id"], "verify", worker["est_cost_per_call"]
             ):
                 self._block(task, run, "Insufficient budget for the new browser review")

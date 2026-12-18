@@ -5,6 +5,10 @@ import re
 
 from .workers.openai_compat import _get_json
 
+# Initial 1100 x 760 CSS frame at 14 pixels per patch, rounded up with
+# framing room. This is a planning estimate, not a tokenizer measurement.
+FRAME_ALLOWANCE = 4608
+
 # Never attach an image to a cloud, tunnel, custom endpoint or non-vision worker.
 LOCAL = {"http://127.0.0.1:1234/v1", "http://localhost:1234/v1"}
 

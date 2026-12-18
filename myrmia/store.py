@@ -688,12 +688,15 @@ class Store:
                     return cash if calls is None else min(calls, cash)
         return calls
 
+    def can_fund(self, rid, count):
+        available = self.available_calls(self.get_run(rid))
+        return available is None or available >= count
+
     def require_reopen_budget(self, rid):
         """Check a proposed revision inside its transaction, before invalidating prior work."""
         if self.has_submission(rid):
             required = len(self.unfinished(rid))
-            available = self.available_calls(self.get_run(rid))
-            if available is not None and required > available:
+            if not self.can_fund(rid, required):
                 raise ValueError(
                     f"Reopening this work needs {required} calls. Check the remaining budget before continuing."
                 )

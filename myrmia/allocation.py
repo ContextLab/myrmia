@@ -144,6 +144,13 @@ def discovery(session):
 UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}
 
 
+def patch_conflict(required):
+    """A patch may have its own filename. It cannot double as a modified project."""
+    if "patch" in required and set(required) - {"patch", "named file"}:
+        return "Unmet requirement: this route cannot supply both a patch and separate changed files or other artifacts."
+    return None
+
+
 def check_page_outputs(name, required):
     """A file downloaded by a page is distinct from an extra deliverable."""
     missing = [item for item in required if item in UNSUPPORTED or item == "patch"]
@@ -254,6 +261,8 @@ def output_problem(session, paths, root):
         return f"Unmet requirement: the requested file {expected} was not produced."
     patches = [p for p in paths if Path(p).suffix.lower() in (".patch", ".diff")]
     required = spec.get("outputs", [output])
+    if problem := patch_conflict(required):
+        return problem
     if "patch" in required or patches:
         for path in patches or paths:
             data = Path(root, path).read_text(errors="replace")

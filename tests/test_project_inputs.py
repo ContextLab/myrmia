@@ -934,6 +934,44 @@ class ProjectTests(unittest.TestCase):
             run.resume("Say more", max_calls=2)
         self.assertEqual(run.status, "completed")
 
+        from myrmia import browser
+
+        def check(source, criterion, ask, report, *args, **kw):
+            try:
+                browser._review_reply(ask, browser.PLAN, "plan", report)
+            except ValueError as error:
+                return None, str(error)
+            ask("Evaluate", "verdict")
+            return True, "OK"
+
+        rid = invoke(
+            "submit",
+            "Create a single HTML page",
+            "--worker",
+            "priced",
+            "--check",
+            "Shows hello",
+            "--max-calls",
+            "8",
+            "--cloud-budget",
+            "0.03",
+        )
+        self.post.side_effect = [
+            reply("<html>hello</html>"),
+            reply("invalid"),
+            reply('{"actions":[]}'),
+            reply("PASS"),
+        ]
+        with patch("myrmia.browser.check", side_effect=check):
+            run = self.client.run(rid).wait(4)
+            self.assertEqual(run.snapshot()["run"]["budget_charged"], 0.02)
+            self.assertEqual(run.status, "needs_test")
+            aid = next(
+                e["detail"]["attempt"] for e in run.events() if e["type"] == "test_requested"
+            )
+            with self.assertRaisesRegex(ValueError, "Two remaining"):
+                self.client._controller.test_candidate(run.id, aid)
+
     def test_cli_pinned_checked_submit_is_inspectable(self):
         from myrmia.cli import main
         from contextlib import redirect_stdout
@@ -1408,6 +1446,21 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         self.assertEqual(run.status, "completed", run.submission_trace()["run"]["error"])
         self.assertIn("a ending", str(self.post.call_args.args[1]))
 
+    def test_implicit_page_name_collision(self):
+        from myrmia import Job
+
+        job = Job(
+            "Create a single HTML page.",
+            self.worker,
+            "Test in a browser",
+            files={"index.html": "<html>Hi</html>"},
+            max_calls=3,
+        )
+        for action in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "distinct"):
+                action(job)
+        self.post.assert_not_called()
+
     def test_browser_budget_for_actual_output(self):
         from myrmia import Job
 
@@ -1861,6 +1914,19 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             "Can you provide a unified diff for main.py?",
         ):
             self.assertEqual(brief(goal, []), ("artifact", "patch"))
+
+    def test_patch_and_source_obligations(self):
+        from myrmia import Job
+
+        for goal in (
+            "Modify main.py and return the modified source as result.py. Include a patch.",
+            "Update main.py in place. Also give me a patch.",
+        ):
+            job = Job(goal, self.worker, "Correct", files={"main.py": "print(1)"}, max_calls=2)
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "patch"):
+                    action(job)
+        self.post.assert_not_called()
 
     def test_independent_output_requirements(self):
         from myrmia import Job
