@@ -70,6 +70,10 @@ def context(worker):
     """Prefer the active server window. An advertised model maximum can be much larger."""
     endpoint = (worker.get("endpoint") or "").replace("http://localhost:", "http://127.0.0.1:")
     from .submission import current
+    from .admission import metadata
+
+    def probe(url, timeout):
+        return metadata(_get_json, url, timeout=timeout, remaining=worker.get("_remaining"))
 
     def report(size, method):
         if session := current.get():
@@ -78,7 +82,7 @@ def context(worker):
 
     try:
         if endpoint == "http://127.0.0.1:1234/v1":
-            models = _get_json(endpoint[:-3] + "/api/v1/models", timeout=3)["models"]
+            models = probe(endpoint[:-3] + "/api/v1/models", timeout=3)["models"]
             for model in models:
                 if model["key"] == worker["model"]:
                     loaded = [
@@ -90,7 +94,7 @@ def context(worker):
                         "LM Studio" if loaded else "LM Studio fallback",
                     )
         if endpoint == "http://127.0.0.1:11434/v1":
-            for model in _get_json(endpoint[:-3] + "/api/ps", timeout=3)["models"]:
+            for model in probe(endpoint[:-3] + "/api/ps", timeout=3)["models"]:
                 if model["name"] == worker["model"]:
                     return report(int(model["context_length"]), "Ollama")
         if (
@@ -99,7 +103,7 @@ def context(worker):
             and endpoint.endswith("/v1")
             and endpoint not in ("http://127.0.0.1:11434/v1", "http://127.0.0.1:1234/v1")
         ):
-            props = _get_json(endpoint[:-3] + "/props", timeout=2)
+            props = probe(endpoint[:-3] + "/props", timeout=2)
             size = props["default_generation_settings"]["n_ctx"]
             if (
                 props.get("model_alias") == worker["model"]
@@ -111,7 +115,9 @@ def context(worker):
             from .servers import ssh_json
 
             try:
-                for row in ssh_json(endpoint, "api/ps", timeout=6)["models"]:
+                for row in metadata(
+                    ssh_json, endpoint, "api/ps", timeout=6, remaining=worker.get("_remaining")
+                )["models"]:
                     if row["name"] == worker["model"] and row.get("context_length"):
                         return int(row["context_length"])
             except (OSError, KeyError, TypeError, ValueError):

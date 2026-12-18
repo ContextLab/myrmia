@@ -922,6 +922,7 @@ function setupPlanner(form, workers) {
       }
       form.dataset.draft = plan.submission_id;
       form.dataset.readers = plan.readers ?? "";
+      form.dataset.browser = plan.browser ? "1" : "0";
       if (!current()) {
         form.dataset.used = plan.planning_calls;
         form.dataset.stale = "true";
@@ -1027,6 +1028,9 @@ function updateLimit() {
     (mode === "page"
       ? 12
       : Number($("#parts").closest("form").dataset.readers || 0) +
+        (mode === "exact"
+          ? 0
+          : Number($("#parts").closest("form").dataset.browser || 0)) +
         2 * count +
         (mode === "exact" ? 1 : 2));
   const limit = $("[name=max_calls]");

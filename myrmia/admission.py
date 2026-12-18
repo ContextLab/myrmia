@@ -8,6 +8,7 @@ bounded semaphore remains responsible for individual slots.
 
 from contextlib import contextmanager
 import os
+import http.client
 from pathlib import Path
 import threading
 
@@ -131,13 +132,25 @@ class Capacity:
                     os.fsync(fd)
                     try:
                         yield token
-                    except (TimeoutError, ConnectionResetError, ConnectionAbortedError):
+                    except (
+                        TimeoutError,
+                        ConnectionResetError,
+                        ConnectionAbortedError,
+                        BrokenPipeError,
+                        http.client.IncompleteRead,
+                    ):
                         # Never infer that closing the socket stopped the server.
                         raise
                     except Exception as exc:
                         if isinstance(
                             getattr(exc, "reason", None),
-                            (TimeoutError, ConnectionResetError, ConnectionAbortedError),
+                            (
+                                TimeoutError,
+                                ConnectionResetError,
+                                ConnectionAbortedError,
+                                BrokenPipeError,
+                                http.client.IncompleteRead,
+                            ),
                         ):
                             raise
                         os.ftruncate(fd, 0)
@@ -206,3 +219,17 @@ def bounded(operation, timeout, stopped=lambda: False):
         if done.done():
             return done.result()
         thread.join(min(left, 0.1))
+
+
+def metadata(call, *args, timeout, remaining=None, **kw):
+    """Bound metadata requests, including the body, by the same intake clock."""
+    if not remaining:
+        from .submission import current
+
+        session = current.get()
+        remaining = session.remaining if session else None
+    if remaining:
+        left = remaining()
+        if left is not None:
+            timeout = min(timeout, left)
+    return bounded(lambda: call(*args, timeout=timeout, **kw), timeout)

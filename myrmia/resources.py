@@ -13,6 +13,20 @@ SINGLE_PAGE = re.compile(
 )
 
 
+def page_request(goal):
+    """Do not treat an example, exclusion or request for advice as a build."""
+    if not SINGLE_PAGE.search(goal):
+        return False
+    if re.match(
+        r"(?i)^\s*(?:(?:please|just)\s+)*(?:explain|describe|review|is|what|how|do not|don't|never)\b",
+        goal,
+    ):
+        return bool(
+            re.search(r"(?i)(?:and|then|[.\n])\s*(?:build|create|deliver|write)\b[^.\n]*html", goal)
+        )
+    return True
+
+
 @dataclass(frozen=True)
 class Step:
     name: str

@@ -139,6 +139,7 @@ class PromptTests(unittest.TestCase):
         self.assertIn(behaviors, prompts[4])
         self.assertIn(design, prompts[4])
 
+    @patch("myrmia.documents.context", new=lambda worker: 32768)
     def test_html_repair_keeps_large_source_and_preserves_intact_version(self):
         original = (
             "<html><style>body{color:navy}</style><h1>Tides</h1>"
@@ -197,6 +198,7 @@ class PromptTests(unittest.TestCase):
                 client.ask("Create a single HTML page", plan=False)
             self.assertEqual(self.post.call_count, 1)
 
+    @patch("myrmia.documents.context", new=lambda worker: 32768)
     def test_stopped_browser_keeps_the_page_for_a_deliberate_redesign(self):
         original = "<html><style>h1{color:navy}</style><h1>Tides</h1>" + "A" * 9000 + "</html>"
         redesigned = "<html><button>Show chart</button></html>"

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .admission import metadata
 from .workers.openai_compat import _get_json, _post_json
 
 MARGIN = 128
@@ -20,7 +21,8 @@ INSTRUCTION = (
 class Budget:
     """Count evidence separately, then check the full chat request at each round."""
 
-    def __init__(self, worker, config):
+    def __init__(self, worker, config, remaining=None):
+        self.remaining = remaining or worker.get("_remaining")
         self.config = config
         self.server = None
         if (
@@ -45,7 +47,7 @@ class Budget:
     def active(self):
         window = self.config["context"]
         if self.server:
-            props = _get_json(self.server + "/props", timeout=5)
+            props = metadata(_get_json, self.server + "/props", timeout=5, remaining=self.remaining)
             if props.get("model_alias") != self.config["model"]:
                 raise ValueError("The loaded llama.cpp model changed. Replan the document.")
             active = props.get("default_generation_settings", {}).get("n_ctx")
@@ -61,18 +63,24 @@ class Budget:
     def count(self, text):
         if not self.server:
             return len(text.encode())
-        data = _post_json(
+        data = metadata(
+            _post_json,
             self.server + "/tokenize",
             dict(content=text, add_special=False, parse_special=True),
             timeout=10,
+            remaining=self.remaining,
         )
         return len(data["tokens"])
 
     def rendered(self, messages):
         if self.server:
-            text = _post_json(self.server + "/apply-template", dict(messages=messages), timeout=10)[
-                "prompt"
-            ]
+            text = metadata(
+                _post_json,
+                self.server + "/apply-template",
+                dict(messages=messages),
+                timeout=10,
+                remaining=self.remaining,
+            )["prompt"]
             return self.count(text) + 1  # Allow a leading BOS.
         return 64 + sum(32 + self.count(m["content"]) for m in messages)
 
@@ -274,7 +282,7 @@ def prepare(store, task, worker, notes, extra):
     from . import pages
 
     cfg = json.loads(task["paged"])
-    budget = Budget(worker, cfg)
+    budget = Budget(worker, cfg, lambda: store.remaining_time(task["run_id"]))
     meta = json.loads(task["document"] or "{}")
     rid = task["run_id"]
     evidence, reads = [], []

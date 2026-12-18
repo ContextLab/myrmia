@@ -48,10 +48,13 @@ def response(data):
         ],
     )
     finish = {
+        "end_turn": "stop",
+        "tool_use": "tool_calls",
+        "stop_sequence": "stop",
         "max_tokens": "length",
         "refusal": "content_filter",
         "model_context_window_exceeded": "length",
-    }.get(data.get("stop_reason"), "stop")
+    }.get(data.get("stop_reason"), "unknown")
     return dict(
         choices=[dict(message=message, finish_reason=finish)],
         usage=data.get("usage", {}),

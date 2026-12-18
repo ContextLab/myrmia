@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
 from . import store as st, visual, webplan
-from .resources import SINGLE_PAGE as _SINGLE_PAGE
+from .resources import page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
 __all__ = [
@@ -287,6 +287,10 @@ class Controller:
                 raise ValueError("Describe what to change in the completed work.")
             # Preserve completed work unless it consumes an input we are revising.
             unfinished = {tid for tid, t in tasks.items() if t["status"] != st.TASK_DONE}
+            if interactive:
+                # A scope clarification may affect every handoff. Recheck all
+                # branches under the same surviving limits.
+                unfinished = set(tasks)
             reopen = self.store.affected(tasks, unfinished | {target})
             for tid in reopen:
                 t = tasks[tid]
@@ -521,7 +525,7 @@ class Controller:
             and not task["expected"]
             and not task["check_cmd"]
             and worker_row["kind"] == "openai"
-            and _SINGLE_PAGE.search(task["goal"])
+            and page_request(task["goal"])
         )
         baseline, automatic = (
             self._page_baseline(task) if page and task["attempts_made"] else (None, False)
@@ -649,7 +653,7 @@ class Controller:
         ):
             if task["expected"]:
                 direct = artifacts.component(json.loads(task["expected"])["name"])
-            elif _SINGLE_PAGE.search(task["goal"]) and not task["check_cmd"]:
+            elif page_request(task["goal"]) and not task["check_cmd"]:
                 direct = "index.html"
                 prompt += (
                     "\nDeliver one complete, runnable standalone page, inline CSS and JS only. "
@@ -969,6 +973,22 @@ class Controller:
                     return
         if result is None or not result.ok:
             error = result.error if result else "worker produced no result"
+            if self.store.has_submission(run["id"]):
+                from . import submission
+
+                session = submission.load(self.store, run["id"])
+                if any(
+                    e["data"].get("role", {}).get("attempt") == attempt_id
+                    and str(e["data"].get("content", "")).startswith("wrote ")
+                    for e in session.events("tool_result")
+                ):
+                    paths = artifacts.save_version(self._run_dir(run["id"]), task, attempt_id, "")
+                    self.store.log_event(
+                        run["id"],
+                        task["id"],
+                        "artifact_version",
+                        dict(attempt=attempt_id, files=paths, partial=True),
+                    )
             self.store.mark_attempt_failed(attempt_id, error)
             self.store.release(attempt_id + "-review")
             if result and result.meta.get("retryable") is False:
@@ -1149,7 +1169,7 @@ class Controller:
             if (
                 repair
                 and path.name == "index.html"
-                and (task.get("reply_name") == "index.html" or _SINGLE_PAGE.search(task["goal"]))
+                and (task.get("reply_name") == "index.html" or page_request(task["goal"]))
             ):
                 previous, automatic = self._page_baseline(task, current=attempt)
                 if automatic:
@@ -1833,6 +1853,13 @@ class Controller:
                 tid = task["id"]
                 with self._inflight_lock:
                     if len(self._inflight) >= self.max_workers:
+                        break
+                    running = tuple(self._inflight)
+                if running and self.store.has_submission(rid):
+                    active = sum(
+                        bool(a and a["run_id"] == rid) for a in map(self.store.get_attempt, running)
+                    )
+                    if active >= self.store.service_slots:
                         break
                 with self.store.atomic():
                     if (

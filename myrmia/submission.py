@@ -38,6 +38,14 @@ def recover(store):
             if row["status"] != "received" or row["run_id"]:
                 continue
             item = load(store, row["id"])
+            if item.request["origin"] in ("ask", "direct-comparison"):
+                item.event(
+                    "interrupted",
+                    calls=item.used,
+                    reason="Stopped on controller restart. No automatic retry.",
+                )
+                item.finish("stopped")
+                continue
             if item.request["origin"] != "draft":
                 # Other processes may still be submitting through the CLI.
                 continue
@@ -345,6 +353,19 @@ class Submission:
             self.event(event, role=role, **data)
 
         req.meta["record"] = record
+
+        def authorized():
+            actual = self.store.get_worker(role["worker"])
+            return bool(
+                actual
+                and actual["enabled"]
+                and all(
+                    actual[k] == worker[k]
+                    for k in ("model", "provider", "endpoint", "est_cost_per_call")
+                )
+            )
+
+        req.meta["authorized"] = authorized
         if not planning:
             rid = self.row["run_id"]
             req.meta["remaining"] = lambda: self.store.remaining_time(rid, checkpoint=True)
@@ -388,13 +409,15 @@ class Submission:
                     req.prompt = (
                         "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
                     )
+        from .documents import context as active_window
+
+        worker = dict(worker, _remaining=req.meta.get("remaining"))
         if not self.files and not self.request["options"].get("shared"):
             if not self.row["run_id"] or len(self.store.list_tasks(self.row["run_id"])) == 1:
-                if limit := self.request["options"].get("context"):
-                    req.meta["project_window"] = int(limit)
-                    self.event("context", role=role, window=int(limit), files=0)
+                limit = int(self.request["options"].get("context") or 0) or active_window(worker)
+                req.meta["project_window"] = limit
+                self.event("context", role=role, window=limit, files=0)
                 return
-        from .documents import context as active_window
 
         goal = self.request["goal"]
         options = self.request["options"]
@@ -427,10 +450,28 @@ class Submission:
         room = size - len(req.prompt.encode()) - len(req.system.encode()) - tools - 1840
         if document or room < len(context.encode()) + 128:
             context = project.SHORT
+        if (
+            document
+            and rid
+            and not req.meta.get("section")
+            and self.store.get_task(role["task"])["parent_id"]
+            and goal not in req.prompt
+        ):
+            context += "\nOriginal brief (context only): " + goal
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         if self.files and not document:
             available = room - len(context.encode()) - 8
+            if (
+                options.get("has_project")
+                and not planning
+                and self.store.document_spare_calls(rid) == 0
+                and allocation.supplied(self)
+                and not allocation.supplied(self, available)
+            ):
+                raise ValueError(
+                    "Project evidence cannot fit before review and no further reads are affordable"
+                )
             if available >= 160:
                 context += "\n" + project.overview(
                     self.root, self.files, min(available, 3500 if planning else 1800)
@@ -448,6 +489,13 @@ class Submission:
                 + project.SHORT
                 + ("\nOriginal brief (context only): " + goal if goal not in req.prompt else "")
             )
+        if (
+            not planning
+            and self.store.document_spare_calls(rid) == 0
+            and len((context + "\nNo spare calls. Answer now or report missing evidence.").encode())
+            < room
+        ):
+            context += "\nNo spare calls. Answer now or report missing evidence."
         req.prompt += "\n\n" + context
 
         previous = set()

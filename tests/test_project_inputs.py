@@ -354,6 +354,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(events["tool_result"]["call"], events["send"]["call"])
         self.assertEqual(events["tool_result"]["tool_call_id"], "last")
         self.assertEqual(events["tool_result"]["content"], "wrote result.txt")
+        self.assertEqual(run.candidates()[0].read_text(), "draft")
+        self.assertFalse(run.artifacts())
         self.assertEqual(self.post.call_count, 1)
 
     def test_draft_includes_discovery_time_and_rejects_late_response(self):
@@ -384,7 +386,16 @@ class ProjectTests(unittest.TestCase):
     def test_paged_draft_uses_smaller_of_server_and_override(self):
         self.post.return_value = reply(PLAN)
         props = dict(model_alias="mock", default_generation_settings=dict(n_ctx=8192))
-        with patch("myrmia.paged._get_json", return_value=props) as lookup:
+
+        def count(url, payload, **kw):
+            if url.endswith("/apply-template"):
+                return dict(prompt="".join(m["content"] for m in payload["messages"]))
+            return dict(tokens=list(payload["content"]))
+
+        with (
+            patch("myrmia.paged._post_json", side_effect=count),
+            patch("myrmia.paged._get_json", return_value=props) as lookup,
+        ):
             for limit, expected in [(16384, 8192), (4096, 4096)]:
                 self.client._change(
                     "draft",
@@ -776,3 +787,58 @@ class ProjectTests(unittest.TestCase):
                     "draft", goal="B", worker=self.worker, draft_id=key, trace=True, max_calls=3
                 )
         self.assertEqual(self.post.call_count, 1)
+
+    def test_verified_finish_required(self):
+        for reason in ("error", "max_tokens", None):
+            self.post.side_effect = [reply("A"), reply("PASS", finish=reason)]
+            run = self.client.submit_prompt("Say A", worker=self.worker, plan=False).wait()
+            self.assertEqual(run.status, "failed")
+            self.assertFalse(run.artifacts())
+
+    def test_queue_rechecks_authorization(self):
+        import time
+
+        selected = self.client._store.get_worker(self.worker)
+        with self.client._controller.transport_slot(selected, 3, lambda: False):
+            run = self.client.submit_prompt("Say A", worker=self.worker, plan=False)
+            self.client.step()
+            time.sleep(0.04)
+            self.client.configure_worker(self.worker, enabled=False)
+        self.assertEqual(run.wait(3).status, "failed")
+        self.post.assert_not_called()
+
+    def test_two_call_inline_source_is_not_just_an_index(self):
+        self.post.side_effect = [reply("AMBER"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(
+                "What is the last word?",
+                files={"short.txt": "x " * 1024 + "AMBER"},
+                worker=self.worker,
+                max_calls=2,
+                plan=False,
+            ),
+            "AMBER",
+        )
+        for call in self.post.call_args_list:
+            self.assertIn("AMBER", str(call.args[1]["messages"]))
+
+    def test_one_slot_siblings_get_distinct_windows(self):
+        from myrmia import Job
+        import time
+
+        def send(url, payload, **kw):
+            time.sleep(0.31)
+            return reply("PASS" if "acceptance checker" in str(payload) else "A")
+
+        self.post.side_effect = send
+        job = Job(
+            "Compare both lists",
+            self.worker,
+            "verify",
+            max_calls=8,
+            deadline=4,
+            subtasks=[dict(goal="Read " + i, check="accurate") for i in "abc"],
+        )
+        run = self.client.submit(job).wait(6)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 8)

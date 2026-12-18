@@ -6,6 +6,7 @@ speak the OpenAI /v1/chat/completions dialect. Myrmia supplies the tool loop
 runtime handles Metal/CUDA.
 """
 
+import http.client
 import json
 from contextlib import nullcontext
 import uuid
@@ -435,6 +436,12 @@ class OpenAICompatWorker(Worker):
                         share = allowance()
                         if share is not None:
                             remaining = min(remaining, share)
+                    if not request.meta.get("authorized", lambda: True)():
+                        return WorkerResult(
+                            ok=False,
+                            error="Worker changed or disabled while queued",
+                            meta={"retryable": False},
+                        )
                     cutoff = time.monotonic() + remaining
                     if (
                         remaining <= 0
@@ -507,6 +514,19 @@ class OpenAICompatWorker(Worker):
                     record("transport_error", call=cid, error="TimeoutError")
                 return WorkerResult(
                     ok=False, error=f"TimeoutError: {exc}", meta={"retryable": False}
+                )
+            except (
+                http.client.IncompleteRead,
+                BrokenPipeError,
+                ConnectionResetError,
+                ConnectionAbortedError,
+            ) as exc:
+                if record:
+                    record("transport_error", call=cid, error=type(exc).__name__)
+                return WorkerResult(
+                    ok=False,
+                    error="Interrupted transport, occupancy unknown",
+                    meta={"retryable": False},
                 )
             except urllib.error.HTTPError as exc:
                 if record:
@@ -650,6 +670,14 @@ class OpenAICompatWorker(Worker):
                 )
                 return WorkerResult(
                     ok=False, error=error, meta={"retryable": False, "finish_reason": finish}
+                )
+            if (
+                record
+                and finish != "stop"
+                and not (finish == "tool_calls" and msg.get("tool_calls"))
+            ):
+                return WorkerResult(
+                    ok=False, error=f"Incomplete model turn ({finish})", meta={"retryable": False}
                 )
             tool_calls = msg.get("tool_calls")
             if not tool_calls:

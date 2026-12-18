@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from pathlib import Path
 from collections.abc import Mapping
 from os import PathLike
@@ -141,14 +140,7 @@ def _complete(
         raise ValueError("Allow at least two calls for a reviewed answer")
     if check is not None and (not isinstance(check, str) or not check.strip()):
         raise ValueError("Specify nonempty review criteria")
-    page = format == "html" or (
-        format == "auto"
-        and re.search(
-            r"\bsingle[- ](?:(?:standalone|offline|self[- ]contained) )?html (?:page|file)\b",
-            prompt,
-            re.I,
-        )
-    )
+    page = format == "html" or (format == "auto" and resources.page_request(prompt))
     if page_data is not None and (not page or files):
         raise ValueError("Use page_data with an HTML prompt and no document inputs")
     encoded = webplan.encode_data(page_data) if page_data is not None else None
@@ -213,6 +205,19 @@ def _complete(
         minimum = resources.minimum(readers=readers, browser=True)
     if max_calls is not None and max_calls < minimum:
         raise ValueError(f"Allow at least {minimum} calls for generation and review")
+    need_read = bool(
+        project is not None
+        and kind == "text"
+        and not allocation.supplied(session)
+        and all(f["text"] for f in session.files)
+    )
+    if need_read:
+        minimum += 1
+        session.event(
+            "discovery", minimum=minimum, reason="source ranges absent from initial handoff"
+        )
+        if max_calls is not None and max_calls < minimum:
+            raise ValueError("Insufficient calls to inspect remaining project ranges before review")
     session.minimum = minimum
     # A fully supplied short question can use the reviewed answer path directly.
     # Skip discretionary planning in a cold serial queue, preserving explicit work.
@@ -327,16 +332,6 @@ def _complete(
                 session.event("discarded_plan", reason=str(exc))
             if selected_parts:
                 body = proposed
-    if (
-        not page
-        and not readers
-        and session.files
-        and kind == "text"
-        and not allocation.supplied(session)
-        and body["max_calls"] == 2
-        and not any(not f["text"] for f in session.files)
-    ):
-        raise ValueError("Insufficient calls to inspect remaining project ranges before review")
     if adaptive:
         session.event(
             "page_reservation", minimum=resources.planned_page(), available_calls=max_calls

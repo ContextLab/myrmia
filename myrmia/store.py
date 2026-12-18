@@ -227,6 +227,7 @@ class Store:
             migrated = self._migrate_nullable_limits()
             self._conn.executescript(SCHEMA)
             self._conn.executescript(pages.SCHEMA)
+            self._ensure_column("time_checkpoints", "monotonic", "REAL")
             self._ensure_column("tasks", "paged", "TEXT")
             self._ensure_column("workers", "est_cost_per_call", "REAL")
             self._ensure_column("workers", "provider", "TEXT")
@@ -578,17 +579,21 @@ class Store:
             left = expiry - now
             if key not in self._countdowns:
                 saved = self._conn.execute(
-                    "SELECT at,residual FROM time_checkpoints WHERE run_id=? AND expiry=?", key
+                    "SELECT at,residual,monotonic FROM time_checkpoints WHERE run_id=? AND expiry=?",
+                    key,
                 ).fetchone()
                 if saved:
                     left = min(left, saved[1]) if now >= saved[0] else 0
+                    if saved[2] is not None:
+                        left = min(left, saved[1] - (mono - saved[2])) if mono >= saved[2] else 0
             else:
                 left = min(left, self._countdowns[key] - mono)
             self._countdowns[key] = mono + left
             if checkpoint:
                 with self.atomic():
                     self._conn.execute(
-                        "INSERT OR REPLACE INTO time_checkpoints VALUES(?,?,?,?)", (*key, now, left)
+                        "INSERT OR REPLACE INTO time_checkpoints VALUES(?,?,?,?,?)",
+                        (*key, now, left, mono),
                     )
             return left
 
@@ -596,7 +601,7 @@ class Store:
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
-                """SELECT t.id,t.parent_id,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
+                """SELECT t.id,t.parent_id,t.digest,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
                    t.document IS NOT NULL AS reader,t.page_plan,a.id AS attempt,a.kind
                    FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
                    AND a.status IN ('reserved','dispatched')
@@ -609,6 +614,8 @@ class Store:
         for row in rows:
             groups.setdefault(row["id"], []).append(row)
             children.setdefault(row["parent_id"], set()).add(row["id"])
+            if row["digest"]:
+                children.setdefault(row["id"], set()).add(row["digest"])
         routes = {}
         for tid, rows in groups.items():
             row = rows[0]
@@ -642,7 +649,7 @@ class Store:
             routes[tid] = ops
         graph = {}
         for tid, ops in routes.items():
-            deps = tuple(routes[c][-1][0] for c in sorted(children.get(tid, ())) if routes[c])
+            deps = tuple(routes[c][-1][0] for c in sorted(children.get(tid, ())) if routes.get(c))
             for key, role in ops:
                 graph[key] = (role, deps)
                 deps = (key,)

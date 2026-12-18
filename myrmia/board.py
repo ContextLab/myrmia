@@ -227,7 +227,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             not reply_name
             and not scripted
             and body.get("mode") != "exact"
-            and resources.SINGLE_PAGE.search(goal)
+            and resources.page_request(goal)
         ):
             reply_name = "index.html"
         if reply_name:
@@ -346,7 +346,7 @@ def draft(controller, body, *, directory=None):
         )
         readers = 0
         count = len(body.get("subtasks") or [])
-        page = bool(body.get("mode") != "exact" and resources.SINGLE_PAGE.search(goal or ""))
+        page = bool(body.get("mode") != "exact" and resources.page_request(goal or ""))
         session.minimum += 2 * count + int(page and body.get("mode") != "page")
         if files and body.get("mode") != "page":
             # The actual criterion can change in the editor. Price an initial
@@ -423,6 +423,7 @@ def draft(controller, body, *, directory=None):
             result.update(submission_id=session.id, planning_calls=session.used)
             if body.get("show_cost"):
                 result["readers"] = readers
+                result["browser"] = page
         return result
 
 
@@ -475,9 +476,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
         if not preview and body.get("mode") != "page":
-            allocation.contract(
-                session, text_only=body.get("mode") != "exact" and bool(session.files)
-            )
+            allocation.contract(session, text_only=False)
             estimate = submit(controller, data, True, **kwargs)
             allocation.decide(
                 session,

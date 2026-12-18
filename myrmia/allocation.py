@@ -16,15 +16,26 @@ def brief(goal, files):
     instruction = re.sub(r"(?i)\b(?:do not|don't|never)\b[^.\n,]*[.,]?", "", goal).strip()
     lead = instruction.splitlines()[0] if instruction else ""
     lead = re.sub(r"(?i)^(?:(?:can|could|will|would) you |please )+", "", lead)
+    if (
+        any(not f["text"] for f in files)
+        and re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", instruction)
+        and not re.search(
+            r"(?i)\b(?:how (?:do|can|would)|ignore|exclude|without reading)\b", instruction
+        )
+    ):
+        return "binary", "reading a binary attachment"
     if re.match(
         r"(?i)(?:explain|review|suggest|advise|describe|how (?:can|do|would) (?:I|we))\b", lead
-    ) and not re.search(
-        r"(?i)(?:\band\b|[.\n])\s*(?:also\s+)?(?:provide|return|deliver|create|build|save|write)\b",
-        instruction,
     ):
-        return "text", "reviewed response"
+        secondary = re.search(
+            r"(?i)(?:\band\b|\bthen\b|[.\n,])\s*(?:also\s+)?((?:provide|return|deliver|create|build|save|write|patch|fix|modify|implement)\b.*)",
+            instruction,
+        )
+        if not secondary:
+            return "text", "reviewed response"
+        lead = secondary[1]
     if re.search(
-        r"(?i)\b(?:save|write|output|return|deliver)\b[^.\n]*\b(?:as|to|in)\s+[`'\"]?[\w-]+\.\w+\b",
+        r"(?i)\b(?:save|write|output|return|deliver|create)\b[^.\n]*\b(?:as|to)\s+[`'\"]?[\w-]+\.\w+\b",
         instruction,
     ):
         return "artifact", "named file"
@@ -73,7 +84,7 @@ def brief(goal, files):
     return "unknown", "scope needs inspection"
 
 
-def supplied(session):
+def supplied(session, room=1800):
     """Use the same rendered range inventory as the actual small-file handoff."""
     from . import project
 
@@ -81,7 +92,13 @@ def supplied(session):
         return True
     if not all(f["text"] for f in session.files):
         return False
-    data = json.loads(project.overview(session.root, session.files, 1800))
+    if session.request["origin"] == "ask" and not session.request["options"].get("has_project"):
+        # The classic inline text path renders complete workspace files on
+        # both producer and review turns up to the document tree threshold.
+        return sum(f["size"] + len(f["path"].encode()) + 16 for f in session.files) <= 7900
+    if room < 160:
+        return False
+    data = json.loads(project.overview(session.root, session.files, min(1800, room)))
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
     }
