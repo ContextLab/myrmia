@@ -350,7 +350,9 @@ def check_revision(session, text):
                 )
         if selected:
             named = selected
-            session.event("source_selection", files=sorted(selected))
+            session.event(
+                "source_selection", files=sorted(selected), changed=selected != prior_files
+            )
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return
@@ -359,7 +361,7 @@ def check_revision(session, text):
                 session.root, session.files, 1800, project.selection(session)
             )
             missing = set(project.unseen(session.files, overview, text)) & named
-            reads = session.events("source_read")
+            reads = session.current_source_events("source_read")
             if missing and (
                 session.store.discovery_pending(run["id"])
                 or not reads
@@ -539,7 +541,9 @@ def check_isolation(session, worker):
     """An isolated waiter cannot advance the queue whose time it would use."""
     if session and worker:
         busy, unknown = commitments(session, worker, timed_only=True)
-        if congested(session, busy, unknown):
+        # The isolated caller cannot advance any earlier queued job, even
+        # when another physical lane is available.
+        if busy or unknown:
             raise ValueError(
                 "An earlier job has reserved this service. Wait for the queue or use submit_prompt and wait()."
             )
@@ -660,31 +664,23 @@ def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, wri
     session.minimum = resources.minimum(**session.work)
 
 
-def congested(session, busy, unknown):
-    slots = session.store.service_slots
-    return resources.first_free(slots, busy) > 0 or unknown >= slots
-
-
 def protect_execution(session, worker, readers, browser, *, adaptive=False):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
     busy, unknown = commitments(session, worker)
     # A synchronous optional draft runs before the queue can advance, even
     # if the earlier producer has not yet acquired the physical slot.
-    if congested(session, busy, unknown):
+    if busy or unknown:
         session.event("direct", reason="preserve earlier queued work before optional planning")
         return True
     if remaining is None:
         return False
     history = samples(session.store, identity(worker, session.store.service_slots, session))
     roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
-    delay = resources.first_free(session.store.service_slots, busy)
-    if not all(role in history for role in roles) and not busy:
+    if not all(role in history for role in roles):
         return False
-    execution = (
-        delay
-        + sum(history.get(role, {}).get("conservative", 0) for role in roles)
-        + resources.save_allowance(remaining)
+    execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
+        remaining
     )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     skip = draft is None or execution + draft >= remaining

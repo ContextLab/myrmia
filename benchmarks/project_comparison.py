@@ -31,7 +31,9 @@ def validate(rows):
 
 def direct(client, worker, goal, folder, *, calls=16, seconds=600):
     """Use the product's own file tools, accounting, context rules and HTTP transport."""
-    with submission.intake(client._store, "direct-comparison", goal, worker=worker) as session:
+    with submission.intake(
+        client._store, "direct-comparison", goal, worker=worker, has_project=True
+    ) as session:
         session.limits(*board.limits(dict(max_calls=calls, deadline=seconds)))
         selected = board.selected_worker(client._controller, dict(worker=worker))
         session.select(selected, False, True)

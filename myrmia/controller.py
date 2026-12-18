@@ -411,9 +411,16 @@ class Controller:
                 raise ValueError("Authorize remote calls before continuing")
             if run["status"] == st.RUN_COMPLETED and not note:
                 raise ValueError("Describe what to change in the completed work.")
+            from . import submission, allocation
+
+            item = submission.load(self.store, rid)
+            if item and not interactive and target == run["root_task_id"]:
+                allocation.check_revision(item, note)
+            refreshed = item.events("source_workspaces") if item else []
+            changed = item and item.source_version() > (refreshed[-1]["id"] if refreshed else 0)
             # Preserve completed work unless it consumes an input we are revising.
             unfinished = {tid for tid, t in tasks.items() if t["status"] != st.TASK_DONE}
-            if interactive:
+            if interactive or changed:
                 # A scope clarification may affect every handoff. Recheck all
                 # branches under the same surviving limits.
                 unfinished = set(tasks)
@@ -430,13 +437,6 @@ class Controller:
                 ):
                     raise ValueError("Enable the original board worker before continuing.")
             if not interactive:
-                from . import submission
-
-                item = submission.load(self.store, rid)
-                if item and target == run["root_task_id"]:
-                    from .allocation import check_revision
-
-                    check_revision(item, note)
                 if item and any(e["data"]["denied"] for e in item.events("response")):
                     raise ValueError(
                         "The requested action was denied. Submit a new request to change scope."
@@ -453,7 +453,7 @@ class Controller:
                 self.store.log_event(rid, tid, "continued", dict(previous=tasks[tid]["status"]))
                 status = (
                     st.TASK_REPAIR
-                    if not interactive and prior and tasks[tid]["attempts_made"]
+                    if not interactive and not changed and prior and tasks[tid]["attempts_made"]
                     else st.TASK_READY
                 )
                 self.store.set_task_status(
@@ -461,6 +461,18 @@ class Controller:
                 )
             # Roll back the whole transition, including any pending answer, on a shortfall.
             self.store.require_reopen_budget(rid)
+            if changed:
+                # Folder inputs live in the submission snapshot. Workspaces
+                # contain only derived files, including prior child handoffs.
+                for tid in reopen:
+                    if tasks[tid]["workspace"]:
+                        fresh = tempfile.mkdtemp(dir=self._run_dir(rid), prefix="revision-")
+                        self.store._conn.execute(
+                            "UPDATE tasks SET workspace=? WHERE id=?", (fresh, tid)
+                        )
+                item.event(
+                    "source_workspaces", tasks=sorted(reopen), selection=item.source_version()
+                )
             if note:
                 self.store.add_guidance(rid, note, target)
 
@@ -703,7 +715,7 @@ class Controller:
             # The current running task already appears once in this inventory.
             if (
                 self.store.has_submission(run["id"])
-                and kind in ("solve", "repair", "integrate")
+                and kind in ("solve", "repair", "integrate", "plan")
                 and task["attempts_made"]
             ):
                 latest = self.store.get_run(run["id"])
@@ -715,6 +727,25 @@ class Controller:
                         for a in self.store.list_attempts(run["id"])
                     )
                     if len(held) - outstanding > available:
+                        if planning and len(held) - outstanding - 1 <= available:
+                            from . import submission
+
+                            session = submission.load(self.store, run["id"])
+                            if session and session.request["origin"] == "ask":
+                                self.store.log_event(
+                                    *args,
+                                    "plan_fallback",
+                                    {
+                                        "reason": "Preserve generation and browser checks before a planning retry"
+                                    },
+                                )
+                                webplan.install(
+                                    self.store,
+                                    task,
+                                    dict(functions=[], checks="", decision="fallback"),
+                                )
+                                self.store.set_task_status(task["id"], st.TASK_READY)
+                                return None
                         self._block(
                             task, run, "No remaining calls for a retry with all required checks"
                         )

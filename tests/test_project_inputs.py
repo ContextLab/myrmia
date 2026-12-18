@@ -1047,6 +1047,103 @@ class ProjectTests(unittest.TestCase):
             advice.assert_not_called()
         self.assertEqual(self.post.call_count, 1)
 
+    def selection_folder(self):
+        folder = self.root.parent / "switch"
+        folder.mkdir()
+        (folder / "a.txt").write_text("ALPHAMARKER")
+        (folder / "b.txt").write_text("BETAMARKER")
+        return folder
+
+    def test_selection_reprices_children(self):
+        from myrmia import Job
+
+        self.post.side_effect = [
+            reply(t) for t in ("ALPHAMARKER", "PASS") * 2 + ("BETAMARKER", "PASS") * 2
+        ]
+        job = Job(
+            "Use only a.txt. What is its last word?",
+            self.worker,
+            "Accurate",
+            subtasks=[dict(goal="Extract first line", check="Confirm")],
+            project=self.selection_folder(),
+            max_calls=4,
+        )
+        run = self.client.submit(job).wait(4)
+        self.assertEqual(run.status, "completed")
+        with self.assertRaisesRegex(ValueError, "needs 4 calls"):
+            run.resume("Use only b.txt instead.", max_calls=2)
+        self.assertEqual(run.artifacts()[0].read_text(), "ALPHAMARKER")
+        run.resume("Use only b.txt instead.", max_calls=4).wait(4)
+        self.assertEqual(run.status, "completed")
+        self.assertEqual(self.post.call_count, 8)
+        for call in self.post.call_args_list[4:]:
+            self.assertIn("BETAMARKER", str(call))
+            self.assertNotIn("ALPHAMARKER", str(call))
+
+    def test_selection_notes(self):
+        self.post.side_effect = [
+            reply(t)
+            for t in (
+                'MYRMIA {"note":"ALPHAMARKER"}',
+                'MYRMIA {"question":"Which source?"}',
+                'MYRMIA {"notes":0}',
+                "BETAMARKER",
+                "PASS",
+            )
+        ]
+        run = self.client.submit_prompt(
+            "Use only a.txt. What is its last word?",
+            project=self.selection_folder(),
+            worker=self.worker,
+            plan=False,
+            max_calls=5,
+        ).wait(4)
+        q = run.submission_trace()["pending"][0]["id"]
+        run.respond(q, "Use only b.txt instead.").wait(4)
+        self.assertEqual(run.status, "completed")
+        self.assertTrue(any(e["kind"] == "note" for e in run.submission_trace()["events"]))
+        for call in self.post.call_args_list[2:]:
+            self.assertNotIn("ALPHAMARKER", str(call))
+
+    def test_selection_control(self):
+        from benchmarks.project_comparison import direct
+
+        self.post.return_value = dict(reply("ALPHAMARKER"), model="mock")
+        direct(
+            self.client,
+            self.worker,
+            "Use only a.txt. What is its last word?",
+            self.selection_folder(),
+            calls=2,
+        )
+        self.assertIn("ALPHAMARKER", str(self.post.call_args))
+        self.assertNotIn("BETAMARKER", str(self.post.call_args))
+
+    def test_cold_multislot(self):
+        from myrmia import Job
+
+        with Client(self.root.parent / "multislot", service_slots=2) as client:
+            wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            a = client.submit(
+                Job(
+                    "Say Alpha",
+                    wid,
+                    "ok",
+                    subtasks=[dict(goal=i, check="ok") for i in "xy"],
+                    deadline=2,
+                    max_calls=6,
+                )
+            )
+            with self.assertRaisesRegex(ValueError, "earlier"):
+                client.ask("Say Bravo", worker=wid, deadline=4, plan=False, max_calls=2)
+            b = client.submit_prompt("Say Bravo", worker=wid, deadline=4, max_calls=3)
+            self.post.assert_not_called()
+            self.post.side_effect = lambda url, payload, **kw: reply(
+                "PASS" if "acceptance checker" in str(payload) else "answer"
+            )
+            self.assertEqual(b.wait(4).status, "completed")
+            self.assertEqual(a.status, "completed")
+
     def test_cold_queue(self):
         self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("Bravo"), reply("PASS")]
         a = self.client.submit_prompt(

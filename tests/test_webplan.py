@@ -17,6 +17,35 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 
 class WebPlanTests(unittest.TestCase):
+    def test_retry_preserves_page(self):
+        from myrmia import browser
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask(browser.JUDGE, "Clicked Go")
+            return True, "Tested"
+
+        self.review.side_effect = check
+        self.model.side_effect = [
+            OSError("temporary failure"),
+            reply(PAGE),
+            reply("actions"),
+            reply("PASS"),
+        ]
+        with patch("myrmia.documents._get_json", return_value={}):
+            run = self.client.submit_prompt(BRIEF, worker=self.worker, max_calls=12)
+            run.halt()
+            run.resume(max_calls=4, deadline=60).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.model.call_count, 4)
+        self.assertEqual(
+            sum(
+                e["kind"] == "send" and e["data"]["role"]["kind"] == "plan"
+                for e in run.submission_trace()["events"]
+            ),
+            1,
+        )
+
     def test_optional_page_plan_too_large(self):
         from myrmia import browser, DocumentOptions
 

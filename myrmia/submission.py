@@ -36,7 +36,13 @@ def guide(store, rid, note, task_id=None):
     with store.atomic():
         run = store.get_run(rid)
         if run and (not task_id or task_id == run["root_task_id"]):
-            allocation.check_revision(load(store, rid), note)
+            item = load(store, rid)
+            before = item.source_version() if item else 0
+            allocation.check_revision(item, note)
+            if item and item.source_version() != before and store.list_attempts(rid):
+                raise ValueError(
+                    "Use resume on a stopped run to change sources and recheck all assignments."
+                )
         return store.add_guidance(rid, note, task_id)
 
 
@@ -162,6 +168,16 @@ class Submission:
                     (self.id, kind, kind),
                 )
             ]
+
+    def source_version(self):
+        return max(
+            (e["id"] for e in self.events("source_selection") if e["data"].get("changed")),
+            default=0,
+        )
+
+    def current_source_events(self, kind):
+        version = self.source_version()
+        return [event for event in self.events(kind) if event["id"] > version]
 
     def pending(self):
         pending = {}
@@ -326,7 +342,10 @@ class Submission:
                 prior.event("successor", id=self.id, origin=self.request["origin"])
                 prior.finish("accepted" if self.request["origin"] == "submit" else "superseded")
             for note in (
-                prior.events("note") if prior.request["goal"] == self.request["goal"] else []
+                prior.current_source_events("note")
+                if prior.request["goal"] == self.request["goal"]
+                and project.selection(prior) == project.selection(self)
+                else []
             ):
                 self.event("note", **note["data"])
 
@@ -602,7 +621,7 @@ class Submission:
                 t["id"] for t in self.store.list_tasks(parent_id=role["task"])
             }
             pages = []
-            for entry in reversed(self.events("workspace")):
+            for entry in reversed(self.current_source_events("workspace")):
                 data = entry["data"]
                 result = data["result"]
                 if selected_files and result.get("id") not in selected_files:
@@ -652,7 +671,7 @@ class Submission:
                 context += f"\n{len(self.files)} files available by index."
         if not planning and (self.store.discovery_pending(rid) or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
-        if notes := self.events("note"):
+        if notes := self.current_source_events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
             if len((context + last).encode()) < room:
                 context += last

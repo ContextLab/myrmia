@@ -269,7 +269,7 @@ def command(session, role, obj):
         start = obj["notes"]
         if type(start) is not int or start < 0:
             raise ValueError("Invalid note index")
-        notes = session.events("note")
+        notes = session.current_source_events("note")
         return dict(
             notes=notes[start : start + 1], next=start + 1 if start + 1 < len(notes) else None
         )
