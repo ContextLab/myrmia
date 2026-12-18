@@ -72,6 +72,22 @@ def main():
                     page.get_by_text("receive · draft · stop", exact=True).wait_for()
                     assert not client.runs()
                     page.close()
+                page = browser.new_page()
+                page.set_default_timeout(8000)
+                page.goto(url + "/#board")
+                page.locator('[data-action="new"]:visible').first.click()
+                form = page.locator("dialog form")
+                form.locator('[name="goal"]').fill("Summarize")
+                form.locator('[name="files"]').set_input_files(str(root / "data"))
+                form.locator("#page-options summary").click()
+                form.locator('[name="paged"]').check()
+                form.locator('[name="active_context"]').fill("12288")
+                form.locator("#draft").click()
+                form.locator("#draft-status").filter(has_text="Review the draft").wait_for()
+                trace = client.trace(client.submissions()[0]["id"])
+                windows = [e["data"]["window"] for e in trace["events"] if e["kind"] == "context"]
+                assert windows == [12288], windows
+                page.close()
     print("Verified folder intake, draft payloads, budgets and local history at two widths.")
 
 

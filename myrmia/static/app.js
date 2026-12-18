@@ -775,6 +775,8 @@ function setupPlanner(form, workers) {
         deadline: fields.untimed.checked ? null : fields.deadline.value,
         project: input.project,
         attachments: input.files,
+        paged: !!input.files.length && fields.paged.checked,
+        active_context: fields.active_context.value,
         worker: worker.id,
         goal,
         allow_cloud: !!worker.provider,

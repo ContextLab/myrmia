@@ -91,6 +91,8 @@ return only a MYRMIA command as described below. Otherwise return only this JSON
 Use [] unless two to four independent text analyses help. Each must have goal and check strings."""
         session.attach(request, dict(kind="draft", worker=worker["id"]), planning=True)
     result = worker_from_row(worker).run(request)
+    if session:
+        session.remaining()
     if not result.ok:
         raise ValueError(result.error)
     try:

@@ -328,3 +328,54 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("draft_prefix", events)
         self.assertNotIn("workspace", events)
         self.assertEqual(self.post.call_count, 1)
+
+    def test_short_attachment_keeps_explicit_window_after_preview(self):
+        from myrmia import DocumentOptions
+
+        self.get.side_effect = AssertionError("Explicit window bypasses discovery")
+        self.post.side_effect = [reply(PLAN), reply("candidate"), reply("PASS")]
+        self.assertEqual(
+            self.ask(files={"a": "x" * 5000}, documents=DocumentOptions(context=16384)), "candidate"
+        )
+        contexts = [e["data"] for e in self.trace()["events"] if e["kind"] == "context"]
+        self.assertEqual(
+            [(e["role"]["kind"], e["window"]) for e in contexts],
+            [(r, 16384) for r in ("draft", "solve", "verify")],
+        )
+
+    def test_final_write_has_a_result_even_when_next_call_is_denied(self):
+        from myrmia import Job
+
+        args = json.dumps(dict(path="result.txt", content="draft"))
+        tool = dict(id="last", type="function", function=dict(name="write_file", arguments=args))
+        self.post.return_value = reply(tools=[tool])
+        run = self.client.submit(Job("write", self.worker, "check", max_calls=2)).wait()
+        events = {e["kind"]: e["data"] for e in run.submission_trace()["events"]}
+        self.assertEqual(events["tool_result"]["call"], events["send"]["call"])
+        self.assertEqual(events["tool_result"]["tool_call_id"], "last")
+        self.assertEqual(events["tool_result"]["content"], "wrote result.txt")
+        self.assertEqual(self.post.call_count, 1)
+
+    def test_draft_includes_discovery_time_and_rejects_late_response(self):
+        import time
+
+        now = time.time()
+
+        def discover(*args, **kwargs):
+            nonlocal now
+            now += 2
+            return self.get.return_value
+
+        def send(*args, **kwargs):
+            nonlocal now
+            now += 2
+            return reply(PLAN)
+
+        self.get.side_effect = discover
+        self.post.side_effect = send
+        with patch("myrmia.submission.time.time", side_effect=lambda: now):
+            with self.assertRaisesRegex(ValueError, "deadline expired"):
+                self.client.draft("compare", self.worker, project=self.root, deadline=3)
+        self.assertAlmostEqual(self.post.call_args.kwargs["timeout"], 1)
+        self.assertEqual(self.trace()["status"], "draft_failed")
+        self.assertIn("receive", [e["kind"] for e in self.trace()["events"]])

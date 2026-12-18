@@ -395,6 +395,8 @@ class OpenAICompatWorker(Worker):
                 )
             if charge := request.meta.get("charge"):
                 charge()
+            if time_left := request.meta.get("remaining"):
+                remaining = min(remaining, time_left() or remaining)
             cid = uuid.uuid4().hex
             if record:
                 visible = payload
@@ -703,6 +705,15 @@ class OpenAICompatWorker(Worker):
             messages.append(msg)
             for tc in tool_calls:
                 result_text = self._exec_tool(tc, request)
+                if record:
+                    record(
+                        "tool_result",
+                        call=cid,
+                        tool_call_id=tc.get("id"),
+                        content="[omitted]"
+                        if image or (self.api_key and self.api_key in result_text)
+                        else result_text,
+                    )
                 wrote_file |= result_text.startswith("wrote ")
                 messages.append(
                     {
@@ -733,7 +744,7 @@ class OpenAICompatWorker(Worker):
                 os.makedirs(os.path.dirname(path) or ws, exist_ok=True)
                 with open(path, "w") as f:
                     f.write(args.get("content", ""))
-                return f"wrote {os.path.relpath(path, ws)}"
+                return f"wrote {os.path.relpath(path, os.path.realpath(ws))}"
             if name == "read_file":
                 path = _safe_workspace_path(ws, args.get("path"))
                 if not os.path.isfile(path):

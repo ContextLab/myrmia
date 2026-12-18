@@ -243,7 +243,7 @@ class Submission:
             req.meta["next_round"] = lambda: (
                 self.limit is None or self.used + self.minimum < self.limit
             )
-            req.timeout_s = min(req.timeout_s, self.remaining() or req.timeout_s)
+            req.meta["remaining"] = self.remaining
         if req.meta.get("screenshot"):
             return
         if not self.files and not self.request["options"].get("shared"):
@@ -252,7 +252,11 @@ class Submission:
         from .documents import context as active_window
 
         goal = self.request["goal"]
-        size = req.meta.get("document_window") or active_window(worker)
+        size = (
+            req.meta.get("document_window")
+            or int(self.request["options"].get("context") or 0)
+            or active_window(worker)
+        )
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
         self.event("context", role=role, window=size, files=len(self.files))

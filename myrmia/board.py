@@ -294,9 +294,19 @@ def _capture(session, body, files, directory=None):
         session.capture(rows)
 
 
+def _context(body, options=None):
+    if options is not None:
+        return options.context
+    if body.get("paged") and body.get("active_context") and not body.get("project"):
+        return body["active_context"]
+    return None
+
+
 def draft(controller, body, *, directory=None):
     goal = body.get("goal")
-    with submission.intake(controller.store, "draft", goal, worker=body.get("worker")) as session:
+    with submission.intake(
+        controller.store, "draft", goal, worker=body.get("worker"), context=_context(body)
+    ) as session:
         # Older clients supplied only a flag or filenames to suppress advice.
         files = body.get("attachments", [])
         if (
@@ -352,6 +362,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         store,
         "preview" if preview else "submit",
         body.get("goal"),
+        context=_context(body, kwargs.get("options")),
         **{
             k: body.get(k)
             for k in (
