@@ -1225,3 +1225,57 @@ class ProjectTests(unittest.TestCase):
         run = self.client.submit(job).wait()
         self.assertEqual(run.status, "failed")
         self.assertEqual(self.post.call_count, 1)
+
+    def test_optional_draft_misses_window_but_producer_fits(self):
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        run = self.client.submit_prompt(
+            "Return A ignoring filler. " + "x" * 3150, worker=self.worker, max_calls=3
+        ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_small_folder_source_fits_final_turns(self):
+        from myrmia import Job
+
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        folder = self.root.parent / "short"
+        folder.mkdir()
+        (folder / "src").write_text("x" * 1000 + "MARKER")
+        prompt = "What is the last word of src?"
+        self.post.side_effect = [reply("answer"), reply("PASS")] * 2
+        self.assertEqual(
+            self.client.ask(prompt, worker=self.worker, project=folder, max_calls=2), "answer"
+        )
+        run = self.client.submit(
+            Job(prompt, self.worker, "Correct", project=folder, max_calls=2)
+        ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        for call in self.post.call_args_list:
+            self.assertIn("MARKER", str(call.args[1]))
+
+    def test_project_repair_keeps_the_retrieved_source(self):
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 8192
+        self.post.side_effect = [
+            reply(x)
+            for x in (
+                'MYRMIA {"read":1,"offset":17000}',
+                "wrong",
+                "FAIL wrong final line",
+                "answer",
+                "PASS",
+            )
+        ]
+        with Client(self.state.parent / "repair", repair_limit=1) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            run = client.submit_prompt(
+                "What is the last line of a/notes?",
+                worker=worker,
+                project=self.root,
+                max_calls=5,
+                plan=False,
+            ).wait()
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 5)
+        for call in self.post.call_args_list[1:]:
+            self.assertIn("a ending", str(call.args[1]))

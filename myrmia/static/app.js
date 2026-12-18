@@ -789,7 +789,26 @@ function setupPlanner(form, workers) {
   const submit = form.querySelector("[type=submit]");
   const edited = new Set();
   let request = 0;
+  let estimateRevision = 0;
   function track(e) {
+    if (
+      [
+        "instructions",
+        "check",
+        "mode",
+        "filename",
+        "paged",
+        "active_context",
+        "evidence_percent",
+        "accounting",
+      ].includes(e.target.name)
+    ) {
+      estimateRevision++;
+      // Keep calls already used. Let the server reprice the edited request.
+      delete form.dataset.readers;
+      delete form.dataset.browser;
+      updateLimit();
+    }
     if (
       [
         fields.goal,
@@ -885,6 +904,7 @@ function setupPlanner(form, workers) {
             fields[name].value = "";
         if (!edited.has("subtasks")) $("#parts").replaceChildren();
       }
+      const pricedRevision = estimateRevision;
       const plan = await api("draft", {
         trace: true,
         mode: fields.mode.value,
@@ -922,8 +942,10 @@ function setupPlanner(form, workers) {
         return;
       }
       form.dataset.draft = plan.submission_id;
-      form.dataset.readers = plan.readers ?? "";
-      form.dataset.browser = plan.browser ? "1" : "0";
+      if (pricedRevision === estimateRevision) {
+        form.dataset.readers = plan.readers ?? "";
+        form.dataset.browser = plan.browser ? "1" : "0";
+      }
       if (!current()) {
         form.dataset.used = plan.planning_calls;
         form.dataset.stale = "true";

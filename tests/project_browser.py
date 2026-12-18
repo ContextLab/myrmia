@@ -81,12 +81,19 @@ def main():
                 form.locator('[name="files"]').set_input_files(str(root / "data"))
                 form.locator("#page-options summary").click()
                 form.locator('[name="paged"]').check()
+                send.return_value = reply(
+                    json.dumps(dict(fields, instructions="Create a single HTML page."))
+                )
                 form.locator('[name="active_context"]').fill("12288")
                 form.locator("#draft").click()
                 form.locator("#draft-status").filter(has_text="Review the draft").wait_for()
                 trace = client.trace(client.submissions()[0]["id"])
                 windows = [e["data"]["window"] for e in trace["events"] if e["kind"] == "context"]
                 assert windows == [12288], windows
+                limit = form.locator('[name="max_calls"]')
+                assert limit.get_attribute("min") == "4"
+                form.locator('[name="instructions"]').fill("Answer as text.")
+                assert limit.get_attribute("min") == "3"
                 page.close()
             # Reopen a first stop and answer it through the same private history.
             send.side_effect = [

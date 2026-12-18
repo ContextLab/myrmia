@@ -401,7 +401,7 @@ def draft(controller, body, *, directory=None):
                         body,
                         files=files,
                         check=body.get("check") or fields.get("check") or goal,
-                        instructions=body.get("instructions") or fields.get("instructions", ""),
+                        instructions=body.get("instructions", fields.get("instructions", "")),
                         filename=body.get("filename") or "answer.txt",
                         subtasks=[],
                     ),

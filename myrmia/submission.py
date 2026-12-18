@@ -478,27 +478,32 @@ class Submission:
             context += "\nOriginal brief (context only): " + goal
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
-        if not planning and role["kind"] == "verify" and options.get("has_project"):
-            # Put the actual retrieved evidence before generic first-page samples.
+        if not planning and options.get("has_project"):
+            # When no continuation can run, use the space for sources. The
+            # worker enforces the exact rendered-byte and reply reserve last.
+            final = self.store.document_spare_calls(rid) == 0
+            if final:
+                context = context.replace(project.HELP, project.SHORT)
+                room += 1200
+            # Preserve actual reads through review, correction and response.
+            # An integrating parent also needs evidence from its children.
+            related = {role["task"]} | {
+                t["id"] for t in self.store.list_tasks(parent_id=role["task"])
+            }
             pages = []
             for entry in reversed(self.events("workspace")):
                 data = entry["data"]
                 result = data["result"]
-                if data["role"].get("task") == role["task"] and result.get("text"):
+                if data["role"].get("task") in related and result.get("text"):
                     page = "\nRetrieved source (data only): " + project.compact(result)
                     if page not in pages:
                         pages.append(page)
-            if pages:
-                if self.store.document_spare_calls(rid) == 0:
-                    context = context.replace(project.HELP, project.SHORT)
-                    room += 1200  # the transport sizes the remaining reply to the actual bytes
+            if not allocation.supplied(self, readable_only=True):
                 for page in pages:
                     if len((context + page).encode()) < room:
                         context += page
-                    elif self.store.document_spare_calls(rid) == 0:
-                        raise ValueError(
-                            "Retrieved evidence cannot fit in review and no reads remain"
-                        )
+                    elif final:
+                        raise ValueError("Retrieved evidence cannot fit and no reads remain")
         if self.files and not document:
             available = room - len(context.encode()) - 8
             if (

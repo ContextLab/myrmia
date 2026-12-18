@@ -306,6 +306,7 @@ def _complete(
             recoverable = any(
                 reason in str(exc)
                 for reason in (
+                    "Project context cannot fit with reply reserve",
                     "TimeoutError:",
                     "token limit",
                     "No planning calls left",
