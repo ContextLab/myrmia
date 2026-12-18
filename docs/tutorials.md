@@ -53,7 +53,7 @@ Change North’s expected subtotal to 8. The check fails, so the owner cannot pu
 
 Run `python examples/local_chat.py`. A local test server plays the part of a model. Inspect the two assignments from `client.draft` and see how the script replaces the proposed final check with a known answer.
 
-Each counter needs one call to write its answer and one for review. The owner takes a fifth call. The draft uses a separate call outside the run limit.
+Each counter needs one call to write its answer and one for review. The owner takes a fifth call. The draft uses one more call from the same allowance.
 
 ### Try a real local model
 
@@ -78,7 +78,7 @@ The script includes a test server that replies with a plan, two subtotals, two r
 
 ```text
 2 proposed subtasks
-5 minimum calls after drafting
+6 minimum calls including drafting
 5 run calls + 1 draft
 North=7, South=11, Total=18
 ```

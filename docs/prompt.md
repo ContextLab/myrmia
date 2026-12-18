@@ -44,6 +44,41 @@ with Client() as client:
 
 North took 1,500 ms. South was 550 ms faster. Change the second measurement and verify the result again. [Large inputs](document-processing.md) use the same reading tree as jobs on the board. Supply text by basename. Reserve `response.txt` for the answer, `index.html` for a page and `child-` prefixes for handoffs.
 
+## Give it a project folder
+
+Choose a private state directory outside the project. The following request goes through the ordinary planner and returns a reviewed text answer or an explicit failure.
+
+```python
+from myrmia import Client
+
+with Client() as client:
+    try:
+        print(client.ask(
+            "Compare the published estimates with the analysis script. Which inputs disagree?",
+            project="study",
+        ))
+    finally:
+        latest = client.submissions()[0]
+        record = client.trace(latest["id"])
+        print(latest["id"], latest["status"], latest["run_id"])
+```
+
+Use `project` alone for a directory or `files` for a mapping of short names to text. Select only material the worker may read, including hidden files. A directory can contain up to 4,096 regular files totaling 64,000,000 bytes. Keep names distinct after case folding and Unicode normalization. Links and ambiguous paths are refused. Myrmia saves an input snapshot with relative paths, sizes, content hashes and exact bytes. Directory permissions, timestamps and empty directories are outside this snapshot.
+
+**What the worker can see.** For attached requests the planner gets a file index and text samples as space allows. A model can request further listings, search a text file, zoom into byte ranges, or leave tentative notes for other work on this submission. A page request uses another model call to continue. Pending work and review need room too. A worker may stop with unread files or fail to use the available operations. An uploaded binary, including a PDF, is retained for reopening and listed as unsupported for text reading. It is never silently converted. This interface produces an answer. It does not execute the uploaded project or apply patches to it.
+
+The [text document reader](document-processing.md) still builds a tree of section and merge tasks for large `files` inputs. Directory reading is on demand. It does not establish exhaustive coverage. A matching local llama.cpp server can report its active window through `/props`. Where capacity is unknown, the default estimate is 4,096. Inspect the recorded estimate before changing a context limit.
+
+## Restrict inference to one worker
+
+For an explicit single-model condition, pass `worker=worker_id, sole_model=True` or choose **Only this model** on the board before drafting. This bypasses OpenJev and requires the selected endpoint, worker and model to stay fixed. Each returned model ID must match. A missing or different ID stops the request. This checks provider-reported identity, not server internals. An ordinary worker selection alone still allows eligible planning advice.
+
+## Follow an attempt
+
+Use [Runs on the board](board.md#draft-a-run), `myrmia trace` or [the Client](python.md#job-fields). A submission exists before a Run. An invalid request, model startup failure or unfinished draft may have only the submission ID. A linked submission points to its Run. Check the Run status for the final outcome.
+
+The local trace contains the original request, archived input metadata, planning decisions and application messages, tool calls, replies, available model identities and usage, and failures. Compare the selected model with the returned ID. A missing or different ID leaves attribution unresolved. An application request records the payload prepared for transport. A network error may prevent delivery. Provider internals and server-side formatting are unknown. Screenshots and transport authentication headers are excluded. Treat the entire state directory and any copied trace as private. Model-visible content can include confidential data.
+
 ## Request an interactive result
 
 [Install the browser extra](checks.md#check-an-interactive-page). Give the reviewer a short sequence of actions with a result you can verify by hand. For example, doubling a recipe should double the ingredient quantities. Returning to the original serving count should restore every quantity.
@@ -86,7 +121,7 @@ Use up to 16 JavaScript identifiers and 8 MB of serialized JSON. Avoid browser g
 
 ## Handle limits and failures
 
-By default, you have 16 calls and 10 minutes. Flash and text planning calls count toward the limit and run before the timer starts. Text requires at least two calls and a browser test at least three. Allow more for long documents, tools and repairs. Set `max_calls=None` or `deadline=None` to remove a limit.
+By default, you have 16 calls and 10 minutes. Flash, text planning and project page calls count toward the limit. The timer includes planning. Text requires at least two calls and a browser test at least three. Allow more for long documents, tools and repairs. Set `max_calls=None` or `deadline=None` to remove a limit.
 
 If a plan is unreadable, Myrmia can try the original task with review. A failed planning request or invalid input can raise `ValueError` before a run starts. If review stops without an accepted answer, catch `myrmia.PromptError`. Use `error.status` to inspect the outcome and `client.run(error.run_id)` to [reopen the job](python.md).
 

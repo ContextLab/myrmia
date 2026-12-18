@@ -85,10 +85,22 @@ def cmd_ask(args):
     from pathlib import Path
 
     files = {}
-    for path in map(Path, args.input):
-        if path.name in files:
-            raise ValueError("Input filenames must be unique")
-        files[path.name] = path.read_bytes().decode("utf-8")
+    try:
+        for path in map(Path, args.input):
+            if path.name in files:
+                raise ValueError("Input filenames must be unique")
+            files[path.name] = path.read_bytes().decode("utf-8")
+    except (ValueError, OSError):
+        from . import submission
+
+        store = open_store(args)
+        try:
+            with submission.intake(
+                store, "cli", args.prompt, inputs=[Path(p).name for p in args.input]
+            ):
+                raise
+        finally:
+            store.close()
     print(
         ask(
             args.prompt,
@@ -96,6 +108,7 @@ def cmd_ask(args):
             state_dir=args.state_dir,
             files=files,
             project=args.project,
+            sole_model=args.sole_model,
             format=args.format,
             check=args.check,
             max_calls=args.max_calls,
@@ -388,6 +401,11 @@ def build_parser():
         command.add_argument("--allow-cloud", action="store_true")
     chat.set_defaults(func=cmd_chat)
     ask.add_argument("--project", help="Archive a directory for bounded project reading")
+    ask.add_argument(
+        "--sole-model",
+        action="store_true",
+        help="Require the selected worker and matching response model IDs",
+    )
     ask.add_argument("--input", action="append", default=[])
     ask.add_argument("--format", choices=["auto", "text", "html"], default="auto")
     ask.add_argument("--check")

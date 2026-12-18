@@ -20,7 +20,7 @@ GOAL = (
 
 def survey(client, worker, live=False):
     try:
-        fields = client.draft(GOAL, worker)
+        fields = client.draft(GOAL, worker, max_calls=16)
     except ValueError as error:
         if not live:
             raise
@@ -42,9 +42,9 @@ def survey(client, worker, live=False):
         assert len(parts) == 2
 
     # The caller owns the answer key. This replaces the planner's suggested rubric.
-    fields.update(filename="counts.txt", check="North=7, South=11, Total=18", max_calls=16)
+    fields.update(filename="counts.txt", check="North=7, South=11, Total=18")
     job = Job(GOAL, worker, **fields)
-    print(client.preview(job)["minimum"], "minimum calls after drafting")
+    print(client.preview(job)["minimum"], "minimum calls including drafting")
     run = client.submit(job).wait()
     assert len(run.snapshot()["tasks"]) == len(parts) + 1
     show_result(run)
@@ -107,13 +107,18 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(data).encode())
 
     def do_GET(self):
+        if self.path == "/props":
+            self.reply(
+                {"model_alias": "survey-fixture", "default_generation_settings": {"n_ctx": 16384}}
+            )
+            return
         assert self.path == "/v1/models"
         self.reply({"data": [{"id": "survey-fixture"}]})
 
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         messages = request["messages"]
-        prompt = messages[-1]["content"]
+        prompt = messages[-1]["content"].split('\n\nMYRMIA {"note"', 1)[0]
         if messages[0]["role"] == "system" and "Draft a small" in messages[0]["content"]:
             assert prompt == GOAL
             answer = json.dumps(

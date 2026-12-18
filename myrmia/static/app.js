@@ -45,6 +45,7 @@ async function api(path, body) {
   if (!response.ok) {
     const error = Error(data.error || "Request failed");
     error.submission = data.submission_id;
+    error.planningCalls = data.planning_calls;
     throw error;
   }
   return data;
@@ -362,9 +363,13 @@ async function attachments(form) {
   const fields = form.elements;
   const folder = [...fields.folder.files];
   const files = [...fields.files.files];
-  if (folder.length && files.length) throw Error("Choose a folder or text files.");
+  if (folder.length && files.length)
+    throw Error("Choose a folder or text files.");
   if (folder.length) {
-    if (folder.length > 4096 || folder.reduce((n, f) => n + f.size, 0) > 64000000)
+    if (
+      folder.length > 4096 ||
+      folder.reduce((n, f) => n + f.size, 0) > 64000000
+    )
       throw Error("Choose up to 4096 files and 64 MB per folder.");
     const project = [];
     for (const file of folder) {
@@ -381,33 +386,59 @@ async function attachments(form) {
   }
   if (files.reduce((n, f) => n + f.size, 0) > 12000000)
     throw Error("Choose up to 12 MB of text files.");
-  return { files: await Promise.all(files.map(async (f) => {
-    let content;
-    try {
-      content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer());
-    } catch {
-      throw Error("Choose a UTF-8 text document for " + f.name);
-    }
-    if (content.includes("\0") || content.startsWith("%PDF-"))
-      throw Error("Use a project folder for " + f.name + ".");
-    return { name: f.name, content };
-  })) };
+  return {
+    files: await Promise.all(
+      files.map(async (f) => {
+        let content;
+        try {
+          content = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(await f.arrayBuffer());
+        } catch {
+          throw Error("Choose a UTF-8 text document for " + f.name);
+        }
+        if (content.includes("\0") || content.startsWith("%PDF-"))
+          throw Error("Use a project folder for " + f.name + ".");
+        return { name: f.name, content };
+      }),
+    ),
+  };
 }
 
 function traceLink(form, key) {
   const panel = form.querySelector("#draft-trace");
   if (!panel || !key) return;
+  panel.dataset.key = key;
   panel.hidden = false;
   panel.ontoggle = async () => {
     if (!panel.open) return;
     const output = panel.querySelector("section");
     try {
       const trace = await api("submission", { key });
+      if (panel.dataset.key !== key) return;
       output.replaceChildren();
-      for (const item of [{kind:"Request", ...trace.request}, {kind:"Files", entries:trace.files}, ...trace.events]) {
+      for (const item of [
+        { kind: "Request", ...trace.request },
+        { kind: "Files", entries: trace.files },
+        ...trace.events,
+        ...(trace.run
+          ? [
+              { kind: "Run", run: trace.run },
+              { kind: "Attempts", attempts: trace.attempts },
+              { kind: "Run events", events: trace.run_events },
+            ]
+          : []),
+      ]) {
         const row = document.createElement("details");
         const label = document.createElement("summary");
-        label.textContent = [item.kind, item.data?.role?.kind, item.data?.finish].filter(Boolean).join(" · ");
+        label.textContent = [
+          item.kind,
+          item.data?.role?.kind,
+          item.data?.finish,
+        ]
+          .filter(Boolean)
+          .join(" · ");
         const pre = document.createElement("pre");
         pre.textContent = JSON.stringify(item, null, 2);
         row.append(label, pre);
@@ -431,6 +462,7 @@ function newRun(preferredWorker) {
         ? `<label>Worker<select name="worker"><button type="button"><selectedcontent></selectedcontent></button>${eligible.map((w) => `<option value="${esc(w.id)}">${esc(w.name)} · ${esc(w.endpoint)}</option>`).join("")}</select></label>
  <div class="actions connections"><button type="button" data-action="add" class="text">＋ Local model</button><button type="button" data-action="cloud" class="text">＋ Cloud model</button><button type="button" data-action="server" class="text">＋ External server</button></div>
  <label>Goal<textarea name="goal" required rows="3" placeholder="What would you like to make?"></textarea></label>
+ <label class="consent"><input name="sole_model" type="checkbox"><span>Only this model. Skip helper models and require matching response IDs.</span></label>
  <section class="planner inset">
  <button type="button" id="draft">Draft run</button>
  <span id="draft-cost"></span>
@@ -474,10 +506,12 @@ function newRun(preferredWorker) {
     async (data, form) => {
       const input = await attachments(form);
       delete data.folder;
+      data.sole_model = form.elements.sole_model.checked;
       Object.assign(data, input);
       const files = input.files;
       if (form.dataset.draft) data.draft_id = form.dataset.draft;
-      if (form.dataset.stale) throw Error("Inputs changed. Draft again before starting.");
+      if (form.dataset.stale)
+        throw Error("Inputs changed. Draft again before starting.");
       data.subtasks =
         data.mode === "page"
           ? []
@@ -503,6 +537,10 @@ function newRun(preferredWorker) {
             " calls including the final task."
           : "The input fits in one pass.";
         if (data.max_calls !== null && +data.max_calls < plan.minimum) {
+          if (data.draft_id)
+            throw Error(
+              "This draft has too few calls left. Open New run to set a larger budget.",
+            );
           const suggested =
             plan.minimum + Math.max(2, Math.ceil(plan.minimum / 5));
           if (
@@ -536,7 +574,10 @@ function newRun(preferredWorker) {
     form.elements.folder.onchange = () => {
       const files = [...form.elements.folder.files];
       $("#document-note").textContent = files.length
-        ? files.length + " files · " + files.reduce((n, f) => n + f.size, 0).toLocaleString() + " bytes"
+        ? files.length +
+          " files · " +
+          files.reduce((n, f) => n + f.size, 0).toLocaleString() +
+          " bytes"
         : "";
     };
     form.elements.files.onchange = () => {
@@ -583,7 +624,9 @@ function newRun(preferredWorker) {
       notice.hidden = true;
       if (
         e.target.value === "page" &&
-        (form.elements.files.files.length || form.elements.folder.files.length || form.querySelector(".part"))
+        (form.elements.files.files.length ||
+          form.elements.folder.files.length ||
+          form.querySelector(".part"))
       ) {
         e.target.value = mode;
         notice.textContent =
@@ -638,14 +681,27 @@ function setupPlanner(form, workers) {
   const edited = new Set();
   let request = 0;
   function track(e) {
-    if ([fields.goal, fields.worker, fields.folder, fields.files, fields.allow_cloud].includes(e.target)) {
-      if (e.target !== fields.allow_cloud && form.dataset.draft) form.dataset.stale = "true";
-      if ([fields.folder, fields.files].includes(e.target)) fields.allow_cloud.checked = false;
+    if (
+      [
+        fields.goal,
+        fields.worker,
+        fields.sole_model,
+        fields.folder,
+        fields.files,
+      ].includes(e.target)
+    ) {
+      if (e.target !== fields.allow_cloud && form.dataset.draft)
+        form.dataset.stale = "true";
+      if ([fields.folder, fields.files].includes(e.target))
+        fields.allow_cloud.checked = false;
       request++;
       if (button.disabled)
         status.textContent =
           "Draft discarded because the goal or worker changed.";
-      else status.textContent = form.dataset.stale ? "Inputs changed. Draft again before starting." : "";
+      else
+        status.textContent = form.dataset.stale
+          ? "Inputs changed. Draft again before starting."
+          : "";
       button.disabled = submit.disabled = false;
     } else if (e.target.closest(".subtasks")) edited.add("subtasks");
     else if (e.target !== fields.check || fields.mode.value !== "exact")
@@ -665,10 +721,13 @@ function setupPlanner(form, workers) {
       !button.disabled &&
       fields.goal.value.trim() &&
       e.relatedTarget?.form === form &&
-      e.relatedTarget.matches("input,textarea,select") &&
+      [fields.title, fields.instructions, fields.check].includes(
+        e.relatedTarget,
+      ) &&
       e.relatedTarget !== fields.worker &&
       e.relatedTarget.type !== "file" &&
-      !fields.files.files.length && !fields.folder.files.length &&
+      !fields.files.files.length &&
+      !fields.folder.files.length &&
       workers.some(
         (w) => w.id === fields.worker.value && w.local && !w.provider,
       ) &&
@@ -695,9 +754,22 @@ function setupPlanner(form, workers) {
       if (!current()) return;
       const hasFiles = input.files.length || input.project;
       if (worker.provider && hasFiles && !fields.allow_cloud.checked)
-        throw Error("Confirm sharing files with the selected worker before drafting.");
+        throw Error(
+          "Confirm sharing files with the selected worker before drafting.",
+        );
+      if (form.dataset.stale) {
+        for (const name of ["title", "check", "instructions"])
+          if (
+            !edited.has(name) &&
+            !(name === "check" && fields.mode.value === "exact")
+          )
+            fields[name].value = "";
+        if (!edited.has("subtasks")) $("#parts").replaceChildren();
+      }
       const plan = await api("draft", {
         trace: true,
+        mode: fields.mode.value,
+        sole_model: fields.sole_model.checked,
         draft_id: form.dataset.stale ? undefined : form.dataset.draft,
         max_calls: fields.unlimited.checked ? null : fields.max_calls.value,
         deadline: fields.untimed.checked ? null : fields.deadline.value,
@@ -712,6 +784,7 @@ function setupPlanner(form, workers) {
       });
       if (!current()) return;
       form.dataset.draft = plan.submission_id;
+      form.dataset.used = plan.planning_calls;
       delete form.dataset.stale;
       traceLink(form, plan.submission_id);
       for (const name of ["title", "instructions", "check"]) {
@@ -734,7 +807,8 @@ function setupPlanner(form, workers) {
       }
       status.textContent =
         (plan.openjev ? "OpenJev · " + plan.openjev + ". " : "") +
-        "Review the draft before starting. Your edits are preserved. Planning calls used · " + plan.planning_calls;
+        "Review the draft before starting. Your edits are preserved. Planning calls used · " +
+        plan.planning_calls;
       button.textContent =
         worker.provider === "ssh"
           ? "Redraft · SSH"
@@ -746,6 +820,12 @@ function setupPlanner(form, workers) {
     } catch (error) {
       if (current()) {
         status.textContent = error.message;
+        if (error.planningCalls !== undefined) {
+          form.dataset.draft = error.submission;
+          form.dataset.used = error.planningCalls;
+          delete form.dataset.stale;
+          updateLimit();
+        }
         traceLink(form, error.submission);
       }
     } finally {
@@ -786,10 +866,13 @@ function addPart(part = {}) {
 function updateLimit() {
   const count = $("#parts").children.length;
   const mode = $("[name=mode]").value;
-  const min = mode === "page" ? 12 : 2 * count + (mode === "exact" ? 1 : 2);
+  const used = Number($("#parts").closest("form").dataset.used || 0);
+  const min =
+    used + (mode === "page" ? 12 : 2 * count + (mode === "exact" ? 1 : 2));
   const limit = $("[name=max_calls]");
   limit.min = min;
-  $("#minimum").textContent = count || mode === "page" ? " · min " + min : "";
+  $("#minimum").textContent =
+    used || count || mode === "page" ? " · min " + min : "";
   $("[data-action=part]").disabled = count >= 12;
 }
 function addWorker() {
@@ -1186,17 +1269,43 @@ async function act(action, button) {
     }
     case "new":
       return newRun();
+    case "submissions": {
+      const rows = await api("submissions", {});
+      dialog(
+        "Local submissions",
+        "<p>Private requests, source excerpts and model replies. Choose a submission to inspect its calls.</p>" +
+          (rows.length
+            ? '<label>Submission<select name="submission">' +
+              rows
+                .map(
+                  (row) =>
+                    `<option value="${esc(row.id)}">${esc(new Date(row.created * 1000).toLocaleString())} · ${esc(row.run_id || row.id)} · ${esc(row.status)}</option>`,
+                )
+                .join("") +
+              '</select></label><details id="draft-trace"><summary>Request and model calls</summary><section></section></details>'
+            : "<p>No recorded submissions yet.</p>"),
+      );
+      if (!rows.length) return;
+      const form = modal.querySelector("form");
+      const select = form.elements.submission;
+      select.onchange = () => traceLink(form, select.value);
+      select.onchange();
+      form.querySelector("#draft-trace").open = true;
+      return;
+    }
     case "history":
       return dialog(
         "Runs",
-        state.runs
-          .slice()
-          .reverse()
-          .map(
-            (r) =>
-              `<a class="history" href="${runLink(r)}"><small>${esc(r.id)} · ${esc(cap(r.status))}</small>${esc(r.title || r.goal)}</a>`,
-          )
-          .join("") + openingButton(),
+        '<button type="button" data-action="submissions">Inspect submissions and drafts</button>' +
+          state.runs
+            .slice()
+            .reverse()
+            .map(
+              (r) =>
+                `<a class="history" href="${runLink(r)}"><small>${esc(r.id)} · ${esc(cap(r.status))}</small>${esc(r.title || r.goal)}</a>`,
+            )
+            .join("") +
+          openingButton(),
       );
     case "close":
       return modal.close();
@@ -1339,8 +1448,11 @@ document.addEventListener(
 );
 document.addEventListener("click", async (e) => {
   const source = e.target.closest(".tree-source");
-  if (source && source.getAttribute("href") === location.hash &&
-      !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+  if (
+    source &&
+    source.getAttribute("href") === location.hash &&
+    !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+  ) {
     e.preventDefault();
     openPassage();
     return;

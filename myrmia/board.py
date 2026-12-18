@@ -245,6 +245,8 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
 
 def start_run(controller, body, worker, goal, check, calls, deadline, plan, inputs):
     remote = bool(worker["provider"])
+    if session := submission.current.get():
+        deadline = session.remaining()
     return {
         "run_id": controller.submit(
             goal,
@@ -306,25 +308,24 @@ def draft(controller, body, *, directory=None):
         _capture(session, body, files, directory)
         session.limits(*limits(body))
         row = selected_worker(controller, body)
-        session.event(
-            "selected",
-            worker=row["id"],
-            model=row["model"],
-            provider=row["provider"],
-            allow_cloud=body.get("allow_cloud"),
-        )
+        session.select(row, body.get("allow_cloud"), body.get("sole_model", False))
         session.inherit(body.get("draft_id"), True)
-        session.minimum = 0
+        session.minimum = (
+            12 if body.get("mode") == "page" else 1 if body.get("mode") == "exact" else 2
+        )
+        if session.limit is not None and session.limit - session.used <= session.minimum:
+            raise ValueError("Reserve at least one more call to draft before execution")
         advice = None
         if (
             not row["provider"]
             and row["endpoint"] in ("http://127.0.0.1:11434/v1", "http://127.0.0.1:1234/v1")
             and isinstance(goal, str)
             and 0 < len(goal.strip()) <= 16000
+            and not body.get("sole_model")
             and not session.files
             and not body.get("files")
             and not body.get("skip_advice")
-            and (session.limit is None or session.limit >= 2)
+            and (session.limit is None or session.limit - session.used >= session.minimum + 2)
         ):
             with controller.inference_slots:
                 label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
@@ -345,7 +346,7 @@ def draft(controller, body, *, directory=None):
         return result
 
 
-def observed_submit(controller, body, preview=False, **kwargs):
+def observed_submit(controller, body, preview=False, *, directory=None, **kwargs):
     store = controller.store
     with submission.intake(
         store,
@@ -366,12 +367,28 @@ def observed_submit(controller, body, preview=False, **kwargs):
             )
         },
     ) as session:
-        _capture(session, body, body.get("files"))
+        _capture(session, body, body.get("files"), directory)
         calls, seconds = limits(body)
         session.limits(calls, seconds)
+        session.select(
+            selected_worker(controller, body),
+            body.get("allow_cloud"),
+            body.get("sole_model", False),
+        )
         session.inherit(body.get("draft_id"), False)
         if calls is not None:
             calls -= session.used
+            if body.get("draft_id"):
+                minimum = (
+                    12
+                    if body.get("mode") == "page"
+                    else 2 * len(body.get("subtasks") or [])
+                    + (1 if body.get("mode") == "exact" else 2)
+                )
+                if calls < minimum:
+                    raise ValueError(
+                        "Not enough calls after drafting. Start a separate request or simplify the plan."
+                    )
             if calls < 1:
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
@@ -384,7 +401,7 @@ def observed_submit(controller, body, preview=False, **kwargs):
             with store.atomic():
                 if key := body.get("draft_id"):
                     prior = submission.load(store, key)
-                    if prior.row["status"] != "draft":
+                    if prior.row["status"] not in ("draft", "draft_failed"):
                         raise ValueError("Draft already used")
                     prior.finish("accepted")
                 result = submit(controller, data, **kwargs)
@@ -438,6 +455,8 @@ def change(controller, path, body):
         return draft(controller, body)
     if path in ("/api/document-plan", "/api/submit"):
         return observed_submit(controller, body, preview=path.endswith("document-plan"))
+    if path == "/api/submissions":
+        return submission.listing(store)
     if path == "/api/submission":
         item = submission.load(store, body["key"])
         if not item:
@@ -926,6 +945,8 @@ class Handler(BaseHTTPRequestHandler):
             error = {"error": str(exc)}
             if hasattr(exc, "submission_id"):
                 error["submission_id"] = exc.submission_id
+                if hasattr(exc, "planning_calls"):
+                    error["planning_calls"] = exc.planning_calls
                 submission.load(self.controller.store, exc.submission_id).event(
                     "http_error", status=400
                 )

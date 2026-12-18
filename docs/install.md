@@ -76,7 +76,7 @@ You can omit `worker` and `allow_cloud` for a local model. See [how Myrmia choos
 | Concurrency | `Client` can dispatch four assignments at once. | Use `Client(max_workers=1)` if your server handles one request at a time. |
 | Storage | Local SQLite database and files in `~/.myrmia` | Set `MYRMIA_STATE`, pass `Client(state_dir=...)`, or put `--state-dir PATH` before the CLI command. |
 
-Flash and text planning calls in `ask()` count toward the limit and happen before the timer starts. On the board, leaving **Goal** can draft a local run. Remote drafts require a click. Board drafts and connection tests use separate calls. [Call limits cannot cap a provider bill](workers.md#costs-and-privacy).
+Flash and text planning consume calls and time. [Board drafts](board.md#draft-a-run) can run locally on leaving **Goal**. Remote drafts require a click. Connection tests use separate calls. [Call limits cannot cap a provider bill](workers.md#costs-and-privacy).
 
 ## Optional browser agent
 

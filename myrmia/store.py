@@ -752,6 +752,13 @@ class Store:
             self.log_event(run["id"], task["id"], "tool_round", {"attempt": attempt_id})
             return True
 
+    def has_submission(self, run_id):
+        with self._lock:
+            return (
+                self._conn.execute("SELECT 1 FROM submissions WHERE run_id=?", (run_id,)).fetchone()
+                is not None
+            )
+
     def mark_dispatched(self, attempt_id):
         with self.atomic():
             row = self._conn.execute(

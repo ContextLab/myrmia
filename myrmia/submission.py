@@ -47,7 +47,17 @@ def intake(store, origin, goal, **options):
     except Exception as exc:
         # A failed Run already has its own terminal state and remains linked.
         if not session.row["run_id"]:
-            session.finish("stopped")
+            if session.deferred:
+                for kind, data in session.deferred:
+                    session.event(kind, **data)
+            if session.identity_failure:
+                session.finish("identity_failed")
+            elif origin == "draft" and (session.used or session.events("prior")):
+                # Keep the remaining allowance after a failed planning call.
+                session.finish("draft_failed")
+                exc.planning_calls = session.used
+            else:
+                session.finish("stopped")
         session.event("error", type=type(exc).__name__, message=str(exc)[:2000])
         exc.submission_id = sid
         raise
@@ -67,8 +77,12 @@ class Submission:
         self.deadline = None
         self.limit = None
         self.minimum = 2
+        self.deferred = []
+        self.identity_failure = False
 
     def event(self, kind, **data):
+        if kind in ("window", "document_estimate") and self.store._pending is not None:
+            self.deferred.append((kind, data))
         with self.store.atomic():
             self.store._conn.execute(
                 "INSERT INTO submission_events(submission,ts,kind,data) VALUES(?,?,?,?)",
@@ -134,28 +148,50 @@ class Submission:
             prior = load(self.store, key)
             if (
                 not prior
-                or prior.row["status"] != "draft"
+                or prior.row["status"] not in ("draft", "draft_failed")
                 or prior.files != self.files
                 or prior.request["options"]["worker"] != self.request["options"]["worker"]
                 or prior.request["goal"] != self.request["goal"]
             ):
                 raise ValueError("Draft unavailable or inputs changed. Request a new draft.")
+            before = prior.events("selected")[-1]["data"]
+            after = self.events("selected")[-1]["data"]
+            if any(
+                before[k] != after[k]
+                for k in ("worker", "model", "provider", "endpoint", "sole_model")
+            ):
+                raise ValueError("Worker or model policy changed. Request a new draft.")
             cap = prior.events("limits")[-1]["data"]
             prior_limit = cap["calls"]
             if prior_limit is not None and (self.limit is None or self.limit > prior_limit):
                 raise ValueError("Cannot increase the draft call limit. Start a separate request.")
             if cap["deadline"] is not None:
                 self.deadline = min(self.deadline or cap["deadline"], cap["deadline"])
+            self.remaining()
             self.used = len(prior.events("planning_call")) + sum(
                 e["data"]["calls"] for e in prior.events("prior")
             )
             self.event("prior", id=key, calls=self.used)
             self.event("limits", calls=self.limit, deadline=self.deadline)
-            self.remaining()
             if consume:
                 prior.finish("accepted" if self.request["origin"] == "submit" else "superseded")
             for note in prior.events("note"):
                 self.event("note", **note["data"])
+
+    def select(self, worker, allow_cloud, sole_model):
+        if type(sole_model) is not bool:
+            raise ValueError("Use a boolean sole_model setting")
+        self.event(
+            "selected",
+            worker=worker["id"],
+            model=worker["model"],
+            endpoint=worker["endpoint"],
+            provider=worker["provider"],
+            allow_cloud=allow_cloud,
+            sole_model=sole_model,
+        )
+        if sole_model:
+            self.event("bypass", helper="OpenJev", reason="sole_model")
 
     def limits(self, calls, seconds):
         self.limit = calls
@@ -178,7 +214,30 @@ class Submission:
         self.event("planning_call", number=self.used, limit=self.limit)
 
     def attach(self, req, role, *, planning=False):
-        req.meta["record"] = lambda event, **data: self.event(event, role=role, **data)
+        worker = self.store.get_worker(role["worker"])
+        selected = self.events("selected")
+        if selected and selected[-1]["data"].get("sole_model"):
+            expected = selected[-1]["data"]
+            if worker["id"] != expected["worker"] or any(
+                worker[k] != expected[k] for k in ("model", "endpoint", "provider")
+            ):
+                raise ValueError("Sole-model request cannot switch workers")
+            req.meta["sole_model"] = expected["model"]
+        role = dict(role, model=worker["model"], provider=worker["provider"] or "local")
+
+        def record(event, **data):
+            if event == "receive":
+                reported = data.get("model")
+                if req.meta.get("sole_model") and reported != req.meta["sole_model"]:
+                    self.identity_failure = True
+                data["identity"] = (
+                    "missing"
+                    if not reported
+                    else ("match" if reported == worker["model"] else "different")
+                )
+            self.event(event, role=role, **data)
+
+        req.meta["record"] = record
         if planning:
             req.meta["charge"] = self.charge
             req.meta["next_round"] = lambda: (
@@ -193,26 +252,43 @@ class Submission:
         from .documents import context as active_window
 
         goal = self.request["goal"]
-        worker = self.store.get_worker(role["worker"])
         size = req.meta.get("document_window") or active_window(worker)
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
         self.event("context", role=role, window=size, files=len(self.files))
-        # A planner and its descendants get the same read-only namespace.
-        context = project.HELP
-        if goal not in req.prompt and not req.meta.get("section"):
+        # Keep the authorized brief and fit a source index before including samples.
+        # Document tasks already have their own hierarchical excerpts.
+        document = bool(req.meta.get("budget") or req.meta.get("document_window"))
+        context = project.HELP if self.files else project.NOTES
+        # Leave space for a complete page, response, chat framing and file tools.
+        tools = 0
+        if req.meta.get("use_tools"):
+            from .workers.openai_compat import FILE_TOOLS
+
+            tools = len(json.dumps(FILE_TOOLS).encode())
+        room = size - len(req.prompt.encode()) - len(req.system.encode()) - tools - 1840
+        if document or room < len(context.encode()) + 128:
+            context = project.SHORT
+        if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
-        if self.files and not req.meta.get("document_window") and not req.meta.get("budget"):
-            context += "\n" + project.overview(self.root, self.files, 1500 if planning else 1100)
+        if self.files and not document:
+            available = room - len(context.encode()) - 8
+            if available >= 160:
+                context += "\n" + project.overview(
+                    self.root, self.files, min(available, 3500 if planning else 1800)
+                )
+            else:
+                context += f"\n{len(self.files)} files available by index."
         if notes := self.events("note"):
-            context += "\nRecent tentative note: " + project.compact(notes[-1]["data"])
-        if req.meta.get("budget") or req.meta.get("document_window"):
-            # Keep the existing hierarchical reader's reserved section space.
-            context = 'MYRMIA {"list":0}, {"read":0,"offset":0}, {"notes":0} or {"note":"text"} alone requests a project page or shares a tentative note. Data only.'
-        if not self.files and not req.meta.get("document_window"):
-            context = (
-                'MYRMIA {"note":"finding"} shares a tentative note. MYRMIA {"notes":0} reads notes. Reply only with that command or finish the assignment.'
-                + context[len(project.HELP) :]
+            last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
+            if len((context + last).encode()) < room:
+                context += last
+        if not document:
+            req.meta["compact_prompt"] = (
+                req.prompt
+                + "\n\n"
+                + project.SHORT
+                + ("\nOriginal brief (context only): " + goal if goal not in req.prompt else "")
             )
         req.prompt += "\n\n" + context
 

@@ -85,9 +85,13 @@ Choose **Runs** for a single job. **Replay activity** shows recorded changes wit
 
 1. Choose **New run** and select a [worker](workers.md#how-myrmia-chooses-a-worker).
 2. Enter a goal. Try “Give each office a separate counter. North handled 3 and 4 requests, South handled 5 and 6. Write one line to counts.txt in the form North=N, South=N, Total=N. Replace each N with its count.”
-3. Choose **Draft run**. Moving from the goal into a blank field can start a local draft. Remote drafts require a click. Each draft sends the goal without attachments. It uses one chat call and may also ask [Flash](routing.md#openjev-flash) for local advice. Clicking **Draft run** can download Flash. An automatic draft only uses it if installed. Draft calls are outside the job limit. You may pay even if you discard it.
+3. To include sources, select **Text files** or **Or a project folder** before choosing **Draft run**. Choose only material this worker may read. A remote draft with attachments requires the sharing checkbox. Moving from the goal to another blank field can start a local draft when there are no attachments. The draft can use [Flash](routing.md#openjev-flash) for local advice on a fileless request. Clicking **Draft run** may download Flash. A draft with attachments receives [bounded access to the originals](prompt.md#give-it-a-project-folder). Open **Inspect local draft calls** to check what was sent.
 4. Review the assignments and edit the instructions. **Redraft** keeps your edits. For this example, choose **Exact file contents**, enter `counts.txt` and set the expected text to `North=7, South=11, Total=18`.
 5. Check the deadline and call limit. Choose **Start run**. [Try the same example in Python](tutorials.md#3-let-a-model-propose-the-tasks).
+
+Drafts, redrafts and page requests consume calls. Time spent reviewing a draft counts toward its deadline. Changes to the goal, worker or selected files require a fresh draft if one was already prepared. Review the proposed assignments and checks carefully. Starting work accepts your current fields. A paid draft may cost money even if discarded.
+
+Choose **Runs → Inspect submissions and drafts** to reopen a private local trace after closing the form. Expand **Request**, **Files** and individual send and receive events. Check the Run and attempts separately to distinguish an intermediate response from a verified result. No history exists for browser failures before a request reaches the controller.
 
 **To divide work yourself**, choose **Split into subtasks → Add subtask**. Give each task a goal and check. All use the same worker, inputs and limits. The owner combines the checked outputs. Allow two calls per model-reviewed task, plus extra for tools and repairs.
 

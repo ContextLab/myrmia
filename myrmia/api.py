@@ -48,6 +48,9 @@ class Job:
     deadline: str | int | None = "10m"
     allow_cloud: bool = False
     documents: DocumentOptions = field(default_factory=DocumentOptions)
+    project: str | os.PathLike | None = None
+    draft_id: str | None = None
+    sole_model: bool = False
 
     def _body(self):
         if self.max_calls is not None and type(self.max_calls) is not int:
@@ -71,6 +74,8 @@ class Job:
             raise TypeError("Files must map names to text")
         return dict(
             goal=self.goal,
+            draft_id=self.draft_id,
+            sole_model=self.sole_model,
             worker=self.worker,
             title=self.title,
             check=self.check,
@@ -460,6 +465,7 @@ class Client:
         worker: str | None = None,
         files: Mapping[str, str] | None = None,
         project: str | os.PathLike | None = None,
+        sole_model: bool = False,
         check: str | None = None,
         format: str = "auto",
         max_calls: int | None = 16,
@@ -494,6 +500,7 @@ class Client:
             worker=worker,
             files=files,
             project=project,
+            sole_model=sole_model,
             check=check,
             format=format,
             max_calls=max_calls,
@@ -506,9 +513,18 @@ class Client:
         )
 
     def draft(
-        self, goal: str, worker: str, *, allow_cloud: bool = False, files=None, project=None
+        self,
+        goal: str,
+        worker: str,
+        *,
+        allow_cloud: bool = False,
+        files=None,
+        project=None,
+        sole_model=False,
+        max_calls=8,
+        deadline="10m",
     ) -> dict:
-        """Draft editable fields outside the run limit. Local drafts can use OpenJev first."""
+        """Draft editable Job fields. Supply the same originals again when accepting."""
         fields = board.draft(
             self._controller,
             dict(
@@ -516,10 +532,17 @@ class Client:
                 goal=goal,
                 allow_cloud=allow_cloud,
                 attachments=[dict(name=k, content=v) for k, v in (files or {}).items()],
+                trace=True,
+                sole_model=sole_model,
+                max_calls=max_calls,
+                deadline=deadline,
             ),
             directory=project,
         )
         fields.pop("openjev", None)  # The board displays advice separately from Job fields.
+        fields["draft_id"] = fields.pop("submission_id")
+        fields.pop("planning_calls")
+        fields.update(max_calls=max_calls, deadline=deadline, sole_model=sole_model)
         return fields
 
     def _prepare(self, job, preview):
@@ -529,9 +552,25 @@ class Client:
             and row["kind"] == "scripted"
             and row["model"] in self._controller.scripted_responders
         )
-        submit = board.submit if preview or scripted else board.observed_submit
-        return submit(
-            self._controller, job._body(), preview=preview, options=job.documents, scripted=scripted
+        if scripted or (preview and submission.current.get() is not None):
+            if job.project is not None:
+                raise ValueError("Use an inference worker for project access")
+            return board.submit(
+                self._controller,
+                job._body(),
+                preview=preview,
+                options=job.documents,
+                scripted=scripted,
+            )
+        try:
+            body = job._body()
+        except (ValueError, TypeError):
+            with submission.intake(
+                self._store, "preview" if preview else "submit", job.goal, worker=job.worker
+            ):
+                raise
+        return board.observed_submit(
+            self._controller, body, preview=preview, directory=job.project, options=job.documents
         )
 
     def preview(self, job: Job) -> dict:

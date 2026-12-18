@@ -23,13 +23,18 @@ Use `with Client(folder) as client` to manage jobs in one folder. Only one clien
 | `goal`, `worker`, `check` | Required task text, registered worker ID and acceptance criterion. |
 | `title`, `instructions` | Optional display title and additional instructions appended to the goal. |
 | `files` | Mapping of unique basenames to UTF-8 strings, up to 12 MB combined. Read paths explicitly with `Path.read_text`. |
+| `project` | A local directory of regular files instead of `files`. See [project intake](prompt.md#give-it-a-project-folder). |
+| `sole_model` | Skip optional advice and require the selected response model ID. Also set this on `Client.draft` when drafting the job. |
+| `draft_id` | Links a draft once to the accepted job. Keep the original goal, worker and input bytes. |
 | `filename` | Set for exact checking. Then `check` is the expected text. Choose a separate, visible output outside the reserved `child-` prefix. |
 | `subtasks` | Up to 12 dictionaries, each with a goal and check. The owner receives the checked outputs. |
 | `documents` | A `DocumentOptions` instance for [hierarchical reading](document-processing.md). Use the actual loaded context if overriding detection. |
 | `max_calls`, `deadline` | Default 8 calls and 10 minutes. Set either to `None` to remove that limit. Use seconds or a duration like `1h30m`. |
 | `allow_cloud` | Required for remote jobs including SSH. Authorizes sharing and potential costs without a dollar cap. |
 
-Use `client.draft(goal, worker)` for suggested fields, then review them before constructing `Job(goal, worker, **fields)`. Call `client.preview(job)` for `sections`, `merges`, `levels` and `minimum`. Preview can inspect serving metadata. It makes no inference calls. The estimate excludes retries and tool rounds.
+Use `client.draft(goal, worker)` for suggested fields, then review them before constructing `Job(goal, worker, **fields)`. Call `client.preview(job)` for `sections`, `merges`, `levels` and `minimum`. Preview can inspect serving metadata. It makes no inference calls. The estimate includes linked draft calls and excludes future retries and tool rounds. For a project, pass the same `project` argument to both `client.draft` and `Job`. Use the same `files` on both calls for text attachments. The draft returns a `draft_id` and the original limits. The deadline continues during review.
+
+`client.submissions()` lists recent requests first. Pass an ID or linked Run ID to `client.trace(key)` to inspect the private record or `client.original(key, relative_path)` to retrieve an original as bytes. An intake exception can expose `submission_id` even when no Run exists. For a linked job use `run.submission_trace()`. The established `run.trace()` still returns document input links. Older and scripted runs without submission records keep their original snapshots.
 
 ## Task trees and callbacks
 

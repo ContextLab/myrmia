@@ -1,0 +1,79 @@
+"""Folder selection, attached drafts, review and reopening in an offline Chromium."""
+
+import json
+from contextlib import closing
+import os
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from playwright.sync_api import sync_playwright
+
+from myrmia import Client
+from tests.browser_runtime import chromium
+from tests.test_models import reply
+
+
+@patch.dict(os.environ, {"MYRMIA_OPENJEV": "off"})
+def main():
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as engine:
+        root = Path(tmp) / "archive"
+        (root / "old").mkdir(parents=True)
+        (root / "old" / "data").write_bytes(b"first\r\n")
+        (root / "data").write_text("second")
+        (root / "image").write_bytes(b"\x00\xff")
+        fields = dict(
+            title="Check versions",
+            instructions="Compare",
+            check="Read both",
+            max_calls=16,
+            minutes=60,
+        )
+        with (
+            Client(Path(tmp) / "state") as client,
+            closing(chromium(engine)) as browser,
+            patch("myrmia.documents.context", return_value=16384),
+            patch(
+                "myrmia.workers.openai_compat._post_json", return_value=reply(json.dumps(fields))
+            ) as send,
+        ):
+            client.add_worker("fixture")
+            with client.board() as url:
+                for width in (1120, 390):
+                    page = browser.new_page()
+                    page.set_viewport_size({"width": width, "height": 760})
+                    page.set_default_timeout(8000)
+                    page.goto(url + "/#board")
+                    page.locator('[data-action="new"]:visible').first.click()
+                    form = page.locator("dialog form")
+                    form.locator('[name="goal"]').fill("Which changed?")
+                    form.locator('[name="sole_model"]').check()
+                    form.locator('[name="sole_model"]').uncheck()
+                    assert not form.locator("#draft-status").inner_text()
+                    folder = form.locator('[name="folder"]')
+                    folder.focus()
+                    folder.set_input_files(str(root))
+                    assert send.call_count == int(width == 390)
+                    form.locator("#draft").click()
+                    form.locator("#draft-status").filter(has_text="Review the draft").wait_for()
+                    assert form.locator("[name=max_calls]").input_value() == "8"
+                    assert form.locator("[name=deadline]").input_value() == "10m"
+                    panel = form.locator("#draft-trace")
+                    panel.locator("summary").first.click()
+                    panel.get_by_text("send · draft", exact=True).click()
+                    panel.locator("pre:visible").filter(has_text="old/data").first.wait_for()
+                    assert "first" in str(send.call_args.args[1])
+                    trace = client.trace(client.submissions()[0]["id"])
+                    assert client.original(trace["id"], "image") == b"\x00\xff"
+                    assert client.original(trace["id"], "old/data") == b"first\r\n"
+                    page.reload()
+                    page.locator('[data-action="history"]').first.click()
+                    page.locator('[data-action="submissions"]').click()
+                    page.get_by_text("receive · draft · stop", exact=True).wait_for()
+                    assert not client.runs()
+                    page.close()
+    print("Verified folder intake, draft payloads, budgets and local history at two widths.")
+
+
+if __name__ == "__main__":
+    main()

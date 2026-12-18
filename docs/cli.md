@@ -11,7 +11,7 @@ python3 -m myrmia submit --help
 
 Run `myrmia openjev status` to check support for the [local planning helper](routing.md#openjev-flash). Use `myrmia openjev install` to download it ahead of time.
 
-Use `myrmia ask "Your question"` to print a reviewed answer. Add `--input notes.txt` for a text file. `myrmia chat-server` runs the [local chat endpoint](prompt.md#plug-into-an-existing-chat-client). Both commands accept `--worker`, `--no-plan`, `--max-calls`, `--deadline` and `--allow-cloud`.
+Use `myrmia ask "Your question"` to print a reviewed answer. Add `--input notes.txt` for a text file or `--project study` for an entire [project folder](prompt.md#give-it-a-project-folder). Keep the state directory outside the project. To enforce a single reported model ID, combine `--worker WORKER_ID` and `--sole-model` on `ask`. Use `myrmia trace` to list local submissions, including failed drafts. Run `myrmia trace SUBMISSION_ID` or `myrmia trace RUN_ID` to inspect the private JSON history. Use the same state directory for each command. `myrmia chat-server` runs the [local chat endpoint](prompt.md#plug-into-an-existing-chat-client). Both commands accept `--worker`, `--no-plan`, `--max-calls`, `--deadline` and `--allow-cloud`.
 
 [Feedback triage](board.md#inside-feedback-triage) ranks fixes by the number of users affected. The 14-call offline example uses Python for every task. Add `--workers lmstudio` or `--workers ollama` to classify the reviews and tickets with the first chat model discovered on that service. Python handles extraction, merging and ranking.
 

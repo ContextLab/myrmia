@@ -505,7 +505,8 @@ class Controller:
                 self.store.release(attempt_id)
                 self._block(task, run, "Insufficient budget for both work and verification")
                 return None
-            if not self.store.mark_dispatched(attempt_id):
+            deferred = worker_row["kind"] == "openai" and self.store.has_submission(run["id"])
+            if not deferred and not self.store.mark_dispatched(attempt_id):
                 self.store.release(attempt_id)
                 if review:
                     self.store.release(attempt_id + "-review")
@@ -669,6 +670,8 @@ class Controller:
 
             attempt = self.store.get_attempt(attempt_id)
             if attempt:
+                if attempt["status"] == st.ATTEMPT_RESERVED:
+                    req.meta["dispatch"] = lambda: self.store.mark_dispatched(attempt_id)
                 submission.prepare(req, self.store, attempt)
             if req.meta.get("budget"):
 
@@ -696,7 +699,7 @@ class Controller:
                 req.meta["lookups"] = self.store.offer_lookups(
                     attempt_id,
                     attempt["run_id"],
-                    1 if req.meta.get("section") else (8 if req.meta.get("exchange") else 3),
+                    1 if req.meta.get("section") else 3,
                 )
             req.meta["stopped"] = lambda: (
                 self._closed(req.meta["run_id"], req.meta["task_id"])
@@ -708,6 +711,13 @@ class Controller:
                 os.name == "posix" and worker_row["kind"] == "openai" and not worker_row["provider"]
             )
             with self.inference_slots, self.local_pool.reserve() if local else nullcontext():
+                # A queue wait counts against the original deadline too.
+                if (
+                    worker_row["kind"] == "openai"
+                    and attempt
+                    and (deadline := self.store.get_run(attempt["run_id"])["deadline"])
+                ):
+                    req.timeout_s = min(req.timeout_s, deadline - time.time())
                 return worker.run(req)
         except Exception:
             if not worker_row["provider"]:
@@ -748,6 +758,8 @@ class Controller:
                         data = artifacts.html_document(data)
                     data = webplan.link(data, req.meta["modules"], req.meta["data_tag"])
                 Path(req.workspace, name).write_text(data)
+            # Offer unused page calls to the verifier before it starts.
+            self.store.release_lookups(attempt_id)
             self._handle_result(attempt_id, result)
         except Exception as exc:
             if req.meta["review"]:
@@ -755,6 +767,7 @@ class Controller:
             self._attempt_crashed(attempt_id, f"{type(exc).__name__}: {exc}")
         finally:
             self.store.release_lookups(attempt_id)
+            self.store.release(attempt_id)
             if req.meta["review"]:
                 self.store.release(attempt_id + "-review")
 
@@ -950,7 +963,7 @@ class Controller:
                 aid = st.new_id("eval")
                 if not self.store.reserve(rid, tid, aid, worker["id"], "verify", first["est_cost"]):
                     raise ValueError("No call available for browser evaluation.")
-            if not self.store.mark_dispatched(aid):
+            if not self.store.has_submission(rid) and not self.store.mark_dispatched(aid):
                 self.store.release(aid)
                 raise ValueError("Review stopped by run limits.")
             try:
@@ -970,6 +983,8 @@ class Controller:
             except Exception as exc:
                 self.store.mark_attempt_failed(aid, str(exc))
                 raise
+            finally:
+                self.store.release_lookups(aid)
             self.store.store_receipt(aid, tid, rid, result.content)
             if self._closed(rid, tid):
                 self.store.mark_late(aid)
@@ -1368,7 +1383,8 @@ class Controller:
             timeout_s=120,
             meta=dict(review_meta, document_window=task["context_window"]),
         )
-        if not self.store.mark_dispatched(attempt_id):
+        deferred = verifier["kind"] == "openai" and self.store.has_submission(run["id"])
+        if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
             return False, "Stopped before verification"
         try:

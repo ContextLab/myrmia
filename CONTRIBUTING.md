@@ -27,6 +27,7 @@ For automated browser checks, install Playwright in a development environment an
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 -m tests.browser
+python3 -m tests.project_browser
 python3 -m tests.complete_browser
 python3 -m tests.evidence_browser
 python3 -m tests.paged_browser
@@ -50,7 +51,9 @@ See [development and release checks](docs/development.md) for the strict documen
 | [myrmia/documents.py](myrmia/documents.py) | [Document planning](docs/document-processing.md), overlap, bounded merges and source excerpts |
 | [myrmia/library.py](myrmia/library.py) | Read-only access to original passages, accepted summaries and document outlines |
 | [myrmia/ssh.py](myrmia/ssh.py) | OpenSSH aliases, password prompts and connection lifetime |
-| [myrmia/planning.py](myrmia/planning.py) | Tool-free, goal-only draft and validation of suggested fields |
+| [myrmia/planning.py](myrmia/planning.py) | Draft requests with bounded source access and validate suggested fields |
+| [myrmia/project.py](myrmia/project.py) | Directory snapshots, file indexes, ranges and shared note operations |
+| [myrmia/submission.py](myrmia/submission.py) | Intake, call history, linked planning budgets and worker context |
 | [myrmia/browser.py](myrmia/browser.py) | Chromium actions, observations, file validation and agent evaluation |
 | [myrmia/catalog.py](myrmia/catalog.py) and [myrmia/registry.py](myrmia/registry.py) | Live registry adapters, fit estimates and download checks |
 | [myrmia/hardware.py](myrmia/hardware.py) and [myrmia/remote_setup.py](myrmia/remote_setup.py) | Host measurements and idempotent user-level installation over SSH |

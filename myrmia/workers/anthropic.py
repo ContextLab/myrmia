@@ -52,4 +52,9 @@ def response(data):
         "refusal": "content_filter",
         "model_context_window_exceeded": "length",
     }.get(data.get("stop_reason"), "stop")
-    return dict(choices=[dict(message=message, finish_reason=finish)], usage=data.get("usage", {}))
+    return dict(
+        choices=[dict(message=message, finish_reason=finish)],
+        usage=data.get("usage", {}),
+        model=data.get("model"),
+        native_finish=data.get("stop_reason"),
+    )

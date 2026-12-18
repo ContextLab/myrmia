@@ -18,6 +18,42 @@ from decimal import Decimal
 from .base import Worker, WorkerResult
 from . import anthropic
 
+
+def _request_bytes(messages, payload):
+    return sum(len(json.dumps(m, ensure_ascii=False).encode()) + 18 for m in messages) + (
+        len(json.dumps(payload["tools"]).encode()) if "tools" in payload else 0
+    )
+
+
+def _shorter(answer):
+    """Trim a text range without losing its absolute continuation position."""
+    part = json.loads(answer)
+    if "start" not in part or len(part.get("text", "")) < 2:
+        return None
+    part["text"] = part["text"][: len(part["text"]) // 2]
+    part["next"] = part["start"] + len(part["text"].encode())
+    return json.dumps(part, ensure_ascii=False, separators=(",", ":"))
+
+
+def _visible(data):
+    """Keep public assistant content and tool traffic, omit provider-private fields."""
+    if isinstance(data, dict):
+        return {
+            k: _visible(v)
+            for k, v in data.items()
+            if k
+            not in ("reasoning_content", "reasoning", "thinking", "reasoning_details", "signature")
+        }
+    if isinstance(data, list):
+        return [
+            _visible(v)
+            for v in data
+            if not isinstance(v, dict)
+            or v.get("type") not in ("thinking", "redacted_thinking", "reasoning")
+        ]
+    return data
+
+
 FILE_TOOLS = [
     {
         "type": "function",
@@ -309,6 +345,8 @@ class OpenAICompatWorker(Worker):
 
         record = request.meta.get("record")
         exchange = request.meta.get("exchange")
+        if exchange:
+            lookups = request.meta.get("lookups", 0)
         original = list(messages)
         project_window = request.meta.get("project_window")
         project_pages = []
@@ -321,11 +359,17 @@ class OpenAICompatWorker(Worker):
         while True:
             if project_window and not budget:
                 # Reserve chat framing and output after all context and tools have been assembled.
-                used = sum(len(str(m["content"]).encode()) + 48 for m in messages)
-                if "tools" in payload:
-                    used += len(json.dumps(payload["tools"]).encode())
+                used = _request_bytes(messages, payload)
                 remaining_output = project_window - used - 144
                 if remaining_output < 128:
+                    if record:
+                        record(
+                            "context_stop",
+                            window=project_window,
+                            used=used,
+                            reserve=144,
+                            minimum_reply=128,
+                        )
                     return WorkerResult(
                         ok=False,
                         error="Project context cannot fit with reply reserve",
@@ -345,6 +389,10 @@ class OpenAICompatWorker(Worker):
                     ok=False, error="Tool loop stopped by run limits", meta={"retryable": False}
                 )
             request.meta["lookup_round"] = False
+            if not calls and (dispatch := request.meta.get("dispatch")) and not dispatch():
+                return WorkerResult(
+                    ok=False, error="Stopped before transport", meta={"retryable": False}
+                )
             if charge := request.meta.get("charge"):
                 charge()
             cid = uuid.uuid4().hex
@@ -354,7 +402,13 @@ class OpenAICompatWorker(Worker):
                     visible = {"model": self.model, "omitted": "image or credential"}
                 elif self.provider == "anthropic":
                     visible = anthropic.request(payload)
-                record("send", call=cid, provider=self.provider or "local", payload=visible)
+                record(
+                    "send",
+                    call=cid,
+                    provider=self.provider or "local",
+                    payload=_visible(visible),
+                    timeout_s=remaining,
+                )
             calls += 1
             rounds += 1
             try:
@@ -481,6 +535,8 @@ class OpenAICompatWorker(Worker):
             try:
                 choice = data["choices"][0]
                 msg = choice["message"]
+                if not isinstance(msg, dict):
+                    raise TypeError("Expected a message object")
                 finish = choice.get("finish_reason")
             except (KeyError, IndexError, TypeError) as exc:
                 if record:
@@ -492,11 +548,18 @@ class OpenAICompatWorker(Worker):
                     call=cid,
                     model=data.get("model"),
                     finish=finish,
+                    native_finish=data.get("native_finish"),
                     usage=data.get("usage"),
-                    content=msg.get("content"),
-                    tools=msg.get("tool_calls"),
+                    content=_visible(msg.get("content")),
+                    tools=_visible(msg.get("tool_calls")),
                 )
 
+            if request.meta.get("sole_model") and data.get("model") != request.meta["sole_model"]:
+                return WorkerResult(
+                    ok=False,
+                    error="Missing or unexpected response model ID",
+                    meta={"retryable": False},
+                )
             if finish in ("length", "content_filter"):
                 error = (
                     f"Generation reached the {payload[output_key]:,}-token limit. "
@@ -510,7 +573,7 @@ class OpenAICompatWorker(Worker):
             tool_calls = msg.get("tool_calls")
             if not tool_calls:
                 content = msg.get("content") or ""
-                if exchange and content.strip().startswith("MYRMIA "):
+                if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
                     if rounds >= max_rounds:
                         return WorkerResult(
                             ok=False, error="Project page limit reached", meta={"retryable": False}
@@ -530,28 +593,33 @@ class OpenAICompatWorker(Worker):
                     )
                     if not lookups and "charge" not in request.meta:
                         reply += " Finish now without another request."
-                    project_pages.append((content, reply))
+                    project_pages.append(
+                        [dict(role="assistant", content=content), dict(role="user", content=reply)]
+                    )
                     while True:
                         messages[:] = original + [
-                            {"role": role, "content": value}
-                            for pair in project_pages
-                            for role, value in zip(("assistant", "user"), pair)
+                            message for group in project_pages for message in group
                         ]
                         if budget:
                             evidence_tokens = base_evidence + sum(
-                                budget.count(p[1]) for p in project_pages
+                                budget.count(p[1]["content"]) for p in project_pages
                             )
                             try:
                                 budget.check(messages, token_limit, evidence_tokens)
                                 break
                             except (ValueError, OSError):
                                 pass
-                        elif (
-                            sum(len(m["content"].encode()) + 48 for m in messages) + 512
-                            <= project_window
-                        ):
+                        elif _request_bytes(messages, payload) + 340 <= project_window:
                             break
                         if len(project_pages) == 1:
+                            if not budget and (compact := request.meta.pop("compact_prompt", None)):
+                                original[-1] = dict(role="user", content=compact)
+                                continue
+                            if smaller := _shorter(answer):
+                                reply = reply.replace(answer, smaller, 1)
+                                answer = smaller
+                                project_pages[-1][-1]["content"] = reply
+                                continue
                             break
                         project_pages.pop(0)
                     continue
@@ -579,6 +647,8 @@ class OpenAICompatWorker(Worker):
                         lookups = 0
                         prompt += "\nAnswer now without another lookup."
                     messages[0] = {"role": "user", "content": prompt}
+                    original = list(messages)
+                    base_evidence = evidence_tokens
                     token_key = (
                         "max_completion_tokens" if self.provider == "openai" else "max_tokens"
                     )
@@ -622,6 +692,7 @@ class OpenAICompatWorker(Worker):
 
             if request.meta.get("stopped", lambda: False)():
                 return WorkerResult(ok=False, error="Stopped before file operation")
+            group_start = len(messages)
             messages.append(msg)
             for tc in tool_calls:
                 result_text = self._exec_tool(tc, request)
@@ -633,6 +704,9 @@ class OpenAICompatWorker(Worker):
                         "content": result_text,
                     }
                 )
+
+            if exchange:
+                project_pages.append(messages[group_start:])
 
         return WorkerResult(
             ok=False, error=last_error or "no completion", latency_s=round(time.time() - started, 3)

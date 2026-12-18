@@ -102,6 +102,7 @@ def _complete(
     *,
     session,
     project,
+    sole_model=False,
     worker,
     files,
     check,
@@ -140,6 +141,8 @@ def _complete(
         session.capture(projects.directory(project, client._store.state_dir))
         if not session.files:
             raise ValueError("Choose a nonempty project")
+    if sole_model and (worker is None or router is not None):
+        raise ValueError("Select one explicit worker without a router for sole_model")
     decision = None
     if router is not None:
         if worker is not None or not isinstance(router, Router):
@@ -169,13 +172,7 @@ def _complete(
         job = replace(job, worker=local_default(client))
         body["worker"] = job.worker
     selected = board.selected_worker(client._controller, body)
-    session.event(
-        "selected",
-        worker=job.worker,
-        model=selected["model"],
-        provider=selected["provider"],
-        allow_cloud=allow_cloud,
-    )
+    session.select(selected, allow_cloud, sole_model)
     if any(
         f["name"].casefold() == name or f["name"].casefold().startswith("child-")
         for f in body["files"]
@@ -197,6 +194,7 @@ def _complete(
         plan
         and not page
         and not session.files
+        and not sole_model
         and router is None
         and not selected["provider"]
         and selected["endpoint"] in {OLLAMA, LM_STUDIO}
@@ -304,6 +302,7 @@ def ask(
     worker: str | None = None,
     files: Mapping[str, str] | None = None,
     project: str | PathLike | None = None,
+    sole_model: bool = False,
     check: str | None = None,
     format: str = "auto",
     max_calls: int | None = 16,
@@ -325,6 +324,7 @@ def ask(
             worker=worker,
             files=files,
             project=project,
+            sole_model=sole_model,
             check=check,
             format=format,
             max_calls=max_calls,
