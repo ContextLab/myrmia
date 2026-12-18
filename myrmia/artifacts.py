@@ -217,4 +217,7 @@ def publish(root, attempt, paths, *, stopped=lambda: False):
                 raise ValueError("Conflicting prior artifact set")
         else:
             work.rename(dest)
+            if stopped():
+                dest.rename(work)
+                raise ValueError("Stopped during publication")
     return published

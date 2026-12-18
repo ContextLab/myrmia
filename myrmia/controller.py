@@ -1597,11 +1597,15 @@ class Controller:
                     for i, path in enumerate(paths):
                         dest = Path(parent["workspace"], f"{prefix}{i}.txt")
                         shutil.copyfile(Path(root, path), dest)
+                if self._closed(rid, tid):
+                    raise ValueError("Stopped during publication")
                 self.store.set_task_status(tid, st.TASK_DONE)
                 if tid == run["root_task_id"] and all(
                     t["status"] == st.TASK_DONE for t in self.store.list_tasks(run_id=rid)
                 ):
                     self.store.set_run_status(rid, st.RUN_COMPLETED)
+                if run["deadline"] and self.store.remaining_time(rid) <= 0:
+                    raise ValueError("Deadline expired during publication")
             elif passed is None or not repair:
                 self._block(task, run, evidence)
             else:
@@ -1678,6 +1682,8 @@ class Controller:
                 )
                 self.store.set_task_status(tid, st.TASK_DONE)
                 self.store.set_run_status(rid, st.RUN_COMPLETED)
+                if expired():
+                    raise ValueError("Browser approval expired during publication")
             else:
                 self.store.set_task_status(tid, st.TASK_BLOCKED, evidence)
                 self.store.set_run_status(rid, st.RUN_FAILED, evidence)
@@ -1689,7 +1695,8 @@ class Controller:
         left = self.store.remaining_time(task["run_id"])
         timeout = 60 if left is None else min(60, left)
         if timeout <= 0:
-            return False, "Deadline exceeded before command"
+            return None, "Deadline exceeded before command"
+        end = time.monotonic() + timeout
         try:
             with (
                 tempfile.TemporaryFile() as out,
@@ -1702,7 +1709,6 @@ class Controller:
                     start_new_session=True,
                 ) as proc,
             ):
-                end = time.monotonic() + timeout
                 while proc.poll() is None:
                     if (
                         time.monotonic() >= end
@@ -1713,13 +1719,15 @@ class Controller:
                             os.killpg(proc.pid, signal.SIGKILL)
                         except ProcessLookupError:
                             pass
-                        return False, "check command timed out or stopped by run limits"
+                        return None, "check command timed out or stopped by run limits"
                     time.sleep(0.01)
+                if time.monotonic() >= end or os.fstat(out.fileno()).st_size > 8_000_000:
+                    return None, "check command exceeded time or output limit"
                 out.seek(0)
                 text = out.read(2000).decode(errors="replace").strip()
                 return proc.returncode == 0, text or f"exit code {proc.returncode}"
         except OSError as exc:
-            return False, f"check command failed to run: {exc}"
+            return None, f"check command failed to run: {exc}"
 
     def _run_rubric_check(self, task, run, files, attempt_id):
         """Ask a verifier worker to judge the output against the rubric.

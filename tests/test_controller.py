@@ -127,6 +127,23 @@ class TestControllerLifecycle(unittest.TestCase):
             with open(os.path.join(art_dir, files[0], "report.csv")) as f:
                 self.assertIn("B,1500", f.read())
 
+    def test_inconclusive_command(self):
+        from unittest.mock import patch
+        import json
+
+        with (
+            Scenario(responder=okResponder("candidate")) as sc,
+            patch("subprocess.Popen", side_effect=TimeoutError("check command timed out")),
+        ):
+            rid = sc.controller.submit("demo", check_cmd="true", max_calls=5)
+            run = sc.controller.run_until_complete(rid, timeout=5)
+            self.assertEqual(run["status"], st.RUN_FAILED)
+            self.assertEqual(run["calls_made"], 1)
+            checks = [
+                json.loads(e["detail"]) for e in sc.store.list_events(rid) if e["type"] == "check"
+            ]
+            self.assertEqual([e["verdict"] for e in checks], ["NO VERDICT"])
+
     def test_check_failure_repairs_then_blocks(self):
         with Scenario(responder=okResponder("wrong")) as sc:
             rid = sc.controller.submit("g", check_cmd="exit 1")

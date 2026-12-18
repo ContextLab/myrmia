@@ -152,6 +152,37 @@ def patch_conflict(required):
     return None
 
 
+def edit_targets(fields, files):
+    """Identify attached paths directly governed by a requested edit."""
+    from . import project
+
+    targets = set()
+    for field in fields:
+        if not field:
+            continue
+        for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", field):
+            coordinated = False
+            for part in resources.instructions(sentence):
+                direct = re.match(rf"(?i)^(?:{_EDIT})\b", part)
+                if not direct and not coordinated:
+                    continue
+                subject = re.split(
+                    r"(?i)\s+(?:using|based on|with|without|according to|except|not|instead of|from)\s+",
+                    part,
+                    maxsplit=1,
+                )[0]
+                if not direct and not any(
+                    subject.strip(chr(34) + "'` ").casefold().startswith(f["path"].casefold())
+                    for f in files
+                ):
+                    coordinated = False
+                    continue
+                ids = project.named(files, subject)
+                targets.update(f["path"] for f in files if f["id"] in ids)
+                coordinated = bool(ids)
+    return sorted(targets)
+
+
 def check_source_output(fields, files, name, required):
     """A single named output must be capable of carrying the requested edits."""
     from pathlib import Path
@@ -165,11 +196,7 @@ def check_source_output(fields, files, name, required):
         for part in resources.instructions(field)
         if re.match(rf"(?i)^({_EDIT})\b", part)
     ]
-    targets = {
-        f["path"]
-        for f in files
-        if any(Path(f["path"]).name.casefold() in part.casefold() for part in edits)
-    }
+    targets = edit_targets(fields, files)
     separate = any(re.search(r"(?i)\bin[ -]place\b", part) for part in edits) or any(
         re.search(
             r"(?i)\b(report|results?|explanation|summary|analysis|notes)\b", part[: m.start(1)]
@@ -237,6 +264,9 @@ def contract(session, *, text_only, instructions=None, check=None):
         output=output,
         outputs=required,
         filename=filename,
+        edit_targets=edit_targets((session.request["goal"], instructions, check), session.files)
+        if "project change" in required
+        else [],
         check_range=[0, len(check.encode())] if check else None,
         source_range=[0, len(session.request["goal"].encode())],
         verification="model review" if text_only else "job-specific check",
@@ -285,15 +315,33 @@ def check_revision(session, text):
         )
 
     check_source_output((text,), session.files, name, requested)
+    if "project change" in requested:
+        additional = set(edit_targets((text,), session.files)) - set(
+            original.get("edit_targets", [])
+        )
+        if additional:
+            if name:
+                raise ValueError("Use a new request for a different source edit.")
+            session.event("additional_edits", paths=sorted(additional))
     if session.request["options"].get("has_project"):
         from . import project
 
-        if selected := project.exclusive(session.files, text):
+        named = project.named(session.files, text)
+        selected = project.exclusive(session.files, text)
+        prior_files = project.selection(session)
+        if not selected and prior_files and named - prior_files:
+            if re.search(r"(?i)\binstead\b", text) and len(named - prior_files) == 1:
+                selected = named - prior_files
+            else:
+                raise ValueError(
+                    "Conflicting source selection. Specify which files to use with 'Use only ...'."
+                )
+        if selected:
+            named = selected
             session.event("source_selection", files=sorted(selected))
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return
-        named = project.named(session.files, text)
         if named:
             overview = project.overview(
                 session.root, session.files, 1800, project.selection(session)
@@ -327,6 +375,22 @@ def output_problem(session, paths, root):
     required = spec.get("outputs", [output])
     if problem := patch_conflict(required):
         return problem
+    targets = set(spec.get("edit_targets", []))
+    for event in session.events("additional_edits"):
+        targets.update(event["data"]["paths"])
+    if targets:
+        # Versions use versions/<attempt>/<relative output path>. Comparing
+        # basenames would let a different folder satisfy a required edit.
+        saved = {Path(*Path(p).parts[2:]).as_posix(): Path(root, p) for p in paths}
+        originals = {f["path"]: f["sha256"] for f in session.files}
+        for source in sorted(targets):
+            changed = saved.get(expected or source)
+            if (
+                changed is None
+                or not changed.stat().st_size
+                or hashlib.sha256(changed.read_bytes()).hexdigest() == originals[source]
+            ):
+                return f"Unmet project change: no changed version of {source} was delivered."
     if "patch" in required or patches:
         for path in patches or paths:
             data = Path(root, path).read_text(errors="replace")
@@ -344,11 +408,12 @@ def output_problem(session, paths, root):
         return "Unmet requirement: a written explanation alone cannot deliver an application or website."
     if (
         "project change" in required
+        and not targets
         and prose_only
         and not any(f["path"] in names for f in session.files)
     ):
         return "Unmet project change: a separate explanation does not change the supplied files."
-    if names == ["response.txt"] and output != "named file":
+    if not targets and names == ["response.txt"] and output != "named file":
         return f"Unmet requirement: {output}. Only a text reply was produced."
     return None
 

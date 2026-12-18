@@ -53,7 +53,7 @@ A browser agent can miss a mismatch between the screen and a download. The [gall
 
 ## Evidence and reservations
 
-A finite allowance must cover generation and review together. A failed check can trigger two repairs by default. Unlimited calls remove that repair ceiling. A worker failure has its own attempt limit, three by default. Individual requests still have timeouts. To stop retrying, halt the owner. Reopening work preserves consumed calls and adds the requested allowance.
+A finite allowance must cover generation and review together. A failed check can trigger two repairs by default. With unlimited calls, non-paged jobs default to at most four repairs. Paged jobs retain the ordinary ceiling. An inconclusive command check records no verdict and stops repairs. A completed check with a nonzero exit status still counts as a failed check. A worker failure has its own attempt limit, three by default. Individual requests still have timeouts. To stop retrying, halt the owner. Reopening work preserves consumed calls and adds the requested allowance.
 
 On **Needs testing**, look up the saved attempt in Activity. For manual review, pass a list of export observations to `Run.record_test`. Each observed download carries `expected`, `name`, `size` in bytes and `reopened=True` after inspecting the saved contents. A source hint for an unused helper may instead have `expected` and an `unavailable` explanation. A required filename detected in the rubric cannot be waived. Use `passed=None` to record an observation without publishing. Replacing the candidate invalidates evidence for the previous version.
 

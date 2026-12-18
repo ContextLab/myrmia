@@ -1036,6 +1036,36 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(run.wait(5).status, "completed")
         self.assertIn("Alpha", str(self.post.call_args_list[0]))
 
+    def test_replace_selected_source(self):
+        for pick in (1, 2):
+            self.post.side_effect = [
+                reply('MYRMIA {"read":2,"offset":17000}'),
+                reply('MYRMIA {"question":"Which file?"}'),
+                reply(f'MYRMIA {{"read":{pick},"offset":17000}}'),
+                reply("a ending" if pick == 1 else "b ending"),
+                reply("PASS"),
+            ]
+            run = self.client.submit_prompt(
+                "Use only b/notes. What is its last line?",
+                project=self.root,
+                worker=self.worker,
+                max_calls=5,
+                plan=False,
+            ).wait()
+            q = run.submission_trace()["pending"][0]["id"]
+            with self.assertRaisesRegex(ValueError, "selection"):
+                run.respond(q, "Also read a/notes.")
+            run.respond(q, "Use a/notes instead.").wait()
+            self.assertEqual(bool(run.artifacts()), pick == 1)
+            self.assertEqual(
+                [
+                    e["data"]["file"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "source_read"
+                ],
+                [2, 1] if pick == 1 else [2],
+            )
+
     def test_revised_source(self):
         self.post.side_effect = [
             reply('MYRMIA {"read":2,"offset":17000}'),
@@ -1336,6 +1366,46 @@ class ProjectTests(unittest.TestCase):
                 ).wait(4)
                 self.assertEqual([p.name for p in run.artifacts()], ["hello.html"])
                 review.assert_called_once()
+
+    def test_required_edits(self):
+        from myrmia import Job
+
+        files = {"main.py": "print(1)", "utils.py": "print(3)"}
+
+        def write(path, content):
+            args = json.dumps(dict(path=path, content=content))
+            return dict(id=path, type="function", function=dict(name="write_file", arguments=args))
+
+        main = write("main.py", "print(2)")
+        other = write("utils.py", "print(4)")
+        goal = "Update main.py and fix utils.py."
+        for prompt, tools, good in [
+            ("Fix main.py in place.", [write("report.json", "{}")], False),
+            ("Fix main.py.", [write("other/main.py", "print(2)")], False),
+            (goal, [main], False),
+            ("Fix main.py and utils.py.", [main], False),
+            (goal, [main, other], True),
+            ("Modify main.py using utils.py as a reference.", [main], True),
+        ]:
+            with self.subTest(prompt=prompt, good=good):
+                self.post.reset_mock()
+                self.post.side_effect = [reply(tools=tools), reply(None), reply("PASS")]
+                job = Job(
+                    prompt, self.worker, "Make the requested change", files=files, max_calls=3
+                )
+                run = self.client.submit(job).wait(4)
+                self.assertEqual(bool(run.artifacts()), good, run.snapshot()["run"])
+                self.assertEqual(self.post.call_count, 2 + good)
+        for content, good in [("print(1)", False), ("print(2)", True)]:
+            self.post.side_effect = [reply(content), reply("PASS")]
+            job = Job(
+                "Fix main.py and return the modified source as result.py.",
+                self.worker,
+                "Correct",
+                files=files,
+                max_calls=2,
+            )
+            self.assertEqual(bool(self.client.submit(job).wait(4).artifacts()), good)
 
     def test_mandatory_workspace_write(self):
         from myrmia import Job
@@ -1650,6 +1720,46 @@ class ProjectTests(unittest.TestCase):
             with patch("time.time", return_value=session.row["created"] - 120):
                 session.limits(2, 5)
                 self.assertLessEqual(session.remaining(), 5)
+
+    def test_expiry_during_publication(self):
+        import time
+
+        original = Path.rename
+        now = time.time()
+
+        def delay(path, dest):
+            nonlocal now
+            result = original(path, dest)
+            if dest.parent.name == "artifacts":
+                now += 60
+            return result
+
+        with patch.object(Path, "rename", delay), patch("time.time", side_effect=lambda: now):
+            self.post.side_effect = [reply("A"), reply("PASS")]
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, plan=False, max_calls=2, deadline=30
+            ).wait(4)
+            self.assertEqual(run.status, "failed")
+            self.assertFalse(run.artifacts())
+            self.assertFalse(any(e["type"] == "artifact_published" for e in run.events()))
+            self.assertTrue(any(e["type"] == "artifact_version" for e in run.events()))
+            self.post.return_value = reply("<html>test</html>")
+            self.post.side_effect = None
+            with patch("myrmia.browser.check", return_value=(None, "Test required")):
+                manual = self.client.submit_prompt(
+                    "Build a single HTML page.",
+                    worker=self.worker,
+                    plan=False,
+                    max_calls=3,
+                    deadline=30,
+                ).wait(4)
+            attempt = next(
+                e["detail"]["attempt"] for e in manual.events() if e["type"] == "test_requested"
+            )
+            with self.assertRaisesRegex(ValueError, "Stopped|expir"):
+                manual.record_test(attempt, True, "checked in the browser")
+            self.assertFalse(manual.artifacts())
+            self.assertFalse(any(e["type"] == "artifact_published" for e in manual.events()))
 
     def test_timely_completion_survives_reopen_after_deadline(self):
         import time

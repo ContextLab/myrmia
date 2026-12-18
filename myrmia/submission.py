@@ -684,11 +684,12 @@ class Submission:
                 fields.append(options.get("check"))
             missing = project.unseen(self.files, overview, "\n".join(filter(None, fields)))
             discovery = self.events("discovery")
-            if selected := selected_files or (discovery and discovery[-1]["data"].get("files")):
+            specific = discovery and discovery[-1]["data"].get("files")
+            if selected := specific or selected_files:
                 missing = {
                     i: start
                     for i, start in project.unseen(self.files, overview, "").items()
-                    if i in selected
+                    if i in selected and (not selected_files or i in selected_files)
                 }
 
             def fitted_page(compact):
