@@ -552,7 +552,7 @@ class ProjectTests(unittest.TestCase):
                 "List local parks and schools",
                 worker,
                 "Complete",
-                max_calls=9,
+                max_calls=7,
                 subtasks=[
                     dict(goal="Local " + key, check="Correct") for key in ("parks", "schools")
                 ],
@@ -560,6 +560,7 @@ class ProjectTests(unittest.TestCase):
             run = client.submit(job).wait()
             q = run.submission_trace()["pending"][0]
             before = self.post.call_count
+            self.assertEqual(before, 1)
             self.post.side_effect = [
                 reply(x) for x in ("park", "PASS", "school", "PASS", "both", "PASS")
             ]
@@ -687,6 +688,7 @@ class ProjectTests(unittest.TestCase):
         from myrmia.allocation import brief
 
         for prompt in (
+            "Return 1.5 in decimal form.",
             "How do I create a spreadsheet?",
             "Explain how to build an app",
             "Do not create a patch. Explain the bug.",
@@ -1637,6 +1639,90 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
                 for call in self.post.call_args_list[-2:]:
                     self.assertIn(text, call.args[1]["messages"][-1]["content"])
+
+    def test_queued_revision_prevents_stale_calls(self):
+        from contextlib import contextmanager
+
+        store = self.client._store
+        acquire = store.transport_slot
+        for position in (0, 1):
+            run = self.client.submit_prompt(
+                "List two cities", worker=self.worker, plan=False, max_calls=2 + position
+            )
+            before = self.post.call_count
+            edited = False
+
+            @contextmanager
+            def queued(*args):
+                nonlocal edited
+                if not edited and self.post.call_count - before == position:
+                    edited = True
+                    run.guide("Only towns in Somerset")
+                with acquire(*args) as token:
+                    yield token
+
+            self.post.side_effect = [reply("London")] * position + [
+                reply("Frome and Taunton"),
+                reply("PASS"),
+            ]
+            with patch.object(store, "transport_slot", queued):
+                run.wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(run.snapshot()["run"]["calls_made"], position + 2)
+            for call in self.post.call_args_list[-2:]:
+                self.assertIn("Only towns in Somerset", str(call.args[1]))
+
+    def test_unsent_persistence_failure(self):
+        import sqlite3
+        from myrmia import submission
+
+        event = submission.Submission.event
+
+        def fail(item, kind, **kw):
+            if kind == "send":
+                raise sqlite3.OperationalError("injected database failure")
+            return event(item, kind, **kw)
+
+        with patch.object(submission.Submission, "event", fail):
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, plan=False, max_calls=2
+            ).wait(4)
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 0)
+            self.assertEqual(run.snapshot()["run"]["calls_reserved"], 0)
+            with self.assertRaises((sqlite3.OperationalError, ValueError)):
+                self.client.submit_prompt("Say A", worker=self.worker, max_calls=3)
+            self.assertFalse(any(e["kind"] == "planning_call" for e in self.trace()["events"]))
+        self.post.assert_not_called()
+
+    def test_guidance_output_change_requires_new_request(self):
+        self.post.side_effect = [reply('MYRMIA {"question":"Advice or a patch?"}')]
+        run = self.client.submit_prompt(
+            "Review the fix for main.py.",
+            files={"main.py": "print(1)"},
+            plan=False,
+            worker=self.worker,
+            max_calls=3,
+        ).wait()
+        question = run.submission_trace()["pending"][0]
+        with self.assertRaisesRegex(ValueError, "new request"):
+            run.respond(question["id"], "Provide a patch. Save it as fix.patch.")
+        self.assertEqual(run.submission_trace()["pending"], [question])
+        self.assertEqual(self.post.call_count, 1)
+
+    def test_mixed_output_obligations(self):
+        for goal in (
+            "Explain the bug and generate a patch.",
+            "Review main.py and produce a patch.",
+            "Please send a git patch for main.py.",
+            "Fix main.py.",
+            "Build a single HTML page. Separately save a report as summary.txt.",
+            "Build a single HTML page. Save it as demo.html and write notes as notes.txt.",
+        ):
+            with self.subTest(goal=goal), self.assertRaisesRegex(ValueError, "(Unmet|Multiple)"):
+                self.client.submit_prompt(
+                    goal, worker=self.worker, files={"main.py": "print(1)"}, max_calls=3
+                )
+        self.post.assert_not_called()
 
     def test_provably_unsent_call_releases_slot_and_balance(self):
         from myrmia import submission

@@ -459,49 +459,64 @@ class OpenAICompatWorker(Worker):
                         share = allowance()
                         if share is not None:
                             remaining = min(remaining, share)
-                    if not request.meta.get("authorized", lambda: True)():
-                        return WorkerResult(
-                            ok=False,
-                            error="Worker changed or disabled while queued",
-                            meta={"retryable": False},
-                        )
-                    cutoff = time.monotonic() + remaining
-                    if (
-                        remaining <= 0
-                        or stopped()
-                        or (calls and not request.meta.get("next_round", lambda: True)())
-                    ):
-                        return WorkerResult(
-                            ok=False,
-                            error="Tool loop stopped by run limits",
-                            meta={"retryable": False},
-                        )
-                    request.meta["lookup_round"] = False
-                    if not calls and (dispatch := request.meta.get("dispatch")) and not dispatch():
-                        return WorkerResult(
-                            ok=False, error="Stopped before transport", meta={"retryable": False}
-                        )
-                    if charge := request.meta.get("charge"):
-                        charge()
-                    if time_left := request.meta.get("remaining"):
-                        left = time_left()
-                        if left is not None:
-                            remaining = min(remaining, left)
-                    if record:
-                        visible = payload
-                        if image or (self.api_key and self.api_key in json.dumps(payload)):
-                            visible = {"model": self.model, "omitted": "image or credential"}
-                        elif self.provider == "anthropic":
-                            visible = anthropic.request(payload)
-                        record(
-                            "send",
-                            call=cid,
-                            provider=self.provider or "local",
-                            payload=_visible(visible),
-                            timeout_s=remaining,
-                            queue_s=time.monotonic() - queued,
-                            reservation=token,
-                        )
+                    with request.meta.get("admission", nullcontext)():
+                        if not request.meta.get("current_inputs", lambda: True)():
+                            if record:
+                                record("invalidated", reason="Inputs changed while queued")
+                            return WorkerResult(
+                                ok=False,
+                                error="Inputs changed while queued",
+                                meta={"stale": True, "retryable": False},
+                            )
+                        if not request.meta.get("authorized", lambda: True)():
+                            return WorkerResult(
+                                ok=False,
+                                error="Worker changed or disabled while queued",
+                                meta={"retryable": False},
+                            )
+                        cutoff = time.monotonic() + remaining
+                        if (
+                            remaining <= 0
+                            or stopped()
+                            or (calls and not request.meta.get("next_round", lambda: True)())
+                        ):
+                            return WorkerResult(
+                                ok=False,
+                                error="Tool loop stopped by run limits",
+                                meta={"retryable": False},
+                            )
+                        request.meta["lookup_round"] = False
+                        if (
+                            not calls
+                            and (dispatch := request.meta.get("dispatch"))
+                            and not dispatch()
+                        ):
+                            return WorkerResult(
+                                ok=False,
+                                error="Stopped before transport",
+                                meta={"retryable": False},
+                            )
+                        if charge := request.meta.get("charge"):
+                            charge()
+                        if time_left := request.meta.get("remaining"):
+                            left = time_left()
+                            if left is not None:
+                                remaining = min(remaining, left)
+                        if record:
+                            visible = payload
+                            if image or (self.api_key and self.api_key in json.dumps(payload)):
+                                visible = {"model": self.model, "omitted": "image or credential"}
+                            elif self.provider == "anthropic":
+                                visible = anthropic.request(payload)
+                            record(
+                                "send",
+                                call=cid,
+                                provider=self.provider or "local",
+                                payload=_visible(visible),
+                                timeout_s=remaining,
+                                queue_s=time.monotonic() - queued,
+                                reservation=token,
+                            )
                     calls += 1
                     rounds += 1
                     service = time.monotonic()

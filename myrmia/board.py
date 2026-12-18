@@ -136,7 +136,7 @@ def output_name(body, files):
             raise ValueError("Requested output filename differs from the exact check")
         return None
     if body.get("mode") == "page" or resources.page_request(goal) or resources.html_output(name):
-        allocation.check_page_outputs(body["goal"], body.get("instructions"), body.get("check"))
+        allocation.check_page_outputs(name, required)
         if not resources.html_output(name):
             # An export produced by the page is not the page itself.
             return "index.html"
@@ -701,6 +701,8 @@ def change(controller, path, body):
                 )
             ):
                 raise ValueError("Use Continue for remote work or the CLI for shell checks.")
+            if run and body.get("task_id") in (None, run["root_task_id"]):
+                allocation.check_revision(submission.load(store, run["id"]), body["note"])
             return {
                 "guidance_id": store.add_guidance(body["run_id"], body["note"], body.get("task_id"))
             }

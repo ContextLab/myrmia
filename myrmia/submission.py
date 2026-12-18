@@ -353,6 +353,16 @@ class Submission:
             if self.deadline is not None:
                 self.event("clock", left=self.remaining(), monotonic=time.monotonic())
 
+    @contextmanager
+    def admission(self):
+        used = self.used
+        try:
+            with self.store.atomic():
+                yield
+        except Exception:
+            self.used = used
+            raise
+
     def unspent(self, call, role):
         self.used -= 1
         self.event("not_sent", call=call, role=role, planning=True)
@@ -385,6 +395,30 @@ class Submission:
             self.event(event, role=role, **data)
 
         req.meta["record"] = record
+        req.meta["admission"] = self.admission
+        if not planning:
+            rid = self.row["run_id"]
+            tid = role["task"]
+            owner = self.store.get_run(rid)["root_task_id"]
+
+            def applicable_notes():
+                return [
+                    n
+                    for n in self.store.list_guidance(rid)
+                    if tid == owner or n["task_id"] in (None, owner, tid)
+                ]
+
+            version = [n["id"] for n in applicable_notes()]
+
+            def current_inputs():
+                notes = applicable_notes()
+                return (
+                    not self.store.get_task(tid)["inputs_changed"]
+                    and not any(not n["acked_at"] and (n["task_id"] or owner) == tid for n in notes)
+                    and version == [n["id"] for n in notes]
+                )
+
+            req.meta["current_inputs"] = current_inputs
 
         def cancelled(call, first):
             if planning:
@@ -448,13 +482,8 @@ class Submission:
         if req.meta.get("screenshot"):
             return
         rid = self.row["run_id"]
-        if rid:
-            root = self.store.get_run(rid)["root_task_id"]
-            notes = [
-                n["note"]
-                for n in self.store.list_guidance(rid)
-                if role["task"] == root or n["task_id"] in (None, root, role["task"])
-            ]
+        if rid and not planning:
+            notes = [n["note"] for n in applicable_notes()]
             if notes:
                 revisions = "\n".join(n for n in notes if n not in req.prompt)
                 if revisions:

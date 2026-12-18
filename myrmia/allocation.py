@@ -10,75 +10,86 @@ import time
 from . import resources
 
 
-def named_file(goal):
-    match = re.search(
-        r"(?i)\b(?:save|write|output|return|deliver|create)\b[^.\n]*\b(?:as|to)\s+[`'\"]?([\w-]+\.\w+)\b",
-        goal,
-    )
-    return match[1] if match else None
+# Use the same action vocabulary for a standalone instruction and one
+# following a request for analysis. Keep the complete original for the model.
+_DELIVER = r"give|apply|include|deliver|provide|return|create|generate|produce|build|send|write|supply|save|output|make"
+_EDIT = r"implement|patch|modify|fix|update|refactor|migrate|add|remove|change|edit|revise"
+_OUTPUT = re.compile(
+    rf"(?i)\b(?:{_DELIVER})\s+(?:(?:a|an|the|me|working|downloadable|git|unified|separate|complete|valid|minimal)\s+)*"
+    r"(patch|diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b"
+)
+_NAME = re.compile(
+    rf"""(?i)\b(?:{_DELIVER})\s+(?:[^.\n]*?\b(?:as|to|named|called)\s+)?[`'"]?([\w-]+\.[a-z]\w*)\b"""
+)
+_EXPORT = re.compile(
+    r"(?i)\b(?:button|export|click|control|download|user can|allow\w* users?|let\w* users?)\b"
+)
+
+
+def _commands(goal):
+    """Collect explicit actions without making instructions out of advice or exclusions."""
+    for piece in re.split(r"(?i)(?:\b(?:and|then)\b|[.!?;]+(?=\s|$)|[,\n])\s*", goal):
+        part = resources.lead(
+            re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", piece.strip())
+        )
+        if part and not resources.ADVICE.match(part):
+            yield part
+
+
+def _requirements(goal, files):
+    """Find concrete delivery obligations separately from the name of a file."""
+    names, required = [], []
+    for part in _commands(goal):
+        for match in _NAME.finditer(part):
+            if not _EXPORT.search(part[: match.start(1)]):
+                names.append(match[1])
+        for match in _OUTPUT.finditer(part):
+            if _EXPORT.search(part[: match.start()]):
+                continue
+            item = match[1].lower()
+            required.append("patch" if item == "diff" else item)
+        edit = re.match(rf"(?i)^({_EDIT})\b", part)
+        if edit and (
+            edit[1].lower() == "patch"
+            or (
+                files
+                and (
+                    edit[1].lower() in ("refactor", "implement", "migrate", "modify", "fix", "edit")
+                    or re.search(
+                        r"(?i)\b(?:implementation|source|code|feature|files?|repository|project|support|options?|controls?|function|module|class|component|dependency|tests?|bug|interface|logic)\b",
+                        part,
+                    )
+                    or any(
+                        f.get("path") and f["path"].split("/")[-1].casefold() in part.casefold()
+                        for f in files
+                    )
+                )
+            )
+        ):
+            required.append("project change")
+    return names, required
 
 
 def brief(goal, files):
-    """Recognize only narrow output contracts. Preserve unclassified requests."""
-    # Only explicit output requests can veto a text answer. The whole
-    # unmodified brief remains authoritative in the generated assignment.
-    instruction = re.sub(r"(?i)\b(?:do not|don't|never)\b[^.\n,]*[.,]?", "", goal).strip()
-    lead = instruction.splitlines()[0] if instruction else ""
-    lead = resources.lead(lead)
+    """Recognize narrow output contracts. Preserve unclassified requests."""
+    return _classify(goal, files, *_requirements(goal, files))
+
+
+def _classify(goal, files, names, required):
     if (
         any(not f["text"] for f in files)
-        and re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", instruction)
-        and not re.search(
-            r"(?i)\b(?:how (?:do|can|would)|ignore|exclude|without reading)\b", instruction
-        )
+        and re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", goal)
+        and not re.search(r"(?i)\b(?:how (?:do|can|would)|ignore|exclude|without reading)\b", goal)
     ):
         return "binary", "reading a binary attachment"
-    if resources.ADVICE.match(lead):
-        secondary = re.search(
-            r"(?i)(?:\band\b|\bthen\b|[.?!\n,])\s*(?:also\s+|please\s+)*((?:give|provide|include|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
-            instruction,
-        )
-        if not secondary:
-            return "text", "reviewed response"
-        lead = instruction = instruction[secondary.start(1) :]
-    edit = re.match(
-        r"(?i)(?:please\s+)?(?:implement|patch|modify|fix|update|refactor|migrate|add|remove|change)\b",
-        lead,
-    )
-    artifact = re.search(
-        r"(?i)\b(?:give|apply|include|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|(?:unified )?diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
-        instruction,
-    )
-    advice = re.match(
-        r"(?i)(?:please\s+)?(?:explain|review|suggest|advise|describe|how (?:can|do|would) I)\b",
-        lead,
-    )
-    change = (
-        edit
-        and files
-        and not advice
-        and (
-            re.search(
-                r"(?i)\b(?:implementation|source|code|feature|files?|repository|project|support|options?|controls?|function|module|class|component|dependency|tests?|bug|interface|logic)\b",
-                goal,
-            )
-            or edit[0].lower().split()[-1] in ("patch", "refactor", "implement", "migrate")
-        )
-    )
-    if artifact or change or (edit and edit[0].lower() == "patch"):
-        name = artifact[1].lower() if artifact else "project change"
-        return "artifact", "patch" if name in ("diff", "unified diff") else name
-    if named_file(instruction):
+    if required:
+        return "artifact", required[0]
+    if names:
         return "artifact", "named file"
-    if re.search(
-        r"(?i)\b(?:read|analy[sz]e|extract|reproduce|use|attached|uploaded|does|in the)\b[^.\n]*\b(?:pdf|image|screenshot|video|recording)\b",
-        goal,
-    ) and any(not f["text"] for f in files):
-        return "binary", "reading a binary attachment"
+    lead = resources.lead(goal)
     if (
-        advice
-        or lead.endswith("?")
-        or ("?" in goal and not edit)
+        resources.ADVICE.match(lead)
+        or "?" in goal
         or re.match(
             r"(?i)(?:summari[sz]e|compare|answer|list|translate|calculate|return|say|give a text answer)\b",
             lead,
@@ -119,29 +130,15 @@ def discovery(session):
 UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}
 
 
-def check_page_outputs(goal, instructions, check):
-    """Separate a second deliverable from functionality inside the requested page."""
-    for field in (goal, instructions, check):
-        if not field:
-            continue
-        for clause in re.split(r"(?i)(?:\band\b|\bthen\b|[.!?;,\n])\s*", field):
-            clause = re.sub(r"(?i)^(?:also|separately)\s+", "", resources.lead(clause))
-            if re.match(
-                r"(?i)^(?:return|give|provide|include|deliver|create|generate|produce|build|send|write)\b",
-                clause,
-            ):
-                kind, item = brief(clause, [])
-                if kind == "artifact" and (item in UNSUPPORTED or item == "patch"):
-                    # "Create a page with a button to generate a PDF" names a
-                    # capability of the page, not a second delivered file.
-                    if re.search(
-                        r"(?i)\b(?:page|button|control|click|export|download|allows?|lets?)\b.+\b(?:create|generate|produce|return|write|give|provide|send)\b",
-                        clause,
-                    ):
-                        continue
-                    raise ValueError(
-                        f"Unmet requirement: separate {item} cannot be delivered by the page route."
-                    )
+def check_page_outputs(name, required):
+    """A file downloaded by a page is distinct from an extra deliverable."""
+    missing = [item for item in required if item in UNSUPPORTED or item == "patch"]
+    if name and not resources.html_output(name):
+        missing.append(name)
+    if missing:
+        raise ValueError(
+            f"Unmet requirement: separate {', '.join(missing)} cannot be delivered by the page route."
+        )
 
 
 def outputs(goal, files, instructions=None, check=None):
@@ -149,15 +146,14 @@ def outputs(goal, files, instructions=None, check=None):
     fields = [goal] + [v for v in (instructions, check) if v and v != goal]
     if any(not isinstance(v, str) for v in fields):
         raise ValueError("Use text for the goal, instructions and acceptance check")
-    requests = [brief(v, files) for v in fields]
-    names = {
-        name
-        for v, (kind, _) in zip(fields, requests)
-        if kind == "artifact" and (name := named_file(v))
-    }
+    requested = [_requirements(v, files) for v in fields]
+    requests = [_classify(v, files, names, items) for v, (names, items) in zip(fields, requested)]
+    names = {name for paths, _ in requested for name in paths}
     if len(names) > 1:
         raise ValueError("Multiple requested output names. Specify the primary output.")
-    required = list(dict.fromkeys(out for kind, out in requests if kind == "artifact"))
+    required = list(dict.fromkeys(item for _, items in requested for item in items))
+    if names:
+        required.append("named file")
     for kind, out in requests:
         if kind == "binary":
             return kind, out, None, required
@@ -203,6 +199,24 @@ def contract(session, *, text_only, instructions=None, check=None):
     return kind
 
 
+def check_revision(session, text):
+    """A continuation cannot silently change the selected delivery route."""
+    if not session or not text:
+        return
+    specs = session.events("requirements")
+    if not specs:
+        return
+    original = specs[-1]["data"]
+    _, _, filename, requested = outputs(text, session.files)
+    prior = set(original.get("outputs", [original["output"]]))
+    run = session.store.get_run(session.row["run_id"])
+    name = session.store.get_task(run["root_task_id"])["reply_name"]
+    if (filename and filename != name) or set(requested) - prior - {"named file"}:
+        raise ValueError(
+            "Unmet output requirement. Start a new request for a different deliverable."
+        )
+
+
 def output_problem(session, paths, root):
     """Check the observed file shape before sending an answer for review."""
     from pathlib import Path
@@ -214,11 +228,7 @@ def output_problem(session, paths, root):
     output = spec["output"].lower()
     names = [Path(p).name for p in paths]
     expected = spec.get("filename")
-    if (
-        expected
-        and expected not in names
-        and (resources.html_output(expected) or not any(resources.html_output(n) for n in names))
-    ):
+    if expected and expected not in names:
         return f"Unmet requirement: the requested file {expected} was not produced."
     patches = [p for p in paths if Path(p).suffix.lower() in (".patch", ".diff")]
     required = spec.get("outputs", [output])

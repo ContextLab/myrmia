@@ -236,6 +236,10 @@ class Controller:
                     "Original allowance expired. Use an explicit extension before answering."
                 )
             q = pending[question]
+            if not deny:
+                from .allocation import check_revision
+
+                check_revision(item, reply)
             item.event(
                 "response",
                 id=question,
@@ -311,6 +315,10 @@ class Controller:
                 from . import submission
 
                 item = submission.load(self.store, rid)
+                if item and target == run["root_task_id"]:
+                    from .allocation import check_revision
+
+                    check_revision(item, note)
                 if item and any(e["data"]["denied"] for e in item.events("response")):
                     raise ValueError(
                         "The requested action was denied. Submit a new request to change scope."
@@ -958,6 +966,13 @@ class Controller:
                     )
             return
 
+        if result and result.meta.get("stale"):
+            with self.store.atomic():
+                self.store.mark_attempt_failed(attempt_id, result.error)
+                self.store.release(attempt_id + "-review")
+                if not self._closed(run["id"], task["id"]):
+                    self.store.set_task_status(task["id"], st.TASK_READY)
+            return
         if (
             att["kind"] == "plan"
             and result
@@ -984,6 +999,14 @@ class Controller:
                     self.store.mark_attempt_failed(attempt_id, result.error)
                     self.store.release(attempt_id + "-review")
                     self._block(task, run, result.error)
+                    # No more siblings can advance until the answer is known.
+                    # A late call still settles against its original reservation.
+                    self.store.set_run_status(run["id"], st.RUN_FAILED, result.error)
+                    for other in self.store.list_tasks(run_id=run["id"]):
+                        if other["status"] not in st.TERMINAL_TASK:
+                            self.store.set_task_status(
+                                other["id"], st.TASK_BLOCKED, "Waiting for clarification"
+                            )
                     return
         if result is None or not result.ok:
             error = result.error if result else "worker produced no result"

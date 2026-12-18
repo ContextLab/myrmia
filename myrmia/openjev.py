@@ -177,15 +177,16 @@ def _score(prompt, labels):
                 remaining = until - time.monotonic()
                 if remaining <= 0:
                     raise ValueError("Helper queue deadline expired")
-                session.charge()
-                session.event(
-                    "send",
-                    role={"kind": "classifier"},
-                    call="classifier",
-                    payload=payload,
-                    reservation=token,
-                    timeout_s=remaining,
-                )
+                with session.admission():
+                    session.charge()
+                    session.event(
+                        "send",
+                        role={"kind": "classifier"},
+                        call="classifier",
+                        payload=payload,
+                        reservation=token,
+                        timeout_s=remaining,
+                    )
                 data = transmit(
                     lambda timeout: _post_json(API + "generate", payload, timeout=timeout),
                     until,
