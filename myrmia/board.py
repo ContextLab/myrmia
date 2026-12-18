@@ -123,11 +123,14 @@ def output_name(body, files):
     goal = body["goal"]
     if not isinstance(goal, str):
         raise ValueError("Enter a goal")
+    kind, output, name, required = allocation.outputs(
+        goal,
+        files,
+        body.get("instructions"),
+        None if body.get("mode") == "exact" else body.get("check"),
+    )
     if extra := body.get("instructions"):
         goal += "\n\n" + extra
-    kind, output = allocation.brief(goal, files)
-    named = output == "named file"
-    name = allocation.named_file(goal) if named else None
     if body.get("mode") == "exact":
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
@@ -137,11 +140,11 @@ def output_name(body, files):
     ):
         # An export produced by the page is not the page itself.
         return "index.html"
-    if not name and kind == "artifact":
-        if output.lower() in {"pdf", "workbook", "zip", "pull request", "project folder"}:
-            raise ValueError(f"Unmet requirement: {output} cannot be delivered by this workspace.")
-        if output.lower() == "patch":
-            name = "changes.patch"
+    for item in required:
+        if item in {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}:
+            raise ValueError(f"Unmet requirement: {item} cannot be delivered by this workspace.")
+    if not name and "patch" in required:
+        name = "changes.patch"
     if not name and kind == "text" and body.get("files") and goal.strip().endswith("?"):
         name = "response.txt"
     if name:
@@ -381,6 +384,11 @@ def draft(controller, body, *, directory=None):
         "draft",
         goal,
         worker=body.get("worker"),
+        mode=body.get("mode"),
+        instructions=body.get("instructions"),
+        subtasks=body.get("subtasks"),
+        check=None if body.get("mode") == "exact" else body.get("check"),
+        filename=body.get("filename") if body.get("mode") == "exact" else None,
         has_project=directory is not None or bool(body.get("project")),
         **_context(body),
     ) as session:
@@ -462,7 +470,9 @@ def draft(controller, body, *, directory=None):
         if body.get("mode") != "page":
             try:
                 proposal = dict(
-                    body, instructions=body.get("instructions", result.get("instructions"))
+                    body,
+                    instructions=body.get("instructions", result.get("instructions")),
+                    check=body.get("check") or result.get("check"),
                 )
                 resolved = output_name(proposal, session.files)
                 page = resources.html_output(resolved)
@@ -550,7 +560,12 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         if body.get("mode") != "page":
             kwargs["reply_name"] = output_name(body, session.files)
         if not preview and body.get("mode") != "page":
-            allocation.contract(session, text_only=False, instructions=body.get("instructions"))
+            allocation.contract(
+                session,
+                text_only=False,
+                instructions=body.get("instructions"),
+                check=None if body.get("mode") == "exact" else body.get("check"),
+            )
             if discovery:
                 session.event("discovery", reason="source ranges absent from initial handoff")
             estimate = submit(controller, data, True, **kwargs)

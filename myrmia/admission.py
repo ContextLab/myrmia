@@ -232,7 +232,7 @@ def bounded(operation, timeout, stopped=lambda: False):
         thread.join(min(left, 0.1))
 
 
-def metadata(call, *args, timeout, remaining=None, **kw):
+def metadata(call, *args, timeout, remaining=None, stopped=lambda: False, **kw):
     """Bound metadata requests, including the body, by the same intake clock."""
     if not remaining:
         from .submission import current
@@ -243,4 +243,4 @@ def metadata(call, *args, timeout, remaining=None, **kw):
         left = remaining()
         if left is not None:
             timeout = min(timeout, left)
-    return bounded(lambda: call(*args, timeout=timeout, **kw), timeout)
+    return bounded(lambda: call(*args, timeout=timeout, **kw), timeout, stopped)

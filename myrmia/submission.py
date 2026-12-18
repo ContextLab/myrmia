@@ -201,6 +201,25 @@ class Submission:
             version=1,
             **(self.row | dict(files=self.files, request=self.request)),
             events=events,
+            tasks=[
+                {
+                    key: task.get(key)
+                    for key in (
+                        "id",
+                        "parent_id",
+                        "title",
+                        "goal",
+                        "check_spec",
+                        "status",
+                        "error",
+                        "document",
+                        "digest",
+                    )
+                }
+                for task in self.store.list_tasks(run_id=self.row["run_id"])
+            ]
+            if self.row["run_id"]
+            else [],
             attempts=self.store.list_attempts(self.row["run_id"]) if self.row["run_id"] else [],
             run_events=self.store.list_events(self.row["run_id"], limit=-1)
             if self.row["run_id"]

@@ -17,6 +17,47 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 
 class WebPlanTests(unittest.TestCase):
+    def test_browser_wait_cannot_outlive_vision_probe(self):
+        import threading
+
+        entered, finish = threading.Event(), threading.Event()
+
+        def probe(url, timeout):
+            self.assertLessEqual(timeout, 1)
+            entered.set()
+            finish.wait(4)
+
+        worker = self.client.add_worker("vision", endpoint="http://127.0.0.1:1234/v1")
+        with (
+            patch("myrmia.visual.supports_images", self.probe_images),
+            patch("myrmia.visual._get_json", side_effect=probe),
+            patch("myrmia.documents._get_json", return_value={}),
+        ):
+            try:
+                self.model.side_effect = [
+                    reply(json.dumps(dict(functions=[], checks="Click"))),
+                    reply(PAGE),
+                ]
+                run = self.client.submit_prompt(BRIEF, worker=worker, deadline=1, max_calls=16)
+                run.wait(4)
+                self.assertTrue(entered.is_set())
+                self.client.close()
+                self.review.assert_not_called()
+            finally:
+                finish.set()
+
+    def test_resume_pending_page_after_expiry(self):
+        import time
+
+        with patch("myrmia.documents._get_json", return_value={}):
+            self.model.side_effect = [reply(x) for x in (PLAN, CODE, "PASS", PAGE)]
+            run = self.client.submit_prompt(BRIEF, worker=self.worker, deadline=1, max_calls=16)
+            with patch("time.time", return_value=time.time() + 2):
+                run.wait(4)
+                self.model.assert_not_called()
+                run.resume(max_calls=16, deadline=60).wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -26,6 +67,9 @@ class WebPlanTests(unittest.TestCase):
         api = patch("myrmia.workers.openai_compat._post_json")
         self.model = api.start()
         self.addCleanup(api.stop)
+        from myrmia import visual
+
+        self.probe_images = visual.supports_images
         vision = patch("myrmia.visual.supports_images", return_value=False)
         vision.start()
         self.addCleanup(vision.stop)

@@ -1496,6 +1496,89 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
                 self.assertEqual(run.snapshot()["run"]["calls_made"], 8)
 
+    def test_planning_receives_edited_fields(self):
+        self.post.return_value = reply(PLAN)
+        fields = dict(
+            instructions="North versus east only",
+            check="Convert to milliseconds",
+            subtasks=[dict(goal="Read east", check="Include milliseconds")],
+        )
+        data = self.client._change(
+            "draft", goal="Analyze figures", worker=self.worker, trace=True, **fields
+        )
+        options = self.client.trace(data["submission_id"])["request"]["options"]
+        for key, val in fields.items():
+            self.assertEqual(options[key], val)
+        msg = str(self.post.call_args.args[1])
+        for word in ("North versus east only", "Convert to milliseconds", "Read east"):
+            self.assertIn(word, msg)
+        self.client._change(
+            "draft",
+            goal="Write the result",
+            worker=self.worker,
+            mode="exact",
+            filename="out.txt",
+            check="private123",
+            trace=True,
+        )
+        self.assertNotIn("private123", str(self.post.call_args.args[1]))
+
+    def test_explicit_advice_and_patch_requests(self):
+        from myrmia.allocation import brief
+
+        self.assertEqual(brief("Give me advice on how to write a patch.", [])[0], "text")
+        for goal in (
+            "What needs changing in this code? Include a patch.",
+            "Can you provide a unified diff for main.py?",
+        ):
+            self.assertEqual(brief(goal, []), ("artifact", "patch"))
+
+    def test_independent_output_requirements(self):
+        from myrmia import Job
+
+        for goal, instructions, check in [
+            ("Provide a patch.", "Save it as changes.txt.", "Correct"),
+            ("Provide a patch and save it as changes.txt.", "", "Correct"),
+            ("Update the source files.", "Save your explanation as report.txt.", "Correct"),
+            ("Inspect this code.", "", "Return a patch for main.py."),
+        ]:
+            with self.subTest(goal=goal):
+                self.post.side_effect = [reply("I recommend a fix."), reply("PASS")]
+                run = self.client.submit(
+                    Job(
+                        goal,
+                        self.worker,
+                        check,
+                        instructions=instructions,
+                        files={"main.py": "print(1)"},
+                        max_calls=2,
+                    )
+                ).wait()
+                self.assertEqual(run.status, "failed")
+                self.assertFalse(run.artifacts())
+        self.post.side_effect = [
+            reply("--- a/main.py\n+++ b/main.py\n@@ -1 +1 @@\n-print(1)\n+print(2)\n"),
+            reply("PASS"),
+        ]
+        run = self.client.submit(
+            Job(
+                "Provide a patch.",
+                self.worker,
+                "Correct",
+                instructions="Save it as changes.txt.",
+                files={"main.py": "print(1)"},
+                max_calls=2,
+            )
+        ).wait()
+        self.assertEqual([f.name for f in run.artifacts()], ["changes.txt"])
+        with self.assertRaisesRegex(ValueError, "patch"):
+            self.client.ask(
+                "Inspect this code.",
+                worker=self.worker,
+                check="Return a patch for main.py.",
+                plan=False,
+            )
+
     def test_short_job_and_json_context_parity(self):
         from myrmia import Job
 

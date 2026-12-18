@@ -449,6 +449,16 @@ function traceLink(form, key) {
         .filter(Boolean)
         .join(" · ");
       output.append(summary);
+      // Keep navigation local to the trace dialog. Page hashes select board views.
+      const navigation = document.createElement("section");
+      const destinations = new Map();
+      function target(task, caption, element) {
+        if (!destinations.has(task)) destinations.set(task, []);
+        destinations.get(task).push([caption, element]);
+      }
+      target(null, "Original request", request);
+      target(null, "Status and balance", summary);
+      output.append(navigation);
       for (const question of trace.pending || []) {
         const row = document.createElement("section");
         const label = document.createElement("label");
@@ -508,6 +518,11 @@ function traceLink(form, key) {
             new URLSearchParams({ run_id: trace.run_id, path });
           group.append(link, document.createElement("br"));
         }
+        target(
+          entry.task,
+          title.textContent.split(" · ")[0] + " " + entry.files.join(", "),
+          group,
+        );
         output.append(group);
       }
       const save = document.createElement("button");
@@ -528,6 +543,7 @@ function traceLink(form, key) {
       for (const item of [
         { kind: "Request", ...trace.request },
         { kind: "Files", entries: trace.files },
+        ...(trace.tasks || []).map((task) => ({ kind: "Assignment", task })),
         ...trace.events,
         ...(trace.run
           ? [
@@ -550,6 +566,67 @@ function traceLink(form, key) {
         pre.textContent = JSON.stringify(item, null, 2);
         row.append(label, pre);
         output.append(row);
+        if (item.kind === "Assignment")
+          target(item.task.id, "Assignment and sources", row);
+        else if (
+          ["Files", "Attempts", "Run events", "Run", "error"].includes(
+            item.kind,
+          )
+        )
+          target(null, item.kind, row);
+        else if (
+          [
+            "send",
+            "receive",
+            "workspace",
+            "question",
+            "response",
+            "transport_error",
+            "source_read",
+            "discarded_plan",
+          ].includes(item.kind)
+        ) {
+          target(
+            item.data?.role?.task || null,
+            [item.id, label.textContent].join(" · "),
+            row,
+          );
+        }
+      }
+      const index = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "Jump to a task, call or result";
+      index.append(title);
+      navigation.append(index);
+      const tasks = new Map((trace.tasks || []).map((task) => [task.id, task]));
+      for (const [id, items] of destinations) {
+        const heading = document.createElement("p");
+        const task = tasks.get(id);
+        heading.textContent = task
+          ? [
+              task.title,
+              id,
+              task.status,
+              task.parent_id && "Parent " + task.parent_id,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : id || "Submission";
+        index.append(heading);
+        for (const [caption, element] of items) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = caption;
+          button.onclick = () => {
+            const details = element.tagName === "DETAILS";
+            if (details) element.open = true;
+            const focus = details ? element.querySelector("summary") : element;
+            if (!details) focus.tabIndex = -1;
+            focus.focus();
+            focus.scrollIntoView({ block: "start" });
+          };
+          index.append(button, document.createTextNode(" "));
+        }
       }
     } catch (error) {
       output.textContent = error.message;

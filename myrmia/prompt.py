@@ -202,7 +202,7 @@ def _complete(
     ):
         raise ValueError(f"Rename inputs named {name} or beginning with child-")
     # Reuse attachment validation and the document scheduler's estimate before any inference.
-    kind = allocation.contract(session, text_only=not page)
+    kind = allocation.contract(session, text_only=not page, check=check)
     minimum = resources.minimum()
     readers = 0
     if job.files:

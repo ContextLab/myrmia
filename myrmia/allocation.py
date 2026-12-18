@@ -35,20 +35,18 @@ def brief(goal, files):
         return "binary", "reading a binary attachment"
     if resources.ADVICE.match(lead):
         secondary = re.search(
-            r"(?i)(?:\band\b|\bthen\b|[.?!\n,])\s*(?:also\s+|please\s+)*((?:give|provide|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
+            r"(?i)(?:\band\b|\bthen\b|[.?!\n,])\s*(?:also\s+|please\s+)*((?:give|provide|include|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
             instruction,
         )
         if not secondary:
             return "text", "reviewed response"
-        lead = secondary[1]
-    if named_file(instruction):
-        return "artifact", "named file"
+        lead = instruction = instruction[secondary.start(1) :]
     edit = re.match(
         r"(?i)(?:please\s+)?(?:implement|patch|modify|fix|update|refactor|migrate|add|remove|change)\b",
         lead,
     )
     artifact = re.search(
-        r"(?i)\b(?:give|apply|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
+        r"(?i)\b(?:give|apply|include|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|(?:unified )?diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
         instruction,
     )
     advice = re.match(
@@ -68,8 +66,10 @@ def brief(goal, files):
         )
     )
     if artifact or change or (edit and edit[0].lower() == "patch"):
-        name = artifact[1] if artifact else "project change"
-        return "artifact", name
+        name = artifact[1].lower() if artifact else "project change"
+        return "artifact", "patch" if name in ("diff", "unified diff") else name
+    if named_file(instruction):
+        return "artifact", "named file"
     if re.search(
         r"(?i)\b(?:read|analy[sz]e|extract|reproduce|use|attached|uploaded|does|in the)\b[^.\n]*\b(?:pdf|image|screenshot|video|recording)\b",
         goal,
@@ -116,20 +116,51 @@ def discovery(session):
     return int(any(f["text"] for f in session.files) and not supplied(session, readable_only=True))
 
 
-def contract(session, *, text_only, instructions=None):
-    goal = session.request["goal"]
-    if instructions:
-        goal += "\n\n" + instructions
-    kind, output = brief(goal, session.files)
+def outputs(goal, files, instructions=None, check=None):
+    """A filename is independent of the requested content and acceptance check."""
+    fields = [goal] + [v for v in (instructions, check) if v and v != goal]
+    if any(not isinstance(v, str) for v in fields):
+        raise ValueError("Use text for the goal, instructions and acceptance check")
+    requests = [brief(v, files) for v in fields]
+    names = {
+        name
+        for v, (kind, _) in zip(fields, requests)
+        if kind == "artifact" and (name := named_file(v))
+    }
+    if len(names) > 1:
+        raise ValueError("Multiple requested output names. Specify the primary output.")
+    required = list(dict.fromkeys(out for kind, out in requests if kind == "artifact"))
+    for kind, out in requests:
+        if kind == "binary":
+            return kind, out, None, required
+    if required:
+        return (
+            "artifact",
+            next((v for v in required if v != "named file"), required[0]),
+            next(iter(names), None),
+            required,
+        )
+    return *requests[0], None, required
+
+
+def contract(session, *, text_only, instructions=None, check=None):
+    kind, output, filename, required = outputs(
+        session.request["goal"], session.files, instructions, check
+    )
     session.event(
         "requirements",
-        version=1,
+        version=2,
         output=output,
+        outputs=required,
+        filename=filename,
+        check_range=[0, len(check.encode())] if check else None,
         source_range=[0, len(session.request["goal"].encode())],
         verification="model review" if text_only else "job-specific check",
         qualification="unresolved" if kind == "unknown" else "output form only",
         kind_of_request=kind,
-        source="original goal and accepted instructions" if instructions else "original goal",
+        source="original goal"
+        + (" and accepted instructions" if instructions else "")
+        + (" and review check" if check else ""),
         instructions_range=[0, len(instructions.encode())] if instructions else None,
         evidence=[f["id"] for f in session.files],
         unreadable=[f["id"] for f in session.files if not f["text"]],
@@ -155,7 +186,8 @@ def output_problem(session, paths, root):
     output = spec["output"].lower()
     names = [Path(p).name for p in paths]
     patches = [p for p in paths if Path(p).suffix.lower() in (".patch", ".diff")]
-    if output == "patch" or patches:
+    required = spec.get("outputs", [output])
+    if "patch" in required or patches:
         for path in patches or paths:
             data = Path(root, path).read_text(errors="replace")
             if re.search(r"(?m)^--- .+\n\+\+\+ .+\n@@ .+@@", data) and re.search(
@@ -165,6 +197,12 @@ def output_problem(session, paths, root):
         return "A patch was requested but no unified diff was produced."
     if spec.get("kind_of_request") != "artifact":
         return None
+    if (
+        "project change" in required
+        and all(Path(name).suffix.lower() in (".txt", ".md") for name in names)
+        and not any(f["path"] in names for f in session.files)
+    ):
+        return "Unmet project change: a separate explanation does not change the supplied files."
     if names == ["response.txt"] and output != "named file":
         return f"Unmet requirement: {output}. Only a text reply was produced."
     return None
@@ -225,12 +263,13 @@ def decide(
     session, worker, *, parts, readers=0, exact=False, browser=False, manual=False, eligible=True
 ):
     """Choose between feasible proposals. Never silently drop user-specified work."""
-    left = session.remaining()
-    balance = None if session.limit is None else session.limit - session.used
     if rid := session.row.get("run_id"):
         run = session.store.get_run(rid)
         left = session.store.remaining_time(rid)
         balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_reserved"]
+    else:
+        left = session.remaining()
+        balance = None if session.limit is None else session.limit - session.used
     slots = session.store.service_slots
     history = samples(session.store, identity(worker, slots, session))
     options = []

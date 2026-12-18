@@ -9,11 +9,19 @@ from .workers.openai_compat import _get_json
 LOCAL = {"http://127.0.0.1:1234/v1", "http://localhost:1234/v1"}
 
 
-def supports_images(worker):
+def supports_images(worker, *, remaining=None, stopped=lambda: False):
+    from .admission import metadata
+
     if worker.get("provider") or worker.get("endpoint") not in LOCAL:
         return False
     try:
-        models = _get_json(worker["endpoint"][:-3] + "/api/v1/models", timeout=2)["models"]
+        models = metadata(
+            _get_json,
+            worker["endpoint"][:-3] + "/api/v1/models",
+            timeout=2,
+            remaining=remaining,
+            stopped=stopped,
+        )["models"]
         return any(
             m.get("key") == worker["model"] and m.get("capabilities", {}).get("vision") is True
             for m in models

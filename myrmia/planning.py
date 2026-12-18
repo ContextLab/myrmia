@@ -80,6 +80,18 @@ def draft(worker, goal, *, text_only=False):
         temperature=0 if text_only else 0.2,
     )
     if session := current.get():
+        options = session.request["options"]
+        fields = {
+            k: options[k]
+            for k in ("instructions", "check", "subtasks", "filename")
+            if options.get(k) and options[k] != goal
+        }
+        if options.get("mode") in ("page", "exact"):
+            fields["mode"] = options["mode"]
+        if fields:
+            request.prompt += "\n\nPreserve these user constraints when planning:\n" + json.dumps(
+                fields, ensure_ascii=False
+            )
         if session.files:
             request.meta["prefixed_draft"] = _prefixed_draft
             request.timeout_s = 300

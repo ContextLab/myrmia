@@ -121,6 +121,11 @@ def main():
                 assert run.status == "completed", run.snapshot()["run"]
                 page.reload()
                 history()
+                page.get_by_text("Jump to a task, call or result", exact=True).click()
+                page.get_by_role("button", name="Assignment and sources").click()
+                page.locator("details[open] > pre:visible").filter(
+                    has_text="List local options"
+                ).first.wait_for()
                 page.locator("summary").filter(has_text="Candidate ·").first.focus()
                 page.keyboard.press("Enter")
                 with page.expect_download() as downloaded:

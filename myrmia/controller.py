@@ -1269,8 +1269,14 @@ class Controller:
                 if "functions" in layout:
                     options = {
                         "visual_brief": task["goal"],
-                        "vision": visual.supports_images(worker),
+                        "vision": visual.supports_images(
+                            worker,
+                            remaining=lambda: self.store.remaining_time(rid),
+                            stopped=lambda: self._closed(rid, tid),
+                        ),
                     }
+                if self._closed(rid, tid):
+                    return
                 passed, evidence = browser.check(
                     source,
                     task["check_spec"],
