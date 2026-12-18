@@ -379,3 +379,44 @@ class ProjectTests(unittest.TestCase):
         self.assertAlmostEqual(self.post.call_args.kwargs["timeout"], 1)
         self.assertEqual(self.trace()["status"], "draft_failed")
         self.assertIn("receive", [e["kind"] for e in self.trace()["events"]])
+
+    def test_paged_draft_uses_smaller_of_server_and_override(self):
+        self.post.return_value = reply(PLAN)
+        props = dict(model_alias="mock", default_generation_settings=dict(n_ctx=8192))
+        with patch("myrmia.paged._get_json", return_value=props) as lookup:
+            for limit, expected in [(16384, 8192), (4096, 4096)]:
+                self.client._change(
+                    "draft",
+                    worker=self.worker,
+                    goal="compare",
+                    attachments=[dict(name="data", content="A")],
+                    paged=True,
+                    accounting="llama.cpp",
+                    active_context=str(limit),
+                )
+                windows = [
+                    e["data"]["window"] for e in self.trace()["events"] if e["kind"] == "context"
+                ]
+                self.assertEqual(windows, [expected])
+            self.assertEqual(lookup.call_count, 2)
+
+    def test_python_paged_draft_respects_server_limit(self):
+        from myrmia import DocumentOptions
+
+        def count(url, payload, **kwargs):
+            if url.endswith("/apply-template"):
+                return dict(prompt="".join(m["content"] for m in payload["messages"]))
+            return dict(tokens=list(payload["content"]))
+
+        props = dict(model_alias="mock", default_generation_settings=dict(n_ctx=4096))
+        with (
+            patch("myrmia.paged._get_json", return_value=props),
+            patch("myrmia.paged._post_json", side_effect=count),
+        ):
+            self.post.side_effect = [reply(PLAN), reply("candidate"), reply("PASS")]
+            options = DocumentOptions(context=16384, tokenizer="llama.cpp", evidence_fraction=0.6)
+            self.assertEqual(self.ask(files={"data": "x" * 600}, documents=options), "candidate")
+            windows = [
+                e["data"]["window"] for e in self.trace()["events"] if e["kind"] == "context"
+            ]
+            self.assertEqual(windows, [4096, 4096, 4096])

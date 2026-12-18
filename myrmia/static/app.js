@@ -777,6 +777,7 @@ function setupPlanner(form, workers) {
         attachments: input.files,
         paged: !!input.files.length && fields.paged.checked,
         active_context: fields.active_context.value,
+        accounting: fields.accounting.value,
         worker: worker.id,
         goal,
         allow_cloud: !!worker.provider,

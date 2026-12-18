@@ -92,7 +92,7 @@ def complete(client, prompt, *, project=None, **options):
         prompt,
         **{k: v for k, v in options.items() if k not in ("files", "router", "page_data")},
         has_project=project is not None,
-        context=getattr(options.get("documents"), "context", None),
+        **board._context({}, options.get("documents")),
     ) as session:
         return _complete(client, prompt, session=session, project=project, **options)
 

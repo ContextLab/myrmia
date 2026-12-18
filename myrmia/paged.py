@@ -153,8 +153,8 @@ def batches(paths, budget, space, overlap):
         yield group
 
 
-def build(paths, worker, goal, check, options):
-    cfg = dict(
+def configuration(worker, options):
+    return dict(
         context=options.context,
         fraction=options.evidence_fraction,
         tokenizer=options.tokenizer,
@@ -162,6 +162,10 @@ def build(paths, worker, goal, check, options):
         model=worker.get("model"),
         endpoint=worker.get("endpoint"),
     )
+
+
+def build(paths, worker, goal, check, options):
+    cfg = configuration(worker, options)
     budget = Budget(worker, cfg)
     question = goal + (
         "\nCriteria: " + check

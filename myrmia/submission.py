@@ -252,11 +252,20 @@ class Submission:
         from .documents import context as active_window
 
         goal = self.request["goal"]
-        size = (
-            req.meta.get("document_window")
-            or int(self.request["options"].get("context") or 0)
-            or active_window(worker)
-        )
+        options = self.request["options"]
+        size = req.meta.get("document_window")
+        if budget := req.meta.get("budget"):
+            size = budget.window
+        if not size and options.get("accounting") == "llama.cpp":
+            from . import documents, paged
+
+            bounds = documents.DocumentOptions(
+                context=int(options["context"]) if options.get("context") else None,
+                tokenizer="llama.cpp",
+                evidence_fraction=1,
+            )
+            size = paged.Budget(worker, paged.configuration(worker, bounds)).window
+        size = size or int(options.get("context") or 0) or active_window(worker)
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
         self.event("context", role=role, window=size, files=len(self.files))

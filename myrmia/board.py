@@ -295,17 +295,22 @@ def _capture(session, body, files, directory=None):
 
 
 def _context(body, options=None):
-    if options is not None:
-        return options.context
-    if body.get("paged") and body.get("active_context") and not body.get("project"):
-        return body["active_context"]
-    return None
+    if isinstance(options, documents.DocumentOptions):
+        return dict(
+            context=options.context,
+            accounting=options.tokenizer if options.evidence_fraction else None,
+        )
+    if body.get("paged") and not body.get("project"):
+        return dict(
+            context=body.get("active_context"), accounting=body.get("accounting") or "bytes"
+        )
+    return {}
 
 
 def draft(controller, body, *, directory=None):
     goal = body.get("goal")
     with submission.intake(
-        controller.store, "draft", goal, worker=body.get("worker"), context=_context(body)
+        controller.store, "draft", goal, worker=body.get("worker"), **_context(body)
     ) as session:
         # Older clients supplied only a flag or filenames to suppress advice.
         files = body.get("attachments", [])
@@ -362,7 +367,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         store,
         "preview" if preview else "submit",
         body.get("goal"),
-        context=_context(body, kwargs.get("options")),
+        **_context(body, kwargs.get("options")),
         **{
             k: body.get(k)
             for k in (
