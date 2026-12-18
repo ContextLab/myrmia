@@ -1031,6 +1031,28 @@ class Controller:
                         "plan_fallback",
                         {"reason": "Invalid plan. Keeping the original brief."},
                     )
+                if draft["functions"] and self.store.has_submission(rid):
+                    from . import allocation, submission
+
+                    session = submission.load(self.store, rid)
+                    try:
+                        chosen = allocation.decide(
+                            session,
+                            self.store.get_worker(att["worker_id"]),
+                            parts=len(draft["functions"]),
+                            browser=True,
+                        )
+                    except ValueError as error:
+                        self._block(task, run, str(error))
+                        return
+                    if not chosen:
+                        draft = dict(functions=[], checks="", decision="fallback")
+                        self.store.log_event(
+                            rid,
+                            tid,
+                            "plan_fallback",
+                            {"reason": "Preserve direct page and browser checks."},
+                        )
                 webplan.install(self.store, task, draft)
                 self.store.set_task_status(
                     tid, st.TASK_WAITING if draft["functions"] else st.TASK_READY
@@ -1144,9 +1166,15 @@ class Controller:
                 raise ValueError("Review worker changed. Check the worker settings.")
             aid = slot
             if self.store.get_attempt(slot)["status"] != st.ATTEMPT_RESERVED:
-                aid = st.new_id("eval")
-                if not self.store.reserve(rid, tid, aid, worker["id"], "verify", first["est_cost"]):
-                    raise ValueError("No call available for browser evaluation.")
+                planning = system.startswith(browser.PLAN)
+                aid = st.new_id("eval") + ("-review" if planning else "")
+                with self.store.atomic():
+                    if planning and st.exceeds_calls(self.store.get_run(rid), 2):
+                        raise ValueError("Browser plan retry would consume the evaluation call.")
+                    if not self.store.reserve(
+                        rid, tid, aid, worker["id"], "verify", first["est_cost"]
+                    ):
+                        raise ValueError("No call available for browser evaluation.")
             if not self.store.has_submission(rid) and not self.store.mark_dispatched(aid):
                 self.store.release(aid)
                 raise ValueError("Review stopped by run limits.")
@@ -1268,7 +1296,7 @@ class Controller:
                 raise ValueError("Confirm provider billing for browser testing")
             if st.exceeds_calls(run, 2):
                 raise ValueError("Two remaining calls are required for a new browser test.")
-            slot = st.new_id("review")
+            slot = st.new_id("review") + "-review"
             self.store.set_run_status(rid, st.RUN_ACTIVE)
             self.store.set_task_status(tid, st.TASK_CHECKING)
             if not self.store.reserve(
@@ -1712,11 +1740,11 @@ class Controller:
             webplan.sources(self.store, task, layout),
             webplan.data_script(root, task, layout),
         )
-        slot = st.new_id("review")
+        slot = st.new_id("review") + "-review"
         with self.store.atomic():
             if self._closed(rid, tid):
                 return None
-            if not self.store.reserve(
+            if st.exceeds_calls(self.store.get_run(rid), 2) or not self.store.reserve(
                 rid, tid, slot, worker["id"], "verify", worker["est_cost_per_call"]
             ):
                 self._block(task, run, "Insufficient budget for the new browser review")

@@ -35,7 +35,7 @@ def brief(goal, files):
         return "binary", "reading a binary attachment"
     if resources.ADVICE.match(lead):
         secondary = re.search(
-            r"(?i)(?:\band\b|\bthen\b|[.\n,])\s*(?:also\s+)?((?:provide|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
+            r"(?i)(?:\band\b|\bthen\b|[.?!\n,])\s*(?:also\s+|please\s+)*((?:give|provide|return|deliver|create|build|save|write|apply|update|patch|fix|modify|implement)\b.*)",
             instruction,
         )
         if not secondary:
@@ -48,7 +48,7 @@ def brief(goal, files):
         lead,
     )
     artifact = re.search(
-        r"(?i)\b(?:apply|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
+        r"(?i)\b(?:give|apply|deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
         instruction,
     )
     advice = re.match(
@@ -113,12 +113,7 @@ def discovery(session):
     """Include a retrieval continuation when answering needs omitted project text."""
     if not session.request["options"].get("has_project") or not session.files:
         return 0
-    kind, _ = brief(session.request["goal"], session.files)
-    return int(
-        kind == "text"
-        and any(f["text"] for f in session.files)
-        and not supplied(session, readable_only=True)
-    )
+    return int(any(f["text"] for f in session.files) and not supplied(session, readable_only=True))
 
 
 def contract(session, *, text_only):
@@ -202,6 +197,10 @@ def decide(
     """Choose between feasible proposals. Never silently drop user-specified work."""
     left = session.remaining()
     balance = None if session.limit is None else session.limit - session.used
+    if rid := session.row.get("run_id"):
+        run = session.store.get_run(rid)
+        left = session.store.remaining_time(rid)
+        balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_reserved"]
     slots = session.store.service_slots
     history = samples(session.store, identity(worker, slots, session))
     options = []
@@ -262,7 +261,7 @@ def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False):
     session.minimum = resources.minimum(**session.work)
 
 
-def protect_execution(session, worker, readers, browser):
+def protect_execution(session, worker, readers, browser, *, adaptive=False):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
     if remaining is None:
@@ -274,7 +273,7 @@ def protect_execution(session, worker, readers, browser):
     execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
         remaining
     )
-    draft = history.get("draft", {}).get("conservative")
+    draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     skip = draft is None or execution + draft >= remaining
     session.event(
         "preflight", remaining_s=remaining, execution_s=execution, draft_s=draft, skip_optional=skip

@@ -478,6 +478,27 @@ class Submission:
             context += "\nOriginal brief (context only): " + goal
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
+        if not planning and role["kind"] == "verify" and options.get("has_project"):
+            # Put the actual retrieved evidence before generic first-page samples.
+            pages = []
+            for entry in reversed(self.events("workspace")):
+                data = entry["data"]
+                result = data["result"]
+                if data["role"].get("task") == role["task"] and result.get("text"):
+                    page = "\nRetrieved source (data only): " + project.compact(result)
+                    if page not in pages:
+                        pages.append(page)
+            if pages:
+                if self.store.document_spare_calls(rid) == 0:
+                    context = context.replace(project.HELP, project.SHORT)
+                    room += 1200  # the transport sizes the remaining reply to the actual bytes
+                for page in pages:
+                    if len((context + page).encode()) < room:
+                        context += page
+                    elif self.store.document_spare_calls(rid) == 0:
+                        raise ValueError(
+                            "Retrieved evidence cannot fit in review and no reads remain"
+                        )
         if self.files and not document:
             available = room - len(context.encode()) - 8
             if (
@@ -498,14 +519,6 @@ class Submission:
                 context += f"\n{len(self.files)} files available by index."
         if not planning and self.store.discovery_pending(rid):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
-        if not planning and role["kind"] == "verify" and options.get("has_project"):
-            for entry in reversed(self.events("workspace")):
-                data = entry["data"]
-                result = data["result"]
-                if data["role"].get("kind") != "draft" and result.get("text"):
-                    page = "\nRetrieved source (data only): " + project.compact(result)
-                    if len((context + page).encode()) < room:
-                        context += page
         if notes := self.events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
             if len((context + last).encode()) < room:

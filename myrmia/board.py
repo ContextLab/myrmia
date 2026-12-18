@@ -123,13 +123,17 @@ def output_name(body, files):
     goal = body["goal"]
     if not isinstance(goal, str):
         raise ValueError("Enter a goal")
+    if extra := body.get("instructions"):
+        goal += "\n\n" + extra
     named = allocation.brief(goal, files)[1] == "named file"
     name = allocation.named_file(goal) if named else None
     if body.get("mode") == "exact":
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
         return None
-    if resources.page_request(goal) and not resources.html_output(name):
+    if (body.get("mode") == "page" or resources.page_request(goal)) and not resources.html_output(
+        name
+    ):
         # An export produced by the page is not the page itself.
         return "index.html"
     if name:
@@ -210,7 +214,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                     "id": "root",
                     "goal": goal,
                     "title": body.get("title") or "Page",
-                    "reply_name": "index.html",
+                    "reply_name": output_name(body, []),
                 }
             }
             result = start_run(controller, body, worker, goal, check, calls, deadline, plan, [])
@@ -445,11 +449,17 @@ def draft(controller, body, *, directory=None):
             result["openjev"] = advice
         session.event("draft", fields=result)
         # Retain the observed proposal even if it cannot be accepted unchanged.
-        if files and body.get("mode") != "page":
+        if body.get("mode") != "page":
             try:
-                revised = preview_draft(result)
-                readers = revised["sections"] + revised["merges"]
-                session.event("proposal_tree", estimate=revised)
+                proposal = dict(
+                    body, instructions=body.get("instructions", result.get("instructions"))
+                )
+                resolved = output_name(proposal, session.files)
+                page = resources.html_output(resolved)
+                if files:
+                    revised = preview_draft(result)
+                    readers = revised["sections"] + revised["merges"]
+                    session.event("proposal_tree", estimate=revised)
             except ValueError as exc:
                 session.event("proposal_unresolved", reason=str(exc))
                 readers = None

@@ -225,3 +225,55 @@ class WebPlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.client.ask(BRIEF, page_data=data)
         self.model.assert_not_called()
+
+    def test_adaptive_plan_preserves_affordable_page(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "fixture", BRIEF) as s:
+            w = self.client._store.get_worker(self.worker)
+            for _ in range(3):
+                for role in ("plan", "solve", "verify"):
+                    allocation.timing(s, w, role, 5 if role == "plan" else 30, True)
+            s.finish("fixture")
+        self.model.side_effect = [reply(PLAN), reply(PAGE)]
+        run = self.client.submit_prompt(
+            BRIEF, worker=self.worker, max_calls=16, deadline=150
+        ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(len(run.snapshot()["tasks"]), 1)
+        self.assertEqual(self.model.call_count, 2)
+        self.review.assert_called_once()
+
+    def test_retest_reserves_verdict(self):
+        from myrmia import browser
+
+        def check(source, criterion, ask, *args, **kwargs):
+            ask(browser.PLAN, "actions")
+            with self.assertRaisesRegex(ValueError, "retry"):
+                ask(browser.PLAN, "retry")
+            ask("Evaluate", "verdict")
+            return True, "checked"
+
+        self.review.return_value = (None, "Waiting for browser")
+        self.model.side_effect = [reply(PAGE), reply("actions"), reply("verdict")]
+        run = self.client.submit_prompt(
+            BRIEF, plan=False, worker=self.worker, max_calls=3, deadline=60
+        ).wait()
+        self.assertEqual(run.status, "needs_test")
+        attempt = next(
+            json.loads(e["detail"])["attempt"]
+            for e in run.submission_trace()["run_events"]
+            if e["type"] == "test_requested"
+        )
+        self.review.side_effect = check
+        run.retest(attempt).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(
+            [
+                e["data"]["mandatory"]
+                for e in run.submission_trace()["events"]
+                if e["kind"] == "allowance"
+            ],
+            [3, 2, 1],
+        )

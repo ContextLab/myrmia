@@ -1147,3 +1147,81 @@ class ProjectTests(unittest.TestCase):
                 max_calls=3,
             )
         self.post.assert_not_called()
+
+    def test_named_and_secondary_outputs_keep_evidence_requirements(self):
+        from myrmia import Job
+
+        goal = "Save the last line of a/notes as report.md."
+        job = Job(goal, self.worker, "Correct", project=self.root, max_calls=2)
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        for goal in (
+            "What is the last line of a/notes? Save the answer as report.md.",
+            "Can you give me a patch for the attached code?",
+        ):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.submit_prompt(
+                    goal, worker=self.worker, files={"main.py": "print(4)"}, max_calls=2
+                )
+        self.post.assert_not_called()
+
+    def test_board_prices_edited_or_generated_instructions(self):
+        page = "Create a single HTML page with a converter."
+        body = dict(
+            goal="Build a temperature converter.",
+            worker=self.worker,
+            mode="review",
+            trace=True,
+            show_cost=True,
+            max_calls=3,
+        )
+        with self.assertRaisesRegex(ValueError, "Reserve"):
+            self.client._change("draft", instructions=page, **body)
+        self.post.assert_not_called()
+        self.post.return_value = reply(json.dumps(dict(json.loads(PLAN), instructions=page)))
+        self.assertTrue(self.client._change("draft", **body)["browser"])
+        named = self.client._change(
+            "submit",
+            goal=page + " Save it as demo.html.",
+            worker=self.worker,
+            mode="page",
+            check="Works",
+            max_calls=12,
+        )
+        self.assertEqual(
+            self.client.run(named["run_id"]).snapshot()["tasks"][0]["reply_name"], "demo.html"
+        )
+
+    def test_retrieved_evidence_precedes_samples_in_small_review(self):
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        self.post.side_effect = [
+            reply('MYRMIA {"read":1,"offset":16000}'),
+            reply("candidate"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "What is the last line of a/notes?",
+            worker=self.worker,
+            project=self.root,
+            plan=False,
+            max_calls=3,
+        ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertIn("a ending", str(self.post.call_args.args[1]))
+
+    def test_note_cannot_consume_a_held_read(self):
+        from myrmia import Job
+
+        self.post.side_effect = [reply('MYRMIA {"note":"Hello."}'), reply("unused"), reply("PASS")]
+        job = Job(
+            "What ends the document?",
+            self.worker,
+            "Last word",
+            project=self.root,
+            max_calls=5,
+            subtasks=[dict(goal="Consider the file name", check="accurate")],
+        )
+        run = self.client.submit(job).wait()
+        self.assertEqual(run.status, "failed")
+        self.assertEqual(self.post.call_count, 1)

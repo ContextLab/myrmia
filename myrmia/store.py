@@ -875,7 +875,9 @@ class Store:
             ):
                 return False
             # A tool fallback is optional even if it isn't a document lookup.
-            if self.has_submission(run["id"]) and self.document_spare_calls(run["id"]) == 0:
+            if self.has_submission(run["id"]) and self.document_spare_calls(run["id"]) in (
+                {0, 1} if self.discovery_pending(run["id"]) else {0}
+            ):
                 return False
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))

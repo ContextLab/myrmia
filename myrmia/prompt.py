@@ -242,7 +242,15 @@ def _complete(
             "direct", reason="short question and complete text fit one reviewed assignment"
         )
         plan = False
-    if plan and allocation.protect_execution(session, selected, readers, page):
+    if plan and allocation.protect_execution(
+        session,
+        selected,
+        readers,
+        page,
+        adaptive=page
+        and not job.files
+        and (max_calls is None or max_calls >= resources.planned_page()),
+    ):
         plan = False
     assessment = None
     if (
