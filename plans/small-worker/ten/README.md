@@ -1,5 +1,12 @@
 # Ten more questions for the small-worker harness
 
+[Open the interactive tram walkthrough](tram.html) in a browser. On GitHub,
+download the HTML file first. It works offline. Switch between the two
+recorded Qwen runs at any step, highlight a line in a prompt, inspect the
+worker's context, or try passing a rejected answer to the next ride.
+The comparison on ride three shows why one missing stop changes two of
+the final destinations.
+
 **Qwen4 35B A3B solved eight of ten questions with checked steps and no
 Python answer repairs.** It got one right directly and six without repairs
 in the original harness. Llama 3B needed Python on every step in both runs.
