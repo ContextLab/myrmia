@@ -150,6 +150,9 @@ def output_name(body, files):
     if body.get("mode") == "exact":
         if any(item in allocation.UNSUPPORTED for item in required):
             raise ValueError("Unmet requirement: exact text cannot deliver the requested artifact.")
+        allocation.check_source_output(
+            (body["goal"], body.get("instructions")), files, body["filename"].strip(), required
+        )
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
         return None
@@ -174,6 +177,9 @@ def output_name(body, files):
     if not name and kind == "text" and body.get("files") and goal.strip().endswith("?"):
         name = "response.txt"
     if name:
+        allocation.check_source_output(
+            (body["goal"], body.get("instructions"), body.get("check")), files, name, required
+        )
         name = component(name)
         if (
             name.startswith("child-")

@@ -409,8 +409,9 @@ class Submission:
                 progress = req.meta.pop("source_progress", None)
                 if progress:
                     req.meta.pop("needs_source", None)
-                    if self.store.discovery_pending(self.row["run_id"]):
-                        self.event("source_read", role=role, call=data["call"], **progress)
+                    with self.store.atomic():
+                        if self.store.discovery_pending(self.row["run_id"]) and current_inputs():
+                            self.event("source_read", role=role, call=data["call"], **progress)
                 reported = data.get("model")
                 if req.meta.get("sole_model") and reported != req.meta["sole_model"]:
                     self.identity_failure = True
@@ -672,7 +673,17 @@ class Submission:
             return project.compact(answer)
 
         if not planning and options.get("has_project"):
-            missing = project.unseen(self.files, overview, goal)
+            fields = [goal, options.get("instructions")]
+            if options.get("mode") != "exact":
+                fields.append(options.get("check"))
+            missing = project.unseen(self.files, overview, "\n".join(filter(None, fields)))
+            discovery = self.events("discovery")
+            if discovery and (selected := discovery[-1]["data"].get("files")):
+                missing = {
+                    i: start
+                    for i, start in project.unseen(self.files, overview, "").items()
+                    if i in selected
+                }
 
             def fitted_page(compact):
                 # The worker adapter can shorten the page before the next send.

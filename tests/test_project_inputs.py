@@ -993,6 +993,117 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.trace()["request"]["goal"], "Write a single HTML page.")
         self.post.assert_not_called()
 
+    def test_conflicting_draft(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "fixture", "Say Alpha") as sample:
+            worker = self.client._store.get_worker(self.worker)
+            for role in ("solve", "verify", "draft"):
+                for _ in range(3):
+                    allocation.timing(sample, worker, role, 0.3, True)
+        self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("Bravo"), reply("PASS")]
+        a = self.client.submit_prompt(
+            "Say Alpha", worker=self.worker, max_calls=2, plan=False, deadline=3
+        )
+        b = self.client.submit_prompt("Say Bravo", worker=self.worker, max_calls=3, deadline=6)
+        self.post.assert_not_called()
+        for run in (a, b):
+            self.assertEqual(run.wait(5).status, "completed")
+        self.assertIn("Alpha", str(self.post.call_args_list[0]))
+
+    def test_revised_source(self):
+        self.post.side_effect = [
+            reply('MYRMIA {"read":2,"offset":17000}'),
+            reply('MYRMIA {"question":"Which source?"}'),
+            reply('MYRMIA {"read":1,"offset":17000}'),
+            reply("a ending"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "What does the source end with?",
+            worker=self.worker,
+            project=self.root,
+            max_calls=4,
+            plan=False,
+        ).wait()
+        q = run.submission_trace()["pending"][0]["id"]
+        note = "Use only a/notes to answer. Find its last line."
+        with self.assertRaisesRegex(ValueError, "needs 3 calls"):
+            run.respond(q, note)
+        run.resume(max_calls=3)
+        self.assertEqual(run.respond(q, note).wait().status, "completed")
+        self.assertEqual(
+            [
+                e["data"]["file"]
+                for e in run.submission_trace()["events"]
+                if e["kind"] == "source_read"
+            ],
+            [2, 1],
+        )
+
+    def test_accepted_source(self):
+        from myrmia import Job
+
+        for field in ("instructions", "check"):
+            fields = dict(check="Correct.")
+            fields[field] = "Use only a/notes to answer. Find its last line."
+            self.post.side_effect = [
+                reply('MYRMIA {"read":2,"offset":17000}'),
+                reply("b ending"),
+                reply("PASS"),
+            ]
+            job = Job("What is the answer?", self.worker, project=self.root, max_calls=3, **fields)
+            run = self.client.submit(job).wait()
+            self.assertFalse(run.artifacts())
+            self.assertFalse(
+                any(e["kind"] == "source_read" for e in run.submission_trace()["events"])
+            )
+
+    def test_source_and_separate_output(self):
+        from myrmia import Job
+
+        files = {"main.py": "print(1)"}
+        goal = "Fix main.py. Build a single HTML page explaining the fix."
+        with self.assertRaisesRegex(ValueError, "Unmet"):
+            self.client.submit_prompt(
+                goal, worker=self.worker, files=files, max_calls=3, plan=False
+            )
+        for text in (goal, "Fix main.py in place. Save the test results as tests.json."):
+            job = Job(text, self.worker, "Verify both", files=files, max_calls=3)
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "Unmet"):
+                    action(job)
+        with self.assertRaisesRegex(ValueError, "Unmet"):
+            self.client.submit(
+                Job(
+                    "Update the source files.",
+                    self.worker,
+                    "Correct",
+                    files=files,
+                    instructions="Save your explanation as report.txt.",
+                )
+            )
+        self.post.assert_not_called()
+        self.client.preview(
+            Job(
+                "Modify main.py and return the modified source as result.py.",
+                self.worker,
+                "Correct",
+                files=files,
+                max_calls=2,
+            )
+        )
+        self.client.preview(
+            Job(
+                "Build a single HTML page. Add a button to filter the data.",
+                self.worker,
+                "Correct",
+                files=files,
+                max_calls=3,
+            )
+        )
+
     def test_discovery_requires_new_relevant_bytes(self):
         folder = self.root.parent / "color"
         folder.mkdir()
@@ -1014,6 +1125,11 @@ class ProjectTests(unittest.TestCase):
                 ).wait(4)
                 self.assertEqual(bool(run.artifacts()), good)
                 events = run.submission_trace()["events"]
+                if good:
+                    self.assertEqual(
+                        [e["data"]["mandatory"] for e in events if e["kind"] == "allowance"],
+                        [3, 2, 1],
+                    )
                 self.assertEqual(any(e["kind"] == "source_read" for e in events), good)
 
     def test_browser_guidance_keeps_required_download(self):
@@ -2214,7 +2330,6 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         for goal, instructions, check in [
             ("Provide a patch.", "Save it as changes.txt.", "Correct"),
             ("Provide a patch and save it as changes.txt.", "", "Correct"),
-            ("Update the source files.", "Save your explanation as report.txt.", "Correct"),
             ("Inspect this code.", "", "Return a patch for main.py."),
         ]:
             with self.subTest(goal=goal):

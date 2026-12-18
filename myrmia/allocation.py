@@ -151,6 +151,44 @@ def patch_conflict(required):
     return None
 
 
+def check_source_output(fields, files, name, required):
+    """A single named output must be capable of carrying the requested edits."""
+    from pathlib import Path
+
+    if "project change" not in required or not name:
+        return
+    edits = [
+        part
+        for field in fields
+        if field
+        for part in resources.instructions(field)
+        if re.match(rf"(?i)^({_EDIT})\b", part)
+    ]
+    targets = {
+        f["path"]
+        for f in files
+        if any(Path(f["path"]).name.casefold() in part.casefold() for part in edits)
+    }
+    separate = any(re.search(r"(?i)\bin[ -]place\b", part) for part in edits) or any(
+        re.search(
+            r"(?i)\b(report|results?|explanation|summary|analysis|notes)\b", part[: m.start(1)]
+        )
+        for field in fields
+        if field
+        for part in resources.instructions(field)
+        for m in _NAME.finditer(part)
+        if m[1] == name
+    )
+    if (
+        separate
+        or len(targets) > 1
+        or any(Path(path).suffix.casefold() != Path(name).suffix.casefold() for path in targets)
+    ):
+        raise ValueError(
+            f"Unmet requirement: a separate project change cannot be delivered in {name}."
+        )
+
+
 def check_page_outputs(name, required):
     """A file downloaded by a page is distinct from an extra deliverable."""
     missing = [item for item in required if item in UNSUPPORTED or item == "patch"]
@@ -244,6 +282,24 @@ def check_revision(session, text):
         raise ValueError(
             "Unmet output requirement. Start a new request for a different deliverable."
         )
+
+    check_source_output((text,), session.files, name, requested)
+    if session.request["options"].get("has_project") and session.events("discovery"):
+        from . import project
+
+        named = project.named(session.files, text)
+        if named:
+            overview = project.overview(session.root, session.files, 1800)
+            missing = set(project.unseen(session.files, overview, text)) & named
+            reads = session.events("source_read")
+            if missing and (
+                session.store.discovery_pending(run["id"])
+                or not reads
+                or reads[-1]["data"]["file"] not in missing
+            ):
+                session.event(
+                    "discovery", files=sorted(missing), reason="user selected incomplete source"
+                )
 
 
 def output_problem(session, paths, root):
@@ -510,14 +566,24 @@ def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, wri
     session.minimum = resources.minimum(**session.work)
 
 
+def congested(session, busy, unknown):
+    slots = session.store.service_slots
+    return resources.first_free(slots, busy) > 0 or unknown >= slots
+
+
 def protect_execution(session, worker, readers, browser, *, adaptive=False):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
+    busy, unknown = commitments(session, worker)
+    # A synchronous optional draft runs before the queue can advance, even
+    # if the earlier producer has not yet acquired the physical slot.
+    if congested(session, busy, unknown):
+        session.event("direct", reason="preserve earlier queued work before optional planning")
+        return True
     if remaining is None:
         return False
     history = samples(session.store, identity(worker, session.store.service_slots, session))
     roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
-    busy, _ = commitments(session, worker)
     delay = resources.first_free(session.store.service_slots, busy)
     if not all(role in history for role in roles) and not busy:
         return False
@@ -567,6 +633,16 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         run = store.get_run(rid)
         seconds = store.remaining_time(rid)
         graph = store.unfinished(rid)
+        if req.meta.get("source_progress"):
+            # This send carries the fitted page. Count it once in both queue
+            # and service estimates. Only receipt satisfies the durable check.
+            key = run["root_task_id"] + "/discovery"
+            if key in graph:
+                _, prior = graph.pop(key)
+                graph = {
+                    node: (op, prior if deps == (key,) else deps)
+                    for node, (op, deps) in graph.items()
+                }
         future = [op for key, (op, _) in graph.items() if key != role["attempt"]]
         balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_made"]
     count = 1 + len(future)

@@ -190,10 +190,10 @@ def _complete(
         documents=DocumentOptions() if documents is None else documents,
     )
     body = job._body()
-    if page:
-        name = board.output_name(dict(body, mode="page"), [])
     if job.files:
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
+    if page:
+        name = board.output_name(dict(body, mode="page"), session.files)
     if worker is None:
         from dataclasses import replace
 
