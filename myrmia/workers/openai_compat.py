@@ -513,7 +513,11 @@ class OpenAICompatWorker(Worker):
                         from ..admission import bounded
 
                         def transport():
+                            # Persistence and thread startup can cross the wall deadline.
+                            left = time_left() if time_left else None
                             available = min(remaining, cutoff - time.monotonic())
+                            if left is not None:
+                                available = min(available, left)
                             if available <= 0 or stopped():
                                 raise TimeoutError("Transport stopped before send")
                             return self._transport(payload, available)

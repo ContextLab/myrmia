@@ -116,8 +116,11 @@ def discovery(session):
     return int(any(f["text"] for f in session.files) and not supplied(session, readable_only=True))
 
 
-def contract(session, *, text_only):
-    kind, output = brief(session.request["goal"], session.files)
+def contract(session, *, text_only, instructions=None):
+    goal = session.request["goal"]
+    if instructions:
+        goal += "\n\n" + instructions
+    kind, output = brief(goal, session.files)
     session.event(
         "requirements",
         version=1,
@@ -126,7 +129,8 @@ def contract(session, *, text_only):
         verification="model review" if text_only else "job-specific check",
         qualification="unresolved" if kind == "unknown" else "output form only",
         kind_of_request=kind,
-        source="original goal",
+        source="original goal and accepted instructions" if instructions else "original goal",
+        instructions_range=[0, len(instructions.encode())] if instructions else None,
         evidence=[f["id"] for f in session.files],
         unreadable=[f["id"] for f in session.files if not f["text"]],
         reviewed_text_only=text_only,
@@ -148,20 +152,19 @@ def output_problem(session, paths, root):
     if not requirements:
         return None
     spec = requirements[-1]["data"]
-    if spec.get("kind_of_request") != "artifact":
-        return None
     output = spec["output"].lower()
     names = [Path(p).name for p in paths]
-    if output == "patch" or (
-        output == "named file" and any(n.lower().endswith((".patch", ".diff")) for n in names)
-    ):
-        for path in paths:
+    patches = [p for p in paths if Path(p).suffix.lower() in (".patch", ".diff")]
+    if output == "patch" or patches:
+        for path in patches or paths:
             data = Path(root, path).read_text(errors="replace")
             if re.search(r"(?m)^--- .+\n\+\+\+ .+\n@@ .+@@", data) and re.search(
                 r"(?m)^[+-](?![+-])", data
             ):
                 return None
         return "A patch was requested but no unified diff was produced."
+    if spec.get("kind_of_request") != "artifact":
+        return None
     if names == ["response.txt"] and output != "named file":
         return f"Unmet requirement: {output}. Only a text reply was produced."
     return None

@@ -550,7 +550,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
         if body.get("mode") != "page":
             kwargs["reply_name"] = output_name(body, session.files)
         if not preview and body.get("mode") != "page":
-            allocation.contract(session, text_only=False)
+            allocation.contract(session, text_only=False, instructions=body.get("instructions"))
             if discovery:
                 session.event("discovery", reason="source ranges absent from initial handoff")
             estimate = submit(controller, data, True, **kwargs)

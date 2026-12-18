@@ -1360,6 +1360,142 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual([f.name for f in run.artifacts()], ["changes.patch"])
 
+    def test_accepted_instructions_bind_output_checks(self):
+        from myrmia import Job
+
+        for instructions in ("Provide a patch.", "Write the change to fix.diff"):
+            self.post.side_effect = [reply("I propose changing the code."), reply("PASS")]
+            run = self.client.submit(
+                Job(
+                    "Inspect the code", self.worker, "Works", instructions=instructions, max_calls=2
+                )
+            ).wait()
+            self.assertEqual(run.status, "failed")
+            self.assertFalse(run.artifacts())
+            requirement = next(
+                e["data"] for e in run.submission_trace()["events"] if e["kind"] == "requirements"
+            )
+            self.assertEqual(requirement["kind_of_request"], "artifact")
+            self.assertEqual(requirement["instructions_range"], [0, len(instructions)])
+
+    def test_expiry_during_send_record_prevents_helper_and_planner_posts(self):
+        from myrmia import submission
+        import time
+
+        classifier = self.client.add_worker("other", endpoint="http://127.0.0.1:11434/v1")
+        event = submission.Submission.event
+        for role in ("classifier", "draft", "board"):
+            now = time.time()
+
+            def advance(session, kind, **data):
+                nonlocal now
+                result = event(session, kind, **data)
+                if kind == "send":
+                    now += 20
+                return result
+
+            with (
+                patch.object(submission.Submission, "event", advance),
+                patch("time.time", side_effect=lambda: now),
+                patch("myrmia.openjev._ready", return_value=True),
+                patch("myrmia.openjev._post_json", return_value={}) as helper,
+            ):
+                self.post.return_value = reply(PLAN)
+                with self.assertRaisesRegex(ValueError, "deadline"):
+                    if role == "board":
+                        self.client._change(
+                            "draft",
+                            goal="List two colors",
+                            worker=self.worker,
+                            max_calls=4,
+                            deadline=10,
+                            trace=True,
+                        )
+                    else:
+                        self.client.submit_prompt(
+                            "List two colors",
+                            worker=classifier if role == "classifier" else self.worker,
+                            max_calls=4,
+                            deadline=10,
+                        )
+                self.assertTrue(any(e["kind"] == "send" for e in self.trace()["events"]))
+                helper.assert_not_called()
+                self.post.assert_not_called()
+
+    def test_long_child_handoff_reaches_writer_and_reviewer(self):
+        from myrmia import Job
+
+        for planned in (False, True):
+            tasks = [dict(goal="Read", check="Include marker")]
+            replies = [
+                reply("word " * 1700 + "ENDMARKER"),
+                reply("PASS"),
+                reply("ENDMARKER"),
+                reply("PASS"),
+            ]
+            before = self.post.call_count
+            if planned:
+                self.post.side_effect = [
+                    reply(json.dumps(dict(json.loads(PLAN), subtasks=tasks))),
+                    *replies,
+                ]
+                run = self.client.submit_prompt(
+                    "List the marker", worker=self.worker, max_calls=5
+                ).wait()
+            else:
+                self.post.side_effect = replies
+                run = self.client.submit(
+                    Job("List the marker", self.worker, "Accurate", subtasks=tasks, max_calls=4)
+                ).wait()
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count - before, 4 + int(planned))
+            for call in self.post.call_args_list[-2:]:
+                self.assertIn("word ENDMARKER", str(call.args[1])[-12000:])
+
+    def test_parallel_project_reads_on_demand(self):
+        from myrmia import Job
+        import threading
+
+        folder = self.root.parent / "pair"
+        folder.mkdir()
+        for file, result in zip("ab", ("APPLE", "BANANA")):
+            (folder / (file + ".txt")).write_text(file * 17000 + result)
+        for slots in (1, 2):
+            with Client(
+                self.root.parent / str(slots), service_slots=slots, repair_limit=0
+            ) as client:
+                worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                ready = threading.Barrier(slots, timeout=4)
+
+                def respond(url, payload, **kw):
+                    messages = payload["messages"]
+                    if "acceptance checker" in str(messages):
+                        return reply("PASS")
+                    for i, goal in enumerate(("Get last word of a.txt", "Get last word of b.txt")):
+                        if goal in messages[0]["content"]:
+                            if len(messages) == 1:
+                                ready.wait()
+                                return reply("MYRMIA " + json.dumps(dict(read=i, offset=17000)))
+                            return reply(["APPLE", "BANANA"][i])
+                    return reply("APPLE BANANA")
+
+                self.post.side_effect = respond
+                run = client.submit(
+                    Job(
+                        "List last words from both files",
+                        worker,
+                        "check",
+                        project=folder,
+                        max_calls=8,
+                        subtasks=[
+                            dict(goal="Get last word of " + file + ".txt", check="verify")
+                            for file in "ab"
+                        ],
+                    )
+                ).wait(8)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(run.snapshot()["run"]["calls_made"], 8)
+
     def test_short_job_and_json_context_parity(self):
         from myrmia import Job
 

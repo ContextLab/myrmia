@@ -174,9 +174,15 @@ def _score(prompt, labels):
             window = min(90, share(session.remaining(), session.minimum + 2) or 90)
             until = time.monotonic() + window
             with session.store.transport_slot(worker, window, lambda: False) as token:
-                remaining = until - time.monotonic()
-                if remaining <= 0:
-                    raise ValueError("Helper queue deadline expired")
+
+                def available():
+                    left = session.remaining()
+                    budget = until - time.monotonic()
+                    if budget <= 0:
+                        raise ValueError("Helper queue deadline expired")
+                    return min(left, budget) if left is not None else budget
+
+                remaining = available()
                 session.charge()
                 session.event(
                     "send",
@@ -187,7 +193,7 @@ def _score(prompt, labels):
                     timeout_s=remaining,
                 )
                 data = bounded(
-                    lambda: _post_json(API + "generate", payload, timeout=remaining), remaining
+                    lambda: _post_json(API + "generate", payload, timeout=available()), available()
                 )
         else:
             data = _post_json(API + "generate", payload, timeout=90)
