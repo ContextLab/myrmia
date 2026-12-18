@@ -132,6 +132,8 @@ def output_name(body, files):
     if extra := body.get("instructions"):
         goal += "\n\n" + extra
     if body.get("mode") == "exact":
+        if any(item in allocation.UNSUPPORTED for item in required):
+            raise ValueError("Unmet requirement: exact text cannot deliver the requested artifact.")
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
         return None

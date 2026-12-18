@@ -26,15 +26,21 @@ def html_output(name):
     return bool(name and name.lower().endswith((".html", ".htm")))
 
 
+def instructions(goal):
+    """Keep coordinated infinitives under a how-to question in the same scope."""
+    for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|\bthen\b)\s*", goal):
+        sentence = lead(sentence)
+        if ADVICE.match(sentence) and re.search(r"(?i)\bhow\b", sentence):
+            continue
+        for clause in re.split(r"(?i)\band\b", sentence):
+            part = lead(re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip()))
+            if part and not ADVICE.match(part):
+                yield part
+
+
 def page_request(goal):
-    """Do not treat an example, exclusion or request for advice as a build."""
-    if not SINGLE_PAGE.search(goal):
-        return False
-    if ADVICE.match(lead(goal)):
-        return bool(
-            re.search(r"(?i)(?:and|then|[.\n])\s*(?:build|create|deliver|write)\b[^.\n]*html", goal)
-        )
-    return True
+    """A mention in a question about design does not request a build."""
+    return any(SINGLE_PAGE.search(part) for part in instructions(goal))
 
 
 @dataclass(frozen=True)

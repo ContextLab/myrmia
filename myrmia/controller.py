@@ -149,7 +149,17 @@ class Controller:
                     else:
                         self.store.mark_attempt_failed(att["id"], "Lost dispatch on restart")
         for run in self.store.list_runs(active_only=True):
-            for task in self.store.list_tasks(run_id=run["id"]):
+            # Older controllers committed the last task before settling its Run.
+            with self.store.atomic():
+                tasks = self.store.list_tasks(run_id=run["id"])
+                if (
+                    tasks
+                    and all(t["status"] == st.TASK_DONE for t in tasks)
+                    and self.store.get_run(run["id"])["status"] == st.RUN_ACTIVE
+                ):
+                    self.store.set_run_status(run["id"], st.RUN_COMPLETED)
+                    continue
+            for task in tasks:
                 if task["status"] in (st.TASK_RUNNING, st.TASK_CHECKING):
                     attempts = [
                         a
@@ -1381,10 +1391,7 @@ class Controller:
             ):
                 self.store.set_task_status(tid, st.TASK_READY)
                 return
-            if passed is None:
-                if not page:
-                    self._block(task, run, evidence)
-                    return
+            if passed is None and page:
                 self.store.log_event(
                     rid,
                     tid,
@@ -1404,7 +1411,9 @@ class Controller:
             checked = bool(
                 task["check_spec"] or task["check_cmd"] or task["expected"] or task.get("document")
             )
-            verdict = ("PASS" if passed else "FAIL") if checked else "UNCHECKED"
+            verdict = "UNCHECKED"
+            if checked:
+                verdict = "NO VERDICT" if passed is None else ("PASS" if passed else "FAIL")
             check.write_text(f"{verdict}\n{evidence}\n" + "\n".join(paths))
             self.store.log_event(
                 rid,
@@ -1412,6 +1421,7 @@ class Controller:
                 "check",
                 dict(
                     passed=passed if checked else None,
+                    verdict=verdict,
                     evidence=evidence[:2000],
                     attempt=attempt,
                     files=paths,
@@ -1456,10 +1466,11 @@ class Controller:
                         dest = Path(parent["workspace"], f"{prefix}{i}.txt")
                         shutil.copyfile(Path(root, path), dest)
                 self.store.set_task_status(tid, st.TASK_DONE)
-            elif not repair or (
-                self.store.has_submission(rid)
-                and evidence.startswith(("verifier failed:", "verifier verdict unclear:"))
-            ):
+                if tid == run["root_task_id"] and all(
+                    t["status"] == st.TASK_DONE for t in self.store.list_tasks(run_id=rid)
+                ):
+                    self.store.set_run_status(rid, st.RUN_COMPLETED)
+            elif passed is None or not repair:
                 self._block(task, run, evidence)
             else:
                 self._on_task_failed_check(task, run, evidence, paths)
@@ -1594,7 +1605,7 @@ class Controller:
             )
         if len(content) > 100000:
             self.store.release(attempt_id)
-            return False, "Output exceeds the 100,000-character review limit. Use a file check."
+            return None, "Output exceeds the 100,000-character review limit. Use a file check."
         problem = documents.exact_commands(task, bodies)
         if problem:
             self.store.release(attempt_id)
@@ -1606,7 +1617,7 @@ class Controller:
             or not verifier["enabled"]
             or (verifier["est_cost_per_call"] or 0) != slot["est_cost"]
         ):
-            return False, "verifier failed: rubric check defined but no verifier worker available"
+            return None, "verifier failed: rubric check defined but no verifier worker available"
         from .workers import WorkerRequest
 
         criterion = (
@@ -1679,11 +1690,11 @@ class Controller:
                 review_meta = dict(budget=budget, evidence_tokens=count)
             except (ValueError, OSError) as exc:
                 self.store.release(attempt_id)
-                return False, f"verifier failed: {exc}"
+                return None, f"verifier failed: {exc}"
         elif task["context_window"] and len(prompt.encode()) + 512 > task["context_window"]:
             self.store.release(attempt_id)
             return (
-                False,
+                None,
                 "verifier failed: Output exceeds the available review context. Request a shorter result.",
             )
         # Account for the verifier's own generation, distinct from the answer.
@@ -1702,7 +1713,7 @@ class Controller:
         deferred = verifier["kind"] == "openai" and self.store.has_submission(run["id"])
         if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
-            return False, "verifier failed: Stopped before verification"
+            return None, "verifier failed: Stopped before verification"
         try:
             with tempfile.TemporaryDirectory() as ws:
                 req.workspace = ws
@@ -1710,13 +1721,13 @@ class Controller:
                 result = self._run_worker(verifier, req, attempt_id)
         except Exception as exc:
             self.store.mark_attempt_failed(attempt_id, str(exc))
-            return False, f"verifier failed: {exc}"
+            return None, f"verifier failed: {exc}"
         finally:
             self.store.release_lookups(attempt_id)
         if result is None or not result.ok:
             error = result.error if result else "no result"
             self.store.mark_attempt_failed(attempt_id, error)
-            return False, f"verifier failed: {error}"
+            return None, f"verifier failed: {error}"
         self.store.store_receipt(attempt_id, task["id"], run["id"], result.content)
         with self.store.atomic():
             if self._closed(run["id"], task["id"]):
@@ -1728,13 +1739,13 @@ class Controller:
             if documents.needs_quotes(task):
                 problem = documents.quote_error(text, bodies, task["source_notes"])
                 if problem:
-                    return False, problem
+                    return None, problem
             return True, text
         if upper.startswith("NEEDS_TEST"):
             return None, "Manual interaction required. Test the saved output and record the result."
         if upper.startswith("FAIL"):
             return False, text
-        return False, f"verifier verdict unclear: {text[:500]}"
+        return None, f"verifier verdict unclear: {text[:500]}"
 
     def _repair_projection(self, task, run, evidence):
         """Send a measured collapse to an unambiguous owner once per split."""
@@ -1803,6 +1814,7 @@ class Controller:
             path = Path(root, rel)
             path.parent.mkdir(parents=True)
             path.write_text(source, encoding="utf-8")
+            self.store.log_event(rid, tid, "artifact_version", dict(attempt=slot, files=[str(rel)]))
             self.store.log_event(
                 rid,
                 tid,

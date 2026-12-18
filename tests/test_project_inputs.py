@@ -1006,6 +1006,22 @@ class ProjectTests(unittest.TestCase):
                 session.limits(2, 5)
                 self.assertLessEqual(session.remaining(), 5)
 
+    def test_timely_completion_survives_reopen_after_deadline(self):
+        import time
+
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        run = self.client.submit_prompt(
+            "Say A", worker=self.worker, plan=False, max_calls=2, deadline=30
+        )
+        self.client.step()
+        self.client.close()
+        with patch("time.time", return_value=time.time() + 60), Client(self.state) as client:
+            reopened = client.run(run.id).wait(2)
+            self.assertEqual(reopened.status, "completed")
+            self.assertEqual(reopened.artifacts()[0].read_text(), "A")
+            self.assertTrue(reopened.submission_trace()["results"][-1]["current"])
+            self.assertEqual(self.post.call_count, 2)
+
     def test_queue_failure_is_not_a_negative_verdict(self):
         from contextlib import nullcontext
 
@@ -1022,6 +1038,71 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(len(run.candidates()), 1)
             self.assertEqual(len(run.submission_trace()["attempts"]), 2)
             self.assertEqual(self.post.call_count, 1)
+
+            self.assert_no_verdict(run)
+
+    def assert_no_verdict(self, run):
+        event = next(e["detail"] for e in run.events() if e["type"] == "check")
+        self.assertIsNone(event["passed"])
+        self.assertEqual(event["verdict"], "NO VERDICT")
+        self.assertTrue(run.file(event["check"]).read_text().startswith("NO VERDICT\n"))
+        self.assertFalse(run.artifacts())
+        self.assertEqual(len(run.candidates()), 1)
+
+    def test_unclear_review_versus_rejection(self):
+        for answer in [reply("Looks fine"), reply("PASS", finish="length")]:
+            self.post.side_effect = [reply("candidate"), answer]
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, max_calls=2, plan=False
+            ).wait(4)
+            self.assert_no_verdict(run)
+        self.post.side_effect = [reply("candidate"), reply("FAIL wrong")]
+        run = self.client.submit_prompt("Say A", worker=self.worker, max_calls=2, plan=False).wait(
+            4
+        )
+        check = next(e["detail"] for e in run.events() if e["type"] == "check")
+        self.assertIs(check["passed"], False)
+        self.assertTrue(run.file(check["check"]).read_text().startswith("FAIL\n"))
+
+    def test_unreadable_sources_and_revisions(self):
+        folder = self.root.parent / "pdf"
+        folder.mkdir()
+        (folder / "findings.pdf").write_bytes(b"%PDF-1.7\xff\x00")
+
+        def start(prompt, calls=2):
+            return self.client.submit_prompt(
+                prompt, project=folder, worker=self.worker, max_calls=calls, plan=False
+            )
+
+        for goal in ("What does the attached document say?", "Summarize these files."):
+            with self.assertRaisesRegex(ValueError, "binary"):
+                start(goal)
+        for goal in ("How do I read a PDF?", "What is the filename of the PDF?"):
+            self.post.side_effect = [reply("Answer"), reply("PASS")]
+            self.assertEqual(start(goal).wait(4).status, "completed")
+        self.post.side_effect = [reply('MYRMIA {"question":"Which source?"}')]
+        run = start("List findings.", 3).wait(4)
+        q = run.submission_trace()["pending"][0]
+        with self.assertRaisesRegex(ValueError, "binary"):
+            run.respond(q["id"], "Read the attached PDF and summarize it.")
+
+    def test_coordinated_advice(self):
+        for question in (
+            "Please explain how to create and apply a patch for main.py.",
+            "How do I create and apply a patch?",
+            "How can I design and build a single HTML page?",
+        ):
+            self.post.side_effect = [reply("Instructions"), reply("PASS")]
+            self.assertEqual(
+                self.client.ask(
+                    question,
+                    files={"main.py": "print(1)"},
+                    worker=self.worker,
+                    max_calls=2,
+                    plan=False,
+                ),
+                "Instructions",
+            )
 
     def test_parallel_review_deducts_elapsed_service(self):
         import time
@@ -1374,6 +1455,17 @@ class ProjectTests(unittest.TestCase):
                 self.client.submit(
                     Job(goal, self.worker, "Correct", files={"main.py": "print(1)"}, max_calls=2)
                 )
+        for name in ("workbook.xlsx", "guide.txt"):
+            job = Job(
+                "Build a workbook.",
+                self.worker,
+                "Advice about creating a workbook.",
+                filename=name,
+                max_calls=1,
+            )
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                    action(job)
         self.post.assert_not_called()
         job = Job(
             "Return a patch for main.py",
@@ -1706,6 +1798,8 @@ class ProjectTests(unittest.TestCase):
         question = run.submission_trace()["pending"][0]
         with self.assertRaisesRegex(ValueError, "new request"):
             run.respond(question["id"], "Provide a patch. Save it as fix.patch.")
+        with self.assertRaisesRegex(ValueError, "new request"):
+            run.respond(question["id"], "Build a single HTML page.")
         self.assertEqual(run.submission_trace()["pending"], [question])
         self.assertEqual(self.post.call_count, 1)
 

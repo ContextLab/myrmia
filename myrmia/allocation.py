@@ -26,20 +26,10 @@ _EXPORT = re.compile(
 )
 
 
-def _commands(goal):
-    """Collect explicit actions without making instructions out of advice or exclusions."""
-    for piece in re.split(r"(?i)(?:\b(?:and|then)\b|[.!?;]+(?=\s|$)|[,\n])\s*", goal):
-        part = resources.lead(
-            re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", piece.strip())
-        )
-        if part and not resources.ADVICE.match(part):
-            yield part
-
-
 def _requirements(goal, files):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
-    for part in _commands(goal):
+    for part in resources.instructions(goal):
         for match in _NAME.finditer(part):
             if not _EXPORT.search(part[: match.start(1)]):
                 names.append(match[1])
@@ -76,12 +66,30 @@ def brief(goal, files):
 
 
 def _classify(goal, files, names, required):
-    if (
-        any(not f["text"] for f in files)
-        and re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", goal)
-        and not re.search(r"(?i)\b(?:how (?:do|can|would)|ignore|exclude|without reading)\b", goal)
-    ):
-        return "binary", "reading a binary attachment"
+    unreadable = [f for f in files if not f["text"]]
+    if unreadable:
+        content = re.search(
+            r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
+            goal,
+        )
+        explicit = re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", goal)
+        mentioned = any(
+            f.get("path") and f["path"].casefold() in goal.casefold() for f in unreadable
+        )
+        metadata = re.search(
+            r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha256)\b",
+            goal,
+        )
+        advice = re.search(
+            r"(?i)\b(?:how (?:do|can|would|should) (?:i|we)|how to|ignore|exclude|without reading)\b",
+            goal,
+        )
+        if (
+            (explicit or mentioned or (len(unreadable) == len(files) and content))
+            and not advice
+            and (not metadata or content)
+        ):
+            return "binary", "reading a binary attachment"
     if required:
         return "artifact", required[0]
     if names:
@@ -207,11 +215,19 @@ def check_revision(session, text):
     if not specs:
         return
     original = specs[-1]["data"]
-    _, _, filename, requested = outputs(text, session.files)
+    kind, _, filename, requested = outputs(text, session.files)
+    if kind == "binary":
+        raise ValueError(
+            "Unmet requirement: reading a binary attachment. Supply readable material in a new request."
+        )
     prior = set(original.get("outputs", [original["output"]]))
     run = session.store.get_run(session.row["run_id"])
     name = session.store.get_task(run["root_task_id"])["reply_name"]
-    if (filename and filename != name) or set(requested) - prior - {"named file"}:
+    if (
+        (resources.page_request(text) and not resources.html_output(name))
+        or (filename and filename != name)
+        or set(requested) - prior - {"named file"}
+    ):
         raise ValueError(
             "Unmet output requirement. Start a new request for a different deliverable."
         )

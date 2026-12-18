@@ -323,6 +323,12 @@ class WebPlanTests(unittest.TestCase):
         )
 
     def test_relink_without_regeneration_fits_four_remaining_calls(self):
+        self.exercise_relink(True)
+
+    def test_relink_candidate_awaiting_review(self):
+        self.exercise_relink(None)
+
+    def exercise_relink(self, final):
         from myrmia import browser
 
         projection = CODE.replace("convert", "project")
@@ -358,7 +364,7 @@ class WebPlanTests(unittest.TestCase):
         problems = iter(
             [
                 (False, "The requested point cloud collapses into a narrow line. Check units."),
-                (True, "Visible"),
+                (final, "Visible" if final else "Need browser support"),
             ]
         )
 
@@ -371,8 +377,16 @@ class WebPlanTests(unittest.TestCase):
         run = self.client.submit_prompt(
             "Build a single offline HTML file with a point cloud.", worker=self.worker, max_calls=12
         ).wait()
-        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(run.status, "completed" if final else "needs_test", run.snapshot()["run"])
         self.assertEqual(run.snapshot()["run"]["calls_made"], 12)
         self.assertTrue(
             [e["detail"] for e in run.events() if e["type"] == "page_saved"][-1]["relinked"]
+        )
+        relinked = [e["detail"] for e in run.events() if e["type"] == "page_saved"][-1]
+        self.assertIn(run.file(relinked["files"][0]), run.candidates())
+        self.assertTrue(
+            any(
+                r["event"] == "artifact_version" and r["version"] == relinked["attempt"]
+                for r in run.submission_trace()["results"]
+            )
         )

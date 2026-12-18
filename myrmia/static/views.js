@@ -837,7 +837,9 @@ function timeline(t, example) {
       );
     if (event.type === "check") {
       version++;
-      if (event.passed === null)
+      if (event.verdict === "NO VERDICT")
+        add("No verdict on v" + version, event.evidence, "blocked");
+      else if (event.passed === null)
         add("Output saved", "No acceptance check defined");
       else if (!event.passed)
         add(
@@ -1014,7 +1016,7 @@ export function detail(run, t, tasks) {
       (c, i) => `<tr>
  <td>${link(run, c.files?.[0], (example ? "report" : "output") + " v" + (i + 1)) || "v" + (i + 1)}</td>
  <td>${c.browser || c.type === "test_requested" ? "See browser activity" : (t.document || t.summary_text != null) && c.passed ? esc(c.evidence) : !expected && !t.check_cmd && !example && c.observed ? formatted(c.observed) : esc(c.observed || c.evidence)}</td>
- <td>${c.passed === null ? badge("ready", "Unchecked") : c.passed ? badge("done", "Passed") : badge("blocked", c.type === "test_requested" ? "Needs testing" : "Failed")}</td></tr>`,
+ <td>${c.verdict === "NO VERDICT" ? badge("blocked", "No verdict") : c.passed === null ? badge("ready", "Unchecked") : c.passed ? badge("done", "Passed") : badge("blocked", c.type === "test_requested" ? "Needs testing" : "Failed")}</td></tr>`,
     )
     .join("");
   const last = t.checks.at(-1),
