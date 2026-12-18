@@ -18,5 +18,6 @@ recursive-include docs/assets *.jsonl
 include examples/data/ridgecrest.json
 include HANDOFF.md
 recursive-include plans/small-worker *.md *.jsonl *.html
+include plans/practical-scope.md
 
 include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json

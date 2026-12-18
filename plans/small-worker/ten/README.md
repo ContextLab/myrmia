@@ -1,5 +1,12 @@
 # Ten more questions for the small-worker harness
 
+**Development experiment.** The tram benchmark explicitly selected
+`graph.answer_question()` and set a 12-call budget. The developer changed
+the translation prompt and output format after seeing two failures. The
+recording shows the resulting implementation on a familiar problem.
+The ordinary `ask` experience remains unmeasured. See the
+[practical evaluation plan](../../practical-scope.md).
+
 [Open the Qwen4-35B execution trace](tram.html) in a browser. On GitHub,
 download the HTML file first. This separate run starts with just the two
 tram files and the question “Starting at Quay, which stops can I reach

@@ -9,6 +9,13 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+Start with [practical projects and how to evaluate them](plans/practical-scope.md).
+Measure what a person gets through the ordinary interface with their original
+materials. Keep evaluator checks separate. Preserve the first outcome, any
+questions and the work left to the person. Record specialized setups and
+developer interventions as development experiments. Logic tasks cover one
+part of the scope. The earlier experiments below remain useful for diagnosis.
+
 The current request sets aside further work on altered run records. The previous
 reader experiment stopped during P6b. Its staged snapshot and review notes are
 preserved locally, outside this implementation. Its results remain uncertified.
