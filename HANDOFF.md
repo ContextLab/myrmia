@@ -9,7 +9,11 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
-Start with the [implementation decision and work sequence](plans/practical-implementation.md).
+Start with the [Stage 0 findings](plans/stage-0/README.md) and [12 first outcomes](plans/stage-0/observations.json).
+Observation is complete on `dea9457`. One run was created and verification
+stopped it. The first proposed change records submissions before validation
+or planning. Directory intake follows. Stop here for review before starting
+1A or 5A in the [implementation sequence](plans/practical-implementation.md).
 The [roadmap](plans/practical-plan.md) maps the goals to evidence.
 The [project briefs](plans/practical-scope.md), [design](plans/practical-design.md)
 and [evaluation protocol](plans/practical-evaluation.md) describe proposed work.
@@ -28,8 +32,7 @@ Keep ordinary source checks, budgets, and independent answer verification.
 Use public development examples and synthetic inputs for the earlier work below.
 The proposed practical trials also allow explicitly authorized project materials.
 No held-out study, paid calls, release, or claim of general reliability follows
-from this work. The next step after user approval is Stage 0 observation.
-Planning changes alone do not authorize starting those trials.
+from this work. The public development cases stay out of later evaluation sets.
 
 ## Ten further path questions
 

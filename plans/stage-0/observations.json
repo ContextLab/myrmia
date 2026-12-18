@@ -1,0 +1,196 @@
+{
+  "build": "dea945749499fbc2ef2f3ff320f2a7e4373452b0",
+  "frozen_utc": "2026-12-18T18:44:29.881931+00:00",
+  "freeze_sha256": "4ffb257cd8563946f04aaaa9398be2921b04582facaa7945c8a5bbb9c1ab31e8",
+  "observer_sha256": {
+    "client_observe.py": "fa2e999734ef9242f50f0c028ce558d58898f09f7e9db856e3e1db721be413c6",
+    "execute.py": "96ce9d5347a27c83f669e07b0af9621e6038dbbe08fab19a49a47c8318313bbc",
+    "board_observe.py": "d68fa87ef7ad786b520beb5913279a512b130f4d5ac301796ced766b24d75eab",
+    "continue_observation.py": "f4774d2372463341d1fef1419528e3e69adf9a414fa6f6e93b0fa7cc13326160"
+  },
+  "cases": {
+    "figure": {
+      "request": {
+        "bytes": 755,
+        "sha256": "7b39779a6b6f0561c2fa71da3f6cc02e5abc052f15f0319d26409e0b620fea14"
+      },
+      "files": 34,
+      "input_bytes": 25565149,
+      "tree_sha256": "138dff5f107c7fd4b778ea0a4fa67bfc9450bdafc5615c18f176e7a6e386c2d2",
+      "rubric_sha256": "2a1954130bc0a7247003e2fb169dc490505234ed71a5ba7e848166871a0edc76"
+    },
+    "app": {
+      "request": {
+        "bytes": 505,
+        "sha256": "fecb0c028443b440a4d3f5ed5aac5a75415c0e299024a48b7decc938339da3c6"
+      },
+      "files": 34,
+      "input_bytes": 5141936,
+      "tree_sha256": "3af7e178902f89885c786eb7e6d39925490fb26981e5c4e09e0799fce0cdb596",
+      "rubric_sha256": "b4c9469ef44eef4a021b4e78af15b829ddc79ad1722475cdf23b21c4da3576d2"
+    },
+    "claim": {
+      "request": {
+        "bytes": 872,
+        "sha256": "fc506a6a1535a0d3d0ee087e909e8786bec62b059a587b514c2d8b6d8918ae33"
+      },
+      "files": 2,
+      "input_bytes": 90559,
+      "tree_sha256": "d48dc41693a461b39ee0eea63ad44879084fa12423ac552a6808ec5eac35151a",
+      "rubric_sha256": "5701bb2bd4898751f42d6d7ff50afb3716d4beb376d0b45730711c31f331aa75"
+    },
+    "tram": {
+      "request": {
+        "bytes": 72,
+        "sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964"
+      },
+      "files": 2,
+      "input_bytes": 346,
+      "tree_sha256": "07327a99db48a353f618362135137dead0368e07a71e4945a1b4dc0cc0fc4ab6",
+      "rubric_sha256": "53c05575e37b458b38dae8aa8afc63918ec2d46b896086143e7f7961fa8ec485"
+    }
+  },
+  "observations": [
+    {
+      "id": "01-figure-client-default",
+      "start_utc": "2026-12-18T18:44:29.912501+00:00",
+      "seconds": 0.114,
+      "action": "inspect Client file contract",
+      "worker": null,
+      "stop": "observer stopped before submission, tree not representable"
+    },
+    {
+      "id": "02-figure-client-fixed",
+      "start_utc": "2026-12-18T18:44:30.058274+00:00",
+      "seconds": 0.104,
+      "action": "inspect Client file contract",
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "observer stopped before submission, tree not representable"
+    },
+    {
+      "id": "03-figure-board-default",
+      "start_utc": "2026-12-18T18:44:30.193473+00:00",
+      "seconds": null,
+      "action": "observer launch",
+      "stop": "missing observer interpreter",
+      "worker": null
+    },
+    {
+      "id": "04-figure-board-fixed",
+      "start_utc": "2026-12-18T18:44:45.040675+00:00",
+      "seconds": 3.309,
+      "action": "enter goal and inspect picker",
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "observer stopped before submission, tree not representable"
+    },
+    {
+      "id": "05-app-client-default",
+      "start_utc": "2026-12-18T18:44:48.362787+00:00",
+      "seconds": 0.098,
+      "action": "inspect Client file contract",
+      "worker": null,
+      "stop": "observer stopped before submission, tree not representable"
+    },
+    {
+      "id": "06-app-client-fixed",
+      "start_utc": "2026-12-18T18:44:48.475095+00:00",
+      "seconds": 0.1,
+      "action": "inspect Client file contract",
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "observer stopped before submission, tree not representable"
+    },
+    {
+      "id": "07-claim-client-default",
+      "start_utc": "2026-12-18T18:44:48.577073+00:00",
+      "seconds": 0.116,
+      "action": "Client.ask with both files",
+      "worker": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+      "stop": "ValueError — Shorten the goal or instructions to leave room for document summaries."
+    },
+    {
+      "id": "08-claim-client-fixed",
+      "start_utc": "2026-12-18T18:44:48.694873+00:00",
+      "seconds": 0.103,
+      "action": "Client.ask with both files",
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "ValueError — Shorten the goal or instructions to leave room for document summaries."
+    },
+    {
+      "id": "09-tram-client-default",
+      "start_utc": "2026-12-18T18:44:48.799018+00:00",
+      "seconds": 23.886,
+      "action": "Client.ask with both files",
+      "worker": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+      "stop": "model startup HTTP 500, Metal initialization failed"
+    },
+    {
+      "id": "10-tram-client-fixed",
+      "start_utc": "2026-12-18T18:45:12.687665+00:00",
+      "seconds": 139.776,
+      "action": "Client.ask with both files",
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "PromptError — run-f2e78e0bc8 (failed) — verifier failed: Generation reached the 1,024-token limit. Request a smaller deliverable or raise the output limit.",
+      "run": "failed",
+      "run_calls": 2,
+      "tasks": 1,
+      "attempts": [
+        [
+          "solve",
+          "charged"
+        ],
+        [
+          "verify",
+          "failed"
+        ]
+      ],
+      "candidate_sha256": "3ee18bb2af4abf00398ddb07a84c7ded3a859d29c0048c6dc90a1e1cc2431145",
+      "returned": false,
+      "qwen_server": [
+        {
+          "role": "draft",
+          "prompt_evaluated": 167,
+          "generation": 872,
+          "total_ms": 51717.47
+        },
+        {
+          "role": "solve",
+          "prompt_evaluated": 234,
+          "generation": 540,
+          "total_ms": 30712.68
+        },
+        {
+          "role": "verify",
+          "prompt_evaluated": 402,
+          "generation": 1024,
+          "total_ms": 57123.74
+        }
+      ]
+    },
+    {
+      "id": "11-tram-board-default",
+      "start_utc": "2026-12-18T18:47:32.466446+00:00",
+      "seconds": 10.511,
+      "action": "attach both files, enter goal, Draft run",
+      "draft_http": 400,
+      "worker": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+      "stop": "model startup HTTP 500, Metal initialization failed"
+    },
+    {
+      "id": "12-tram-board-fixed",
+      "start_utc": "2026-12-18T18:47:42.979112+00:00",
+      "seconds": 60.384,
+      "action": "attach both files, enter goal, Draft run",
+      "draft_http": 200,
+      "worker": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "stop": "Review the draft before starting. Your edits are preserved.",
+      "qwen_server": [
+        {
+          "role": "draft",
+          "prompt_evaluated": 334,
+          "generation": 1073,
+          "total_ms": 59242.09
+        }
+      ]
+    }
+  ]
+}
