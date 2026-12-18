@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
 from . import store as st, visual, webplan
-from .resources import html_output, page_request
+from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
 __all__ = [
@@ -106,13 +106,35 @@ class Controller:
 
         self.readings = Reader(self)
 
+    def _service_full(self, worker, running):
+        # An accepted producer and its reserved check constitute a single
+        # scheduling commitment. The transport lease still ends after each send.
+        if not worker:
+            return False
+        occupied = 0
+        for aid in running:
+            a = self.store.get_attempt(aid)
+            other = self.store.get_worker(a["worker_id"]) if a else None
+            if other and endpoint(other) == endpoint(worker):
+                occupied += 1
+        return occupied >= self.store.service_slots
+
     @contextmanager
     def transport_slot(self, worker, timeout, stopped):
         from .admission import acquire
 
         started = time.monotonic()
         local = os.name == "posix" and not worker.get("provider")
-        with acquire(self.inference_slots, timeout, stopped):
+        if worker.get("_planning"):
+            while True:
+                with self._inflight_lock:
+                    running = tuple(self._inflight)
+                if not self._service_full(worker, running):
+                    break
+                if stopped() or time.monotonic() - started >= timeout:
+                    raise TimeoutError("Stopped while queued for inference")
+                time.sleep(0.01)
+        with acquire(self.inference_slots, timeout - (time.monotonic() - started), stopped):
             if not local:
                 yield None
                 return
@@ -1425,7 +1447,7 @@ class Controller:
                     return
                 passed, evidence = browser.check(
                     source,
-                    task["check_spec"],
+                    browser_review.page_criteria(self.store, task),
                     ask,
                     report,
                     lambda: self._closed(rid, tid),
@@ -1619,7 +1641,7 @@ class Controller:
             root = Path(self._run_dir(rid))
             paths = pending["files"]
             source = (root / paths[0]).read_bytes()
-            rubric = self.store.get_task(tid)["check_spec"]
+            rubric = browser_review.page_criteria(self.store, self.store.get_task(tid))
             names = browser_review.export_names(source.decode(errors="replace"), rubric)
             note += browser_review.export_evidence(
                 names,
@@ -2088,11 +2110,8 @@ class Controller:
                         break
                     running = tuple(self._inflight)
                 if running and self.store.has_submission(rid):
-                    active = sum(
-                        bool(a and a["run_id"] == rid) for a in map(self.store.get_attempt, running)
-                    )
-                    if active >= self.store.service_slots:
-                        break
+                    if self._service_full(self.store.get_worker(task["worker_id"]), running):
+                        continue
                 with self.store.atomic():
                     if (
                         self._closed(rid, tid)

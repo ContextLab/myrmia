@@ -364,9 +364,6 @@ def commitments(session, worker):
     busy = []
     unknown = 0
 
-    def endpoint(row):
-        return (row["endpoint"] or "").replace("://localhost:", "://127.0.0.1:").rstrip("/")
-
     with store._lock:
         for run in store.list_runs(active_only=True):
             rid = run["id"]
@@ -379,7 +376,7 @@ def commitments(session, worker):
                 continue
             root = store.get_task(run["root_task_id"])
             other = store.get_worker(root["worker_id"]) if root else None
-            if not other or endpoint(other) != endpoint(worker):
+            if not other or resources.endpoint(other) != resources.endpoint(worker):
                 continue
             graph = store.unfinished(rid)
             if not graph:
@@ -397,7 +394,16 @@ def commitments(session, worker):
 
 
 def decide(
-    session, worker, *, parts, readers=0, exact=False, browser=False, manual=False, eligible=True
+    session,
+    worker,
+    *,
+    parts,
+    readers=0,
+    exact=False,
+    browser=False,
+    write=False,
+    manual=False,
+    eligible=True,
 ):
     """Choose between feasible proposals. Never silently drop user-specified work."""
     if rid := session.row.get("run_id"):
@@ -415,7 +421,9 @@ def decide(
     busy, unknown = commitments(session, worker)
     options = []
     for n in dict.fromkeys((parts, 0)):
-        count = resources.minimum(parts=n, readers=readers, exact=exact, browser=browser)
+        count = resources.minimum(
+            parts=n, readers=readers, exact=exact, browser=browser, write=write
+        )
         roles = {"solve"}
         if not exact or n or browser:
             roles.add("verify")
@@ -434,7 +442,12 @@ def decide(
                 profile["save"] = resources.save_allowance(left)
                 estimate = resources.schedule(
                     resources.workload(
-                        parts=n, readers=readers, profile=profile, exact=exact, browser=browser
+                        parts=n,
+                        readers=readers,
+                        profile=profile,
+                        exact=exact,
+                        browser=browser,
+                        write=write,
                     ),
                     slots,
                     left,
@@ -468,7 +481,9 @@ def decide(
     if chosen is None:
         raise ValueError("No admissible route: " + options[0]["rejected"])
     if not rid:
-        session.route = dict(parts=chosen["parts"], readers=readers, exact=exact, browser=browser)
+        session.route = dict(
+            parts=chosen["parts"], readers=readers, exact=exact, browser=browser, write=write
+        )
     return chosen["parts"]
 
 
@@ -478,9 +493,9 @@ def confirm(session, worker):
         decide(session, worker, manual=True, **session.route)
 
 
-def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False):
+def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, write=False):
     """Retain the actual execution graph for every turn of a planning request."""
-    session.work = dict(readers=readers, parts=parts, exact=exact, browser=browser)
+    session.work = dict(readers=readers, parts=parts, exact=exact, browser=browser, write=write)
     session.minimum = resources.minimum(**session.work)
 
 
@@ -533,7 +548,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             future = (
                 ["read"] * session.work["readers"]
                 + ["solve", "verify"] * session.work["parts"]
-                + ["solve"]
+                + ["solve"] * (1 + int(session.work["write"]))
                 + ["verify"] * (int(not session.work["exact"]) + int(session.work["browser"]))
             )
         else:
@@ -565,6 +580,13 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             steps = resources.workload(**session.work, profile=dict(profile, save=0))
             hold = resources.schedule(steps, store.service_slots, busy=busy).finish
             budget = resources.allocate(seconds, [floors[0], hold], protected=save)[0]
+            if queued:
+                # Time until a lane opens is already included in the hold. The
+                # service cutoff is recomputed after acquiring the actual slot.
+                budget += min(
+                    max((end for i, _, end in busy if i == lane), default=0)
+                    for lane in range(store.service_slots)
+                )
         elif (
             not planning
             and (store.service_slots > 1 or busy)

@@ -146,7 +146,12 @@ def _complete(
     if check is not None and (not isinstance(check, str) or not check.strip()):
         raise ValueError("Specify nonempty review criteria")
     page = format == "html" or (
-        format == "auto" and (resources.page_request(prompt) or resources.page_request(check or ""))
+        format == "auto"
+        and (
+            resources.page_request(prompt)
+            or resources.page_request(check or "")
+            or resources.html_output(allocation.outputs(prompt, [], check=check)[2])
+        )
     )
     if page_data is not None and (not page or files):
         raise ValueError("Use page_data with an HTML prompt and no document inputs")

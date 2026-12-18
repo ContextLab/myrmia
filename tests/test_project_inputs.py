@@ -1016,6 +1016,141 @@ class ProjectTests(unittest.TestCase):
                 events = run.submission_trace()["events"]
                 self.assertEqual(any(e["kind"] == "source_read" for e in events), good)
 
+    def test_browser_criterion_keeps_required_download(self):
+        from myrmia import review
+
+        goal = "Build a single HTML page. Clicking Run must download budget.csv."
+        self.post.return_value = reply("<html>Run</html>")
+        with patch("myrmia.browser.check", return_value=(None, "Test required")) as check:
+            run = self.client.submit_prompt(
+                goal, check="Click Run.", worker=self.worker, plan=False, max_calls=3
+            ).wait(4)
+        rubric = check.call_args.args[1]
+        self.assertIn(goal, rubric)
+        self.assertIn("Click Run.", rubric)
+        self.assertEqual(review.required_exports(rubric), ["budget.csv"])
+        attempt = next(
+            e["detail"]["attempt"] for e in run.events() if e["type"] == "test_requested"
+        )
+        with self.assertRaisesRegex(ValueError, "budget.csv|export|download"):
+            run.record_test(attempt, True, "clicked")
+
+    def test_queued_draft_separates_service_from_wait(self):
+        import time
+        import threading
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "fixture", "Say Alpha") as sample:
+            worker = self.client._store.get_worker(self.worker)
+            for role in ("solve", "verify", "draft"):
+                for _ in range(3):
+                    allocation.timing(sample, worker, role, 0.3, True)
+        entered = threading.Event()
+
+        def send(url, payload, **kw):
+            entered.set()
+            time.sleep(0.28)
+            if "Bravo" in str(payload):
+                return reply(PLAN)
+            return reply("PASS" if "acceptance checker" in str(payload["messages"]) else "Alpha")
+
+        self.post.side_effect = send
+        first = self.client.submit_prompt(
+            "Say Alpha", worker=self.worker, max_calls=2, deadline=1.15, plan=False
+        )
+        self.client.step()
+        self.assertTrue(entered.wait(3))
+        draft = self.client.draft("Say Bravo", self.worker, max_calls=3, deadline=2.2)
+        self.assertEqual(draft["title"], "Compare")
+        self.assertEqual(first.wait(4).status, "completed")
+        self.assertIn("Bravo", str(self.post.call_args.args[1]))
+
+    def test_named_page_from_prompt(self):
+        for goal, check in (
+            ("Save a page as hello.html.", "Check the page"),
+            ("Make a dashboard", "Save the page as hello.html."),
+        ):
+            with self.assertRaisesRegex(ValueError, "3 calls"):
+                self.client.submit_prompt(
+                    goal, worker=self.worker, check=check, plan=False, max_calls=2
+                )
+            self.post.return_value = reply("<html>Hi</html>")
+            with patch("myrmia.browser.check", return_value=(True, "Tested")) as review:
+                run = self.client.submit_prompt(
+                    goal, worker=self.worker, check=check, plan=False, max_calls=3
+                ).wait(4)
+                self.assertEqual([p.name for p in run.artifacts()], ["hello.html"])
+                review.assert_called_once()
+
+    def test_mandatory_workspace_write(self):
+        from myrmia import Job
+        from dataclasses import replace
+
+        job = Job(
+            "Modify main.py to print 2.",
+            self.worker,
+            "main.py prints 2",
+            files={"main.py": "print(1)"},
+            max_calls=2,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        self.post.assert_not_called()
+        args = json.dumps(dict(path="main.py", content="print(2)"))
+        tool = dict(id="write", type="function", function=dict(name="write_file", arguments=args))
+        self.post.side_effect = [reply(tools=[tool]), reply(None), reply("PASS")]
+        run = self.client.submit(replace(job, max_calls=3)).wait(4)
+        self.assertEqual([p.read_text() for p in run.artifacts()], ["print(2)"])
+        self.assertEqual(
+            [
+                e["data"]["mandatory"]
+                for e in run.submission_trace()["events"]
+                if e["kind"] == "allowance"
+            ],
+            [3, 2, 1],
+        )
+
+    def test_reserved_review_keeps_its_slot(self):
+        import time
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "fixture", "Say Alpha") as sample:
+            worker = self.client._store.get_worker(self.worker)
+            for role in ("solve", "verify"):
+                for _ in range(3):
+                    allocation.timing(sample, worker, role, 0.3, True)
+        order = []
+
+        def send(url, payload, **kw):
+            name = "Alpha" if "Alpha" in str(payload["messages"]) else "Bravo"
+            order.append(name)
+            time.sleep(0.26)
+            return reply("PASS" if "acceptance checker" in str(payload["messages"]) else name)
+
+        self.post.side_effect = send
+        runs = [
+            self.client.submit_prompt(
+                "Say " + name, worker=self.worker, max_calls=2, plan=False, deadline=limit
+            )
+            for name, limit in (("Alpha", 1.05), ("Bravo", 4))
+        ]
+        controller = self.client._controller
+        original = controller._run_rubric_check
+
+        def prepare(*args):
+            # Give the second job a chance to race a still-reserved review.
+            time.sleep(0.08)
+            return original(*args)
+
+        with patch.object(controller, "_run_rubric_check", side_effect=prepare):
+            for run in runs:
+                run.wait(5)
+        self.assertEqual(order, ["Alpha", "Alpha", "Bravo", "Bravo"])
+        self.assertEqual([r.status for r in runs], ["completed"] * 2)
+
     def test_existing_service_commitments(self):
         from myrmia import Job, allocation
         from myrmia.submission import intake

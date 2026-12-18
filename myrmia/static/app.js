@@ -905,6 +905,7 @@ function setupPlanner(form, workers) {
       // Keep calls already used. Let the server reprice the edited request.
       delete form.dataset.readers;
       delete form.dataset.browser;
+      delete form.dataset.write;
       updateLimit();
     }
     if (
@@ -1044,6 +1045,7 @@ function setupPlanner(form, workers) {
       if (pricedRevision === estimateRevision) {
         form.dataset.readers = plan.readers ?? "";
         form.dataset.browser = plan.browser ? "1" : "0";
+        form.dataset.write = plan.write ? "1" : "0";
       }
       if (!current()) {
         form.dataset.used = plan.planning_calls;
@@ -1169,7 +1171,8 @@ function updateLimit() {
       : Number($("#parts").closest("form").dataset.readers || 0) +
         (mode === "exact"
           ? 0
-          : Number($("#parts").closest("form").dataset.browser || 0)) +
+          : Number($("#parts").closest("form").dataset.browser || 0) +
+            Number($("#parts").closest("form").dataset.write || 0)) +
         2 * count +
         (mode === "exact" ? 1 : 2));
   const limit = $("[name=max_calls]");

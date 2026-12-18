@@ -483,7 +483,7 @@ class Submission:
             req.meta["service"] = service
         if hasattr(self.store, "transport_slot"):
             req.meta["slot"] = lambda timeout, stopped: self.store.transport_slot(
-                worker, timeout, stopped
+                dict(worker, _planning=True) if planning else worker, timeout, stopped
             )
         req.meta["queue"] = lambda: allocation.cutoff(
             self, req, role, worker, planning, queued=True

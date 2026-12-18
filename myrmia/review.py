@@ -2,6 +2,19 @@
 
 import re
 
+
+def page_criteria(store, task):
+    """Use the original goal and accepted criteria, excluding generated scaffolding."""
+    from .submission import load
+
+    session = load(store, task["run_id"]) if store else None
+    check = task.get("check_spec") or ""
+    if not session:
+        return check
+    fields = [session.request["goal"], session.request["options"].get("instructions"), check]
+    return "\n\n".join(dict.fromkeys(field.strip() for field in fields if field and field.strip()))
+
+
 # Source hints can include unused helpers. Let a tester explain those explicitly.
 _DOWNLOAD = re.compile(
     r"""(?:\bdownload\s*=|\bsetAttribute\s*\(\s*['"]download['"]\s*,|\bsuggestedName\s*:)"""

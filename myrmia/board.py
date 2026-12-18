@@ -125,6 +125,13 @@ def limits(body):
     return calls, duration
 
 
+def needs_write(body, files, name):
+    if name or body.get("mode") in ("exact", "page"):
+        return False
+    kind, *_ = allocation.outputs(body["goal"], files, body.get("instructions"), body.get("check"))
+    return kind == "artifact"
+
+
 def output_name(body, files):
     """Resolve the primary output before pricing a draft, preview or accepted job."""
     goal = body["goal"]
@@ -428,6 +435,7 @@ def draft(controller, body, *, directory=None):
         readers = allocation.discovery(session)
         count = len(body.get("subtasks") or [])
         resolved = output_name(body, session.files)
+        write = needs_write(body, session.files, resolved)
         page = resources.html_output(resolved)
         if files and body.get("mode") != "page":
             # The actual criterion can change in the editor. Price an initial
@@ -457,6 +465,7 @@ def draft(controller, body, *, directory=None):
             allocation.protect_plan(
                 session,
                 readers=readers,
+                write=write,
                 parts=count,
                 exact=body.get("mode") == "exact",
                 browser=page,
@@ -495,6 +504,7 @@ def draft(controller, body, *, directory=None):
                     check=body.get("check") or result.get("check"),
                 )
                 resolved = output_name(proposal, session.files)
+                write = needs_write(proposal, session.files, resolved)
                 page = resources.html_output(resolved)
                 if files:
                     revised = preview_draft(result)
@@ -509,6 +519,7 @@ def draft(controller, body, *, directory=None):
             if body.get("mode") == "page"
             else resources.minimum(
                 parts=count if "subtasks" in body else len(result["subtasks"]),
+                write=write,
                 readers=readers,
                 exact=body.get("mode") == "exact",
                 browser=page,
@@ -524,6 +535,7 @@ def draft(controller, body, *, directory=None):
             if body.get("show_cost"):
                 result["readers"] = readers
                 result["browser"] = page
+                result["write"] = write
         return result
 
 
@@ -588,7 +600,12 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             )
         if body.get("mode") != "page":
             kwargs["reply_name"] = output_name(body, session.files)
+        write = needs_write(body, session.files, kwargs.get("reply_name"))
         if not preview and body.get("mode") != "page":
+            if write:
+                session.event(
+                    "write_required", reason="workspace output requires a tool continuation"
+                )
             if discovery:
                 session.event("discovery", reason="source ranges absent from initial handoff")
             estimate = submit(controller, data, True, **kwargs)
@@ -596,6 +613,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 session,
                 selected_worker(controller, body),
                 readers=estimate["sections"] + estimate["merges"] + discovery,
+                write=write,
                 parts=len(body.get("subtasks") or []),
                 exact=body.get("mode") == "exact",
                 manual=True,
@@ -612,7 +630,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             )
         if preview:
             result = submit(controller, data, True, **kwargs)
-            result["minimum"] += session.used + discovery
+            result["minimum"] += session.used + discovery + int(write)
             session.event("preview", estimate=result)
             session.finish("preview")
         else:
@@ -1061,7 +1079,7 @@ def add_reading(store, state, task_id):
             panel["source_error"] = "The saved passage is missing or has changed."
 
 
-def add_downloads(state_dir, state):
+def add_downloads(state_dir, state, store=None):
     """Show only saved, nonempty downloads. Keep failed versions in the check history."""
     by_task = {}
     for event in state.get("events", []):
@@ -1077,7 +1095,7 @@ def add_downloads(state_dir, state):
                     task["files"].append(path)
                     if "events" in state and task.get("status") == "needs_test":
                         task["exports"] = review.export_names(
-                            file.read_text(errors="replace"), task.get("check_spec")
+                            file.read_text(errors="replace"), review.page_criteria(store, task)
                         )
             except (ValueError, OSError, RuntimeError):
                 continue
@@ -1236,7 +1254,7 @@ class Handler(BaseHTTPRequestHandler):
                 add_trace_edges(self.store, state, rid)
             if url.path == "/api/state" and rid and query.get("task_id"):
                 add_reading(self.store, state, query["task_id"][0])
-            add_downloads(self.store.state_dir, state)
+            add_downloads(self.store.state_dir, state, self.store)
             state["ui_revision"] = UI_REVISION
             state["finder"] = downloads.MAC
             for w in state["workers"]:

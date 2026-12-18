@@ -23,6 +23,10 @@ ADVICE = re.compile(
 )
 
 
+def endpoint(row):
+    return (row["endpoint"] or "").replace("://localhost:", "://127.0.0.1:").rstrip("/")
+
+
 def html_output(name):
     return bool(name and name.lower().endswith((".html", ".htm")))
 
@@ -87,9 +91,9 @@ def cash_calls(cap, price, charged=0, reserved=0):
     return max(0, left // Fraction(str(price)))
 
 
-def minimum(*, readers=0, parts=0, exact=False, browser=False):
+def minimum(*, readers=0, parts=0, exact=False, browser=False, write=False):
     """A read/merge is one producer. A reviewed child needs two sends."""
-    return readers + 2 * parts + (1 if exact else 2) + int(bool(browser))
+    return readers + int(write) + 2 * parts + (1 if exact else 2) + int(bool(browser))
 
 
 def save_allowance(seconds):
@@ -106,7 +110,7 @@ def allocate(seconds, floors, *, protected=0):
     return [floor + spare / len(floors) for floor in floors]
 
 
-def workload(*, parts=0, readers=0, profile, exact=False, browser=False):
+def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=False):
     """Price one reviewed answer, including a conservative serial reader chain."""
     steps = []
     prior = ()
@@ -120,8 +124,10 @@ def workload(*, parts=0, readers=0, profile, exact=False, browser=False):
         steps.append(Step(label + "-check", profile["verify"], (label,)))
     ready = tuple(f"part-{i}-check" for i in range(parts)) or prior
     steps.append(Step("owner", profile["solve"], ready))
+    if write:
+        steps.append(Step("after-write", profile["solve"], ("owner",)))
     if not exact:
-        steps.append(Step("check", profile["verify"], ("owner",)))
+        steps.append(Step("check", profile["verify"], (steps[-1].name,)))
     if browser:
         steps.append(Step("browser", profile["verify"], (steps[-1].name,)))
     steps.append(Step("save", profile["save"], (steps[-1].name,)))

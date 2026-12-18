@@ -598,6 +598,24 @@ class Store:
                     )
             return left
 
+    def write_pending(self, rid):
+        """Only a successful workspace write in this root attempt covers the held turn."""
+        with self._lock:
+            return bool(
+                self._conn.execute(
+                    """
+                SELECT 1 FROM runs r JOIN tasks t ON t.id=r.root_task_id
+                JOIN submissions s ON s.run_id=r.id WHERE r.id=? AND t.status IN ('ready','repair','waiting','running')
+                AND EXISTS(SELECT 1 FROM submission_events WHERE submission=s.id AND kind='write_required')
+                AND NOT EXISTS(SELECT 1 FROM submission_events e JOIN attempts a
+                    ON a.id=json_extract(e.data,'$.role.attempt') WHERE e.submission=s.id
+                    AND e.kind='tool_result' AND a.task_id=t.id AND a.status='dispatched'
+                    AND json_extract(e.data,'$.content') LIKE 'wrote %')
+            """,
+                    (rid,),
+                ).fetchone()
+            )
+
     def discovery_pending(self, rid):
         """A source lookup is a real continuation, distinct from listing files."""
         with self._lock:
@@ -660,6 +678,8 @@ class Store:
                 row["status"] != "checking" or any(a.endswith("-review") for a, k in active)
             ):
                 ops.append((tid + "/browser", "verify"))
+            if not row["parent_id"] and ops and self.write_pending(rid):
+                ops.insert(1, (tid + "/write", "solve"))
             if not row["parent_id"] and ops and self.discovery_pending(rid):
                 ops.insert(1, (tid + "/discovery", "read"))
             routes[tid] = ops
@@ -741,6 +761,7 @@ class Store:
                 or 0
             )
             if self.has_submission(rid):
+                remaining += int(self.write_pending(rid))
                 remaining += self._conn.execute(
                     """SELECT COUNT(*) FROM tasks WHERE run_id=? AND (lower(reply_name) LIKE '%.html' OR lower(reply_name) LIKE '%.htm')
                     AND (status IN ('ready','repair','waiting','running') OR (status='checking'
