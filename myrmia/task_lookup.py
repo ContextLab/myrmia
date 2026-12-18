@@ -4,6 +4,7 @@ from collections import Counter
 import json
 from threading import RLock
 from .task_logic import _label
+from .task_context import converse
 
 from .task_graph import _integer, _json, require
 
@@ -48,19 +49,34 @@ class Lookup:
         require(_integer(max_calls, 0) and _integer(max_rows) and _integer(max_bytes))
         self.predict, self.fits = predict, fits
         self.max_rows, self.max_calls, self.max_bytes = max_rows, max_calls, max_bytes
+        self.space = None
         self.stats = Counter()
         self._ready = {}
         self._pairs = {}
         self._lock = RLock()
 
+    def bind(self, graph):
+        with self._lock:
+            require(
+                self.space is None or self.space.graph is graph,
+                "Use a fresh lookup for a new graph",
+            )
+            self.space = graph.workspace()
+
+    def _target(self, text):
+        return (self.space.instructions() if self.space else "") + text
+
     def _fits(self, text):
         return len(text.encode()) <= self.max_bytes and (self.fits is None or self.fits(text))
 
     def _ask(self, text, expected, probe=False, pair=False):
-        self.stats["calls"] += 1
-        self.stats["probes" if probe else "targets"] += 1
         try:
-            raw = self.predict(text)
+            if probe:
+                self.stats["calls"] += 1
+                self.stats["probes"] += 1
+                raw = self.predict(text)
+            else:
+                node, raw = converse(self, text, "targets")
             if type(raw) is str and len(raw.encode()) <= self.max_bytes:
                 if pair:
                     reply = raw.strip().casefold().removesuffix(".")
@@ -73,6 +89,8 @@ class Lookup:
                     and indices == expected
                 ):
                     self.stats["passed" if probe else "accepted"] += 1
+                    if not probe and self.space:
+                        self.space.finish(node, "checked", indices)
                     return indices
         except Exception:
             self.stats["errors"] += 1
@@ -102,7 +120,7 @@ class Lookup:
                 and all(self._ask(text, want, True, True) is not None for text, want in controls)
             )
         if self._pairs[width] and self.stats["calls"] < self.max_calls:
-            text = _pair(key, row[:-1])
+            text = self._target(_pair(key, row[:-1]))
             if self._fits(text):
                 self.stats["comparisons"] += 1
                 reply = self._ask(text, [0] if row[:-1] == key else [], pair=True)
@@ -127,7 +145,7 @@ class Lookup:
             todo = [(0, len(rows))] if rows else []
             while todo:
                 lo, hi = todo.pop()
-                text = _prompt(key, rows[lo:hi]) if hi - lo <= self.max_rows else None
+                text = self._target(_prompt(key, rows[lo:hi])) if hi - lo <= self.max_rows else None
                 fits = text is not None and self._fits(text)
                 if not fits and hi - lo > 1:
                     mid = (lo + hi) // 2

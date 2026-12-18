@@ -117,9 +117,11 @@ def evaluate(graph, proposal=None, *, lookup=None, worker=None):
     goal, pages, key, refs = inputs(graph)
     require(worker is None or lookup is None, "Choose a single worker strategy")
     if worker is None:
+        if lookup is not None:
+            lookup.bind(graph)
         answer = logic.execute(goal, pages, proposal, context=key, lookup=lookup)
     else:
-        answer = worker.solve(goal, pages, proposal, context=key)
+        answer = worker.solve(goal, pages, proposal, context=key, space=graph.workspace())
     logic.verify(goal, pages, answer, context=key)
     with graph._snapshot(write=True):
         if _row(graph) is None:

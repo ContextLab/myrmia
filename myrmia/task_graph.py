@@ -148,6 +148,7 @@ class TaskGraph:
         require(not folder.is_symlink() and not catalog.is_symlink() and not self.path.is_symlink())
         self._lock = threading.RLock()
         self._reader = reader
+        self._workspace = None
         self._verified = None
         self._closed = False
         self._closing = False
@@ -513,6 +514,15 @@ class TaskGraph:
                 for x in items[:limit]
             )
             return Page(edges, token(items[limit - 1]["seq"]) if len(items) > limit else None)
+
+    def workspace(self):
+        """Live worker messages and paged access to the original input tree."""
+        from .task_context import Workspace
+
+        with self._lock:
+            if self._workspace is None:
+                self._workspace = Workspace(self)
+            return self._workspace
 
     def sources(self):
         """Yield the instruction followed by the original document occurrences."""

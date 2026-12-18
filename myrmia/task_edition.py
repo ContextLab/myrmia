@@ -250,9 +250,11 @@ def evaluate(graph, proposal, *, install, lookup=None, worker=None):
     desc, raw, pages, key, refs = _inputs(graph)
     require(worker is None or lookup is None, "Choose a single worker strategy")
     if worker is None:
+        if lookup is not None:
+            lookup.bind(graph)
         answer = logic.execute(desc.spec.goal, pages, proposal, context=key, lookup=lookup)
     else:
-        answer = worker.solve(desc.spec.goal, pages, proposal, context=key)
+        answer = worker.solve(desc.spec.goal, pages, proposal, context=key, space=graph.workspace())
     proof = translation.certificate(raw, desc.spec, pages, answer, key)
     if not completed:
         _kernel(proof, install)

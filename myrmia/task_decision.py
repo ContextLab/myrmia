@@ -123,6 +123,8 @@ class DecisionRun:
         self.queue, self.graph, self.tests = queue, queue.graph, tests
 
     def solve(self, *, lookup=None):
+        if lookup is not None:
+            lookup.bind(self.graph)
         self.queue.run(lambda frame: task_rules.propose(frame, lookup=lookup))
         return self.result()
 

@@ -119,7 +119,7 @@ def collect(model, stage):
             conditions[i:] + conditions[:i] if stage == "direct" else [(True, "rows")]
         ):
             meter = local.Meter()
-            meter.constrained = True
+            meter.constrained = True if stage == "direct" else "workspace"
             prompts = []
 
             def predict(text):
@@ -190,6 +190,7 @@ if __name__ == "__main__":
                                 "benchmarks/prompt_quality.py",
                                 "benchmarks/small_worker.py",
                                 "myrmia/task_prompts.py",
+                                "myrmia/task_context.py",
                             )
                         },
                     )

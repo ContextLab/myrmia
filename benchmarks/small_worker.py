@@ -47,17 +47,16 @@ class Meter:
 
     def __call__(self, text):
         require(fits(text), "Prompt too large")
+        schema = {"type": "array", "items": {"type": "string"}}
+        if self.constrained == "workspace":
+            schema = {"oneOf": [schema, {"type": "object", "additionalProperties": True}]}
         data = post(
             "v1/chat/completions",
             messages=[dict(role="user", content=text)],
             temperature=0,
             seed=42,
             max_tokens=48,
-            **(
-                {"json_schema": {"type": "array", "items": {"type": "string"}}}
-                if self.constrained
-                else {}
-            ),
+            **({"json_schema": schema} if self.constrained else {}),
         )
         require(Path(data["model"]).name == model_file.name, "Unexpected local model")
         choice = data["choices"][0]
