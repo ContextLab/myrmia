@@ -242,13 +242,17 @@ def _kernel(proof, install):
     logic._kernel(proof, install, extra_theorems=translation.THEOREMS)
 
 
-def evaluate(graph, proposal, *, install, lookup=None):
+def evaluate(graph, proposal, *, install, lookup=None, worker=None):
     with graph._snapshot():
         completed = query._row(graph) is not None
     if completed and proposal is None:
         return validated(graph)[0]
     desc, raw, pages, key, refs = _inputs(graph)
-    answer = logic.execute(desc.spec.goal, pages, proposal, context=key, lookup=lookup)
+    require(worker is None or lookup is None, "Choose a single worker strategy")
+    if worker is None:
+        answer = logic.execute(desc.spec.goal, pages, proposal, context=key, lookup=lookup)
+    else:
+        answer = worker.solve(desc.spec.goal, pages, proposal, context=key)
     proof = translation.certificate(raw, desc.spec, pages, answer, key)
     if not completed:
         _kernel(proof, install)

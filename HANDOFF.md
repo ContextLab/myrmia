@@ -46,3 +46,21 @@ the missed group and later groups. Require the same verified endpoints,
 preserve the original miss and charge all calls within the 32-call budget.
 Report incorrect proposals, exact repairs, accepted contributions and time.
 An improvement on these examples cannot establish a population gain.
+
+## Separating prompt, worker and controller effects
+
+The first guided prompts changed the facts' layout as well as the instructions.
+Cross two instruction styles with two lossless layouts on the same four cases,
+using each of the three local models and the same output grammar. Retain the
+two directory questions. Add an unrelated vocabulary with a repeated endpoint
+and a no-match case. Define expected answers independently before inference.
+Score first responses before any checking or repair. Distinguish format errors,
+incapacity to fit a prompt and valid but incorrect answers. No global capability
+claim follows from failure on four cases.
+
+Use the detailed format for a separate test of the harness. Let the model attempt
+a complete task where it fits. On a miss, simplify to one step and supply the
+exact intermediate subjects. Fall back to exact computation only when needed.
+Account for every stage separately. Check every final answer against the
+formal goal. Compare against the exact solver with no model. Preserve failed
+predictions even when the final result is correct.

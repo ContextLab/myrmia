@@ -108,14 +108,18 @@ def _row(graph):
     AND role='query' AND source=1 ORDER BY seq DESC LIMIT 1""").fetchone()
 
 
-def evaluate(graph, proposal=None, *, lookup=None):
+def evaluate(graph, proposal=None, *, lookup=None, worker=None):
     if proposal is None:
         with graph._snapshot():
             committed = _row(graph) is not None
         if committed:
             return verified_result(graph)
     goal, pages, key, refs = inputs(graph)
-    answer = logic.execute(goal, pages, proposal, context=key, lookup=lookup)
+    require(worker is None or lookup is None, "Choose a single worker strategy")
+    if worker is None:
+        answer = logic.execute(goal, pages, proposal, context=key, lookup=lookup)
+    else:
+        answer = worker.solve(goal, pages, proposal, context=key)
     logic.verify(goal, pages, answer, context=key)
     with graph._snapshot(write=True):
         if _row(graph) is None:

@@ -655,15 +655,15 @@ class TaskGraph:
 
         return check_proof(self, supplied, install=install)
 
-    def evaluate(self, proposal=None, *, install=True, lookup=None):
+    def evaluate(self, proposal=None, *, install=True, lookup=None, worker=None):
         """Solve a staged formal query and persist the checked derivation."""
         if self._edition:
             from .task_edition import evaluate
 
-            return evaluate(self, proposal, install=install, lookup=lookup)
+            return evaluate(self, proposal, install=install, lookup=lookup, worker=worker)
         from .task_query import evaluate
 
-        return evaluate(self, proposal, lookup=lookup)
+        return evaluate(self, proposal, lookup=lookup, worker=worker)
 
     def check(self, answer):
         """Check an external derivation against this run's originals."""
