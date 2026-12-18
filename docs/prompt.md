@@ -125,7 +125,7 @@ Use up to 16 JavaScript identifiers and 8 MB of serialized JSON. Avoid browser g
 
 ## How the budget works
 
-For earlier jobs on the same endpoint in one state directory, Myrmia schedules their remaining work first when it has comparable timings. It checks the estimate again when adding a job to the queue. The trace records those intervals and the number of jobs without usable estimates. Forecasts cannot guarantee service time or account for unrelated activity. Separate state directories coordinate active local sends, but do not share future queue forecasts.
+For earlier jobs on the same endpoint in one state directory, Myrmia schedules their remaining work first when it has comparable timings. It checks the estimate again when adding a job to the queue. The trace records those intervals and the number of jobs without usable estimates. Even without timings for a new job, an earlier reservation that fills its deadline can rule it out. Forecasts cannot guarantee service time or account for unrelated activity. Separate state directories coordinate active local sends, but do not share future queue forecasts.
 
 The clock starts at intake. A planning call, tool follow-up, repair or HTTP fallback consumes one call each. A reviewed answer needs at least two calls. Each reviewed child adds two, each document section or merge adds one, and an exact text check uses no reviewer call. A browser test needs both an action plan and an evaluation. A planned HTML job holds 12 calls for planning, up to three functions, integration, browser work and a possible repair pair. A larger plan can still fail on time, context or an unavailable tool.
 

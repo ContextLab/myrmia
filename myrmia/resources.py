@@ -134,6 +134,15 @@ def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=F
     return steps
 
 
+def first_free(slots, busy):
+    """Earliest opportunity to start on a lane given existing commitments."""
+    until = [0.0] * slots
+    for lane, start, end in sorted(busy):
+        if start <= until[lane]:
+            until[lane] = max(until[lane], end)
+    return min(until)
+
+
 def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
     """Backtrack over ready orders and placements. A miss is about this forecast."""
     steps = list(steps)

@@ -12,6 +12,9 @@ def page_criteria(store, task):
     if not session:
         return check
     fields = [session.request["goal"], session.request["options"].get("instructions"), check]
+    fields.extend(
+        n["note"] for n in store.list_guidance(task["run_id"]) if n["task_id"] in (None, task["id"])
+    )
     return "\n\n".join(dict.fromkeys(field.strip() for field in fields if field and field.strip()))
 
 
@@ -48,7 +51,14 @@ def required_exports(rubric):
             re.I,
         ):
             continue
-        names.append(match[1] or match[2])
+        name = match[1] or match[2]
+        if name.lower().endswith(".html") and match[0].lower().startswith("save"):
+            from .allocation import _requirements
+
+            # A primary page filename is not an interaction with the page.
+            if name in _requirements(rubric, [])[0]:
+                continue
+        names.append(name)
     return list(dict.fromkeys(names))
 
 

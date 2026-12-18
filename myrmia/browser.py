@@ -647,7 +647,7 @@ def _session(browser, folder, source, rubric, ask, report, stopped, visual_brief
     initial = page.evaluate(SNAPSHOT)
     names = export_names(source.decode(errors="replace"), rubric)
     brief = json.dumps(
-        dict(criteria=rubric[:3500], expected_exports=names, initial=initial), ensure_ascii=False
+        dict(criteria=rubric, expected_exports=names, initial=initial), ensure_ascii=False
     )
     report(
         "Opened isolated Chromium",
@@ -672,7 +672,7 @@ def _session(browser, folder, source, rubric, ask, report, stopped, visual_brief
         initial["plot"] = stats
         brief = json.dumps(
             dict(
-                criteria=rubric[:3500],
+                criteria=rubric,
                 expected_exports=names,
                 initial=initial,
                 brief=visual_brief[:2500] if visual_brief != rubric else "",
@@ -863,7 +863,7 @@ instead of a verdict. You get one follow-up. Available actions:
         return None, "No downloaded file was observed for the requested export."
     if not interacted and verdict.get("verdict") != "FAIL":
         return None, "Incomplete interaction. Check the browser trace for missed controls."
-    if verdict.get("verdict") == "PASS" and (len(rubric) > 3500 or omitted):
+    if verdict.get("verdict") == "PASS" and omitted:
         return None, "Review context incomplete. Narrow the acceptance check."
     evidence = verdict.get("evidence")
     if not isinstance(evidence, str) or not evidence.strip():

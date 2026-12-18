@@ -26,20 +26,40 @@ class WebPlanTests(unittest.TestCase):
             return True, "Tested"
 
         self.review.side_effect = check
-        self.model.side_effect = [reply(x) for x in (PAGE, "actions", "PASS")]
         goal = BRIEF + " Consider these values for inspiration: " + ", ".join(map(str, range(420)))
-        with patch("myrmia.documents._get_json", return_value={}):
-            run = self.client.submit_prompt(
-                goal,
-                worker=self.worker,
-                check="Verify Go triggers conversion",
-                max_calls=16,
-                documents=DocumentOptions(context=4096),
-            ).wait(5)
-        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
-        self.assertEqual(run.snapshot()["run"]["calls_made"], 3)
-        self.assertEqual(self.model.call_count, 3)
-        self.assertIn(goal, str(self.model.call_args_list[0].args[1]))
+        # The final reviewer now receives the original goal as well as the
+        # check. At 4096 neither route fits. At 4608 only the direct route fits.
+        for window in (4096, 4608):
+            for planning in (False, True):
+                with (
+                    self.subTest(window=window, planning=planning),
+                    patch("myrmia.documents._get_json", return_value={}),
+                ):
+                    self.model.reset_mock()
+                    self.model.side_effect = [reply(x) for x in (PAGE, "actions", "PASS")]
+                    run = self.client.submit_prompt(
+                        goal,
+                        worker=self.worker,
+                        check="Verify Go triggers conversion",
+                        plan=planning,
+                        max_calls=16,
+                        documents=DocumentOptions(context=window),
+                    ).wait(5)
+                    stops = [
+                        e["data"]["role"]["kind"]
+                        for e in run.submission_trace()["events"]
+                        if e["kind"] == "context_stop"
+                    ]
+                    self.assertEqual(
+                        stops,
+                        (["plan"] if planning else []) + (["verify"] if window == 4096 else []),
+                    )
+                    self.assertEqual(run.status, "failed" if window == 4096 else "completed")
+                    self.assertEqual(
+                        run.snapshot()["run"]["calls_made"], 2 if window == 4096 else 3
+                    )
+                    for call in self.model.call_args_list:
+                        self.assertIn(goal, str(call.args[1]))
 
     def test_screenshot_window(self):
         from myrmia import browser, DocumentOptions

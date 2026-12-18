@@ -61,6 +61,27 @@ class Evidence(unittest.TestCase):
         self.assertEqual(len(records), 1, note)
         return passed, note, records[0]
 
+    def test_named_page_keeps_full_criteria(self):
+        rubric = "Build a single HTML page. Save as demo.html. " + "Help text. " * 340 + "Click Go."
+        received = []
+
+        def ask(system, prompt):
+            received.append(json.loads(prompt.splitlines()[0]))
+            if "browser QA agent" in system:
+                return '{"actions":[["click","#go"]]}'
+            return '{"verdict":"PASS","evidence":"Clicked Go."}'
+
+        passed, note = browser.check(
+            b'<button id="go">Go</button>', rubric, ask, lambda *_: None, lambda: False
+        )
+        if not received and ("Browser unavailable" in note or "Executable doesn't exist" in note):
+            self.skipTest("Optional Chromium unavailable")
+        self.assertTrue(passed, note)
+        self.assertEqual([r["criteria"] for r in received], [rubric, rubric])
+        self.assertEqual([r["expected_exports"] for r in received], [[], []])
+        self.assertEqual(review.required_exports(rubric + " Download budget.csv."), ["budget.csv"])
+        self.assertEqual(review.required_exports("Click to save copy.html."), ["copy.html"])
+
     def test_single_toggle_undo_independent_of_bulk_controls(self):
         page = (
             '<button aria-label="step 1" aria-pressed="false" onclick="this.setAttribute(\'aria-pressed\',\'true\')">Pad</button>'

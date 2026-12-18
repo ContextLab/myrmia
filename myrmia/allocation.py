@@ -347,7 +347,7 @@ def _remaining_steps(store, graph, profile):
     now = time.monotonic()
     steps = []
     for key, (op, deps) in graph.items():
-        duration = profile[op]["conservative"]
+        duration = profile.get(op, {}).get("conservative", 0)
         if key in active:
             start, end = active[key]
             duration = max(0, min(start + duration, end) - now)
@@ -384,7 +384,6 @@ def commitments(session, worker):
             history = samples(store, identity(other, slots, prior))
             if not all(op in history for op, _ in graph.values()):
                 unknown += 1
-                continue
             steps = _remaining_steps(store, graph, history)
             schedule = resources.schedule(steps, slots, busy=busy)
             busy.extend(
@@ -436,9 +435,10 @@ def decide(
             row["rejected"] = "cash budget cannot cover required work and checks"
         if not n and parts and (manual or not eligible):
             row["rejected"] = "required split or unqualified direct route"
-        if roles <= history.keys():
+        measured = roles <= history.keys()
+        if measured or busy or roles.intersection(history):
             for mode in ("expected", "conservative"):
-                profile = {k: history[k][mode] for k in roles}
+                profile = {k: history[k][mode] if k in history else 0 for k in roles}
                 profile["save"] = resources.save_allowance(left)
                 estimate = resources.schedule(
                     resources.workload(
@@ -453,10 +453,21 @@ def decide(
                     left,
                     busy=busy,
                 )
-                row[mode] = estimate.finish
-            row.update(timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest)
+                if measured:
+                    row[mode] = estimate.finish
+            if measured:
+                row.update(
+                    timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest
+                )
+            else:
+                row["known_seconds"] = max(
+                    estimate.finish,
+                    resources.first_free(slots, busy) + resources.save_allowance(left),
+                )
             if estimate.status != "fits":
                 row["rejected"] = estimate.status
+            elif not measured and left is not None and row["known_seconds"] >= left:
+                row["rejected"] = "forecast_miss"
         options.append(row)
     valid = [o for o in options if not o.get("rejected")]
     chosen = valid[0] if valid else None
@@ -506,17 +517,15 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
         return False
     history = samples(session.store, identity(worker, session.store.service_slots, session))
     roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
-    if not all(role in history for role in roles):
-        return False
-    execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
-        remaining
-    )
     busy, _ = commitments(session, worker)
-    if busy:
-        execution += min(
-            max((end for i, _, end in busy if i == lane), default=0)
-            for lane in range(session.store.service_slots)
-        )
+    delay = resources.first_free(session.store.service_slots, busy)
+    if not all(role in history for role in roles) and not busy:
+        return False
+    execution = (
+        delay
+        + sum(history.get(role, {}).get("conservative", 0) for role in roles)
+        + resources.save_allowance(remaining)
+    )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     skip = draft is None or execution + draft >= remaining
     session.event(
@@ -575,6 +584,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             )
         save = resources.save_allowance(seconds)
         busy, _ = commitments(session, worker)
+        delay = resources.first_free(store.service_slots, busy)
+        if delay + save >= seconds:
+            raise ValueError("Earlier work occupies remaining deadline: forecast_miss")
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
             steps = resources.workload(**session.work, profile=dict(profile, save=0))
@@ -583,10 +595,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             if queued:
                 # Time until a lane opens is already included in the hold. The
                 # service cutoff is recomputed after acquiring the actual slot.
-                budget += min(
-                    max((end for i, _, end in busy if i == lane), default=0)
-                    for lane in range(store.service_slots)
-                )
+                budget += delay
         elif (
             not planning
             and (store.service_slots > 1 or busy)
@@ -604,8 +613,8 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             if queued:
                 budget += estimate.intervals[job][1]
         else:
-            windows = resources.allocate(seconds, floors, protected=save)
-            budget = sum(windows[: 1 + waiting])
+            windows = resources.allocate(seconds, floors, protected=save + delay)
+            budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
         return budget
     if budget is not None and not math.isfinite(budget):

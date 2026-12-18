@@ -1016,6 +1016,25 @@ class ProjectTests(unittest.TestCase):
                 events = run.submission_trace()["events"]
                 self.assertEqual(any(e["kind"] == "source_read" for e in events), good)
 
+    def test_browser_guidance_keeps_required_download(self):
+        self.post.return_value = reply("<html><button>Go</button></html>")
+        with patch("myrmia.browser.check", return_value=(None, "Test required")) as check:
+            run = self.client.submit_prompt(
+                "Build a single HTML page.",
+                check="Click Go.",
+                worker=self.worker,
+                plan=False,
+                max_calls=3,
+            )
+            run.guide("Clicking Go must download budget.csv.")
+            run.wait(4)
+        self.assertIn("budget.csv", check.call_args.args[1])
+        attempt = next(
+            e["detail"]["attempt"] for e in run.events() if e["type"] == "test_requested"
+        )
+        with self.assertRaisesRegex(ValueError, "budget.csv|export|download"):
+            run.record_test(attempt, True, "clicked")
+
     def test_browser_criterion_keeps_required_download(self):
         from myrmia import review
 
@@ -1165,6 +1184,14 @@ class ProjectTests(unittest.TestCase):
         first = self.client.submit(job)
         with self.assertRaisesRegex(ValueError, "forecast_miss"):
             self.client.submit(job)
+        with self.assertRaisesRegex(ValueError, "forecast_miss"):
+            self.client.submit_prompt(
+                "List two of your favorite colors",
+                worker=self.worker,
+                plan=False,
+                max_calls=2,
+                deadline=60,
+            )
         first.halt()
         self.client.submit(job).halt()
         # Force both callers to finish their initial estimate before linking.
