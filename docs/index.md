@@ -65,6 +65,7 @@ frontier
 methods
 document-processing
 task-graphs
+small-workers
 paged
 instances
 evidence

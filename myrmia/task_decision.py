@@ -14,7 +14,7 @@ from .task_work import Limits
 
 _COUNTS = dict(one=1, two=2, three=3, four=4, five=5, six=6)
 _QUESTION = re.compile(
-    r"Use edition ([1-9][0-9]*)\. (All|Any) (\w+) tests must pass\. "
+    r"Use edition ([1-9][0-9]*)\. (All|At least one of) (\w+) tests must pass\. "
     r"Which (\w+) is authorized for the (\w+)\? A destination must accept its class\. "
     r"Cite all tests and (both|all) acceptance rules\."
 )
@@ -70,8 +70,8 @@ def compile_decision(parts):
             table.append([(i, offset + edge.start(j), offset + edge.end(j)) for j in (1, 2)])
             offset += len(line) + 1
         require(first in links, "Missing starting row")
-        # A reference cannot end at an undeclared identifier. Check the
-        # complete table, including unused branches, before scheduling jobs.
+        # Test tables have a closed vocabulary. Classes are declared by
+        # their terminal names and can differ between applications.
         terminals = set(links.values()) - links.keys()
         if test:
             require(terminals <= {"passed", "failed"}, "Unknown test result")
@@ -104,7 +104,7 @@ def compile_decision(parts):
             rows.append([(n, *entry.span(1)), (n, *entry.span(3))])
             pos = entry.end()
     steps["class"] = ("unique", edition, rows, [])
-    steps["conditions"] = (mode.lower(), *(f"test{i}" for i in tests.values()))
+    steps["conditions"] = ("all" if mode == "All" else "any", *(f"test{i}" for i in tests.values()))
     for i in options.values():
         steps[f"match{i}"] = ("equal", f"path{i}", "class")
         steps[f"allow{i}"] = ("all", "conditions", f"match{i}")
@@ -126,7 +126,20 @@ class DecisionRun:
         self.queue.run(lambda frame: task_rules.propose(frame, lookup=lookup))
         return self.result()
 
+    def explain(self):
+        """Reopen the originals and show the evidence for both conclusions."""
+        return self._checked()[1]
+
     def result(self):
+        return self._checked()[0]
+
+    def _checked(self):
+        from .task_explain import verify_decision
+
+        result = self._evaluate()
+        return result, verify_decision(self.graph, result)
+
+    def _evaluate(self):
         report = self.queue.inspect()
         require(report.status == "complete", f"Unfinished decision: {report.status} {report.gaps}")
         choices = report.answers["@output:destinations"]

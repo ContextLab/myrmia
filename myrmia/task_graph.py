@@ -675,6 +675,12 @@ class TaskGraph:
 
         return check(self, answer)
 
+    def explain(self):
+        """Describe a checked relation result with source rows and dependency steps."""
+        from .task_explain import explain_query
+
+        return explain_query(self)
+
     def verified_result(self):
         """Reconstruct and verify the committed derivation and handoffs."""
         if self._edition:

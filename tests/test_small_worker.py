@@ -2,11 +2,13 @@
 
 from dataclasses import replace
 import json
+from pathlib import Path
 import tempfile
 import unittest
 
 from benchmarks.task_cases import dispatch_cases, dispatch_oracle
 from myrmia import Client
+from myrmia.admission import Pool
 from myrmia.task_logic import Goal, execute, verify
 from myrmia.task_lookup import Lookup
 from myrmia.task_decision import compile_decision, open_decision
@@ -22,6 +24,7 @@ class SmallWorker(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.client = Client(tmp.name)
+        self.client._controller.local_pool = Pool(Path(tmp.name) / "scripted.lock")
         self.addCleanup(self.client.close)
 
     def test_query(self):

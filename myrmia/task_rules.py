@@ -104,7 +104,8 @@ def _resolve(frame, lookup=None):
 
 def propose(frame, *, lookup=None):
     """Use only this message, with optional checked register lookup."""
-    return Envelope(frame["ticket"], _resolve(frame, lookup))
+    value = _resolve(frame) if lookup is None else _resolve(frame, lookup)
+    return Envelope(frame["ticket"], value)
 
 
 @dataclass(frozen=True, slots=True)
