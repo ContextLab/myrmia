@@ -294,7 +294,7 @@ def _finish(goal, groups):
     return (best, tuple(y for y in unique if scores[y] == best))
 
 
-def execute(goal, pages, proposal=None, *, context=""):
+def execute(goal, pages, proposal=None, *, context="", lookup=None):
     """Run each dependent right branch at the actual intermediate witness."""
     p = plan(goal) if proposal is None else proposal
     validate(goal, p)
@@ -326,10 +326,14 @@ def execute(goal, pages, proposal=None, *, context=""):
         if op == "edge":
             values = []
             for page, rows in enumerate(pages):
-                for n, (s, a, k, b) in enumerate(rows):
-                    if (s, k) == args and a == x:
-                        facts.append((page, n))
-                        values.append(b)
+                lookup_key = (args[0], x, args[1])
+                if lookup is None:
+                    indices = (n for n, row in enumerate(rows) if row[:3] == lookup_key)
+                else:
+                    indices = lookup.select(lookup_key, rows)
+                for n in indices:
+                    facts.append((page, n))
+                    values.append(rows[n][-1])
         elif op == "via":
             values = [b for group in inputs[1:] for b in group]
         elif op == "both":

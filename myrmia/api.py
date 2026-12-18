@@ -381,6 +381,12 @@ class Client:
 
         return stage(self, documents, project, max_bits, scratch_bytes, options)
 
+    def stage_decision(self, parts, *, project, **options):
+        """Plan a controlled decision from unordered questions and supporting text."""
+        from .task_decision import stage
+
+        return stage(self, parts, project=project, **options)
+
     def stage_query(self, goal, documents, *, project, **options):
         """Stage a formal goal or a controlled edition request over JSON fact arrays."""
         if type(goal) is str:

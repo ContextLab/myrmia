@@ -242,13 +242,13 @@ def _kernel(proof, install):
     logic._kernel(proof, install, extra_theorems=translation.THEOREMS)
 
 
-def evaluate(graph, proposal, *, install):
+def evaluate(graph, proposal, *, install, lookup=None):
     with graph._snapshot():
         completed = query._row(graph) is not None
     if completed and proposal is None:
         return validated(graph)[0]
     desc, raw, pages, key, refs = _inputs(graph)
-    answer = logic.execute(desc.spec.goal, pages, proposal, context=key)
+    answer = logic.execute(desc.spec.goal, pages, proposal, context=key, lookup=lookup)
     proof = translation.certificate(raw, desc.spec, pages, answer, key)
     if not completed:
         _kernel(proof, install)

@@ -22,7 +22,7 @@ def _out(value, failed=()):
     return {"kind": "ok", "value": value, "failed": list(failed)}
 
 
-def _resolve(frame):
+def _resolve(frame, lookup=None):
     job = frame["job"]
     op = job["op"]
     name = job["name"]
@@ -44,7 +44,11 @@ def _resolve(frame):
     if op == "unique":
         scope, rows, deferred, size = args
         require(inputs[0] == size, "Unfinished inventory")
-        relevant = {i for i, (left, _) in enumerate(rows) if field(left) == scope}
+        if lookup is None:
+            relevant = {i for i, (left, _) in enumerate(rows) if field(left) == scope}
+        else:
+            pairs = tuple((field(left), field(right)) for left, right in rows)
+            relevant = set(lookup.select((scope,), pairs))
         if (relevant & set(deferred)) - set(frame["updates"]):
             return {"kind": "open", "at": name}
         options = sorted({field(rows[i][1]) for i in relevant})
@@ -98,9 +102,9 @@ def _resolve(frame):
     return _out([v for v in values if v is not None], failed)
 
 
-def propose(frame):
-    """Scripted control using only the current message. Does not access answer keys."""
-    return Envelope(frame["ticket"], _resolve(frame))
+def propose(frame, *, lookup=None):
+    """Use only this message, with optional checked register lookup."""
+    return Envelope(frame["ticket"], _resolve(frame, lookup))
 
 
 @dataclass(frozen=True, slots=True)

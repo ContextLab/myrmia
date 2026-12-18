@@ -108,14 +108,14 @@ def _row(graph):
     AND role='query' AND source=1 ORDER BY seq DESC LIMIT 1""").fetchone()
 
 
-def evaluate(graph, proposal=None):
+def evaluate(graph, proposal=None, *, lookup=None):
     if proposal is None:
         with graph._snapshot():
             committed = _row(graph) is not None
         if committed:
             return verified_result(graph)
     goal, pages, key, refs = inputs(graph)
-    answer = logic.execute(goal, pages, proposal, context=key)
+    answer = logic.execute(goal, pages, proposal, context=key, lookup=lookup)
     logic.verify(goal, pages, answer, context=key)
     with graph._snapshot(write=True):
         if _row(graph) is None:
