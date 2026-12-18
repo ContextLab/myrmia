@@ -49,6 +49,108 @@ with TemporaryDirectory() as folder, Client(folder) as client:
    A formal goal uses Python verification by default. Request its Lean
    certificate explicitly with `graph.proof()`.
 
+## Let the harness write each prompt
+
+The user provides the original request and input files once. Choose a worker
+when starting a fresh graph. Myrmia composes the child prompts and connects
+each reply to its parent. The callback is the model transport. It receives
+a complete string and returns the model's reply. No person has to coordinate
+the children. A worker here is a logical assignment. Several assignments
+can use the same loaded model.
+
+```python
+from myrmia.task_prompts import PathWorker, RuleWorker
+
+def solve_path(graph, predict, fits):
+    worker = PathWorker(predict, fits=fits, max_calls=12)
+    result = graph.evaluate(worker=worker)
+    assert result == graph.verified_result()
+    return result, worker.events, dict(worker.stats)
+
+def solve_policy(run, predict, fits):
+    worker = RuleWorker(predict, fits=fits, max_calls=24)
+    return run.solve(worker=worker), dict(worker.stats)
+```
+
+Use the graph from the directory example before its first evaluation. The
+policy example below produces a decision run. Each worker has one call
+budget. Reuse a transport freely and create a new worker for a new graph.
+Define `fits(text)` using the actual model tokenizer, chat wrapper and reply
+reserve. Limit output tokens and elapsed time in the transport. If using
+structured decoding, allow workspace requests as well as answers. See
+`benchmarks/small_worker.py` for the local benchmark transport.
+
+**Following a path.** For a request for all endpoints, Myrmia tries one
+prompt if the facts and instructions fit. It describes the starting set,
+the directed relation and edition at each step, the treatment of missing
+and repeated values, and the output type. If the answer fails the check
+or the task is too large, Myrmia asks for one step at a time. Each child
+receives the broader goal or a reference to it, its position in the path,
+the checked subjects from the preceding step, the file range, the local
+facts and the rule for combining replies. Local matches become a set union.
+A missing branch can change the answer, so every batch is checked, including
+empty results. Whole files split first, followed by rows within one file
+or separate groups of subjects. An indivisible item that cannot fit goes
+to the exact solver. The controller still holds the parsed tables in memory.
+Set `replan=True` on `PathWorker` to divide a failed step again, even
+when its prompt fit. The remaining budget bounds the number of attempts.
+The default uses the exact computation after one failed local attempt.
+
+**Combining decisions.** Myrmia generates a separate assignment for each
+supported comparison, Boolean combination, conditional choice or list of
+destinations. It supplies the original questions, job name, parent, checked
+input names, revisions, values and the operation. Python extracts fields,
+follows the long chains, resolves register entries and deals with missing
+or conflicting evidence. The queue checks the handoffs and the answer is
+also recomputed from the original text. Use `lookup=` instead of `worker=`
+to test just the register lookup.
+
+**Reading the counters.** `calls` counts model invocations including
+follow-ups. `requests` counts attempted context commands. `accepted`
+counts model proposals that matched the independent calculation. `wrong`
+counts disagreements. Malformed replies and interrupted exchanges appear
+as `invalid` or `error`. A repeated request ends that exchange and adds to
+`repeated`. A wrong whole answer triggers a split. `exact` counts batches
+or decision joins completed directly after splitting, rejection or exhaustion.
+All runs also pay for an exact reference calculation. Even zero repairs
+does not mean zero Python work.
+
+## How workers get more context
+
+Choose which files to stage before connecting a transport. Each worker
+can ask about every staged input in this graph, including the request.
+The live workspace is shared by workers on **the same graph handle**.
+A worker can send one of the following objects in place of its answer.
+The controller puts the response and the original assignment in the next
+prompt, checks the combined size, and charges another call. Earlier tool
+responses can be read again in another assignment. Myrmia retains recent responses that still fit alongside
+the latest response and assignment. Keep shared observations short.
+
+| Request | Meaning |
+| --- | --- |
+| `{"files":0}` | List up to four file occurrences. File 0 is the original or compiled request. Documents start at 1. Repeated labels have separate numbers. |
+| `{"parts":[17,0]}` | List children of an object ID obtained from the file list or a previous page. Follow groups down to fragments. |
+| `{"read":[2,128]}` | Read file 2 starting at byte 128. A read can cross any number of fragments. If the offset falls inside a UTF-8 character, the returned start moves back to include it. |
+| `{"node":[1,0]}` | Read a prior worker assignment and its recorded outcome, starting at byte zero. Numbers start at 1. |
+| `{"jobs":0}` | List compiled queue jobs when available. |
+| `{"job":["conditions",0]}` | Read a named job and its current checked value and revision if available. |
+| `{"note":"The later edition may matter"}` | Share an unverified hint of up to 256 UTF-8 bytes, attributed to this worker. |
+| `{"notes":0}` | Read two hints, starting at offset zero. |
+
+Use the returned `next` value as the next offset. A null value ends the
+page sequence. Fragment ends are exclusive. Text windows start at 192 bytes
+and can shrink when space is tight. The assignment survives each exchange.
+An invalid request, a repeated command, an exhausted budget or an answer
+that cannot be checked leaves the controller responsible for the work.
+
+The shared scratchpad is temporary. Reopening a graph retains its originals,
+checked results and dependencies. Informal hints and individual model replies
+are absent from the saved derivation. A hint cannot supply a missing premise.
+A file lookup does not grant delivery credit or establish that the worker
+read the whole source. Controls that test basic ability run separately from
+the task workspace. These APIs apply to the graph workers shown here. The
+ordinary chat, reading and board workflows keep their own routing.
+
 ## Let a model attempt a bounded part
 
 Pass a function that accepts a prompt string and returns a string. Provide
@@ -150,3 +252,17 @@ labels within a group, incomplete test inventories and invalid paths raise
 an error. These restrictions matter. Free prose can express conditions
 outside this grammar. The formal checks cannot prove that a translation
 captures an unstated intention or that a supplied fact is true.
+
+## What the experiments showed
+
+On four small paths crossed with four prompt formats, Llama 3B answered
+0 of 16 single calls correctly, OpenJev 9B answered 5, and Qwen4 35B A3B
+answered 11. In a separate run with workspace access, checked steps and
+repairs, every final answer was correct. Llama required a repair on all
+four tasks, OpenJev on two and Qwen on one. The exact solver alone was
+faster on every example. These are examples for debugging the harness.
+They are too few to estimate an error rate for future tasks.
+
+The [development report](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/small-worker/README.md)
+includes every prompt from those trials, model replies, the eight-document
+decision results, an oversized two-file example, costs and reproduction steps.

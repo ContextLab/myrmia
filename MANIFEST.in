@@ -16,3 +16,5 @@ include docs/gallery.json
 include docs/assets/frontier.json docs/assets/timing.json docs/assets/pilot-chart.json
 recursive-include docs/assets *.jsonl
 include examples/data/ridgecrest.json
+include HANDOFF.md
+recursive-include plans/small-worker *.md *.jsonl

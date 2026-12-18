@@ -64,3 +64,30 @@ exact intermediate subjects. Fall back to exact computation only when needed.
 Account for every stage separately. Check every final answer against the
 formal goal. Compare against the exact solver with no model. Preserve failed
 predictions even when the final result is correct.
+
+## Current implementation and results
+
+See the [worker guide](docs/small-workers.md) for the API and the
+[development report](plans/small-worker/README.md) for the evidence,
+including negative results. Run `python3.12 -B -m benchmarks.worker_summary`
+to regenerate the totals. Model comparisons use synthetic inputs and
+local weights. The original study remains paused.
+
+The graph now supplies the request, source hierarchy, file windows,
+checked job inputs and shared live notes to the new graph workers. Users
+provide the task once. The controller generates the child instructions.
+The worker exchange is bounded and a wrong answer cannot select the
+interpretation or override a checked handoff. The decision compiler,
+path solver, and model transport are separate. Informal notes are local
+to the open handle. Reopening restores checked work. The adapters still
+use exact reference computations and do not issue delivery credits.
+
+In the four-question workspace trial the number of tasks solved without
+an exact repair was 0/4, 2/4 and 3/4 for Llama, OpenJev and Qwen. The
+96-row trial exposed particular difficulty with empty batches. Shrinking
+pages and retrying smaller groups produced one correct 3B batch and
+used the full budget. Further work should test whether the next call is
+worth making, particularly on empty groups, and evaluate new tasks with
+independently defined semantics. A controller that already has a cheap
+exact rule should generally use it. Extending the guarantees to arbitrary
+free text and to the existing chat and board paths remains open.
