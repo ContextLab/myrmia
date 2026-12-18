@@ -6,7 +6,7 @@ Call `myrmia.ask` to get a checked answer as a string. Myrmia can divide the wor
 
 [Install Myrmia](install.md) and start a [local chat model](workers.md#find-local-models).
 
-**Automatic download.** On supported macOS and Linux systems with local Ollama, the first eligible planning request can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
+**Optional planning helper.** Ordinary prompts use installed weights only. With local Ollama, `myrmia openjev install` can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
 
 Try a question with a known answer.
 
@@ -118,6 +118,14 @@ With fewer than 12 calls or with attachments, Myrmia requests design and behavio
 Pass `page_data` when the browser needs a complete dataset and the model only needs its shape. Describe field order, units and any known answers in the prompt. For example, pass `page_data={"measurements": [[0, 15], [1, 18]]}` and ask for an interactive plot of `window.measurements` with rows of day number and temperature in Celsius. See the [earthquake example](gallery.md#try-automatic-planning) for a full experiment.
 
 Use up to 16 JavaScript identifiers and 8 MB of serialized JSON. Avoid browser globals and names starting with `_` or `on`. Use this option without `files`. The client records the data in local state and embeds it in every HTML version. Planning, generation and repair prompts receive the variable names. **Review can expose values** to the selected worker through page text, browser observations and download previews. Share a page only if you can share all of its inputs.
+
+## How the budget works
+
+The clock starts at intake. A planning call, tool follow-up, repair or HTTP fallback consumes one call each. A reviewed answer needs at least two calls. Each reviewed child adds two, each document section or merge adds one, and an exact text check uses no reviewer call. A browser test needs both an action plan and an evaluation. A planned HTML job holds 12 calls for planning, up to three functions, integration, browser work and a possible repair pair. A larger plan can still fail on time, context or an unavailable tool.
+
+Myrmia can send a short, self-contained question with small text attachments straight to a writer and reviewer. It can stop before spending a call when only a text response is available for a requested project change. Output recognition covers a limited set of phrases. Inspect the recorded requirements and the actual answer. A model verdict does not certify that the result fulfills the request.
+
+For an ordinary submission Myrmia assumes one local service slot per endpoint. In Python, set `Client(service_slots=2)` only if the service really has two independent slots. Controller threads are separate. The allocator compares required calls and any available role timings. Without a supported estimate it divides the remaining time among mandatory operations after a small saving allowance. An early finish frees time for later calls. The trace records the estimate, queue wait, time allowed, sends and outcomes. These are provisional cutoffs. Endpoint, model, platform, request size and slot count help group timings. Changes in server load or configuration can invalidate them. A timeout stops local waiting. The server may still be working. An unresolved local slot blocks reuse until idle service can be confirmed.
 
 ## Handle limits and failures
 

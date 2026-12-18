@@ -49,6 +49,10 @@ Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcomma
 
 | Command | Options and behavior |
 | --- | --- |
+| `ask PROMPT --queue` | Plan and print a Run ID. Use `wait RUN_ID` to drive just this run under the same limits. |
+| `trace [ID]` | List submissions or print a private trace including pending questions, saved versions, calls and checks. |
+| `respond RUN_ID QUESTION_ID REPLY` | Record an interactive reply. Use `--deny` to decline. Use `wait` again after answering. |
+| `resume RUN_ID --additional-calls N --deadline DURATION` | Grant additional calls and a new deadline. Pending questions stay open. For a changed request use `--note TEXT` on a stopped run without a pending question. Cloud work requires `--allow-cloud`. |
 | `serve` | `--host` accepts localhost or 127.0.0.1. `--port` defaults to 8377. |
 | `demo [feedback]` | Rank customer issues. Uses offline Python workers and an 18-call limit. Specify `--max-calls` to change it. `--workers auto` tries local models first. |
 | `demo merge-csv` | `--workers scripted` is offline. Alternatives are `auto`, `lmstudio` and `ollama`. The demo waits and defaults to eight calls. |

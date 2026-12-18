@@ -80,6 +80,34 @@ def cmd_trace(args):
         store.close()
 
 
+def cmd_wait(args):
+    from .api import Client
+
+    with Client(args.state_dir) as client:
+        print(client.run(args.run_id).wait(only=True).status)
+
+
+def cmd_resume(args):
+    from .api import Client
+
+    with Client(args.state_dir) as client:
+        run = client.run(args.run_id)
+        run.resume(
+            args.note,
+            max_calls=args.additional_calls,
+            deadline=args.deadline,
+            allow_cloud=args.allow_cloud,
+        )
+        print(run.status)
+
+
+def cmd_respond(args):
+    from .api import Client
+
+    with Client(args.state_dir) as client:
+        print(client.run(args.run_id).respond(args.question, args.reply, deny=args.deny).status)
+
+
 def cmd_ask(args):
     from .prompt import ask
     from pathlib import Path
@@ -101,22 +129,25 @@ def cmd_ask(args):
                 raise
         finally:
             store.close()
-    print(
-        ask(
-            args.prompt,
-            worker=args.worker,
-            state_dir=args.state_dir,
-            files=files,
-            project=args.project,
-            sole_model=args.sole_model,
-            format=args.format,
-            check=args.check,
-            max_calls=args.max_calls,
-            deadline=args.deadline,
-            allow_cloud=args.allow_cloud,
-            plan=not args.no_plan,
-        )
+    options = dict(
+        worker=args.worker,
+        files=files,
+        project=args.project,
+        sole_model=args.sole_model,
+        format=args.format,
+        check=args.check,
+        max_calls=args.max_calls,
+        deadline=args.deadline,
+        allow_cloud=args.allow_cloud,
+        plan=not args.no_plan,
     )
+    if args.queue:
+        from .api import Client
+
+        with Client(args.state_dir) as client:
+            print(client.submit_prompt(args.prompt, **options).id)
+    else:
+        print(ask(args.prompt, state_dir=args.state_dir, **options))
 
 
 def cmd_submit(args):
@@ -409,7 +440,28 @@ def build_parser():
     ask.add_argument("--input", action="append", default=[])
     ask.add_argument("--format", choices=["auto", "text", "html"], default="auto")
     ask.add_argument("--check")
+    ask.add_argument(
+        "--queue", action="store_true", help="Plan and print the Run ID before execution"
+    )
     ask.set_defaults(func=cmd_ask)
+    wait = sub.add_parser("wait", help="Drive a queued run under its existing limits")
+    wait.add_argument("run_id")
+    wait.set_defaults(func=cmd_wait)
+    resume = sub.add_parser(
+        "resume", help="Explicitly grant additional calls with a fresh deadline"
+    )
+    resume.add_argument("run_id")
+    resume.add_argument("--additional-calls", type=int, required=True)
+    resume.add_argument("--deadline", required=True)
+    resume.add_argument("--note", default="")
+    resume.add_argument("--allow-cloud", action="store_true")
+    resume.set_defaults(func=cmd_resume)
+    reply = sub.add_parser("respond", help="Answer a pending question without renewing limits")
+    reply.add_argument("run_id")
+    reply.add_argument("question")
+    reply.add_argument("reply")
+    reply.add_argument("--deny", action="store_true")
+    reply.set_defaults(func=cmd_respond)
 
     sp = sub.add_parser("submit", help="submit a job")
     sp.add_argument("goal")

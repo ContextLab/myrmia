@@ -503,7 +503,8 @@ class Instances(unittest.TestCase):
                 self.c.ask("test", worker=self.w, format="text")
 
         slots = self.c._controller.inference_slots
-        with patch("myrmia.prompt.planning.draft", side_effect=lambda *a, **kw: check()):
+        # The lease now covers each physical send, including planner continuations.
+        with patch("myrmia.workers.openai_compat._post_json", side_effect=lambda *a, **kw: check()):
             with slots, slots, slots:
                 t = threading.Thread(target=plan)
                 t.start()

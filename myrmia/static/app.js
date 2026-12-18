@@ -418,6 +418,109 @@ function traceLink(form, key) {
       const trace = await api("submission", { key });
       if (panel.dataset.key !== key) return;
       output.replaceChildren();
+      const request = document.createElement("pre");
+      request.textContent = trace.request.goal;
+      output.append(request);
+      const limits = trace.events
+        .filter((e) => e.kind === "limits")
+        .at(-1)?.data;
+      const used = trace.events.filter(
+        (e) => e.kind === "planning_call",
+      ).length;
+      const balance = trace.run
+        ? trace.run.max_calls == null
+          ? null
+          : trace.run.max_calls - trace.run.calls_reserved
+        : limits?.calls == null
+          ? null
+          : limits.calls - used;
+      const deadline = trace.run ? trace.run.deadline : limits?.deadline;
+      const summary = document.createElement("p");
+      summary.textContent = [
+        trace.run?.status || trace.status,
+        used + " planning calls",
+        balance == null ? "" : balance + " calls left after reservations",
+        deadline
+          ? "Deadline " + new Date(deadline * 1000).toLocaleString()
+          : "",
+        trace.run?.error ||
+          trace.events.find((e) => e.kind === "error")?.data.message,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      output.append(summary);
+      for (const question of trace.pending || []) {
+        const row = document.createElement("section");
+        const label = document.createElement("label");
+        label.textContent = question.question;
+        const reply = document.createElement("textarea");
+        reply.maxLength = 3000;
+        label.append(reply);
+        row.append(label);
+        const error = document.createElement("p");
+        error.setAttribute("role", "alert");
+        for (const deny of [false, true]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = deny
+            ? "Deny and stop"
+            : "Answer within remaining limits";
+          button.onclick = async () => {
+            button.disabled = true;
+            try {
+              await api("respond", {
+                run_id: trace.run_id,
+                question: question.id,
+                reply: reply.value,
+                deny,
+              });
+              await panel.ontoggle();
+            } catch (e) {
+              error.textContent = e.message;
+              button.disabled = false;
+            }
+          };
+          row.append(button);
+        }
+        row.append(error);
+        output.append(row);
+      }
+      for (const entry of trace.results || []) {
+        const group = document.createElement("details");
+        const title = document.createElement("summary");
+        title.textContent =
+          (entry.event === "artifact_version" ? "Candidate" : "Published") +
+          " · " +
+          entry.task +
+          " · " +
+          entry.fulfillment;
+        group.append(title);
+        for (const path of entry.files) {
+          const link = document.createElement("a");
+          link.textContent = path;
+          link.download = path.split("/").at(-1);
+          link.href =
+            "/api/artifact?" +
+            new URLSearchParams({ run_id: trace.run_id, path });
+          group.append(link, document.createElement("br"));
+        }
+        output.append(group);
+      }
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "Download private trace";
+      save.onclick = () => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(trace, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        link.download = trace.id + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      };
+      output.append(save);
       for (const item of [
         { kind: "Request", ...trace.request },
         { kind: "Files", entries: trace.files },
@@ -851,7 +954,7 @@ function setupPlanner(form, workers) {
       ? "Send the goal and selected sources to " +
         worker.endpoint +
         ". Drafts and additional pages are billable."
-      : "Draft calls and elapsed time count toward the run limits. OpenJev may download 5.6 GB on first use (CC BY-NC 4.0).";
+      : "Draft calls and elapsed time count toward the run limits. OpenJev advice uses installed weights only.";
   };
 }
 function addPart(part = {}) {
@@ -1460,7 +1563,7 @@ document.addEventListener("click", async (e) => {
     openPassage();
     return;
   }
-  if (e.target.closest("dialog a")) modal.close();
+  if (e.target.closest("dialog a:not([download])")) modal.close();
   const button = e.target.closest("button[data-action]");
   if (!button) return;
   button.disabled = true;

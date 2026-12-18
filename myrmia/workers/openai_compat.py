@@ -7,6 +7,7 @@ runtime handles Metal/CUDA.
 """
 
 import json
+from contextlib import nullcontext
 import uuid
 import os
 import re
@@ -256,10 +257,34 @@ class OpenAICompatWorker(Worker):
             return {"Authorization": f"Bearer {self.api_key}"}
         return None
 
+    def _transport(self, payload, remaining):
+        if self.provider == "ssh":
+            from ..servers import ssh_json
+
+            return ssh_json(self.endpoint, "chat/completions", payload, remaining)
+        elif self.provider == "anthropic":
+            data = _post_json(
+                self.endpoint + "/messages",
+                anthropic.request(payload),
+                headers={
+                    "x-api-key": self.api_key,
+                    "anthropic-version": "2023-06-01",
+                },
+                timeout=remaining,
+            )
+            return anthropic.response(data)
+        else:
+            return _post_json(
+                self.endpoint + "/chat/completions",
+                payload,
+                headers=self._headers(),
+                timeout=remaining,
+            )
+
     def run(self, request):
         use_tools = bool(request.meta.get("use_tools")) and bool(request.workspace)
         max_rounds = int(request.meta.get("max_tool_rounds", 8))
-        started = time.time()
+        started = time.monotonic()
         messages = []
         if request.system:
             messages.append({"role": "system", "content": request.system})
@@ -383,56 +408,97 @@ class OpenAICompatWorker(Worker):
                     rendered = budget.check(messages, token_limit, evidence_tokens)
                 except (ValueError, OSError) as exc:
                     return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
-            remaining = request.timeout_s - (time.time() - started)
-            if remaining <= 0 or (calls and not request.meta.get("next_round", lambda: True)()):
-                return WorkerResult(
-                    ok=False, error="Tool loop stopped by run limits", meta={"retryable": False}
-                )
-            request.meta["lookup_round"] = False
-            if not calls and (dispatch := request.meta.get("dispatch")) and not dispatch():
+            cid = uuid.uuid4().hex
+            queued = time.monotonic()
+            stopped = request.meta.get("stopped", lambda: False)
+            slot = request.meta.get("slot")
+            wait = request.timeout_s - (time.monotonic() - started)
+            if time_left := request.meta.get("remaining"):
+                left = time_left()
+                if left is not None:
+                    wait = min(wait, left)
+            if queue := request.meta.get("queue"):
+                queue_window = queue()
+                if queue_window is not None:
+                    wait = min(wait, queue_window)
+            if wait <= 0 or stopped():
                 return WorkerResult(
                     ok=False, error="Stopped before transport", meta={"retryable": False}
                 )
-            if charge := request.meta.get("charge"):
-                charge()
-            if time_left := request.meta.get("remaining"):
-                remaining = min(remaining, time_left() or remaining)
-            cid = uuid.uuid4().hex
-            if record:
-                visible = payload
-                if image or (self.api_key and self.api_key in json.dumps(payload)):
-                    visible = {"model": self.model, "omitted": "image or credential"}
-                elif self.provider == "anthropic":
-                    visible = anthropic.request(payload)
-                record(
-                    "send",
-                    call=cid,
-                    provider=self.provider or "local",
-                    payload=_visible(visible),
-                    timeout_s=remaining,
-                )
-            calls += 1
-            rounds += 1
             try:
-                if self.provider == "ssh":
-                    from ..servers import ssh_json
+                with slot(wait, stopped) if slot else nullcontext() as token:
+                    remaining = min(
+                        wait - (time.monotonic() - queued),
+                        request.timeout_s - (time.monotonic() - started),
+                    )
+                    if allowance := request.meta.get("allowance"):
+                        share = allowance()
+                        if share is not None:
+                            remaining = min(remaining, share)
+                    if remaining <= 0 or (
+                        calls and not request.meta.get("next_round", lambda: True)()
+                    ):
+                        return WorkerResult(
+                            ok=False,
+                            error="Tool loop stopped by run limits",
+                            meta={"retryable": False},
+                        )
+                    request.meta["lookup_round"] = False
+                    if not calls and (dispatch := request.meta.get("dispatch")) and not dispatch():
+                        return WorkerResult(
+                            ok=False, error="Stopped before transport", meta={"retryable": False}
+                        )
+                    if charge := request.meta.get("charge"):
+                        charge()
+                    if time_left := request.meta.get("remaining"):
+                        left = time_left()
+                        if left is not None:
+                            remaining = min(remaining, left)
+                    if record:
+                        visible = payload
+                        if image or (self.api_key and self.api_key in json.dumps(payload)):
+                            visible = {"model": self.model, "omitted": "image or credential"}
+                        elif self.provider == "anthropic":
+                            visible = anthropic.request(payload)
+                        record(
+                            "send",
+                            call=cid,
+                            provider=self.provider or "local",
+                            payload=_visible(visible),
+                            timeout_s=remaining,
+                            queue_s=time.monotonic() - queued,
+                            reservation=token,
+                        )
+                    calls += 1
+                    rounds += 1
+                    service = time.monotonic()
+                    complete = False
+                    try:
+                        from ..admission import bounded
 
-                    data = ssh_json(self.endpoint, "chat/completions", payload, remaining)
-                elif self.provider == "anthropic":
-                    data = _post_json(
-                        self.endpoint + "/messages",
-                        anthropic.request(payload),
-                        headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01"},
-                        timeout=remaining,
-                    )
-                    data = anthropic.response(data)
-                else:
-                    data = _post_json(
-                        self.endpoint + "/chat/completions",
-                        payload,
-                        headers=self._headers(),
-                        timeout=remaining,
-                    )
+                        data = bounded(
+                            lambda: self._transport(payload, remaining), remaining, stopped
+                        )
+                        complete = (
+                            bool(
+                                data.get("choices")
+                                and data["choices"][0].get("finish_reason") == "stop"
+                            )
+                            if isinstance(data, dict)
+                            and isinstance(data.get("choices"), list)
+                            and data["choices"]
+                            and isinstance(data["choices"][0], dict)
+                            else False
+                        )
+                    finally:
+                        if timing := request.meta.get("timing"):
+                            timing(time.monotonic() - service, complete)
+            except TimeoutError as exc:
+                if record:
+                    record("transport_error", call=cid, error="TimeoutError")
+                return WorkerResult(
+                    ok=False, error=f"TimeoutError: {exc}", meta={"retryable": False}
+                )
             except urllib.error.HTTPError as exc:
                 if record:
                     record("transport_error", call=cid, http=exc.code)
@@ -476,7 +542,7 @@ class OpenAICompatWorker(Worker):
                             "unload and reload it in LM Studio, then run Test again. "
                             "If it recurs, check the server log for GPU memory errors."
                         ),
-                        latency_s=round(time.time() - started, 3),
+                        latency_s=round(time.monotonic() - started, 3),
                         meta={"retryable": False, "http_status": exc.code},
                     )
                 # Some servers reject the tools parameter; fall back to plain chat.
@@ -533,7 +599,7 @@ class OpenAICompatWorker(Worker):
                     )
             if budget and request.meta.get("record_usage") and isinstance(data, dict):
                 request.meta["record_usage"](data.get("usage") or {}, evidence_tokens, rendered)
-            latency = round(time.time() - started, 3)
+            latency = round(time.monotonic() - started, 3)
             try:
                 choice = data["choices"][0]
                 msg = choice["message"]
@@ -582,6 +648,26 @@ class OpenAICompatWorker(Worker):
                         if record:
                             record("draft_prefix", call=cid, removed="MYRMIA")
                         content = draft_text
+                if (
+                    request.meta.get("clarify")
+                    and finish == "stop"
+                    and content.strip().startswith("MYRMIA ")
+                ):
+                    try:
+                        obj = json.loads(content.strip()[7:])
+                    except (ValueError, RecursionError):
+                        obj = None
+                    if (
+                        isinstance(obj, dict)
+                        and set(obj) == {"question"}
+                        and isinstance(obj["question"], str)
+                        and 0 < len(obj["question"].strip()) <= 1000
+                    ):
+                        return WorkerResult(
+                            ok=False,
+                            error="Decision required: " + obj["question"],
+                            meta={"retryable": False, "question": obj["question"], "call": cid},
+                        )
                 if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
                     if rounds >= max_rounds:
                         return WorkerResult(
@@ -696,7 +782,7 @@ class OpenAICompatWorker(Worker):
                     ok=False,
                     error=f"tool call after {rounds} round(s) without completion: "
                     + json.dumps(tool_calls)[:500],
-                    latency_s=round(time.time() - started, 3),
+                    latency_s=round(time.monotonic() - started, 3),
                 )
 
             if request.meta.get("stopped", lambda: False)():
@@ -727,7 +813,9 @@ class OpenAICompatWorker(Worker):
                 project_pages.append(messages[group_start:])
 
         return WorkerResult(
-            ok=False, error=last_error or "no completion", latency_s=round(time.time() - started, 3)
+            ok=False,
+            error=last_error or "no completion",
+            latency_s=round(time.monotonic() - started, 3),
         )
 
     def _exec_tool(self, tool_call, request):

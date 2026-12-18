@@ -344,12 +344,14 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
 
 def estimate(tree, parts, exact):
     nodes = tree["tasks"] if tree else []
+    from .resources import minimum
+
     levels = [n["document"]["level"] for n in nodes]
     return dict(
         sections=levels.count(0),
         merges=len(nodes) - levels.count(0),
         levels=max(levels, default=0),
-        minimum=len(nodes) + 2 * parts + (1 if exact else 2),
+        minimum=minimum(readers=len(nodes), parts=parts, exact=exact),
     )
 
 

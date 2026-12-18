@@ -36,6 +36,14 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `client.submissions()` lists recent requests first. Pass an ID or linked Run ID to `client.trace(key)` to inspect the private record or `client.original(key, relative_path)` to retrieve an original as bytes. An intake exception can expose `submission_id` even when no Run exists. For a linked job use `run.submission_trace()`. The established `run.trace()` still returns document input links. Older and scripted runs without submission records keep their original snapshots.
 
+## Queue a prompt and reopen it
+
+`run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait(only=True)` drives the queue. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.
+
+`run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. An answer starts a recorded interactive segment within the original limits. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. This grants four more calls and two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
+
+`run.candidates()` lists saved versions, including failed ones. `run.artifacts()` returns the current accepted files only. Review the checks and delivery separately. See [budget accounting](prompt.md#how-the-budget-works).
+
 ## Task trees and callbacks
 
 Use `client.submit_plan` for a trusted **local** plan. Give it one `root` and a list of `tasks`. Each step can have the following fields.

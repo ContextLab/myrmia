@@ -165,13 +165,32 @@ def _score(prompt, labels):
         options=dict(temperature=0, num_ctx=4096, num_predict=1),
     )
     session = current.get()
-    if session:
-        session.charge()
-        session.event("send", role={"kind": "classifier"}, call="classifier", payload=payload)
     try:
-        data = _post_json(
-            API + "generate", payload, timeout=min(90, session.remaining() or 90) if session else 90
-        )
+        if session:
+            from .allocation import share
+            from .admission import bounded
+
+            worker = {"endpoint": API.replace("/api/", "/v1")}
+            window = min(90, share(session.remaining(), session.minimum + 2) or 90)
+            until = time.monotonic() + window
+            with session.store.transport_slot(worker, window, lambda: False) as token:
+                remaining = until - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError("Helper queue deadline expired")
+                session.charge()
+                session.event(
+                    "send",
+                    role={"kind": "classifier"},
+                    call="classifier",
+                    payload=payload,
+                    reservation=token,
+                    timeout_s=remaining,
+                )
+                data = bounded(
+                    lambda: _post_json(API + "generate", payload, timeout=remaining), remaining
+                )
+        else:
+            data = _post_json(API + "generate", payload, timeout=90)
     except Exception as exc:
         if session:
             session.event("transport_error", call="classifier", error=type(exc).__name__)
@@ -203,6 +222,28 @@ def openjev_choice(question: str, options: Mapping[str, str]) -> tuple[str, floa
     return _choice(question, options)[:2]
 
 
+def _ready(install):
+    from .submission import current
+    from .admission import bounded
+    from .allocation import share
+
+    session = current.get()
+    if not session:
+        return openjev_status(install=install) == "ready"
+    # A prompt is never authorization for a multi-gigabyte helper install.
+    try:
+        return (
+            bounded(
+                lambda: openjev_status(install=False),
+                min(5, share(session.remaining(), session.minimum + 2) or 5),
+            )
+            == "ready"
+        )
+    except TimeoutError:
+        session.event("bypass", helper="OpenJev", reason="discovery cutoff")
+        return False
+
+
 def _choice(question, options, *, install=True):
     if (
         not isinstance(options, Mapping)
@@ -218,11 +259,7 @@ def _choice(question, options, *, install=True):
         for i, (label, description) in enumerate(options.items())
     )
     prompt = f"State:\n{state}\n\nQuestion: Which option best answers the question?\nOptions:\n{listing}\n\nAnswer with the letter of the best option only."
-    if (
-        len(prompt.encode()) > 3900
-        or "<|im_" in prompt
-        or openjev_status(install=install) != "ready"
-    ):
+    if len(prompt.encode()) > 3900 or "<|im_" in prompt or not _ready(install):
         return "", None, False
     try:
         return (*_score(prompt, list(options)), True)

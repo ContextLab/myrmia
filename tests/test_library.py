@@ -157,7 +157,7 @@ class ModelLookup(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.client = Client(folder.name, max_workers=2)
+        self.client = Client(folder.name, max_workers=2, service_slots=2)
         self.addCleanup(self.client.close)
         self.job = book_job(self.client.add_worker("local", endpoint="http://127.0.0.1:8111/v1"))
 

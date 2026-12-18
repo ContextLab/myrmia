@@ -1,0 +1,207 @@
+"""Pure operation costs and bounded schedules. Time is relative to the decision."""
+
+from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
+from math import isfinite
+from statistics import median
+
+
+@dataclass(frozen=True)
+class Step:
+    name: str
+    seconds: float
+    after: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Schedule:
+    status: str
+    finish: float
+    latest: dict
+    intervals: dict
+
+
+def planned_page():
+    """Page policy holds a plan, three function pairs, browser work and a repair pair."""
+    return 1 + minimum(parts=3, browser=True) + 2
+
+
+def minimum(*, readers=0, parts=0, exact=False, browser=False):
+    """A read/merge is one producer. A reviewed child needs two sends."""
+    return readers + 2 * parts + (1 if exact else 2) + int(bool(browser))
+
+
+def allocate(seconds, floors, *, protected=0):
+    """Conservative serial cutoffs when no comparable service times exist."""
+    if any(not isfinite(v) or v < 0 for v in (seconds, protected, *floors)):
+        raise ValueError("Invalid duration")
+    spare = seconds - protected - sum(floors)
+    if spare < 0:
+        raise ValueError("Mandatory work cannot fit the deadline")
+    return [floor + spare / len(floors) for floor in floors]
+
+
+def workload(*, parts=0, readers=0, profile, exact=False, browser=False):
+    """Price one reviewed answer, including a conservative serial reader chain."""
+    steps = []
+    prior = ()
+    for index in range(readers):
+        label = f"read-{index}"
+        steps.append(Step(label, profile["read"], prior))
+        prior = (label,)
+    for index in range(parts):
+        label = f"part-{index}"
+        steps.append(Step(label, profile["solve"], prior))
+        steps.append(Step(label + "-check", profile["verify"], (label,)))
+    ready = tuple(f"part-{i}-check" for i in range(parts)) or prior
+    steps.append(Step("owner", profile["solve"], ready))
+    if not exact:
+        steps.append(Step("check", profile["verify"], ("owner",)))
+    if browser:
+        steps.append(Step("browser", profile["verify"], (steps[-1].name,)))
+    steps.append(Step("save", profile["save"], (steps[-1].name,)))
+    return steps
+
+
+def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
+    """Backtrack over ready orders and placements. A miss is about this forecast."""
+    steps = list(steps)
+    ops = {s.name: s for s in steps}
+    if (
+        not ops
+        or len(ops) != len(steps)
+        or type(slots) is not int
+        or slots < 1
+        or search < 1
+        or any(not isfinite(s.seconds) or s.seconds < 0 for s in steps)
+    ):
+        raise ValueError("Invalid operation or capacity")
+    if any(set(s.after) - ops.keys() for s in steps):
+        raise ValueError("Unknown operation dependency")
+    try:
+        order = list(TopologicalSorter({k: s.after for k, s in ops.items()}).static_order())
+    except CycleError as exc:
+        raise ValueError("Unresolved dependency cycle") from exc
+    successors = {k: set() for k in ops}
+    for name in order:
+        for dep in ops[name].after:
+            successors[dep].add(name)
+    tail = {}
+    for name in reversed(order):
+        tail[name] = ops[name].seconds + max((tail[d] for d in successors[name]), default=0)
+    calendar = [[] for _ in range(slots)]
+    for lane, start, end in sorted(busy):
+        if not (0 <= lane < slots and 0 <= start <= end and isfinite(end)) or (
+            calendar[lane] and calendar[lane][-1][1] > start
+        ):
+            raise ValueError("Conflicting capacity commitments")
+        calendar[lane].append((start, end, None))
+    limit = float("inf") if seconds is None else seconds
+    reserved = sum(max(0, min(limit, b) - a) for _, a, b in busy)
+    lower = max(max(tail.values()), (sum(s.seconds for s in steps) + reserved) / slots)
+    if len(order) > 32 and not busy:
+        # Linear in graph size for a long reader chain. No speculative
+        # backtracking on a large graph, even after a greedy miss.
+        placed = {}
+        lanes = [[] for _ in calendar]
+        for name in order:
+            step = ops[name]
+            release = max((placed[d][2] for d in step.after), default=0)
+            start, lane = min(
+                (max(release, line[-1][1] if line else 0), i) for i, line in enumerate(lanes)
+            )
+            end = start + step.seconds
+            placed[name] = (lane, start, end)
+            lanes[lane].append((start, end, name))
+        return _result(
+            max(x[2] for x in placed.values()),
+            placed,
+            lanes,
+            successors,
+            ops,
+            seconds,
+            limit,
+            lower,
+        )
+    # Long document chains use the serial bound instead of factorial search.
+    if slots == 1 or len(order) > 32:
+        search = 1
+    best = None
+    pending = [()]
+    while pending and search:
+        choices = pending.pop()
+        search -= 1
+        lanes = [line.copy() for line in calendar]
+        placed = {}
+        waiting = set(ops)
+        path = ()
+        while waiting:
+            ready = [k for k in waiting if all(d in placed for d in ops[k].after)]
+            options = []
+            for k in ready:
+                release = max((placed[d][2] for d in ops[k].after), default=0)
+                for lane, line in enumerate(lanes):
+                    t = release
+                    for start, end, _ in line:
+                        if t + ops[k].seconds <= start:
+                            break
+                        t = max(t, end)
+                    options.append((-(release + tail[k]), release, k, t, lane))
+            options.sort()
+            idx = len(placed)
+            if idx < len(choices):
+                pick = choices[idx]
+            else:
+                pick = 0
+                if search:
+                    for i in reversed(range(1, min(len(options), search + 1))):
+                        pending.append(path + (i,))
+            path += (pick,)
+            _, _, k, t, lane = options[pick]
+            end = t + ops[k].seconds
+            placed[k] = (lane, t, end)
+            lanes[lane].append((t, end, k))
+            lanes[lane].sort(key=lambda v: (v[0], v[1]))
+            waiting.remove(k)
+        finish = max(x[2] for x in placed.values())
+        if best is None or finish < best[0]:
+            best = finish, placed, lanes
+        if finish <= limit or lower > limit:
+            break
+    return _result(*best, successors, ops, seconds, limit, lower)
+
+
+def _result(finish, placed, lanes, successors, ops, seconds, limit, lower):
+    latest = {}
+    follows = {}
+    for line in lanes:
+        for (_, _, k), nxt in zip(line, line[1:]):
+            if k is not None:
+                follows[k] = nxt
+    for k in sorted(placed, key=lambda k: placed[k][2], reverse=True):
+        stop = min((latest[d] for d in successors[k]), default=finish if seconds is None else limit)
+        if k in follows:
+            start, _, other = follows[k]
+            stop = min(stop, latest.get(other, start))
+        latest[k] = stop - ops[k].seconds
+    status = (
+        "fits" if finish <= limit else ("forecast_miss" if lower > limit else "search_exhausted")
+    )
+    return Schedule(status, finish, latest, placed)
+
+
+def profile(samples):
+    """Time bounds for independent role samples. Never treat censored data as fast."""
+    result = {}
+    for role, observations in samples.items():
+        complete = [n for n, ok in observations if ok]
+        if len(complete) < 3 or len(complete) != len(observations):
+            continue
+        result[role] = dict(
+            expected=median(complete),
+            conservative=max(complete) * 1.25,
+            count=len(complete),
+            minimum=min(complete),
+            maximum=max(complete),
+        )
+    return result

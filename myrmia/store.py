@@ -17,6 +17,13 @@ from decimal import Decimal
 from . import pages
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS service_samples (
+    id INTEGER PRIMARY KEY, profile TEXT, role TEXT, seconds REAL, complete INTEGER
+);
+CREATE INDEX IF NOT EXISTS recent_service ON service_samples(profile,id);
+CREATE TABLE IF NOT EXISTS time_checkpoints (
+    run_id TEXT PRIMARY KEY, expiry REAL, at REAL, residual REAL
+);
 CREATE TABLE IF NOT EXISTS submissions (
     id TEXT PRIMARY KEY, run_id TEXT UNIQUE, created REAL, status TEXT, request TEXT, files TEXT
 );
@@ -213,6 +220,8 @@ class Store:
         self._pending = None
         self._subscribers = []
         self._lookup_offers = {}
+        self.service_slots = 1
+        self._countdowns = {}
         self._sub_lock = threading.Lock()
         with self._lock:
             migrated = self._migrate_nullable_limits()
@@ -405,7 +414,20 @@ class Store:
                 "UPDATE runs SET max_calls=?, deadline=?, updated_at=? WHERE id=?",
                 (total, deadline, now, run_id),
             )
-            self.log_event(run_id, None, "limits_updated", dict(max_calls=total, deadline=deadline))
+            self.remaining_time(run_id, checkpoint=True)
+            self.log_event(
+                run_id,
+                None,
+                "limits_updated",
+                dict(
+                    max_calls=total,
+                    deadline=deadline,
+                    previous_max_calls=run["max_calls"],
+                    previous_deadline=run["deadline"],
+                    additional_calls=calls,
+                    seconds=duration,
+                ),
+            )
 
     def attempts_since_continue(self, task_id, kind=None, *, failed_only=False):
         with self._lock:
@@ -544,6 +566,65 @@ class Store:
                 is not None
             )
 
+    def remaining_time(self, rid, *, checkpoint=False):
+        """A backwards clock jump cannot extend a running or recovered submission."""
+        with self._lock:
+            row = self._conn.execute("SELECT deadline FROM runs WHERE id=?", (rid,)).fetchone()
+            if row is None or row[0] is None:
+                return None
+            expiry = row[0]
+            now, mono = time.time(), time.monotonic()
+            key = (rid, expiry)
+            left = expiry - now
+            if key not in self._countdowns:
+                saved = self._conn.execute(
+                    "SELECT at,residual FROM time_checkpoints WHERE run_id=? AND expiry=?", key
+                ).fetchone()
+                if saved:
+                    left = min(left, saved[1]) if now >= saved[0] else 0
+            else:
+                left = min(left, self._countdowns[key] - mono)
+            self._countdowns[key] = mono + left
+            if checkpoint:
+                with self.atomic():
+                    self._conn.execute(
+                        "INSERT OR REPLACE INTO time_checkpoints VALUES(?,?,?,?)", (*key, now, left)
+                    )
+            return left
+
+    def mandatory_roles(self, rid, current):
+        """Inventory outstanding sends and unstarted parents, counted once each."""
+        with self._lock:
+            rows = self._conn.execute(
+                """SELECT t.id,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
+                   a.id AS attempt,a.kind FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
+                   AND a.status IN ('reserved','dispatched')
+                   WHERE t.run_id=? AND t.status IN ('ready','repair','waiting','running','checking')
+                   ORDER BY t.id""",
+                (rid,),
+            ).fetchall()
+            roles = []
+            seen = set()
+            for r in rows:
+                if r["attempt"]:
+                    if r["attempt"] != current:
+                        roles.append(r["kind"])
+                else:
+                    roles.append("solve")
+                    if r["check_spec"] and not r["expected"] and not r["check_cmd"]:
+                        roles.append("verify")
+                if (
+                    r["id"] not in seen
+                    and r["reply_name"] == "index.html"
+                    and r["status"] != "checking"
+                ):
+                    roles.append("verify")
+                seen.add(r["id"])
+            return roles
+
+    def mandatory_calls(self, rid, current):
+        return 1 + len(self.mandatory_roles(rid, current))
+
     def offer_lookups(self, attempt, rid, limit):
         # One process holds the controller lock. Offers are transient, never charges.
         with self._lock:
@@ -575,6 +656,12 @@ class Store:
                 ).fetchone()[0]
                 or 0
             )
+            if self.has_submission(rid):
+                remaining += self._conn.execute(
+                    """SELECT COUNT(*) FROM tasks WHERE run_id=? AND reply_name='index.html'
+                    AND status IN ('ready','repair','waiting','running')""",
+                    (rid,),
+                ).fetchone()[0]
             return max(0, run["max_calls"] - run["calls_reserved"] - remaining)
 
     def document_nodes(self, rid):
@@ -678,7 +765,7 @@ class Store:
                 or not task
                 or task["run_id"] != run_id
                 or task["status"] in TERMINAL_TASK
-                or (run["deadline"] and run["deadline"] <= time.time())
+                or (run["deadline"] and self.remaining_time(run_id) <= 0)
             ):
                 return False
             if needs_call and exceeds_calls(run):
@@ -731,8 +818,11 @@ class Store:
                     task["status"] != TASK_RUNNING
                     and not (task["status"] == TASK_CHECKING and attempt["kind"] == "verify")
                 )
-                or (run["deadline"] and time.time() >= run["deadline"])
+                or (run["deadline"] and self.remaining_time(run["id"]) <= 0)
             ):
+                return False
+            # A tool fallback is optional even if it isn't a document lookup.
+            if self.has_submission(run["id"]) and self.document_spare_calls(run["id"]) == 0:
                 return False
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))
@@ -762,12 +852,16 @@ class Store:
     def mark_dispatched(self, attempt_id):
         with self.atomic():
             row = self._conn.execute(
-                "SELECT a.status FROM attempts a JOIN tasks t ON t.id=a.task_id "
+                "SELECT a.status,a.run_id,r.deadline FROM attempts a JOIN tasks t ON t.id=a.task_id "
                 "JOIN runs r ON r.id=a.run_id WHERE a.id=? AND r.status='running' "
                 "AND t.status!='halted' AND (r.deadline IS NULL OR r.deadline>?)",
                 (attempt_id, time.time()),
             ).fetchone()
-            if row is None or row["status"] != ATTEMPT_RESERVED:
+            if (
+                row is None
+                or row["status"] != ATTEMPT_RESERVED
+                or (row["deadline"] and self.remaining_time(row["run_id"], checkpoint=True) <= 0)
+            ):
                 return False
             self._conn.execute(
                 "UPDATE attempts SET status='dispatched', started_at=? WHERE id=?",
@@ -983,7 +1077,7 @@ class Store:
             if run["status"] == RUN_COMPLETED:
                 if run["cloud_budget"] is None:
                     raise ValueError("Use Continue to authorize additional remote calls")
-                if exceeds_calls(run) or (run["deadline"] and time.time() >= run["deadline"]):
+                if exceeds_calls(run) or (run["deadline"] and self.remaining_time(run["id"]) <= 0):
                     raise ValueError("No budget or time remaining. Start a new run.")
                 self.set_run_status(run_id, RUN_ACTIVE)
             tasks = {t["id"]: t for t in self.list_tasks(run_id=run_id)}

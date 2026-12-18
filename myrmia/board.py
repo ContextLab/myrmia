@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from . import (
+    resources,
+    allocation,
     catalog,
     cloud,
     documents,
@@ -161,7 +163,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             raise ValueError(
                 "Planned HTML pages need a chat worker, no files and no manual subtasks"
             )
-        if calls is not None and calls < 12:
+        if calls is not None and calls < resources.planned_page():
             raise ValueError("Allow at least 12 calls to plan, build and review an HTML page")
         with controller.store.atomic():
             plan = {
@@ -192,7 +194,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
         if not isinstance(subtasks, list) or len(subtasks) > 12:
             raise ValueError("Provide up to 12 subtasks")
         if subtasks:
-            minimum = 2 * len(subtasks) + (1 if plan else 2)
+            minimum = resources.minimum(parts=len(subtasks), exact=bool(plan))
             if not preview and calls is not None and calls < minimum:
                 raise ValueError(f"Allow at least {minimum} calls for all tasks and checks")
             if not plan:
@@ -326,8 +328,32 @@ def draft(controller, body, *, directory=None):
         session.select(row, body.get("allow_cloud"), body.get("sole_model", False))
         session.inherit(body.get("draft_id"), True)
         session.minimum = (
-            12 if body.get("mode") == "page" else 1 if body.get("mode") == "exact" else 2
+            resources.planned_page()
+            if body.get("mode") == "page"
+            else resources.minimum(exact=body.get("mode") == "exact")
         )
+        readers = 0
+        if files and body.get("mode") != "page" and not body.get("paged"):
+            # The actual criterion can change in the editor. Price an initial
+            # document tree before planning, then reprice the exact proposal.
+            def preview_draft(fields):
+                return submit(
+                    controller,
+                    dict(
+                        body,
+                        files=files,
+                        check=body.get("check") or fields.get("check") or goal,
+                        instructions=fields.get("instructions", ""),
+                        filename=body.get("filename") or "answer.txt",
+                        subtasks=[],
+                    ),
+                    True,
+                )
+
+            estimate = preview_draft({})
+            readers = estimate["sections"] + estimate["merges"]
+            session.minimum = estimate["minimum"]
+            session.event("preview", estimate=estimate)
         if session.limit is not None and session.limit - session.used <= session.minimum:
             raise ValueError("Reserve at least one more call to draft before execution")
         advice = None
@@ -342,19 +368,38 @@ def draft(controller, body, *, directory=None):
             and not body.get("skip_advice")
             and (session.limit is None or session.limit - session.used >= session.minimum + 2)
         ):
-            with controller.inference_slots:
-                label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
+            label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
             if attempted:
                 if not session.used:
                     session.charge()
                 advice = "One writer" if openjev.direct(label, score) else "Let the planner decide"
-        with controller.inference_slots:
-            result = planning.draft(row, goal)
+        result = planning.draft(row, goal)
         if advice:
             if advice == "One writer":
                 result["subtasks"] = []
             result["openjev"] = advice
         session.event("draft", fields=result)
+        # Retain the observed proposal even if it cannot be accepted unchanged.
+        if files and body.get("mode") != "page" and not body.get("paged"):
+            try:
+                revised = preview_draft(result)
+                readers = revised["sections"] + revised["merges"]
+                session.event("proposal_tree", estimate=revised)
+            except ValueError as exc:
+                session.event("proposal_unresolved", reason=str(exc))
+                readers = None
+        session.event(
+            "proposal_cost",
+            minimum=resources.planned_page()
+            if body.get("mode") == "page"
+            else resources.minimum(
+                parts=len(result["subtasks"]), readers=readers, exact=body.get("mode") == "exact"
+            )
+            if readers is not None and not body.get("paged")
+            else None,
+            used=session.used,
+            limit=session.limit,
+        )
         session.finish("draft")
         if body.get("trace"):
             result.update(submission_id=session.id, planning_calls=session.used)
@@ -396,10 +441,11 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             calls -= session.used
             if body.get("draft_id"):
                 minimum = (
-                    12
+                    resources.planned_page()
                     if body.get("mode") == "page"
-                    else 2 * len(body.get("subtasks") or [])
-                    + (1 if body.get("mode") == "exact" else 2)
+                    else resources.minimum(
+                        parts=len(body.get("subtasks") or []), exact=body.get("mode") == "exact"
+                    )
                 )
                 if calls < minimum:
                     raise ValueError(
@@ -408,6 +454,23 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             if calls < 1:
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
+        if not preview and body.get("mode") != "page":
+            allocation.contract(
+                session, text_only=body.get("mode") != "exact" and bool(session.files)
+            )
+            estimate = submit(controller, data, True, **kwargs)
+            allocation.decide(
+                session,
+                selected_worker(controller, body),
+                readers=estimate["sections"] + estimate["merges"],
+                parts=len(body.get("subtasks") or []),
+                exact=body.get("mode") == "exact",
+                manual=True,
+            )
+        if not preview and body.get("mode") == "page":
+            session.event(
+                "page_reservation", minimum=resources.planned_page(), available_calls=calls
+            )
         if preview:
             result = submit(controller, data, True, **kwargs)
             result["minimum"] += session.used
@@ -478,6 +541,9 @@ def change(controller, path, body):
         if not item:
             raise ValueError("Unknown submission")
         return item.trace()
+    if path == "/api/respond":
+        controller.respond(body["run_id"], body["question"], body["reply"], body.get("deny", False))
+        return {"saved": True}
     if path == "/api/continue":
         controller.continue_run(
             body["run_id"],

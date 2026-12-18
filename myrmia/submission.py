@@ -8,7 +8,7 @@ import time
 import shutil
 import uuid
 
-from . import project
+from . import project, allocation
 
 current = ContextVar("submission", default=None)
 
@@ -75,6 +75,7 @@ class Submission:
         self.root = Path(store.state_dir, "submissions", self.id)
         self.used = 0
         self.deadline = None
+        self._until = None
         self.limit = None
         self.minimum = 2
         self.deferred = []
@@ -99,6 +100,39 @@ class Submission:
                 )
             ]
 
+    def pending(self):
+        pending = {}
+        for event in self.events():
+            if event["kind"] == "question":
+                pending[event["data"]["id"]] = event["data"]
+            elif event["kind"] == "response":
+                pending.pop(event["data"]["id"], None)
+        return list(pending.values())
+
+    def results(self):
+        """Reopen from committed events. Ignore incomplete filesystem copies."""
+        rid = self.row["run_id"]
+        if not rid:
+            return []
+        run = self.store.get_run(rid)
+        return [
+            dict(
+                task=e["task_id"],
+                version=e["detail"].get("attempt"),
+                files=e["detail"]["files"],
+                event=e["type"],
+                fulfillment="unassessed"
+                if e["type"] == "artifact_published"
+                and run["status"] == "completed"
+                and e["task_id"] == run["root_task_id"]
+                else "partial",
+            )
+            for row in self.store.list_events(rid, limit=-1)
+            if row["type"].startswith("artifact_")
+            for e in [dict(row, detail=json.loads(row["detail"]))]
+            if e["type"] in ("artifact_version", "artifact_published") and "files" in e["detail"]
+        ]
+
     def trace(self):
         events = self.events()
         history = []
@@ -109,6 +143,8 @@ class Submission:
             events = previous.events() + events
         return dict(
             prior=history,
+            pending=self.pending(),
+            results=self.results(),
             version=1,
             **(self.row | dict(files=self.files, request=self.request)),
             events=events,
@@ -136,6 +172,11 @@ class Submission:
                 "UPDATE submissions SET status=?,run_id=? WHERE id=?", (status, rid, self.id)
             )
             if rid:
+                if self.deadline is not None:
+                    self.store._conn.execute(
+                        "UPDATE runs SET deadline=MIN(deadline,?) WHERE id=?", (self.deadline, rid)
+                    )
+                    self.store.remaining_time(rid, checkpoint=True)
                 self.store.log_event(
                     rid, None, "submission", dict(id=self.id, prior_calls=self.used)
                 )
@@ -197,10 +238,15 @@ class Submission:
         self.limit = calls
         self.deadline = self.row["created"] + seconds if seconds else None
         self.event("limits", calls=calls, deadline=self.deadline)
+        if self.deadline is not None:
+            self._until = time.monotonic() + self.deadline - time.time()
 
     def remaining(self):
         if self.deadline is not None:
             left = self.deadline - time.time()
+            if self._until is not None:
+                left = min(left, self._until - time.monotonic())
+            self._until = time.monotonic() + left
             if left <= 0:
                 raise ValueError("Submission deadline expired before run creation")
             return left
@@ -238,12 +284,33 @@ class Submission:
             self.event(event, role=role, **data)
 
         req.meta["record"] = record
+        if not planning:
+            rid = self.row["run_id"]
+            req.meta["remaining"] = lambda: self.store.remaining_time(rid, checkpoint=True)
+        if hasattr(self.store, "transport_slot"):
+            req.meta["slot"] = lambda timeout, stopped: self.store.transport_slot(
+                worker, timeout, stopped
+            )
+        req.meta["queue"] = lambda: allocation.cutoff(
+            self, req, role, worker, planning, queued=True
+        )
+        req.meta["allowance"] = lambda: allocation.cutoff(self, req, role, worker, planning)
+        category = "read" if req.meta.get("section") else role["kind"]
+        req.meta["timing"] = lambda elapsed, ok: allocation.timing(
+            self, worker, category, elapsed, ok
+        )
         if planning:
             req.meta["charge"] = self.charge
             req.meta["next_round"] = lambda: (
                 self.limit is None or self.used + self.minimum < self.limit
             )
             req.meta["remaining"] = self.remaining
+        if (
+            not planning
+            and role["kind"] in ("solve", "integrate", "repair")
+            and not req.meta.get("section")
+        ):
+            req.meta["clarify"] = True
         if req.meta.get("screenshot"):
             return
         if not self.files and not self.request["options"].get("shared"):
@@ -305,9 +372,18 @@ class Submission:
             )
         req.prompt += "\n\n" + context
 
+        previous = set()
+
         def exchange(content):
             try:
                 obj = json.loads(content.strip()[7:])
+                fingerprint = json.dumps(obj, sort_keys=True)
+                if fingerprint in previous:
+                    raise ValueError(
+                        "No progress from repeated operation. Change the range or report the missing evidence."
+                    )
+                if isinstance(obj, dict) and "notes" not in obj:
+                    previous.add(fingerprint)
                 answer = project.command(self, role, obj)
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 answer = dict(error=str(exc)[:240])

@@ -3,6 +3,7 @@
 import csv
 import io
 import shutil
+import tempfile
 from pathlib import Path
 
 
@@ -186,11 +187,34 @@ def compare(root, paths, expected):
     return False, f"Expected {wanted[:500]!r}. Observed {actual[:500]!r}."
 
 
-def publish(root, attempt, paths):
+def publish(root, attempt, paths, *, stopped=lambda: False):
+    """A directory rename makes the checked file set visible in one operation."""
     published = []
-    for path in paths:
-        target = Path(root, "artifacts", attempt, *Path(path).parts[2:])
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(root, path), target)
-        published.append(str(target.relative_to(root)))
+    base = Path(root, "artifacts")
+    base.mkdir(exist_ok=True)
+    dest = base / component(attempt)
+    with tempfile.TemporaryDirectory(dir=root, prefix=".publish-") as tmp:
+        work = Path(tmp, "set")
+        work.mkdir()
+        for path in paths:
+            if stopped():
+                raise ValueError("Stopped before publishing the checked files")
+            rel = Path(*Path(path).parts[2:])
+            target = work / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(root, path), target)
+            published.append(str((dest / rel).relative_to(root)))
+        if stopped():
+            raise ValueError("Stopped before publishing the checked files")
+        if dest.exists():
+            if {p.relative_to(dest) for p in dest.rglob("*") if p.is_file()} != {
+                p.relative_to(work) for p in work.rglob("*") if p.is_file()
+            } or any(
+                not same_content(p, dest / p.relative_to(work))
+                for p in work.rglob("*")
+                if p.is_file()
+            ):
+                raise ValueError("Conflicting prior artifact set")
+        else:
+            work.rename(dest)
     return published

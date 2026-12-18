@@ -376,7 +376,8 @@ class ProjectTests(unittest.TestCase):
         with patch("myrmia.submission.time.time", side_effect=lambda: now):
             with self.assertRaisesRegex(ValueError, "deadline expired"):
                 self.client.draft("compare", self.worker, project=self.root, deadline=3)
-        self.assertAlmostEqual(self.post.call_args.kwargs["timeout"], 1)
+        self.assertGreater(self.post.call_args.kwargs["timeout"], 0)
+        self.assertLessEqual(self.post.call_args.kwargs["timeout"], 1 / 3)
         self.assertEqual(self.trace()["status"], "draft_failed")
         self.assertIn("receive", [e["kind"] for e in self.trace()["events"]])
 
@@ -420,3 +421,161 @@ class ProjectTests(unittest.TestCase):
                 e["data"]["window"] for e in self.trace()["events"] if e["kind"] == "context"
             ]
             self.assertEqual(windows, [4096, 4096, 4096])
+
+    def test_ordinary_queued_prompt_protects_final_review(self):
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        run = self.client.submit_prompt(
+            "Which source says A?",
+            files={"north": "A", "south": "B"},
+            worker=self.worker,
+            deadline=60,
+        )
+        self.post.assert_not_called()
+        run.wait()
+        self.assertEqual(run.status, "completed")
+        history = run.submission_trace()["events"]
+        allowances = [row["data"] for row in history if row["kind"] == "allowance"]
+        self.assertEqual([r["mandatory"] for r in allowances], [2, 1])
+        self.assertLess(allowances[0]["seconds"], 30)
+        self.assertEqual(self.post.call_count, 2)
+        self.assertIn("direct", [e["kind"] for e in history])
+        self.assertEqual(run.artifacts()[0].read_text(), "A")
+
+    def test_ordinary_patch_is_not_a_text_reply(self):
+        with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+            self.client.ask(
+                "Return a patch for this application", project=self.root, worker=self.worker
+            )
+        self.post.assert_not_called()
+        self.assertEqual(self.trace()["status"], "stopped")
+        self.post.side_effect = [reply("A suggestion"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(
+                "Explain this patch", project=self.root, worker=self.worker, plan=False
+            ),
+            "A suggestion",
+        )
+
+    def test_recorded_timing_changes_actual_route(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "ask", "Compare") as session:
+            session.limits(10, 464)
+            worker = self.client._store.get_worker(self.worker)
+            for i in range(3):
+                allocation.timing(session, worker, "solve", 60, True)
+                allocation.timing(session, worker, "verify", 40, True)
+            self.assertEqual(allocation.decide(session, worker, parts=3), 0)
+            with self.assertRaisesRegex(ValueError, "forecast_miss"):
+                allocation.decide(session, worker, parts=3, manual=True)
+            self.client._store.service_slots = 2
+            for i in range(3):
+                allocation.timing(session, worker, "solve", 60, True)
+                allocation.timing(session, worker, "verify", 40, True)
+            self.assertEqual(allocation.decide(session, worker, parts=3, manual=True), 3)
+            self.assertEqual(allocation.decide(session, worker, parts=3, eligible=False), 3)
+
+    def test_failed_run_is_reopenable_without_accepted_artifacts(self):
+        self.post.side_effect = [reply("candidate"), reply("FAIL incorrect")]
+        run = self.client.submit_prompt("Say B", worker=self.worker, plan=False).wait()
+        self.assertEqual(run.artifacts(), [])
+        self.client.close()
+        with Client(self.state) as client:
+            self.assertEqual(
+                [p.read_text() for p in client.run(run.id).candidates()], ["candidate"]
+            )
+
+    def test_interactive_stop_reopen_and_reply(self):
+        self.post.side_effect = [
+            reply('MYRMIA {"question":"Which county?"}'),
+            reply("A"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "List local options", worker=self.worker, max_calls=3, plan=False
+        ).wait()
+        self.assertEqual(run.status, "failed")
+        first = run.submission_trace()
+        q = first["pending"][0]
+        self.assertEqual(q["question"], "Which county?")
+        self.client.close()
+        with Client(self.state) as client:
+            run = client.run(run.id)
+            with self.assertRaisesRegex(ValueError, "stale"):
+                run.respond("wrong", "A")
+            run.respond(q["id"], "County Alpha").wait()
+            self.assertEqual(run.status, "completed")
+            history = run.submission_trace()
+            self.assertEqual(history["run"]["deadline"], first["run"]["deadline"])
+            self.assertEqual(history["run"]["calls_made"], 3)
+            self.assertEqual(history["pending"], [])
+            self.assertIn("County Alpha", str(self.post.call_args_list[1]))
+            self.assertEqual(history["results"][-1]["fulfillment"], "unassessed")
+            with self.assertRaisesRegex(ValueError, "stale"):
+                run.respond(q["id"], "B")
+
+    def test_reply_expiry_extension_and_denial(self):
+        self.post.return_value = reply('MYRMIA {"question":"Which county?"}')
+        run = self.client.submit_prompt(
+            "List local options", worker=self.worker, max_calls=3, plan=False, deadline=60
+        ).wait()
+        q = run.submission_trace()["pending"][0]["id"]
+        import time
+
+        with patch("myrmia.store.time.time", return_value=time.time() + 65):
+            with self.assertRaisesRegex(ValueError, "expired"):
+                run.respond(q, "County Alpha")
+        run.resume(max_calls=2, deadline=120)
+        self.assertEqual(run.status, "failed")
+        run.respond(q, "Do not proceed", deny=True)
+        with self.assertRaisesRegex(ValueError, "denied"):
+            run.resume()
+        self.assertEqual(self.post.call_count, 1)
+
+    def test_direct_control_pages_originals_under_same_limits(self):
+        from benchmarks.project_comparison import direct, exact_text, Family, validate
+
+        with self.assertRaisesRegex(ValueError, "partition overlap"):
+            validate([Family("one", "a", "final"), Family("two", "A", "development")])
+        self.assertEqual(
+            [exact_text(r, "a") for r in ["a", "b", None]], ["correct", "incorrect", "missing"]
+        )
+        self.assertEqual(exact_text("a", None), "ungradable")
+
+        def send(text):
+            return dict(reply(text), model="mock")
+
+        self.post.side_effect = [send('MYRMIA {"read":0,"offset":16990}'), send("answer")]
+        result = direct(self.client, self.worker, "Read the ending", self.root, calls=2)
+        self.assertEqual(result, "answer")
+        self.assertIn("ending", str(self.post.call_args.args[1]["messages"]))
+        self.assertEqual(len([e for e in self.trace()["events"] if e["kind"] == "send"]), 2)
+        self.assertFalse(self.client.runs())
+
+    def test_cli_queued_question_and_answer(self):
+        from myrmia.cli import main
+        from contextlib import redirect_stdout
+        import io
+
+        def invoke(*args):
+            with redirect_stdout(io.StringIO()) as out:
+                main(["--state-dir", str(self.state), *args])
+            return out.getvalue().strip()
+
+        self.post.side_effect = [
+            reply('MYRMIA {"question":"Which county?"}'),
+            reply("A"),
+            reply("PASS"),
+        ]
+        self.client.close()
+        rid = invoke("ask", "List local options", "--worker", self.worker, "--queue", "--no-plan")
+        self.post.assert_not_called()
+        self.assertEqual(invoke("wait", rid), "failed")
+        q = json.loads(invoke("trace", rid))["pending"][0]["id"]
+        self.assertEqual(
+            invoke("resume", rid, "--additional-calls", "2", "--deadline", "2m"), "failed"
+        )
+        self.assertEqual(invoke("respond", rid, q, "County Alpha"), "running")
+        self.assertEqual(invoke("wait", rid), "completed")
+        self.assertIn("versions/", invoke("artifacts", rid))

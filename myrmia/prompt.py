@@ -8,7 +8,16 @@ from pathlib import Path
 from collections.abc import Mapping
 from os import PathLike
 
-from . import board, openjev, planning, webplan, submission, project as projects
+from . import (
+    allocation,
+    resources,
+    board,
+    openjev,
+    planning,
+    webplan,
+    submission,
+    project as projects,
+)
 from .api import Client, Job, LM_STUDIO, OLLAMA
 from .documents import DocumentOptions
 from .routing import Router
@@ -41,7 +50,14 @@ def local_default(client):
         return min(local, key=lambda w: (w["tier"], w["name"], w["id"]))["id"]
     for endpoint in (LM_STUDIO, OLLAMA):
         try:
-            available = client.discover(endpoint=endpoint)
+            from .admission import bounded
+
+            session = submission.current.get()
+            remaining = session.remaining() if session else None
+            available = bounded(
+                lambda endpoint=endpoint: client.discover(endpoint=endpoint),
+                min(10, remaining or 10),
+            )
         except (OSError, KeyError, TypeError, ValueError):
             continue
         for model in available:
@@ -115,6 +131,7 @@ def _complete(
     plan,
     router=None,
     page_data=None,
+    queue_only=False,
 ):
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16000:
         raise ValueError("Enter a prompt of 1 to 16,000 characters")
@@ -144,12 +161,17 @@ def _complete(
             raise ValueError("Choose a nonempty project")
     if sole_model and (worker is None or router is not None):
         raise ValueError("Select one explicit worker without a router for sole_model")
+    session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
     decision = None
     if router is not None:
         if worker is not None or not isinstance(router, Router):
             raise ValueError("Use a router or a fixed worker, never both")
         # Routing is a caller-provided callback. It may itself submit a job.
+        session.event(
+            "external_router", accounting="caller-managed callback, outside measured model policy"
+        )
         decision = router.decide(prompt)
+        session.remaining()
         worker = decision.route.worker
         plan = plan and decision.route.plan
     job = Job(
@@ -166,7 +188,6 @@ def _complete(
     body = job._body()
     if job.files:
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
-    session.limits(*board.limits(body))
     if worker is None:
         from dataclasses import replace
 
@@ -180,16 +201,40 @@ def _complete(
     ):
         raise ValueError(f"Rename inputs named {name} or beginning with child-")
     # Reuse attachment validation and the document scheduler's estimate before any inference.
-    minimum = 2
+    kind = allocation.contract(session, text_only=not page)
+    minimum = resources.minimum()
+    readers = 0
     if job.files:
         estimate = client.preview(job)
         session.event("preview", estimate=estimate)
         minimum = estimate["minimum"]
+        readers = estimate["sections"] + estimate["merges"]
     if page:
-        minimum += 1  # A browser judgment follows the action plan.
+        minimum = resources.minimum(readers=readers, browser=True)
     if max_calls is not None and max_calls < minimum:
         raise ValueError(f"Allow at least {minimum} calls for generation and review")
     session.minimum = minimum
+    # A fully supplied short question can use the reviewed answer path directly.
+    # Skip discretionary planning in a cold serial queue, preserving explicit work.
+    if (
+        plan
+        and not page
+        and kind == "text"
+        and session.limit is not None
+        and session.files
+        and len(prompt.split()) > 1
+        and prompt.count("?") == 1
+        and prompt.strip().endswith("?")
+        and all(f["text"] for f in session.files)
+        and sum(f["size"] + len(f["path"].encode()) for f in session.files) <= 1200
+        and not readers
+        and session.store.service_slots == 1
+        and len(prompt.encode()) <= 1200
+    ):
+        session.event(
+            "direct", reason="short question and complete text fit one reviewed assignment"
+        )
+        plan = False
     assessment = None
     if (
         plan
@@ -201,8 +246,7 @@ def _complete(
         and selected["endpoint"] in {OLLAMA, LM_STUDIO}
         and (max_calls is None or max_calls >= minimum + 2)
     ):
-        with client._controller.inference_slots:
-            label, score, attempted = openjev.assess(prompt)
+        label, score, attempted = openjev.assess(prompt)
         if attempted:
             if not session.used:
                 session.charge()
@@ -211,7 +255,12 @@ def _complete(
                 max_calls -= 1
             plan = not openjev.direct(label, score)
             assessment = dict(label=label, score=score, planning_allowed=plan)
-    adaptive = bool(page and plan and not job.files and (max_calls is None or max_calls >= 12))
+    adaptive = bool(
+        page
+        and plan
+        and not job.files
+        and (max_calls is None or max_calls >= resources.planned_page())
+    )
     if page:
         body.update(
             subtasks=web_parts(prompt)
@@ -229,21 +278,37 @@ def _complete(
             ),
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
-        with client._controller.inference_slots:
-            draft = planning.draft(selected, prompt, text_only=True)
+        draft = planning.draft(selected, prompt, text_only=True)
         # A draft may propose text, never authority, shell commands or higher limits.
         if max_calls is not None:
             body["max_calls"] = session.limit - session.used
         session.event("draft", fields=draft)
         draft = draft or {"title": job.title, "subtasks": []}
         body["title"] = draft["title"]
-        if draft["subtasks"] and (
-            max_calls is None or body["max_calls"] >= minimum + 2 * len(draft["subtasks"])
+        if draft["subtasks"] and allocation.decide(
+            session,
+            selected,
+            parts=len(draft["subtasks"]),
+            readers=readers,
+            eligible=kind == "text" and all(f["text"] for f in session.files),
         ):
             body["subtasks"] = draft["subtasks"]
             body["instructions"] = (
                 "Use the independent analyses as notes. Return the answer in the user's requested format."
             )
+    if adaptive:
+        session.event(
+            "page_reservation", minimum=resources.planned_page(), available_calls=max_calls
+        )
+    elif not body.get("subtasks") or page:
+        allocation.decide(
+            session,
+            selected,
+            parts=len(body.get("subtasks", [])),
+            readers=readers,
+            browser=page,
+            manual=bool(page),
+        )
     session.event(
         "assignment",
         fields={
@@ -289,7 +354,10 @@ def _complete(
                     rid, tid, "inputs", {"files": [f"inputs/{tid}/page-data.json"]}
                 )
             client._store.set_page_plan(tid, settings)
-    run = client.run(rid).wait(only=True)
+    run = client.run(rid)
+    if queue_only:
+        return run
+    run.wait(only=True)
     if run.status != "completed":
         raise PromptError(run)
     (result,) = run.artifacts()

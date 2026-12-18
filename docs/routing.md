@@ -6,7 +6,7 @@ A support team might send a question about a missing card to a delivery speciali
 
 For short text requests, Myrmia can ask a small local model whether one writer can handle the job. If Flash chooses one writer with a score of at least 0.90, `ask()` skips the planning call. The writer still gets a review. Otherwise the usual planner decides. A high score means Flash favors that choice. It doesn't tell you the chance that the work will pass review.
 
-**First use.** Start Ollama on this computer at port 11434. Myrmia automatically downloads [OpenJev Flash 9B](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF) (5.6 GB), verifies the file and imports it into Ollama. The weights have a separate [noncommercial license](https://creativecommons.org/licenses/by-nc/4.0/). To skip the download and all Flash calls, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
+**First use.** Start Ollama on this computer at port 11434. The explicit `myrmia openjev install` command or first standalone choice call downloads [OpenJev Flash 9B](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF) (5.6 GB), verifies the file and imports it into Ollama. The weights have a separate [noncommercial license](https://creativecommons.org/licenses/by-nc/4.0/). To skip the download and all Flash calls, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
 
 - On macOS or Linux, allow about 14 GiB of free disk space for installation and 10 GiB of available RAM or 8 GiB free on one NVIDIA GPU. If setup or scoring fails, the planner can still run.
 - `myrmia openjev status` checks without downloading. **Available** means you can install it. **Ready** means the model is present and passes the capacity check. Use `myrmia openjev install` to prepare it in advance.

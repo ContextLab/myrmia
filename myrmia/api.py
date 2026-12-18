@@ -232,9 +232,32 @@ class Run:
                     return [self.file(name) for name in e["detail"]["files"]]
         return []
 
+    def candidates(self) -> list[Path]:
+        """Open saved versions separately, including failed and superseded work."""
+        root = Path(self._client._store.state_dir, "runs", self.id, "versions")
+        if self._client._store.has_submission(self.id):
+            return [
+                self.file(path)
+                for item in self.submission_trace()["results"]
+                if item["event"] == "artifact_version"
+                for path in item["files"]
+            ]
+        if not root.is_dir():
+            return []
+        return [
+            self.file(str(p.relative_to(root.parent)))
+            for p in sorted(root.rglob("*"))
+            if p.is_file() and not p.is_symlink()
+        ]
+
     def file(self, relative: str) -> Path:
         """Resolve a saved input, version, check, blocker or published file from an event."""
         return board.artifact_path(self._client._store.state_dir, self.id, relative)
+
+    def respond(self, question: str, reply: str, *, deny: bool = False) -> Run:
+        """Answer a pending question by ID. No extra calls, time or permissions."""
+        self._client._change("respond", run_id=self.id, question=question, reply=reply, deny=deny)
+        return self
 
     def guide(self, note: str, task: str | None = None) -> int:
         """Queue guidance for the owner or one task. Returns the guidance ID."""
@@ -293,13 +316,17 @@ class Client:
         max_workers: int = 4,
         repair_limit: int = 2,
         task_attempt_limit: int = 3,
+        service_slots: int = 1,
     ):
         if any(
             type(v) is not int or v < minimum
             for v, minimum in [(max_workers, 1), (repair_limit, 0), (task_attempt_limit, 1)]
         ):
             raise ValueError("Invalid concurrency or retry limits")
+        if type(service_slots) is not int or not 1 <= service_slots <= max_workers:
+            raise ValueError("Service slots must be between one and max_workers")
         self._store = Store(Path(state_dir or default_state_dir()).expanduser())
+        self._store.service_slots = service_slots
         try:
             self._controller = Controller(
                 self._store,
@@ -497,6 +524,51 @@ class Client:
         return complete(
             self,
             prompt,
+            worker=worker,
+            files=files,
+            project=project,
+            sole_model=sole_model,
+            check=check,
+            format=format,
+            max_calls=max_calls,
+            deadline=deadline,
+            allow_cloud=allow_cloud,
+            documents=documents,
+            plan=plan,
+            router=router,
+            page_data=page_data,
+        )
+
+    def submit_prompt(
+        self,
+        prompt: str,
+        *,
+        worker: str | None = None,
+        files: Mapping[str, str] | None = None,
+        project: str | os.PathLike | None = None,
+        sole_model: bool = False,
+        check: str | None = None,
+        format: str = "auto",
+        max_calls: int | None = 16,
+        deadline: str | int | None = "10m",
+        allow_cloud: bool = False,
+        documents: DocumentOptions | None = None,
+        plan: bool = True,
+        router: Router | None = None,
+        page_data: dict[str, object] | None = None,
+    ) -> Run:
+        """Plan an ordinary prompt and return its Run before executing the tasks.
+
+        Use wait() to drive the run or leave the board running. Discovery and
+        planning are synchronous, share the submission limits and can fail
+        before a Run exists. Inspect submissions() for these failures.
+        """
+        from .prompt import complete
+
+        return complete(
+            self,
+            prompt,
+            queue_only=True,
             worker=worker,
             files=files,
             project=project,

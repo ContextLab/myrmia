@@ -30,7 +30,7 @@ To watch the agents work, run `myrmia serve`, open the [board](http://127.0.0.1:
 
 **Use a model.** Connect [LM Studio or Ollama](workers.md#find-local-models), [a cloud API](workers.md#connect-a-cloud-model), [an SSH server](workers.md#connect-over-ssh) or [a dedicated Hugging Face endpoint](workers.md#dedicated-hugging-face-endpoint). You can also [run your own code](workers.md#run-your-own-code).
 
-**Automatic download.** On supported macOS and Linux systems with local Ollama, the first eligible planning request can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
+**Optional planning helper.** Ordinary prompts use installed weights only. With local Ollama, `myrmia openjev install` can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
 
 ## Verify a model
 

@@ -103,6 +103,10 @@ Under **New run**, add up to 12 MB of UTF-8 text. Convert PDFs and other formats
 
 The project board shows each active reading job. Select its title to open the run board. **Document processing** counts completed sections and merges for each file. Expand a file to open a task and download its summary. For more than one file, **Collection summary** shows the merges that combine them. In Activity, choose **Read source** or **Read summary** to see what a worker consulted. Compare important claims with the originals. The [document walkthrough](harness.md#document-harness) explains how the stages fit together.
 
+Use that view to check the original request, estimates, remaining allowance, generated assignments and turns. Candidate downloads can include failed or superseded work. Published files passed the configured checks, and their overall usefulness remains unassessed. The private trace download contains local prompts, source excerpts and results. Keep it private.
+
+Answer a pending question from the trace to continue with the remaining calls and original deadline. A denial blocks further work. A draft still requires your explicit acceptance. [How the budget works](prompt.md#how-the-budget-works).
+
 ## Continue work
 
 Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. The call allowance is additional and the new deadline runs from now. Remote continuations require fresh consent.

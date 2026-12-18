@@ -63,3 +63,144 @@ class Pool:
                 if not self.references:
                     os.close(self.fd)
                     self.fd = None
+
+
+class Capacity:
+    """Serialize local sends, even across state directories using the same account.
+
+    A locked descriptor represents active service. A nonempty, unlocked marker
+    represents a lost controller or indeterminate service, never a free slot.
+    """
+
+    def __init__(self, slots=1, directory=None):
+        self.slots = slots
+        self.directory = directory or Path.home() / ".cache" / "myrmia" / "service"
+
+    @staticmethod
+    def _idle(endpoint, timeout):
+        from urllib.parse import urlsplit
+        from .workers.openai_compat import _get_json
+
+        url = urlsplit(endpoint)
+        if url.hostname not in ("127.0.0.1", "localhost") or not endpoint.endswith("/v1"):
+            return False
+        try:
+            rows = _get_json(endpoint[:-3] + "/slots", timeout=timeout)
+            return (
+                bool(rows)
+                and isinstance(rows, list)
+                and all(isinstance(row, dict) and row.get("is_processing") is False for row in rows)
+            )
+        except (OSError, ValueError, TypeError):
+            return False
+
+    @contextmanager
+    def lease(self, endpoint, timeout, stopped):
+        import fcntl
+        import hashlib
+        import time
+        import uuid
+
+        until = time.monotonic() + timeout
+        domain = hashlib.sha256(
+            endpoint.replace("://localhost:", "://127.0.0.1:").rstrip("/").encode()
+        ).hexdigest()
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        while time.monotonic() < until and not stopped():
+            for lane in range(self.slots):
+                fd = os.open(
+                    self.directory / f"{domain}.{lane}",
+                    os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
+                    0o600,
+                )
+                try:
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        continue
+                    if os.fstat(fd).st_size:
+                        if not self._idle(endpoint, max(0.001, min(1, until - time.monotonic()))):
+                            raise ValueError(
+                                "Previous inference may still be active. Reconcile server occupancy before retrying."
+                            )
+                    if time.monotonic() >= until or stopped():
+                        raise ValueError("Stopped while queued for inference")
+                    token = uuid.uuid4().hex
+                    os.ftruncate(fd, 0)
+                    os.write(fd, token.encode())
+                    os.fsync(fd)
+                    try:
+                        yield token
+                    except (TimeoutError, ConnectionResetError, ConnectionAbortedError):
+                        # Never infer that closing the socket stopped the server.
+                        raise
+                    except Exception as exc:
+                        if isinstance(
+                            getattr(exc, "reason", None),
+                            (TimeoutError, ConnectionResetError, ConnectionAbortedError),
+                        ):
+                            raise
+                        os.ftruncate(fd, 0)
+                        raise
+                    else:
+                        os.ftruncate(fd, 0)
+                    return
+                finally:
+                    os.close(fd)
+            time.sleep(min(0.025, max(0, until - time.monotonic())))
+        raise ValueError("Stopped while queued for inference")
+
+
+@contextmanager
+def acquire(slots, timeout, stopped):
+    """Unlike semaphore.__enter__, this wait ends on halt or deadline."""
+    import time
+
+    end = time.monotonic() + timeout
+    while not stopped():
+        left = end - time.monotonic()
+        if left <= 0:
+            break
+        if slots.acquire(timeout=min(0.05, left)):
+            slots._local.depth = getattr(slots._local, "depth", 0) + 1
+            try:
+                yield
+            finally:
+                slots._local.depth -= 1
+                slots.release()
+            return
+    raise ValueError("Stopped while queued for inference")
+
+
+def bounded(operation, timeout, stopped=lambda: False):
+    """Wait at most one elapsed deadline, including trickling HTTP responses.
+
+    Only transport work runs in this thread. A late result has no reference to
+    the controller's completion or publishing callbacks.
+    """
+    import time
+    from concurrent.futures import Future
+
+    done = Future()
+    until = time.monotonic() + timeout
+
+    def run():
+        if not done.set_running_or_notify_cancel():
+            return
+        try:
+            if time.monotonic() >= until:
+                raise TimeoutError("Transport cutoff")
+            done.set_result(operation())
+        except BaseException as exc:
+            done.set_exception(exc)
+
+    thread = threading.Thread(target=run, daemon=True, name="myrmia-transport")
+    thread.start()
+    while True:
+        left = until - time.monotonic()
+        if left <= 0 or stopped():
+            done.cancel()
+            raise TimeoutError("Operation stopped before the protected remainder")
+        if done.done():
+            return done.result()
+        thread.join(min(left, 0.1))

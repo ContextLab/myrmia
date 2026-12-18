@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import mimetypes
 import json
 import os
 import stat
@@ -74,7 +75,16 @@ def snapshot(root, items):
         i = len(result)
         (root / str(i)).write_bytes(raw)
         result.append(
-            dict(id=i, path=name, size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), text=text)
+            dict(
+                id=i,
+                path=name,
+                size=len(raw),
+                sha256=hashlib.sha256(raw).hexdigest(),
+                text=text,
+                version=1,
+                media=mimetypes.guess_type(name)[0]
+                or ("text/plain" if text else "application/octet-stream"),
+            )
         )
     return result
 
@@ -123,6 +133,8 @@ MYRMIA {"list":0,"prefix":""} lists [id,path,bytes,type] from index. Use next to
 MYRMIA {"read":0,"offset":0} reads text by file id and byte offset. Optional "find" seeks a literal string. Binary files are archived, not interpreted.
 MYRMIA {"outline":0} divides a file into smaller ranges. Use start and end to zoom in.
 MYRMIA {"note":"finding with source"} shares a tentative note. MYRMIA {"notes":0} reads notes from index.
+A sample with start 0 and next null contains that entire file. Reread only to resolve a gap.
+Report any ambiguity that changes the result. Cite evidence for each reading.
 Otherwise complete the assignment in its required format."""
 
 

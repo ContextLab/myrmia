@@ -22,7 +22,7 @@ For the experimental graph API, see [how Myrmia builds worker prompts and shares
 
 ## Ask Myrmia
 
-With a local model running, try `myrmia ask "Why does the Moon have phases?"` or use `import myrmia` and call `myrmia.ask("Why does the Moon have phases?")` in Python. Myrmia checks the answer before returning it. The default limit is 16 calls and 10 minutes. With local Ollama, [planning can download OpenJev Flash](https://myrmia.readthedocs.io/en/latest/routing.html#openjev-flash) (5.6 GB, CC BY-NC 4.0). Set `MYRMIA_OPENJEV=off` to opt out.
+With a local model running, try `myrmia ask "Why does the Moon have phases?"` or use `import myrmia` and call `myrmia.ask("Why does the Moon have phases?")` in Python. Myrmia checks the answer before returning it. The default limit is 16 calls and 10 minutes. With local Ollama, [planning can use a locally installed OpenJev Flash](https://myrmia.readthedocs.io/en/latest/routing.html#openjev-flash) (5.6 GB, CC BY-NC 4.0). Set `MYRMIA_OPENJEV=off` to opt out.
 
 [Choose a default model](https://myrmia.readthedocs.io/en/latest/workers.html#how-myrmia-chooses-a-worker), [connect a chat client](https://myrmia.readthedocs.io/en/latest/prompt.html#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://myrmia.readthedocs.io/en/latest/gallery.html).
 

@@ -78,3 +78,7 @@ With room in the context and spare calls, Myrmia offers a model a read-only look
 On the [board](board.md#read-summaries-on-your-own-project), open a section card to read its summary and original passage. Open a merge card to compare its output with the ordered inputs. A task’s history also links to extra sources and summaries the worker looked up. Choose **Review result and sources → Compare with source excerpts** to see selected passages and download originals. The final acceptance check evaluates the deliverable. Multi-part text reviews with source excerpts require two distinct quotes from the output. Myrmia also checks some literal commands against relevant excerpts.
 
 Evidence can be incomplete. A correct quote from a report only proves that the report contains those words. Compare important claims with the original, especially names, numbers and exceptions. For exact totals or lossless transformations, use a parser and an independent executable check.
+
+## Allow for the final answer
+
+Preview counts each section, each merge and the final task with its check. Optional lookups spend only spare calls. A changed assignment can require another preview. See [how the budget works](prompt.md#how-the-budget-works).

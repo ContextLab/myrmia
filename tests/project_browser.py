@@ -88,6 +88,41 @@ def main():
                 windows = [e["data"]["window"] for e in trace["events"] if e["kind"] == "context"]
                 assert windows == [12288], windows
                 page.close()
+            # Reopen a first stop and answer it through the same private history.
+            send.side_effect = [
+                reply('MYRMIA {"question":"Which county?"}'),
+                reply("Alpha"),
+                reply("PASS"),
+            ]
+            run = client.submit_prompt(
+                "List local options", worker=client.workers()[0]["id"], plan=False, max_calls=3
+            ).wait()
+            assert run.status == "failed"
+            with client.board() as url:
+                page = browser.new_page(viewport={"width": 390, "height": 850})
+                page.set_default_timeout(10000)
+
+                def history():
+                    page.goto(url + "/#board")
+                    page.locator('[data-action="history"]').first.click()
+                    page.locator('[data-action="submissions"]').click()
+
+                history()
+                page.get_by_label("Which county?").fill("County Alpha")
+                page.get_by_text("Answer within remaining limits").click()
+                run.wait(8)
+                assert run.status == "completed", run.snapshot()["run"]
+                page.reload()
+                history()
+                page.locator("summary").filter(has_text="Candidate ·").first.focus()
+                page.keyboard.press("Enter")
+                with page.expect_download() as downloaded:
+                    page.locator('a[download="response.txt"]:visible').first.click()
+                assert downloaded.value.path().read_text() == "Alpha"
+                with page.expect_download() as downloaded:
+                    page.get_by_text("Download private trace").click()
+                assert json.loads(downloaded.value.path().read_text())["run"]["calls_made"] == 3
+                page.close()
     print("Verified folder intake, draft payloads, budgets and local history at two widths.")
 
 

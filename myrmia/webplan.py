@@ -121,7 +121,15 @@ def parse(text, data_names=()):
 def install(store, task, draft):
     """Replace the pending plan atomically and expose independent work to the scheduler."""
 
+    from .resources import minimum
+
     tid, rid = task["id"], task["run_id"]
+    run = store.get_run(rid)
+    floor = minimum(parts=len(draft["functions"]), browser=True)
+    available = None if run["max_calls"] is None else run["max_calls"] - run["calls_reserved"]
+    if available is not None and floor > available:
+        raise ValueError("Page plan cannot fit with integration and browser review")
+    store.log_event(rid, tid, "page_allocation", dict(minimum=floor, remaining=available))
     for i, part in enumerate(draft["functions"]):
         sig = part["signature"]
         key = f"function-{i + 1}"

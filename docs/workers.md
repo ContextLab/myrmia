@@ -26,7 +26,7 @@ A **worker** is a saved connection to a model or program. One model can plan, wr
 
 Download sizes exclude working memory. For Ollama, try `ollama pull llama3.2:3b`, then refresh **Show installed models**. LM Studio may serve a different ID from the catalog name.
 
-**Automatic download.** On supported macOS and Linux systems with local Ollama, the first eligible planning request can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
+**Optional planning helper.** Ordinary prompts use installed weights only. With local Ollama, `myrmia openjev install` can download [OpenJev Flash 9B](routing.md#openjev-flash) (5.6 GB, [CC BY-NC 4.0](https://huggingface.co/openjev/OpenJev-Flash-9B-GGUF)). It helps with planning and leaves your chat worker unchanged. To opt out, run `export MYRMIA_OPENJEV=off` before starting Myrmia.
 
 LM Studio usually listens at `http://127.0.0.1:1234/v1` and Ollama at `http://127.0.0.1:11434/v1`. Another local server needs a loopback HTTP URL with a port and an unauthenticated `/v1/models` list. Search and download use the standard ports only. Check that your server runs locally. Myrmia treats loopback models as free, even if your server forwards requests elsewhere.
 

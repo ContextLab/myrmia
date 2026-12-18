@@ -10,7 +10,7 @@ Lifecycle promises (issue #1 design review):
   blocked with a report of what was tried.
 """
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -50,9 +50,11 @@ class Controller:
         self.store = store
         self.scripted_responders = scripted_responders or {}
         self.max_workers = max_workers
-        from .admission import Pool, InferenceSlots
+        from .admission import Pool, InferenceSlots, Capacity
 
         self.local_pool = Pool()
+        self.capacity = Capacity(store.service_slots)
+        store.transport_slot = self.transport_slot
         self.inference_slots = InferenceSlots(max_workers)
         self.repair_limit = repair_limit
         self.task_attempt_limit = task_attempt_limit
@@ -67,6 +69,21 @@ class Controller:
         from .instances import Reader
 
         self.readings = Reader(self)
+
+    @contextmanager
+    def transport_slot(self, worker, timeout, stopped):
+        from .admission import acquire
+
+        started = time.monotonic()
+        local = os.name == "posix" and not worker.get("provider")
+        with acquire(self.inference_slots, timeout, stopped):
+            if not local:
+                yield None
+                return
+            remaining = timeout - (time.monotonic() - started)
+            with self.capacity.lease(worker["endpoint"], remaining, stopped) as token:
+                with self.local_pool.reserve():
+                    yield token
 
     def _acquire_lock(self):
         import fcntl
@@ -143,7 +160,7 @@ class Controller:
         receipt = self.store.get_receipt(att["id"])
         if receipt is None:
             return
-        if run["status"] != st.RUN_ACTIVE or task["status"] == st.TASK_HALTED:
+        if self._closed(att["run_id"], att["task_id"]):
             # Terminal run: the spend is real, the result is never merged.
             self.store.charge(att["id"], att["est_cost"])
             return
@@ -184,7 +201,53 @@ class Controller:
     def halt(self, run_id, task_id=None):
         halt_run(self.store, run_id, task_id)
 
-    def continue_run(self, rid, task_id, note, calls, duration, allow_cloud=False):
+    def respond(self, rid, question, reply, deny=False):
+        """Only a versioned answer can reopen a clarification. No privilege changes."""
+        from . import submission
+
+        with self.store.atomic():
+            item = submission.load(self.store, rid)
+            run = self.store.get_run(rid)
+            pending = {q["id"]: q for q in item.pending()} if item else {}
+            if not run or run["status"] != st.RUN_FAILED or question not in pending:
+                raise ValueError("Unknown, stale or already answered question")
+            if (
+                type(deny) is not bool
+                or not isinstance(reply, str)
+                or not 0 < len(reply.strip()) <= 3000
+            ):
+                raise ValueError("Give an explicit answer of at most 3000 characters")
+            if not deny and (
+                (run["deadline"] and self.store.remaining_time(rid) <= 0) or st.exceeds_calls(run)
+            ):
+                raise ValueError(
+                    "Original allowance expired. Use an explicit extension before answering."
+                )
+            q = pending[question]
+            item.event(
+                "response",
+                id=question,
+                task=q["task"],
+                version=q["version"],
+                answer=reply,
+                denied=deny,
+                segment="interactive",
+            )
+            if deny or item.pending() or any(e["data"]["denied"] for e in item.events("response")):
+                return
+            self.continue_run(rid, q["task"], "", None, None, interactive=True)
+            for row in item.events("response"):
+                data = row["data"]
+                if data["id"] in {e["data"].get("id") for e in item.events("applied")}:
+                    continue
+                self.store.add_guidance(
+                    rid, "User response to " + data["id"] + ": " + data["answer"], data["task"]
+                )
+                item.event("applied", id=data["id"])
+
+    def continue_run(
+        self, rid, task_id, note, calls, duration, allow_cloud=False, *, interactive=False
+    ):
         """Resume unfinished work, optionally revising a finished task and its owners."""
         note = note.strip()
         if len(note) > 4000:
@@ -205,7 +268,7 @@ class Controller:
                     for a in attempts
                 ):
                     raise ValueError("Wait for outstanding calls to settle before continuing.")
-            if run["cloud_budget"] is None and allow_cloud is not True:
+            if run["cloud_budget"] is None and allow_cloud is not True and not interactive:
                 raise ValueError("Authorize remote calls before continuing")
             if run["status"] == st.RUN_COMPLETED and not note:
                 raise ValueError("Describe what to change in the completed work.")
@@ -223,12 +286,29 @@ class Controller:
                     or worker["kind"] not in ("scripted", "openai")
                 ):
                     raise ValueError("Enable the original board worker before continuing.")
-            self.store.renew_limits(rid, calls, duration)
+            if not interactive:
+                from . import submission
+
+                item = submission.load(self.store, rid)
+                if item and any(e["data"]["denied"] for e in item.events("response")):
+                    raise ValueError(
+                        "The requested action was denied. Submit a new request to change scope."
+                    )
+                waiting = item and item.pending()
+                if waiting and note:
+                    raise ValueError("Extend without guidance, then answer the pending question.")
+                self.store.renew_limits(rid, calls, duration)
+                if waiting:
+                    return
             self.store.set_run_status(rid, st.RUN_ACTIVE)
             for tid in reopen:
                 prior = tasks[tid]["error"]
                 self.store.log_event(rid, tid, "continued", dict(previous=tasks[tid]["status"]))
-                status = st.TASK_REPAIR if prior and tasks[tid]["attempts_made"] else st.TASK_READY
+                status = (
+                    st.TASK_REPAIR
+                    if not interactive and prior and tasks[tid]["attempts_made"]
+                    else st.TASK_READY
+                )
                 self.store.set_task_status(
                     tid, status, prior if status == st.TASK_REPAIR else None, reopen=True
                 )
@@ -496,6 +576,25 @@ class Controller:
         # Hold both slots before a sibling can spend the last verification call.
         with self.store.atomic():
             args = (run["id"], task["id"])
+            # Retrying adds another producer and, if required, a new review.
+            # The current running task already appears once in this inventory.
+            if (
+                self.store.has_submission(run["id"])
+                and kind in ("solve", "repair", "integrate")
+                and task["attempts_made"]
+            ):
+                latest = self.store.get_run(run["id"])
+                if latest["max_calls"] is not None:
+                    held = self.store.mandatory_roles(run["id"], None)
+                    outstanding = sum(
+                        a["status"] in (st.ATTEMPT_RESERVED, st.ATTEMPT_DISPATCHED)
+                        for a in self.store.list_attempts(run["id"])
+                    )
+                    if latest["calls_reserved"] + len(held) - outstanding > latest["max_calls"]:
+                        self._block(
+                            task, run, "No remaining calls for a retry with all required checks"
+                        )
+                        return None
             if not self.store.reserve(*args, attempt_id, worker_row["id"], kind, est):
                 self._block(task, run, f"Call or cloud budget exhausted before {kind} attempt")
                 return None
@@ -568,6 +667,8 @@ class Controller:
             direct = "answer.txt"
         if task.get("reply_name") == "response.txt":
             prompt += "\nReturn the requested answer directly, without a filename or preamble."
+            if self.store.has_submission(run["id"]) and not task.get("context_window"):
+                prompt += ' Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
         elif baseline is not None:
             prompt += (
                 "\nFor a localized repair return only a JSON array of up to 16 exact edits "
@@ -710,6 +811,8 @@ class Controller:
             local = (
                 os.name == "posix" and worker_row["kind"] == "openai" and not worker_row["provider"]
             )
+            if worker_row["kind"] == "openai" and req.meta.get("slot"):
+                return worker.run(req)
             with self.inference_slots, self.local_pool.reserve() if local else nullcontext():
                 # A queue wait counts against the original deadline too.
                 if (
@@ -776,7 +879,7 @@ class Controller:
         return (
             run["status"] != st.RUN_ACTIVE
             or self.store.get_task(tid)["status"] == st.TASK_HALTED
-            or (run["deadline"] and time.time() >= run["deadline"])
+            or (run["deadline"] and self.store.remaining_time(rid) <= 0)
         )
 
     def _attempt_crashed(self, attempt_id, error):
@@ -822,6 +925,25 @@ class Controller:
         ):
             self._process_success(att, task, run, "", att["est_cost"])
             return
+        if result and result.meta.get("question") and self.store.has_submission(run["id"]):
+            from . import submission
+
+            with self.store.atomic():
+                if not self._closed(run["id"], task["id"]):
+                    session = submission.load(self.store, run["id"])
+                    session.event(
+                        "question",
+                        id=attempt_id,
+                        call=result.meta["call"],
+                        task=task["id"],
+                        scope=task["goal"],
+                        question=result.meta["question"],
+                        version=1 + len(session.events("question")),
+                    )
+                    self.store.mark_attempt_failed(attempt_id, result.error)
+                    self.store.release(attempt_id + "-review")
+                    self._block(task, run, result.error)
+                    return
         if result is None or not result.ok:
             error = result.error if result else "worker produced no result"
             self.store.mark_attempt_failed(attempt_id, error)
@@ -869,6 +991,10 @@ class Controller:
                 )
             return
         paths = artifacts.save_version(root, task, att["id"], content)
+        if self.store.has_submission(run["id"]):
+            self.store.log_event(
+                run["id"], tid, "artifact_version", dict(attempt=att["id"], files=paths)
+            )
         if (
             task["check_spec"]
             and not task["check_cmd"]
@@ -1171,7 +1297,9 @@ class Controller:
                 ),
             )
             if passed:
-                published = artifacts.publish(root, attempt, paths)
+                published = artifacts.publish(
+                    root, attempt, paths, stopped=lambda: self._closed(rid, tid)
+                )
                 if task.get("paged") and task.get("document"):
                     text = self.store.get_receipt(attempt)
                     pages.publish(self.store._conn, task, attempt, text)
@@ -1195,7 +1323,10 @@ class Controller:
                         dest = Path(parent["workspace"], f"{prefix}{i}.txt")
                         shutil.copyfile(Path(root, path), dest)
                 self.store.set_task_status(tid, st.TASK_DONE)
-            elif not repair:
+            elif not repair or (
+                self.store.has_submission(rid)
+                and evidence.startswith(("verifier failed:", "verifier verdict unclear:"))
+            ):
                 self._block(task, run, evidence)
             else:
                 self._on_task_failed_check(task, run, evidence, paths)
@@ -1271,16 +1402,42 @@ class Controller:
 
     def _run_command_check(self, task):
         ws = task["workspace"] or self.store.state_dir
+        import signal
+
+        left = self.store.remaining_time(task["run_id"])
+        timeout = 60 if left is None else min(60, left)
+        if timeout <= 0:
+            return False, "Deadline exceeded before command"
         try:
-            proc = subprocess.run(
-                task["check_cmd"], shell=True, cwd=ws, capture_output=True, text=True, timeout=60
-            )
-        except subprocess.TimeoutExpired:
-            return False, "check command timed out after 60s"
+            with (
+                tempfile.TemporaryFile() as out,
+                subprocess.Popen(
+                    task["check_cmd"],
+                    shell=True,
+                    cwd=ws,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                ) as proc,
+            ):
+                end = time.monotonic() + timeout
+                while proc.poll() is None:
+                    if (
+                        time.monotonic() >= end
+                        or self._closed(task["run_id"], task["id"])
+                        or os.fstat(out.fileno()).st_size > 8_000_000
+                    ):
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        return False, "check command timed out or stopped by run limits"
+                    time.sleep(0.01)
+                out.seek(0)
+                text = out.read(2000).decode(errors="replace").strip()
+                return proc.returncode == 0, text or f"exit code {proc.returncode}"
         except OSError as exc:
             return False, f"check command failed to run: {exc}"
-        out = (proc.stdout or "") + (proc.stderr or "")
-        return proc.returncode == 0, out.strip()[:2000] or f"exit code {proc.returncode}"
 
     def _run_rubric_check(self, task, run, files, attempt_id):
         """Ask a verifier worker to judge the output against the rubric.
@@ -1377,6 +1534,10 @@ class Controller:
         elif task["context_window"] and len(prompt.encode()) + 512 > task["context_window"]:
             self.store.release(attempt_id)
             return False, "Output exceeds the available review context. Request a shorter result."
+        # Account for the verifier's own generation, distinct from the answer.
+        attached = self.store.has_submission(run["id"]) and not task["context_window"]
+        if attached:
+            prompt += "\nVerify the requested deliverable against the original evidence. If assumptions change the answer, require supported alternatives or a precise open question. Give a concise verdict."
         req = WorkerRequest(
             prompt=prompt,
             max_output_tokens=512 if task["context_window"] else 1024,
@@ -1541,7 +1702,10 @@ class Controller:
             self.store.set_task_status(tid, st.TASK_WAITING, "Waiting for repair")
             return
         repairs = self.store.attempts_since_continue(tid, "repair")
-        if (run["max_calls"] is None and not task.get("paged")) or repairs < self.repair_limit:
+        limit = self.repair_limit
+        if run["max_calls"] is None and not task.get("paged") and limit:
+            limit = max(limit, self.task_attempt_limit + 1)
+        if repairs < limit:
             self.store.set_task_status(
                 tid, st.TASK_REPAIR, "Check failed. Repair the output. " + evidence[:1000]
             )
@@ -1622,7 +1786,7 @@ class Controller:
             rid = run["id"]
             if run_id is not None and run_id != rid:
                 continue
-            if run["deadline"] and time.time() >= run["deadline"]:
+            if run["deadline"] and self.store.remaining_time(rid) <= 0:
                 with self.store.atomic():
                     if self.store.get_run(rid)["status"] != st.RUN_ACTIVE:
                         continue
