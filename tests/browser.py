@@ -130,6 +130,9 @@ def exercise(page, url):
     page.locator('[data-action="new"]').click()
     page.locator('[data-action="demo"]').click()
     page.get_by_text("Waiting for timestamp repair").wait_for()
+    # The parent can be waiting before the repair has even been dispatched.
+    # Halting only has an intermediate state while a call is in flight.
+    page.locator(".running .card").filter(has_text="Retrying the two-row fixture").wait_for()
     page.locator('[data-action="halt"]').click()
     page.locator("dialog button[type=submit]").click()
     page.locator(".lane .halting").wait_for()
