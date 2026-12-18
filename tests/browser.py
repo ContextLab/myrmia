@@ -278,8 +278,8 @@ def exercise_models(page, url):
         assert not page.locator("[name=check]").input_value()
         page.locator("[name=mode]").select_option("review")
         assert page.locator("[name=check]").input_value() == "Test in a browser"
-        assert page.locator("[name=deadline]").input_value() == "8m"
-        assert page.locator("[name=max_calls]").input_value() == "6"
+        assert page.locator("[name=deadline]").input_value() == "10m"
+        assert page.locator("[name=max_calls]").input_value() == "8"
         assert page.locator(".part textarea").first.input_value() == "Outline"
         page.locator("[data-action=remove-part]").click()
         page.locator("[name=instructions]").fill("Create a single HTML page with a Try button")

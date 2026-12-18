@@ -63,6 +63,23 @@ def cmd_find(args):
             print(json.dumps(match, ensure_ascii=False))
 
 
+def cmd_trace(args):
+    from . import submission
+
+    store = open_store(args)
+    try:
+        if args.key:
+            item = submission.load(store, args.key)
+            if not item:
+                raise ValueError("Unknown submission")
+            result = item.trace()
+        else:
+            result = submission.listing(store)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    finally:
+        store.close()
+
+
 def cmd_ask(args):
     from .prompt import ask
     from pathlib import Path
@@ -71,13 +88,14 @@ def cmd_ask(args):
     for path in map(Path, args.input):
         if path.name in files:
             raise ValueError("Input filenames must be unique")
-        files[path.name] = path.read_text(encoding="utf-8")
+        files[path.name] = path.read_bytes().decode("utf-8")
     print(
         ask(
             args.prompt,
             worker=args.worker,
             state_dir=args.state_dir,
             files=files,
+            project=args.project,
             format=args.format,
             check=args.check,
             max_calls=args.max_calls,
@@ -355,6 +373,9 @@ def build_parser():
         "--until", default="\n", help="required closing delimiter for --value (default newline)"
     )
     find.set_defaults(func=cmd_find)
+    trace = sub.add_parser("trace", help="list local submissions or print a private trace")
+    trace.add_argument("key", nargs="?")
+    trace.set_defaults(func=cmd_trace)
     ask = sub.add_parser("ask", help="print the reviewed answer to one prompt")
     ask.add_argument("prompt")
     chat = sub.add_parser("chat-server", help="serve non-streaming chat completions locally")
@@ -366,6 +387,7 @@ def build_parser():
         command.add_argument("--no-plan", action="store_true")
         command.add_argument("--allow-cloud", action="store_true")
     chat.set_defaults(func=cmd_chat)
+    ask.add_argument("--project", help="Archive a directory for bounded project reading")
     ask.add_argument("--input", action="append", default=[])
     ask.add_argument("--format", choices=["auto", "text", "html"], default="auto")
     ask.add_argument("--check")

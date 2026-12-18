@@ -150,22 +150,40 @@ def openjev_status(*, install: bool = False) -> str:
 
 
 def _score(prompt, labels):
-    data = _post_json(
-        API + "generate",
-        dict(
-            model=MODEL,
-            raw=True,
-            stream=False,
-            keep_alive="2m",
-            prompt="<|im_start|>user\n"
-            + prompt
-            + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-            logprobs=True,
-            top_logprobs=20,
-            options=dict(temperature=0, num_ctx=4096, num_predict=1),
-        ),
-        timeout=90,
+    from .submission import current
+
+    payload = dict(
+        model=MODEL,
+        raw=True,
+        stream=False,
+        keep_alive="2m",
+        prompt="<|im_start|>user\n"
+        + prompt
+        + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        logprobs=True,
+        top_logprobs=20,
+        options=dict(temperature=0, num_ctx=4096, num_predict=1),
     )
+    session = current.get()
+    if session:
+        session.charge()
+        session.event("send", role={"kind": "classifier"}, call="classifier", payload=payload)
+    try:
+        data = _post_json(
+            API + "generate", payload, timeout=min(90, session.remaining() or 90) if session else 90
+        )
+    except Exception as exc:
+        if session:
+            session.event("transport_error", call="classifier", error=type(exc).__name__)
+        raise
+    if session:
+        session.event(
+            "receive",
+            call="classifier",
+            model=data.get("model"),
+            content=data.get("response"),
+            tokens=data.get("eval_count"),
+        )
     if data["model"] != MODEL or not data["done"] or data["prompt_eval_count"] >= 4095:
         return "", None
     scores = {t["token"]: t["logprob"] for t in data["logprobs"][0]["top_logprobs"]}

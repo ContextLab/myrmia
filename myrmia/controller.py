@@ -665,6 +665,11 @@ class Controller:
 
             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
         if worker_row["kind"] == "openai":
+            from . import submission
+
+            attempt = self.store.get_attempt(attempt_id)
+            if attempt:
+                submission.prepare(req, self.store, attempt)
             if req.meta.get("budget"):
 
                 def record_usage(usage, evidence, rendered):
@@ -687,9 +692,11 @@ class Controller:
             req.meta["next_round"] = lambda: self.store.next_round(
                 attempt_id, worker.est_cost_per_call, lookup=req.meta.get("lookup_round", False)
             )
-            if req.lookup:
+            if req.lookup or req.meta.get("exchange"):
                 req.meta["lookups"] = self.store.offer_lookups(
-                    attempt_id, req.meta["run_id"], 1 if req.meta["section"] else 3
+                    attempt_id,
+                    attempt["run_id"],
+                    1 if req.meta.get("section") else (8 if req.meta.get("exchange") else 3),
                 )
             req.meta["stopped"] = lambda: (
                 self._closed(req.meta["run_id"], req.meta["task_id"])
@@ -1359,7 +1366,7 @@ class Controller:
             prompt=prompt,
             max_output_tokens=512 if task["context_window"] else 1024,
             timeout_s=120,
-            meta=review_meta,
+            meta=dict(review_meta, document_window=task["context_window"]),
         )
         if not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
@@ -1372,6 +1379,8 @@ class Controller:
         except Exception as exc:
             self.store.mark_attempt_failed(attempt_id, str(exc))
             return False, str(exc)
+        finally:
+            self.store.release_lookups(attempt_id)
         if result is None or not result.ok:
             error = result.error if result else "no result"
             self.store.mark_attempt_failed(attempt_id, error)

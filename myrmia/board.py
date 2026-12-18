@@ -21,6 +21,8 @@ from . import (
     pages,
     openjev,
     planning,
+    submission,
+    project,
     review,
     servers,
 )
@@ -266,6 +268,130 @@ def feedback_run(store, worker, *, paced, max_calls=18):
     return submit_feedback(store, paced=paced, worker=worker, max_calls=max_calls)
 
 
+def _capture(session, body, files, directory=None):
+    if directory is not None or body.get("project"):
+        if files or body.get("mode") == "page":
+            raise ValueError("Choose a single folder or text files")
+        session.capture(
+            project.directory(directory, session.store.state_dir)
+            if directory is not None
+            else project.uploaded(body["project"])
+        )
+        if not session.files:
+            raise ValueError("Select a nonempty project")
+    elif files:
+        rows = []
+        for file in files:
+            name = component(file["name"])
+            data = file["content"].encode()
+            if b"\0" in data or data.startswith(b"%PDF-"):
+                raise ValueError("Use UTF-8 text or select a project folder")
+            rows.append((name, data))
+        if sum(len(raw) for _, raw in rows) > 12_000_000:
+            raise ValueError("Choose up to 12 MB of text documents.")
+        session.capture(rows)
+
+
+def draft(controller, body, *, directory=None):
+    goal = body.get("goal")
+    with submission.intake(controller.store, "draft", goal, worker=body.get("worker")) as session:
+        # Older clients supplied only a flag or filenames to suppress advice.
+        files = body.get("attachments", [])
+        if (
+            "attachments" not in body
+            and body.get("files")
+            and all(isinstance(f, dict) and "name" in f for f in body["files"])
+        ):
+            files = body["files"]
+        _capture(session, body, files, directory)
+        session.limits(*limits(body))
+        row = selected_worker(controller, body)
+        session.event(
+            "selected",
+            worker=row["id"],
+            model=row["model"],
+            provider=row["provider"],
+            allow_cloud=body.get("allow_cloud"),
+        )
+        session.inherit(body.get("draft_id"), True)
+        session.minimum = 0
+        advice = None
+        if (
+            not row["provider"]
+            and row["endpoint"] in ("http://127.0.0.1:11434/v1", "http://127.0.0.1:1234/v1")
+            and isinstance(goal, str)
+            and 0 < len(goal.strip()) <= 16000
+            and not session.files
+            and not body.get("files")
+            and not body.get("skip_advice")
+            and (session.limit is None or session.limit >= 2)
+        ):
+            with controller.inference_slots:
+                label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
+            if attempted:
+                if not session.used:
+                    session.charge()
+                advice = "One writer" if openjev.direct(label, score) else "Let the planner decide"
+        with controller.inference_slots:
+            result = planning.draft(row, goal)
+        if advice:
+            if advice == "One writer":
+                result["subtasks"] = []
+            result["openjev"] = advice
+        session.event("draft", fields=result)
+        session.finish("draft")
+        if body.get("trace"):
+            result.update(submission_id=session.id, planning_calls=session.used)
+        return result
+
+
+def observed_submit(controller, body, preview=False, **kwargs):
+    store = controller.store
+    with submission.intake(
+        store,
+        "preview" if preview else "submit",
+        body.get("goal"),
+        **{
+            k: body.get(k)
+            for k in (
+                "worker",
+                "check",
+                "instructions",
+                "title",
+                "subtasks",
+                "draft_id",
+                "mode",
+                "max_calls",
+                "deadline",
+            )
+        },
+    ) as session:
+        _capture(session, body, body.get("files"))
+        calls, seconds = limits(body)
+        session.limits(calls, seconds)
+        session.inherit(body.get("draft_id"), False)
+        if calls is not None:
+            calls -= session.used
+            if calls < 1:
+                raise ValueError("No calls remain after planning")
+        data = dict(body, max_calls=calls, deadline=session.remaining())
+        if preview:
+            result = submit(controller, data, True, **kwargs)
+            result["minimum"] += session.used
+            session.event("preview", estimate=result)
+            session.finish("preview")
+        else:
+            with store.atomic():
+                if key := body.get("draft_id"):
+                    prior = submission.load(store, key)
+                    if prior.row["status"] != "draft":
+                        raise ValueError("Draft already used")
+                    prior.finish("accepted")
+                result = submit(controller, data, **kwargs)
+                session.finish("linked", result["run_id"])
+        return result
+
+
 def change(controller, path, body):
     store = controller.store
     if path == "/api/find":
@@ -309,32 +435,14 @@ def change(controller, path, body):
     if path == "/api/demo":
         return {"run_id": submit_demo(store, paced=True, max_calls=3 if body.get("limited") else 8)}
     if path == "/api/draft":
-        row = selected_worker(controller, body)
-        goal = body["goal"]
-        advice = None
-        if (
-            not row["provider"]
-            and row["endpoint"] in ("http://127.0.0.1:11434/v1", "http://127.0.0.1:1234/v1")
-            and isinstance(goal, str)
-            and 0 < len(goal.strip()) <= 16000
-            and not body.get("files")
-            and not body.get("skip_advice")
-        ):
-            with controller.inference_slots:
-                label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
-            if attempted:
-                advice = "One writer" if openjev.direct(label, score) else "Let the planner decide"
-        with controller.inference_slots:
-            result = planning.draft(row, goal)
-        if advice:
-            if advice == "One writer":
-                result["subtasks"] = []
-            result["openjev"] = advice
-        return result
-    if path == "/api/document-plan":
-        return submit(controller, body, preview=True)
-    if path == "/api/submit":
-        return submit(controller, body)
+        return draft(controller, body)
+    if path in ("/api/document-plan", "/api/submit"):
+        return observed_submit(controller, body, preview=path.endswith("document-plan"))
+    if path == "/api/submission":
+        item = submission.load(store, body["key"])
+        if not item:
+            raise ValueError("Unknown submission")
+        return item.trace()
     if path == "/api/continue":
         controller.continue_run(
             body["run_id"],
@@ -787,9 +895,8 @@ class Handler(BaseHTTPRequestHandler):
                 source = exact.chunks(self.rfile, length - len(header))
                 hits = exact.matches(options["name"], source, options["query"])
                 return self.send(exact.result_page(hits, options.get("skip", 0)))
-            if (
-                self.headers.get_content_type() != "application/json"
-                or not 0 < length <= 32_000_000
+            if self.headers.get_content_type() != "application/json" or not 0 < length <= (
+                96_000_000 if self.path in ("/api/submit", "/api/draft") else 32_000_000
             ):
                 raise ValueError("Use a JSON request under 32 MB")
             body = json.loads(self.rfile.read(length))
@@ -816,7 +923,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = change(self.controller, self.path, body)
         except (KeyError, ValueError, OSError, TypeError, AttributeError, OverflowError) as exc:
-            self.send({"error": str(exc)}, code=400)
+            error = {"error": str(exc)}
+            if hasattr(exc, "submission_id"):
+                error["submission_id"] = exc.submission_id
+                submission.load(self.controller.store, exc.submission_id).event(
+                    "http_error", status=400
+                )
+            self.send(error, code=400)
         except Exception:
             logging.exception("Board action failed")
             self.send({"error": "Controller error. Check the server log."}, code=500)

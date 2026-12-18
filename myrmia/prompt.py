@@ -8,7 +8,7 @@ from pathlib import Path
 from collections.abc import Mapping
 from os import PathLike
 
-from . import board, openjev, planning, webplan
+from . import board, openjev, planning, webplan, submission, project as projects
 from .api import Client, Job, LM_STUDIO, OLLAMA
 from .documents import DocumentOptions
 from .routing import Router
@@ -85,10 +85,23 @@ def web_parts(prompt):
     ]
 
 
-def complete(
+def complete(client, prompt, *, project=None, **options):
+    with submission.intake(
+        client._store,
+        "ask",
+        prompt,
+        **{k: v for k, v in options.items() if k not in ("files", "router", "page_data")},
+        has_project=project is not None,
+    ) as session:
+        return _complete(client, prompt, session=session, project=project, **options)
+
+
+def _complete(
     client,
     prompt,
     *,
+    session,
+    project,
     worker,
     files,
     check,
@@ -121,6 +134,12 @@ def complete(
         raise ValueError("Use page_data with an HTML prompt and no document inputs")
     encoded = webplan.encode_data(page_data) if page_data is not None else None
     name = "index.html" if page else "response.txt"
+    if project is not None and (page or files):
+        raise ValueError("Use a project directory alone for a text answer")
+    if project is not None:
+        session.capture(projects.directory(project, client._store.state_dir))
+        if not session.files:
+            raise ValueError("Choose a nonempty project")
     decision = None
     if router is not None:
         if worker is not None or not isinstance(router, Router):
@@ -131,7 +150,7 @@ def complete(
         plan = plan and decision.route.plan
     job = Job(
         prompt,
-        worker if worker is not None else local_default(client),
+        worker if worker is not None else "",
         check or prompt,
         files={} if files is None else files,
         title=prompt.strip().splitlines()[0][:80],
@@ -141,8 +160,22 @@ def complete(
         documents=DocumentOptions() if documents is None else documents,
     )
     body = job._body()
-    board.limits(body)
+    if job.files:
+        session.capture((f["name"], f["content"].encode()) for f in body["files"])
+    session.limits(*board.limits(body))
+    if worker is None:
+        from dataclasses import replace
+
+        job = replace(job, worker=local_default(client))
+        body["worker"] = job.worker
     selected = board.selected_worker(client._controller, body)
+    session.event(
+        "selected",
+        worker=job.worker,
+        model=selected["model"],
+        provider=selected["provider"],
+        allow_cloud=allow_cloud,
+    )
     if any(
         f["name"].casefold() == name or f["name"].casefold().startswith("child-")
         for f in body["files"]
@@ -151,16 +184,19 @@ def complete(
     # Reuse attachment validation and the document scheduler's estimate before any inference.
     minimum = 2
     if job.files:
-        minimum = client.preview(job)["minimum"]
+        estimate = client.preview(job)
+        session.event("preview", estimate=estimate)
+        minimum = estimate["minimum"]
     if page:
         minimum += 1  # A browser judgment follows the action plan.
     if max_calls is not None and max_calls < minimum:
         raise ValueError(f"Allow at least {minimum} calls for generation and review")
+    session.minimum = minimum
     assessment = None
     if (
         plan
         and not page
-        and not job.files
+        and not session.files
         and router is None
         and not selected["provider"]
         and selected["endpoint"] in {OLLAMA, LM_STUDIO}
@@ -169,6 +205,8 @@ def complete(
         with client._controller.inference_slots:
             label, score, attempted = openjev.assess(prompt)
         if attempted:
+            if not session.used:
+                session.charge()
             if max_calls is not None:
                 body["max_calls"] -= 1
                 max_calls -= 1
@@ -196,20 +234,30 @@ def complete(
             draft = planning.draft(selected, prompt, text_only=True)
         # A draft may propose text, never authority, shell commands or higher limits.
         if max_calls is not None:
-            body["max_calls"] -= 1
+            body["max_calls"] = session.limit - session.used
+        session.event("draft", fields=draft)
         draft = draft or {"title": job.title, "subtasks": []}
         body["title"] = draft["title"]
         if draft["subtasks"] and (
-            max_calls is None or max_calls > minimum + 2 * len(draft["subtasks"])
+            max_calls is None or body["max_calls"] >= minimum + 2 * len(draft["subtasks"])
         ):
             body["subtasks"] = draft["subtasks"]
             body["instructions"] = (
                 "Use the independent analyses as notes. Return the answer in the user's requested format."
             )
+    session.event(
+        "assignment",
+        fields={
+            k: body.get(k)
+            for k in ("title", "check", "instructions", "subtasks", "worker", "max_calls")
+        },
+    )
     with client._store.atomic():
+        body["deadline"] = session.remaining()
         rid = board.submit(client._controller, body, options=job.documents, reply_name=name)[
             "run_id"
         ]
+        session.finish("linked", rid)
         if assessment:
             client._store.log_event(
                 rid, client._store.get_run(rid)["root_task_id"], "openjev", assessment
@@ -255,6 +303,7 @@ def ask(
     state_dir: str | PathLike | None = None,
     worker: str | None = None,
     files: Mapping[str, str] | None = None,
+    project: str | PathLike | None = None,
     check: str | None = None,
     format: str = "auto",
     max_calls: int | None = 16,
@@ -275,6 +324,7 @@ def ask(
             prompt,
             worker=worker,
             files=files,
+            project=project,
             check=check,
             format=format,
             max_calls=max_calls,

@@ -69,6 +69,13 @@ class DocumentOptions:
 def context(worker):
     """Prefer the active server window. An advertised model maximum can be much larger."""
     endpoint = (worker.get("endpoint") or "").replace("http://localhost:", "http://127.0.0.1:")
+    from .submission import current
+
+    def report(size, method):
+        if session := current.get():
+            session.event("window", source=method, window=size)
+        return size
+
     try:
         if endpoint == "http://127.0.0.1:1234/v1":
             models = _get_json(endpoint[:-3] + "/api/v1/models", timeout=3)["models"]
@@ -78,11 +85,28 @@ def context(worker):
                         instance["config"]["context_length"]
                         for instance in model["loaded_instances"]
                     ]
-                    return min(loaded or [DEFAULT_CONTEXT, model["max_context_length"]])
+                    return report(
+                        min(loaded or [DEFAULT_CONTEXT, model["max_context_length"]]),
+                        "LM Studio" if loaded else "LM Studio fallback",
+                    )
         if endpoint == "http://127.0.0.1:11434/v1":
             for model in _get_json(endpoint[:-3] + "/api/ps", timeout=3)["models"]:
                 if model["name"] == worker["model"]:
-                    return int(model["context_length"])
+                    return report(int(model["context_length"]), "Ollama")
+        if (
+            not worker.get("provider")
+            and endpoint.startswith("http://127.0.0.1:")
+            and endpoint.endswith("/v1")
+            and endpoint not in ("http://127.0.0.1:11434/v1", "http://127.0.0.1:1234/v1")
+        ):
+            props = _get_json(endpoint[:-3] + "/props", timeout=2)
+            size = props["default_generation_settings"]["n_ctx"]
+            if (
+                props.get("model_alias") == worker["model"]
+                and type(size) is int
+                and 1024 <= size <= 10_000_000
+            ):
+                return report(size, "llama.cpp /props")
         if worker["provider"] == "ssh":
             from .servers import ssh_json
 
@@ -97,7 +121,7 @@ def context(worker):
                     return int(row["context_length"])
     except (OSError, KeyError, TypeError, ValueError):
         pass
-    return DEFAULT_CONTEXT
+    return report(DEFAULT_CONTEXT, "fallback")
 
 
 def sections(text, budget, overlap=512):
@@ -179,6 +203,19 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
     options = options or DocumentOptions()
     window = window or options.context or context(worker)
     budget = min(options.section_bytes, window - 1536 - overhead)
+    from .submission import current
+
+    if session := current.get():
+        session.event(
+            "document_estimate",
+            window=window,
+            goal_bytes=len(goal.encode()),
+            check_bytes=len((check or "").encode()),
+            reserve=1536,
+            budget=budget,
+            minimum=1100,
+            total=total,
+        )
     if total <= min(budget, 7900):
         return None
     if budget < 1100:

@@ -1,8 +1,9 @@
-"""Draft editable run fields with a single, tool-free call before submission."""
+"""Draft editable run fields from the request and authorized project context."""
 
 import json
 import re
 
+from .submission import current
 from .workers import WorkerRequest, worker_from_row
 
 PROMPT = """Draft a small, testable work order. Do not solve or execute the request.
@@ -10,7 +11,8 @@ Return only one JSON object with these fields:
 {"title":"short project name","instructions":"concrete delivery instructions",
 "check":"observable acceptance criteria","subtasks":[],"max_calls":6,"minutes":10}
 The original goal will be included verbatim. Preserve its constraints. Avoid adding features.
-Specify the output format and how to use it. For a self-contained web app request a
+A question requires an answer. Do not turn it into software, invent example data or
+assume relationships absent from the evidence. Only for an explicitly requested web app, request a
 "single HTML page" named index.html. Myrmia saves it as index.html, so use that name
 in both the instructions and checks. Start an interactive check with "Test in a browser".
 Keep instructions and checks concise. Put each step on its own line. Include
@@ -49,15 +51,18 @@ def draft(worker, goal, *, text_only=False):
     if not isinstance(goal, str) or not 0 < len(goal.strip()) <= 16000:
         raise ValueError("Enter a goal of up to 16,000 characters to draft a run.")
     goal = goal.strip()
-    result = worker_from_row(worker).run(
-        WorkerRequest(
-            prompt=goal,
-            system=TEXT_PLAN if text_only else PROMPT,
-            max_output_tokens=1800,
-            timeout_s=90,
-            temperature=0 if text_only else 0.2,
-        )
+    request = WorkerRequest(
+        prompt=goal,
+        system=TEXT_PLAN if text_only else PROMPT,
+        max_output_tokens=1800,
+        timeout_s=90,
+        temperature=0 if text_only else 0.2,
     )
+    if session := current.get():
+        if session.files:
+            request.system += "\nUse the supplied originals. Distinguish missing information from unread files. Identify unresolved scope. Do not invent a different deliverable."
+        session.attach(request, dict(kind="draft", worker=worker["id"]), planning=True)
+    result = worker_from_row(worker).run(request)
     if not result.ok:
         raise ValueError(result.error)
     try:

@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import board, cloud, library, ssh
+from . import board, cloud, library, ssh, submission, project as projects
 from .cli import default_state_dir
 from .controller import Controller, parse_duration
 from .demo import submit_demo
@@ -96,6 +96,10 @@ class Run:
     def status(self) -> str:
         """Current status, including running, completed, failed, halted or needs_test."""
         return self._client._store.get_run(self.id)["status"]
+
+    def submission_trace(self) -> dict:
+        """Return the local submission and call history for an ordinary request."""
+        return self._client.trace(self.id)
 
     def snapshot(self) -> dict:
         """Read the run, tasks, attempts, guidance and chronological events as dictionaries."""
@@ -364,6 +368,26 @@ class Client:
             raise KeyError(run_id)
         return Run(self, run_id)
 
+    def submissions(self) -> list[dict]:
+        """Include stopped requests and drafts that never became runs."""
+        return submission.listing(self._store)
+
+    def trace(self, key: str) -> dict:
+        """Open private local evidence by submission or run ID."""
+        s = submission.load(self._store, key)
+        if s is None:
+            raise ValueError("Unknown submission or legacy run")
+        return s.trace()
+
+    def original(self, key: str, path: str) -> bytes:
+        """Return archived input bytes for a relative name, even after restart."""
+        s = submission.load(self._store, key)
+        if s:
+            for entry in s.files:
+                if path == entry["path"]:
+                    return projects.read(s.root, entry)
+        raise ValueError("Unknown submission input")
+
     def runs(self) -> list[dict]:
         """List runs in creation order, including limits, charges and errors."""
         return self._store.list_runs()
@@ -392,7 +416,7 @@ class Client:
         if type(goal) is str:
             from .task_edition import stage
 
-            return stage(self.complete_reader,goal,documents,project=project,**options)
+            return stage(self.complete_reader, goal, documents, project=project, **options)
         from .task_query import instruction
 
         return self.stage_task(
@@ -435,6 +459,7 @@ class Client:
         *,
         worker: str | None = None,
         files: Mapping[str, str] | None = None,
+        project: str | os.PathLike | None = None,
         check: str | None = None,
         format: str = "auto",
         max_calls: int | None = 16,
@@ -458,8 +483,8 @@ class Client:
         up to three JavaScript functions. Supply page_data as a mapping of global
         variable names to JSON values for HTML without files. All values are
         embedded in the page. Browser review may transmit visible values to the worker.
-        The call limit includes local OpenJev planning and any text draft. The deadline covers the run
-        following that draft. None removes either limit.
+        The call limit includes local OpenJev planning and any text draft. The deadline includes planning. Use project for a local directory
+        with nested text and binary originals. None removes either limit.
         """
         from .prompt import complete
 
@@ -468,6 +493,7 @@ class Client:
             prompt,
             worker=worker,
             files=files,
+            project=project,
             check=check,
             format=format,
             max_calls=max_calls,
@@ -479,9 +505,20 @@ class Client:
             page_data=page_data,
         )
 
-    def draft(self, goal: str, worker: str, *, allow_cloud: bool = False) -> dict:
+    def draft(
+        self, goal: str, worker: str, *, allow_cloud: bool = False, files=None, project=None
+    ) -> dict:
         """Draft editable fields outside the run limit. Local drafts can use OpenJev first."""
-        fields = self._change("draft", worker=worker, goal=goal, allow_cloud=allow_cloud)
+        fields = board.draft(
+            self._controller,
+            dict(
+                worker=worker,
+                goal=goal,
+                allow_cloud=allow_cloud,
+                attachments=[dict(name=k, content=v) for k, v in (files or {}).items()],
+            ),
+            directory=project,
+        )
         fields.pop("openjev", None)  # The board displays advice separately from Job fields.
         return fields
 
@@ -492,7 +529,8 @@ class Client:
             and row["kind"] == "scripted"
             and row["model"] in self._controller.scripted_responders
         )
-        return board.submit(
+        submit = board.submit if preview or scripted else board.observed_submit
+        return submit(
             self._controller, job._body(), preview=preview, options=job.documents, scripted=scripted
         )
 

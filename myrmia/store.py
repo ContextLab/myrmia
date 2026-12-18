@@ -17,6 +17,13 @@ from decimal import Decimal
 from . import pages
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS submissions (
+    id TEXT PRIMARY KEY, run_id TEXT UNIQUE, created REAL, status TEXT, request TEXT, files TEXT
+);
+CREATE TABLE IF NOT EXISTS submission_events (
+    id INTEGER PRIMARY KEY, submission TEXT REFERENCES submissions(id), ts REAL, kind TEXT, data TEXT
+);
+CREATE INDEX IF NOT EXISTS submission_history ON submission_events(submission,id);
 CREATE TABLE IF NOT EXISTS runs (
     id TEXT PRIMARY KEY,
     goal TEXT NOT NULL,
@@ -720,7 +727,10 @@ class Store:
             if (
                 attempt["status"] != ATTEMPT_DISPATCHED
                 or run["status"] != RUN_ACTIVE
-                or task["status"] != TASK_RUNNING
+                or (
+                    task["status"] != TASK_RUNNING
+                    and not (task["status"] == TASK_CHECKING and attempt["kind"] == "verify")
+                )
                 or (run["deadline"] and time.time() >= run["deadline"])
             ):
                 return False

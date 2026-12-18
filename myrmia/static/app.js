@@ -42,7 +42,11 @@ async function api(path, body) {
       : {},
   );
   const data = await response.json();
-  if (!response.ok) throw Error(data.error || "Request failed");
+  if (!response.ok) {
+    const error = Error(data.error || "Request failed");
+    error.submission = data.submission_id;
+    throw error;
+  }
   return data;
 }
 function countdown() {
@@ -317,6 +321,7 @@ function dialog(title, body, label, handler) {
       await refresh();
     } catch (err) {
       $(".error").textContent = err.message;
+      traceLink(e.target, err.submission);
     } finally {
       submit.disabled = false;
     }
@@ -353,6 +358,68 @@ function readLimits(data) {
   data.allow_cloud = data.allow_cloud === "on";
   return data;
 }
+async function attachments(form) {
+  const fields = form.elements;
+  const folder = [...fields.folder.files];
+  const files = [...fields.files.files];
+  if (folder.length && files.length) throw Error("Choose a folder or text files.");
+  if (folder.length) {
+    if (folder.length > 4096 || folder.reduce((n, f) => n + f.size, 0) > 64000000)
+      throw Error("Choose up to 4096 files and 64 MB per folder.");
+    const project = [];
+    for (const file of folder) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 16384)
+        binary += String.fromCharCode(...bytes.subarray(i, i + 16384));
+      project.push({
+        path: file.webkitRelativePath.split("/").slice(1).join("/"),
+        data: btoa(binary),
+      });
+    }
+    return { files: [], project };
+  }
+  if (files.reduce((n, f) => n + f.size, 0) > 12000000)
+    throw Error("Choose up to 12 MB of text files.");
+  return { files: await Promise.all(files.map(async (f) => {
+    let content;
+    try {
+      content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer());
+    } catch {
+      throw Error("Choose a UTF-8 text document for " + f.name);
+    }
+    if (content.includes("\0") || content.startsWith("%PDF-"))
+      throw Error("Use a project folder for " + f.name + ".");
+    return { name: f.name, content };
+  })) };
+}
+
+function traceLink(form, key) {
+  const panel = form.querySelector("#draft-trace");
+  if (!panel || !key) return;
+  panel.hidden = false;
+  panel.ontoggle = async () => {
+    if (!panel.open) return;
+    const output = panel.querySelector("section");
+    try {
+      const trace = await api("submission", { key });
+      output.replaceChildren();
+      for (const item of [{kind:"Request", ...trace.request}, {kind:"Files", entries:trace.files}, ...trace.events]) {
+        const row = document.createElement("details");
+        const label = document.createElement("summary");
+        label.textContent = [item.kind, item.data?.role?.kind, item.data?.finish].filter(Boolean).join(" · ");
+        const pre = document.createElement("pre");
+        pre.textContent = JSON.stringify(item, null, 2);
+        row.append(label, pre);
+        output.append(row);
+      }
+    } catch (error) {
+      output.textContent = error.message;
+    }
+  };
+  if (panel.open) panel.ontoggle();
+}
+
 function newRun(preferredWorker) {
   const eligible = state.workers
     .filter((w) => w.enabled && (w.local || w.provider))
@@ -368,6 +435,7 @@ function newRun(preferredWorker) {
  <button type="button" id="draft">Draft run</button>
  <span id="draft-cost"></span>
  <p id="draft-status" role="status"></p>
+ <details hidden id="draft-trace"><summary>Inspect local draft calls</summary><section></section></details>
  </section>
  <label>Title<input name="title" required maxlength="90" placeholder="Feedback triage"></label>
  <label>Instructions<textarea name="instructions" rows="3" placeholder="How should the worker approach the goal?"></textarea></label>
@@ -379,7 +447,9 @@ function newRun(preferredWorker) {
  <div id="parts"></div><button type="button" data-action="part">＋ Add subtask</button></details>
  <label hidden id="file-target">Output filename<input name="filename" placeholder="report.csv"></label>
  <label><span id="criterion">What should the reviewer check?</span><textarea name="check" required rows="2" placeholder="What would a correct result look like?"></textarea></label>
- <label id="attachments">Text files · optional<input type="file" multiple name="files"></label><p id="document-note" role="status"></p>
+ <section id="attachments"><label>Text files · optional<input type="file" multiple name="files"></label>
+ <label>Or a project folder<input type="file" name="folder" webkitdirectory multiple></label>
+ <small>Choose only material this worker may read. All selected files are saved locally. Binary files are archived without interpretation.</small></section><p id="document-note" role="status"></p>
  <details hidden id="page-options"><summary>Reading strategy</summary>
  <label class="consent"><input type="checkbox" name="paged"><span>Use the experimental paged reader. Reread split passages after combining findings.</span></label>
  <label>Evidence share (%)<input name="evidence_percent" type="number" min="1" max="100" value="60"></label>
@@ -402,25 +472,12 @@ function newRun(preferredWorker) {
  <div class="actions"><button type="button" data-action="demo">Run demo</button><button type="button" data-action="limited">Try a 3-call limit</button></div></section>`,
     eligible.length ? "Start run" : null,
     async (data, form) => {
-      const files =
-        data.mode === "page" ? [] : Array.from(form.elements.files.files);
-      if (files.reduce((n, f) => n + f.size, 0) > 12000000)
-        throw Error("Choose up to 12 MB of text files.");
-      data.files = await Promise.all(
-        files.map(async (f) => {
-          let content;
-          try {
-            content = new TextDecoder("utf-8", { fatal: true }).decode(
-              await f.arrayBuffer(),
-            );
-          } catch {
-            throw Error("Choose a UTF-8 text document for " + f.name);
-          }
-          if (content.includes("\0") || content.startsWith("%PDF-"))
-            throw Error("Convert " + f.name + " to plain text first.");
-          return { name: f.name, content };
-        }),
-      );
+      const input = await attachments(form);
+      delete data.folder;
+      Object.assign(data, input);
+      const files = input.files;
+      if (form.dataset.draft) data.draft_id = form.dataset.draft;
+      if (form.dataset.stale) throw Error("Inputs changed. Draft again before starting.");
       data.subtasks =
         data.mode === "page"
           ? []
@@ -476,6 +533,12 @@ function newRun(preferredWorker) {
     if (eligible.some((w) => w.id === preferredWorker))
       select.value = preferredWorker;
     setupLimits(form);
+    form.elements.folder.onchange = () => {
+      const files = [...form.elements.folder.files];
+      $("#document-note").textContent = files.length
+        ? files.length + " files · " + files.reduce((n, f) => n + f.size, 0).toLocaleString() + " bytes"
+        : "";
+    };
     form.elements.files.onchange = () => {
       const files = Array.from(form.elements.files.files);
       $("#page-options").hidden = !files.length;
@@ -520,7 +583,7 @@ function newRun(preferredWorker) {
       notice.hidden = true;
       if (
         e.target.value === "page" &&
-        (form.elements.files.files.length || form.querySelector(".part"))
+        (form.elements.files.files.length || form.elements.folder.files.length || form.querySelector(".part"))
       ) {
         e.target.value = mode;
         notice.textContent =
@@ -575,12 +638,14 @@ function setupPlanner(form, workers) {
   const edited = new Set();
   let request = 0;
   function track(e) {
-    if (e.target === fields.goal || e.target === fields.worker) {
+    if ([fields.goal, fields.worker, fields.folder, fields.files, fields.allow_cloud].includes(e.target)) {
+      if (e.target !== fields.allow_cloud && form.dataset.draft) form.dataset.stale = "true";
+      if ([fields.folder, fields.files].includes(e.target)) fields.allow_cloud.checked = false;
       request++;
       if (button.disabled)
         status.textContent =
           "Draft discarded because the goal or worker changed.";
-      else status.textContent = "";
+      else status.textContent = form.dataset.stale ? "Inputs changed. Draft again before starting." : "";
       button.disabled = submit.disabled = false;
     } else if (e.target.closest(".subtasks")) edited.add("subtasks");
     else if (e.target !== fields.check || fields.mode.value !== "exact")
@@ -602,6 +667,8 @@ function setupPlanner(form, workers) {
       e.relatedTarget?.form === form &&
       e.relatedTarget.matches("input,textarea,select") &&
       e.relatedTarget !== fields.worker &&
+      e.relatedTarget.type !== "file" &&
+      !fields.files.files.length && !fields.folder.files.length &&
       workers.some(
         (w) => w.id === fields.worker.value && w.local && !w.provider,
       ) &&
@@ -615,8 +682,8 @@ function setupPlanner(form, workers) {
   button.onclick = () => draft(false);
   async function draft(automatic) {
     if (!fields.goal.reportValidity()) return;
-    const goal = fields.goal.value.trim();
-    if (!goal) return fields.goal.focus();
+    const goal = fields.goal.value;
+    if (!goal.trim()) return fields.goal.focus();
     requested = true;
     const worker = workers.find((w) => w.id === fields.worker.value);
     const id = ++request;
@@ -624,7 +691,18 @@ function setupPlanner(form, workers) {
     button.disabled = submit.disabled = true;
     status.textContent = "Drafting with " + worker.name + "…";
     try {
+      const input = await attachments(form);
+      if (!current()) return;
+      const hasFiles = input.files.length || input.project;
+      if (worker.provider && hasFiles && !fields.allow_cloud.checked)
+        throw Error("Confirm sharing files with the selected worker before drafting.");
       const plan = await api("draft", {
+        trace: true,
+        draft_id: form.dataset.stale ? undefined : form.dataset.draft,
+        max_calls: fields.unlimited.checked ? null : fields.max_calls.value,
+        deadline: fields.untimed.checked ? null : fields.deadline.value,
+        project: input.project,
+        attachments: input.files,
         worker: worker.id,
         goal,
         allow_cloud: !!worker.provider,
@@ -633,7 +711,10 @@ function setupPlanner(form, workers) {
           fields.mode.value !== "review" || !!fields.files?.files?.length,
       });
       if (!current()) return;
-      for (const name of ["title", "instructions", "check", "deadline"]) {
+      form.dataset.draft = plan.submission_id;
+      delete form.dataset.stale;
+      traceLink(form, plan.submission_id);
+      for (const name of ["title", "instructions", "check"]) {
         if (
           edited.has(name) ||
           (name === "check" && fields.mode.value === "exact")
@@ -647,18 +728,13 @@ function setupPlanner(form, workers) {
         $(".subtasks").open = !!plan.subtasks.length;
       }
       updateLimit();
-      if (!edited.has("max_calls"))
-        fields.max_calls.value = Math.max(
-          +fields.max_calls.min,
-          plan.max_calls,
-        );
       for (const field of [fields.instructions, fields.check]) {
         field.style.height = "auto";
         field.style.height = Math.min(245, field.scrollHeight + 4) + "px";
       }
       status.textContent =
         (plan.openjev ? "OpenJev · " + plan.openjev + ". " : "") +
-        "Review the draft before starting. Your edits are preserved.";
+        "Review the draft before starting. Your edits are preserved. Planning calls used · " + plan.planning_calls;
       button.textContent =
         worker.provider === "ssh"
           ? "Redraft · SSH"
@@ -668,7 +744,10 @@ function setupPlanner(form, workers) {
       if (document.activeElement === button)
         status.scrollIntoView({ block: "nearest" });
     } catch (error) {
-      if (current()) status.textContent = error.message;
+      if (current()) {
+        status.textContent = error.message;
+        traceLink(form, error.submission);
+      }
     } finally {
       if (id === request) button.disabled = submit.disabled = false;
     }
@@ -677,19 +756,19 @@ function setupPlanner(form, workers) {
     if (worker.provider === "ssh") {
       button.textContent = "Draft run · SSH";
       $("#draft-cost").textContent =
-        "Send only the goal to " +
+        "Send the goal and selected sources to " +
         worker.endpoint +
-        " for one remote call outside the run limit.";
+        ". Draft calls count toward the limit.";
       return;
     }
     button.textContent = worker.provider
       ? "Draft run · paid call"
       : "Draft run";
     $("#draft-cost").textContent = worker.provider
-      ? "Send only the goal to " +
+      ? "Send the goal and selected sources to " +
         worker.endpoint +
-        " for one billable call outside the run limit."
-      : "Local drafts run outside the call limit. OpenJev may download 5.6 GB on first use (CC BY-NC 4.0).";
+        ". Drafts and additional pages are billable."
+      : "Draft calls and elapsed time count toward the run limits. OpenJev may download 5.6 GB on first use (CC BY-NC 4.0).";
   };
 }
 function addPart(part = {}) {

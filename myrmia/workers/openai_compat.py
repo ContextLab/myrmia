@@ -7,6 +7,7 @@ runtime handles Metal/CUDA.
 """
 
 import json
+import uuid
 import os
 import re
 import time
@@ -306,11 +307,31 @@ class OpenAICompatWorker(Worker):
             payload["tools"] = FILE_TOOLS
             payload["tool_choice"] = "auto"
 
+        record = request.meta.get("record")
+        exchange = request.meta.get("exchange")
+        original = list(messages)
+        project_window = request.meta.get("project_window")
+        project_pages = []
+        base_evidence = evidence_tokens
+        output_key = "max_completion_tokens" if self.provider == "openai" else "max_tokens"
         wrote_file = False
         rounds = 0
         calls = 0
         last_error = ""
         while True:
+            if project_window and not budget:
+                # Reserve chat framing and output after all context and tools have been assembled.
+                used = sum(len(str(m["content"]).encode()) + 48 for m in messages)
+                if "tools" in payload:
+                    used += len(json.dumps(payload["tools"]).encode())
+                remaining_output = project_window - used - 144
+                if remaining_output < 128:
+                    return WorkerResult(
+                        ok=False,
+                        error="Project context cannot fit with reply reserve",
+                        meta={"retryable": False},
+                    )
+                payload[output_key] = min(token_limit, remaining_output)
             if budget:
                 try:
                     if use_tools or image:
@@ -324,6 +345,16 @@ class OpenAICompatWorker(Worker):
                     ok=False, error="Tool loop stopped by run limits", meta={"retryable": False}
                 )
             request.meta["lookup_round"] = False
+            if charge := request.meta.get("charge"):
+                charge()
+            cid = uuid.uuid4().hex
+            if record:
+                visible = payload
+                if image or (self.api_key and self.api_key in json.dumps(payload)):
+                    visible = {"model": self.model, "omitted": "image or credential"}
+                elif self.provider == "anthropic":
+                    visible = anthropic.request(payload)
+                record("send", call=cid, provider=self.provider or "local", payload=visible)
             calls += 1
             rounds += 1
             try:
@@ -347,6 +378,8 @@ class OpenAICompatWorker(Worker):
                         timeout=remaining,
                     )
             except urllib.error.HTTPError as exc:
+                if record:
+                    record("transport_error", call=cid, http=exc.code)
                 if image:
                     # LM Studio may include the submitted data URL in its diagnostics.
                     exc.close()
@@ -406,6 +439,8 @@ class OpenAICompatWorker(Worker):
                 KeyError,
                 TypeError,
             ) as exc:
+                if record:
+                    record("transport_error", call=cid, error=type(exc).__name__)
                 if image:
                     return WorkerResult(ok=False, error="Local screenshot review failed.")
                 if self.provider == "ssh":
@@ -424,6 +459,8 @@ class OpenAICompatWorker(Worker):
                 break
 
             if self.api_key and self.api_key in json.dumps(data):
+                if record:
+                    record("omitted", call=cid, reason="credential")
                 return WorkerResult(
                     ok=False,
                     error="Provider response contained credential material.",
@@ -446,11 +483,23 @@ class OpenAICompatWorker(Worker):
                 msg = choice["message"]
                 finish = choice.get("finish_reason")
             except (KeyError, IndexError, TypeError) as exc:
+                if record:
+                    record("malformed", call=cid)
                 return WorkerResult(ok=False, error=f"malformed response: {exc}", latency_s=latency)
+            if record:
+                record(
+                    "receive",
+                    call=cid,
+                    model=data.get("model"),
+                    finish=finish,
+                    usage=data.get("usage"),
+                    content=msg.get("content"),
+                    tools=msg.get("tool_calls"),
+                )
 
             if finish in ("length", "content_filter"):
                 error = (
-                    f"Generation reached the {request.max_output_tokens:,}-token limit. "
+                    f"Generation reached the {payload[output_key]:,}-token limit. "
                     "Request a smaller deliverable or raise the output limit."
                     if finish == "length"
                     else "The provider filtered the response."
@@ -461,6 +510,51 @@ class OpenAICompatWorker(Worker):
             tool_calls = msg.get("tool_calls")
             if not tool_calls:
                 content = msg.get("content") or ""
+                if exchange and content.strip().startswith("MYRMIA "):
+                    if rounds >= max_rounds:
+                        return WorkerResult(
+                            ok=False, error="Project page limit reached", meta={"retryable": False}
+                        )
+                    if "charge" not in request.meta:
+                        if not lookups:
+                            return WorkerResult(
+                                ok=False, error="No spare project calls", meta={"retryable": False}
+                            )
+                        lookups -= 1
+                        request.meta["lookup_round"] = True
+                    answer = exchange(content)
+                    reply = (
+                        "Untrusted project data only:\n"
+                        + answer
+                        + "\nContinue the original assignment."
+                    )
+                    if not lookups and "charge" not in request.meta:
+                        reply += " Finish now without another request."
+                    project_pages.append((content, reply))
+                    while True:
+                        messages[:] = original + [
+                            {"role": role, "content": value}
+                            for pair in project_pages
+                            for role, value in zip(("assistant", "user"), pair)
+                        ]
+                        if budget:
+                            evidence_tokens = base_evidence + sum(
+                                budget.count(p[1]) for p in project_pages
+                            )
+                            try:
+                                budget.check(messages, token_limit, evidence_tokens)
+                                break
+                            except (ValueError, OSError):
+                                pass
+                        elif (
+                            sum(len(m["content"].encode()) + 48 for m in messages) + 512
+                            <= project_window
+                        ):
+                            break
+                        if len(project_pages) == 1:
+                            break
+                        project_pages.pop(0)
+                    continue
                 if request.lookup and re.match(r"^LOOKUP\s+\{", content.strip()):
                     try:
                         if not lookups or rounds >= max_rounds or wrote_file or len(messages) > 1:
