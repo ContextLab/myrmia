@@ -258,6 +258,12 @@ def contract(session, *, text_only, instructions=None, check=None):
     kind, output, filename, required = outputs(
         session.request["goal"], session.files, instructions, check
     )
+    options = session.request["options"]
+    exact = options.get("mode") == "exact"
+    if exact and options.get("filename"):
+        filename = options["filename"].strip()
+        if "named file" not in required:
+            required.append("named file")
     session.event(
         "requirements",
         version=2,
@@ -269,12 +275,17 @@ def contract(session, *, text_only, instructions=None, check=None):
         else [],
         check_range=[0, len(check.encode())] if check else None,
         source_range=[0, len(session.request["goal"].encode())],
-        verification="model review" if text_only else "job-specific check",
+        verification="exact file"
+        if exact
+        else "model review"
+        if text_only
+        else "job-specific check",
         qualification="unresolved" if kind == "unknown" else "output form only",
         kind_of_request=kind,
         source="original goal"
         + (" and accepted instructions" if instructions else "")
-        + (" and review check" if check else ""),
+        + (" and review check" if check else "")
+        + (" and exact filename" if exact else ""),
         instructions_range=[0, len(instructions.encode())] if instructions else None,
         evidence=[f["id"] for f in session.files],
         unreadable=[f["id"] for f in session.files if not f["text"]],
@@ -304,7 +315,8 @@ def check_revision(session, text):
         )
     prior = set(original.get("outputs", [original["output"]]))
     run = session.store.get_run(session.row["run_id"])
-    name = session.store.get_task(run["root_task_id"])["reply_name"]
+    task = session.store.get_task(run["root_task_id"])
+    name = json.loads(task["expected"])["name"] if task["expected"] else task["reply_name"]
     if (
         (resources.page_request(text) and not resources.html_output(name))
         or (filename and filename != name)

@@ -143,6 +143,42 @@ class ProjectTests(unittest.TestCase):
         self.ask(files={"z": "other"})
         self.assertNotIn("A checked", str(self.trace()))
 
+    def test_split_inherits_criteria(self):
+        from myrmia import Job
+
+        goal = "Calculate the gap"
+        files = {"a.txt": "Site A 1.5s, Site B 950ms"}
+        check = "Subtract Site A from Site B in milliseconds"
+        notes = "Preserve the sign in every calculation."
+        parts = [dict(goal="Calculate the difference", check="Compute the gap")]
+        plan = json.dumps(dict(json.loads(PLAN), subtasks=parts))
+        self.post.side_effect = [reply(x) for x in (plan, "-550", "PASS", "-550", "PASS")]
+        self.assertEqual(
+            self.client.ask(goal, worker=self.worker, files=files, check=check, max_calls=5), "-550"
+        )
+        self.assertEqual(self.post.call_count, 5)
+        for call in self.post.call_args_list:
+            self.assertIn(check, str(call))
+        for exact in (True, False):
+            self.post.reset_mock()
+            self.post.side_effect = [reply(x) for x in ("-550", "PASS", "-550", "PASS")]
+            job = Job(
+                goal,
+                self.worker,
+                "-550" if exact else check,
+                files=files,
+                instructions=notes,
+                subtasks=parts,
+                max_calls=4,
+                filename="answer.txt" if exact else None,
+            )
+            self.client.submit(job).wait(4)
+            self.assertNotIn("-550", str(self.post.call_args_list[0]))
+            for call in self.post.call_args_list[:2]:
+                self.assertIn(notes, str(call))
+                if not exact:
+                    self.assertIn(check, str(call))
+
     def test_child_uses_parent_question_and_notes_without_files(self):
         draft = json.loads(PLAN)
         draft["subtasks"] = [dict(goal="List one comparison", check="one")]
@@ -1366,6 +1402,30 @@ class ProjectTests(unittest.TestCase):
                 ).wait(4)
                 self.assertEqual([p.name for p in run.artifacts()], ["hello.html"])
                 review.assert_called_once()
+
+    def test_exact_edit(self):
+        from myrmia import Job
+
+        job = Job(
+            "Modify main.py to print 2.",
+            self.worker,
+            "print(2)",
+            files={"main.py": "print(1)"},
+            filename="result.py",
+            max_calls=1,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 1)
+        for result in ("print(2)", "print(1)", "print(3)"):
+            self.post.return_value = reply(result)
+            run = self.client.submit(job)
+            with self.assertRaisesRegex(ValueError, "different deliverable"):
+                run.guide("Save it as other.py.")
+            run.guide("Save it as result.py.")
+            self.assertEqual(bool(run.wait(4).artifacts()), result == "print(2)")
+            contract = next(
+                e["data"] for e in run.submission_trace()["events"] if e["kind"] == "requirements"
+            )
+            self.assertEqual(contract["filename"], "result.py")
 
     def test_required_edits(self):
         from myrmia import Job
