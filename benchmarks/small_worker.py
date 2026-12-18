@@ -1,5 +1,6 @@
 """Public development comparisons. No data files or remote inference."""
 
+import argparse
 from contextlib import contextmanager
 from hashlib import sha256
 import json
@@ -12,8 +13,16 @@ from myrmia import Client
 from myrmia.task_decision import open_decision
 from myrmia.task_lookup import Lookup
 from myrmia.task_graph import require
-from myrmia.native import WEIGHTS
+from myrmia.native import WEIGHTS as LLAMA
+from myrmia.native import checksum
 from .task_cases import dispatch_cases, dispatch_oracle, permute
+
+
+MODELS = {
+    "llama3b": "sha256-" + LLAMA,
+    "openjev9b": "sha256-6209cf51aec005b00cb80fdfef1b961adde57d5a8f181a377bd3882a4668b91d",
+    "qwen35b": "Qwen4-35B-A3B-Q4_K_M.gguf",
+}
 
 
 def post(path, **data):
@@ -34,6 +43,7 @@ def fits(text):
 class Meter:
     def __init__(self):
         self.records = []
+        self.constrained = False
 
     def __call__(self, text):
         require(fits(text), "Prompt too large")
@@ -43,8 +53,13 @@ class Meter:
             temperature=0,
             seed=42,
             max_tokens=48,
+            **(
+                {"json_schema": {"type": "array", "items": {"type": "string"}}}
+                if self.constrained
+                else {}
+            ),
         )
-        require(data["model"].endswith(WEIGHTS), "Unexpected local model")
+        require(Path(data["model"]).name == model_file.name, "Unexpected local model")
         choice = data["choices"][0]
         usage = data["usage"]
         require(usage["prompt_tokens"] + 48 <= 1024, "Context overrun")
@@ -135,9 +150,10 @@ def paths(client):
     for edition, expected in ((1, ["Finn"]), (2, ["Dee", "Eve"])):
         query = f"From Ada follow mentor in edition 1 then editor in edition {edition} and return every endpoint."
         docs = [("facts", json.dumps(facts).encode())]
-        for arm in ("single", "exact", "split"):
+        for arm in ("single", "json", "exact", "split"):
             with measure(f"path-{edition}", arm) as (meter, lookup, row):
-                if arm == "single":
+                if arm in ("single", "json"):
+                    meter.constrained = arm == "json"
                     prompt = (
                         query
                         + " Rows are [edition,source,relation,target]. Reply with a JSON array of sorted names only.\n"
@@ -161,6 +177,18 @@ def paths(client):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("model", choices=MODELS)
+    args = parser.parse_args()
+    folder = Path.home() / (
+        ".lmstudio/models/lmstudio-community/Qwen4-35B-A3B-GGUF"
+        if args.model == "qwen35b"
+        else ".ollama/models/blobs"
+    )
+    model_file = folder / MODELS[args.model]
+    fingerprint = checksum(model_file)
+    if args.model != "qwen35b":
+        require(model_file.name == "sha256-" + fingerprint, "Unexpected weights")
     names = [
         "benchmarks/small_worker.py",
         "benchmarks/task_cases.py",
@@ -173,7 +201,8 @@ if __name__ == "__main__":
         json.dumps(
             dict(
                 files={n: sha256(Path(n).read_bytes()).hexdigest() for n in names},
-                weights=WEIGHTS,
+                weights=fingerprint,
+                model=args.model,
                 context=1024,
                 threads=4,
                 seed=42,
