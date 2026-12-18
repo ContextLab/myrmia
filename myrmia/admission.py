@@ -13,6 +13,15 @@ from pathlib import Path
 import threading
 
 
+_transport = threading.local()
+
+
+def before_post(timeout):
+    """Repeat the dispatch check after request serialization and opener setup."""
+    available = getattr(_transport, "available", None)
+    return min(timeout, available()) if available else timeout
+
+
 class InferenceSlots(threading.BoundedSemaphore):
     """Track context-managed occupancy across all controller callback paths."""
 
@@ -140,7 +149,12 @@ class Capacity:
                     os.write(fd, token.encode())
                     os.fsync(fd)
                     try:
-                        yield token
+                        previous = getattr(_transport, "lease", None)
+                        _transport.lease = fd
+                        try:
+                            yield token
+                        finally:
+                            _transport.lease = previous
                     except (
                         TimeoutError,
                         ConnectionResetError,
@@ -242,6 +256,10 @@ def transmit(operation, cutoff, remaining, stopped, cancelled):
     from concurrent.futures import Future
 
     gate = Future()
+    # A sender can outlive the caller's lease context. Keep the advisory
+    # lock until the sender exits, even if /slots looks idle.
+    fd = getattr(_transport, "lease", None)
+    hold = os.dup(fd) if fd is not None else None
 
     def available():
         wall = remaining() if remaining else None
@@ -256,7 +274,13 @@ def transmit(operation, cutoff, remaining, stopped, cancelled):
         timeout = available()
         if not gate.set_running_or_notify_cancel():
             raise NotSent("Cancelled before send")
-        return operation(timeout)
+        try:
+            _transport.available = available
+            return operation(timeout)
+        finally:
+            del _transport.available
+            if hold is not None:
+                os.close(hold)
 
     try:
         return bounded(send, available(), stopped)
@@ -264,8 +288,12 @@ def transmit(operation, cutoff, remaining, stopped, cancelled):
         if gate.cancel():
             # No running transport can now race this rollback, even if the
             # watchdog returned while the dispatch thread was starting up.
+            if hold is not None:
+                os.close(hold)
             cancelled()
             raise NotSent(str(exc)) from exc
+        if isinstance(exc, NotSent):
+            cancelled()
         raise
 
 

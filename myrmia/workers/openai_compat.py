@@ -149,7 +149,9 @@ def _post_json(url, payload, headers=None, timeout=120.0):
         hdrs.update(headers)
     req = urllib.request.Request(url, data=data, headers=hdrs, method="POST")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-    with opener.open(req, timeout=timeout) as resp:
+    from ..admission import before_post
+
+    with opener.open(req, timeout=before_post(timeout)) as resp:
         return json.loads(resp.read().decode())
 
 

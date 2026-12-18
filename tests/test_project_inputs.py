@@ -1006,7 +1006,13 @@ class ProjectTests(unittest.TestCase):
         a = self.client.submit_prompt(
             "Say Alpha", worker=self.worker, max_calls=2, plan=False, deadline=3
         )
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            self.client.ask("Say Bravo", worker=self.worker, plan=False, max_calls=2, deadline=6)
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            self.client.draft("Say Bravo", self.worker, max_calls=3, deadline=6)
         b = self.client.submit_prompt("Say Bravo", worker=self.worker, max_calls=3, deadline=6)
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            b.wait(only=True)
         self.post.assert_not_called()
         for run in (a, b):
             self.assertEqual(run.wait(5).status, "completed")
@@ -1103,6 +1109,67 @@ class ProjectTests(unittest.TestCase):
                 max_calls=3,
             )
         )
+
+    def test_duplicate_source_name(self):
+        folder = self.root.parent / "paths"
+        (folder / "sub").mkdir(parents=True)
+        (folder / "a.txt").write_text("x" * 10000 + "AMBER")
+        (folder / "sub" / "a.txt").write_text("x" * 10000 + "BLUE")
+        for pick in (0, 1):
+            self.post.side_effect = [
+                reply(f'MYRMIA {{"read":{pick},"offset":10000}}'),
+                reply("BLUE" if pick else "AMBER"),
+                reply("PASS"),
+            ]
+            run = self.client.submit_prompt(
+                "Use only sub/a.txt. What is its last word?",
+                project=folder,
+                worker=self.worker,
+                max_calls=3,
+                plan=False,
+            ).wait()
+            self.assertEqual(bool(run.artifacts()), pick == 1)
+            self.assertEqual(
+                [
+                    e["data"]["file"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "source_read"
+                ],
+                [1] if pick else [],
+            )
+
+    def test_exclusive_discovery(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "single"
+        folder.mkdir()
+        (folder / "a.txt").write_text("AMBER")
+        (folder / "b.txt").write_text("EXCLUDED" + "x" * 10000 + "BLUE")
+        goal = "Use only a.txt. What is its last word?"
+        for name, minimum in (("a.txt", 2), ("b.txt", 3)):
+            job = Job(
+                goal.replace("a.txt", name), self.worker, "Correct", project=folder, max_calls=2
+            )
+            self.assertEqual(self.client.preview(job)["minimum"], minimum)
+        self.post.side_effect = [reply("AMBER"), reply("PASS")]
+        run = self.client.submit_prompt(
+            goal, project=folder, worker=self.worker, max_calls=2, plan=False
+        ).wait()
+        self.assertEqual(run.status, "completed")
+        for call in self.post.call_args_list:
+            self.assertIn("AMBER", str(call))
+            self.assertNotIn("EXCLUDED", str(call))
+        self.post.side_effect = [
+            reply('MYRMIA {"question":"Which file?"}'),
+            reply("AMBER"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "What is the last word?", project=folder, worker=self.worker, max_calls=3, plan=False
+        ).wait()
+        q = run.submission_trace()["pending"][0]["id"]
+        self.assertEqual(run.respond(q, "Use only a.txt.").wait().status, "completed")
+        self.assertNotIn("EXCLUDED", str(self.post.call_args))
 
     def test_discovery_requires_new_relevant_bytes(self):
         folder = self.root.parent / "color"

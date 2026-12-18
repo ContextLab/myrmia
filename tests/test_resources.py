@@ -131,6 +131,51 @@ class AdmissionTests(unittest.TestCase):
             release.set()
         self.assertFalse(late.wait(0.05))
 
+    def test_stalled_setup_cannot_send_late_or_release_slot(self):
+        from myrmia.admission import Capacity, transmit
+        from myrmia.workers.openai_compat import _post_json
+        from unittest.mock import Mock, patch
+        from pathlib import Path
+        import tempfile
+        import threading
+        import time
+
+        entered, release, exited = threading.Event(), threading.Event(), threading.Event()
+        opener = Mock()
+        endpoint = "http://127.0.0.1:18543/v1"
+
+        def setup(*args):
+            entered.set()
+            release.wait(2)
+            return opener
+
+        def operation(timeout):
+            try:
+                return _post_json(endpoint, {}, timeout=timeout)
+            finally:
+                exited.set()
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("urllib.request.build_opener", side_effect=setup),
+            patch.object(Capacity, "_idle", return_value=True),
+        ):
+            a, b = Capacity(directory=Path(folder)), Capacity(directory=Path(folder))
+            try:
+                with self.assertRaises(TimeoutError), a.lease(endpoint, 1, lambda: False):
+                    transmit(operation, time.monotonic() + 0.15, None, lambda: False, lambda: None)
+                self.assertTrue(entered.is_set())
+                with (
+                    self.assertRaisesRegex(ValueError, "queued"),
+                    b.lease(endpoint, 0.06, lambda: False),
+                ):
+                    self.fail("The sender still owns its slot")
+            finally:
+                release.set()
+                self.assertTrue(exited.wait(1))
+            with b.lease(endpoint, 1, lambda: False):
+                opener.open.assert_not_called()
+
     def test_model_profiles(self):
         from myrmia.resources import profile
 

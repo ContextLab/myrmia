@@ -5,6 +5,7 @@ import hashlib
 import mimetypes
 import json
 import os
+import re
 import stat
 import unicodedata
 from pathlib import Path
@@ -138,14 +139,18 @@ Report any ambiguity that changes the result. Cite evidence for each reading.
 Otherwise complete the assignment in its required format."""
 
 
-def overview(root, entries, room):
+def overview(root, entries, room, selected=None):
     # Include full originals when small. Otherwise show names, sizes and bounded samples.
     index = listing(entries, room=max(300, room // 2))
     data = dict(count=len(entries), **index, samples=[])
     if len(compact(data).encode()) > room:
         return compact(dict(count=len(entries), next=0))
     raw_room = room - len(compact(data).encode()) - 20
-    visible = [entries[row[0]] for row in index["files"] if entries[row[0]]["text"]]
+    visible = [
+        entries[row[0]]
+        for row in index["files"]
+        if entries[row[0]]["text"] and (selected is None or row[0] in selected)
+    ]
     for rank, f in enumerate(sorted(visible, key=lambda f: f["size"])):
         if raw_room < 100:
             break
@@ -159,7 +164,42 @@ def overview(root, entries, room):
 
 
 def named(entries, text):
-    return {f["id"] for f in entries if f["text"] and f["path"].casefold() in text.casefold()}
+    """Match whole relative paths. A path component or a suffix is not a reference."""
+    folded = text.casefold()
+    return {
+        f["id"]
+        for f in entries
+        if f["text"]
+        and f["path"].casefold() in folded
+        and re.search(
+            r"(?<![\w./-])" + re.escape(f["path"].casefold()) + r"(?![\w/-]|\.\w)", folded
+        )
+    }
+
+
+def exclusive(entries, text):
+    """Recognize a direct source restriction in a user instruction."""
+    selected = set()
+    for clause in re.split(r"[.!?;](?=\s|$)|\n", text):
+        if match := re.search(
+            r"(?i)\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
+            clause,
+        ):
+            selected.update(named(entries, clause[match.end() :]))
+    return selected or None
+
+
+def selection(session):
+    opts = session.request["options"]
+    if not opts.get("has_project"):
+        return None
+    revised = session.events("source_selection")
+    if revised:
+        return set(revised[-1]["data"]["files"])
+    fields = [session.request["goal"], opts.get("instructions")]
+    if opts.get("mode") != "exact":
+        fields.append(opts.get("check"))
+    return exclusive(session.files, "\n".join(filter(None, fields)))
 
 
 def unseen(entries, overview_text, goal):
@@ -184,6 +224,8 @@ def command(session, role, obj):
         if type(i) is not int or not 0 <= i < len(session.files):
             raise ValueError("Unknown file id")
         entry = session.files[i]
+        if (selected := selection(session)) and i not in selected:
+            raise ValueError("File outside the requested source selection")
         if not entry["text"]:
             return dict(binary=True, path=entry["path"], size=entry["size"], unsupported=True)
         raw = read(session.root, entry)

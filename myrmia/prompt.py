@@ -381,6 +381,8 @@ def _complete(
         },
     )
     with client._store.atomic():
+        if not queue_only and not client._serving:
+            allocation.check_isolation(session, selected)
         body["deadline"] = session.remaining()
         rid = board.submit(client._controller, body, options=job.documents, reply_name=name)[
             "run_id"

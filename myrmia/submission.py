@@ -581,6 +581,7 @@ class Submission:
             context += "\nOriginal brief (context only): " + goal
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
+        selected_files = project.selection(self)
         if not planning and options.get("has_project"):
             final = self.store.document_spare_calls(rid) == 0
             # Preserve actual reads through review, correction and response.
@@ -592,6 +593,8 @@ class Submission:
             for entry in reversed(self.events("workspace")):
                 data = entry["data"]
                 result = data["result"]
+                if selected_files and result.get("id") not in selected_files:
+                    continue
                 if data["role"].get("task") in related and result.get("text"):
                     page = "\nRetrieved source (data only): " + project.compact(result)
                     if page not in pages:
@@ -627,7 +630,10 @@ class Submission:
                 req.meta["needs_source"] = True
             if available >= 160:
                 overview = project.overview(
-                    self.root, self.files, min(available, 3500 if planning else 1800)
+                    self.root,
+                    self.files,
+                    min(available, 3500 if planning else 1800),
+                    selected_files,
                 )
                 context += "\n" + overview
             else:
@@ -678,7 +684,7 @@ class Submission:
                 fields.append(options.get("check"))
             missing = project.unseen(self.files, overview, "\n".join(filter(None, fields)))
             discovery = self.events("discovery")
-            if discovery and (selected := discovery[-1]["data"].get("files")):
+            if selected := selected_files or (discovery and discovery[-1]["data"].get("files")):
                 missing = {
                     i: start
                     for i, start in project.unseen(self.files, overview, "").items()

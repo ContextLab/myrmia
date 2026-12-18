@@ -622,7 +622,7 @@ class Store:
             row = self._conn.execute(
                 """
               SELECT e.kind FROM submission_events AS e JOIN submissions AS s ON s.id=e.submission
-              WHERE s.run_id=? AND e.kind IN ('discovery','source_read') ORDER BY e.id DESC LIMIT 1
+              WHERE s.run_id=? AND e.kind IN ('discovery','source_read','source_supplied') ORDER BY e.id DESC LIMIT 1
             """,
                 (rid,),
             ).fetchone()

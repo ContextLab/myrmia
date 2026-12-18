@@ -128,6 +128,16 @@ class Run:
         """
         if timeout is not None and (not math.isfinite(timeout) or timeout < 0):
             raise ValueError("Use a nonnegative timeout")
+        if only and not self._client._serving and self.status == "running":
+            from . import allocation, submission
+
+            store = self._client._store
+            with store._lock:
+                task = store.get_task(store.get_run(self.id)["root_task_id"])
+                if task:
+                    allocation.check_isolation(
+                        submission.load(store, self.id), store.get_worker(task["worker_id"])
+                    )
         end = None if timeout is None else time.monotonic() + timeout
         while self.status == "running":
             if end is not None and time.monotonic() >= end:

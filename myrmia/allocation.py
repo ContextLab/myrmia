@@ -127,11 +127,12 @@ def supplied(session, room=1800, *, readable_only=False):
         return sum(f["size"] + len(f["path"].encode()) + 16 for f in session.files) <= 7900
     if room < 160:
         return False
-    data = json.loads(project.overview(session.root, session.files, min(1800, room)))
+    selected = project.selection(session)
+    data = json.loads(project.overview(session.root, session.files, min(1800, room), selected))
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
     }
-    return len(full) == sum(f["text"] for f in session.files)
+    return selected <= full if selected else len(full) == sum(f["text"] for f in session.files)
 
 
 def discovery(session):
@@ -284,12 +285,19 @@ def check_revision(session, text):
         )
 
     check_source_output((text,), session.files, name, requested)
-    if session.request["options"].get("has_project") and session.events("discovery"):
+    if session.request["options"].get("has_project"):
         from . import project
 
+        if selected := project.exclusive(session.files, text):
+            session.event("source_selection", files=sorted(selected))
+            if supplied(session, readable_only=True):
+                session.event("source_supplied", files=sorted(selected))
+                return
         named = project.named(session.files, text)
         if named:
-            overview = project.overview(session.root, session.files, 1800)
+            overview = project.overview(
+                session.root, session.files, 1800, project.selection(session)
+            )
             missing = set(project.unseen(session.files, overview, text)) & named
             reads = session.events("source_read")
             if missing and (
@@ -411,7 +419,7 @@ def _remaining_steps(store, graph, profile):
     return steps
 
 
-def commitments(session, worker):
+def commitments(session, worker, *, timed_only=False):
     """Rebuild the earlier queue from remaining operations, not expired forecasts."""
     from . import submission
 
@@ -425,6 +433,8 @@ def commitments(session, worker):
             rid = run["id"]
             if rid == session.row.get("run_id"):
                 break
+            if timed_only and not run["deadline"]:
+                continue
             if run["deadline"] and store.remaining_time(rid) <= 0:
                 continue
             prior = submission.load(store, rid)
@@ -446,6 +456,16 @@ def commitments(session, worker):
                 interval for interval in schedule.intervals.values() if interval[2] > interval[1]
             )
     return busy, unknown
+
+
+def check_isolation(session, worker):
+    """An isolated waiter cannot advance the queue whose time it would use."""
+    if session and worker:
+        busy, _ = commitments(session, worker, timed_only=True)
+        if resources.first_free(session.store.service_slots, busy) > 0:
+            raise ValueError(
+                "An earlier job has reserved this service. Wait for the queue or use submit_prompt and wait()."
+            )
 
 
 def decide(
@@ -618,6 +638,10 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     store = session.store
     rid = session.row["run_id"]
     if planning:
+        if not queued:
+            # A board draft can wait for an active producer and review. It
+            # cannot itself advance an earlier job that is still queued.
+            check_isolation(session, worker)
         seconds = session.remaining()
         if session.work:
             future = (
