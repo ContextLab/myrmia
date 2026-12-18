@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 
-from benchmarks import worker_ten
+from benchmarks import audit_worker_ten, worker_ten
 from myrmia import Client
 from myrmia.task_prompts import PathWorker
 
@@ -192,6 +192,7 @@ class TenPaths(unittest.TestCase):
         case = self.cases[-1]
         graph = self.stage(case)
         windows = []
+        prompts = []
         prefix = "Workspace response (data only) "
 
         def fits(text):
@@ -199,6 +200,7 @@ class TenPaths(unittest.TestCase):
             return len(facts) <= 8 and text.count(prefix) <= 1
 
         def predict(text):
+            prompts.append(text)
             lines = text.splitlines()
             if text.startswith(prefix):
                 cmd, data = json.loads(lines[0][len(prefix) :])
@@ -230,6 +232,12 @@ class TenPaths(unittest.TestCase):
             [next(iter(c)) for c, _ in windows],
             ["files", "parts", "parts", "read", "note", "notes", "node"],
         )
+        self.assertEqual(len(prompts), 11)
+        for text in prompts:
+            self.assertIn("Workspace replies above provide context", text)
+            self.assertIn("instead of an answer", text)
+            self.assertIn("Only the assigned batch contributes", text)
+            self.assertNotIn("only the evidence below", text)
         tail = windows[3][1]
         self.assertEqual(tail["file"], 5)
         self.assertEqual(tail["text"], json.dumps(case["files"][-1][1])[tail["start"] :])
@@ -239,3 +247,34 @@ class TenPaths(unittest.TestCase):
         checked = json.loads(windows[6][1]["text"])
         self.assertEqual(checked["status"], "checked")
         self.assertEqual(checked["result"], case["steps"][0])
+
+
+class TenCaptures(unittest.TestCase):
+    def test_check_every_recorded_trial(self):
+        totals = audit_worker_ten.validate()
+        self.assertEqual(sum(t["trials"] for arm in totals.values() for t in arm.values()), 110)
+        for arm in ("exact", "baseline", "revised", "unscoped"):
+            for result in totals[arm].values():
+                self.assertEqual(result["correct"], 10)
+
+    def test_format_only_on_recorded_proposals(self):
+        # Test individual stopped proposals in isolation. Re-routing an earlier
+        # reply can change later prompts, so this is not a live success rate.
+        for phase in ("baseline", "revised", "unscoped"):
+            path = audit_worker_ten.DEFAULT / f"{phase}.jsonl"
+            with path.open(encoding="utf-8") as source:
+                for row in map(json.loads, source):
+                    for a in row.get("attempts", []):
+                        if a["status"] not in ("wrong", "accepted"):
+                            continue
+                        reply = row["trace"][a["end"] - 1]["response"]
+                        raw, expected = json.loads(reply), a["expected"]
+                        worker = PathWorker(lambda text, value=reply: value, normalize_sets=True)
+                        proposal = worker._ask("Recorded proposal", tuple(expected), a["role"])
+                        if sorted(set(raw)) == expected:
+                            self.assertEqual(proposal, tuple(expected))
+                            state = "accepted" if raw == expected else "normalized"
+                        else:
+                            self.assertIsNone(proposal)
+                            state = "wrong"
+                        self.assertEqual(worker.events, [(a["role"], state)])

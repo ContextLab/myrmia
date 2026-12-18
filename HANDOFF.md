@@ -16,6 +16,20 @@ Keep ordinary source checks, budgets, and independent answer verification.
 Use only public development examples and synthetic inputs here. No held-out study,
 paid calls, release, or claim of general reliability follows from this work.
 
+## Ten further path questions
+
+See the [case-by-case results, costs and replay instructions](plans/small-worker/ten/README.md).
+Independent designers and reviewers checked ten synthetic specifications and
+the internal calls. Llama 3B, OpenJev 9B and Qwen4 35B A3B respectively
+solved 0, 0 and 1 directly. Without Python answer repairs the original
+harness scored 0, 1 and 6. With revised child prompts and optional edition
+and relation filtering it scored 0, 0 and 8. Giving separate credit for
+order-only errors changes the comparison. All whole prompts fit. The runs
+do not measure autonomous large-file navigation or free-text translation.
+The exact solver was faster on these inputs. Preserve the strict scores
+when experimenting with `normalize_sets=True`. Run
+`python3.12 -B -m benchmarks.audit_worker_ten` to check the saved trials.
+
 ## Development checks agreed before implementation
 
 1. Start with the [eight-part decision](plans/task-graph/EXPERIMENTS.md#e3-required-eight-part-experiment).

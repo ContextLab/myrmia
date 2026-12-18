@@ -6,6 +6,10 @@ thing. [Try the Python API](../../docs/small-workers.md) or see the
 [research handoff](../../HANDOFF.md). Nothing here estimates performance
 on unseen tasks. The formal checks concern the specified inputs and rules.
 
+[Ten more questions](ten/README.md) extend the four paths below. They
+include the original and revised prompts, complete call histories, workspace
+responses and an independent check of every handoff and cited source.
+
 ## Change the worker, wording and layout independently
 
 Ask four questions. In the directory, Ada has two mentors in edition 1.

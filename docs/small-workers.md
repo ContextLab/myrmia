@@ -96,6 +96,21 @@ Set `replan=True` on `PathWorker` to divide a failed step again, even
 when its prompt fit. The remaining budget bounds the number of attempts.
 The default uses the exact computation after one failed local attempt.
 
+A child stops after its assigned step, even when a later link appears in
+the same input. With `scope_rows=True`, Python first restricts each batch
+to the assigned edition and relation. Each remaining fact comes with a
+file number (starting at one) and row index (starting at zero). A child
+still needs to select the right sources. The check uses the unfiltered
+batch. An empty scope counts as Python work in both `empty_scope` and
+`exact`. The default sends the original rows.
+
+By default a proposal must also meet the output format exactly. For these
+endpoint sets only, `normalize_sets=True` lets Python sort and deduplicate
+a reply before checking it again. A match after formatting counts as
+`normalized`, separately from `accepted`. Missing or extra names, changed
+capitalization and incorrect types still fail. Neither option changes
+the direct comparison in the experiments.
+
 **Combining decisions.** Myrmia generates a separate assignment for each
 supported comparison, Boolean combination, conditional choice or list of
 destinations. It supplies the original questions, job name, parent, checked
@@ -110,7 +125,10 @@ follow-ups. `requests` counts attempted context commands. `accepted`
 counts model proposals that matched the independent calculation. `wrong`
 counts disagreements. Malformed replies and interrupted exchanges appear
 as `invalid` or `error`. A repeated request ends that exchange and adds to
-`repeated`. A wrong whole answer triggers a split. `exact` counts batches
+`repeated`. Failed exchanges close their workspace nodes with a reason.
+For example, `failure_budget` counts exchanges that used their last call
+on a request and `failure_repeated` counts stopped repetitions.
+A wrong whole answer triggers a split. `exact` counts batches
 or decision joins completed directly after splitting, rejection or exhaustion.
 All runs also pay for an exact reference calculation. Even zero repairs
 does not mean zero Python work.
@@ -122,8 +140,10 @@ can ask about every staged input in this graph, including the request.
 The live workspace is shared by workers on **the same graph handle**.
 A worker can send one of the following objects in place of its answer.
 The controller puts the response and the original assignment in the next
-prompt, checks the combined size, and charges another call. Earlier tool
-responses can be read again in another assignment. Myrmia retains recent responses that still fit alongside
+prompt, checks the combined size, and charges another call. A later assignment
+can repeat an earlier read. Nodes store assignments and outcomes. They
+do not include the history of workspace requests. Counts in the header
+reflect the start of the assignment. Myrmia retains recent responses that still fit alongside
 the latest response and assignment. Keep shared observations short.
 
 | Request | Meaning |
@@ -266,3 +286,8 @@ They are too few to estimate an error rate for future tasks.
 The [development report](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/small-worker/README.md)
 includes every prompt from those trials, model replies, the eight-document
 decision results, an oversized two-file example, costs and reproduction steps.
+
+The [ten additional questions](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/small-worker/ten/README.md)
+test one to four steps, cycles, exact spelling, missing links and duplicate
+file names. The report separates direct answers, successful children, Python
+repairs and calls spent navigating the workspace.

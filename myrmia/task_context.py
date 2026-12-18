@@ -158,9 +158,10 @@ class Workspace:
             jobs = " jobs(offset), job([name,byte])," if self._jobs() else ""
             return (
                 f"Workspace. Request 0, evidence files 1..{len(self.sources) - 1}, "
-                f"{len(self.nodes)} prior nodes (from 1), {len(self.notes)} unverified notes. "
-                "The batch is supplied below. Use it directly. Only for missing context, "
-                "send a JSON object with one key and its argument. "
+                f"at start {len(self.nodes)} prior nodes (from 1), {len(self.notes)} unverified notes. "
+                "Workspace replies above provide context. Answer from the assigned batch. "
+                "If context is missing, instead of an answer send one JSON key and its argument "
+                "in an object. "
                 "Keys: files(offset), parts([id,offset]), read([file,byte]),"
                 + jobs
                 + " node([number,byte]), notes(offset), note(text). "
