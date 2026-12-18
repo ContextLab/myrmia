@@ -2790,6 +2790,49 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 helper.assert_not_called()
                 self.post.assert_not_called()
 
+    def test_exact_long_child(self):
+        from myrmia import Job
+
+        task = dict(goal="Read", check="Include marker")
+        job = Job(
+            "List the marker",
+            self.worker,
+            "ENDMARKER",
+            filename="marker.txt",
+            subtasks=[task],
+            max_calls=3,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        self.post.side_effect = [
+            reply("word " * 1700 + "ENDMARKER"),
+            reply("PASS"),
+            reply("ENDMARKER"),
+        ]
+        run = self.client.submit(job).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 3)
+        self.assertIn("Myrmia saves your reply as marker.txt", str(self.post.call_args))
+        self.assertEqual(run.artifacts()[0].read_text(), "ENDMARKER")
+
+    def test_direct_initial_view(self):
+        from benchmarks.project_comparison import direct, compare_initial_view
+
+        folder = self.selection_folder()
+        goal = "Which word ends b.txt?"
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        for size, expected in ((50, "same view"), (1080, "unpaired")):
+            (folder / "b.txt").write_text("x" * size + " ENDWORD")
+            self.post.side_effect = [
+                dict(reply(x), model="mock") for x in ("ENDWORD", "PASS", "ENDWORD")
+            ]
+            self.client.ask(goal, worker=self.worker, project=folder, sole_model=True)
+            ordinary = self.trace()
+            direct(self.client, self.worker, goal, folder)
+            control = self.trace()
+            self.assertEqual(compare_initial_view(ordinary, control), expected)
+            control["events"] = []
+            self.assertEqual(compare_initial_view(ordinary, control), "unpaired")
+
     def test_long_child_handoff_reaches_writer_and_reviewer(self):
         from myrmia import Job
 

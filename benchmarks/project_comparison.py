@@ -1,6 +1,7 @@
 """Development-only direct arm for local text projects. No grading in the model loop."""
 
 from dataclasses import dataclass
+import json
 
 from myrmia import board, project, submission
 from myrmia.workers import WorkerRequest, worker_from_row
@@ -50,6 +51,45 @@ def direct(client, worker, goal, folder, *, calls=16, seconds=600):
             raise ValueError(result.error)
         session.finish("submitted")
         return result.content
+
+
+def _initial_view(trace):
+    """Extract the recorded folder index and samples from the first actual request."""
+    first = next((e["data"] for e in trace["events"] if e["kind"] == "send"), None)
+    if not first or not trace["files"]:
+        return None
+    messages = first["payload"].get("messages", [])
+    if not messages or not isinstance(messages[-1].get("content"), str):
+        return None
+    # The folder renderer places one compact JSON object on its own line.
+    # Missing, ambiguous or redacted evidence cannot establish parity.
+    views = []
+    for line in messages[-1]["content"].split("\n"):
+        if not line.startswith('{"count":'):
+            continue
+        try:
+            view = json.loads(line)
+        except ValueError:
+            return None
+        if (
+            isinstance(view, dict)
+            and view.get("count") == len(trace["files"])
+            and "samples" in view
+        ):
+            views.append(view)
+    if len(views) != 1:
+        return None
+    return (
+        trace["request"]["goal"],
+        [(f["id"], f["path"], f["sha256"]) for f in trace["files"]],
+        views[0],
+    )
+
+
+def compare_initial_view(ordinary, control):
+    """Gate initial evidence only. Equal views do not establish full workflow parity."""
+    left = _initial_view(ordinary)
+    return "same view" if left is not None and left == _initial_view(control) else "unpaired"
 
 
 def exact_text(result, reference):

@@ -779,7 +779,11 @@ class Controller:
         from .workers import WorkerRequest
 
         direct = "summary.txt" if doc else task.get("reply_name")
-        if prepared and task["expected"]:
+        # Linked exact jobs budget a direct answer even when child handoffs
+        # or a previous candidate exceed the workspace listing threshold.
+        if task["expected"] and (
+            prepared or (worker_row["kind"] == "openai" and self.store.has_submission(run["id"]))
+        ):
             direct = artifacts.component(json.loads(task["expected"])["name"])
         if baseline is not None:
             direct = task.get("reply_name") or "index.html"
