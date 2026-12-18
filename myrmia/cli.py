@@ -84,7 +84,14 @@ def cmd_wait(args):
     from .api import Client
 
     with Client(args.state_dir) as client:
-        print(client.run(args.run_id).wait(only=True).status)
+        run = client.run(args.run_id).wait(only=True)
+        print(run.status)
+        if run.status != "completed":
+            print(run.snapshot()["run"]["error"] or run.status, file=sys.stderr)
+            if client._store.has_submission(run.id):
+                for q in run.submission_trace()["pending"]:
+                    print(q["id"], q["question"], file=sys.stderr)
+            raise SystemExit(1)
 
 
 def cmd_resume(args):
@@ -169,18 +176,55 @@ def cmd_submit(args):
             plan = json.load(f)
         validate_plan(plan)
     deadline_s = parse_duration(args.deadline)
-    run_id = create_run_tree(
-        store,
-        args.goal,
-        check_spec=args.check,
-        check_cmd=args.check_cmd,
-        cloud_budget=args.cloud_budget,
-        max_calls=args.max_calls,
-        deadline_s=deadline_s,
-        inputs=args.input,
-        plan=plan,
-        worker_id=args.worker,
-    )
+    if (
+        worker
+        and worker["kind"] == "openai"
+        and args.check
+        and not args.check_cmd
+        and not args.plan
+    ):
+        from . import board, submission
+        from types import SimpleNamespace
+        from pathlib import Path
+
+        # The board may already own the scheduler. Enqueue without starting
+        # another controller, as for the legacy CLI plan path below.
+        intake = SimpleNamespace(
+            store=store, submit=lambda goal, **kw: create_run_tree(store, goal, **kw)
+        )
+        try:
+            files = [
+                dict(name=Path(f).name, content=Path(f).read_bytes().decode("utf8"))
+                for f in args.input
+            ]
+        except (ValueError, OSError):
+            with submission.intake(store, "cli", args.goal, worker=args.worker):
+                raise
+        run_id = board.observed_submit(
+            intake,
+            dict(
+                worker=args.worker,
+                goal=args.goal,
+                check=args.check,
+                files=files,
+                max_calls=args.max_calls,
+                deadline=args.deadline,
+                allow_cloud=args.allow_cloud,
+            ),
+        )["run_id"]
+    else:
+        run_id = create_run_tree(
+            store,
+            args.goal,
+            check_spec=args.check,
+            check_cmd=args.check_cmd,
+            cloud_budget=args.cloud_budget,
+            max_calls=args.max_calls,
+            deadline_s=deadline_s,
+            inputs=args.input,
+            plan=plan,
+            worker_id=args.worker,
+        )
     print(run_id)
     if args.wait:
         # Drive the run ourselves if no controller is running; otherwise a

@@ -85,7 +85,7 @@ class Capacity:
         if url.hostname not in ("127.0.0.1", "localhost") or not endpoint.endswith("/v1"):
             return False
         try:
-            rows = _get_json(endpoint[:-3] + "/slots", timeout=timeout)
+            rows = bounded(lambda: _get_json(endpoint[:-3] + "/slots", timeout=timeout), timeout)
             return (
                 bool(rows)
                 and isinstance(rows, list)
@@ -194,6 +194,8 @@ def bounded(operation, timeout, stopped=lambda: False):
         except BaseException as exc:
             done.set_exception(exc)
 
+    if stopped() or time.monotonic() >= until:
+        raise TimeoutError("Transport stopped before dispatch")
     thread = threading.Thread(target=run, daemon=True, name="myrmia-transport")
     thread.start()
     while True:

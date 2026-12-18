@@ -435,8 +435,11 @@ class OpenAICompatWorker(Worker):
                         share = allowance()
                         if share is not None:
                             remaining = min(remaining, share)
-                    if remaining <= 0 or (
-                        calls and not request.meta.get("next_round", lambda: True)()
+                    cutoff = time.monotonic() + remaining
+                    if (
+                        remaining <= 0
+                        or stopped()
+                        or (calls and not request.meta.get("next_round", lambda: True)())
                     ):
                         return WorkerResult(
                             ok=False,
@@ -476,8 +479,14 @@ class OpenAICompatWorker(Worker):
                     try:
                         from ..admission import bounded
 
+                        def transport():
+                            available = min(remaining, cutoff - time.monotonic())
+                            if available <= 0 or stopped():
+                                raise TimeoutError("Transport stopped before send")
+                            return self._transport(payload, available)
+
                         data = bounded(
-                            lambda: self._transport(payload, remaining), remaining, stopped
+                            transport, min(remaining, cutoff - time.monotonic()), stopped
                         )
                         complete = (
                             bool(
@@ -529,7 +538,11 @@ class OpenAICompatWorker(Worker):
                 body = ""
                 try:
                     with exc:
-                        body = exc.read(2048).decode(errors="replace")[:500]
+                        body = bounded(
+                            lambda response=exc: response.read(2048),
+                            cutoff - time.monotonic(),
+                            stopped,
+                        ).decode(errors="replace")[:500]
                 except Exception:
                     pass
                 # LM Studio can wrap an engine failure in HTTP 400, even with

@@ -1,9 +1,16 @@
 """Pure operation costs and bounded schedules. Time is relative to the decision."""
 
+import re
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from math import isfinite
 from statistics import median
+
+
+SINGLE_PAGE = re.compile(
+    r"\bsingle[- ](?:(?:self[- ]contained|standalone|offline)[- ])?(?:html(?: page| file)?|page html)\b",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -178,7 +185,7 @@ def _result(finish, placed, lanes, successors, ops, seconds, limit, lower):
         for (_, _, k), nxt in zip(line, line[1:]):
             if k is not None:
                 follows[k] = nxt
-    for k in sorted(placed, key=lambda k: placed[k][2], reverse=True):
+    for k in sorted(reversed(placed), key=lambda k: placed[k][2], reverse=True):
         stop = min((latest[d] for d in successors[k]), default=finish if seconds is None else limit)
         if k in follows:
             start, _, other = follows[k]

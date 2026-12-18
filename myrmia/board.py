@@ -223,14 +223,26 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 )
             plan["tasks"] = children
             plan["root"]["children"] = [part["id"] for part in children]
+        if (
+            not reply_name
+            and not scripted
+            and body.get("mode") != "exact"
+            and resources.SINGLE_PAGE.search(goal)
+        ):
+            reply_name = "index.html"
         if reply_name:
-            plan = plan or {"root": {"id": "root", "goal": goal, "title": body["title"]}}
+            plan = plan or {
+                "root": {"id": "root", "goal": goal, "title": body.get("title") or "Task"}
+            }
             plan["root"]["reply_name"] = reply_name
             for part in plan.get("tasks", []):
                 part["reply_name"] = "response.txt"
         if preview:
             tree = documents.build(inputs, worker, goal, check, None, options=options)
-            return documents.estimate(tree, len(subtasks), body.get("mode") == "exact")
+            estimate = documents.estimate(tree, len(subtasks), body.get("mode") == "exact")
+            if reply_name == "index.html":
+                estimate["minimum"] += 1
+            return estimate
         if inputs:
             plan = plan or {
                 "root": {"id": "root", "goal": goal, "title": body.get("title") or "Task"}
@@ -333,7 +345,10 @@ def draft(controller, body, *, directory=None):
             else resources.minimum(exact=body.get("mode") == "exact")
         )
         readers = 0
-        if files and body.get("mode") != "page" and not body.get("paged"):
+        count = len(body.get("subtasks") or [])
+        page = bool(body.get("mode") != "exact" and resources.SINGLE_PAGE.search(goal or ""))
+        session.minimum += 2 * count + int(page and body.get("mode") != "page")
+        if files and body.get("mode") != "page":
             # The actual criterion can change in the editor. Price an initial
             # document tree before planning, then reprice the exact proposal.
             def preview_draft(fields):
@@ -343,7 +358,7 @@ def draft(controller, body, *, directory=None):
                         body,
                         files=files,
                         check=body.get("check") or fields.get("check") or goal,
-                        instructions=fields.get("instructions", ""),
+                        instructions=body.get("instructions") or fields.get("instructions", ""),
                         filename=body.get("filename") or "answer.txt",
                         subtasks=[],
                     ),
@@ -352,7 +367,7 @@ def draft(controller, body, *, directory=None):
 
             estimate = preview_draft({})
             readers = estimate["sections"] + estimate["merges"]
-            session.minimum = estimate["minimum"]
+            session.minimum = estimate["minimum"] + 2 * count
             session.event("preview", estimate=estimate)
         if session.limit is not None and session.limit - session.used <= session.minimum:
             raise ValueError("Reserve at least one more call to draft before execution")
@@ -380,7 +395,7 @@ def draft(controller, body, *, directory=None):
             result["openjev"] = advice
         session.event("draft", fields=result)
         # Retain the observed proposal even if it cannot be accepted unchanged.
-        if files and body.get("mode") != "page" and not body.get("paged"):
+        if files and body.get("mode") != "page":
             try:
                 revised = preview_draft(result)
                 readers = revised["sections"] + revised["merges"]
@@ -393,9 +408,12 @@ def draft(controller, body, *, directory=None):
             minimum=resources.planned_page()
             if body.get("mode") == "page"
             else resources.minimum(
-                parts=len(result["subtasks"]), readers=readers, exact=body.get("mode") == "exact"
+                parts=count if "subtasks" in body else len(result["subtasks"]),
+                readers=readers,
+                exact=body.get("mode") == "exact",
+                browser=page,
             )
-            if readers is not None and not body.get("paged")
+            if readers is not None
             else None,
             used=session.used,
             limit=session.limit,
@@ -403,6 +421,8 @@ def draft(controller, body, *, directory=None):
         session.finish("draft")
         if body.get("trace"):
             result.update(submission_id=session.id, planning_calls=session.used)
+            if body.get("show_cost"):
+                result["readers"] = readers
         return result
 
 
@@ -466,6 +486,12 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 parts=len(body.get("subtasks") or []),
                 exact=body.get("mode") == "exact",
                 manual=True,
+                browser=estimate["minimum"]
+                > resources.minimum(
+                    readers=estimate["sections"] + estimate["merges"],
+                    parts=len(body.get("subtasks") or []),
+                    exact=body.get("mode") == "exact",
+                ),
             )
         if not preview and body.get("mode") == "page":
             session.event(
@@ -482,6 +508,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                     prior = submission.load(store, key)
                     if prior.row["status"] not in ("draft", "draft_failed"):
                         raise ValueError("Draft already used")
+                    prior.event("successor", id=session.id, origin="submit")
                     prior.finish("accepted")
                 result = submit(controller, data, **kwargs)
                 session.finish("linked", result["run_id"])
@@ -534,6 +561,13 @@ def change(controller, path, body):
         return draft(controller, body)
     if path in ("/api/document-plan", "/api/submit"):
         return observed_submit(controller, body, preview=path.endswith("document-plan"))
+    if path == "/api/abandon":
+        with store.atomic():
+            prior = submission.load(store, body["key"])
+            if prior and prior.row["status"] in ("draft", "draft_failed"):
+                prior.event("abandoned", calls=prior.used)
+                prior.finish("abandoned")
+        return {"saved": True}
     if path == "/api/submissions":
         return submission.listing(store)
     if path == "/api/submission":
@@ -656,7 +690,7 @@ def change(controller, path, body):
     elif path == "/api/test" and (local_worker(row) or row["provider"]):
         if row["provider"] and body.get("allow_cloud") is not True:
             raise ValueError("Confirm provider billing before testing this worker")
-        with controller.inference_slots:
+        with controller.transport_slot(row, 30, lambda: False):
             result = worker_from_row(row).test()
         if row["provider"]:
             result["cost_usd"] = None

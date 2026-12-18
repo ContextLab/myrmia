@@ -62,7 +62,7 @@ class Instances(unittest.TestCase):
         self.w = self.c.add_worker("local", endpoint="http://localhost:18888/v1")
 
     def open_client(self):
-        self.c = Client(self.path, max_workers=3)
+        self.c = Client(self.path, max_workers=3, service_slots=2)
         self.addCleanup(self.c.close)
         self.reader = self.c.complete_reader
         self.reader.engine = lambda cfg: Recording(cfg, self.calls, self.respond)

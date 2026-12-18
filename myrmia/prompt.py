@@ -226,7 +226,7 @@ def _complete(
         and prompt.count("?") == 1
         and prompt.strip().endswith("?")
         and all(f["text"] for f in session.files)
-        and sum(f["size"] + len(f["path"].encode()) for f in session.files) <= 1200
+        and allocation.supplied(session)
         and not readers
         and session.store.service_slots == 1
         and len(prompt.encode()) <= 1200
@@ -278,24 +278,65 @@ def _complete(
             ),
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
-        draft = planning.draft(selected, prompt, text_only=True)
-        # A draft may propose text, never authority, shell commands or higher limits.
+        qualified = kind == "text" and (bool(readers) or allocation.supplied(session))
+        try:
+            draft = planning.draft(selected, prompt, text_only=True)
+        except ValueError as exc:
+            session.remaining()
+            recoverable = any(
+                reason in str(exc)
+                for reason in (
+                    "token limit",
+                    "No planning calls left",
+                    "Tool loop stopped",
+                    "page limit",
+                    "Mandatory work cannot fit",
+                )
+            )
+            if not qualified or session.identity_failure or not recoverable:
+                raise
+            session.event("discarded_plan", reason=str(exc))
+            draft = None
         if max_calls is not None:
             body["max_calls"] = session.limit - session.used
         session.event("draft", fields=draft)
         draft = draft or {"title": job.title, "subtasks": []}
         body["title"] = draft["title"]
-        if draft["subtasks"] and allocation.decide(
-            session,
-            selected,
-            parts=len(draft["subtasks"]),
-            readers=readers,
-            eligible=kind == "text" and all(f["text"] for f in session.files),
-        ):
-            body["subtasks"] = draft["subtasks"]
-            body["instructions"] = (
-                "Use the independent analyses as notes. Return the answer in the user's requested format."
+        if draft["subtasks"]:
+            proposed = dict(
+                body,
+                subtasks=draft["subtasks"],
+                instructions="Use the independent analyses as notes. Return the answer in the user's requested format.",
             )
+            try:
+                revised = board.submit(
+                    client._controller, proposed, True, options=job.documents, reply_name=name
+                )
+                session.event("proposal_tree", estimate=revised)
+                selected_parts = allocation.decide(
+                    session,
+                    selected,
+                    parts=len(draft["subtasks"]),
+                    readers=revised["sections"] + revised["merges"],
+                    eligible=qualified,
+                )
+            except ValueError as exc:
+                if not qualified:
+                    raise
+                selected_parts = 0
+                session.event("discarded_plan", reason=str(exc))
+            if selected_parts:
+                body = proposed
+    if (
+        not page
+        and not readers
+        and session.files
+        and kind == "text"
+        and not allocation.supplied(session)
+        and body["max_calls"] == 2
+        and not any(not f["text"] for f in session.files)
+    ):
+        raise ValueError("Insufficient calls to inspect remaining project ranges before review")
     if adaptive:
         session.event(
             "page_reservation", minimum=resources.planned_page(), available_calls=max_calls

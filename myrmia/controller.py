@@ -25,6 +25,7 @@ from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
 from . import store as st, visual, webplan
+from .resources import SINGLE_PAGE as _SINGLE_PAGE
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
 __all__ = [
@@ -37,15 +38,16 @@ __all__ = [
 ]
 
 _PAGE_LIMIT = 96 * 1024
-_SINGLE_PAGE = re.compile(
-    r"\bsingle[- ](?:(?:self[- ]contained|standalone)[- ])?(?:html(?: page| file)?|page html)\b",
-    re.I,
-)
 
 
 class Controller:
     def __init__(
-        self, store, scripted_responders=None, max_workers=4, repair_limit=2, task_attempt_limit=3
+        self,
+        store,
+        scripted_responders=None,
+        max_workers=4,
+        repair_limit=None,
+        task_attempt_limit=3,
     ):
         self.store = store
         self.scripted_responders = scripted_responders or {}
@@ -56,7 +58,8 @@ class Controller:
         self.capacity = Capacity(store.service_slots)
         store.transport_slot = self.transport_slot
         self.inference_slots = InferenceSlots(max_workers)
-        self.repair_limit = repair_limit
+        self.repair_limit = 2 if repair_limit is None else repair_limit
+        self.unlimited_repairs = 4 if repair_limit is None else repair_limit
         self.task_attempt_limit = task_attempt_limit
         self._executor = ThreadPoolExecutor(
             max_workers=max_workers, thread_name_prefix="myrmia-worker"
@@ -81,7 +84,9 @@ class Controller:
                 yield None
                 return
             remaining = timeout - (time.monotonic() - started)
-            with self.capacity.lease(worker["endpoint"], remaining, stopped) as token:
+            with self.capacity.lease(
+                worker.get("endpoint") or "native", remaining, stopped
+            ) as token:
                 with self.local_pool.reserve():
                     yield token
 
@@ -111,6 +116,9 @@ class Controller:
     # -- startup reconciliation ------------------------------------------------
     def startup_reconcile(self):
         """Never repeat an ambiguous paid dispatch or treat verifier output as work."""
+        from . import submission
+
+        submission.recover(self.store)
         for att in self.store.list_attempts():
             if att["status"] == st.ATTEMPT_RESERVED:
                 self.store.release(att["id"])
@@ -126,7 +134,11 @@ class Controller:
                     if receipt is not None:
                         self.store.charge(att["id"], att["est_cost"])
                     elif not worker or (
-                        worker["kind"] != "scripted" and worker["est_cost_per_call"] != 0
+                        worker["kind"] != "scripted"
+                        and (
+                            worker["est_cost_per_call"] != 0
+                            or self.store.has_submission(att["run_id"])
+                        )
                     ):
                         self.store.set_task_status(
                             att["task_id"],
@@ -228,6 +240,7 @@ class Controller:
                 "response",
                 id=question,
                 task=q["task"],
+                question=q["question"],
                 version=q["version"],
                 answer=reply,
                 denied=deny,
@@ -241,7 +254,7 @@ class Controller:
                 if data["id"] in {e["data"].get("id") for e in item.events("applied")}:
                     continue
                 self.store.add_guidance(
-                    rid, "User response to " + data["id"] + ": " + data["answer"], data["task"]
+                    rid, data["question"] + "\nUser response: " + data["answer"], data["task"]
                 )
                 item.event("applied", id=data["id"])
 
@@ -667,8 +680,6 @@ class Controller:
             direct = "answer.txt"
         if task.get("reply_name") == "response.txt":
             prompt += "\nReturn the requested answer directly, without a filename or preamble."
-            if self.store.has_submission(run["id"]) and not task.get("context_window"):
-                prompt += ' Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
         elif baseline is not None:
             prompt += (
                 "\nFor a localized repair return only a JSON array of up to 16 exact edits "
@@ -693,6 +704,14 @@ class Controller:
         output_limit = (
             512 if doc else ((24576 if direct == "index.html" else 16384) if local else 4096)
         )
+        if (
+            self.store.has_submission(run["id"])
+            and not page
+            and not doc
+            and not task["expected"]
+            and not prepared
+        ):
+            prompt += '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
         window = doc["window"] if doc else task.get("context_window")
         if prepared:
             output_limit = paged.GENERATION
@@ -802,11 +821,12 @@ class Controller:
                     attempt["run_id"],
                     1 if req.meta.get("section") else 3,
                 )
-            req.meta["stopped"] = lambda: (
-                self._closed(req.meta["run_id"], req.meta["task_id"])
-                if "run_id" in req.meta
-                else False
-            )
+            if attempt:
+                req.meta["stopped"] = lambda: self._closed(attempt["run_id"], attempt["task_id"])
+                if "slot" not in req.meta:
+                    req.meta["slot"] = lambda timeout, stopped: self.transport_slot(
+                        worker_row, timeout, stopped
+                    )
         try:
             local = (
                 os.name == "posix" and worker_row["kind"] == "openai" and not worker_row["provider"]
@@ -890,7 +910,10 @@ class Controller:
         task = self.store.get_task(att["task_id"])
         run = self.store.get_run(att["run_id"])
         if task and run and not self._closed(run["id"], task["id"]):
-            self._maybe_retry_or_block(task, run, error, att)
+            if att["started_at"] is None:
+                self._block(task, run, "Stopped before dispatch: " + error)
+            else:
+                self._maybe_retry_or_block(task, run, error, att)
 
     # -- result handling ---------------------------------------------------------
     def _handle_result(self, attempt_id, result):
@@ -1356,6 +1379,12 @@ class Controller:
                 raise ValueError("No browser test pending")
             tid = run["root_task_id"]
             pending = self._pending(rid, tid, attempt)
+
+            def expired():
+                return bool(run["deadline"] and self.store.remaining_time(rid) <= 0)
+
+            if expired():
+                raise ValueError("Browser decision arrived after expiry")
             root = Path(self._run_dir(rid))
             paths = pending["files"]
             source = (root / paths[0]).read_bytes()
@@ -1390,7 +1419,7 @@ class Controller:
                 ),
             )
             if passed:
-                published = artifacts.publish(root, attempt, paths)
+                published = artifacts.publish(root, attempt, paths, stopped=expired)
                 self.store.log_event(
                     rid, tid, "artifact_published", dict(files=published, attempt=attempt)
                 )
@@ -1537,7 +1566,10 @@ class Controller:
         # Account for the verifier's own generation, distinct from the answer.
         attached = self.store.has_submission(run["id"]) and not task["context_window"]
         if attached:
-            prompt += "\nVerify the requested deliverable against the original evidence. If assumptions change the answer, require supported alternatives or a precise open question. Give a concise verdict."
+            prompt = (
+                "Verify the requested deliverable against the original evidence. If assumptions change the answer, require supported alternatives or a precise open question. Give a concise verdict.\n"
+                + prompt
+            )
         req = WorkerRequest(
             prompt=prompt,
             max_output_tokens=512 if task["context_window"] else 1024,
@@ -1704,7 +1736,7 @@ class Controller:
         repairs = self.store.attempts_since_continue(tid, "repair")
         limit = self.repair_limit
         if run["max_calls"] is None and not task.get("paged") and limit:
-            limit = max(limit, self.task_attempt_limit + 1)
+            limit = self.unlimited_repairs
         if repairs < limit:
             self.store.set_task_status(
                 tid, st.TASK_REPAIR, "Check failed. Repair the output. " + evidence[:1000]

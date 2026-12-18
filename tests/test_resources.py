@@ -116,3 +116,7 @@ class RecoveryTests(unittest.TestCase):
     def test_long_route(self):
         ops = workload(readers=3000, profile=dict(read=2, solve=4, verify=3, save=1))
         self.assertEqual(schedule(ops, 2).finish, 6008)
+
+    def test_zero_time_successor(self):
+        route = [Step("solve", 1), Step("save", 0, ("solve",))]
+        self.assertEqual(schedule(route, 1, 10).latest, {"solve": 9, "save": 10})

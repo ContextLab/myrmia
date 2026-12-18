@@ -592,35 +592,64 @@ class Store:
                     )
             return left
 
-    def mandatory_roles(self, rid, current):
-        """Inventory outstanding sends and unstarted parents, counted once each."""
+    def unfinished(self, rid):
+        """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
-                """SELECT t.id,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
-                   a.id AS attempt,a.kind FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
+                """SELECT t.id,t.parent_id,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
+                   t.document IS NOT NULL AS reader,t.page_plan,a.id AS attempt,a.kind
+                   FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
                    AND a.status IN ('reserved','dispatched')
                    WHERE t.run_id=? AND t.status IN ('ready','repair','waiting','running','checking')
-                   ORDER BY t.id""",
+                   ORDER BY t.id, a.kind='verify'""",
                 (rid,),
             ).fetchall()
-            roles = []
-            seen = set()
-            for r in rows:
-                if r["attempt"]:
-                    if r["attempt"] != current:
-                        roles.append(r["kind"])
-                else:
-                    roles.append("solve")
-                    if r["check_spec"] and not r["expected"] and not r["check_cmd"]:
-                        roles.append("verify")
-                if (
-                    r["id"] not in seen
-                    and r["reply_name"] == "index.html"
-                    and r["status"] != "checking"
-                ):
-                    roles.append("verify")
-                seen.add(r["id"])
-            return roles
+        groups = {}
+        children = {}
+        for row in rows:
+            groups.setdefault(row["id"], []).append(row)
+            children.setdefault(row["parent_id"], set()).add(row["id"])
+        routes = {}
+        for tid, rows in groups.items():
+            row = rows[0]
+            page = row["reply_name"] == "index.html"
+            active = [(r["attempt"], r["kind"]) for r in rows if r["attempt"]]
+            reviewed = row["check_spec"] and not row["expected"] and not row["check_cmd"]
+            ops = []
+            if row["page_plan"] and json.loads(row["page_plan"]).get("pending"):
+                ops.append(active[0] if active else (tid + "/plan", "plan"))
+                active = []
+            if active:
+                for aid, kind in active:
+                    ops.append(
+                        (
+                            aid,
+                            "read"
+                            if row["reader"] and kind != "verify"
+                            else "solve"
+                            if kind == "integrate"
+                            else kind,
+                        )
+                    )
+            elif row["status"] != "checking" or ops:
+                ops.append((tid + "/produce", "read" if row["reader"] else "solve"))
+                if reviewed:
+                    ops.append((tid + "/check", "verify"))
+            if page and (
+                row["status"] != "checking" or any(a.endswith("-review") for a, k in active)
+            ):
+                ops.append((tid + "/browser", "verify"))
+            routes[tid] = ops
+        graph = {}
+        for tid, ops in routes.items():
+            deps = tuple(routes[c][-1][0] for c in sorted(children.get(tid, ())) if routes[c])
+            for key, role in ops:
+                graph[key] = (role, deps)
+                deps = (key,)
+        return graph
+
+    def mandatory_roles(self, rid, current):
+        return [op for key, (op, _) in self.unfinished(rid).items() if key != current]
 
     def mandatory_calls(self, rid, current):
         return 1 + len(self.mandatory_roles(rid, current))
@@ -659,7 +688,9 @@ class Store:
             if self.has_submission(rid):
                 remaining += self._conn.execute(
                     """SELECT COUNT(*) FROM tasks WHERE run_id=? AND reply_name='index.html'
-                    AND status IN ('ready','repair','waiting','running')""",
+                    AND (status IN ('ready','repair','waiting','running') OR (status='checking'
+                    AND EXISTS (SELECT 1 FROM attempts a WHERE a.task_id=tasks.id AND a.id LIKE '%-review'
+                    AND a.status IN ('reserved','dispatched'))))""",
                     (rid,),
                 ).fetchone()[0]
             return max(0, run["max_calls"] - run["calls_reserved"] - remaining)

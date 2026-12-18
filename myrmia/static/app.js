@@ -337,7 +337,7 @@ function limitFields(continuing = false) {
  <label class="consent"><input type="checkbox" name="unlimited"> Unlimited calls</label></div>
  <div><label>${continuing ? "Time from now" : "Deadline"}<input name="deadline" value="10m" required></label>
  <label class="consent"><input type="checkbox" name="untimed"> No deadline</label></div></div>
- <p id="limit-note" hidden>Failed checks can trigger further repairs until the check passes or you halt the run. Worker errors and missing evidence can still stop work.</p>`;
+ <p id="limit-note" hidden>Repairs have a separate retry limit. Worker errors and missing evidence can still stop work.</p>`;
 }
 function setupLimits(form, prior) {
   const fields = form.elements;
@@ -489,7 +489,11 @@ function traceLink(form, key) {
         const group = document.createElement("details");
         const title = document.createElement("summary");
         title.textContent =
-          (entry.event === "artifact_version" ? "Candidate" : "Published") +
+          (entry.event === "artifact_version"
+            ? "Candidate"
+            : entry.current
+              ? "Current publication"
+              : "Earlier or intermediate publication") +
           " · " +
           entry.task +
           " · " +
@@ -614,7 +618,9 @@ function newRun(preferredWorker) {
       const files = input.files;
       if (form.dataset.draft) data.draft_id = form.dataset.draft;
       if (form.dataset.stale)
-        throw Error("Inputs changed. Draft again before starting.");
+        throw Error(
+          "Redraft an edited goal within this budget. For a different worker or source set, open New run.",
+        );
       data.subtasks =
         data.mode === "page"
           ? []
@@ -803,9 +809,9 @@ function setupPlanner(form, workers) {
           "Draft discarded because the goal or worker changed.";
       else
         status.textContent = form.dataset.stale
-          ? "Inputs changed. Draft again before starting."
+          ? "Redraft an edited goal within this budget. For a different worker or source set, open New run."
           : "";
-      button.disabled = submit.disabled = false;
+      if (!pendingDraft) button.disabled = submit.disabled = false;
     } else if (e.target.closest(".subtasks")) edited.add("subtasks");
     else if (e.target !== fields.check || fields.mode.value !== "exact")
       edited.add(e.target.name);
@@ -818,6 +824,15 @@ function setupPlanner(form, workers) {
   // A first local draft can start as the user tabs into the empty form.
   // Paid calls and redrafts always need an explicit click.
   let requested = false;
+  let pendingDraft = false;
+  modal.addEventListener(
+    "close",
+    () => {
+      if (form.dataset.draft)
+        api("abandon", { key: form.dataset.draft }).catch(() => {});
+    },
+    { once: true },
+  );
   fields.goal.onblur = (e) => {
     if (
       !requested &&
@@ -847,6 +862,7 @@ function setupPlanner(form, workers) {
     const goal = fields.goal.value;
     if (!goal.trim()) return fields.goal.focus();
     requested = true;
+    pendingDraft = true;
     const worker = workers.find((w) => w.id === fields.worker.value);
     const id = ++request;
     const current = () => form.isConnected && modal.open && id === request;
@@ -873,7 +889,19 @@ function setupPlanner(form, workers) {
         trace: true,
         mode: fields.mode.value,
         sole_model: fields.sole_model.checked,
-        draft_id: form.dataset.stale ? undefined : form.dataset.draft,
+        draft_id: form.dataset.draft,
+        show_cost: true,
+        instructions: edited.has("instructions")
+          ? fields.instructions.value
+          : undefined,
+        check: edited.has("check") ? fields.check.value : undefined,
+        filename: fields.filename?.value,
+        subtasks: edited.has("subtasks")
+          ? Array.from(form.querySelectorAll(".part"), (row) => ({
+              goal: row.querySelector("textarea").value,
+              check: row.querySelector("label:last-child textarea").value,
+            }))
+          : undefined,
         max_calls: fields.unlimited.checked ? null : fields.max_calls.value,
         deadline: fields.untimed.checked ? null : fields.deadline.value,
         project: input.project,
@@ -888,8 +916,19 @@ function setupPlanner(form, workers) {
         skip_advice:
           fields.mode.value !== "review" || !!fields.files?.files?.length,
       });
-      if (!current()) return;
+      if (!form.isConnected || !modal.open) {
+        await api("abandon", { key: plan.submission_id });
+        return;
+      }
       form.dataset.draft = plan.submission_id;
+      form.dataset.readers = plan.readers ?? "";
+      if (!current()) {
+        form.dataset.used = plan.planning_calls;
+        form.dataset.stale = "true";
+        status.textContent =
+          "Inputs changed while drafting. Calls already spent still count. Redraft or open New run.";
+        return;
+      }
       form.dataset.used = plan.planning_calls;
       delete form.dataset.stale;
       traceLink(form, plan.submission_id);
@@ -924,6 +963,15 @@ function setupPlanner(form, workers) {
       if (document.activeElement === button)
         status.scrollIntoView({ block: "nearest" });
     } catch (error) {
+      if (!current() && error.planningCalls !== undefined) {
+        if (!form.isConnected || !modal.open)
+          await api("abandon", { key: error.submission });
+        else {
+          form.dataset.used = error.planningCalls;
+          form.dataset.draft = error.submission;
+          form.dataset.stale = "true";
+        }
+      }
       if (current()) {
         status.textContent = error.message;
         if (error.planningCalls !== undefined) {
@@ -935,7 +983,8 @@ function setupPlanner(form, workers) {
         traceLink(form, error.submission);
       }
     } finally {
-      if (id === request) button.disabled = submit.disabled = false;
+      pendingDraft = false;
+      button.disabled = submit.disabled = false;
     }
   }
   return (worker) => {
@@ -974,7 +1023,12 @@ function updateLimit() {
   const mode = $("[name=mode]").value;
   const used = Number($("#parts").closest("form").dataset.used || 0);
   const min =
-    used + (mode === "page" ? 12 : 2 * count + (mode === "exact" ? 1 : 2));
+    used +
+    (mode === "page"
+      ? 12
+      : Number($("#parts").closest("form").dataset.readers || 0) +
+        2 * count +
+        (mode === "exact" ? 1 : 2));
   const limit = $("[name=max_calls]");
   limit.min = min;
   $("#minimum").textContent =

@@ -399,7 +399,8 @@ class ProjectTests(unittest.TestCase):
                     e["data"]["window"] for e in self.trace()["events"] if e["kind"] == "context"
                 ]
                 self.assertEqual(windows, [expected])
-            self.assertEqual(lookup.call_count, 2)
+            # Initial estimate, actual request, and post-draft estimate per window.
+            self.assertEqual(lookup.call_count, 6)
 
     def test_python_paged_draft_respects_server_limit(self):
         from myrmia import DocumentOptions
@@ -510,7 +511,9 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(history["run"]["deadline"], first["run"]["deadline"])
             self.assertEqual(history["run"]["calls_made"], 3)
             self.assertEqual(history["pending"], [])
-            self.assertIn("County Alpha", str(self.post.call_args_list[1]))
+            for turn in self.post.call_args_list[1:]:
+                self.assertIn("Which county?", str(turn))
+                self.assertIn("County Alpha", str(turn))
             self.assertEqual(history["results"][-1]["fulfillment"], "unassessed")
             with self.assertRaisesRegex(ValueError, "stale"):
                 run.respond(q["id"], "B")
@@ -571,7 +574,9 @@ class ProjectTests(unittest.TestCase):
         self.client.close()
         rid = invoke("ask", "List local options", "--worker", self.worker, "--queue", "--no-plan")
         self.post.assert_not_called()
-        self.assertEqual(invoke("wait", rid), "failed")
+        with self.assertRaises(SystemExit) as failed:
+            invoke("wait", rid)
+        self.assertEqual(failed.exception.code, 1)
         q = json.loads(invoke("trace", rid))["pending"][0]["id"]
         self.assertEqual(
             invoke("resume", rid, "--additional-calls", "2", "--deadline", "2m"), "failed"
@@ -579,3 +584,195 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(invoke("respond", rid, q, "County Alpha"), "running")
         self.assertEqual(invoke("wait", rid), "completed")
         self.assertIn("versions/", invoke("artifacts", rid))
+
+    def test_queued_failure_stops_even_without_deadline(self):
+        with patch.object(
+            self.client._store, "transport_slot", side_effect=ValueError("unconfirmed occupancy")
+        ):
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, plan=False, deadline=None, max_calls=2
+            ).wait(3)
+        self.assertEqual(run.status, "failed")
+        self.assertIn("occupancy", run.snapshot()["run"]["error"])
+        self.assertEqual(run.snapshot()["run"]["calls_reserved"], 0)
+        self.assertEqual(len(run.snapshot()["attempts"]), 2)
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        self.assertEqual(run.resume(max_calls=2).wait().status, "completed")
+
+    def test_declared_text_and_output_boundaries(self):
+        from myrmia.allocation import brief
+
+        for prompt in (
+            "How do I create a spreadsheet?",
+            "Explain how to build an app",
+            "Do not create a patch. Explain the bug.",
+            "How do I provide a patch for this application?",
+        ):
+            self.assertEqual(brief(prompt, [{"text": True}])[0], "text")
+        for prompt in (
+            "Could you patch the attached source?",
+            "Write a program and save it as hello.py",
+        ):
+            self.assertEqual(brief(prompt, [{"text": True}])[0], "artifact")
+        self.assertEqual(brief("What does the attached PDF say?", [{"text": False}])[0], "binary")
+
+    def test_preserve_affordable_review_after_short_draft(self):
+        self.post.side_effect = [reply("partial", finish="length"), reply("ABC"), reply("PASS")]
+        self.assertEqual(self.client.ask("Return initials", worker=self.worker, max_calls=3), "ABC")
+        self.assertEqual(self.trace()["run"]["calls_made"], 2)
+        self.assertIn("discarded_plan", [e["kind"] for e in self.trace()["events"]])
+
+    def test_one_slot_or_two_keep_manual_children(self):
+        from myrmia import Job, allocation
+        from myrmia.submission import intake
+        from threading import Lock
+
+        for slots in [1, 2]:
+            with tempfile.TemporaryDirectory() as d, Client(d, service_slots=slots) as client:
+                wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                goal = "Compare both lists"
+                with intake(client._store, "fixture", goal) as s:
+                    s.limits(8, 464)
+                    w = client._store.get_worker(wid)
+                    for _ in range(3):
+                        allocation.timing(s, w, "solve", 60, True)
+                        allocation.timing(s, w, "verify", 40, True)
+                    s.finish("fixture")
+                job = Job(
+                    goal,
+                    wid,
+                    "verify",
+                    max_calls=8,
+                    deadline=464,
+                    subtasks=[dict(goal="Read " + i, check="accurate") for i in "abc"],
+                )
+                if slots == 1:
+                    with self.assertRaisesRegex(ValueError, "forecast_miss"):
+                        client.submit(job)
+                    continue
+                lock = Lock()
+
+                def send(url, payload, **options):
+                    with lock:
+                        return reply("PASS" if "acceptance checker" in str(payload) else "Both")
+
+                self.post.side_effect = send
+                run = client.submit(job).wait(6)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(self.post.call_count, 8)
+
+    def test_draft_holds_manual_work_and_redraft_preserves_ledger(self):
+        body = dict(
+            goal="Compare",
+            worker=self.worker,
+            trace=True,
+            subtasks=[dict(goal="read", check="yes")],
+        )
+        with self.assertRaisesRegex(ValueError, "Reserve"):
+            self.client._change("draft", max_calls=4, **body)
+        self.post.assert_not_called()
+        self.post.return_value = reply(PLAN)
+        data = self.client._change("draft", max_calls=5, **body)
+        with self.assertRaisesRegex(ValueError, "Reserve"):
+            self.client._change(
+                "draft", max_calls=5, draft_id=data["submission_id"], **dict(body, goal="Compare!")
+            )
+        self.assertEqual(self.post.call_count, 1)
+
+    def test_short_index_does_not_imply_complete_evidence(self):
+        p = self.root.parent / "many"
+        p.mkdir()
+        for i in range(80):
+            (p / str(i)).write_text("a")
+        with self.assertRaisesRegex(ValueError, "ranges"):
+            self.client.ask("Which sources say A?", worker=self.worker, project=p, max_calls=2)
+        self.post.assert_not_called()
+
+    def test_empty_project_still_honors_explicit_context(self):
+        from myrmia import DocumentOptions
+
+        run = self.client.submit_prompt(
+            "Say " + "a" * 1400,
+            worker=self.worker,
+            plan=False,
+            documents=DocumentOptions(context=1024),
+        ).wait()
+        self.assertEqual(run.status, "failed")
+        self.post.assert_not_called()
+
+    def test_board_requires_browser_and_rejects_late_manual_approval(self):
+        import time
+        from myrmia import Job
+
+        job = Job("Create a single HTML page", self.worker, "One button", max_calls=2)
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        self.post.return_value = reply("<html>hi</html>")
+        with patch("myrmia.browser.check", return_value=(None, "missing")):
+            run = self.client.submit_prompt(
+                "Create a single HTML page", worker=self.worker, plan=False, deadline=60
+            ).wait()
+        self.assertEqual(run.status, "needs_test")
+        aid = next(e["detail"]["attempt"] for e in run.events() if e["type"] == "test_requested")
+        with (
+            patch("myrmia.store.time.time", return_value=time.time() + 120),
+            self.assertRaisesRegex(ValueError, "expiry"),
+        ):
+            run.record_test(aid, True, "Clicked")
+        self.assertFalse(run.artifacts())
+        self.assertEqual(len(run.candidates()), 1)
+
+    def test_cli_pinned_checked_submit_is_inspectable(self):
+        from myrmia.cli import main
+        from contextlib import redirect_stdout
+        import io
+
+        self.client.close()
+        with redirect_stdout(io.StringIO()) as out:
+            main(
+                [
+                    "--state-dir",
+                    str(self.state),
+                    "submit",
+                    "Write a counter",
+                    "--worker",
+                    self.worker,
+                    "--check",
+                    "Correct counter",
+                ]
+            )
+        with Client(self.state) as client:
+            trace = client.trace(out.getvalue().strip())
+            self.assertEqual(trace["request"]["goal"], "Write a counter")
+            self.assertEqual(trace["run"]["calls_made"], 0)
+
+    def test_versions_do_not_relabel_previous_publications(self):
+        self.post.side_effect = [reply("A"), reply("PASS"), reply("B"), reply("PASS")]
+        run = self.client.submit_prompt("Say A", worker=self.worker, plan=False).wait()
+        run.resume("Now say B").wait()
+        self.assertIn("Now say B", str(self.post.call_args_list[-1]))
+        self.assertEqual(
+            [r["current"] for r in run.submission_trace()["results"]], [False, False, False, True]
+        )
+        self.assertEqual(run.artifacts()[0].read_text(), "B")
+
+    def test_crash_after_draft_send_carries_ledger(self):
+        self.post.return_value = reply(PLAN)
+        original = self.client._change(
+            "draft", goal="A", worker=self.worker, trace=True, max_calls=3
+        )
+        key = original["submission_id"]
+        with self.client._store.atomic():
+            self.client._store._conn.execute(
+                "UPDATE submissions SET status='received' WHERE id=?", (key,)
+            )
+        self.client.close()
+        with Client(self.state) as client:
+            self.assertEqual(client.trace(key)["status"], "draft_failed")
+            with self.assertRaisesRegex(ValueError, "Reserve"):
+                client._change(
+                    "draft", goal="B", worker=self.worker, draft_id=key, trace=True, max_calls=3
+                )
+        self.assertEqual(self.post.call_count, 1)

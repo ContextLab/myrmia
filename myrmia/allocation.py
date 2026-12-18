@@ -11,14 +11,30 @@ from . import resources
 
 def brief(goal, files):
     """Recognize only narrow output contracts. Preserve unclassified requests."""
-    lead = goal.strip().splitlines()[0] if goal.strip() else ""
+    # Only explicit output requests can veto a text answer. The whole
+    # unmodified brief remains authoritative in the generated assignment.
+    instruction = re.sub(r"(?i)\b(?:do not|don't|never)\b[^.\n,]*[.,]?", "", goal).strip()
+    lead = instruction.splitlines()[0] if instruction else ""
+    lead = re.sub(r"(?i)^(?:(?:can|could|will|would) you |please )+", "", lead)
+    if re.match(
+        r"(?i)(?:explain|review|suggest|advise|describe|how (?:can|do|would) (?:I|we))\b", lead
+    ) and not re.search(
+        r"(?i)(?:\band\b|[.\n])\s*(?:also\s+)?(?:provide|return|deliver|create|build|save|write)\b",
+        instruction,
+    ):
+        return "text", "reviewed response"
+    if re.search(
+        r"(?i)\b(?:save|write|output|return|deliver)\b[^.\n]*\b(?:as|to|in)\s+[`'\"]?[\w-]+\.\w+\b",
+        instruction,
+    ):
+        return "artifact", "named file"
     edit = re.match(
         r"(?i)(?:please\s+)?(?:implement|patch|modify|fix|update|refactor|migrate|add|remove|change)\b",
         lead,
     )
     artifact = re.search(
         r"(?i)\b(?:deliver|provide|return|create|generate|produce|build|send|write)\s+(?:(?:a|an|the|me|working|downloadable)\s+)*(patch|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b",
-        goal,
+        instruction,
     )
     advice = re.match(
         r"(?i)(?:please\s+)?(?:explain|review|suggest|advise|describe|how (?:can|do|would) I)\b",
@@ -36,17 +52,18 @@ def brief(goal, files):
             or edit[0].lower().split()[-1] in ("patch", "refactor", "implement", "migrate")
         )
     )
-    if artifact or change:
+    if artifact or change or (edit and edit[0].lower() == "patch"):
         name = artifact[1] if artifact else "project change"
         return "artifact", name
     if re.search(
-        r"(?i)\b(?:read|analy[sz]e|extract|reproduce|use)\b[^.\n]*\b(?:pdf|image|screenshot|video|recording)\b",
+        r"(?i)\b(?:read|analy[sz]e|extract|reproduce|use|attached|uploaded|does|in the)\b[^.\n]*\b(?:pdf|image|screenshot|video|recording)\b",
         goal,
     ) and any(not f["text"] for f in files):
         return "binary", "reading a binary attachment"
     if (
         advice
         or lead.endswith("?")
+        or ("?" in goal and not edit)
         or re.match(
             r"(?i)(?:summari[sz]e|compare|answer|list|translate|calculate|return|say|give a text answer)\b",
             lead,
@@ -54,6 +71,21 @@ def brief(goal, files):
     ):
         return "text", "reviewed response"
     return "unknown", "scope needs inspection"
+
+
+def supplied(session):
+    """Use the same rendered range inventory as the actual small-file handoff."""
+    from . import project
+
+    if not session.files:
+        return True
+    if not all(f["text"] for f in session.files):
+        return False
+    data = json.loads(project.overview(session.root, session.files, 1800))
+    full = {
+        s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
+    }
+    return len(full) == len(session.files)
 
 
 def contract(session, *, text_only):
@@ -112,6 +144,7 @@ def samples(store, key):
 
 def timing(session, worker, role, seconds, complete):
     slots = session.store.service_slots
+    role = "solve" if role == "integrate" else role
     key = identity(worker, slots, session)
     with session.store.atomic():
         session.store._conn.execute(
@@ -205,29 +238,45 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     rid = session.row["run_id"]
     if planning:
         seconds = session.remaining()
-        future = ["unknown"] * session.minimum
+        future = ["read"] * max(0, session.minimum - 2) + ["solve", "verify"][: session.minimum]
         balance = None if session.limit is None else session.limit - session.used
     else:
         run = store.get_run(rid)
         seconds = store.remaining_time(rid)
-        future = store.mandatory_roles(rid, role["attempt"])
+        graph = store.unfinished(rid)
+        future = [op for key, (op, _) in graph.items() if key != role["attempt"]]
         balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_made"]
     count = 1 + len(future)
     if seconds is None:
         budget = None
     else:
         history = samples(store, identity(worker, store.service_slots, session))
-        floors = [history.get(op, {}).get("conservative", 0) for op in [role["kind"], *future]]
-        # Recompute before service. Include time for already dispatched peers
-        # when waiting in a serial queue, never their future checks.
+        current = role["kind"] if planning else graph.get(role["attempt"], (role["kind"], ()))[0]
+        floors = [history.get(op, {}).get("conservative", 0) for op in [current, *future]]
         waiting = 0
         if queued and not planning:
             waiting = sum(
                 a["status"] == "dispatched" and a["id"] != role["attempt"]
                 for a in store.list_attempts(rid)
             )
-        windows = resources.allocate(seconds, floors, protected=min(1, seconds * 0.02))
-        budget = sum(windows[: 1 + waiting])
+        save = min(1, seconds * 0.02)
+        if not planning and store.service_slots > 1 and all(floors) and role["attempt"] in graph:
+            steps = [
+                resources.Step(k, history[op]["conservative"], deps)
+                for k, (op, deps) in graph.items()
+            ]
+            estimate = resources.schedule(steps, store.service_slots, seconds - save)
+            if estimate.status != "fits":
+                raise ValueError("Remaining parallel schedule: " + estimate.status)
+            job = role["attempt"]
+            budget = floors[0] + max(
+                0, estimate.latest[job] - (0 if queued else estimate.intervals[job][1])
+            ) / len(steps)
+            if queued:
+                budget += estimate.intervals[job][1]
+        else:
+            windows = resources.allocate(seconds, floors, protected=save)
+            budget = sum(windows[: 1 + waiting])
     if queued:
         return budget
     if budget is not None and not math.isfinite(budget):

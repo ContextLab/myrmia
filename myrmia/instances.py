@@ -1539,13 +1539,8 @@ class Execution:
             raise error
 
     def invoke(self, attempt, prompt, req):
-        from contextlib import nullcontext
-
         controller = self.reader.controller
-        with (
-            controller.inference_slots,
-            controller.local_pool.reserve() if os.name == "posix" else nullcontext(),
-        ):
+        with controller.transport_slot(self.cfg, 300, lambda: False):
             self.engine.check()
             self.reader.authorized(self.cfg)
             with self.reader.connection(self.cfg["id"]) as db:

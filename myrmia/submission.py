@@ -31,6 +31,22 @@ def load(store, key):
     return Submission(store, dict(row)) if row else None
 
 
+def recover(store):
+    """The controller owns intake. A lost draft never starts a run on its own."""
+    with store.atomic():
+        for row in listing(store):
+            if row["status"] != "received" or row["run_id"]:
+                continue
+            item = load(store, row["id"])
+            if item.request["origin"] != "draft":
+                # Other processes may still be submitting through the CLI.
+                continue
+            item.event("interrupted", calls=item.used, reason="Controller restarted before handoff")
+            item.finish(
+                "draft_failed" if item.events("selected") and item.events("limits") else "stopped"
+            )
+
+
 @contextmanager
 def intake(store, origin, goal, **options):
     sid = "sub-" + uuid.uuid4().hex
@@ -80,6 +96,24 @@ class Submission:
         self.minimum = 2
         self.deferred = []
         self.identity_failure = False
+        if limits := self.events("limits"):
+            latest = limits[-1]["data"]
+            self.deadline = latest["deadline"]
+            self.limit = latest["calls"]
+            self.used = len(self.events("planning_call")) + sum(
+                e["data"]["calls"] for e in self.events("prior")
+            )
+            if self.deadline is not None:
+                rows = self.events()
+                stamp = rows[-1]["ts"]
+                now = time.time()
+                residual = self.deadline - now if now >= stamp else 0
+                checkpoints = self.events("clock")
+                if checkpoints:
+                    checkpoint = checkpoints[-1]["data"]
+                    elapsed = time.monotonic() - checkpoint["monotonic"]
+                    residual = min(residual, checkpoint["left"] - elapsed if elapsed >= 0 else 0)
+                self._until = time.monotonic() + residual
 
     def event(self, kind, **data):
         if kind in ("window", "document_estimate") and self.store._pending is not None:
@@ -115,15 +149,23 @@ class Submission:
         if not rid:
             return []
         run = self.store.get_run(rid)
+        records = [
+            json.loads(row["detail"])["attempt"]
+            for row in self.store.list_events(rid, limit=-1)
+            if row["type"] == "artifact_published" and row["task_id"] == run["root_task_id"]
+        ]
+        accepted = records[-1] if records and run["status"] == "completed" else None
         return [
             dict(
+                current=e["type"] == "artifact_published"
+                and e["detail"].get("attempt") == accepted,
                 task=e["task_id"],
                 version=e["detail"].get("attempt"),
                 files=e["detail"]["files"],
                 event=e["type"],
                 fulfillment="unassessed"
                 if e["type"] == "artifact_published"
-                and run["status"] == "completed"
+                and e["detail"].get("attempt") == accepted
                 and e["task_id"] == run["root_task_id"]
                 else "partial",
             )
@@ -168,6 +210,9 @@ class Submission:
 
     def finish(self, status, rid=None):
         with self.store.atomic():
+            if self._until is not None and not rid:
+                now = time.monotonic()
+                self.event("clock", left=self._until - now, monotonic=now)
             self.store._conn.execute(
                 "UPDATE submissions SET status=?,run_id=? WHERE id=?", (status, rid, self.id)
             )
@@ -192,7 +237,10 @@ class Submission:
                 or prior.row["status"] not in ("draft", "draft_failed")
                 or prior.files != self.files
                 or prior.request["options"]["worker"] != self.request["options"]["worker"]
-                or prior.request["goal"] != self.request["goal"]
+                or (
+                    prior.request["goal"] != self.request["goal"]
+                    and self.request["origin"] != "draft"
+                )
             ):
                 raise ValueError("Draft unavailable or inputs changed. Request a new draft.")
             before = prior.events("selected")[-1]["data"]
@@ -208,15 +256,25 @@ class Submission:
                 raise ValueError("Cannot increase the draft call limit. Start a separate request.")
             if cap["deadline"] is not None:
                 self.deadline = min(self.deadline or cap["deadline"], cap["deadline"])
+                prior.remaining()
+                self._until = min(self._until or prior._until, prior._until)
             self.remaining()
             self.used = len(prior.events("planning_call")) + sum(
                 e["data"]["calls"] for e in prior.events("prior")
             )
-            self.event("prior", id=key, calls=self.used)
+            self.event(
+                "prior",
+                id=key,
+                calls=self.used,
+                goal_changed=prior.request["goal"] != self.request["goal"],
+            )
             self.event("limits", calls=self.limit, deadline=self.deadline)
             if consume:
+                prior.event("successor", id=self.id, origin=self.request["origin"])
                 prior.finish("accepted" if self.request["origin"] == "submit" else "superseded")
-            for note in prior.events("note"):
+            for note in (
+                prior.events("note") if prior.request["goal"] == self.request["goal"] else []
+            ):
                 self.event("note", **note["data"])
 
     def select(self, worker, allow_cloud, sole_model):
@@ -256,8 +314,11 @@ class Submission:
         self.remaining()
         if self.limit is not None and self.limit - self.used <= self.minimum:
             raise ValueError("No planning calls left after reserving execution and review")
-        self.used += 1
-        self.event("planning_call", number=self.used, limit=self.limit)
+        with self.store.atomic():
+            self.used += 1
+            self.event("planning_call", number=self.used, limit=self.limit)
+            if self.deadline is not None:
+                self.event("clock", left=self.remaining(), monotonic=time.monotonic())
 
     def attach(self, req, role, *, planning=False):
         worker = self.store.get_worker(role["worker"])
@@ -313,8 +374,25 @@ class Submission:
             req.meta["clarify"] = True
         if req.meta.get("screenshot"):
             return
+        rid = self.row["run_id"]
+        if rid:
+            root = self.store.get_run(rid)["root_task_id"]
+            notes = [
+                n["note"]
+                for n in self.store.list_guidance(rid)
+                if role["task"] == root or n["task_id"] in (None, root, role["task"])
+            ]
+            if notes:
+                revisions = "\n".join(n for n in notes if n not in req.prompt)
+                if revisions:
+                    req.prompt = (
+                        "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
+                    )
         if not self.files and not self.request["options"].get("shared"):
             if not self.row["run_id"] or len(self.store.list_tasks(self.row["run_id"])) == 1:
+                if limit := self.request["options"].get("context"):
+                    req.meta["project_window"] = int(limit)
+                    self.event("context", role=role, window=int(limit), files=0)
                 return
         from .documents import context as active_window
 

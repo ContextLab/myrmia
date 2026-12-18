@@ -261,10 +261,14 @@ def _choice(question, options, *, install=True):
     prompt = f"State:\n{state}\n\nQuestion: Which option best answers the question?\nOptions:\n{listing}\n\nAnswer with the letter of the best option only."
     if len(prompt.encode()) > 3900 or "<|im_" in prompt or not _ready(install):
         return "", None, False
+    from .submission import current
+
+    session = current.get()
+    before = session.used if session else 0
     try:
         return (*_score(prompt, list(options)), True)
     except _FAILURES:
-        return "", None, True
+        return "", None, session is None or session.used > before
 
 
 def direct(label, score):
