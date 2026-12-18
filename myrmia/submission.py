@@ -87,6 +87,9 @@ def intake(store, origin, goal, **options):
                     session.event(kind, **data)
             if session.identity_failure:
                 session.finish("identity_failed")
+                if origin == "draft":
+                    exc.planning_calls = session.used
+                    exc.terminal_draft = True
             elif origin == "draft" and (session.used or session.events("prior")):
                 # Keep the remaining allowance after a failed planning call.
                 session.finish("draft_failed")

@@ -273,9 +273,14 @@ def output_problem(session, paths, root):
         return "A patch was requested but no unified diff was produced."
     if spec.get("kind_of_request") != "artifact":
         return None
+    prose_only = all(
+        Path(name).suffix.lower() in (".txt", ".md", ".rst", ".markdown") for name in names
+    )
+    if prose_only and set(required) & {"app", "application", "website", "web site"}:
+        return "Unmet requirement: a written explanation alone cannot deliver an application or website."
     if (
         "project change" in required
-        and all(Path(name).suffix.lower() in (".txt", ".md") for name in names)
+        and prose_only
         and not any(f["path"] in names for f in session.files)
     ):
         return "Unmet project change: a separate explanation does not change the supplied files."

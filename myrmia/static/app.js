@@ -46,6 +46,7 @@ async function api(path, body) {
     const error = Error(data.error || "Request failed");
     error.submission = data.submission_id;
     error.planningCalls = data.planning_calls;
+    error.terminalDraft = data.terminal_draft;
     throw error;
   }
   return data;
@@ -887,6 +888,7 @@ function setupPlanner(form, workers) {
   let request = 0;
   let estimateRevision = 0;
   function track(e) {
+    if (form.dataset.terminal) return;
     if (
       [
         "instructions",
@@ -973,6 +975,7 @@ function setupPlanner(form, workers) {
   };
   button.onclick = () => draft(false);
   async function draft(automatic) {
+    if (form.dataset.terminal) return;
     if (!fields.goal.reportValidity()) return;
     const goal = fields.goal.value;
     if (!goal.trim()) return fields.goal.focus();
@@ -1083,6 +1086,23 @@ function setupPlanner(form, workers) {
       if (document.activeElement === button)
         status.scrollIntoView({ block: "nearest" });
     } catch (error) {
+      if (error.terminalDraft) {
+        // Edits made while this call was in flight cannot revive its budget.
+        if (!form.isConnected || !modal.open) return;
+        form.dataset.terminal = "true";
+        form.dataset.draft = error.submission;
+        form.dataset.used = error.planningCalls;
+        status.textContent =
+          error.message +
+          " · " +
+          error.planningCalls +
+          " planning call" +
+          (error.planningCalls === 1 ? "" : "s") +
+          " spent. Open New run to start a separate request.";
+        traceLink(form, error.submission);
+        updateLimit();
+        return;
+      }
       if (!current() && error.planningCalls !== undefined) {
         if (!form.isConnected || !modal.open)
           await api("abandon", { key: error.submission });
@@ -1104,7 +1124,7 @@ function setupPlanner(form, workers) {
       }
     } finally {
       pendingDraft = false;
-      button.disabled = submit.disabled = false;
+      button.disabled = submit.disabled = !!form.dataset.terminal;
     }
   }
   return (worker) => {

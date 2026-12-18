@@ -146,7 +146,12 @@ def output_name(body, files):
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
         return None
-    if body.get("mode") == "page" or resources.page_request(goal) or resources.html_output(name):
+    if (
+        body.get("mode") == "page"
+        or resources.page_request(goal)
+        or resources.page_request(body.get("check") or "")
+        or resources.html_output(name)
+    ):
         allocation.check_page_outputs(name, required)
         if not resources.html_output(name):
             # Apply the same collision check to implicit and explicit names.
@@ -1173,6 +1178,7 @@ class Handler(BaseHTTPRequestHandler):
                 error["submission_id"] = exc.submission_id
                 if hasattr(exc, "planning_calls"):
                     error["planning_calls"] = exc.planning_calls
+                    error["terminal_draft"] = getattr(exc, "terminal_draft", False)
                 submission.load(self.controller.store, exc.submission_id).event(
                     "http_error", status=400
                 )

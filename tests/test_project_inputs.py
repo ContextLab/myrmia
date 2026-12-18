@@ -348,6 +348,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(
             self.client.trace(exc.exception.submission_id)["status"], "identity_failed"
         )
+        self.assertEqual(exc.exception.planning_calls, 1)
+        self.assertTrue(exc.exception.terminal_draft)
         with self.assertRaises(ValueError):
             self.client._change("submit", check="ok", draft_id=exc.exception.submission_id, **body)
 
@@ -1446,6 +1448,19 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         self.assertEqual(run.status, "completed", run.submission_trace()["run"]["error"])
         self.assertIn("a ending", str(self.post.call_args.args[1]))
 
+    def test_page_criterion(self):
+        from myrmia import Job
+
+        goal = "Make a tracker"
+        criterion = "Create a single HTML page."
+        job = Job(goal, self.worker, criterion, max_calls=2)
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        with self.assertRaisesRegex(ValueError, "3 calls"):
+            self.client.ask(goal, worker=self.worker, check=criterion, max_calls=2)
+        self.post.assert_not_called()
+
     def test_implicit_page_name_collision(self):
         from myrmia import Job
 
@@ -1914,6 +1929,26 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             "Can you provide a unified diff for main.py?",
         ):
             self.assertEqual(brief(goal, []), ("artifact", "patch"))
+
+    def test_prose_file_does_not_build_an_application(self):
+        from myrmia import Job
+
+        args = json.dumps(dict(path="advice.md", content="I recommend a framework."))
+        tool = dict(id="write", type="function", function=dict(name="write_file", arguments=args))
+        for noun in ("a website", "a web site", "an app", "an application"):
+            self.post.side_effect = [reply(tools=[tool]), reply(None), reply("PASS")]
+            run = self.client.submit(
+                Job(
+                    "Build " + noun + ".",
+                    self.worker,
+                    "Deliver what I asked for.",
+                    files={"main.py": "print(1)"},
+                    max_calls=3,
+                )
+            ).wait(4)
+            self.assertEqual(run.status, "failed", noun)
+            self.assertFalse(run.artifacts())
+            self.assertEqual([p.name for p in run.candidates()], ["advice.md"])
 
     def test_patch_and_source_obligations(self):
         from myrmia import Job

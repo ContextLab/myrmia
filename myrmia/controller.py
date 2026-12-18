@@ -173,6 +173,9 @@ class Controller:
             for task in tasks:
                 if task["status"] in (st.TASK_RUNNING, st.TASK_CHECKING):
                     producer = self.store.current_producer(task["id"])
+                    if not producer and task["status"] == st.TASK_CHECKING:
+                        self._restore_browser_test(task, run)
+                        continue
                     if producer and producer["status"] == st.ATTEMPT_CHARGED:
                         self._block(
                             task,
@@ -181,6 +184,38 @@ class Controller:
                         )
                     else:
                         self.store.set_task_status(task["id"], st.TASK_READY)
+
+    def _restore_browser_test(self, task, run):
+        """A retest or relink owns a saved version and must never start a new writer."""
+        rid, tid = run["id"], task["id"]
+        with self.store.atomic():
+            if self._closed(rid, tid):
+                return
+            for e in reversed(self.store.list_events(rid, limit=-1)):
+                if e["task_id"] != tid:
+                    continue
+                data = (
+                    json.loads(e["detail"])
+                    if e["type"]
+                    in ("test_requested", "retest_started", "page_saved", "task_status")
+                    else {}
+                )
+                if e["type"] == "task_status" and data["status"] == st.TASK_RUNNING:
+                    break
+                if e["type"] not in ("test_requested", "retest_started", "page_saved"):
+                    continue
+                path = Path(self._run_dir(rid), data["files"][0])
+                if (
+                    not path.is_file()
+                    or hashlib.sha256(path.read_bytes()).hexdigest() != data["sha256"]
+                ):
+                    break
+                data["evidence"] = "Browser test interrupted. Check this saved version again."
+                self.store.log_event(rid, tid, "test_requested", data)
+                self.store.set_task_status(tid, st.TASK_NEEDS_TEST)
+                self.store.set_run_status(rid, st.RUN_NEEDS_TEST)
+                return
+            self._block(task, run, "Interrupted check. No matching saved version is available.")
 
     def _process_receipt(self, att):
         """Continue the pipeline from a stored receipt (reconciliation path)."""
@@ -1407,6 +1442,7 @@ class Controller:
                 rid, tid, slot, worker["id"], "verify", worker["est_cost_per_call"]
             ):
                 raise ValueError("The deadline or budget prevents a new test.")
+            self.store.log_event(rid, tid, "retest_started", dict(pending, slot=slot))
         future = self._executor.submit(self._test_page, task, run, attempt, pending["files"], slot)
         with self._inflight_lock:
             self._inflight[slot] = future

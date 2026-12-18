@@ -324,6 +324,29 @@ class WebPlanTests(unittest.TestCase):
         self.assertEqual(self.model.call_count, 2)
         self.review.assert_called_once()
 
+    def test_interrupted_retest_preserves_candidate(self):
+        from concurrent.futures import Future
+
+        self.model.return_value = reply(PAGE)
+        self.review.return_value = (None, "Waiting")
+        run = self.client.submit_prompt(BRIEF, worker=self.worker, plan=False, max_calls=3).wait(4)
+        attempt = next(
+            e["detail"]["attempt"] for e in run.events() if e["type"] == "test_requested"
+        )
+        with patch.object(self.client._controller._executor, "submit", return_value=Future()):
+            run.retest(attempt)
+        path = self.client._store.state_dir
+        self.client.close()
+        with Client(path) as client:
+            run = client.run(run.id)
+            self.assertEqual(run.status, "needs_test")
+            self.assertEqual(run.snapshot()["run"]["calls_reserved"], 1)
+            self.review.return_value = (True, "Tested")
+            run.retest(attempt).wait(4)
+            self.assertEqual(run.status, "completed")
+            self.assertEqual(self.model.call_count, 1)
+            self.assertIn(attempt, str(run.artifacts()[0]))
+
     def test_retest_reserves_verdict(self):
         from myrmia import browser
 

@@ -145,7 +145,9 @@ def _complete(
         raise ValueError("Allow at least two calls for a reviewed answer")
     if check is not None and (not isinstance(check, str) or not check.strip()):
         raise ValueError("Specify nonempty review criteria")
-    page = format == "html" or (format == "auto" and resources.page_request(prompt))
+    page = format == "html" or (
+        format == "auto" and (resources.page_request(prompt) or resources.page_request(check or ""))
+    )
     if page_data is not None and (not page or files):
         raise ValueError("Use page_data with an HTML prompt and no document inputs")
     encoded = webplan.encode_data(page_data) if page_data is not None else None

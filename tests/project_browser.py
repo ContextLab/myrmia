@@ -4,6 +4,7 @@ import json
 from contextlib import closing
 import os
 import tempfile
+import threading
 from pathlib import Path
 from unittest.mock import patch
 
@@ -107,6 +108,43 @@ def main():
                 form.locator('[name="instructions"]').fill("Answer as text.")
                 assert limit.get_attribute("min") == "3"
                 page.close()
+                for edit in (False, True):
+                    entered = threading.Event()
+                    release = threading.Event()
+
+                    def mismatch(*args, **kwargs):
+                        entered.set()
+                        release.wait(5)
+                        return dict(reply(json.dumps(fields)), model="wrong")
+
+                    send.side_effect = mismatch
+                    page = browser.new_page(viewport={"width": 390, "height": 800})
+                    page.set_default_timeout(6000)
+                    page.goto(url + "/#board")
+                    page.locator('[data-action="new"]:visible').first.click()
+                    form = page.locator("dialog form")
+                    goal = form.locator('[name="goal"]')
+                    goal.fill("Summarize the options.")
+                    form.locator('[name="sole_model"]').check()
+                    before = send.call_count
+                    form.locator("#draft").click()
+                    try:
+                        assert entered.wait(4)
+                        if edit:
+                            goal.fill("Summarize the revised options.")
+                    finally:
+                        release.set()
+                    status = form.locator("#draft-status")
+                    status.filter(has_text="New run").wait_for()
+                    assert "1 planning call" in status.inner_text()
+                    goal.fill("Try again")
+                    assert form.locator("#draft").is_disabled()
+                    assert form.locator('[type="submit"]').is_disabled()
+                    assert send.call_count == before + 1
+                    panel = form.locator("#draft-trace")
+                    panel.locator("summary").first.click()
+                    panel.get_by_text("Summarize the options.", exact=True).wait_for()
+                    page.close()
             # Reopen a first stop and answer it through the same private history.
             send.side_effect = [
                 reply('MYRMIA {"question":"Which county?"}'),

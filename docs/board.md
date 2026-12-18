@@ -83,6 +83,9 @@ Choose **Runs** for a single job. **Replay activity** shows recorded changes wit
 
 ## Draft a run
 
+With **Only this model**, a missing or mismatched response identity ends the draft. The form shows the charged calls. Use **New run** for a separate request. Editing the goal while the call is pending does not reset this stop.
+
+
 You can request a supported text filename or a patch. A patch defaults to `changes.patch`. Myrmia checks for the shape of a unified diff. A successful review does not establish that a patch applies or passes tests. The board cannot deliver a PDF or a workbook through this route.
 
 1. Choose **New run** and select a [worker](workers.md#how-myrmia-chooses-a-worker).
