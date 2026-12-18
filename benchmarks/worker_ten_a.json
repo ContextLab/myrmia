@@ -1,0 +1,121 @@
+[
+  {
+    "id": "orchard-stalls",
+    "question": "Which market stalls does Pine Farm supply in edition 4? Follow all outgoing supplies links and list each stall once.",
+    "start": "Pine Farm",
+    "edges": [[4, "supplies"]],
+    "files": [
+      ["North market", [
+        [4, "Pine Farm", "supplies", "Stall 7"],
+        [3, "Pine Farm", "supplies", "Stall 6"],
+        [4, "Pine Farm", "visits", "Stall 1"],
+        [4, "Hill Farm", "supplies", "Stall 8"]
+      ]],
+      ["South market", [
+        [4, "Pine Farm", "supplies", "Stall 2"],
+        [4, "Pine farm", "supplies", "Stall 9"],
+        [4, "Pine Farm", "supplies", "Stall 3"]
+      ]]
+    ],
+    "steps": [["Stall 2", "Stall 3", "Stall 7"]],
+    "why": "The exact farm name has one qualifying stall at the north market and two at the south market."
+  },
+  {
+    "id": "pottery-kilns",
+    "question": "Which kilns, if any, were used by sessions booked by the Ceramics Club in edition 8? Follow booked from Ceramics Club to sessions in edition 8, then uses from those sessions to kilns in edition 8.",
+    "start": "Ceramics Club",
+    "edges": [[8, "booked"], [8, "uses"]],
+    "files": [
+      ["Session bookings", [
+        [8, "Ceramics Club", "booked", "Glazing"],
+        [7, "Ceramics Club", "booked", "Raku"],
+        [8, "Art Guild", "booked", "Stoneware"]
+      ]],
+      ["Equipment log", [
+        [7, "Glazing", "uses", "Kiln A"],
+        [8, "Raku", "uses", "Kiln B"],
+        [8, "Glazing", "requested", "Kiln C"],
+        [8, "Stoneware", "uses", "Kiln D"]
+      ]]
+    ],
+    "steps": [["Glazing"], []],
+    "why": "Only Glazing was booked by the club in edition 8. Its only uses link is in edition 7."
+  },
+  {
+    "id": "festival-posters",
+    "question": "Which print shops produced posters for the Tide Festival? In edition 5, follow features from the festival to acts, promotesWith from each act to posters, then printedBy from each poster to shops. List every distinct shop.",
+    "start": "Tide Festival",
+    "edges": [[5, "features"], [5, "promotesWith"], [5, "printedBy"]],
+    "files": [
+      ["Program", [
+        [5, "Tide Festival", "features", "Reeds"],
+        [5, "Tide Festival", "features", "Echo"],
+        [4, "Tide Festival", "features", "Drift"]
+      ]],
+      ["Promotions", [
+        [5, "Reeds", "promotesWith", "Blue Poster"],
+        [5, "Echo", "promotesWith", "Blue Poster"],
+        [5, "Echo", "promotesWith", "Gold Poster"],
+        [5, "Drift", "promotesWith", "Gray Poster"]
+      ]],
+      ["Print orders", [
+        [5, "Gold Poster", "printedBy", "Ink Mill"],
+        [5, "Gray Poster", "printedBy", "Quick Ink"],
+        [5, "Blue Poster", "printedBy", "Bay Press"],
+        [5, "Blue Poster", "designedBy", "Leaf Studio"]
+      ]]
+    ],
+    "steps": [["Echo", "Reeds"], ["Blue Poster", "Gold Poster"], ["Bay Press", "Ink Mill"]],
+    "why": "The two acts share the Blue Poster, and Echo also uses the Gold Poster. Drift appeared in the earlier edition."
+  },
+  {
+    "id": "tea-trace",
+    "question": "Which stores received tea from Lot 42 through this shipment chain? Follow packedIn in edition 2 to a crate, loadedOn in edition 3 to a truck, unloadedAt in edition 4 to a depot, and deliveredTo in edition 6 to all stores.",
+    "start": "Lot 42",
+    "edges": [[2, "packedIn"], [3, "loadedOn"], [4, "unloadedAt"], [6, "deliveredTo"]],
+    "files": [
+      ["Packing and loading", [
+        [2, "Lot 42", "packedIn", "Crate C"],
+        [2, "Lot 24", "packedIn", "Crate D"],
+        [3, "Crate C", "loadedOn", "Truck 5"],
+        [2, "Crate C", "loadedOn", "Truck 2"]
+      ]],
+      ["Depot arrivals", [
+        [4, "Truck 2", "unloadedAt", "East Depot"],
+        [4, "Truck 5", "unloadedAt", "West Depot"],
+        [5, "Truck 5", "unloadedAt", "East Depot"]
+      ]],
+      ["Store deliveries", [
+        [6, "West Depot", "deliveredTo", "Plum Shop"],
+        [6, "East Depot", "deliveredTo", "Tea Hut"],
+        [5, "West Depot", "deliveredTo", "Bean Box"],
+        [6, "West Depot", "deliveredTo", "Fig Mart"]
+      ]]
+    ],
+    "steps": [["Crate C"], ["Truck 5"], ["West Depot"], ["Fig Mart", "Plum Shop"]],
+    "why": "Crate C travels on Truck 5 to West Depot in the specified editions. The depot serves two stores in edition 6."
+  },
+  {
+    "id": "ferry-transfer",
+    "question": "Which islands can a passenger reach from Cove by taking exactly two ferries in edition 9? Follow sailsTo twice in the listed direction, using both timetables. List each destination once.",
+    "start": "Cove",
+    "edges": [[9, "sailsTo"], [9, "sailsTo"]],
+    "files": [
+      ["Blue Line", [
+        [9, "Cove", "sailsTo", "Oak"],
+        [9, "Gull", "sailsTo", "Sand"],
+        [9, "Puffin", "sailsTo", "Oak"],
+        [9, "Oak", "sailsTo", "Rock"],
+        [8, "Gull", "sailsTo", "Fern"]
+      ]],
+      ["Green Line", [
+        [9, "Cove", "sailsTo", "Gull"],
+        [9, "Oak", "sailsTo", "Sand"],
+        [9, "Gull", "sailsTo", "Lime"],
+        [9, "Rock", "sailsTo", "Puffin"]
+      ]]
+    ],
+    "steps": [["Gull", "Oak"], ["Lime", "Rock", "Sand"]],
+    "why": "Both transfers lead to Sand. Oak also leads to Rock, and Gull also leads to Lime. The route from Puffin to Oak runs the other way."
+  }
+]

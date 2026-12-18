@@ -1,0 +1,152 @@
+[
+  {
+    "id": "prop-cupboards",
+    "question": "Which people manage the cupboards holding props for The Long Winter? From The Long Winter follow needsProp in edition 2, then storedIn and managedBy in edition 3. Combine all files, following only forward links with exact spelling and case. Return all distinct names at the end of those three steps, sorted.",
+    "start": "The Long Winter",
+    "edges": [[2, "needsProp"], [3, "storedIn"], [3, "managedBy"]],
+    "files": [
+      ["rehearsal", [
+        [2, "The Long Winter", "needsProp", "Tin bell"],
+        [2, "The Long Winter", "needsProp", "Paper moon"],
+        [2, "The Long Winter", "needsProp", "Blue scarf"],
+        [3, "The Long Winter", "needsProp", "Compass"]
+      ]],
+      ["stores", [
+        [3, "Blue scarf", "storedIn", "Cupboard 8"],
+        [2, "Paper moon", "storedIn", "Cupboard 6"],
+        [3, "Tin bell", "storedIn", "Cupboard 1"],
+        [3, "Compass", "storedIn", "Cupboard 6"],
+        [3, "Cupboard 6", "managedBy", "Harper"],
+        [3, "Cupboard 8", "managedBy", "Imani"],
+        [3, "Cupboard 1", "managedBy", "Ravi"]
+      ]]
+    ],
+    "steps": [["Blue scarf", "Paper moon", "Tin bell"], ["Cupboard 1", "Cupboard 8"], ["Imani", "Ravi"]],
+    "why": "The paper moon has a storage record only in edition 2. The scarf and bell lead to Imani and Ravi."
+  },
+  {
+    "id": "encore-sessions",
+    "question": "In which cities was the track Été \"Live\" recorded? Starting with that exact title, follow recordedAt in edition 5 and locatedIn in edition 4. Use all files and follow links forward. Preserve accents, capitalization and literal quotation marks when matching identifiers. Return every distinct city in sorted order.",
+    "start": "Été \"Live\"",
+    "edges": [[5, "recordedAt"], [4, "locatedIn"]],
+    "files": [
+      ["takes", [
+        [5, "Été Live", "recordedAt", "Salle Nord"],
+        [5, "Été \"Live\"", "recordedAt", "Studio \"A\""],
+        [5, "Ete \"Live\"", "recordedAt", "Salle Nord"],
+        [5, "Été \"Live\"", "recordedAt", "Río Sur"]
+      ]],
+      ["venues", [
+        [4, "Studio A", "locatedIn", "Tours"],
+        [4, "Studio \"A\"", "locatedIn", "Montréal"],
+        [4, "Salle Nord", "locatedIn", "Lille"],
+        [4, "Río Sur", "locatedIn", "Córdoba"],
+        [4, "Rio Sur", "locatedIn", "Quito"]
+      ]]
+    ],
+    "steps": [["Río Sur", "Studio \"A\""], ["Córdoba", "Montréal"]],
+    "why": "Only the quoted, accented title selects both intended venues. Removing quotes or accents from either venue changes its city."
+  },
+  {
+    "id": "four-tram-stops",
+    "question": "Starting at Quay, which stops can a passenger reach after exactly four tram rides? Each ride follows one forward nextStop link in edition 7 across the combined files. Match case exactly. A passenger may revisit stops and choose any outgoing link on each visit. Return all distinct stops after ride four in sorted order.",
+    "start": "Quay",
+    "edges": [[7, "nextStop"], [7, "nextStop"], [7, "nextStop"], [7, "nextStop"]],
+    "files": [
+      ["inner-loop", [
+        [7, "Quay", "nextStop", "Museum"],
+        [7, "Museum", "nextStop", "Market"],
+        [7, "Market", "nextStop", "Quay"],
+        [7, "Theatre", "nextStop", "Quay"]
+      ]],
+      ["outbound", [
+        [7, "Grove", "nextStop", "Hill"],
+        [7, "Quay", "nextStop", "Park"],
+        [7, "Park", "nextStop", "Grove"],
+        [7, "Hill", "nextStop", "Abbey"],
+        [6, "Hill", "nextStop", "Canal"],
+        [7, "Hill", "walkTo", "Orchard"]
+      ]]
+    ],
+    "steps": [["Museum", "Park"], ["Grove", "Market"], ["Hill", "Quay"], ["Abbey", "Museum", "Park"]],
+    "why": "The loop returns to Quay on ride three, so both departures from Quay are possible again. Hill adds Abbey on ride four."
+  },
+  {
+    "id": "trail-map-stock",
+    "question": "Which shops stock maps covering Pine Ridge? Starting at Pine Ridge, follow shownOn in edition 1 and then stockedBy in edition 2. Include all files, even when labels repeat. Match exact case and direction. Return all distinct shop names in sorted order.",
+    "start": "Pine Ridge",
+    "edges": [[1, "shownOn"], [2, "stockedBy"]],
+    "files": [
+      ["atlas", [
+        [1, "Pine Ridge", "shownOn", "Sheet 14"],
+        [1, "Pine Ridge", "shownOn", "Sheet 15"],
+        [1, "Pine ridge", "shownOn", "Sheet 16"]
+      ]],
+      ["stock", [
+        [2, "Sheet 14", "stockedBy", "Camp Store"],
+        [2, "Sheet 15", "stockedBy", "Depot Books"],
+        [2, "Sheet 16", "stockedBy", "Elm Gifts"]
+      ]],
+      ["stock", [
+        [2, "Sheet 14", "stockedBy", "Camp Store"],
+        [2, "Sheet 15", "stockedBy", "Camp Store"],
+        [2, "Sheet 15", "stockedBy", "North Outfitters"],
+        [2, "Valley News", "stockedBy", "Sheet 14"]
+      ]]
+    ],
+    "steps": [["Sheet 14", "Sheet 15"], ["Camp Store", "Depot Books", "North Outfitters"]],
+    "why": "Each stock file contributes a unique shop. Camp Store appears in both files and on two paths, so it counts once."
+  },
+  {
+    "id": "bike-fleet-suppliers",
+    "question": "Which suppliers provide parts for bike models used at depots in the Lakes District? Starting at Lakes District, follow hasDepot in edition 6, runsModel in edition 8, usesPart in edition 3 and suppliedBy in edition 9, in that order. Combine every file and match the exact case, direction and edition at each step. Return all distinct supplier names in sorted order.",
+    "start": "Lakes District",
+    "edges": [[6, "hasDepot"], [8, "runsModel"], [3, "usesPart"], [9, "suppliedBy"]],
+    "files": [
+      ["districts", [
+        [6, "Lakes District", "hasDepot", "Ferry"],
+        [6, "Lakes District", "hasDepot", "East Bank"],
+        [5, "Lakes District", "hasDepot", "Cliff"],
+        [6, "Hill District", "hasDepot", "Summit"],
+        [6, "Lakes District", "hasDepot", "Willow"]
+      ]],
+      ["fleet", [
+        [8, "East Bank", "runsModel", "Swift 2"],
+        [8, "Ferry", "runsModel", "Cargo 4"],
+        [8, "Summit", "runsModel", "Alpine 3"],
+        [8, "Willow", "runsModel", "Swift 2"],
+        [7, "Ferry", "runsModel", "Road 1"],
+        [8, "Cliff", "runsModel", "Alpine 3"],
+        [8, "East Bank", "testsModel", "Road 1"]
+      ]],
+      ["parts", [
+        [3, "Cargo 4", "usesPart", "Axle C"],
+        [3, "Swift 2", "usesPart", "Bell A"],
+        [3, "Road 1", "usesPart", "Pedal R"],
+        [3, "Alpine 3", "usesPart", "Hub M"],
+        [3, "Swift 2", "usesPart", "Chain B"],
+        [3, "Cargo 4", "usesPart", "Chain B"],
+        [4, "Cargo 4", "usesPart", "Hub M"],
+        [3, "Light Q", "usesPart", "Swift 2"]
+      ]],
+      ["vendors", [
+        [9, "Chain B", "suppliedBy", "Forge Works"],
+        [9, "Pedal R", "suppliedBy", "Trail Supply"],
+        [9, "Bell A", "suppliedBy", "Reed Metal"],
+        [9, "Hub M", "suppliedBy", "Summit Parts"],
+        [8, "Axle C", "suppliedBy", "Port Steel"],
+        [9, "Axle C", "suppliedBy", "Forge Works"],
+        [9, "Light Q", "suppliedBy", "Beacon"],
+        [9, "Rack D", "suppliedBy", "Willow Wire"]
+      ]],
+      ["late-additions", [
+        [9, "Chain B", "suppliedBy", "Oak Components"],
+        [3, "City 5", "usesPart", "Rack D"],
+        [8, "Willow", "runsModel", "City 5"],
+        [9, "Rack D", "SuppliedBy", "Bright Alloy"]
+      ]]
+    ],
+    "steps": [["East Bank", "Ferry", "Willow"], ["Cargo 4", "City 5", "Swift 2"], ["Axle C", "Bell A", "Chain B", "Rack D"], ["Forge Works", "Oak Components", "Reed Metal", "Willow Wire"]],
+    "why": "Willow adds City 5 and Rack D through the late additions. Chain B has two suppliers, and Forge Works also supplies Axle C."
+  }
+]
