@@ -24,6 +24,9 @@ class Museum(unittest.TestCase):
 
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
+        # Wording classification also reads the fixture's reader revision.
+        db.execute("CREATE TABLE run(config TEXT)")
+        db.execute("INSERT INTO run VALUES (?)", (json.dumps({"revision": 21}),))
         db.execute("CREATE TABLE ev_turns(seq INTEGER PRIMARY KEY,role,state,output,node)")
         db.executemany(
             "INSERT INTO ev_turns(role,state,output) VALUES (?,?,?)",
