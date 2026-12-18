@@ -202,7 +202,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--server", default="/Applications/Ollama.app/Contents/Resources/llama-server"
     )
-    parser.add_argument("--phase", required=True, choices=("baseline", "revised", "exact"))
+    parser.add_argument(
+        "--phase",
+        required=True,
+        choices=("baseline", "revised", "unscoped", "exact"),
+        help="Use 151ad7c for the original baseline. Unscoped uses current instructions with all rows.",
+    )
     parser.add_argument("models", nargs="*")
     args = parser.parse_args()
     questions = cases()

@@ -225,7 +225,8 @@ def answer(call):
 class Trial:
     def __init__(self, row, case):
         self.row, self.case = row, case
-        self.revised = row["arm"] == "revised"
+        self.revised = row["arm"] in ("unscoped", "revised")
+        self.scoped = row["arm"] == "revised"
         self.space = Workspace(case)
         self.calls = row["trace"]
         self.stats = Counter()
@@ -363,9 +364,7 @@ class Trial:
             part = {pos: row for pos, row in facts.items() if lo <= pos[0] <= hi}
             expected = targets(part.values(), subjects, edge)
             rows = {
-                pos: row
-                for pos, row in part.items()
-                if not self.revised or [row[0], row[2]] == edge
+                pos: row for pos, row in part.items() if not self.scoped or [row[0], row[2]] == edge
             }
             if self.stats["calls"] == LIMIT or not rows:
                 if self.stats["calls"] < LIMIT:
@@ -383,7 +382,7 @@ class Trial:
                     self.stats["object_splits"] += 1
                     continue
                 batch = {"facts": list(rows.values())}
-                if self.revised:
+                if self.scoped:
                     batch["positions"] = list(rows)
                 check(span in prompt, "wrong file range")
                 equal(data, batch, "batch source rows")
@@ -513,6 +512,7 @@ def validate(folder=DEFAULT, *, partial=False):
         ("exact", ["exact"]),
         ("baseline", ["direct", "baseline"]),
         ("revised", ["revised"]),
+        ("unscoped", ["unscoped"]),
     ]:
         path = Path(folder) / f"{phase}.jsonl"
         if partial and not path.exists():
@@ -521,7 +521,8 @@ def validate(folder=DEFAULT, *, partial=False):
         if partial and lines and not lines[-1].endswith(b"\n"):
             lines.pop()
         block = 1 + len(cases) * len(arms)
-        size = block if phase == "exact" else block * len(MODELS)
+        models = {"openjev9b"} if phase == "unscoped" else MODELS
+        size = block if phase == "exact" else block * len(models)
         check(
             len(lines) <= size and (partial or len(lines) == size),
             f"{path}: expected {size} lines, got {len(lines)}",
@@ -540,7 +541,7 @@ def validate(folder=DEFAULT, *, partial=False):
                     model = "python"
                     if phase != "exact":
                         model = row["model"]
-                        check(model in MODELS and model not in seen, "duplicate or unknown model")
+                        check(model in models and model not in seen, "duplicate or unknown model")
                         seen.add(model)
                         equal(row["phase"], phase, "phase")
                         check(re.fullmatch("[0-9a-f]{64}", row["weight"]), "invalid weight digest")
