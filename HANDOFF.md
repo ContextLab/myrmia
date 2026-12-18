@@ -13,7 +13,8 @@ Read the [intake comparison](plans/stage-1/README.md), [tram calls](plans/stage-
 and [figure calls](plans/stage-1/figure.html) alongside the [Stage 0 baseline](plans/stage-0/README.md).
 All 12 repeat submissions archived the originals. None completed the user's job.
 Submission history, bounded project access, scratch notes and early failure records are available.
-The next check is whether a plan can finish within the worker's remaining calls and time.
+The [next plan for review](plans/planning-and-resources.md) covers task interpretation,
+capacity, and reserving time for verification and delivery. It has no live results yet.
 Keep the delivery, recovery and independent evaluation gates open in the
 [implementation sequence](plans/practical-implementation.md).
 The [roadmap](plans/practical-plan.md) maps the goals to evidence.

@@ -4,8 +4,10 @@
 `graph.answer_question()` and set a 12-call budget. The developer changed
 the translation prompt and output format after seeing two failures. The
 recording shows the resulting implementation on a familiar problem.
-The ordinary `ask` experience remains unmeasured. See the
-[practical evaluation plan](../../practical-scope.md).
+This guided experiment did not measure ordinary `ask`. The subsequent
+[baseline](../../stage-0/README.md#tram-from-entry-to-first-stop) and
+[ordinary tram walkthrough](../../stage-1/tram.html) show those attempts.
+See the [practical evaluation plan](../../practical-scope.md).
 
 [Open the Qwen4-35B execution trace](tram.html) in a browser. On GitHub,
 download the HTML file first. This separate run starts with just the two

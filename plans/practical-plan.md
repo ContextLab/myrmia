@@ -6,6 +6,8 @@
 
 **First findings.** The [12 Stage 0 observations](stage-0/README.md) include one observer setup failure, five stops at file intake and one created run. No delivery reached the user. The [first project intake repeat](stage-1/README.md) preserved the originals in all 12 cases. Delivery still failed. Inspect the [tram](stage-1/tram.html) and [figure](stage-1/figure.html) records. Keep the planned ten additional independently designed jobs. Show a clickable record of a whole run with Qwen4-35B as the only model, including setup, failures and every handoff.
 
+**Next for review.** The [planning and resource allocation plan](planning-and-resources.md) describes how to protect the original task and leave enough time for the final answer and checks. It includes a one-slot versus two-slot example and tests for when splitting is essential.
+
 **Build in order.** Connect ordinary requests to a durable project. Teach Myrmia to assess what a worker can handle, split reasoning and large materials independently, and generate each worker's instructions. Let workers consult one another, reopen originals and revise dependent work. Give them tools to make, run, inspect and deliver real artifacts. Verify both the plan and the result wherever the task permits.
 
 **What would convince us?** On fresh projects, more people finish with a usable result or spend less time fixing it than with the same model working directly. Count silent errors, setup, cost and unfinished jobs. Make the 3B-only comparison primary. Test whether its work made a difference. Measure 9B, 35B and simpler software separately. No one rescues a measured run.

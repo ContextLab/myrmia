@@ -8,11 +8,11 @@
 
 **First checkpoint remains open.** Each 12-case round created one run and delivered no answer or project. The repeat archived every input. Next, deliver one complete, observable path from a request and its original files through a saved result the user can reopen. Compare the before and after runs without concealing either failure. The first two walkthroughs cover the tram question and a real figure reproduction.
 
-**Next.** Add checked recursive work, shared context and recovery. Exercise those capabilities on six substantial projects and 15 other jobs. Keep the implementation general enough that adding a benchmark requires no product edits.
+**After the first checkpoint.** Add checked recursive work, shared context and recovery. Exercise those capabilities on six substantial projects and 15 other jobs. Keep the implementation general enough that adding a benchmark requires no product edits.
 
 **Decision about usefulness.** Does a 3B model finish more unfamiliar projects with Myrmia than it does directly under equal limits? Verify what the worker contributed. Separately measure 9B and 35B, simpler tools and three published suites. Show time, cost, silent errors and remaining human effort even if the results are unfavorable.
 
-**Remaining work.** Test whether the proposed split and checks fit the remaining resources. Complete recovery, clarification, delivery and independent usability checks. Reserve disjoint evaluation sources in 5A. Use the [measured costs and limits](stage-0/README.md#next-iteration) to budget the first check. Documentation, regression tests and a clean repository are part of every increment. Paid execution, publication and private uploads require separate authorization.
+**Next for review.** Use the [planning and resource allocation plan](planning-and-resources.md) for the open Stage 1 work and its later dependencies. It specifies what to measure, how to decide which work fits, and how to test concurrent and interrupted work. Complete recovery, clarification, delivery and independent usability checks. Reserve disjoint evaluation sources in 5A. Use the [32-start estimate](planning-and-resources.md#5-show-what-happened-and-measure-the-change) to price the next development comparison. The [original costs](stage-0/README.md#next-iteration) describe the earlier intake limitations. Documentation, regression tests and a clean repository are part of every increment. Paid execution, publication and private uploads require separate authorization.
 
 [Design](practical-design.md) · [Roadmap](practical-plan.md) · [21 briefs](practical-scope.md) · [Evaluation](practical-evaluation.md) · [Benchmark rules](published-benchmarks.md)
 

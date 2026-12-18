@@ -178,7 +178,7 @@ function initial(){
  return card(1,1,'Benchmark input','Exact request passed to Myrmia',
     '<div id="request" class="quote">'+esc(input.request)+'</div>'+
     help('This is the entire prompt sent to <code>Client.stage_query</code> with the two files below.')+
-    help('<b>Development experiment.</b> The benchmark chose <code>graph.answer_question()</code> and a 12-call budget. The developer revised the translation prompt and format after two failures, shown under call 1. The ordinary <code>ask</code> experience remains unmeasured.')+
+    help('<b>Development experiment.</b> The benchmark chose <code>graph.answer_question()</code> and a 12-call budget. The developer revised the translation prompt and format after two failures, shown under call 1. This guided experiment did not measure ordinary <code>ask</code>.')+
     '<div class="tools" style="margin-top:12px"><button class="btn mini" data-go="1">Jump to first Qwen prompt →</button></div>',copy('request'))+
     '<section class="event"><div></div><div><h3>Attached records</h3>'+
     table(['File','Edition','Source','Relation','Target'],input.files.flatMap(([name,text],i)=>JSON.parse(text).map(([n,x,r,y])=>[i+1+' · '+esc(name),n,esc(x),'<code>'+esc(r)+'</code>',esc(y)])))+
