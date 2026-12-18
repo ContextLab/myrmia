@@ -92,7 +92,11 @@ class OpenJev(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as d,
             Client(d) as c,
-            patch("myrmia.planning.draft", side_effect=lambda *_: dict(sample)),
+            patch(
+                "myrmia.planning.draft",
+                autospec=True,
+                side_effect=lambda *args, **kwargs: dict(sample),
+            ),
             patch.object(openjev, "assess", return_value=("direct", 0.99, True)) as advice,
         ):
             worker = c.add_worker("test")

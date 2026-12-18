@@ -116,6 +116,34 @@ def discovery(session):
     return int(any(f["text"] for f in session.files) and not supplied(session, readable_only=True))
 
 
+UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}
+
+
+def check_page_outputs(goal, instructions, check):
+    """Separate a second deliverable from functionality inside the requested page."""
+    for field in (goal, instructions, check):
+        if not field:
+            continue
+        for clause in re.split(r"(?i)(?:\band\b|\bthen\b|[.!?;,\n])\s*", field):
+            clause = re.sub(r"(?i)^(?:also|separately)\s+", "", resources.lead(clause))
+            if re.match(
+                r"(?i)^(?:return|give|provide|include|deliver|create|generate|produce|build|send|write)\b",
+                clause,
+            ):
+                kind, item = brief(clause, [])
+                if kind == "artifact" and (item in UNSUPPORTED or item == "patch"):
+                    # "Create a page with a button to generate a PDF" names a
+                    # capability of the page, not a second delivered file.
+                    if re.search(
+                        r"(?i)\b(?:page|button|control|click|export|download|allows?|lets?)\b.+\b(?:create|generate|produce|return|write|give|provide|send)\b",
+                        clause,
+                    ):
+                        continue
+                    raise ValueError(
+                        f"Unmet requirement: separate {item} cannot be delivered by the page route."
+                    )
+
+
 def outputs(goal, files, instructions=None, check=None):
     """A filename is independent of the requested content and acceptance check."""
     fields = [goal] + [v for v in (instructions, check) if v and v != goal]
@@ -185,6 +213,13 @@ def output_problem(session, paths, root):
     spec = requirements[-1]["data"]
     output = spec["output"].lower()
     names = [Path(p).name for p in paths]
+    expected = spec.get("filename")
+    if (
+        expected
+        and expected not in names
+        and (resources.html_output(expected) or not any(resources.html_output(n) for n in names))
+    ):
+        return f"Unmet requirement: the requested file {expected} was not produced."
     patches = [p for p in paths if Path(p).suffix.lower() in (".patch", ".diff")]
     required = spec.get("outputs", [output])
     if "patch" in required or patches:

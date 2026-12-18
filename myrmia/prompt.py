@@ -184,9 +184,7 @@ def _complete(
     )
     body = job._body()
     if page:
-        requested = allocation.named_file(prompt)
-        if resources.html_output(requested):
-            name = requested
+        name = board.output_name(dict(body, mode="page"), [])
     if job.files:
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
     if worker is None:

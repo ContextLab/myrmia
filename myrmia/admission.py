@@ -232,6 +232,43 @@ def bounded(operation, timeout, stopped=lambda: False):
         thread.join(min(left, 0.1))
 
 
+class NotSent(ValueError):
+    """The transport never acquired permission to start."""
+
+
+def transmit(operation, cutoff, remaining, stopped, cancelled):
+    """Keep the durable intent on uncertainty. Reconcile only a proven non-send."""
+    import time
+    from concurrent.futures import Future
+
+    gate = Future()
+
+    def available():
+        wall = remaining() if remaining else None
+        left = cutoff - time.monotonic()
+        if wall is not None:
+            left = min(left, wall)
+        if left <= 0 or stopped():
+            raise NotSent("Stopped before send at the dispatch deadline")
+        return left
+
+    def send():
+        timeout = available()
+        if not gate.set_running_or_notify_cancel():
+            raise NotSent("Cancelled before send")
+        return operation(timeout)
+
+    try:
+        return bounded(send, available(), stopped)
+    except Exception as exc:
+        if gate.cancel():
+            # No running transport can now race this rollback, even if the
+            # watchdog returned while the dispatch thread was starting up.
+            cancelled()
+            raise NotSent(str(exc)) from exc
+        raise
+
+
 def metadata(call, *args, timeout, remaining=None, stopped=lambda: False, **kw):
     """Bound metadata requests, including the body, by the same intake clock."""
     if not remaining:

@@ -91,6 +91,46 @@ class AdmissionTests(unittest.TestCase):
             stop.set()
         self.assertLess(time.monotonic() - start, 1)
 
+    def test_timeout_can_prevent_delayed_start_but_never_refund_a_started_call(self):
+        from myrmia.admission import NotSent, transmit
+        import threading
+        import time
+
+        posted, cancelled, release = threading.Event(), threading.Event(), threading.Event()
+        late = threading.Event()
+        count = 0
+
+        def delayed():
+            nonlocal count
+            count += 1
+            if count == 2:
+                release.wait(2)
+            return 2
+
+        try:
+            with self.assertRaises(NotSent):
+                transmit(
+                    lambda timeout: late.set(),
+                    time.monotonic() + 0.1,
+                    delayed,
+                    lambda: False,
+                    cancelled.set,
+                )
+            self.assertTrue(cancelled.is_set())
+            cancelled.clear()
+
+            def start(timeout):
+                posted.set()
+                release.wait(2)
+
+            with self.assertRaises(TimeoutError):
+                transmit(start, time.monotonic() + 0.1, None, lambda: False, cancelled.set)
+            self.assertTrue(posted.is_set())
+            self.assertFalse(cancelled.is_set())
+        finally:
+            release.set()
+        self.assertFalse(late.wait(0.05))
+
     def test_model_profiles(self):
         from myrmia.resources import profile
 

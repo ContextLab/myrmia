@@ -424,9 +424,10 @@ function traceLink(form, key) {
       const limits = trace.events
         .filter((e) => e.kind === "limits")
         .at(-1)?.data;
-      const used = trace.events.filter(
-        (e) => e.kind === "planning_call",
-      ).length;
+      const used =
+        trace.events.filter((e) => e.kind === "planning_call").length -
+        trace.events.filter((e) => e.kind === "not_sent" && e.data.planning)
+          .length;
       const balance = trace.run
         ? trace.run.max_calls == null
           ? null

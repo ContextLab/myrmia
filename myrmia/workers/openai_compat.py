@@ -510,21 +510,22 @@ class OpenAICompatWorker(Worker):
                     if active:
                         active((service, cutoff))
                     try:
-                        from ..admission import bounded
+                        from ..admission import NotSent, bounded, transmit
 
-                        def transport():
-                            # Persistence and thread startup can cross the wall deadline.
-                            left = time_left() if time_left else None
-                            available = min(remaining, cutoff - time.monotonic())
-                            if left is not None:
-                                available = min(available, left)
-                            if available <= 0 or stopped():
-                                raise TimeoutError("Transport stopped before send")
-                            return self._transport(payload, available)
+                        def cancelled():
+                            if cancel := request.meta.get("cancelled"):
+                                cancel(cid, calls == 1)
 
-                        data = bounded(
-                            transport, min(remaining, cutoff - time.monotonic()), stopped
-                        )
+                        try:
+                            data = transmit(
+                                lambda available: self._transport(payload, available),
+                                cutoff,
+                                time_left,
+                                stopped,
+                                cancelled,
+                            )
+                        except NotSent as exc:
+                            return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
                         complete = (
                             bool(
                                 data.get("choices")

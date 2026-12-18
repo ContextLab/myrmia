@@ -135,14 +135,17 @@ def output_name(body, files):
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
         return None
-    if (body.get("mode") == "page" or resources.page_request(goal)) and not resources.html_output(
-        name
-    ):
-        # An export produced by the page is not the page itself.
-        return "index.html"
-    for item in required:
-        if item in {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}:
-            raise ValueError(f"Unmet requirement: {item} cannot be delivered by this workspace.")
+    if body.get("mode") == "page" or resources.page_request(goal) or resources.html_output(name):
+        allocation.check_page_outputs(body["goal"], body.get("instructions"), body.get("check"))
+        if not resources.html_output(name):
+            # An export produced by the page is not the page itself.
+            return "index.html"
+    else:
+        for item in required:
+            if item in allocation.UNSUPPORTED:
+                raise ValueError(
+                    f"Unmet requirement: {item} cannot be delivered by this workspace."
+                )
     if not name and "patch" in required:
         name = "changes.patch"
     if not name and kind == "text" and body.get("files") and goal.strip().endswith("?"):
@@ -460,7 +463,7 @@ def draft(controller, body, *, directory=None):
                 if not session.used:
                     session.charge()
                 advice = "One writer" if openjev.direct(label, score) else "Let the planner decide"
-        result = planning.draft(row, goal)
+        result = planning.draft(row, goal, page_name=resolved)
         if advice:
             if advice == "One writer":
                 result["subtasks"] = []
@@ -557,15 +560,16 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
         discovery = allocation.discovery(session)
-        if body.get("mode") != "page":
-            kwargs["reply_name"] = output_name(body, session.files)
-        if not preview and body.get("mode") != "page":
+        if not preview:
             allocation.contract(
                 session,
                 text_only=False,
                 instructions=body.get("instructions"),
                 check=None if body.get("mode") == "exact" else body.get("check"),
             )
+        if body.get("mode") != "page":
+            kwargs["reply_name"] = output_name(body, session.files)
+        if not preview and body.get("mode") != "page":
             if discovery:
                 session.event("discovery", reason="source ranges absent from initial handoff")
             estimate = submit(controller, data, True, **kwargs)

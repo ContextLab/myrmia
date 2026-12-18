@@ -168,21 +168,15 @@ def _score(prompt, labels):
     try:
         if session:
             from .allocation import share
-            from .admission import bounded
+            from .admission import transmit
 
             worker = {"endpoint": API.replace("/api/", "/v1")}
             window = min(90, share(session.remaining(), session.minimum + 2) or 90)
             until = time.monotonic() + window
             with session.store.transport_slot(worker, window, lambda: False) as token:
-
-                def available():
-                    left = session.remaining()
-                    budget = until - time.monotonic()
-                    if budget <= 0:
-                        raise ValueError("Helper queue deadline expired")
-                    return min(left, budget) if left is not None else budget
-
-                remaining = available()
+                remaining = until - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError("Helper queue deadline expired")
                 session.charge()
                 session.event(
                     "send",
@@ -192,8 +186,12 @@ def _score(prompt, labels):
                     reservation=token,
                     timeout_s=remaining,
                 )
-                data = bounded(
-                    lambda: _post_json(API + "generate", payload, timeout=available()), available()
+                data = transmit(
+                    lambda timeout: _post_json(API + "generate", payload, timeout=timeout),
+                    until,
+                    session.remaining,
+                    lambda: False,
+                    lambda: session.unspent("classifier", {"kind": "classifier"}),
                 )
         else:
             data = _post_json(API + "generate", payload, timeout=90)

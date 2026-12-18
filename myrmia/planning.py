@@ -69,7 +69,7 @@ def _prefixed_draft(content):
     return text
 
 
-def draft(worker, goal, *, text_only=False):
+def draft(worker, goal, *, text_only=False, page_name=None):
     if not isinstance(goal, str) or not 0 < len(goal.strip()) <= 16000:
         raise ValueError("Enter a goal of up to 16,000 characters to draft a run.")
     request = WorkerRequest(
@@ -112,6 +112,13 @@ Keep the plan concise. Never replace a requested change or artifact with advice.
 Use [] when one writer can read and answer directly. Only split genuinely independent work
 with usable intermediate results. Give each part goal and check strings, naming source ranges,
 uncertainties and what the parent needs. Distinguish hypotheses from instructions."""
+            )
+        if resources.html_output(page_name):
+            request.system = request.system.replace("index.html", page_name)
+            request.prompt += (
+                "\nMyrmia will save the page as "
+                + page_name
+                + ". Preserve this name in the plan and checks."
             )
         session.attach(request, dict(kind="draft", worker=worker["id"]), planning=True)
     result = worker_from_row(worker).run(request)

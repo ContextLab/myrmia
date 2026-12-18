@@ -911,6 +911,37 @@ class Store:
                 is not None
             )
 
+    def cancel_unsent(self, attempt_id, cost, first):
+        """Reconcile a provably unsent HTTP turn without releasing earlier work."""
+        with self.atomic():
+            att = self.get_attempt(attempt_id)
+            if (
+                not att
+                or att["status"] not in (ATTEMPT_DISPATCHED, ATTEMPT_LATE)
+                or att["actual_cost"] is not None
+            ):
+                return
+            rid = att["run_id"]
+            self._conn.execute("UPDATE runs SET calls_made=calls_made-1 WHERE id=?", (rid,))
+            if first:
+                self._conn.execute(
+                    "UPDATE attempts SET status='reserved',started_at=NULL WHERE id=?",
+                    (attempt_id,),
+                )
+                self.release(attempt_id)
+            else:
+                self._conn.execute(
+                    "UPDATE attempts SET est_cost=MAX(0,add_cost(est_cost,-?)) WHERE id=?",
+                    (cost, attempt_id),
+                )
+                self._conn.execute(
+                    "UPDATE runs SET calls_reserved=calls_reserved-1,budget_reserved=MAX(0,add_cost(budget_reserved,-?)) WHERE id=?",
+                    (cost, rid),
+                )
+            self.log_event(
+                rid, att["task_id"], "dispatch_cancelled", dict(attempt=attempt_id, first=first)
+            )
+
     def mark_dispatched(self, attempt_id):
         with self.atomic():
             row = self._conn.execute(

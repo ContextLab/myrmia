@@ -111,8 +111,10 @@ class Submission:
             latest = limits[-1]["data"]
             self.deadline = latest["deadline"]
             self.limit = latest["calls"]
-            self.used = len(self.events("planning_call")) + sum(
-                e["data"]["calls"] for e in self.events("prior")
+            self.used = (
+                len(self.events("planning_call"))
+                - sum(bool(e["data"].get("planning")) for e in self.events("not_sent"))
+                + sum(e["data"]["calls"] for e in self.events("prior"))
             )
             if self.deadline is not None:
                 rows = self.events()
@@ -290,9 +292,7 @@ class Submission:
                 prior.remaining()
                 self._until = min(self._until or prior._until, prior._until)
             self.remaining()
-            self.used = len(prior.events("planning_call")) + sum(
-                e["data"]["calls"] for e in prior.events("prior")
-            )
+            self.used = prior.used
             self.event(
                 "prior",
                 id=key,
@@ -353,6 +353,10 @@ class Submission:
             if self.deadline is not None:
                 self.event("clock", left=self.remaining(), monotonic=time.monotonic())
 
+    def unspent(self, call, role):
+        self.used -= 1
+        self.event("not_sent", call=call, role=role, planning=True)
+
     def last_planning_turn(self):
         return self.limit is not None and self.used + self.minimum + 1 >= self.limit
 
@@ -381,6 +385,16 @@ class Submission:
             self.event(event, role=role, **data)
 
         req.meta["record"] = record
+
+        def cancelled(call, first):
+            if planning:
+                self.unspent(call, role)
+            else:
+                with self.store.atomic():
+                    self.store.cancel_unsent(role["attempt"], worker["est_cost_per_call"], first)
+                    record("not_sent", call=call, planning=False)
+
+        req.meta["cancelled"] = cancelled
 
         def authorized():
             actual = self.store.get_worker(role["worker"])

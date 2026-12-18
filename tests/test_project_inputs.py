@@ -538,6 +538,38 @@ class ProjectTests(unittest.TestCase):
                 [p.read_text() for p in client.run(run.id).candidates()], ["candidate"]
             )
 
+    def test_clarification_reaches_reopened_siblings(self):
+        from myrmia import Job
+
+        with Client(self.root.parent / "clarification", max_workers=1) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            self.post.side_effect = [
+                reply('MYRMIA {"question":"Which county?"}'),
+                reply("Initial"),
+                reply("PASS"),
+            ]
+            job = Job(
+                "List local parks and schools",
+                worker,
+                "Complete",
+                max_calls=9,
+                subtasks=[
+                    dict(goal="Local " + key, check="Correct") for key in ("parks", "schools")
+                ],
+            )
+            run = client.submit(job).wait()
+            q = run.submission_trace()["pending"][0]
+            before = self.post.call_count
+            self.post.side_effect = [
+                reply(x) for x in ("park", "PASS", "school", "PASS", "both", "PASS")
+            ]
+            run.respond(q["id"], "County Alpha for both parts").wait()
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count - before, 6)
+            for call in self.post.call_args_list[before:]:
+                self.assertIn("County Alpha for both parts", str(call.args[1]))
+                self.assertIn(q["task"], str(call.args[1]))
+
     def test_interactive_stop_reopen_and_reply(self):
         self.post.side_effect = [
             reply('MYRMIA\n{"question":"Which county?"}'),
@@ -1605,6 +1637,80 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
                 for call in self.post.call_args_list[-2:]:
                     self.assertIn(text, call.args[1]["messages"][-1]["content"])
+
+    def test_provably_unsent_call_releases_slot_and_balance(self):
+        from myrmia import submission
+        import time
+
+        capacity = self.client._controller.capacity
+        capacity.directory = self.root.parent / "leases"
+        event = submission.Submission.event
+        now = time.time()
+
+        def jump(session, kind, **kw):
+            nonlocal now
+            result = event(session, kind, **kw)
+            if kind == "send":
+                now += 30
+            return result
+
+        with (
+            patch("time.time", side_effect=lambda: now),
+            patch.object(submission.Submission, "event", jump),
+        ):
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, plan=False, max_calls=2, deadline=10
+            ).wait(4)
+        self.post.assert_not_called()
+        row = run.snapshot()["run"]
+        self.assertEqual((row["calls_made"], row["calls_reserved"]), (0, 0))
+        self.assertTrue(any(e["kind"] == "not_sent" for e in run.submission_trace()["events"]))
+        self.assertFalse(any(p.stat().st_size for p in capacity.directory.iterdir()))
+        with patch.object(capacity, "_idle", return_value=None):
+            self.post.side_effect = [reply("A"), reply("PASS")]
+            self.assertEqual(self.client.ask("Say A", worker=self.worker, plan=False), "A")
+
+    def test_named_browser_draft_and_additional_outputs(self):
+        from myrmia import board
+
+        goal = "Build a single HTML page."
+        check = "Save it as demo.html."
+        self.post.return_value = reply(
+            json.dumps(
+                dict(
+                    json.loads(PLAN),
+                    instructions="Write the page to demo.html.",
+                    check="Open demo.html.",
+                )
+            )
+        )
+        body = dict(
+            mode="page", goal=goal, worker=self.worker, check=check, max_calls=16, trace=True
+        )
+        self.client._change("draft", **body)
+        messages = str(self.post.call_args.args[1]["messages"])
+        self.assertNotIn("index.html", messages)
+        self.assertIn("demo.html", messages)
+        response = self.client._change("submit", **body)
+        run = self.client.run(response["run_id"])
+        self.assertIn("requirements", [e["kind"] for e in run.submission_trace()["events"]])
+        for r in (
+            run,
+            self.client.submit_prompt(goal, worker=self.worker, check=check, plan=False),
+        ):
+            self.assertEqual(r.snapshot()["tasks"][0]["reply_name"], "demo.html")
+        extra = "Build a single HTML page and return a PDF."
+        with self.assertRaisesRegex(ValueError, "Unmet"):
+            self.client._change("submit", **dict(body, goal=extra))
+        with self.assertRaisesRegex(ValueError, "Unmet"):
+            self.client.submit_prompt(extra, worker=self.worker)
+        self.assertEqual(
+            board.output_name(
+                {"mode": "page", "goal": "Build a single HTML page with a button to create a PDF."},
+                [],
+            ),
+            "index.html",
+        )
 
     def test_test_worker_keeps_uncertain_slot_after_timeout(self):
         capacity = self.client._controller.capacity
