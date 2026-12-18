@@ -4,7 +4,7 @@
 
 **Goal.** Someone brings a problem and the materials they already have. Myrmia decides how to do the work, coordinates small models and tools, checks the result against the original request and hands back something the person can use. We measure how much work the person still has to do.
 
-**First findings.** The [12 Stage 0 observations](stage-0/README.md) include one observer setup failure, five stops at file intake and one created run. No delivery reached the user. Prioritize preserving the initial request through failure and accepting whole projects. Keep the planned ten additional independently designed jobs. Show a clickable record of a whole run with Qwen4-35B as the only model, including setup, failures and every handoff.
+**First findings.** The [12 Stage 0 observations](stage-0/README.md) include one observer setup failure, five stops at file intake and one created run. No delivery reached the user. The [first project intake repeat](stage-1/README.md) preserved the originals in all 12 cases. Delivery still failed. Inspect the [tram](stage-1/tram.html) and [figure](stage-1/figure.html) records. Keep the planned ten additional independently designed jobs. Show a clickable record of a whole run with Qwen4-35B as the only model, including setup, failures and every handoff.
 
 **Build in order.** Connect ordinary requests to a durable project. Teach Myrmia to assess what a worker can handle, split reasoning and large materials independently, and generate each worker's instructions. Let workers consult one another, reopen originals and revise dependent work. Give them tools to make, run, inspect and deliver real artifacts. Verify both the plan and the result wherever the task permits.
 
@@ -18,7 +18,7 @@
 
 ## Starting point
 
-This is a proposed implementation plan. No new benchmarks have been run for it. The active baseline is the checkout as shipped at the time of each trial. Record its revision and configuration. The [unchanged product trial](stage-0/README.md) used `dea9457`. The inventory below refers to the earlier planning snapshot at `2e36b1f`.
+The first intake changes have been tried on development cases. Published benchmarks remain pending. The active baseline is the checkout as shipped at the time of each trial. Record its revision and configuration. The [unchanged product trial](stage-0/README.md) used `dea9457`. The inventory below refers to the earlier planning snapshot at `2e36b1f`.
 
 | Already present | Missing demonstration |
 | --- | --- |

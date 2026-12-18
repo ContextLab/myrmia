@@ -1,0 +1,464 @@
+{
+  "original": "dea945749499fbc2ef2f3ff320f2a7e4373452b0",
+  "repeat_build": "c96fef7",
+  "repeat_tree": "d27d250f00945b5f712721229b3fafa14a40ff84",
+  "repeat": [
+    {
+      "id": "01-figure-client-default",
+      "started": "2026-12-18T19:18:39.342950+00:00",
+      "seconds": 18.875,
+      "request_sha256": "7b39779a6b6f0561c2fa71da3f6cc02e5abc052f15f0319d26409e0b620fea14",
+      "files_matched": 34,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+          "seconds_from_intake": 0.052,
+          "error": 500
+        }
+      ],
+      "stop": "Model startup failed (HTTP 500)"
+    },
+    {
+      "id": "02-figure-client-fixed",
+      "started": "2026-12-18T19:18:58.253523+00:00",
+      "seconds": 90.146,
+      "request_sha256": "7b39779a6b6f0561c2fa71da3f6cc02e5abc052f15f0319d26409e0b620fea14",
+      "files_matched": 34,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.036,
+          "error": "TimeoutError"
+        }
+      ],
+      "stop": "TimeoutError: timed out"
+    },
+    {
+      "id": "03-figure-board-default",
+      "started": "2026-12-18T19:20:28.434268+00:00",
+      "seconds": 2.436,
+      "request_sha256": "3dcea2ad8c0a64d1d223e383ed670336930d318c6a94d6bd06eb1d17a55092d0",
+      "files_matched": 34,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [],
+      "board_http": 400,
+      "stop": "Project context cannot fit with reply reserve"
+    },
+    {
+      "id": "04-figure-board-fixed",
+      "started": "2026-12-18T19:20:30.903266+00:00",
+      "seconds": 77.198,
+      "request_sha256": "3dcea2ad8c0a64d1d223e383ed670336930d318c6a94d6bd06eb1d17a55092d0",
+      "files_matched": 34,
+      "state": "draft",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.08,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1024,
+            "prompt_tokens": 1295
+          }
+        }
+      ],
+      "stop": "Review the draft before starting. Your edits are preserved. Planning calls used · 1"
+    },
+    {
+      "id": "05-app-client-default",
+      "started": "2026-12-18T19:21:48.337393+00:00",
+      "seconds": 0.148,
+      "request_sha256": "fecb0c028443b440a4d3f5ed5aac5a75415c0e299024a48b7decc938339da3c6",
+      "files_matched": 34,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [],
+      "stop": "Project context cannot fit with reply reserve"
+    },
+    {
+      "id": "06-app-client-fixed",
+      "started": "2026-12-18T19:21:48.505600+00:00",
+      "seconds": 313.51,
+      "request_sha256": "fecb0c028443b440a4d3f5ed5aac5a75415c0e299024a48b7decc938339da3c6",
+      "files_matched": 34,
+      "state": "linked",
+      "tasks": 4,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.017,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1281,
+            "prompt_tokens": 1145
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 84.548,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 318,
+            "prompt_tokens": 829
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 84.548,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 195,
+            "prompt_tokens": 807
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 84.548,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 209,
+            "prompt_tokens": 805
+          }
+        },
+        {
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 133.818,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 213,
+            "prompt_tokens": 890
+          }
+        },
+        {
+          "role": "repair",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 185.978,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1340,
+            "prompt_tokens": 971
+          }
+        }
+      ],
+      "stop": "A dependency did not finish. No spare project calls"
+    },
+    {
+      "id": "07-claim-client-default",
+      "started": "2026-12-18T19:27:02.023217+00:00",
+      "seconds": 0.216,
+      "request_sha256": "fc506a6a1535a0d3d0ee087e909e8786bec62b059a587b514c2d8b6d8918ae33",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [],
+      "estimate": {
+        "window": 4096,
+        "budget": 820,
+        "total": 90623,
+        "goal_bytes": 870,
+        "check_bytes": 870
+      },
+      "stop": "Shorten the goal or instructions to leave room for document summaries."
+    },
+    {
+      "id": "08-claim-client-fixed",
+      "started": "2026-12-18T19:27:02.241843+00:00",
+      "seconds": 90.135,
+      "request_sha256": "fc506a6a1535a0d3d0ee087e909e8786bec62b059a587b514c2d8b6d8918ae33",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.017,
+          "error": "TimeoutError"
+        }
+      ],
+      "estimate": {
+        "window": 32768,
+        "budget": 12000,
+        "total": 90623,
+        "goal_bytes": 870,
+        "check_bytes": 870
+      },
+      "preview": {
+        "sections": 9,
+        "merges": 4,
+        "levels": 3,
+        "minimum": 15
+      },
+      "stop": "TimeoutError: timed out"
+    },
+    {
+      "id": "09-tram-client-default",
+      "started": "2026-12-18T19:28:32.380817+00:00",
+      "seconds": 75.589,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+          "seconds_from_intake": 0.053,
+          "error": 500
+        }
+      ],
+      "estimate": {
+        "window": 4096,
+        "budget": 2416,
+        "total": 396,
+        "goal_bytes": 72,
+        "check_bytes": 72
+      },
+      "preview": {
+        "sections": 0,
+        "merges": 0,
+        "levels": 0,
+        "minimum": 2
+      },
+      "stop": "Model startup failed (HTTP 500)"
+    },
+    {
+      "id": "10-tram-client-fixed",
+      "started": "2026-12-18T19:29:47.998541+00:00",
+      "seconds": 90.62,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.035,
+          "error": "TimeoutError"
+        }
+      ],
+      "estimate": {
+        "window": 32768,
+        "budget": 12000,
+        "total": 396,
+        "goal_bytes": 72,
+        "check_bytes": 72
+      },
+      "preview": {
+        "sections": 0,
+        "merges": 0,
+        "levels": 0,
+        "minimum": 2
+      },
+      "stop": "TimeoutError: timed out"
+    },
+    {
+      "id": "11-tram-board-default",
+      "started": "2026-12-18T19:31:18.622248+00:00",
+      "seconds": 11.817,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "hf.co/unsloth/gemma-4-31B-it-GGUF:Q4_K_M",
+          "seconds_from_intake": 0.006,
+          "error": 500
+        }
+      ],
+      "board_http": 400,
+      "stop": "Model startup failed (HTTP 500)"
+    },
+    {
+      "id": "12-tram-board-fixed",
+      "started": "2026-12-18T19:31:30.440537+00:00",
+      "seconds": 91.17,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "stopped",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.007,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1133,
+            "prompt_tokens": 789
+          }
+        },
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 74.311,
+          "error": "TimeoutError"
+        }
+      ],
+      "board_http": 400,
+      "stop": "TimeoutError: timed out"
+    }
+  ],
+  "followup_build": "26feb9bb8b0dd3485878ed2c3189cab849dba87e",
+  "followup": [
+    {
+      "id": "04-figure-board-fixed",
+      "started": "2026-12-18T19:33:03.246934+00:00",
+      "seconds": 190.16,
+      "request_sha256": "3dcea2ad8c0a64d1d223e383ed670336930d318c6a94d6bd06eb1d17a55092d0",
+      "files_matched": 34,
+      "state": "draft_failed",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.092,
+          "finish": "length",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1800,
+            "prompt_tokens": 1819
+          }
+        }
+      ],
+      "board_http": 400,
+      "stop": "Generation reached the 1,800-token limit. Request a smaller deliverable or raise the output limit."
+    },
+    {
+      "id": "10-tram-client-fixed",
+      "started": "2026-12-18T19:36:13.411998+00:00",
+      "seconds": 600.264,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "linked",
+      "tasks": 4,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.021,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1573,
+            "prompt_tokens": 577
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 136.001,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1453,
+            "prompt_tokens": 682
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 136.003,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 2670,
+            "prompt_tokens": 687
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 136.003,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1815,
+            "prompt_tokens": 678
+          }
+        },
+        {
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 241.04,
+          "error": "TimeoutError"
+        },
+        {
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 351.7,
+          "error": "TimeoutError"
+        },
+        {
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 529.984,
+          "error": "TimeoutError"
+        }
+      ],
+      "estimate": {
+        "window": 32768,
+        "budget": 12000,
+        "total": 396,
+        "goal_bytes": 162,
+        "check_bytes": 72
+      },
+      "preview": {
+        "sections": 0,
+        "merges": 0,
+        "levels": 0,
+        "minimum": 2
+      },
+      "stop": "Deadline exceeded"
+    },
+    {
+      "id": "12-tram-board-fixed",
+      "started": "2026-12-18T19:46:13.686433+00:00",
+      "seconds": 82.443,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "files_matched": 2,
+      "state": "draft",
+      "tasks": 0,
+      "calls": [
+        {
+          "role": "draft",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "seconds_from_intake": 0.018,
+          "finish": "stop",
+          "model_reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "usage": {
+            "completion_tokens": 1222,
+            "prompt_tokens": 577
+          }
+        }
+      ],
+      "stop": "Review the draft before starting. Your edits are preserved. Planning calls used · 1"
+    }
+  ]
+}

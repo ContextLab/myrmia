@@ -24,3 +24,4 @@ include plans/stage-0/README.md plans/stage-0/observations.json
 include plans/published-benchmarks.md
 
 include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
+include plans/stage-1/README.md plans/stage-1/observations.json plans/stage-1/tram.html plans/stage-1/figure.html

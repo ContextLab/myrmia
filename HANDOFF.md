@@ -9,11 +9,13 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
-Start with the [Stage 0 findings](plans/stage-0/README.md) and [12 first outcomes](plans/stage-0/observations.json).
-Observation is complete on `dea9457`. One run was created and verification
-stopped it. The first proposed change records submissions before validation
-or planning. Directory intake follows. Stop here for review before starting
-1A or 5A in the [implementation sequence](plans/practical-implementation.md).
+Read the [intake comparison](plans/stage-1/README.md), [tram calls](plans/stage-1/tram.html)
+and [figure calls](plans/stage-1/figure.html) alongside the [Stage 0 baseline](plans/stage-0/README.md).
+All 12 repeat submissions archived the originals. None completed the user's job.
+Submission history, bounded project access, scratch notes and early failure records are available.
+The next check is whether a plan can finish within the worker's remaining calls and time.
+Keep the delivery, recovery and independent evaluation gates open in the
+[implementation sequence](plans/practical-implementation.md).
 The [roadmap](plans/practical-plan.md) maps the goals to evidence.
 The [project briefs](plans/practical-scope.md), [design](plans/practical-design.md)
 and [evaluation protocol](plans/practical-evaluation.md) describe proposed work.

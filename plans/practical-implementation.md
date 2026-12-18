@@ -1,18 +1,18 @@
 # Implementing Myrmia for real projects
 
-**Stage 0 observed. Further work proposed.** The [baseline report](stage-0/README.md) covers the unchanged product. Product changes and published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
+**Stage 0 observed. First intake changes tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. Published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
 
 ## One-minute decision
 
 **What would change for a user?** Give Myrmia a project folder and a goal. Get back usable files, a short account of what worked and an optional walkthrough of how it happened. Myrmia chooses the approach and writes the worker prompts. A request that needs a decision or exceeds resources stops visibly.
 
-**First checkpoint.** All 12 first stops are recorded. One run was created. No answer or project was delivered. Next, deliver one complete, observable path from a request and its original files through a saved result the user can reopen. Compare the before and after runs without concealing either failure. The first two walkthroughs cover the tram question and a real figure reproduction.
+**First checkpoint remains open.** Each 12-case round created one run and delivered no answer or project. The repeat archived every input. Next, deliver one complete, observable path from a request and its original files through a saved result the user can reopen. Compare the before and after runs without concealing either failure. The first two walkthroughs cover the tram question and a real figure reproduction.
 
 **Next.** Add checked recursive work, shared context and recovery. Exercise those capabilities on six substantial projects and 15 other jobs. Keep the implementation general enough that adding a benchmark requires no product edits.
 
 **Decision about usefulness.** Does a 3B model finish more unfamiliar projects with Myrmia than it does directly under equal limits? Verify what the worker contributed. Separately measure 9B and 35B, simpler tools and three published suites. Show time, cost, silent errors and remaining human effort even if the results are unfavorable.
 
-**What approval would start.** Begin 1A and reserve disjoint evaluation sources in 5A. Make pre-run failures visible, then get the original folders through intake in 1B. Use the [measured costs and limits](stage-0/README.md#next-iteration) to budget the first check. Documentation, regression tests and a clean repository are part of every increment. Paid execution, publication and private uploads require separate authorization.
+**Remaining work.** Test whether the proposed split and checks fit the remaining resources. Complete recovery, clarification, delivery and independent usability checks. Reserve disjoint evaluation sources in 5A. Use the [measured costs and limits](stage-0/README.md#next-iteration) to budget the first check. Documentation, regression tests and a clean repository are part of every increment. Paid execution, publication and private uploads require separate authorization.
 
 [Design](practical-design.md) · [Roadmap](practical-plan.md) · [21 briefs](practical-scope.md) · [Evaluation](practical-evaluation.md) · [Benchmark rules](published-benchmarks.md)
 
