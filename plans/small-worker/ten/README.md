@@ -1,11 +1,14 @@
 # Ten more questions for the small-worker harness
 
-[Open the interactive tram walkthrough](tram.html) in a browser. On GitHub,
-download the HTML file first. It works offline. Switch between the two
-recorded Qwen runs at any step, highlight a line in a prompt, inspect the
-worker's context, or try passing a rejected answer to the next ride.
-The comparison on ride three shows why one missing stop changes two of
-the final destinations.
+[Open the Qwen4-35B execution trace](tram.html) in a browser. On GitHub,
+download the HTML file first. This is a separate run of the same tram
+records starting with a controlled text request. It is excluded from the
+formal-goal comparisons below. The report includes each message, response,
+workspace request, handoff and final check. The JSON download contains the
+recorded events. To make a fresh capture with the same local setup, run
+`python3.12 -B -m benchmarks.tram_trace > tram-run.json` from the project
+root. The recorder observes the stock path worker without changing its
+prompts, decisions or answers.
 
 **Qwen4 35B A3B solved eight of ten questions with checked steps and no
 Python answer repairs.** It got one right directly and six without repairs
