@@ -141,7 +141,12 @@ Otherwise complete the assignment in its required format."""
 
 def overview(root, entries, room, selected=None):
     # Include full originals when small. Otherwise show names, sizes and bounded samples.
-    index = listing(entries, room=max(300, room // 2))
+    # Keep original IDs when prioritizing an explicit selection. A request
+    # for the full directory still starts at its original offset zero.
+    focus = [entries[i] for i in sorted(selected)] if selected else entries
+    index = listing(focus, room=max(300, room // 2))
+    if len(focus) != len(entries):
+        index["next"] = 0
     data = dict(count=len(entries), **index, samples=[])
     if len(compact(data).encode()) > room:
         return compact(dict(count=len(entries), next=0))
@@ -185,7 +190,12 @@ def exclusive(entries, text):
             r"(?i)\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
             clause,
         ):
-            selected.update(named(entries, clause[match.end() :]))
+            source = re.split(
+                r"(?i)\b(?:not|excluding|except|instead of|without|ignore|skip|exclude)\b(?=\s)",
+                clause[match.end() :],
+                maxsplit=1,
+            )[0]
+            selected.update(named(entries, source))
     return selected or None
 
 

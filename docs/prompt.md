@@ -131,7 +131,7 @@ The clock starts at intake. A planning call, tool follow-up, repair or HTTP fall
 
 Myrmia can send a short, self-contained question with small text attachments straight to a writer and reviewer. It can stop before spending a call when only a text response is available for a requested project change. A single page or report cannot stand in for a separate edit to an attached source file. Output recognition covers a limited set of phrases. Inspect the recorded requirements and the actual answer. A model verdict does not certify that the result fulfills the request.
 
-An incomplete optional draft can be discarded if a reviewed answer is still feasible. The original failure stays in the trace. A user-requested board draft always stops for review or an error. A change to the original job, such as an extra assignment or a different reading fraction, can affect what fits after drafting.
+With comparable timing history, the board and Client skip optional OpenJev advice to preserve time for planning and execution. An incomplete optional draft can be discarded if a reviewed answer is still feasible. The original failure stays in the trace. A user-requested board draft always stops for review or an error. A change to the original job, such as an extra assignment or a different reading fraction, can affect what fits after drafting.
 
 For a text question about a folder with omitted text ranges, Myrmia reserves a retrieval turn. It expects a worker to read source text before the answer can pass. For parallel folder work, a worker spends a continuation when it needs one. Siblings can use the balance while final checks stay reserved. A single read cannot establish that every relevant range was used. The record shows what the model actually saw.
 

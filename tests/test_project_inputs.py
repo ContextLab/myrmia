@@ -993,6 +993,24 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.trace()["request"]["goal"], "Write a single HTML page.")
         self.post.assert_not_called()
 
+    def test_advice_preserves_timed_board_draft(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        wid = self.client.add_worker("mock-local", endpoint="http://127.0.0.1:1234/v1")
+        goal = "List two colors"
+        with intake(self.client._store, "fixture", goal) as s:
+            w = self.client._store.get_worker(wid)
+            for op in ("draft", "solve", "verify"):
+                for _ in range(3):
+                    allocation.timing(s, w, op, 24, True)
+        self.post.return_value = reply(PLAN)
+        with patch("myrmia.openjev.assess", return_value=("", None, False)) as advice:
+            result = self.client.draft(goal, wid, max_calls=4, deadline=100)
+            self.assertEqual(result["title"], "Compare")
+            advice.assert_not_called()
+        self.assertEqual(self.post.call_count, 1)
+
     def test_conflicting_draft(self):
         from myrmia import allocation
         from myrmia.submission import intake
@@ -1137,6 +1155,40 @@ class ProjectTests(unittest.TestCase):
                 ],
                 [1] if pick else [],
             )
+
+    def test_selected_source_before_unrelated_index(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "many"
+        folder.mkdir()
+        (folder / "z.txt").write_text("AMBER")
+        (folder / "b.txt").write_text("EXCLUDED")
+        for count, goal in [(0, "Use only z.txt, not b.txt."), (100, "Use only z.txt.")]:
+            with self.subTest(count=count):
+                for n in range(count):
+                    (folder / f"other_{n:04d}.txt").write_text("EXCLUDED")
+                prompt = goal + " What is its last word?"
+                job = Job(prompt, self.worker, "Correct", project=folder, max_calls=2)
+                self.assertEqual(self.client.preview(job)["minimum"], 2)
+                self.post.reset_mock()
+                self.post.side_effect = [reply("AMBER"), reply("PASS")]
+                self.assertEqual(
+                    self.client.ask(
+                        prompt, project=folder, worker=self.worker, max_calls=2, plan=False
+                    ),
+                    "AMBER",
+                )
+                for call in self.post.call_args_list:
+                    self.assertIn("AMBER", str(call))
+                    self.assertNotIn("EXCLUDED", str(call))
+                if count:
+                    selections = {101}
+                    from myrmia import submission
+
+                    s = submission.load(self.client._store, self.trace()["id"])
+                    view = json.loads(project.overview(s.root, s.files, 1800, selections))
+                    self.assertEqual(view["samples"][0]["id"], 101)
+                    self.assertEqual(view["next"], 0)
 
     def test_exclusive_discovery(self):
         from myrmia import Job

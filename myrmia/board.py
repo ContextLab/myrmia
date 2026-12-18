@@ -488,6 +488,9 @@ def draft(controller, body, *, directory=None):
             and not session.files
             and not body.get("files")
             and not body.get("skip_advice")
+            and not allocation.samples(
+                session.store, allocation.identity(row, session.store.service_slots, session)
+            )
             and (session.limit is None or session.limit - session.used >= session.minimum + 2)
         ):
             label, score, attempted = openjev.assess(goal, install=not body.get("automatic"))
