@@ -1279,3 +1279,21 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.post.call_count, 5)
         for call in self.post.call_args_list[1:]:
             self.assertIn("a ending", str(call.args[1]))
+
+    def test_extra_calls_cannot_hide_an_available_range(self):
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        folder = self.root.parent / "range"
+        folder.mkdir()
+        prompt = "What is the last word of src?"
+        for calls, size in [(2, 1300), (3, 1300), (16, 1300), (16, 6000)]:
+            (folder / "src").write_text("x" * size + "MARKER")
+            responses = [reply("answer"), reply("PASS")]
+            if size > 1800:
+                responses.insert(0, reply('MYRMIA {"read":0,"offset":5100}'))
+            self.post.side_effect = responses
+            run = self.client.submit_prompt(
+                prompt, worker=self.worker, project=folder, max_calls=calls, plan=size == 1300
+            ).wait()
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            for call in self.post.call_args_list[-2:]:
+                self.assertIn("MARKER", str(call.args[1]))

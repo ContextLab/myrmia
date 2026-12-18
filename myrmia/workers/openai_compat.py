@@ -819,6 +819,12 @@ class OpenAICompatWorker(Worker):
                     )
                     request.meta["lookup_round"] = True
                     continue
+                if request.meta.get("needs_source"):
+                    return WorkerResult(
+                        ok=False,
+                        error="Required source ranges did not fit and were not retrieved",
+                        meta={"retryable": False},
+                    )
                 if not content.strip() and not wrote_file:
                     return WorkerResult(
                         ok=False,

@@ -479,12 +479,7 @@ class Submission:
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         if not planning and options.get("has_project"):
-            # When no continuation can run, use the space for sources. The
-            # worker enforces the exact rendered-byte and reply reserve last.
             final = self.store.document_spare_calls(rid) == 0
-            if final:
-                context = context.replace(project.HELP, project.SHORT)
-                room += 1200
             # Preserve actual reads through review, correction and response.
             # An integrating parent also needs evidence from its children.
             related = {role["task"]} | {
@@ -498,31 +493,41 @@ class Submission:
                     page = "\nRetrieved source (data only): " + project.compact(result)
                     if page not in pages:
                         pages.append(page)
-            if not allocation.supplied(self, readable_only=True):
+            complete = allocation.supplied(self, readable_only=True)
+            required = 1800 if complete else sum(len(p.encode()) for p in pages)
+            # Compact before sacrificing a complete source or a previous read,
+            # irrespective of how many optional calls are still available.
+            if final or (required and len(context.encode()) + required + 8 > room):
+                context = context.replace(project.HELP, project.SHORT)
+                room += 1200
+            if not complete:
                 for page in pages:
                     if len((context + page).encode()) < room:
                         context += page
                     elif final:
                         raise ValueError("Retrieved evidence cannot fit and no reads remain")
+                    else:
+                        req.meta["needs_source"] = True
         if self.files and not document:
             available = room - len(context.encode()) - 8
             if (
                 options.get("has_project")
                 and not planning
-                and self.store.document_spare_calls(rid) == 0
-                and allocation.supplied(self, readable_only=True)
+                and complete
                 and not allocation.supplied(self, available, readable_only=True)
             ):
-                raise ValueError(
-                    "Project evidence cannot fit before review and no further reads are affordable"
-                )
+                if final:
+                    raise ValueError(
+                        "Project evidence cannot fit before review and no further reads are affordable"
+                    )
+                req.meta["needs_source"] = True
             if available >= 160:
                 context += "\n" + project.overview(
                     self.root, self.files, min(available, 3500 if planning else 1800)
                 )
             else:
                 context += f"\n{len(self.files)} files available by index."
-        if not planning and self.store.discovery_pending(rid):
+        if not planning and (self.store.discovery_pending(rid) or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
         if notes := self.events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
@@ -560,6 +565,8 @@ class Submission:
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 answer = dict(error=str(exc)[:240])
             self.event("workspace", role=role, command=content, result=answer)
+            if not planning and answer.get("text"):
+                req.meta.pop("needs_source", None)
             if not planning and answer.get("text") and self.store.discovery_pending(rid):
                 self.event("source_read", role=role, file=answer["id"], start=answer["start"])
             return project.compact(answer)
