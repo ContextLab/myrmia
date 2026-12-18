@@ -1,5 +1,7 @@
 # Reassessment of the reader's evidence records
 
+**Historical record.** See the [current research handoff](../../HANDOFF.md) for active work. The reader review is paused. Its earlier instructions and results are retained for context.
+
 This correction to the [implementation sequence](IMPLEMENTATION.md) concerns P6b before reader integration. It adds acceptance checks. It leaves the frozen experiments, expected outcomes, old checker pins and scientific gates unchanged. It introduces no permanent manual review requirement for users.
 
 ## What failed and why

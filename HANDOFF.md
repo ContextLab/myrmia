@@ -1,0 +1,37 @@
+# Myrmia research handoff
+
+Can a small model solve a problem whose reasoning or evidence exceeds one call?
+Keep the original question, break reasoning and data down independently, exchange
+checked intermediate results, and verify the combined answer against that question.
+Report what the model contributed, what Python solved, and what remains unknown.
+A proof for a precise specification is conditional on that specification matching
+the user's intent. An empirical accuracy estimate needs separate evidence.
+
+## Current scope
+
+The current request sets aside further work on altered run records. The previous
+reader experiment stopped during P6b. Its staged snapshot and review notes are
+preserved locally, outside this implementation. Its results remain uncertified.
+Keep ordinary source checks, budgets, and independent answer verification.
+Use only public development examples and synthetic inputs here. No held-out study,
+paid calls, release, or claim of general reliability follows from this work.
+
+## Development checks agreed before implementation
+
+1. Start with the [eight-part decision](plans/task-graph/EXPERIMENTS.md#e3-required-eight-part-experiment).
+   Give the program just the original text. No answer, file order, domain names,
+   graph, or supplied byte offsets. Require agreement with the independent reference
+   on all eight variants in both domains, in original and shuffled order. Missing
+   information, conflict and failed tests are different outcomes.
+2. Exercise the same worker interface on [relational queries](docs/task-graphs.md)
+   with scoped paths, branching, repeated facts and multiple documents. Compare to
+   the independent verifier. Check both a wrong first prediction and a correct
+   prediction used by a parent. Unknown instructions must remain unresolved.
+3. Use a small local model on public examples. Compare against a single call
+   under the same context bound where it fits and an exact computation. Report
+   actual calls, tokens, elapsed time, worker mistakes and fallback separately.
+   A task too large for a single call is ineligible for that comparison.
+4. Reopen saved work and check the final result. Run the applicable Lean proofs
+   on the formal queries. Spell out which translations and decisions remain
+   outside those proofs. These development tests give no credit for unmet
+   [original experiments](plans/task-graph/EXPERIMENTS.md).

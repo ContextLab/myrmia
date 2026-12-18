@@ -1,5 +1,7 @@
 # Task and object verification work log
 
+**Historical record.** See the [current research handoff](../../HANDOFF.md) for active work. The reader review is paused. Its earlier instructions and results are retained for context.
+
 Use [the design](README.md), [implementation order](IMPLEMENTATION.md), [required experiments](EXPERIMENTS.md) and [historical baseline](BASELINE.md) together. A clean review of one row gives no credit for later rows. The baseline remains uncertified.
 
 ## P0 · design and experiments
