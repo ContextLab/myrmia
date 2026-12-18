@@ -14,7 +14,7 @@ from myrmia import Client
 from myrmia.native import checksum
 from myrmia.task_graph import require
 from myrmia.task_logic import Goal, execute, verify
-from myrmia.task_prompts import PathWorker, render
+from myrmia.task_prompts import PathWorker, RuleWorker, render
 from . import small_worker as local
 
 
@@ -113,6 +113,45 @@ def server(exe, model):
 
 
 def collect(model, stage):
+    if stage == "joins":
+        from myrmia.admission import Pool
+        from .task_cases import dispatch_cases, dispatch_oracle
+
+        for domain in (0, 1):
+            case = next(dispatch_cases(domain))
+            expected, _ = dispatch_oracle(case)
+            meter = local.Meter()
+            meter.constrained = "joins"
+            prompts = []
+
+            def predict(text):
+                prompts.append(text)
+                return meter(text)
+
+            worker = RuleWorker(predict, fits=local.fits, max_calls=24)
+            before = time.monotonic()
+            with tempfile.TemporaryDirectory() as folder, Client(folder) as client:
+                client._controller.local_pool = Pool(Path(folder) / "offline.lock")
+                run = client.stage_decision(case.parts, project="joins")
+                result = run.solve(worker=worker)
+                answer = (result.destinations[0], result.eligible)
+                require(
+                    answer == expected and len(result.destinations) == 1 and result == run.result()
+                )
+                require(len(prompts) == len(meter.records) == worker.stats["calls"])
+                yield dict(
+                    model=model,
+                    stage=stage,
+                    case=domain,
+                    expected=expected,
+                    answer=answer,
+                    correct=True,
+                    prompts=prompts,
+                    trace=meter.records,
+                    counters=dict(worker.stats),
+                    seconds=round(time.monotonic() - before, 3),
+                )
+        return
     conditions = [(False, "rows"), (True, "rows"), (False, "sentences"), (True, "sentences")]
     for i, (case, goal, pages, expected) in enumerate(cases()):
         for detailed, layout in (
@@ -174,7 +213,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--server", default="/Applications/Ollama.app/Contents/Resources/llama-server"
     )
-    parser.add_argument("--stage", choices=["direct", "harness"], required=True)
+    parser.add_argument("--stage", choices=["direct", "harness", "joins"], required=True)
     parser.add_argument("models", nargs="+", choices=local.MODELS)
     args = parser.parse_args()
     for model in args.models:

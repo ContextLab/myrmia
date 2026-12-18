@@ -224,3 +224,97 @@ class PathWorker:
         answer = replace(proof, answer=current)
         logic.verify(goal, pages, answer, context=context)
         return answer
+
+
+_RULES = {
+    "is": "Does the first value exactly equal the given constant?",
+    "equal": "Do the two values match exactly?",
+    "all": "Are all input values true?",
+    "any": "Is at least one input value true?",
+    "when": "Return the second value when the first is true. Otherwise return null.",
+    "choices": "Return the list of all non-null values, preserving input order.",
+}
+
+
+class RuleWorker:
+    """Generate prompts at decision joins. Mechanical reads and missing data stay exact."""
+
+    def __init__(self, predict, *, fits=None, max_calls=32, max_bytes=4096):
+        from threading import RLock
+
+        require(callable(predict) and (fits is None or callable(fits)))
+        require(_integer(max_calls, 0) and _integer(max_bytes))
+        self.predict, self.fits = predict, fits
+        self.max_calls, self.max_bytes = max_calls, max_bytes
+        self.stats = Counter()
+        self.space = None
+        self.lock = RLock()
+
+    def bind(self, graph):
+        with self.lock:
+            require(
+                self.space is None or self.space.graph is graph,
+                "Use a fresh worker for a new graph",
+            )
+            self.space = graph.workspace()
+            spec = json.loads(b"".join(graph.stream(self.space.sources[0])))
+            self.purpose = " ".join(
+                f"File {i + 1}. "
+                + b"".join(graph.stream(self.space.sources[i + 1]))[start:end].decode()
+                for i, start, end in spec["outputs"].values()
+            )
+
+    def _fits(self, text):
+        return len(text.encode()) <= self.max_bytes and (self.fits is None or self.fits(text))
+
+    def __call__(self, frame):
+        from .task_rules import propose
+        from .task_work import Envelope
+
+        exact = propose(frame)
+        job = frame["job"]
+        op = job["op"]
+        if op not in _RULES or exact.value.get("kind") != "ok":
+            return exact
+        inputs = [
+            dict(job=x["name"], revision=x["revision"], value=x["value"]["value"])
+            for x in frame["inputs"]
+        ]
+        if op == "equal" and len(inputs) == 1:
+            inputs *= 2
+        data = dict(job=job["name"], inputs=inputs, parent=job["parent"])
+        if op == "is":
+            data["constant"] = job["args"]
+        result_type = {"when": "a string or null", "choices": "a list of names"}.get(
+            op, "true or false"
+        )
+        assignment = Assignment(
+            self.purpose + " Solve only the named job for its parent.",
+            _RULES[op],
+            data,
+            f"Return a one-element JSON array containing {result_type}.",
+            "Use the checked input values in order. Preserve case and types.",
+        )
+        with self.lock:
+            text = self.space.instructions() + assignment.prompt()
+            if self.stats["calls"] >= self.max_calls or not self._fits(text):
+                self.stats["exact"] += 1
+                return exact
+            node = None
+            state = "invalid"
+            try:
+                node, raw = converse(self, text)
+                result = json.loads(raw)
+                if type(result) is list and len(result) == 1:
+                    state = (
+                        "accepted" if _json(result[0]) == _json(exact.value["value"]) else "wrong"
+                    )
+            except Exception:
+                state = "error"
+            self.stats[state] += 1
+            if node:
+                self.space.finish(node, state, result[0] if state == "accepted" else None)
+            if state == "accepted":
+                return Envelope(frame["ticket"], dict(exact.value, value=result[0]))
+            self.stats["exact"] += 1
+            return exact

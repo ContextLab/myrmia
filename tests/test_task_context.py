@@ -13,6 +13,7 @@ class Context(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        self.folder = tmp.name
         self.client = Client(tmp.name)
         self.addCleanup(self.client.close)
         self.goal = Goal("A", ("path", ("edge", 1, "via"), ("edge", 2, "to")))
@@ -154,3 +155,74 @@ class Context(unittest.TestCase):
         self.assertEqual(lookup.stats["requests"], 1)
         self.assertEqual(lookup.stats["calls"], len(prompts))
         self.assertEqual(lookup.stats["wrong"], 0)
+
+    def test_decision(self):
+        from myrmia.task_prompts import RuleWorker
+        from myrmia.task_decision import open_decision
+        from myrmia.admission import Pool
+        from pathlib import Path
+        from benchmarks.task_cases import dispatch_cases
+
+        task = next(dispatch_cases(0))
+        self.client._controller.local_pool = Pool(Path(self.folder) / "test.lock")
+        run = self.client.stage_decision(task.parts, project="demo")
+        space = run.graph.workspace()
+        node = space.start("inspect")
+        catalog = space.request(node, {"jobs": 0})
+        self.assertTrue(catalog["jobs"])
+        self.assertIn("conditions", space.request(node, {"job": ["conditions", 0]})["text"])
+        seen = []
+
+        def predict(text):
+            seen.append(text)
+            if len(seen) == 1:
+                return '{"job":["class",0]}'
+            return "[true]"
+
+        worker = RuleWorker(predict)
+        result = run.solve(worker=worker)
+        self.assertEqual(result.eligible, task.answer[1])
+        self.assertEqual(
+            result, open_decision(self.client.task_graph(run.graph.id, project="demo")).result()
+        )
+        self.assertIn("Workspace response", seen[1])
+        self.assertTrue(all("inputs" in s and "job" in s for s in seen))
+        self.assertGreater(worker.stats["accepted"], 0)
+        self.assertGreater(worker.stats["wrong"], 0)
+        self.assertIn(
+            '"checked"', space.request(node, {"job": ["conditions", 0]}, size=4096)["text"]
+        )
+        self.assertEqual(worker.stats["requests"], 1)
+        self.assertEqual(worker.stats["calls"], len(seen))
+
+    def test_oversized_document(self):
+        rows = [[1, "other", "via", str(i)] for i in range(180)]
+        rows.append([1, "A", "via", "B"])
+        self.docs[0] = ("long", json.dumps(rows).encode())
+        graph = self.client.stage_query(
+            self.goal, self.docs, project="long", block_size=20, fanout=2
+        )
+        seen = []
+
+        def predict(prompt):
+            seen.append(prompt)
+            facts = json.loads(prompt.splitlines()[-1])["facts"]
+            return json.dumps(
+                [
+                    y
+                    for s, x, r, y in facts
+                    if (
+                        (s, x, r) == (1, "A", "via")
+                        if "Compute step 1" in prompt
+                        else (s, x, r) == (2, "B", "to")
+                    )
+                ]
+            )
+
+        worker = PathWorker(predict, max_bytes=1600, max_calls=100)
+        self.assertEqual(graph.evaluate(worker=worker).answer, ("C",))
+        self.assertTrue(seen)
+        self.assertTrue(all(len(s.encode()) <= 1600 for s in seen))
+        self.assertEqual(worker.stats["exact"], 0)
+        self.assertEqual(worker.stats["accepted"], len(seen))
+        self.assertGreater(worker.stats["object_splits"], 5)

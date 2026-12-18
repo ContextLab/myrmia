@@ -122,7 +122,12 @@ class DecisionRun:
     def __init__(self, queue, tests):
         self.queue, self.graph, self.tests = queue, queue.graph, tests
 
-    def solve(self, *, lookup=None):
+    def solve(self, *, lookup=None, worker=None):
+        require(lookup is None or worker is None, "Choose one worker strategy")
+        if worker is not None:
+            worker.bind(self.graph)
+            self.queue.run(worker)
+            return self.result()
         if lookup is not None:
             lookup.bind(self.graph)
         self.queue.run(lambda frame: task_rules.propose(frame, lookup=lookup))

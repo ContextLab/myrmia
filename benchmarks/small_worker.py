@@ -48,8 +48,41 @@ class Meter:
     def __call__(self, text):
         require(fits(text), "Prompt too large")
         schema = {"type": "array", "items": {"type": "string"}}
-        if self.constrained == "workspace":
-            schema = {"oneOf": [schema, {"type": "object", "additionalProperties": True}]}
+        if self.constrained in ("workspace", "joins"):
+            number = {"type": "integer", "minimum": 0}
+            pair = {"type": "array", "items": number, "minItems": 2, "maxItems": 2}
+            ops = dict(
+                files=number,
+                parts=pair,
+                read=pair,
+                node=pair,
+                notes=number,
+                note={"type": "string"},
+            )
+            if self.constrained == "joins":
+                ops.update(
+                    jobs=number, job={"type": "array", "items": [{"type": "string"}, number]}
+                )
+                schema = {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [{"type": t} for t in ("boolean", "string", "null")] + [schema]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1,
+                }
+            schema = {
+                "oneOf": [schema]
+                + [
+                    {
+                        "type": "object",
+                        "properties": {name: spec},
+                        "required": [name],
+                        "additionalProperties": False,
+                    }
+                    for name, spec in ops.items()
+                ]
+            }
         data = post(
             "v1/chat/completions",
             messages=[dict(role="user", content=text)],
