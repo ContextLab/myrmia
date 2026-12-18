@@ -63,8 +63,20 @@ class Lookup:
             )
             self.space = graph.workspace()
 
-    def _target(self, text):
-        return (self.space.instructions() if self.space else "") + text
+    def _target(self, text, file, offset):
+        if not self.space:
+            return text
+        if file is None:
+            purpose = "Select classification evidence for the decision. Rows are [edition,class]. "
+        else:
+            purpose = f"Follow one edge in file {file}. Rows are [edition,source,relation,target]. "
+        return (
+            self.space.instructions()
+            + purpose
+            + f"This batch begins at row {offset} (zero-based). Use only this batch. "
+            "The controller combines matches across batches and checks each against the originals.\n"
+            + text
+        )
 
     def _fits(self, text):
         return len(text.encode()) <= self.max_bytes and (self.fits is None or self.fits(text))
@@ -107,7 +119,7 @@ class Lookup:
             )
         return self._ready[width]
 
-    def _single(self, key, row):
+    def _single(self, key, row, file, offset):
         """A failed set lookup can become a series of independent comparisons."""
         width = len(key)
         if width not in self._pairs:
@@ -120,7 +132,7 @@ class Lookup:
                 and all(self._ask(text, want, True, True) is not None for text, want in controls)
             )
         if self._pairs[width] and self.stats["calls"] < self.max_calls:
-            text = self._target(_pair(key, row[:-1]))
+            text = self._target(_pair(key, row[:-1]), file, offset)
             if self._fits(text):
                 self.stats["comparisons"] += 1
                 reply = self._ask(text, [0] if row[:-1] == key else [], pair=True)
@@ -130,7 +142,7 @@ class Lookup:
         self.stats["tool"] += 1
         return None
 
-    def select(self, key, rows):
+    def select(self, key, rows, *, file=None):
         """Reassemble checked page-local positions into original occurrence order."""
         key = tuple(key)
         rows = tuple(map(tuple, rows))
@@ -145,7 +157,11 @@ class Lookup:
             todo = [(0, len(rows))] if rows else []
             while todo:
                 lo, hi = todo.pop()
-                text = self._target(_prompt(key, rows[lo:hi])) if hi - lo <= self.max_rows else None
+                text = (
+                    self._target(_prompt(key, rows[lo:hi]), file, lo)
+                    if hi - lo <= self.max_rows
+                    else None
+                )
                 fits = text is not None and self._fits(text)
                 if not fits and hi - lo > 1:
                     mid = (lo + hi) // 2
@@ -169,7 +185,7 @@ class Lookup:
                 if fits and self.stats["calls"] < self.max_calls:
                     self.stats["task_splits"] += 1
                     for i in range(lo, hi):
-                        proposal = self._single(key, rows[i])
+                        proposal = self._single(key, rows[i], file, i)
                         matched = rows[i][:-1] == key if proposal is None else bool(proposal)
                         if matched:
                             found.append(i)

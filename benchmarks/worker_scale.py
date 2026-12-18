@@ -27,7 +27,7 @@ def long_case():
     return "long", goal, (tuple(first), tuple(second)), ("Dee", "Eve")
 
 
-def trial(problem, model=None):
+def trial(problem, model=None, *, replan=False):
     name, goal, pages, expected = problem
     meter = local.Meter()
     meter.constrained = "workspace"
@@ -42,7 +42,7 @@ def trial(problem, model=None):
     if model:
         tokens = len(local.post("tokenize", content=render(goal, pages))["tokens"])
         require(tokens > 1024, "Single call unexpectedly fits")
-        worker = PathWorker(predict, fits=local.fits, max_calls=16)
+        worker = PathWorker(predict, fits=local.fits, max_calls=16, replan=replan)
     docs = [("facts", json.dumps(page).encode()) for page in pages]
     before = time.monotonic()
     with tempfile.TemporaryDirectory() as folder, Client(folder) as client:
@@ -75,6 +75,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--server", default="/Applications/Ollama.app/Contents/Resources/llama-server"
     )
+    parser.add_argument("--replan", action="store_true")
     parser.add_argument("models", nargs="*", choices=local.MODELS)
     args = parser.parse_args()
     for case in (*cases(), long_case()):
@@ -99,4 +100,4 @@ if __name__ == "__main__":
                 ),
                 flush=True,
             )
-            print(json.dumps(trial(long_case(), model)), flush=True)
+            print(json.dumps(trial(long_case(), model, replan=args.replan)), flush=True)

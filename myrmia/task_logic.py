@@ -330,7 +330,7 @@ def execute(goal, pages, proposal=None, *, context="", lookup=None):
                 if lookup is None:
                     indices = (n for n, row in enumerate(rows) if row[:3] == lookup_key)
                 else:
-                    indices = lookup.select(lookup_key, rows)
+                    indices = lookup.select(lookup_key, rows, file=page + 1)
                 for n in indices:
                     facts.append((page, n))
                     values.append(rows[n][-1])

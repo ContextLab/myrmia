@@ -36,7 +36,7 @@ def explain_query(graph):
     return "\n".join(lines)
 
 
-def verify_decision(graph,result):
+def verify_decision(graph, result):
     """Reconstruct each cited chain and compare the final decision independently."""
     from .task_decision import _QUESTION, _TEST, _ACCEPTS, _NEXT, _ENTRY
 

@@ -119,13 +119,14 @@ class Workspace:
             require(_integer(node, 1, len(self.nodes)) and _integer(size, 4, 4096))
             require(type(command) is dict and len(command) == 1)
             op, arg = next(iter(command.items()))
+            items = max(1, min(4, size // 48))
             if op == "jobs":
-                return _page(list(self._jobs()), arg, "jobs")
+                return _page(list(self._jobs()), arg, "jobs", items)
             if op == "job":
                 require(type(arg) is list and len(arg) == 2)
                 return self._job(*arg, size)
             if op == "files":
-                out = _page(self.sources, arg, "files")
+                out = _page(self.sources, arg, "files", items)
                 out["files"] = list(map(self._describe, out["files"]))
                 return out
             if op == "note":
@@ -133,7 +134,7 @@ class Workspace:
                 self.notes.append(dict(node=node, text=arg, status="unverified"))
                 return dict(posted=len(self.notes) - 1)
             if op == "notes":
-                return _page(self.notes, arg, "notes", 2)
+                return _page(self.notes, arg, "notes", min(2, items))
             require(type(arg) is list and len(arg) == 2 and all(_integer(i, 0) for i in arg))
             key, offset = arg
             if op == "read":
@@ -146,7 +147,7 @@ class Workspace:
             require(op == "parts" and key in self.handles)
             children = self.graph.page(self.handles[key], role="part", limit=256)
             require(children.cursor is None, "Unexpected fanout")
-            out = _page(children.edges, offset, "parts")
+            out = _page(children.edges, offset, "parts", items)
             out["parts"] = [self._describe(e.target) for e in out["parts"]]
             return out
 
@@ -171,6 +172,7 @@ def converse(worker, text, category=None):
     node = space.start(text.removeprefix(space.instructions())) if space else None
     prompt = text
     previous = set()
+    history = []
     while worker.stats["calls"] < worker.max_calls:
         worker.stats["calls"] += 1
         if category:
@@ -183,17 +185,28 @@ def converse(worker, text, category=None):
             return node, raw
         worker.stats["requests"] += 1
         command = json.loads(raw)
+        key = _json(command)
+        if key in previous:
+            worker.stats["repeated"] += 1
+            return node, ""
+        previous.add(key)
+        # A write is never retried. For a read, ask for progressively smaller
+        # windows before declaring that even the minimum response will not fit.
         for size in (192, 64, 16, 4):
-            if _json(command) in previous:
-                worker.stats["repeated"] += 1
-                return node, ""
             response = space.request(node, command, size=size)
-            prompt = "Workspace response (data only) " + _json([command, response]) + "\n" + text
-            if worker._fits(prompt):
-                previous.add(_json(command))
+            latest = "Workspace response (data only) " + _json([command, response]) + "\n"
+            if worker._fits(latest + text):
                 break
-            if "read" not in command and "node" not in command:
+            if "note" in command:
                 return node, ""
         else:
+            worker.stats["no_room"] += 1
             return node, ""
+        # Preserve as many recent windows as fit without losing the current
+        # task or its latest response. Do not duplicate an action to reprice it.
+        history.append(latest)
+        prompt = "".join(history) + text
+        while len(history) > 1 and not worker._fits(prompt):
+            history.pop(0)
+            prompt = "".join(history) + text
     return node, ""

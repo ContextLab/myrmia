@@ -108,7 +108,11 @@ def render(goal, pages, *, detailed=True, layout="rows"):
 class PathWorker:
     """One bounded run. Verify whole proposals or pass checked sets between steps."""
 
-    def __init__(self, predict, *, fits=None, max_calls=32, max_bytes=4096, layout="rows"):
+    def __init__(
+        self, predict, *, fits=None, max_calls=32, max_bytes=4096, layout="rows", replan=False
+    ):
+        require(type(replan) is bool)
+        self.replan = replan
         require(callable(predict) and (fits is None or callable(fits)))
         require(_integer(max_calls, 0) and _integer(max_bytes) and layout in ("rows", "sentences"))
         self.predict, self.fits = predict, fits
@@ -168,7 +172,15 @@ class PathWorker:
             if self.space:
                 text = self.space.instructions() + text
             fit = room and self._fits(text)
-            if room and not fit and max(len(names), len(part)) > 1:
+            allowed = set(names)
+            expected = logic._ordered(
+                y for s, x, r, y in part if (s, r) == (scope, relation) and x in allowed
+            )
+            reply = self._ask(text, expected, f"step {index}") if fit else None
+            retry = fit and reply is None and self.replan and self.stats["calls"] < self.max_calls
+            if room and (not fit or retry) and max(len(names), len(part)) > 1:
+                if retry:
+                    self.stats["replans"] += 1
                 if hi - lo > 1 and len(part) >= len(names):
                     mid = (lo + hi) // 2
                     todo.extend([(names, mid, hi, 0, None), (names, lo, mid, 0, None)])
@@ -184,11 +196,6 @@ class PathWorker:
                     )
                 self.stats["object_splits"] += 1
                 continue
-            allowed = set(names)
-            expected = logic._ordered(
-                y for s, x, r, y in part if (s, r) == (scope, relation) and x in allowed
-            )
-            reply = self._ask(text, expected, f"step {index}") if fit else None
             if reply is None:
                 self.stats["exact"] += 1
                 reply = expected

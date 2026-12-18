@@ -1,3 +1,4 @@
+import os
 import json
 import tempfile
 import unittest
@@ -151,6 +152,8 @@ class Context(unittest.TestCase):
         lookup = Lookup(predict)
         self.assertEqual(graph.evaluate(lookup=lookup).answer, ("C",))
         self.assertNotIn("Workspace", prompts[0])
+        self.assertIn("Follow one edge in file 1", prompts[3])
+        self.assertIn("edition,source,relation,target", prompts[3])
         self.assertIn("Workspace response", prompts[4])
         self.assertEqual(lookup.stats["requests"], 1)
         self.assertEqual(lookup.stats["calls"], len(prompts))
@@ -226,3 +229,55 @@ class Context(unittest.TestCase):
         self.assertEqual(worker.stats["exact"], 0)
         self.assertEqual(worker.stats["accepted"], len(seen))
         self.assertGreater(worker.stats["object_splits"], 5)
+
+    def test_replan_after_local_miss(self):
+        graph = self.query()
+        answers = iter(['["X"]', '["X"]', '["B"]', "[]", '["C"]'])
+        worker = PathWorker(lambda text: next(answers), replan=True, max_calls=5)
+        self.assertEqual(graph.evaluate(worker=worker).answer, ("C",))
+        self.assertEqual(worker.stats["calls"], 5)
+        self.assertEqual(worker.stats["replans"], 1)
+        self.assertEqual(worker.stats["exact"], 0)
+        self.assertEqual(worker.stats["accepted"], 3)
+        self.assertEqual(worker.stats["wrong"], 2)
+
+    def test_fit_one_file_and_retain_evidence(self):
+        prompts = []
+        commands = iter(['{"files":0}', '{"read":[2,0]}', '["C"]'])
+
+        def fits(prompt):
+            return '"file":1,"id"' not in prompt
+
+        worker = PathWorker(lambda text: prompts.append(text) or next(commands), fits=fits)
+        self.assertEqual(self.query().evaluate(worker=worker).answer, ("C",))
+        self.assertEqual(worker.stats["accepted"], 1)
+        self.assertIn('"next":1', prompts[1])
+        self.assertIn('"label":"request"', prompts[2])
+        self.assertIn('"file":2', prompts[2])
+
+    @unittest.skipUnless(os.getenv("MYRMIA_TEST_LEAN"), "pinned offline checker")
+    def test_controlled_path_with_workspace_and_lean(self):
+        request = "From Ada follow mentor in edition 1 then editor in edition 2 and return every endpoint."
+        graph = self.client.stage_query(
+            request,
+            [
+                ("people", b'[[1,"Ada","mentor","Ben"]]'),
+                ("people", b'[[2,"Ben","editor","Dee"],[1,"Ben","editor","Finn"]]'),
+            ],
+            project="proof",
+            block_size=4,
+            request_block=3,
+            fanout=2,
+        )
+        prompts = []
+        replies = iter(['{"read":[0,0]}', '["Finn"]', '["Ben"]', '["Dee"]'])
+        worker = PathWorker(lambda text: prompts.append(text) or next(replies))
+        result = graph.evaluate(worker=worker, install=False)
+        self.assertEqual(result.answer, ("Dee",))
+        self.assertIn(request, prompts[1])
+        self.assertEqual(worker.stats["wrong"], 1)
+        self.assertEqual(worker.stats["accepted"], 2)
+        self.assertEqual(worker.stats["exact"], 0)
+        self.assertTrue(graph.proof(install=False))
+        saved = self.client.task_graph(graph.id, project="proof")
+        self.assertEqual(saved.verified_result(), result)
