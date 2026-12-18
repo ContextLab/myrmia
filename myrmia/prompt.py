@@ -38,6 +38,11 @@ class PromptError(RuntimeError):
                 ),
                 "No accepted output",
             )
+        if run._client._store.has_submission(run.id):
+            for event in submission.load(run._client._store, run.id).events("discarded_plan"):
+                if "TimeoutError" in event["data"].get("reason", ""):
+                    reason = f"{reason} (earlier planning request timed out)"
+                    break
         super().__init__(f"{self.run_id} ({self.status}) — {reason}")
 
 

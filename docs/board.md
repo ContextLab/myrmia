@@ -83,6 +83,8 @@ Choose **Runs** for a single job. **Replay activity** shows recorded changes wit
 
 ## Draft a run
 
+You can request a supported text filename or a patch. A patch defaults to `changes.patch`. Myrmia checks for the shape of a unified diff. A successful review does not establish that a patch applies or passes tests. The board cannot deliver a PDF or a workbook through this route.
+
 1. Choose **New run** and select a [worker](workers.md#how-myrmia-chooses-a-worker).
 2. Enter a goal. Try “Give each office a separate counter. North handled 3 and 4 requests, South handled 5 and 6. Write one line to counts.txt in the form North=N, South=N, Total=N. Replace each N with its count.”
 3. To include sources, select **Text files** or **Or a project folder** before choosing **Draft run**. Choose only material this worker may read. A remote draft with attachments requires the sharing checkbox. Moving from the goal to another blank field can start a local draft when there are no attachments. The draft can use [Flash](routing.md#openjev-flash) for local advice on a fileless request. Drafts use installed weights only. A draft with attachments receives [bounded access to the originals](prompt.md#give-it-a-project-folder). Open **Inspect local draft calls** to check what was sent.

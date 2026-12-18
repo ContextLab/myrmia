@@ -418,7 +418,13 @@ def cmd_workers(args):
         except ValueError as exc:
             print(f"worker {args.id} cannot be instantiated: {exc}", file=sys.stderr)
             sys.exit(1)
-        result = worker.test()
+        if os.name == "posix" and not row["provider"] and row["kind"] == "openai":
+            from .admission import Capacity
+            from functools import partial
+
+            result = worker.test(slot=partial(Capacity().lease, row["endpoint"]))
+        else:
+            result = worker.test()
         if row["provider"]:
             result["cost_usd"] = None
         store.record_worker_test(args.id, result)

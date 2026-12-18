@@ -67,9 +67,13 @@ class AdmissionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "active"):
                     with use(b):
                         self.fail()
-            with patch.object(b, "_idle", return_value=True):
-                with use(b):
-                    pass
+            with patch.object(b, "_idle", return_value=None):
+                with self.assertRaisesRegex(ValueError, "Reconcile"):
+                    with use(b):
+                        self.fail()
+            with patch.object(b, "_idle", side_effect=[False, True]) as probe:
+                with b.lease(endpoint, 1, lambda: False):
+                    self.assertEqual(probe.call_count, 2)
             with use(a):
                 pass
 

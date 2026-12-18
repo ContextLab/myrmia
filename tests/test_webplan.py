@@ -277,3 +277,58 @@ class WebPlanTests(unittest.TestCase):
             ],
             [3, 2, 1],
         )
+
+    def test_relink_without_regeneration_fits_four_remaining_calls(self):
+        from myrmia import browser
+
+        projection = CODE.replace("convert", "project")
+        correction = projection.replace("1000", "1")
+        helper = "function toXYZ(val){return val}"
+        plan = json.dumps(
+            dict(
+                functions=[
+                    dict(signature="project(km)", contract="Identity"),
+                    dict(signature="toXYZ(val)", contract="Identity"),
+                ],
+                checks="Check the plot.",
+            )
+        )
+        page = PAGE.replace("convert(2)", "project(toXYZ(2))")
+        self.model.side_effect = [
+            reply(x)
+            for x in (
+                plan,
+                projection,
+                "PASS",
+                helper,
+                "PASS",
+                page,
+                "plan",
+                "verdict",
+                correction,
+                "PASS",
+                "plan",
+                "verdict",
+            )
+        ]
+        problems = iter(
+            [
+                (False, "The requested point cloud collapses into a narrow line. Check units."),
+                (True, "Visible"),
+            ]
+        )
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask("Evaluate", "verdict")
+            return next(problems)
+
+        self.review.side_effect = check
+        run = self.client.submit_prompt(
+            "Build a single offline HTML file with a point cloud.", worker=self.worker, max_calls=12
+        ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(run.snapshot()["run"]["calls_made"], 12)
+        self.assertTrue(
+            [e["detail"] for e in run.events() if e["type"] == "page_saved"][-1]["relinked"]
+        )

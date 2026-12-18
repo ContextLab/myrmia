@@ -22,7 +22,17 @@ from . import anthropic
 
 
 def _request_bytes(messages, payload):
-    return sum(len(json.dumps(m, ensure_ascii=False).encode()) + 18 for m in messages) + (
+    # HTTP escape sequences disappear before chat templating. Charge the
+    # UTF-8 content once, keeping role, tool fields and framing overhead.
+    def visible(m):
+        content = m.get("content")
+        if not isinstance(content, str):
+            return len(json.dumps(m, ensure_ascii=False).encode())
+        return len(content.encode()) + len(
+            json.dumps(dict(m, content=""), ensure_ascii=False).encode()
+        )
+
+    return sum(visible(m) + 18 for m in messages) + (
         len(json.dumps(payload["tools"]).encode()) if "tools" in payload else 0
     )
 
@@ -751,7 +761,9 @@ class OpenAICompatWorker(Worker):
                         + answer
                         + "\nContinue the original assignment."
                     )
-                    if not lookups and "charge" not in request.meta:
+                    if (not lookups and "charge" not in request.meta) or request.meta.get(
+                        "final_turn", lambda: False
+                    )():
                         reply += " Finish now without another request."
                     project_pages.append(
                         [dict(role="assistant", content=content), dict(role="user", content=reply)]

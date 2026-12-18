@@ -248,9 +248,9 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
         raise ValueError("This context is too small for two document summaries.")
     # The final worker's retrieval directives are not section assignments.
     background = re.sub(r"[^.!?\n]*\bLOOKUP\b[^.!?\n]*[.!?]?", "", goal)
-    goal_hint = background.encode()[:500].decode(errors="ignore")
+    goal_hint = background
     if check and check != goal and not check.startswith("Match the expected text in "):
-        goal_hint += "\nReview criteria: " + check.encode()[:220].decode(errors="ignore")
+        goal_hint += "\nReview criteria: " + check
     specs = []
     by_key = {}
 

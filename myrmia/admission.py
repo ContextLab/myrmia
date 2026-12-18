@@ -84,16 +84,20 @@ class Capacity:
 
         url = urlsplit(endpoint)
         if url.hostname not in ("127.0.0.1", "localhost") or not endpoint.endswith("/v1"):
-            return False
+            return None
         try:
             rows = bounded(lambda: _get_json(endpoint[:-3] + "/slots", timeout=timeout), timeout)
-            return (
-                bool(rows)
-                and isinstance(rows, list)
-                and all(isinstance(row, dict) and row.get("is_processing") is False for row in rows)
-            )
+            if (
+                not isinstance(rows, list)
+                or not rows
+                or not all(
+                    isinstance(row, dict) and type(row.get("is_processing")) is bool for row in rows
+                )
+            ):
+                return None
+            return all(not row["is_processing"] for row in rows)
         except (OSError, ValueError, TypeError):
-            return False
+            return None
 
     @contextmanager
     def lease(self, endpoint, timeout, stopped):
@@ -107,6 +111,7 @@ class Capacity:
             endpoint.replace("://localhost:", "://127.0.0.1:").rstrip("/").encode()
         ).hexdigest()
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        busy = False
         while time.monotonic() < until and not stopped():
             for lane in range(self.slots):
                 fd = os.open(
@@ -120,7 +125,11 @@ class Capacity:
                     except BlockingIOError:
                         continue
                     if os.fstat(fd).st_size:
-                        if not self._idle(endpoint, max(0.001, min(1, until - time.monotonic()))):
+                        idle = self._idle(endpoint, max(0.001, min(1, until - time.monotonic())))
+                        if idle is False:
+                            busy = True
+                            continue
+                        if idle is None:
                             raise ValueError(
                                 "Previous inference may still be active. Reconcile server occupancy before retrying."
                             )
@@ -160,7 +169,9 @@ class Capacity:
                     return
                 finally:
                     os.close(fd)
-            time.sleep(min(0.025, max(0, until - time.monotonic())))
+            time.sleep(min(0.2 if busy else 0.025, max(0, until - time.monotonic())))
+        if busy and not stopped():
+            raise ValueError("Previous inference still active at the queue deadline")
         raise ValueError("Stopped while queued for inference")
 
 

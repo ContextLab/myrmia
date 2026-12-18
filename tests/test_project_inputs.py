@@ -73,6 +73,40 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 client.original(run.id, "../other")
 
+    def test_document_goals_keep_late_questions(self):
+        from myrmia import documents
+
+        source = self.root / "a" / "notes"
+        goal = "Background. " * 65 + "What challenge did the reviewer raise?"
+        check = "Details. " * 28 + "Include the public response."
+        tree = documents.build(
+            [source], self.client._store.get_worker(self.worker), goal, check, self.root
+        )
+        self.assertGreater(len(tree["tasks"]), 1)
+        for node in tree["tasks"]:
+            self.assertIn(goal, node["goal"])
+            self.assertIn(check, node["goal"])
+
+    def test_claim_history_and_final_draft(self):
+        self.post.side_effect = [reply(PLAN), reply("result"), reply("PASS")]
+        self.assertEqual(self.ask(files={"a": "facts"}, max_calls=3), "result")
+        payload = str(self.post.call_args_list[0].args[1]["messages"])
+        self.assertNotIn("MYRMIA", payload)
+        self.assertIn("No further planning calls", payload)
+        run = self.client.run(self.trace()["run_id"])
+        claim = next(e for e in run.events() if e["type"] == "task_claimed")
+        self.assertEqual(claim["run_id"], run.id)
+        store = self.client._store
+        with store.atomic():
+            store._conn.execute("UPDATE events SET run_id=NULL WHERE id=?", (claim["id"],))
+        self.client.close()
+        with Client(self.state) as client:
+            old = client.run(run.id)
+            self.assertIn(claim["id"], [e["id"] for e in old.events()])
+            self.assertIn(claim["id"], [e["id"] for e in old.submission_trace()["run_events"]])
+            self.assertNotIn(claim["id"], [e["id"] for e in old.events(claim["id"])])
+            self.assertFalse(client._store.list_events("another-run"))
+
     def test_planner_pages_notes_solver_and_verifier_count_once(self):
         self.post.side_effect = [
             reply(x)
@@ -1297,3 +1331,72 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
             for call in self.post.call_args_list[-2:]:
                 self.assertIn("MARKER", str(call.args[1]))
+
+    def test_unavailable_artifact_cannot_pass_as_advice(self):
+        from myrmia import Job
+
+        for goal in ("Create a PDF from the following files", "Build a workbook"):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.submit(
+                    Job(goal, self.worker, "Correct", files={"main.py": "print(1)"}, max_calls=2)
+                )
+        self.post.assert_not_called()
+        job = Job(
+            "Return a patch for main.py",
+            self.worker,
+            "Correct",
+            files={"main.py": "print(1)"},
+            max_calls=2,
+        )
+        self.post.side_effect = [reply("I recommend adding a return statement."), reply("PASS")]
+        run = self.client.submit(job).wait()
+        self.assertEqual(run.status, "failed")
+        self.assertFalse(run.artifacts())
+        self.post.side_effect = [
+            reply("--- a/main.py\n+++ b/main.py\n@@ -1 +1 @@\n-print(1)\n+print(2)\n"),
+            reply("PASS"),
+        ]
+        run = self.client.submit(job).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual([f.name for f in run.artifacts()], ["changes.patch"])
+
+    def test_short_job_and_json_context_parity(self):
+        from myrmia import Job
+
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        for text in ["x" * 2450 + "FINAL", json.dumps(["x"] * 550, separators=(",", ":"))]:
+            for job_path in (True, False):
+                self.post.side_effect = [reply("result"), reply("PASS")]
+                goal = "What is the last word?"
+                files = {"short.txt": text}
+                if job_path:
+                    job = Job(goal, self.worker, "Use the source.", files=files, max_calls=2)
+                    self.assertEqual(self.client.preview(job)["minimum"], 2)
+                    run = self.client.submit(job)
+                else:
+                    run = self.client.submit_prompt(
+                        goal,
+                        worker=self.worker,
+                        check="Use the source.",
+                        files=files,
+                        max_calls=2,
+                        plan=False,
+                    )
+                run.wait()
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                for call in self.post.call_args_list[-2:]:
+                    self.assertIn(text, call.args[1]["messages"][-1]["content"])
+
+    def test_test_worker_keeps_uncertain_slot_after_timeout(self):
+        capacity = self.client._controller.capacity
+        capacity.directory = self.root.parent / "capacity"
+        self.post.side_effect = TimeoutError("slow")
+        self.assertFalse(self.client._change("test", id=self.worker)["ok"])
+        self.assertTrue(any(p.stat().st_size for p in capacity.directory.iterdir()))
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        with patch.object(capacity, "_idle", return_value=False):
+            run = self.client.submit_prompt(
+                "Say A", worker=self.worker, plan=False, max_calls=2, deadline=1
+            ).wait()
+            self.assertEqual(run.status, "failed")
+            self.assertEqual(self.post.call_count, 1)

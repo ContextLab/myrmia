@@ -652,7 +652,8 @@ class Store:
                         )
                     )
             elif row["status"] != "checking" or ops:
-                ops.append((tid + "/produce", "read" if row["reader"] else "solve"))
+                if not (row["page_plan"] and json.loads(row["page_plan"]).get("relink")):
+                    ops.append((tid + "/produce", "read" if row["reader"] else "solve"))
                 if reviewed:
                     ops.append((tid + "/check", "verify"))
             if page and (
@@ -697,7 +698,8 @@ class Store:
                 return None
             remaining = (
                 self._conn.execute(
-                    "SELECT SUM(CASE WHEN check_spec IS NOT NULL AND expected IS NULL "
+                    "SELECT SUM(CASE WHEN page_plan IS NOT NULL AND json_extract(page_plan,'$.relink') IS NOT NULL THEN 1 "
+                    "WHEN check_spec IS NOT NULL AND expected IS NULL "
                     "AND check_cmd IS NULL THEN 2 ELSE 1 END) FROM tasks WHERE run_id=? "
                     "AND (status IN ('ready','repair','waiting') OR (status='running' AND "
                     "NOT EXISTS (SELECT 1 FROM attempts WHERE task_id=tasks.id AND "
@@ -789,8 +791,13 @@ class Store:
                 (to_status, time.time(), task_id, from_status),
             )
             won = cur.rowcount == 1
-        if won:
-            self.log_event(None, task_id, "task_claimed", {"from": from_status, "to": to_status})
+            if won:
+                self.log_event(
+                    self.get_task(task_id)["run_id"],
+                    task_id,
+                    "task_claimed",
+                    {"from": from_status, "to": to_status},
+                )
         return won
 
     # -- budget ledger ---------------------------------------------------------
@@ -1101,8 +1108,11 @@ class Store:
         q = "SELECT * FROM events"
         cond, args = [], []
         if run_id is not None:
-            cond.append("run_id=?")
-            args.append(run_id)
+            # Older dispatchers recorded claims against a task alone.
+            cond.append(
+                "(run_id=? OR (run_id IS NULL AND type='task_claimed' AND task_id IN (SELECT id FROM tasks WHERE run_id=?)))"
+            )
+            args.extend((run_id, run_id))
         if since_id:
             cond.append("id>?")
             args.append(since_id)

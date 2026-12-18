@@ -66,10 +66,11 @@ class Worker:
     def run(self, request):
         raise NotImplementedError
 
-    def test(self, timeout_s=30):
+    def test(self, timeout_s=30, *, slot=None):
         """Smoke-test the worker with a tiny prompt. Returns a result dict."""
         req = WorkerRequest(
             prompt="Reply with exactly: OK",
+            meta={"slot": slot} if slot else {},
             max_output_tokens=128,
             timeout_s=timeout_s,
             temperature=0,

@@ -125,7 +125,8 @@ def output_name(body, files):
         raise ValueError("Enter a goal")
     if extra := body.get("instructions"):
         goal += "\n\n" + extra
-    named = allocation.brief(goal, files)[1] == "named file"
+    kind, output = allocation.brief(goal, files)
+    named = output == "named file"
     name = allocation.named_file(goal) if named else None
     if body.get("mode") == "exact":
         if name and name != body["filename"].strip():
@@ -136,6 +137,13 @@ def output_name(body, files):
     ):
         # An export produced by the page is not the page itself.
         return "index.html"
+    if not name and kind == "artifact":
+        if output.lower() in {"pdf", "workbook", "zip", "pull request", "project folder"}:
+            raise ValueError(f"Unmet requirement: {output} cannot be delivered by this workspace.")
+        if output.lower() == "patch":
+            name = "changes.patch"
+    if not name and kind == "text" and body.get("files") and goal.strip().endswith("?"):
+        name = "response.txt"
     if name:
         name = component(name)
         if (
@@ -145,6 +153,8 @@ def output_name(body, files):
                 (
                     ".txt",
                     ".md",
+                    ".patch",
+                    ".diff",
                     ".csv",
                     ".json",
                     ".py",
@@ -755,8 +765,9 @@ def change(controller, path, body):
     elif path == "/api/test" and (local_worker(row) or row["provider"]):
         if row["provider"] and body.get("allow_cloud") is not True:
             raise ValueError("Confirm provider billing before testing this worker")
-        with controller.transport_slot(row, 30, lambda: False):
-            result = worker_from_row(row).test()
+        result = worker_from_row(row).test(
+            slot=lambda timeout, stopped: controller.transport_slot(row, timeout, stopped)
+        )
         if row["provider"]:
             result["cost_usd"] = None
         store.record_worker_test(wid, result)

@@ -140,6 +140,33 @@ def contract(session, *, text_only):
     return kind
 
 
+def output_problem(session, paths, root):
+    """Check the observed file shape before sending an answer for review."""
+    from pathlib import Path
+
+    requirements = session.events("requirements")
+    if not requirements:
+        return None
+    spec = requirements[-1]["data"]
+    if spec.get("kind_of_request") != "artifact":
+        return None
+    output = spec["output"].lower()
+    names = [Path(p).name for p in paths]
+    if output == "patch" or (
+        output == "named file" and any(n.lower().endswith((".patch", ".diff")) for n in names)
+    ):
+        for path in paths:
+            data = Path(root, path).read_text(errors="replace")
+            if re.search(r"(?m)^--- .+\n\+\+\+ .+\n@@ .+@@", data) and re.search(
+                r"(?m)^[+-](?![+-])", data
+            ):
+                return None
+        return "A patch was requested but no unified diff was produced."
+    if names == ["response.txt"] and output != "named file":
+        return f"Unmet requirement: {output}. Only a text reply was produced."
+    return None
+
+
 def identity(worker, slots, session):
     # No source content or model output is stored in the service history.
     fields = [worker[k] for k in ("endpoint", "model", "provider")]
