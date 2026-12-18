@@ -141,7 +141,7 @@ def supplied(session, room=1800, *, readable_only=False, proposal=None, task=Non
     return selected <= full if selected else len(full) == sum(f["text"] for f in session.files)
 
 
-def assigned_reads(session, parts, proposal=None):
+def assigned_reads(session, parts, proposal=None, *, persisted=False):
     """Each explicitly scoped reader needs its own continuation for omitted text."""
     from . import project
 
@@ -159,7 +159,8 @@ def assigned_reads(session, parts, proposal=None):
         view = project.overview(session.root, session.files, 1800, scoped)
         missing = scoped.intersection(project.unseen(session.files, view, ""))
         if missing:
-            result[f"part-{index}"] = sorted(missing)
+            key = part["id"].split(":", 1)[1] if persisted else f"part-{index}"
+            result[key] = sorted(missing)
     if result:
         options = session.request["options"] if proposal is None else proposal
         fields = [session.request["goal"], options.get("instructions")]
@@ -399,12 +400,16 @@ def check_revision(session, text):
                 )
         if selected:
             named = selected
-            for child in session.store.list_tasks(run_id=run["id"]):
-                if child["parent_id"]:
-                    project.child_selection(session.files, selected, child)
+            children = session.store.list_tasks(parent_id=run["root_task_id"])
+            for child in children:
+                project.child_selection(session.files, selected, child)
             session.event(
                 "source_selection", files=sorted(selected), changed=selected != prior_files
             )
+            if selected != prior_files and (
+                assignments := assigned_reads(session, children, persisted=True)
+            ):
+                session.event("assigned_reads", tasks=assignments)
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return

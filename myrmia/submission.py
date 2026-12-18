@@ -43,6 +43,8 @@ def guide(store, rid, note, task_id=None):
                 raise ValueError(
                     "Use resume on a stopped run to change sources and recheck all assignments."
                 )
+            if item and not store.list_attempts(rid):
+                store.require_reopen_budget(rid)
         return store.add_guidance(rid, note, task_id)
 
 
@@ -425,9 +427,12 @@ class Submission:
 
         def record(event, **data):
             if event == "receive":
+                if delivered := req.meta.pop("recipient_page", None):
+                    req.meta["needs_source"] = project.uncovered(
+                        req.meta["needs_source"], *delivered
+                    )
                 progress = req.meta.pop("source_progress", None)
                 if progress:
-                    req.meta.pop("needs_source", None)
                     with self.store.atomic():
                         if self.store.discovery_pending(self.row["run_id"]) and current_inputs():
                             self.event("source_read", role=role, call=data["call"], **progress)
@@ -620,7 +625,7 @@ class Submission:
             related = {role["task"]} | {
                 t["id"] for t in self.store.list_tasks(parent_id=role["task"])
             }
-            pages = []
+            pages = {}
             for entry in reversed(self.current_source_events("workspace")):
                 data = entry["data"]
                 result = data["result"]
@@ -628,8 +633,7 @@ class Submission:
                     continue
                 if data["role"].get("task") in related and result.get("text"):
                     page = "\nRetrieved source (data only): " + project.compact(result)
-                    if page not in pages:
-                        pages.append(page)
+                    pages[page] = result
             complete = allocation.supplied(self, readable_only=True, task=tid)
             required = 1800 if complete else sum(len(p.encode()) for p in pages)
             # Compact before sacrificing a complete source or a previous read,
@@ -638,13 +642,16 @@ class Submission:
                 context = context.replace(project.HELP, project.SHORT)
                 room += 1200
             if not complete:
-                for page in pages:
+                for page, result in pages.items():
                     if len((context + page).encode()) < room:
                         context += page
                     elif final:
                         raise ValueError("Retrieved evidence cannot fit and no reads remain")
                     else:
-                        req.meta["needs_source"] = True
+                        start = result["start"]
+                        req.meta.setdefault("needs_source", []).append(
+                            (result["id"], start, start + len(result["text"].encode()))
+                        )
         overview = "{}"
         if self.files and not document:
             available = room - len(context.encode()) - 8
@@ -658,7 +665,7 @@ class Submission:
                     raise ValueError(
                         "Project evidence cannot fit before review and no further reads are affordable"
                     )
-                req.meta["needs_source"] = True
+                req.meta["needs_source"] = []
             if available >= 160:
                 overview = project.overview(
                     self.root,
@@ -669,6 +676,22 @@ class Submission:
                 context += "\n" + overview
             else:
                 context += f"\n{len(self.files)} files available by index."
+        if not planning and options.get("has_project"):
+            visible = project.unseen(self.files, overview, "")
+            if "needs_source" in req.meta:
+                # A narrower recipient window can omit text already delivered
+                # to another worker. Track these byte ranges independently.
+                if complete:
+                    req.meta["needs_source"] = [
+                        (i, start, self.files[i]["size"])
+                        for i, start in visible.items()
+                        if not selected_files or i in selected_files
+                    ]
+                else:
+                    for sample in json.loads(overview).get("samples", []):
+                        req.meta["needs_source"] = project.uncovered(
+                            req.meta["needs_source"], sample["id"], 0, len(sample["text"].encode())
+                        )
         due = {} if planning else self.store.reads_due(rid)
         if not planning and (tid in due or None in due or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
@@ -727,7 +750,6 @@ class Submission:
             parent_missing = project.unseen(
                 self.files, parent_view, "" if specific else "\n".join(filter(None, fields))
             )
-            visible = project.unseen(self.files, overview, "")
             missing = {
                 i: max(start, visible[i])
                 for i, start in parent_missing.items()
@@ -745,9 +767,11 @@ class Submission:
                 # The worker adapter can shorten the page before the next send.
                 page = json.loads(compact)
                 file = page.get("id")
-                if file in missing and page.get("text"):
+                if page.get("text"):
                     end = page["start"] + len(page["text"].encode())
-                    if end > missing[file]:
+                    if req.meta.get("needs_source"):
+                        req.meta["recipient_page"] = (file, page["start"], end)
+                    if file in missing and end > missing[file]:
                         req.meta["source_progress"] = dict(
                             file=file,
                             start=page["start"],

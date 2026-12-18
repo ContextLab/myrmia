@@ -108,6 +108,34 @@ def main():
                 form.locator('[name="instructions"]').fill("Answer as text.")
                 assert limit.get_attribute("min") == "3"
                 page.close()
+                # The first draft needs two independent lookups. After removing both
+                # subtasks, a four-call budget covers the draft, one read, a writer and a reviewer.
+                scoped = Path(tmp) / "scoped"
+                scoped.mkdir()
+                parts = []
+                for name in ("a.txt", "b.txt"):
+                    (scoped / name).write_text("x" * 17000 + name)
+                    parts.append(dict(goal=f"Use only {name}. Read the end.", check="Check ending"))
+                page = browser.new_page()
+                page.set_default_timeout(8000)
+                page.goto(url + "/#board")
+                page.locator('[data-action="new"]:visible').first.click()
+                form = page.locator("dialog form")
+                form.locator('[name="goal"]').fill("Compare both sources.")
+                folder = form.locator('[name="folder"]')
+                folder.focus()
+                folder.set_input_files(str(scoped))
+                limit = form.locator('[name="max_calls"]')
+                limit.fill("4")
+                send.return_value = reply(json.dumps(dict(fields, subtasks=parts)))
+                form.locator("#draft").click()
+                form.locator("#draft-status").filter(has_text="Review the draft").wait_for()
+                assert limit.get_attribute("min") == "9", limit.get_attribute("min")
+                for _ in parts:
+                    form.locator('[data-action="remove-part"]').first.click()
+                assert limit.get_attribute("min") == "3", limit.get_attribute("min")
+                assert limit.evaluate("(el)=>el.checkValidity()")
+                page.close()
                 for edit in (False, True):
                     entered = threading.Event()
                     release = threading.Event()

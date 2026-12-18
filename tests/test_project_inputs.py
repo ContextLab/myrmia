@@ -1054,6 +1054,55 @@ class ProjectTests(unittest.TestCase):
         (folder / "b.txt").write_text("BETAMARKER")
         return folder
 
+    def test_queued_selection_budget(self):
+        folder = self.selection_folder()
+        (folder / "b.txt").write_text("b" * 17000 + "BANANA")
+        for limit in (2, 3):
+            run = self.client.submit_prompt(
+                "Use only a.txt. What is its final word?",
+                worker=self.worker,
+                project=folder,
+                plan=False,
+                max_calls=limit,
+            )
+            self.post.reset_mock()
+            if limit == 2:
+                with self.assertRaisesRegex(ValueError, "needs 3 calls"):
+                    run.guide("Use only b.txt instead.")
+                self.assertFalse(self.client._store.list_guidance(run.id))
+                turns = ["ALPHAMARKER", "PASS"]
+            else:
+                run.guide("Use only b.txt instead.")
+                turns = ['MYRMIA {"read":1,"offset":17000}', "BANANA", "PASS"]
+            self.post.assert_not_called()
+            self.post.side_effect = [reply(t) for t in turns]
+            run.wait(4)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(run.artifacts()[0].read_text(), turns[-2])
+            self.assertEqual(self.post.call_count, limit)
+
+    def test_recipient_reread(self):
+        folder = self.root.parent / "tiny"
+        folder.mkdir()
+        raw = "data " * 172 + "MARKER"
+        (folder / "src").write_text(raw)
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        for command, expected in [
+            ('{"read":0,"offset":0}', True),
+            ('{"read":0,"offset":858}', False),
+            ('{"list":0}', False),
+        ]:
+            with self.subTest(command=command):
+                self.post.side_effect = [reply(t) for t in (raw * 2, "MYRMIA " + command, "PASS")]
+                run = self.client.submit_prompt(
+                    "Repeat the complete contents of src twice with no separator.",
+                    worker=self.worker,
+                    project=folder,
+                    plan=False,
+                    max_calls=5,
+                ).wait(4)
+                self.assertEqual(bool(run.artifacts()), expected, run.snapshot()["run"])
+
     def test_selection_reprices_children(self):
         from myrmia import Job
 
@@ -1246,6 +1295,12 @@ class ProjectTests(unittest.TestCase):
                 ],
                 [0, 1],
             )
+            if manual:
+                with self.assertRaisesRegex(ValueError, "needs 8 calls"):
+                    run.resume("Use only a.txt and b.txt.", max_calls=7)
+                self.post.side_effect = [reply(t) for t in turns]
+                run.resume("Use only a.txt and b.txt.", max_calls=8).wait(5)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.post.side_effect = [
             reply(t)
             for t in (

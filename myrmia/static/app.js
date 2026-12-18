@@ -887,6 +887,14 @@ function setupPlanner(form, workers) {
   const edited = new Set();
   let request = 0;
   let estimateRevision = 0;
+  function changeParts() {
+    edited.add("subtasks");
+    // A child may narrow its own file selection. Let acceptance reprice
+    // the current assignments even if an earlier draft is still pending.
+    estimateRevision++;
+    delete form.dataset.readers;
+    updateLimit();
+  }
   function track(e) {
     if (form.dataset.terminal) return;
     if (
@@ -930,14 +938,14 @@ function setupPlanner(form, workers) {
           ? "Redraft an edited goal within this budget. For a different worker or source set, open New run."
           : "";
       if (!pendingDraft) button.disabled = submit.disabled = false;
-    } else if (e.target.closest(".subtasks")) edited.add("subtasks");
+    } else if (e.target.closest(".subtasks")) changeParts();
     else if (e.target !== fields.check || fields.mode.value !== "exact")
       edited.add(e.target.name);
   }
   form.addEventListener("input", track);
   form.addEventListener("click", (e) => {
     if (e.target.closest("[data-action=part],[data-action=remove-part]"))
-      edited.add("subtasks");
+      changeParts();
   });
   // A first local draft can start as the user tabs into the empty form.
   // Paid calls and redrafts always need an explicit click.

@@ -256,6 +256,20 @@ def selection(session, proposal=None, *, task=None):
     return chosen
 
 
+def uncovered(ranges, file, start, end):
+    """Subtract the bytes delivered to this recipient from its missing ranges."""
+    remaining = []
+    for i, left, right in ranges:
+        if file != i or end <= left or start >= right:
+            remaining.append((i, left, right))
+            continue
+        if left < start:
+            remaining.append((i, left, start))
+        if end < right:
+            remaining.append((i, end, right))
+    return remaining
+
+
 def unseen(entries, overview_text, goal):
     """First unseen byte per incomplete source. Prefer files named in the request."""
     shown = {s["id"]: len(s["text"].encode()) for s in json.loads(overview_text).get("samples", [])}
