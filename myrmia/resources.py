@@ -15,7 +15,13 @@ SINGLE_PAGE = re.compile(
 
 
 def lead(goal):
-    return re.sub(r"(?i)^(?:(?:(?:can|could|will|would) you|please|just)\s+)+", "", goal.strip())
+    goal = re.sub(
+        r"(?i)^(?:i|we)(?: (?:want|need|would like)|['’]d like) you to\s+", "", goal.strip()
+    )
+    goal = re.sub(
+        r"(?i)^(?:i|we)(?: (?:want|need|would like)|['’]d like) (?!to\b)", "Provide ", goal
+    )
+    return re.sub(r"(?i)^(?:(?:(?:can|could|will|would) you|please|just)\s+)+", "", goal)
 
 
 ADVICE = re.compile(

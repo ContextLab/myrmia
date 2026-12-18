@@ -141,13 +141,53 @@ def supplied(session, room=1800, *, readable_only=False, proposal=None, task=Non
     return selected <= full if selected else len(full) == sum(f["text"] for f in session.files)
 
 
-def discovery(session, proposal=None):
-    """Include a retrieval continuation when answering needs omitted project text."""
+def assigned_reads(session, parts, proposal=None):
+    """Each explicitly scoped reader needs its own continuation for omitted text."""
+    from . import project
+
+    if not session.request["options"].get("has_project") or not parts:
+        return {}
+    selected = project.selection(session, proposal)
+    result = {}
+    for index, part in enumerate(parts, 1):
+        if not isinstance(part, dict):
+            continue  # board.submit validates the complete proposal
+        scoped = project.child_selection(session.files, None, part)
+        if not scoped:
+            continue
+        project.child_selection(session.files, selected, part)
+        view = project.overview(session.root, session.files, 1800, scoped)
+        missing = scoped.intersection(project.unseen(session.files, view, ""))
+        if missing:
+            result[f"part-{index}"] = sorted(missing)
+    if result:
+        options = session.request["options"] if proposal is None else proposal
+        fields = [session.request["goal"], options.get("instructions")]
+        if options.get("mode") != "exact":
+            fields.append(options.get("check"))
+        view = project.overview(session.root, session.files, 1800, selected)
+        wanted = project.unseen(session.files, view, "\n".join(filter(None, fields)))
+        if selected:
+            wanted = set(wanted) & selected
+        # A read from a different child scope cannot satisfy the root question.
+        if wanted and not any(set(files) <= set(wanted) for files in result.values()):
+            result["root"] = sorted(wanted)
+    return result
+
+
+def discovery(session, proposal=None, *, parts=None):
+    """A general folder lookup can be covered by a relevant scoped reader."""
     if not session.request["options"].get("has_project") or not session.files:
         return 0
-    return int(
-        not supplied(session, readable_only=True, proposal=proposal)
-        and any(f["text"] for f in session.files)
+    if parts is None:
+        parts = session.request["options"].get("subtasks")
+    assigned = assigned_reads(session, parts, proposal)
+    return max(
+        len(assigned),
+        int(
+            not supplied(session, readable_only=True, proposal=proposal)
+            and any(f["text"] for f in session.files)
+        ),
     )
 
 
@@ -673,9 +713,11 @@ def confirm(session, worker, plan):
     route = dict(
         session.route,
         parts=len(nodes) - readers,
-        readers=readers + int(bool(session.events("discovery"))),
+        readers=readers + discovery(session, parts=nodes),
     )
     decide(session, worker, manual=True, **route)
+    if assignments := assigned_reads(session, nodes):
+        session.event("assigned_reads", tasks=assignments)
 
 
 def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, write=False):
@@ -750,7 +792,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         if req.meta.get("source_progress"):
             # This send carries the fitted page. Count it once in both queue
             # and service estimates. Only receipt satisfies the durable check.
-            key = run["root_task_id"] + "/discovery"
+            key = (
+                req.meta["source_progress"].get("assigned") or run["root_task_id"]
+            ) + "/discovery"
             if key in graph:
                 _, prior = graph.pop(key)
                 graph = {

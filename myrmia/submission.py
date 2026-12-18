@@ -669,7 +669,8 @@ class Submission:
                 context += "\n" + overview
             else:
                 context += f"\n{len(self.files)} files available by index."
-        if not planning and (self.store.discovery_pending(rid) or req.meta.get("needs_source")):
+        due = {} if planning else self.store.reads_due(rid)
+        if not planning and (tid in due or None in due or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
         if notes := self.current_source_events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
@@ -722,8 +723,7 @@ class Submission:
                 if tid != owner
                 else overview
             )
-            discovery = self.events("discovery")
-            specific = discovery and discovery[-1]["data"].get("files")
+            specific = due.get(None)
             parent_missing = project.unseen(
                 self.files, parent_view, "" if specific else "\n".join(filter(None, fields))
             )
@@ -736,6 +736,11 @@ class Submission:
                 and (not selected_files or i in selected_files)
             }
 
+            if tid in due:
+                missing = {i: visible[i] for i in due[tid] if i in visible}
+            elif None not in due:
+                missing = {}
+
             def fitted_page(compact):
                 # The worker adapter can shorten the page before the next send.
                 page = json.loads(compact)
@@ -743,7 +748,12 @@ class Submission:
                 if file in missing and page.get("text"):
                     end = page["start"] + len(page["text"].encode())
                     if end > missing[file]:
-                        req.meta["source_progress"] = dict(file=file, start=page["start"], end=end)
+                        req.meta["source_progress"] = dict(
+                            file=file,
+                            start=page["start"],
+                            end=end,
+                            assigned=tid if tid in due else None,
+                        )
 
             req.meta["fitted_page"] = fitted_page
 

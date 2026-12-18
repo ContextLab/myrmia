@@ -616,17 +616,35 @@ class Store:
                 ).fetchone()
             )
 
-    def discovery_pending(self, rid):
-        """A source lookup is a real continuation, distinct from listing files."""
+    def reads_due(self, rid):
+        """A general lookup may be delegated. Scoped lookups belong to their readers."""
         with self._lock:
-            row = self._conn.execute(
+            rows = self._conn.execute(
                 """
-              SELECT e.kind FROM submission_events AS e JOIN submissions AS s ON s.id=e.submission
-              WHERE s.run_id=? AND e.kind IN ('discovery','source_read','source_supplied') ORDER BY e.id DESC LIMIT 1
+              SELECT e.kind,e.data FROM submission_events AS e JOIN submissions AS s ON s.id=e.submission
+              WHERE s.run_id=? AND e.kind IN ('discovery','assigned_reads','source_read','source_supplied') ORDER BY e.id
             """,
                 (rid,),
-            ).fetchone()
-            return bool(row and row[0] == "discovery")
+            ).fetchall()
+        due = {}
+        for kind, raw in rows:
+            data = json.loads(raw)
+            if kind == "assigned_reads":
+                due = {
+                    (None if key == "root" else f"{rid}:{key}"): files
+                    for key, files in data["tasks"].items()
+                }
+            elif kind == "discovery":
+                if not any(set(files or ()) & set(data.get("files", ())) for files in due.values()):
+                    due[None] = data.get("files")
+            elif kind == "source_supplied":
+                due.pop(None, None)
+            else:
+                due.pop(data.get("assigned"), None)
+        return due
+
+    def discovery_pending(self, rid):
+        return bool(self.reads_due(rid))
 
     def unfinished(self, rid):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
@@ -648,6 +666,7 @@ class Store:
             if row["digest"]:
                 children.setdefault(row["id"], set()).add(row["digest"])
         routes = {}
+        due = self.reads_due(rid)
         for tid, rows in groups.items():
             row = rows[0]
             page = resources.html_output(row["reply_name"])
@@ -680,7 +699,7 @@ class Store:
                 ops.append((tid + "/browser", "verify"))
             if not row["parent_id"] and ops and self.write_pending(rid):
                 ops.insert(1, (tid + "/write", "solve"))
-            if not row["parent_id"] and ops and self.discovery_pending(rid):
+            if ops and (tid in due or (not row["parent_id"] and None in due)):
                 ops.insert(1, (tid + "/discovery", "read"))
             routes[tid] = ops
         graph = {}
@@ -917,7 +936,7 @@ class Store:
         )
         return True
 
-    def next_round(self, attempt_id, cost, *, lookup=False, discovery=False):
+    def next_round(self, attempt_id, cost, *, lookup=False, discovery=None):
         """Account for another HTTP completion in the same tool loop."""
         with self.atomic():
             attempt = self.get_attempt(attempt_id)
@@ -934,10 +953,12 @@ class Store:
             ):
                 return False
             # A tool fallback is optional even if it isn't a document lookup.
-            if self.has_submission(run["id"]) and self.document_spare_calls(run["id"]) in (
-                {0, 1} if not discovery and self.discovery_pending(run["id"]) else {0}
-            ):
-                return False
+            if self.has_submission(run["id"]):
+                spare = self.document_spare_calls(run["id"])
+                due = self.reads_due(run["id"])
+                required = discovery and discovery.get("assigned") in due
+                if spare is not None and (spare == 0 or (not required and spare <= len(due))):
+                    return False
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))
                 if not offered or self.document_spare_calls(rid) == 0:

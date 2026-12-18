@@ -524,7 +524,9 @@ def draft(controller, body, *, directory=None):
                 write = needs_write(proposal, session.files, resolved)
                 page = resources.html_output(resolved)
                 if session.request["options"].get("has_project"):
-                    readers = allocation.discovery(session, proposal=proposal)
+                    readers = allocation.discovery(
+                        session, proposal=proposal, parts=body.get("subtasks", result["subtasks"])
+                    )
                     for part in body.get("subtasks", result["subtasks"]) or []:
                         project.child_selection(
                             session.files, project.selection(session, proposal), part

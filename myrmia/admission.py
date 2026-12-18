@@ -7,6 +7,8 @@ bounded semaphore remains responsible for individual slots.
 """
 
 from contextlib import contextmanager
+import errno
+import urllib.error
 import os
 import http.client
 from pathlib import Path
@@ -14,6 +16,20 @@ import threading
 
 
 _transport = threading.local()
+
+
+def interrupted(exc):
+    """A failed exchange can leave inference running even after the socket closes."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return False
+    if isinstance(exc, urllib.error.URLError):
+        exc = exc.reason
+    if isinstance(exc, (http.client.InvalidURL, ConnectionRefusedError)):
+        return False
+    return isinstance(exc, (TimeoutError, ConnectionError, http.client.HTTPException)) or (
+        isinstance(exc, OSError)
+        and exc.errno in {errno.ENETRESET, errno.ENETDOWN, errno.ENOTCONN, errno.ESHUTDOWN}
+    )
 
 
 def before_post(timeout):
@@ -155,26 +171,8 @@ class Capacity:
                             yield token
                         finally:
                             _transport.lease = previous
-                    except (
-                        TimeoutError,
-                        ConnectionResetError,
-                        ConnectionAbortedError,
-                        BrokenPipeError,
-                        http.client.IncompleteRead,
-                    ):
-                        # Never infer that closing the socket stopped the server.
-                        raise
                     except Exception as exc:
-                        if isinstance(
-                            getattr(exc, "reason", None),
-                            (
-                                TimeoutError,
-                                ConnectionResetError,
-                                ConnectionAbortedError,
-                                BrokenPipeError,
-                                http.client.IncompleteRead,
-                            ),
-                        ):
+                        if interrupted(exc):
                             raise
                         os.ftruncate(fd, 0)
                         raise

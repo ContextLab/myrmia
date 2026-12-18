@@ -575,19 +575,6 @@ class OpenAICompatWorker(Worker):
                 return WorkerResult(
                     ok=False, error=f"TimeoutError: {exc}", meta={"retryable": False}
                 )
-            except (
-                http.client.IncompleteRead,
-                BrokenPipeError,
-                ConnectionResetError,
-                ConnectionAbortedError,
-            ) as exc:
-                if record:
-                    record("transport_error", call=cid, error=type(exc).__name__)
-                return WorkerResult(
-                    ok=False,
-                    error="Interrupted transport, occupancy unknown",
-                    meta={"retryable": False},
-                )
             except urllib.error.HTTPError as exc:
                 if record:
                     record("transport_error", call=cid, http=exc.code)
@@ -654,6 +641,7 @@ class OpenAICompatWorker(Worker):
                 last_error = f"HTTP {exc.code}: {body}"
                 break
             except (
+                http.client.HTTPException,
                 urllib.error.URLError,
                 OSError,
                 json.JSONDecodeError,
@@ -662,6 +650,14 @@ class OpenAICompatWorker(Worker):
             ) as exc:
                 if record:
                     record("transport_error", call=cid, error=type(exc).__name__)
+                from ..admission import interrupted
+
+                if interrupted(exc):
+                    return WorkerResult(
+                        ok=False,
+                        error="Interrupted transport, occupancy unknown",
+                        meta={"retryable": False},
+                    )
                 if image:
                     return WorkerResult(ok=False, error="Local screenshot review failed.")
                 if self.provider == "ssh":

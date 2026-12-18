@@ -1195,6 +1195,72 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual([f.name for f in run.artifacts()], ["main.py"])
 
+    def test_independent_child_discovery(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        for name, word in zip("ab", ("APPLE", "BANANA")):
+            (folder / f"{name}.txt").write_text("x" * 17000 + word)
+        goal = "Read both a.txt and b.txt at byte offset 17000. List the last word of each file."
+        parts = [
+            dict(goal=f"Use only {name}.txt. Read byte offset 17000.", check="Correct final word")
+            for name in "ab"
+        ]
+
+        def job(limit):
+            return Job(
+                goal, self.worker, "Accurate", project=folder, max_calls=limit, subtasks=parts
+            )
+
+        self.assertEqual(self.client.preview(job(7))["minimum"], 8)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job(7))
+        self.post.assert_not_called()
+        for manual in (True, False):
+            turns = [] if manual else [json.dumps(dict(json.loads(PLAN), subtasks=parts))]
+            turns += [
+                'MYRMIA {"read":0,"offset":17000}',
+                "APPLE",
+                "PASS",
+                'MYRMIA {"read":1,"offset":17000}',
+                "BANANA",
+                "PASS",
+                "APPLE and BANANA",
+                "PASS",
+            ]
+            self.post.side_effect = [reply(t) for t in turns]
+            run = (
+                self.client.submit(job(8))
+                if manual
+                else self.client.submit_prompt(
+                    goal, worker=self.worker, project=folder, max_calls=9
+                )
+            )
+            run.wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(
+                [
+                    e["data"]["file"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "source_read"
+                ],
+                [0, 1],
+            )
+        self.post.side_effect = [
+            reply(t)
+            for t in (
+                'MYRMIA {"read":0,"offset":17000}',
+                "APPLE",
+                "PASS",
+                "WRONG",
+                "PASS",
+                "APPLE and WRONG",
+                "PASS",
+            )
+        ]
+        run = self.client.submit(job(8)).wait(5)
+        self.assertFalse(run.artifacts())
+
     def test_parent_discovery_with_child_scope(self):
         from myrmia import Job
 
@@ -1220,12 +1286,12 @@ class ProjectTests(unittest.TestCase):
                                 "Check",
                                 subtasks=parts,
                                 project=folder,
-                                max_calls=5,
+                                max_calls=6 - i,
                             )
                         )
                     else:
                         run = self.client.submit_prompt(
-                            goal, worker=self.worker, project=folder, max_calls=6
+                            goal, worker=self.worker, project=folder, max_calls=7 - i
                         )
                     run.wait(4)
                     reads = [
@@ -1233,7 +1299,8 @@ class ProjectTests(unittest.TestCase):
                         for e in run.submission_trace()["events"]
                         if e["kind"] == "source_read"
                     ]
-                    self.assertEqual(reads, [1] if i else [])
+                    self.assertEqual(reads, [i])
+                    self.assertEqual(self.client._store.discovery_pending(run.id), not i)
                     self.assertEqual(bool(run.artifacts()), bool(i), run.snapshot()["run"])
 
     def test_child_selection(self):
@@ -2341,6 +2408,36 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 expected,
             )
 
+    def test_indirect_request(self):
+        from myrmia import Job
+
+        files = {"main.py": "print(1)"}
+        for goal in (
+            "I want you to modify main.py to print 2.",
+            "I need a patch for main.py. Can you produce it?",
+            "I'd like you to fix main.py.",
+            "We would like a unified diff for main.py.",
+        ):
+            with self.subTest(goal=goal), self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.submit_prompt(goal, worker=self.worker, files=files, max_calls=2)
+        self.post.assert_not_called()
+        job = Job(
+            "I want you to modify main.py to print 2.",
+            self.worker,
+            "Done",
+            files=files,
+            max_calls=2,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        for goal in (
+            "I need advice on how to write a patch for main.py.",
+            "I want you to explain how to modify main.py.",
+        ):
+            self.post.side_effect = [reply("Advice"), reply("PASS")]
+            self.assertEqual(
+                self.client.ask(goal, worker=self.worker, files=files, max_calls=2), "Advice"
+            )
+
     def test_coordinated_advice(self):
         for question in (
             "Please explain how to create and apply a patch for main.py.",
@@ -3271,6 +3368,39 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             ),
             "index.html",
         )
+
+    def test_interrupted_exchange_holds_slot(self):
+        import errno
+        import http.client
+        import urllib.error
+
+        capacity = self.client._controller.capacity
+        for i, error in enumerate(
+            (
+                http.client.BadStatusLine("HT"),
+                urllib.error.URLError(OSError(errno.ENETRESET, "reset")),
+            )
+        ):
+            capacity.directory = self.root.parent / f"leases{i}"
+            self.post.reset_mock()
+            self.post.side_effect = [error, reply("A"), reply("PASS")]
+
+            def start():
+                return self.client.submit_prompt(
+                    "Say A", worker=self.worker, max_calls=4, plan=False
+                ).wait()
+
+            with patch.object(capacity, "_idle", return_value=None) as idle:
+                first = start()
+                self.assertEqual(first.status, "failed")
+                self.assertTrue(
+                    any(e["kind"] == "transport_error" for e in first.submission_trace()["events"])
+                )
+                self.assertEqual(start().status, "failed")
+                self.assertTrue(idle.called)
+                self.assertEqual(self.post.call_count, 1)
+            with patch.object(capacity, "_idle", return_value=True):
+                self.assertEqual(start().status, "completed")
 
     def test_test_worker_keeps_uncertain_slot_after_timeout(self):
         capacity = self.client._controller.capacity

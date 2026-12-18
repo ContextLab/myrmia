@@ -353,7 +353,9 @@ def _complete(
                     session,
                     selected,
                     parts=len(draft["subtasks"]),
-                    readers=revised["sections"] + revised["merges"] + need_read,
+                    readers=revised["sections"]
+                    + revised["merges"]
+                    + allocation.discovery(session, parts=draft["subtasks"]),
                     eligible=qualified,
                 )
             except ValueError as exc:

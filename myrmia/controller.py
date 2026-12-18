@@ -968,7 +968,7 @@ class Controller:
                 attempt_id,
                 worker.est_cost_per_call,
                 lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
-                discovery=bool(req.meta.get("source_progress")),
+                discovery=req.meta.get("source_progress"),
             )
             if req.lookup or req.scan:
                 req.meta["lookups"] = self.store.offer_lookups(
@@ -1288,7 +1288,8 @@ class Controller:
                 self.store.release(att["id"] + "-review")
                 self._finish_check(task, run, att["id"], paths, False, problem, repair=False)
                 return
-        if not task["parent_id"] and self.store.discovery_pending(rid):
+        due = self.store.reads_due(rid)
+        if task["id"] in due or (not task["parent_id"] and due):
             self.store.release(att["id"] + "-review")
             self._finish_check(
                 task,
