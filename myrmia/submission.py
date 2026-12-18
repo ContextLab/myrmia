@@ -189,15 +189,21 @@ class Submission:
         ]
 
     def trace(self):
-        events = self.events()
-        history = []
+        lineage = [self]
         previous = self
         while links := previous.events("prior"):
             previous = load(self.store, links[0]["data"]["id"])
-            history.append(previous.id)
-            events = previous.events() + events
+            lineage.append(previous)
+        events = sorted(
+            (dict(event, submission=item.id) for item in lineage for event in item.events()),
+            key=lambda event: event["id"],
+        )
         return dict(
-            prior=history,
+            prior=[item.id for item in lineage[1:]],
+            requests=[
+                dict(id=item.id, created=item.row["created"], request=item.request)
+                for item in reversed(lineage)
+            ],
             pending=self.pending(),
             results=self.results(),
             version=1,

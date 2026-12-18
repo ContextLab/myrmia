@@ -119,9 +119,19 @@ class Controller:
         from . import submission
 
         submission.recover(self.store)
-        for att in self.store.list_attempts():
-            if att["status"] == st.ATTEMPT_RESERVED:
-                self.store.release(att["id"])
+        # Keep unsent checks until all durable producer receipts have had
+        # a chance to claim them. Wall-clock order can change across restarts.
+        attempts = self.store.list_attempts()
+        reserved = {a["id"] for a in attempts if a["status"] == st.ATTEMPT_RESERVED}
+        for att in attempts:
+            if (
+                att["status"] == st.ATTEMPT_CHARGED
+                and att["kind"] != "verify"
+                and att["id"] + "-review" in reserved
+                and self.store.get_task(att["task_id"])["status"]
+                in (st.TASK_RUNNING, st.TASK_CHECKING)
+            ):
+                self._process_receipt(att)
             elif att["status"] == st.ATTEMPT_DISPATCHED:
                 receipt = self.store.get_receipt(att["id"])
                 if self.store.get_task(att["task_id"])["status"] == st.TASK_HALTED:
@@ -148,6 +158,8 @@ class Controller:
                         continue
                     else:
                         self.store.mark_attempt_failed(att["id"], "Lost dispatch on restart")
+        for aid in reserved:
+            self.store.release(aid)
         for run in self.store.list_runs(active_only=True):
             # Older controllers committed the last task before settling its Run.
             with self.store.atomic():
@@ -168,7 +180,9 @@ class Controller:
                     ]
                     if attempts and attempts[-1]["status"] == st.ATTEMPT_CHARGED:
                         self._block(
-                            task, run, "Interrupted during verification. Review the saved result."
+                            task,
+                            run,
+                            "Interrupted during verification. No verified result is available.",
                         )
                     else:
                         self.store.set_task_status(task["id"], st.TASK_READY)
@@ -186,7 +200,7 @@ class Controller:
             # Terminal run: the spend is real, the result is never merged.
             self.store.charge(att["id"], att["est_cost"])
             return
-        self._process_success(att, task, run, receipt, att["est_cost"])
+        self._process_success(att, task, run, receipt, att["est_cost"], recovering=True)
 
     # -- run lifecycle ------------------------------------------------------------
     def submit(
@@ -351,6 +365,14 @@ class Controller:
                 self.store.set_task_status(
                     tid, status, prior if status == st.TASK_REPAIR else None, reopen=True
                 )
+            # Price the proposed graph inside the response transaction. A
+            # shortfall rolls back the reopened tasks and leaves the question pending.
+            if interactive:
+                required = len(self.store.unfinished(rid))
+                if st.exceeds_calls(run, required):
+                    raise ValueError(
+                        f"Rechecking this answer needs {required} calls. Extend the allowance before answering."
+                    )
             if note:
                 self.store.add_guidance(rid, note, target)
 
@@ -1047,7 +1069,7 @@ class Controller:
         # Success: charge once, store the receipt, then verify.
         self._process_success(att, task, run, result.content, result.cost_usd)
 
-    def _process_success(self, att, task, run, content, cost):
+    def _process_success(self, att, task, run, content, cost, *, recovering=False):
         """Shared success path: receipt, charge-once, acceptance check, publish.
 
         Used both for live results and for reconciliation of receipts that
@@ -1056,7 +1078,8 @@ class Controller:
         self.store.store_receipt(att["id"], task["id"], run["id"], content)
         self.store.charge(att["id"], cost)
         tid, rid = task["id"], run["id"]
-        if not self.store.claim_task(tid, st.TASK_RUNNING, st.TASK_CHECKING):
+        claimed = recovering and task["status"] == st.TASK_CHECKING
+        if not claimed and not self.store.claim_task(tid, st.TASK_RUNNING, st.TASK_CHECKING):
             return
         root = self._run_dir(rid)
         if att["kind"] == "plan":
@@ -1103,10 +1126,15 @@ class Controller:
                 )
             return
         paths = artifacts.save_version(root, task, att["id"], content)
-        if self.store.has_submission(run["id"]):
-            self.store.log_event(
-                run["id"], tid, "artifact_version", dict(attempt=att["id"], files=paths)
+        if self.store.has_submission(rid) and not (
+            recovering
+            and any(
+                e["type"] == "artifact_version"
+                and json.loads(e["detail"]).get("attempt") == att["id"]
+                for e in self.store.list_events(rid, limit=-1)
             )
+        ):
+            self.store.log_event(rid, tid, "artifact_version", dict(attempt=att["id"], files=paths))
         if (
             task["check_spec"]
             and not task["check_cmd"]

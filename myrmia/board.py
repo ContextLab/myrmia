@@ -529,6 +529,7 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 "title",
                 "subtasks",
                 "draft_id",
+                "filename",
                 "mode",
                 "max_calls",
                 "deadline",

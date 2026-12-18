@@ -418,11 +418,29 @@ function traceLink(form, key) {
       const trace = await api("submission", { key });
       if (panel.dataset.key !== key) return;
       output.replaceChildren();
-      const request = document.createElement("pre");
-      request.textContent = trace.request.goal;
-      output.append(request);
+      const requests = trace.requests || [
+        { id: trace.id, request: trace.request },
+      ];
+      const versions = requests.map(({ id, request }, index) => {
+        const title = !index
+          ? "Original request"
+          : request.origin === "submit"
+            ? "Submitted request"
+            : request.origin === "preview"
+              ? "Preview request"
+              : "Revised draft";
+        const heading = document.createElement("h4");
+        heading.textContent = title + " · " + id;
+        const goal = document.createElement("pre");
+        goal.textContent = request.goal;
+        output.append(heading, goal);
+        return { title, heading };
+      });
       const limits = trace.events
-        .filter((e) => e.kind === "limits")
+        .filter(
+          (e) =>
+            e.kind === "limits" && (!e.submission || e.submission === trace.id),
+        )
         .at(-1)?.data;
       const used =
         trace.events.filter((e) => e.kind === "planning_call").length -
@@ -457,7 +475,7 @@ function traceLink(form, key) {
         if (!destinations.has(task)) destinations.set(task, []);
         destinations.get(task).push([caption, element]);
       }
-      target(null, "Original request", request);
+      for (const { title, heading } of versions) target(null, title, heading);
       target(null, "Status and balance", summary);
       output.append(navigation);
       for (const question of trace.pending || []) {
@@ -542,7 +560,7 @@ function traceLink(form, key) {
       };
       output.append(save);
       for (const item of [
-        { kind: "Request", ...trace.request },
+        ...requests.map((entry) => ({ kind: "Request", ...entry })),
         { kind: "Files", entries: trace.files },
         ...(trace.tasks || []).map((task) => ({ kind: "Assignment", task })),
         ...trace.events,

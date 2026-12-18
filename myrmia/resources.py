@@ -30,9 +30,18 @@ def instructions(goal):
     """Keep coordinated infinitives under a how-to question in the same scope."""
     for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|\bthen\b)\s*", goal):
         sentence = lead(sentence)
-        if ADVICE.match(sentence) and re.search(r"(?i)\bhow\b", sentence):
-            continue
-        for clause in re.split(r"(?i)\band\b", sentence):
+        how_to = ADVICE.match(sentence) and re.search(
+            r"(?i)\bhow (?:to|(?:do|can|would|should|could) (?:i|we|one))\b", sentence
+        )
+        for index, clause in enumerate(re.split(r"(?i)\band\b", sentence)):
+            if how_to:
+                # A fresh request to the assistant can follow a how-to question.
+                if not index or not re.match(
+                    r"(?i)^\s*(?:(?:also|separately|finally)\s+)*(?:please|(?:can|could|will|would) you)\b",
+                    clause,
+                ):
+                    continue
+                how_to = False
             part = lead(re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip()))
             if part and not ADVICE.match(part):
                 yield part

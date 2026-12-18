@@ -31,8 +31,14 @@ def _requirements(goal, files):
     names, required = [], []
     for part in resources.instructions(goal):
         for match in _NAME.finditer(part):
-            if not _EXPORT.search(part[: match.start(1)]):
-                names.append(match[1])
+            prefix = part[: match.start(1)]
+            if _EXPORT.search(prefix):
+                continue
+            if re.search(r"(?i)\b(?:patch|diff) to\s+[`'\"]?$", prefix) and not match[
+                1
+            ].lower().endswith((".patch", ".diff")):
+                continue
+            names.append(match[1])
         for match in _OUTPUT.finditer(part):
             if _EXPORT.search(part[: match.start()]):
                 continue

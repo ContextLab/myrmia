@@ -66,10 +66,22 @@ def main():
                     trace = client.trace(client.submissions()[0]["id"])
                     assert client.original(trace["id"], "image") == b"\x00\xff"
                     assert client.original(trace["id"], "old/data") == b"first\r\n"
+                    if width == 390:
+                        form.locator('[name="goal"]').fill("Which files changed?")
+                        form.locator("#draft").click()
+                        panel.get_by_text("Which files changed?", exact=True).wait_for()
+                        assert panel.locator("pre").first.text_content() == "Which changed?"
+                        with page.expect_download() as saved:
+                            panel.get_by_text("Download private trace").click()
+                        history_data = json.loads(saved.value.path().read_text())
+                        assert [entry["request"]["goal"] for entry in history_data["requests"]] == [
+                            "Which changed?",
+                            "Which files changed?",
+                        ]
                     page.reload()
                     page.locator('[data-action="history"]').first.click()
                     page.locator('[data-action="submissions"]').click()
-                    page.get_by_text("receive · draft · stop", exact=True).wait_for()
+                    page.get_by_text("receive · draft · stop", exact=True).first.wait_for()
                     assert not client.runs()
                     page.close()
                 page = browser.new_page()

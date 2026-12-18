@@ -227,7 +227,7 @@ class ProjectTests(unittest.TestCase):
             project=[dict(path="x/a", data=base64.b64encode(b"source").decode())],
         )
         first = self.client._change("draft", **body)
-        body.update(draft_id=first["submission_id"])
+        body.update(draft_id=first["submission_id"], goal="Compare in detail")
         second = self.client._change("draft", **body)
         body.update(draft_id=second["submission_id"], instructions="Edited", check="specific")
         self.assertEqual(second["planning_calls"], 2)
@@ -243,6 +243,20 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(trace["run"]["status"], "completed")
         self.assertEqual(len(trace["prior"]), 2)
         self.assertIn("Edited", trace["run"]["goal"])
+        self.assertEqual(
+            [e["request"]["goal"] for e in trace["requests"]],
+            ["compare", "Compare in detail", "Compare in detail"],
+        )
+        self.assertEqual(
+            [e["id"] for e in trace["requests"]],
+            [first["submission_id"], second["submission_id"], trace["id"]],
+        )
+        ids = [e["id"] for e in trace["events"]]
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(
+            [e["submission"] for e in trace["events"] if e["kind"] == "send"][:2],
+            [first["submission_id"], second["submission_id"]],
+        )
 
     def test_height_and_utf8(self):
         raw = "é世界".encode() * 700
@@ -552,7 +566,7 @@ class ProjectTests(unittest.TestCase):
                 "List local parks and schools",
                 worker,
                 "Complete",
-                max_calls=7,
+                max_calls=6,
                 subtasks=[
                     dict(goal="Local " + key, check="Correct") for key in ("parks", "schools")
                 ],
@@ -564,6 +578,12 @@ class ProjectTests(unittest.TestCase):
             self.post.side_effect = [
                 reply(x) for x in ("park", "PASS", "school", "PASS", "both", "PASS")
             ]
+            with self.assertRaisesRegex(ValueError, "6 calls"):
+                run.respond(q["id"], "County Alpha for both parts")
+            self.assertEqual(run.submission_trace()["pending"], [q])
+            self.assertEqual(run.status, "failed")
+            self.assertEqual(self.post.call_count, before)
+            run.resume(max_calls=6)
             run.respond(q["id"], "County Alpha for both parts").wait()
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count - before, 6)
@@ -1085,6 +1105,57 @@ class ProjectTests(unittest.TestCase):
         q = run.submission_trace()["pending"][0]
         with self.assertRaisesRegex(ValueError, "binary"):
             run.respond(q["id"], "Read the attached PDF and summarize it.")
+
+    def test_interruption_before_review(self):
+        import subprocess
+        import sys
+
+        self.client.close()
+        code = """
+import os, sys
+from unittest.mock import patch
+from myrmia import Client
+from tests.test_models import reply
+client = Client(sys.argv[1])
+client._store.claim_task = lambda *args: os._exit(45)
+with patch("myrmia.workers.openai_compat._post_json", return_value=reply("ALPHA")), patch("myrmia.documents._get_json", return_value={}):
+    client.submit_prompt("Return ALPHA", worker=sys.argv[2], plan=False, max_calls=2).wait(5)
+"""
+        process = subprocess.run(
+            [sys.executable, "-c", code, str(self.state), self.worker], timeout=12
+        )
+        self.assertEqual(process.returncode, 45)
+        self.post.return_value = reply("PASS")
+        with Client(self.state) as client:
+            run = client.run(client.submissions()[0]["run_id"]).wait(3)
+            self.assertEqual([p.read_text() for p in run.candidates()], ["ALPHA"])
+            self.assertEqual(run.status, "completed")
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
+            self.assertEqual(self.post.call_count, 1)
+            self.assertIn("ALPHA", str(self.post.call_args.args[1]))
+
+    def test_requested_patch_with_explanation(self):
+        from myrmia.board import output_name
+
+        files = {"main.py": "print(1)"}
+        for goal in (
+            "Explain how the test fails and please provide a patch.",
+            "How does this work and can you provide a patch?",
+            "Explain how it works and also provide a patch for main.py.",
+        ):
+            with self.assertRaisesRegex(ValueError, "patch"):
+                self.client.submit_prompt(
+                    goal, worker=self.worker, files=files, plan=False, max_calls=2
+                )
+        self.post.assert_not_called()
+        for suffix, expected in (("", "changes.patch"), (" and save it as fix.patch", "fix.patch")):
+            self.assertEqual(
+                output_name(
+                    dict(goal="Provide a patch to main.py" + suffix + "."),
+                    [dict(path="main.py", text=True)],
+                ),
+                expected,
+            )
 
     def test_coordinated_advice(self):
         for question in (
