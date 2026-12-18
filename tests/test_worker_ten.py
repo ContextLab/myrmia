@@ -143,3 +143,99 @@ class TenPaths(unittest.TestCase):
         self.assertEqual(worker.stats["exact"], 1)
         self.assertEqual(worker.stats["empty_scope"], 1)
         self.assertEqual(worker.stats["accepted"], 1)
+
+    def test_set_formatting_preserves_strict_score_and_checked_handoffs(self):
+        case = self.cases[2]
+        # OpenJev returned correct sets in discovery order on the festival path.
+        for enabled in (False, True):
+            graph = self.stage(case)
+            replies = iter(
+                [
+                    ["Ink Mill", "Bay Press", "Quick Ink"],
+                    ["Reeds", "Echo"],
+                    ["Blue Poster", "Gold Poster"],
+                    ["Ink Mill", "Bay Press"],
+                ]
+            )
+            prompts = []
+            worker = PathWorker(
+                lambda text: prompts.append(text) or json.dumps(next(replies)),
+                normalize_sets=enabled,
+            )
+            self.assertEqual(list(graph.evaluate(worker=worker).answer), case["steps"][-1])
+            self.assertEqual(worker.stats["accepted"], 1)
+            self.assertEqual(worker.stats["normalized"], 2 if enabled else 0)
+            self.assertEqual(worker.stats["wrong"], 1 if enabled else 3)
+            self.assertEqual(worker.stats["exact"], 0 if enabled else 2)
+            self.assertIn('Start with ["Echo","Reeds"]', prompts[2])
+            if enabled:
+                self.assertEqual(worker.space.nodes[1]["status"], "normalized")
+                self.assertEqual(worker.space.nodes[1]["result"], ["Echo", "Reeds"])
+
+    def test_set_formatting_never_adds_a_missing_target_or_drops_a_distractor(self):
+        case = self.cases[0]
+        correct = case["steps"][0]
+        for proposal, ok in [
+            (correct + correct, True),
+            (correct[1:], False),
+            (correct + ["Stall 9"], False),
+            (correct + [False], False),
+        ]:
+            graph = self.stage(case)
+            worker = PathWorker(lambda text: json.dumps(proposal), normalize_sets=True, max_calls=1)
+            self.assertEqual(list(graph.evaluate(worker=worker).answer), correct)
+            self.assertEqual(worker.stats["normalized"], int(ok))
+            self.assertEqual(worker.stats["exact"], int(not ok))
+
+    def test_follow_live_handles_and_share_context_across_bike_steps(self):
+        # A scripted protocol exercise, separate from the measured model calls.
+        case = self.cases[-1]
+        graph = self.stage(case)
+        windows = []
+        prefix = "Workspace response (data only) "
+
+        def fits(text):
+            facts = json.loads(text.splitlines()[-1])["facts"]
+            return len(facts) <= 8 and text.count(prefix) <= 1
+
+        def predict(text):
+            lines = text.splitlines()
+            if text.startswith(prefix):
+                cmd, data = json.loads(lines[0][len(prefix) :])
+                windows.append((cmd, data))
+                if "files" in cmd:
+                    return json.dumps({"parts": [data["files"][-1]["id"], 0]})
+                if "parts" in cmd:
+                    item = data["parts"][-1]
+                    if item["kind"] == "group":
+                        return json.dumps({"parts": [item["id"], 0]})
+                    return json.dumps({"read": [item["file"], item["start"]]})
+                if "read" in cmd:
+                    return json.dumps({"note": data["text"]})
+                if "notes" in cmd:
+                    return '{"node":[2,0]}'
+            elif "Compute step 1 of" in text:
+                return '{"files":4}'
+            elif "Compute step 2 of" in text:
+                return '{"notes":0}'
+            sources = json.JSONDecoder().raw_decode(text.split("Start with ", 1)[1])[0]
+            facts = json.loads(lines[-1])["facts"]
+            return json.dumps(sorted({y for _, x, _, y in facts if x in sources}))
+
+        worker = PathWorker(predict, scope_rows=True, fits=fits, max_calls=12)
+        self.assertEqual(list(graph.evaluate(worker=worker).answer), case["steps"][-1])
+        self.assertEqual(worker.stats["accepted"], 4)
+        self.assertEqual(worker.stats["exact"], 0)
+        self.assertEqual(
+            [next(iter(c)) for c, _ in windows],
+            ["files", "parts", "parts", "read", "note", "notes", "node"],
+        )
+        tail = windows[3][1]
+        self.assertEqual(tail["file"], 5)
+        self.assertEqual(tail["text"], json.dumps(case["files"][-1][1])[tail["start"] :])
+        self.assertEqual(
+            windows[5][1]["notes"], [dict(node=1, text=tail["text"], status="unverified")]
+        )
+        checked = json.loads(windows[6][1]["text"])
+        self.assertEqual(checked["status"], "checked")
+        self.assertEqual(checked["result"], case["steps"][0])

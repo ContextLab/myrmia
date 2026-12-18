@@ -142,8 +142,10 @@ class PathWorker:
         layout="rows",
         replan=False,
         scope_rows=False,
+        normalize_sets=False,
     ):
-        require(type(replan) is bool and type(scope_rows) is bool)
+        require(all(type(flag) is bool for flag in (replan, scope_rows, normalize_sets)))
+        self.normalize_sets = normalize_sets
         self.scope_rows = scope_rows
         self.replan = replan
         require(callable(predict) and (fits is None or callable(fits)))
@@ -159,21 +161,31 @@ class PathWorker:
 
     def _ask(self, text, expected, role):
         state = "invalid"
-        node = None
+        node = result = None
         try:
             node, raw = converse(self, text)
             parsed = json.loads(raw)
             if type(parsed) is list and all(map(logic._label, parsed)):
-                state = "accepted" if logic._same(tuple(parsed), expected) else "wrong"
+                # Only endpoint sets are order-insensitive. Keep any controller
+                # formatting separate from strict successes and exact repairs.
+                candidate = tuple(parsed)
+                if logic._same(candidate, expected):
+                    state, result = "accepted", candidate
+                else:
+                    state = "wrong"
+                    if self.normalize_sets:
+                        ordered = logic._ordered(candidate)
+                        if logic._same(ordered, expected):
+                            state, result = "normalized", ordered
         except (json.JSONDecodeError, RecursionError):
             state = "invalid"
         except Exception:
             state = "error"
         if node:
-            self.space.finish(node, state, parsed if state == "accepted" else None)
+            self.space.finish(node, state, list(result) if result is not None else None)
         self.stats[state] += 1
         self.events.append((role, state))
-        return tuple(parsed) if state == "accepted" else None
+        return result
 
     def _step(self, subjects, edge, pages, index, total):
         scope, relation = edge
