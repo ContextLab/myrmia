@@ -82,6 +82,7 @@ class Lookup:
         return len(text.encode()) <= self.max_bytes and (self.fits is None or self.fits(text))
 
     def _ask(self, text, expected, probe=False, pair=False):
+        node = None
         try:
             if probe:
                 self.stats["calls"] += 1
@@ -106,6 +107,8 @@ class Lookup:
                     return indices
         except Exception:
             self.stats["errors"] += 1
+        if node:
+            self.space.finish(node, "rejected")
         self.stats["vetoes" if probe else "wrong"] += 1
         return None
 

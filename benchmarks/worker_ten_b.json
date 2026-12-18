@@ -45,7 +45,7 @@
       ]]
     ],
     "steps": [["Río Sur", "Studio \"A\""], ["Córdoba", "Montréal"]],
-    "why": "Only the quoted, accented title selects both intended venues. Removing quotes or accents from either venue changes its city."
+    "why": "Only the quoted, accented title selects both intended venues. Removing the quotes from Studio \"A\" gives Tours, and removing the accent from Río Sur gives Quito."
   },
   {
     "id": "four-tram-stops",

@@ -1,7 +1,7 @@
 [
   {
     "id": "orchard-stalls",
-    "question": "Which market stalls does Pine Farm supply in edition 4? Follow all outgoing supplies links and list each stall once.",
+    "question": "Which market stalls does Pine Farm supply in edition 4? Match the farm name case-sensitively. Follow all outgoing supplies links and list each stall once.",
     "start": "Pine Farm",
     "edges": [[4, "supplies"]],
     "files": [
@@ -70,7 +70,7 @@
   },
   {
     "id": "tea-trace",
-    "question": "Which stores received tea from Lot 42 through this shipment chain? Follow packedIn in edition 2 to a crate, loadedOn in edition 3 to a truck, unloadedAt in edition 4 to a depot, and deliveredTo in edition 6 to all stores.",
+    "question": "Which stores does this chain connect to Lot 42? Follow packedIn in edition 2 to a crate, loadedOn in edition 3 to a truck, unloadedAt in edition 4 to a depot, and deliveredTo in edition 6 to all stores.",
     "start": "Lot 42",
     "edges": [[2, "packedIn"], [3, "loadedOn"], [4, "unloadedAt"], [6, "deliveredTo"]],
     "files": [
@@ -97,7 +97,7 @@
   },
   {
     "id": "ferry-transfer",
-    "question": "Which islands can a passenger reach from Cove by taking exactly two ferries in edition 9? Follow sailsTo twice in the listed direction, using both timetables. List each destination once.",
+    "question": "Which islands can a passenger reach from Cove by taking exactly two ferries in edition 9? Follow sailsTo twice in the listed direction. Each leg may use either timetable, including the same one twice. List each destination once.",
     "start": "Cove",
     "edges": [[9, "sailsTo"], [9, "sailsTo"]],
     "files": [

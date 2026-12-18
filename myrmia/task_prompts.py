@@ -61,10 +61,10 @@ def _facts(rows, layout):
     return rows
 
 
-def _assignment(start, edges, rows, detail, layout, role, first=1):
+def _assignment(start, edges, rows, detail, layout, role):
     if detail:
         steps = []
-        for i, (s, r) in enumerate(edges, first):
+        for i, (s, r) in enumerate(edges, 1):
             steps.append(
                 f"Step {i}. For every current name, collect all targets with that "
                 f"source, edition {_json(s)} and relation {_json(r)}. "
@@ -105,13 +105,46 @@ def render(goal, pages, *, detailed=True, layout="rows"):
     ).prompt()
 
 
+def _local_assignment(role, names, edge, rows, layout, index, positions):
+    """An intermediate node has exactly one edge, even in a long path."""
+    scope, relation = edge
+    inputs = {"facts": _facts(rows, layout)}
+    checks = "Match case, type and direction exactly. Ignore every other source."
+    if layout == "rows":
+        checks += " Rows are [edition,source,relation,target]."
+    if positions is not None:
+        inputs["positions"] = positions
+        checks += (
+            " Rows are already restricted to this edition and relation. "
+            "Positions give [file,zero-based row] for each fact in order."
+        )
+    return Assignment(
+        role,
+        f"Step {index}. Start with {_json(names)}. In this batch select rows where "
+        f"the source is in that list, edition is {_json(scope)} and relation is {_json(relation)}. "
+        "Copy only their targets. Stop after this edge.",
+        inputs,
+        "Return only a sorted JSON array of distinct targets for this step, or [] if none.",
+        checks,
+    )
+
+
 class PathWorker:
     """One bounded run. Verify whole proposals or pass checked sets between steps."""
 
     def __init__(
-        self, predict, *, fits=None, max_calls=32, max_bytes=4096, layout="rows", replan=False
+        self,
+        predict,
+        *,
+        fits=None,
+        max_calls=32,
+        max_bytes=4096,
+        layout="rows",
+        replan=False,
+        scope_rows=False,
     ):
-        require(type(replan) is bool)
+        require(type(replan) is bool and type(scope_rows) is bool)
+        self.scope_rows = scope_rows
         self.replan = replan
         require(callable(predict) and (fits is None or callable(fits)))
         require(_integer(max_calls, 0) and _integer(max_bytes) and layout in ("rows", "sentences"))
@@ -129,10 +162,11 @@ class PathWorker:
         node = None
         try:
             node, raw = converse(self, text)
-            if type(raw) is str and len(raw.encode()) <= self.max_bytes:
-                parsed = json.loads(raw)
-                if type(parsed) is list and all(map(logic._label, parsed)):
-                    state = "accepted" if logic._same(tuple(parsed), expected) else "wrong"
+            parsed = json.loads(raw)
+            if type(parsed) is list and all(map(logic._label, parsed)):
+                state = "accepted" if logic._same(tuple(parsed), expected) else "wrong"
+        except (json.JSONDecodeError, RecursionError):
+            state = "invalid"
         except Exception:
             state = "error"
         if node:
@@ -156,26 +190,45 @@ class PathWorker:
                     self.stats["object_splits"] += 1
                     continue
                 part = tuple(row for j in range(lo, hi) for row in pages[j])
+            # The independent local check still runs over the entire original
+            # batch. Filtering candidates must never determine the reference.
+            allowed = set(names)
+            expected = logic._ordered(
+                y for s, x, r, y in part if (s, r) == (scope, relation) and x in allowed
+            )
+            positions = None
+            visible = part
+            if self.scope_rows and room:
+                visible, positions = [], []
+                # Only a single-file batch can be sliced at a row boundary.
+                for file in range(lo, hi):
+                    rows = part if hi - lo == 1 else pages[file]
+                    for offset, row in enumerate(rows, base):
+                        if (row[0], row[2]) == edge:
+                            visible.append(row)
+                            positions.append([file + 1, offset])
+                if not visible:
+                    require(not expected)
+                    self.stats["empty_scope"] += 1
+                    self.stats["exact"] += 1
+                    continue
             source = (
                 f"Files {lo + 1} through {hi}, starting at zero-based row {base}. "
                 if self.space
                 else ""
             )
             role = (
-                self.purpose
-                + source
-                + f"Compute step {index} of {total}. This is one independent batch. "
-                "Your returned names become inputs to the next step or final union. "
-                "Report only matches in this batch."
+                self.purpose + source + f"Compute step {index} of {total}. "
+                "The controller combines batches and handles any later steps."
             )
-            text = _assignment(names, (edge,), part, True, self.layout, role, index).prompt()
-            if self.space:
-                text = self.space.instructions() + text
-            fit = room and self._fits(text)
-            allowed = set(names)
-            expected = logic._ordered(
-                y for s, x, r, y in part if (s, r) == (scope, relation) and x in allowed
-            )
+            fit = False
+            if room:
+                text = _local_assignment(
+                    role, names, edge, visible, self.layout, index, positions
+                ).prompt()
+                if self.space:
+                    text = self.space.instructions() + text
+                fit = self._fits(text)
             reply = self._ask(text, expected, f"step {index}") if fit else None
             retry = fit and reply is None and self.replan and self.stats["calls"] < self.max_calls
             if room and (not fit or retry) and max(len(names), len(part)) > 1:

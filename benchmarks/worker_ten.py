@@ -69,6 +69,7 @@ class Observed(PathWorker):
                 role=role,
                 node=node,
                 ended=self.space.nodes[node - 1].get("status"),
+                reason=self.space.nodes[node - 1].get("reason"),
                 begin=first,
                 end=self.stats["calls"],
                 expected=expected,
@@ -118,7 +119,7 @@ def trial(case, model, arm, meter, fits):
         worker = None
         if arm != "exact":
             meter.constrained = "workspace"
-            worker = Observed(predict, fits=fits, max_calls=LIMIT)
+            worker = Observed(predict, fits=fits, max_calls=LIMIT, scope_rows=arm == "revised")
         with tempfile.TemporaryDirectory() as folder:
             with Client(folder) as client:
                 graph = client.stage_query(
