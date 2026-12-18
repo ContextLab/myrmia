@@ -688,7 +688,7 @@ class OpenAICompatWorker(Worker):
             if finish in ("length", "content_filter"):
                 error = (
                     f"Generation reached the {payload[output_key]:,}-token limit. "
-                    "Request a smaller deliverable or raise the output limit."
+                    "This turn ended without a complete response."
                     if finish == "length"
                     else "The provider filtered the response."
                 )

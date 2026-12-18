@@ -125,6 +125,10 @@ The clock starts at intake. A planning call, tool follow-up, repair or HTTP fall
 
 Myrmia can send a short, self-contained question with small text attachments straight to a writer and reviewer. It can stop before spending a call when only a text response is available for a requested project change. Output recognition covers a limited set of phrases. Inspect the recorded requirements and the actual answer. A model verdict does not certify that the result fulfills the request.
 
+An incomplete optional draft can be discarded if a reviewed answer is still feasible. The original failure stays in the trace. A user-requested board draft always stops for review or an error. A change to the original job, such as an extra assignment or a different reading fraction, can affect what fits after drafting.
+
+For a text question about a folder with omitted text ranges, Myrmia reserves a retrieval turn. It expects a worker to read source text before the answer can pass. A single read cannot establish that every relevant range was used. The record shows what the model actually saw.
+
 For an ordinary submission Myrmia assumes one local service slot per endpoint. In Python, set `Client(service_slots=2)` only if the service really has two independent slots. Controller threads are separate. The allocator compares required calls and any available role timings. Without a supported estimate it divides the remaining time among mandatory operations after a small saving allowance. An early finish frees time for later calls. The trace records the estimate, queue wait, time allowed, sends and outcomes. These are provisional cutoffs. Endpoint, model, platform, request size and slot count help group timings. Changes in server load or configuration can invalidate them. A timeout stops local waiting. The server may still be working. An unresolved local slot blocks reuse until idle service can be confirmed.
 
 ## Handle limits and failures

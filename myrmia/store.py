@@ -14,7 +14,7 @@ import uuid
 from contextlib import contextmanager
 from decimal import Decimal
 
-from . import pages
+from . import pages, resources
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS service_samples (
@@ -598,6 +598,18 @@ class Store:
                     )
             return left
 
+    def discovery_pending(self, rid):
+        """A source lookup is a real continuation, distinct from listing files."""
+        with self._lock:
+            row = self._conn.execute(
+                """
+              SELECT e.kind FROM submission_events AS e JOIN submissions AS s ON s.id=e.submission
+              WHERE s.run_id=? AND e.kind IN ('discovery','source_read') ORDER BY e.id DESC LIMIT 1
+            """,
+                (rid,),
+            ).fetchone()
+            return bool(row and row[0] == "discovery")
+
     def unfinished(self, rid):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
@@ -620,7 +632,7 @@ class Store:
         routes = {}
         for tid, rows in groups.items():
             row = rows[0]
-            page = row["reply_name"] == "index.html"
+            page = resources.html_output(row["reply_name"])
             active = [(r["attempt"], r["kind"]) for r in rows if r["attempt"]]
             reviewed = row["check_spec"] and not row["expected"] and not row["check_cmd"]
             ops = []
@@ -647,6 +659,8 @@ class Store:
                 row["status"] != "checking" or any(a.endswith("-review") for a, k in active)
             ):
                 ops.append((tid + "/browser", "verify"))
+            if not row["parent_id"] and ops and self.discovery_pending(rid):
+                ops.insert(1, (tid + "/discovery", "read"))
             routes[tid] = ops
         graph = {}
         for tid, ops in routes.items():
@@ -695,7 +709,7 @@ class Store:
             )
             if self.has_submission(rid):
                 remaining += self._conn.execute(
-                    """SELECT COUNT(*) FROM tasks WHERE run_id=? AND reply_name='index.html'
+                    """SELECT COUNT(*) FROM tasks WHERE run_id=? AND (lower(reply_name) LIKE '%.html' OR lower(reply_name) LIKE '%.htm')
                     AND (status IN ('ready','repair','waiting','running') OR (status='checking'
                     AND EXISTS (SELECT 1 FROM attempts a WHERE a.task_id=tasks.id AND a.id LIKE '%-review'
                     AND a.status IN ('reserved','dispatched'))))""",

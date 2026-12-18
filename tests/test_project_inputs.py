@@ -49,7 +49,13 @@ class ProjectTests(unittest.TestCase):
         return self.client.trace(self.client.submissions()[0]["id"])
 
     def test_project_reopens_after_original_changes(self):
-        self.post.side_effect = [reply(PLAN), reply("result"), reply("PASS")]
+        self.post.side_effect = [
+            reply(PLAN),
+            reply('MYRMIA {"read":1,"offset":17000}'),
+            reply('MYRMIA {"read":2,"offset":17000}'),
+            reply("result"),
+            reply("PASS"),
+        ]
         self.assertEqual(self.ask(project=self.root), "result")
         trace = self.trace()
         self.assertEqual(trace["request"]["goal"], " Compare both sources.\r\n")
@@ -135,7 +141,7 @@ class ProjectTests(unittest.TestCase):
             model_alias="some other worker", default_generation_settings=dict(n_ctx=32768)
         )
         with self.assertRaisesRegex(ValueError, "Shorten") as exc:
-            self.client.ask("a" * 870 + "\r\n", worker=self.worker, files={"paper": "x" * 80000})
+            self.client.ask("a" * 1740 + "\r\n", worker=self.worker, files={"paper": "x" * 80000})
         trace = self.client.trace(exc.exception.submission_id)
         self.assertEqual(trace["status"], "stopped")
         events = {e["kind"]: e["data"] for e in trace["events"]}
@@ -260,7 +266,7 @@ class ProjectTests(unittest.TestCase):
     def test_preflight_stops_do_not_consume_calls(self):
         self.get.return_value = {}
         with self.assertRaises(PromptError):
-            self.client.ask("A" * 3000, worker=self.worker, project=self.root, plan=False)
+            self.client.ask("A" * 4000, worker=self.worker, project=self.root, plan=False)
         self.post.assert_not_called()
         self.assertEqual(self.trace()["run"]["calls_made"], 0)
 
@@ -460,7 +466,7 @@ class ProjectTests(unittest.TestCase):
             )
         self.post.assert_not_called()
         self.assertEqual(self.trace()["status"], "stopped")
-        self.post.side_effect = [reply("A suggestion"), reply("PASS")]
+        self.post.side_effect = [reply('MYRMIA {"read":1}'), reply("A suggestion"), reply("PASS")]
         self.assertEqual(
             self.client.ask(
                 "Explain this patch", project=self.root, worker=self.worker, plan=False
@@ -1020,3 +1026,124 @@ class ProjectTests(unittest.TestCase):
             ],
             ["solve", "verify"],
         )
+
+    def test_discovery_remains_required_after_approval(self):
+        prompt = "What words are at the very end of both sources?"
+        self.post.side_effect = [reply("unknown"), reply("PASS")]
+        run = self.client.submit_prompt(
+            prompt, worker=self.worker, project=self.root, plan=False, max_calls=3, deadline=60
+        ).wait()
+        self.assertEqual(run.status, "failed")
+        self.assertFalse(run.artifacts())
+        self.assertEqual(self.post.call_count, 1)
+        allowance = next(
+            e["data"] for e in run.submission_trace()["events"] if e["kind"] == "allowance"
+        )
+        self.assertEqual(allowance["mandatory"], 3)
+        self.assertLess(allowance["seconds"], 20)
+        self.post.side_effect = [
+            reply('MYRMIA {"read":1,"offset":17000}'),
+            reply("a ending"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "What is the end of a/notes?",
+            worker=self.worker,
+            project=self.root,
+            plan=False,
+            max_calls=3,
+        ).wait()
+        self.assertEqual(run.status, "completed", run.submission_trace()["run"]["error"])
+        self.assertIn("a ending", str(self.post.call_args.args[1]))
+
+    def test_browser_budget_for_actual_output(self):
+        from myrmia import Job
+
+        for goal, name in [
+            ("Create a single HTML page with a button to save results as report.csv", "index.html"),
+            ("Save a page as index.html", "index.html"),
+            ("Write a single HTML page and save it as demo.html", "demo.html"),
+            ("Save a page as hello.htm", "hello.htm"),
+        ]:
+            job = Job(goal, self.worker, "Deliver it", max_calls=2)
+            self.assertEqual(self.client.preview(job)["minimum"], 3)
+            with self.assertRaisesRegex(ValueError, "insufficient calls"):
+                self.client.submit(job)
+            run = self.client.submit(Job(goal, self.worker, "Deliver it", max_calls=3))
+            self.assertEqual(self.client._store.document_spare_calls(run.id), 0)
+            self.assertEqual(run.snapshot()["tasks"][0]["reply_name"], name)
+            self.assertEqual(len(self.client._store.unfinished(run.id)), 3)
+        self.post.assert_not_called()
+
+    def test_explicit_text_preview_does_not_add_browser(self):
+        self.post.side_effect = [reply("tidal"), reply("PASS")]
+        run = self.client.submit_prompt(
+            "Create a single HTML page for tracking the tides.",
+            worker=self.worker,
+            plan=False,
+            format="text",
+            files={"data": "Lunar tides"},
+            max_calls=2,
+        ).wait()
+        self.assertEqual(run.status, "completed")
+
+    def test_warm_board_manual_work_and_automatic_page(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        goal = "Create a single HTML page for tracking the tides."
+        with intake(self.client._store, "fixture", goal) as s:
+            w = self.client._store.get_worker(self.worker)
+            for _ in range(3):
+                for role in ("draft", "solve", "verify"):
+                    allocation.timing(s, w, role, 30, True)
+            s.finish("fixture")
+        with self.assertRaisesRegex(ValueError, "Mandatory"):
+            self.client._change(
+                "draft",
+                worker=self.worker,
+                goal=goal,
+                subtasks=[dict(goal=i, check=i) for i in "ab"],
+                deadline=200,
+                max_calls=8,
+            )
+        run = self.client.submit_prompt(goal, worker=self.worker, max_calls=7, deadline=200)
+        self.assertEqual(len(run.snapshot()["tasks"]), 1)
+        self.post.assert_not_called()
+
+    def test_planner_timeout_retains_qualified_review_path(self):
+        from contextlib import nullcontext
+
+        self.post.side_effect = [TimeoutError("planner"), reply("ABC"), reply("PASS")]
+        with patch.object(self.client._store, "transport_slot", return_value=nullcontext()):
+            run = self.client.submit_prompt(
+                "Return initials", worker=self.worker, max_calls=3
+            ).wait()
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 3)
+        self.assertIn("discarded_plan", [e["kind"] for e in run.submission_trace()["events"]])
+
+    def test_short_limit_remains_affordable_after_warming(self):
+        self.post.side_effect = [reply("ABC"), reply("PASS")] * 4
+        for i in range(4):
+            self.assertEqual(
+                self.client.ask(
+                    "Return initials", worker=self.worker, max_calls=2, deadline=1, plan=False
+                ),
+                "ABC",
+            )
+
+    def test_draft_uses_requested_evidence_share(self):
+        with self.assertRaisesRegex(ValueError, "Reserve"):
+            self.client._change(
+                "draft",
+                worker=self.worker,
+                goal="Summarize",
+                paged=True,
+                evidence_percent="20",
+                accounting="bytes",
+                active_context="8192",
+                attachments=[dict(name="notes", content="Hello " * 550)],
+                max_calls=3,
+            )
+        self.post.assert_not_called()

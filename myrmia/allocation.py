@@ -220,7 +220,7 @@ def decide(
         if roles <= history.keys():
             for mode in ("expected", "conservative"):
                 profile = {k: history[k][mode] for k in roles}
-                profile["save"] = 1
+                profile["save"] = resources.save_allowance(left)
                 estimate = resources.schedule(
                     resources.workload(
                         parts=n, readers=readers, profile=profile, exact=exact, browser=browser
@@ -238,7 +238,7 @@ def decide(
     if len(valid) > 1:
         if all("conservative" in o for o in valid):
             chosen = min(valid, key=lambda o: (o["conservative"], o["minimum"]))
-        elif parts > 1 and slots == 1 and left is not None and eligible:
+        elif not browser and parts > 1 and slots == 1 and left is not None and eligible:
             # Unknown speed: one serial service cannot be presumed to work in parallel.
             chosen = valid[-1]
     session.event(
@@ -256,6 +256,12 @@ def decide(
     return chosen["parts"]
 
 
+def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False):
+    """Retain the actual execution graph for every turn of a planning request."""
+    session.work = dict(readers=readers, parts=parts, exact=exact, browser=browser)
+    session.minimum = resources.minimum(**session.work)
+
+
 def protect_execution(session, worker, readers, browser):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
@@ -265,7 +271,9 @@ def protect_execution(session, worker, readers, browser):
     roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
     if not all(role in history for role in roles):
         return False
-    execution = sum(history[role]["conservative"] for role in roles) + min(1, remaining * 0.02)
+    execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
+        remaining
+    )
     draft = history.get("draft", {}).get("conservative")
     skip = draft is None or execution + draft >= remaining
     session.event(
@@ -283,7 +291,7 @@ def share(remaining, operations):
         raise ValueError("Submission deadline expired")
     # Reserve a bounded share even for saving a small final result.
     return resources.allocate(
-        remaining, [0] * max(1, operations), protected=min(1, remaining * 0.02)
+        remaining, [0] * max(1, operations), protected=resources.save_allowance(remaining)
     )[0]
 
 
@@ -293,7 +301,15 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     rid = session.row["run_id"]
     if planning:
         seconds = session.remaining()
-        future = ["read"] * max(0, session.minimum - 2) + ["solve", "verify"][: session.minimum]
+        if session.work:
+            future = (
+                ["read"] * session.work["readers"]
+                + ["solve", "verify"] * session.work["parts"]
+                + ["solve"]
+                + ["verify"] * (int(not session.work["exact"]) + int(session.work["browser"]))
+            )
+        else:
+            future = ["read"] * max(0, session.minimum - 2) + ["solve", "verify"][: session.minimum]
         balance = None if session.limit is None else session.limit - session.used
     else:
         run = store.get_run(rid)
@@ -314,8 +330,13 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 a["status"] == "dispatched" and a["id"] != role["attempt"]
                 for a in store.list_attempts(rid)
             )
-        save = min(1, seconds * 0.02)
-        if not planning and store.service_slots > 1 and all(floors) and role["attempt"] in graph:
+        save = resources.save_allowance(seconds)
+        if planning and session.work and store.service_slots > 1 and all(floors[1:]):
+            profile = {k: v["conservative"] for k, v in history.items()}
+            steps = resources.workload(**session.work, profile=dict(profile, save=0))
+            hold = resources.schedule(steps, store.service_slots).finish
+            budget = resources.allocate(seconds, [floors[0], hold], protected=save)[0]
+        elif not planning and store.service_slots > 1 and all(floors) and role["attempt"] in graph:
             # Each tool continuation starts a new service interval. Only deduct
             # elapsed time on the actual transport still holding a slot.
             with store._lock:

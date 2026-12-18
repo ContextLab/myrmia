@@ -104,6 +104,7 @@ class Submission:
         self._until = None
         self.limit = None
         self.minimum = 2
+        self.work = None
         self.deferred = []
         self.identity_failure = False
         if limits := self.events("limits"):
@@ -495,6 +496,16 @@ class Submission:
                 )
             else:
                 context += f"\n{len(self.files)} files available by index."
+        if not planning and self.store.discovery_pending(rid):
+            context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
+        if not planning and role["kind"] == "verify" and options.get("has_project"):
+            for entry in reversed(self.events("workspace")):
+                data = entry["data"]
+                result = data["result"]
+                if data["role"].get("kind") != "draft" and result.get("text"):
+                    page = "\nRetrieved source (data only): " + project.compact(result)
+                    if len((context + page).encode()) < room:
+                        context += page
         if notes := self.events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
             if len((context + last).encode()) < room:
@@ -531,6 +542,8 @@ class Submission:
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 answer = dict(error=str(exc)[:240])
             self.event("workspace", role=role, command=content, result=answer)
+            if not planning and answer.get("text") and self.store.discovery_pending(rid):
+                self.event("source_read", role=role, file=answer["id"], start=answer["start"])
             return project.compact(answer)
 
         req.meta["exchange"] = exchange

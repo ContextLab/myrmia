@@ -118,6 +118,45 @@ def limits(body):
     return calls, duration
 
 
+def output_name(body, files):
+    """Resolve the primary output before pricing a draft, preview or accepted job."""
+    goal = body["goal"]
+    if not isinstance(goal, str):
+        raise ValueError("Enter a goal")
+    named = allocation.brief(goal, files)[1] == "named file"
+    name = allocation.named_file(goal) if named else None
+    if body.get("mode") == "exact":
+        if name and name != body["filename"].strip():
+            raise ValueError("Requested output filename differs from the exact check")
+        return None
+    if resources.page_request(goal) and not resources.html_output(name):
+        # An export produced by the page is not the page itself.
+        return "index.html"
+    if name:
+        name = component(name)
+        if (
+            name.startswith("child-")
+            or name.casefold() in {f["path"].casefold() for f in files}
+            or not name.lower().endswith(
+                (
+                    ".txt",
+                    ".md",
+                    ".csv",
+                    ".json",
+                    ".py",
+                    ".html",
+                    ".htm",
+                    ".css",
+                    ".js",
+                    ".xml",
+                    ".tsv",
+                )
+            )
+        ):
+            raise ValueError("Choose a distinct, supported text output filename")
+    return name
+
+
 def submit(controller, body, preview=False, *, options=None, scripted=False, reply_name=None):
     if {"check_cmd", "plan", "inputs"} & body.keys():
         raise ValueError("Local paths, plans and shell checks require the CLI")
@@ -240,7 +279,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
         if preview:
             tree = documents.build(inputs, worker, goal, check, None, options=options)
             estimate = documents.estimate(tree, len(subtasks), body.get("mode") == "exact")
-            if reply_name == "index.html":
+            if resources.html_output(reply_name):
                 estimate["minimum"] += 1
             return estimate
         if inputs:
@@ -344,16 +383,10 @@ def draft(controller, body, *, directory=None):
         row = selected_worker(controller, body)
         session.select(row, body.get("allow_cloud"), body.get("sole_model", False))
         session.inherit(body.get("draft_id"), True)
-        session.minimum = (
-            resources.planned_page()
-            if body.get("mode") == "page"
-            else resources.minimum(exact=body.get("mode") == "exact")
-        )
         readers = allocation.discovery(session)
-        session.minimum += readers
         count = len(body.get("subtasks") or [])
-        page = bool(body.get("mode") != "exact" and resources.page_request(goal or ""))
-        session.minimum += 2 * count + int(page and body.get("mode") != "page")
+        resolved = output_name(body, session.files)
+        page = resources.html_output(resolved)
         if files and body.get("mode") != "page":
             # The actual criterion can change in the editor. Price an initial
             # document tree before planning, then reprice the exact proposal.
@@ -369,12 +402,23 @@ def draft(controller, body, *, directory=None):
                         subtasks=[],
                     ),
                     True,
+                    reply_name=resolved,
                 )
 
             estimate = preview_draft({})
             readers = estimate["sections"] + estimate["merges"]
-            session.minimum = estimate["minimum"] + 2 * count
             session.event("preview", estimate=estimate)
+        if body.get("mode") == "page":
+            # Three module pairs and one reserved repair pair in addition to the page plan.
+            allocation.protect_plan(session, readers=1, parts=4, browser=True)
+        else:
+            allocation.protect_plan(
+                session,
+                readers=readers,
+                parts=count,
+                exact=body.get("mode") == "exact",
+                browser=page,
+            )
         if session.limit is not None and session.limit - session.used <= session.minimum:
             raise ValueError("Reserve at least one more call to draft before execution")
         advice = None
@@ -483,37 +527,12 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
                 raise ValueError("No calls remain after planning")
         data = dict(body, max_calls=calls, deadline=session.remaining())
         discovery = allocation.discovery(session)
+        if body.get("mode") != "page":
+            kwargs["reply_name"] = output_name(body, session.files)
         if not preview and body.get("mode") != "page":
-            kind = allocation.contract(session, text_only=False)
-            if (
-                kind == "artifact"
-                and allocation.brief(body["goal"], session.files)[1] == "named file"
-            ):
-                name = component(allocation.named_file(body["goal"]))
-                if body.get("mode") == "exact":
-                    if name != body["filename"].strip():
-                        raise ValueError("Requested output filename differs from the exact check")
-                elif (
-                    name.startswith("child-")
-                    or name.casefold() in {f["path"].casefold() for f in session.files}
-                    or not name.lower().endswith(
-                        (
-                            ".txt",
-                            ".md",
-                            ".csv",
-                            ".json",
-                            ".py",
-                            ".html",
-                            ".css",
-                            ".js",
-                            ".xml",
-                            ".tsv",
-                        )
-                    )
-                ):
-                    raise ValueError("Choose a distinct, supported text output filename")
-                else:
-                    kwargs["reply_name"] = name
+            allocation.contract(session, text_only=False)
+            if discovery:
+                session.event("discovery", reason="source ranges absent from initial handoff")
             estimate = submit(controller, data, True, **kwargs)
             allocation.decide(
                 session,

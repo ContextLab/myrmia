@@ -72,7 +72,6 @@ def _prefixed_draft(content):
 def draft(worker, goal, *, text_only=False):
     if not isinstance(goal, str) or not 0 < len(goal.strip()) <= 16000:
         raise ValueError("Enter a goal of up to 16,000 characters to draft a run.")
-    goal = goal.strip()
     request = WorkerRequest(
         prompt=goal,
         system=TEXT_PLAN if text_only else PROMPT,

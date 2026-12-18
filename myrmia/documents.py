@@ -218,7 +218,8 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
         return paged.build(paths, worker, goal, check, options)
     documents = [(Path(p).name, Path(p).read_bytes().decode("utf-8")) for p in paths]
     total = sum(len(name.encode()) + len(text.encode()) + 16 for name, text in documents)
-    overhead = len(goal.encode()) + len((check or "").encode())
+    criterion = "" if check == goal else check or ""
+    overhead = len(goal.encode()) + len(criterion.encode())
     if not documents:
         return None
     options = options or DocumentOptions()
@@ -231,7 +232,7 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
             "document_estimate",
             window=window,
             goal_bytes=len(goal.encode()),
-            check_bytes=len((check or "").encode()),
+            check_bytes=len(criterion.encode()),
             reserve=1536,
             budget=budget,
             minimum=1100,

@@ -22,6 +22,10 @@ ADVICE = re.compile(
 )
 
 
+def html_output(name):
+    return bool(name and name.lower().endswith((".html", ".htm")))
+
+
 def page_request(goal):
     """Do not treat an example, exclusion or request for advice as a build."""
     if not SINGLE_PAGE.search(goal):
@@ -56,6 +60,10 @@ def planned_page():
 def minimum(*, readers=0, parts=0, exact=False, browser=False):
     """A read/merge is one producer. A reviewed child needs two sends."""
     return readers + 2 * parts + (1 if exact else 2) + int(bool(browser))
+
+
+def save_allowance(seconds):
+    return 1 if seconds is None else min(1, max(0, seconds) * 0.02)
 
 
 def allocate(seconds, floors, *, protected=0):

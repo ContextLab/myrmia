@@ -907,6 +907,7 @@ function setupPlanner(form, workers) {
         project: input.project,
         attachments: input.files,
         paged: !!input.files.length && fields.paged.checked,
+        evidence_percent: fields.evidence_percent.value,
         active_context: fields.active_context.value,
         accounting: fields.accounting.value,
         worker: worker.id,

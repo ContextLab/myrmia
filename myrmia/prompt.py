@@ -178,6 +178,10 @@ def _complete(
         documents=DocumentOptions() if documents is None else documents,
     )
     body = job._body()
+    if page:
+        requested = allocation.named_file(prompt)
+        if resources.html_output(requested):
+            name = requested
     if job.files:
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
     if worker is None:
@@ -188,7 +192,7 @@ def _complete(
     selected = board.selected_worker(client._controller, body)
     session.select(selected, allow_cloud, sole_model)
     if any(
-        f["name"].casefold() == name or f["name"].casefold().startswith("child-")
+        f["name"].casefold() == name.casefold() or f["name"].casefold().startswith("child-")
         for f in body["files"]
     ):
         raise ValueError(f"Rename inputs named {name} or beginning with child-")
@@ -197,7 +201,9 @@ def _complete(
     minimum = resources.minimum()
     readers = 0
     if job.files:
-        estimate = client.preview(job)
+        estimate = board.submit(
+            client._controller, body, True, options=job.documents, reply_name=name
+        )
         session.event("preview", estimate=estimate)
         minimum = estimate["minimum"]
         readers = estimate["sections"] + estimate["merges"]
@@ -214,7 +220,7 @@ def _complete(
         )
         if max_calls is not None and max_calls < minimum:
             raise ValueError("Insufficient calls to inspect remaining project ranges before review")
-    session.minimum = minimum
+    allocation.protect_plan(session, readers=readers, browser=page)
     # A fully supplied short question can use the reviewed answer path directly.
     # Skip discretionary planning in a cold serial queue, preserving explicit work.
     if (
@@ -292,6 +298,7 @@ def _complete(
             recoverable = any(
                 reason in str(exc)
                 for reason in (
+                    "TimeoutError:",
                     "token limit",
                     "No planning calls left",
                     "Tool loop stopped",
@@ -338,14 +345,15 @@ def _complete(
             "page_reservation", minimum=resources.planned_page(), available_calls=max_calls
         )
     elif not body.get("subtasks") or page:
-        allocation.decide(
+        selected_parts = allocation.decide(
             session,
             selected,
             parts=len(body.get("subtasks", [])),
             readers=readers,
             browser=page,
-            manual=bool(page),
         )
+        if page and not selected_parts:
+            body["subtasks"] = []
     session.event(
         "assignment",
         fields={
