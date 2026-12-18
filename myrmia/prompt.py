@@ -22,6 +22,16 @@ from .documents import DocumentOptions
 from .routing import Router
 
 
+PAGE_INSTRUCTIONS = (
+    "Treat the original request as the creative brief. Implement one polished, "
+    "responsive HTML page with inline CSS and JavaScript, no external resources. "
+    "Integrate the behavior and visual design handoffs when supplied. Resolve "
+    "conflicts in favor of the brief. Use a distinctive visual hierarchy and "
+    "visible feedback. Preserve requested names, controls and identifiers. "
+    "Check initial state and transitions against the worked examples."
+)
+
+
 class PromptError(RuntimeError):
     """A prompt stopped without an accepted answer. Reopen run_id with Client.run."""
 
@@ -194,6 +204,9 @@ def _complete(
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
     if page:
         name = board.output_name(dict(body, mode="page"), session.files)
+        # The page instructions consume context and can turn a short
+        # attachment into a hierarchy of document reads.
+        body["instructions"] = PAGE_INSTRUCTIONS
     if worker is None:
         from dataclasses import replace
 
@@ -296,16 +309,7 @@ def _complete(
             subtasks=web_parts(prompt)
             if plan and not adaptive and (max_calls is None or max_calls >= minimum + 4)
             else [],
-            instructions=""
-            if adaptive
-            else (
-                "Treat the original request as the creative brief. Implement one polished, "
-                "responsive HTML page with inline CSS and JavaScript, no external resources. "
-                "Integrate the behavior and visual design handoffs when supplied. Resolve "
-                "conflicts in favor of the brief. Use a distinctive visual hierarchy and "
-                "visible feedback. Preserve requested names, controls and identifiers. "
-                "Check initial state and transitions against the worked examples."
-            ),
+            instructions="" if adaptive else PAGE_INSTRUCTIONS,
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
         qualified = kind == "text" and (bool(readers - need_read) or allocation.supplied(session))

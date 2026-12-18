@@ -655,10 +655,18 @@ def decide(
     return chosen["parts"]
 
 
-def confirm(session, worker):
-    """Reprice against competing submissions inside the transaction creating the Run."""
-    if session and session.route and session.store.list_runs(active_only=True):
-        decide(session, worker, manual=True, **session.route)
+def confirm(session, worker, plan):
+    """Price the actual tree and competing work inside the creation transaction."""
+    if not session or not session.route:
+        return
+    nodes = (plan or {}).get("tasks", [])
+    readers = sum(bool(node.get("document")) for node in nodes)
+    route = dict(
+        session.route,
+        parts=len(nodes) - readers,
+        readers=readers + int(bool(session.events("discovery"))),
+    )
+    decide(session, worker, manual=True, **route)
 
 
 def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, write=False):

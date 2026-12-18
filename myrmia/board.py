@@ -348,7 +348,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
 def start_run(controller, body, worker, goal, check, calls, deadline, plan, inputs):
     remote = bool(worker["provider"])
     if session := submission.current.get():
-        allocation.confirm(session, worker)
+        allocation.confirm(session, worker, plan)
         deadline = session.remaining()
     return {
         "run_id": controller.submit(

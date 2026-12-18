@@ -1105,6 +1105,38 @@ class ProjectTests(unittest.TestCase):
         for call in self.post.call_args_list[2:]:
             self.assertNotIn("ALPHAMARKER", str(call))
 
+    def test_reprice_attached_page(self):
+        goal = "Build a single HTML page from the attached data."
+        kwargs = dict(worker=self.worker, files={"data.txt": "word " * 460}, plan=False)
+        for windows in ((4096, 4096), (32768, 4096)):
+            with (
+                self.subTest(windows=windows),
+                patch("myrmia.documents.active_window", side_effect=windows),
+            ):
+                with self.assertRaisesRegex(ValueError, "at least 6|insufficient calls"):
+                    self.client.submit_prompt(goal, max_calls=5, **kwargs)
+        self.post.assert_not_called()
+        from myrmia import browser
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask(browser.JUDGE, "evaluate")
+            return True, "Tested"
+
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        for limit in (6, 7):
+            self.post.reset_mock()
+            self.post.side_effect = [
+                reply(t) for t in ("facts", "facts", "facts", "<html>Hi</html>", "actions", "PASS")
+            ]
+            with patch("myrmia.browser.check", side_effect=check):
+                run = self.client.submit_prompt(
+                    goal, max_calls=limit, **dict(kwargs, plan=limit == 7)
+                )
+                self.assertEqual(len(self.client._store.unfinished(run.id)), 6)
+                self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, 6)
+
     def test_proposed_source_selection(self):
         from myrmia import Job
 
