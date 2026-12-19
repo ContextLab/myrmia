@@ -362,6 +362,9 @@ class Submission:
                 self.event("note", **note["data"])
 
     def select(self, worker, allow_cloud, sole_model):
+        # An explicit file selection is a prerequisite, even with no uploads.
+        if not self.files:
+            project.selection(self)
         if type(sole_model) is not bool:
             raise ValueError("Use a boolean sole_model setting")
         self.event(

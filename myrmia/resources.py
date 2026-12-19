@@ -21,7 +21,12 @@ def lead(goal):
     goal = re.sub(
         r"(?i)^(?:i|we)(?: (?:want|need|would like)|['’]d like) (?!to\b)", "Provide ", goal
     )
-    return re.sub(r"(?i)^(?:(?:(?:can|could|will|would) you|please|just)\s+)+", "", goal)
+    goal = re.sub(r"(?i)^(?:(?:(?:can|could|will|would) you|please|just)\s+)+", "", goal)
+    return re.sub(
+        r"(?i)^(?:(?:respond|reply|answer) with\s+|(?:required )?(?:deliverables?|outputs?|response)\s*:\s*)",
+        "Provide ",
+        goal,
+    )
 
 
 ADVICE = re.compile(

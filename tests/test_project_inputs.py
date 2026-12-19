@@ -1241,6 +1241,40 @@ with Client(sys.argv[1]) as client:
             self.post.side_effect = [reply("Advice"), reply("PASS")]
             self.assertEqual(self.client.ask(goal, worker=self.worker, max_calls=2), "Advice")
 
+    def test_no_inventory_selection(self):
+        from myrmia import Job
+
+        goal = "Use only main.py. What does it do?"
+        for action in (self.client.submit, self.client.preview):
+            for fields in (
+                dict(instructions=goal),
+                dict(subtasks=[dict(goal=goal, check="Check")]),
+            ):
+                with self.assertRaisesRegex(ValueError, "source selection"):
+                    action(Job("Summarize", self.worker, "Check", **fields))
+        with self.assertRaisesRegex(ValueError, "source selection"):
+            self.client.ask(goal, worker=self.worker)
+        with self.assertRaisesRegex(ValueError, "source selection"):
+            self.client.draft(goal, self.worker)
+        with self.assertRaisesRegex(ValueError, "source selection"):
+            self.client.ask("What does it do?", worker=self.worker, check=goal)
+        self.post.assert_not_called()
+
+    def test_patch_response_forms(self):
+        for goal in (
+            "What went wrong? Respond with a patch.",
+            "Review the source. Deliverable: a patch for main.py.",
+            "Can you reply with a unified diff?",
+        ):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.ask(goal, worker=self.worker, files={"main.py": "pass"})
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("Advice"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask("How should I respond with a patch?", worker=self.worker, max_calls=2),
+            "Advice",
+        )
+
     def test_flat_source_selection(self):
         from myrmia import Job
 

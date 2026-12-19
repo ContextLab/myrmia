@@ -139,10 +139,13 @@ def needs_write(body, files, name, options=None):
 
 
 def check_assignments(parts, files):
-    if not any(not f["text"] for f in files):
+    if files and all(f["text"] for f in files):
         return
     for part in parts or ():
         if isinstance(part, dict) and isinstance(part.get("goal"), str):
+            if not files:
+                project.child_selection(files, None, part)
+                continue
             kind, output, *_ = allocation.outputs(part["goal"], files, check=part.get("check"))
             if kind == "binary":
                 raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")

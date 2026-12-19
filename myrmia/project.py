@@ -255,8 +255,6 @@ def child_selection(entries, parent, child):
 
 def selection(session, proposal=None, *, task=None):
     opts = session.request["options"]
-    if not session.files:
-        return None
     revised = session.events("source_selection")
     if proposal is not None:
         opts = opts | {key: proposal.get(key) for key in ("instructions", "check")}
