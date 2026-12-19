@@ -30,6 +30,21 @@ class HistoryTests(unittest.TestCase):
             "Give the sum.", worker=self.wid, plan=False, max_calls=len(answers)
         ).wait(6)
 
+    def test_verdict_wrappers(self):
+        for verdict in (
+            "**FAIL** Fix the total.",
+            '{"result":"PASS","excerpt":"6"}',
+            "PASS `6` with commentary",
+            'PASS "6" followed by a caveat',
+        ):
+            with self.subTest(verdict=verdict):
+                run = self.submit("6", verdict)
+                self.assertFalse(run.artifacts())
+                prompt = self.post.call_args.args[1]["messages"][-1]["content"]
+                self.assertIn('PASS "exact excerpt" (JSON string)', prompt)
+                self.assertIn("No Markdown, objects or commentary", prompt)
+                self.assertIn("No default guesses", prompt)
+
     def test_permitted_estimate(self):
         self.post.side_effect = [reply("About 6 assuming dry weather."), reply('PASS "About 6"')]
         run = self.client.submit_prompt(
