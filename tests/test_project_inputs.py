@@ -1794,6 +1794,74 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual([f.name for f in run.artifacts()], ["main.py"])
 
+    def test_distinct_ranges(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "ranges"
+        folder.mkdir()
+        (folder / "a.txt").write_text("x" * 6000 + "APPLE" + "x" * 4995 + "BANANA")
+        for other in (6010, 11000):
+            goal = f"Read a.txt at byte offset 6000. Read a.txt at byte offset {other}. Return both words."
+            calls = 3 if other == 6010 else 4
+            job = Job(goal, self.worker, "Correct", project=folder, max_calls=calls)
+            self.assertEqual(self.client.preview(job)["minimum"], calls)
+            for valid in (False, True):
+                turns = (
+                    [f'MYRMIA {{"read":0,"offset":{other}}}']
+                    if not valid
+                    else ['MYRMIA {"read":0,"offset":6000}']
+                )
+                if valid and calls == 4:
+                    turns.append('MYRMIA {"read":0,"offset":11000}')
+                self.post.side_effect = [reply(t) for t in turns + ["Answer", "PASS"]]
+                run = self.client.submit_prompt(
+                    goal, worker=self.worker, project=folder, max_calls=calls, plan=False
+                ).wait(5)
+                self.assertEqual(bool(run.artifacts()), valid, run.snapshot()["run"])
+
+    def test_job_and_revised_ranges(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "ranges"
+        folder.mkdir()
+        for name in ("LICENSE", "README"):
+            (folder / name).write_text("x" * 6000 + "FIRST" + "x" * 4995 + "LAST")
+        both = "Read LICENSE and README at byte offset 6000."
+
+        def job(goal):
+            return Job(goal, self.worker, "Check the words", project=folder, max_calls=4)
+
+        for question in (both, "Read LICENSE at byte offset 6000 and README at byte offset 11000."):
+            self.assertEqual(self.client.preview(job(question))["minimum"], 4)
+        run = self.client.submit_prompt(
+            "What are their last words?",
+            worker=self.worker,
+            project=folder,
+            plan=False,
+            max_calls=3,
+        )
+        with self.assertRaisesRegex(ValueError, "4 calls"):
+            run.guide(both)
+        self.assertFalse(self.client._store.list_guidance(run.id))
+        run.halt()
+        self.post.side_effect = [
+            reply('MYRMIA {"read":0,"offset":11000}'),
+            reply("LAST"),
+            reply("PASS"),
+        ]
+        run = self.client.submit(job("Read LICENSE at byte offset 11000.")).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        note = "Read LICENSE at byte offset 6000. List that word too."
+        with self.assertRaisesRegex(ValueError, "3 calls"):
+            run.resume(note, max_calls=2)
+        self.post.side_effect = [
+            reply('MYRMIA {"read":0,"offset":6000}'),
+            reply("FIRST LAST"),
+            reply("PASS"),
+        ]
+        self.assertEqual(run.resume(note, max_calls=3).wait(5).status, "completed")
+        self.assertIn("FIRST", str(self.post.call_args.args[1]))
+
     def test_multiple_named_reads(self):
         from myrmia import Job
 

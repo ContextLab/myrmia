@@ -195,7 +195,12 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
         text = session.events("source_selection")[-1]["data"].get("instruction", "")
     targets = project.read_targets(session.files, text, selected, unseen)
     result = {}
-    delegated = set()
+    remaining = {i: set(offsets) for i, offsets in targets.items()}
+
+    def assign(owner, i, offsets):
+        for n, group in enumerate(project.read_groups(offsets)):
+            result[f"{owner}/file-{i}-{n}"] = dict(files=[i], offsets=group)
+
     for index, part in enumerate(parts or (), 1):
         if not isinstance(part, dict):
             continue
@@ -211,17 +216,19 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
         if not direct and scoped:
             omitted = scoped.intersection(missing)
             if len(omitted) == 1:
-                direct = {i: targets.get(i) for i in omitted}
+                direct = {i: set() for i in omitted}
             elif omitted:
                 result[key] = dict(files=sorted(omitted))
-        for i, offset in direct.items():
-            if i in targets and (targets[i] is None or offset in (None, targets[i])):
-                delegated.add(i)
-                if offset is None:
-                    offset = targets[i]
-            result[f"{key}/file-{i}"] = dict(files=[i], offset=offset)
-    for i in targets.keys() - delegated:
-        result[f"root/file-{i}"] = dict(files=[i], offset=targets[i])
+        for i, offsets in direct.items():
+            if i in remaining:
+                if not offsets:
+                    offsets = targets[i]
+                remaining[i].difference_update(offsets)
+                if not remaining[i]:
+                    del remaining[i]
+            assign(key, i, offsets)
+    for i, offsets in remaining.items():
+        assign("root", i, offsets)
     if result and not targets:
         wanted = project.unseen(session.files, view, text)
         if selected:
@@ -442,6 +449,37 @@ def contract(session, *, text_only, instructions=None, check=None):
     return kind
 
 
+def revise_reads(session, task, text, scope):
+    """Merge new read positions with the unfinished assignment before repricing."""
+    from . import project
+
+    if not session.request["options"].get("has_project"):
+        return False
+    view = project.overview(session.root, session.files, 1800, scope)
+    missing = project.unseen(session.files, view, "")
+    targets = project.read_targets(session.files, text, scope, missing)
+    if not targets:
+        return False
+    rid = session.row["run_id"]
+    due = session.store.reads_due(rid)
+    for i, offsets in targets.items():
+        for key, item in list(due.items()):
+            if key and key.partition("/")[0] != task:
+                continue
+            if item["files"] and i not in item["files"]:
+                continue
+            offsets.update(item.get("offsets", []))
+            if item.get("offset") is not None:
+                offsets.add(item["offset"])
+            del due[key]
+        for n, group in enumerate(project.read_groups(offsets)):
+            due[f"{task}/file-{i}-{n}"] = dict(files=[i], offsets=group)
+    if sum(key and key.partition("/")[0] == task for key in due if key) > 15:
+        raise ValueError("Required file reads exceed one assignment’s project page limit.")
+    session.event("revised_reads", tasks={key or "*": item for key, item in due.items()})
+    return True
+
+
 def check_revision(session, text, task_id=None):
     """A continuation cannot silently change the selected delivery route."""
     if not session or not text:
@@ -473,6 +511,7 @@ def check_revision(session, text, task_id=None):
             raise ValueError(
                 "Start a new request to change an assignment’s sources or deliverable."
             )
+        revise_reads(session, task_id, text, scoped)
         return
     task = session.store.get_task(run["root_task_id"])
     name = json.loads(task["expected"])["name"] if task["expected"] else task["reply_name"]
@@ -529,6 +568,8 @@ def check_revision(session, text, task_id=None):
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return
+        if revise_reads(session, run["root_task_id"], text, selected or prior_files):
+            return
         if named:
             overview = project.overview(
                 session.root, session.files, 1800, project.selection(session)

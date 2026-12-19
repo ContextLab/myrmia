@@ -43,11 +43,7 @@ def guide(store, rid, note, task_id=None):
                 raise ValueError(
                     "Use resume on a stopped run to change sources and recheck all assignments."
                 )
-            if (
-                item
-                and (not task_id or task_id == run["root_task_id"])
-                and not store.list_attempts(rid)
-            ):
+            if item and not store.list_attempts(rid):
                 store.require_reopen_budget(rid)
         return store.add_guidance(rid, note, task_id)
 
@@ -824,8 +820,11 @@ class Submission:
                         for key, item in (assigned or {None: {}}).items():
                             if key not in pending or (assigned and file not in item["files"]):
                                 continue
-                            offset = item.get("offset")
-                            if offset is not None and not page["start"] <= offset < end:
+                            target = pending[key]
+                            offsets = target.get("offsets", [])
+                            if target.get("offset") is not None:
+                                offsets = [target["offset"]]
+                            if offsets and not any(page["start"] <= n < end for n in offsets):
                                 continue
                             req.meta["source_progress"] = dict(
                                 file=file,

@@ -202,28 +202,52 @@ def require_inputs(entries, text, selected):
     from . import resources
 
     action = r"read|consult|inspect|summari[sz]e|analy[sz]e"
-    # Preserve a comma-separated list as one coordinated instruction.
-    text = re.sub(r"""(?i),\s*(?:and\s+)?(?=['"`]?([\w.-]+/)*[\w.-]+\.[a-z])""", " and ", text)
-    available = {
-        f["path"].casefold(): f["id"] for f in entries if not selected or f["id"] in selected
-    }
+    # Resolve names from the manifest first, including extensionless files.
+    paths = {f["path"].casefold(): f.get("id", i) for i, f in enumerate(entries)}
     required = set()
-    for part in resources.instructions(text, shared=action):
-        match = re.match(
-            rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
-            r"""['"`]?((?:[\w.-]+/)*[\w.-]+\.[a-z][\w-]*)(?=['"`\s,;:!?]|\.$|$)""",
-            part,
+    prefix = rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
+
+    def target(rest):
+        rest = rest.strip(" '\"`").casefold()
+        path = max(
+            (
+                p
+                for p in paths
+                if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"
+            ),
+            key=len,
+            default=None,
         )
-        if match and match[1].casefold() not in available:
-            if any(not f["text"] and f["path"].casefold() == match[1].casefold() for f in entries):
+        if path:
+            if selected and paths[path] not in selected:
+                if any(not f["text"] and f["path"].casefold() == path for f in entries):
+                    raise ValueError(
+                        "Unmet requirement: reading a binary attachment. Supply readable text."
+                    )
                 raise ValueError(
-                    "Unmet requirement: reading a binary attachment. Supply readable text."
+                    f"Unavailable source selection: {path}. Include it in the selected sources."
                 )
+            required.add(paths[path])
+            return True
+        if unknown := re.match(
+            r"""(?:[\w.-]+/)*[\w.-]+\.[a-z][\w-]*(?=['"`\s,;:!?]|\.$|$)""", rest
+        ):
             raise ValueError(
-                f"Unavailable source selection: {match[1]}. Supply the file and include it in the selected sources."
+                f"Unavailable source selection: {unknown[0]}. Supply the requested file."
             )
-        if match:
-            required.add(available[match[1].casefold()])
+        return False
+
+    for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
+        # Consume coordinated file lists before splitting off other actions.
+        reading = False
+        for part in re.split(r"(?i),\s*(?:and\s+)?|\band\s+|\bthen\s+", sentence):
+            part = resources.lead(
+                re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", part.strip())
+            )
+            if match := re.match(prefix, part):
+                reading = target(part[match.end() :])
+            elif reading:
+                reading = target(part)
     return required
 
 
@@ -231,17 +255,39 @@ def read_targets(entries, text, selected, missing):
     """Explicit files absent from the handoff, with any requested byte position."""
     targets = {}
     for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
-        files = require_inputs(entries, sentence, selected)
-        positions = re.findall(r"(?i)\bbyte offset\s+(\d+)\b", sentence)
-        offset = int(positions[0]) if len(positions) == 1 else None
-        if offset is not None and not files and selected and re.search(r"(?i)\bread\b", sentence):
-            files = selected
-        for i in files:
-            if offset is not None and offset >= entries[i]["size"]:
-                raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
-            if i in missing and (offset is None or offset >= missing[i]):
-                targets[i] = offset if offset is not None else targets.get(i)
+        # A shared offset can follow a file list. A new filename after an
+        # offset starts its own instruction, even when it shares the verb.
+        sentence = re.sub(
+            r"(?i)(\bbyte offset\s+\d+)\s*(?:,\s*|\s+and\s+)(?=[\w./-]+\s+at\s+byte offset|(?:[\w.-]+/)*[\w.-]+\.[a-z])",
+            r"\1; Read ",
+            sentence,
+        )
+        for part in re.split(r"(?i);|\band\s+(?=read\b)", sentence):
+            files = require_inputs(entries, part.strip(), selected)
+            positions = re.findall(
+                r"(?i)\bbyte offsets?\s+(\d+(?:(?:,\s*(?:and )?| and )\d+)*)", part
+            )
+            offsets = {int(n) for item in positions for n in re.findall(r"\d+", item)}
+            if offsets and not files and selected and re.search(r"(?i)\bread\b", part):
+                files = selected
+            for i in files:
+                if offsets and max(offsets) >= entries[i]["size"]:
+                    raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
+                if i in missing:
+                    due = {n for n in offsets if n >= missing[i]}
+                    if due or not offsets:
+                        targets.setdefault(i, set()).update(due)
     return targets
+
+
+def read_groups(offsets):
+    """Minimum pages for the requested positions. A generic read takes one page."""
+    groups = []
+    for pos in sorted(offsets):
+        if not groups or pos - groups[-1][0] >= PAGE:
+            groups.append([])
+        groups[-1].append(pos)
+    return groups or [[]]
 
 
 def exclusive(entries, text):

@@ -629,20 +629,31 @@ class Store:
             rows = self._conn.execute(
                 """
               SELECT e.kind,e.data FROM submission_events AS e JOIN submissions AS s ON s.id=e.submission
-              WHERE s.run_id=? AND e.kind IN ('discovery','assigned_reads','source_read','source_supplied') ORDER BY e.id
+              WHERE s.run_id=? AND e.kind IN ('discovery','assigned_reads','source_read','source_supplied','revised_reads') ORDER BY e.id
             """,
                 (rid,),
             ).fetchall()
         due = {}
+        if not rows:
+            return due
+        root = self.get_run(rid)["root_task_id"]
+
+        def owner(key):
+            if key == "root":
+                return None
+            if key.startswith("root/"):
+                return root + key[4:]
+            return f"{rid}:{key}"
+
         for kind, raw in rows:
             data = json.loads(raw)
             if kind == "assigned_reads":
                 due = {
-                    (None if key == "root" else f"{rid}:{key}"): (
-                        files if isinstance(files, dict) else dict(files=files)
-                    )
+                    owner(key): (files if isinstance(files, dict) else dict(files=files))
                     for key, files in data["tasks"].items()
                 }
+            elif kind == "revised_reads":
+                due = {(None if key == "*" else key): item for key, item in data["tasks"].items()}
             elif kind == "discovery":
                 if not any(
                     set(item.get("files") or ()) & set(data.get("files", ()))
@@ -652,7 +663,15 @@ class Store:
             elif kind == "source_supplied":
                 due.pop(None, None)
             else:
-                due.pop(data.get("assigned"), None)
+                key = data.get("assigned")
+                item = due.get(key, {})
+                if item.get("offsets"):
+                    item["offsets"] = [
+                        n for n in item["offsets"] if not data["start"] <= n < data["end"]
+                    ]
+                    if item["offsets"]:
+                        continue
+                due.pop(key, None)
         return due
 
     def discovery_pending(self, rid):
