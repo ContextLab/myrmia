@@ -605,21 +605,21 @@ class Store:
                     )
             return left
 
-    def write_pending(self, rid):
+    def write_pending(self, rid, *, reopen=False):
         """Only a successful workspace write in this root attempt covers the held turn."""
         with self._lock:
             return bool(
                 self._conn.execute(
                     """
                 SELECT 1 FROM runs r JOIN tasks t ON t.id=r.root_task_id
-                JOIN submissions s ON s.run_id=r.id WHERE r.id=? AND t.status IN ('ready','repair','waiting','running')
+                JOIN submissions s ON s.run_id=r.id WHERE r.id=? AND (? OR t.status IN ('ready','repair','waiting','running'))
                 AND EXISTS(SELECT 1 FROM submission_events WHERE submission=s.id AND kind='write_required')
-                AND NOT EXISTS(SELECT 1 FROM submission_events e JOIN attempts a
+                AND (? OR NOT EXISTS(SELECT 1 FROM submission_events e JOIN attempts a
                     ON a.id=json_extract(e.data,'$.role.attempt') WHERE e.submission=s.id
                     AND e.kind='tool_result' AND a.task_id=t.id AND a.status='dispatched'
-                    AND json_extract(e.data,'$.content') LIKE 'wrote %')
+                    AND json_extract(e.data,'$.content') LIKE 'wrote %'))
             """,
-                    (rid,),
+                    (rid, reopen, reopen),
                 ).fetchone()
             )
 
@@ -684,7 +684,7 @@ class Store:
                 key for owner, key in self._read_claims.values() if owner == rid
             }
 
-    def unfinished(self, rid):
+    def unfinished(self, rid, *, reopen=()):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
@@ -713,6 +713,8 @@ class Store:
             active = [(r["attempt"], r["kind"]) for r in rows if r["attempt"]]
             reviewed = row["check_spec"] and not row["expected"] and not row["check_cmd"]
             ops = []
+            if tid in reopen:
+                active = []
             if row["page_plan"] and json.loads(row["page_plan"]).get("pending"):
                 ops.append(active[0] if active else (tid + "/plan", "plan"))
                 active = []
@@ -728,16 +730,18 @@ class Store:
                             else kind,
                         )
                     )
-            elif row["status"] != "checking" or ops:
+            elif tid in reopen or row["status"] != "checking" or ops:
                 if not (row["page_plan"] and json.loads(row["page_plan"]).get("relink")):
                     ops.append((tid + "/produce", "read" if row["reader"] else "solve"))
                 if reviewed:
                     ops.append((tid + "/check", "verify"))
             if page and (
-                row["status"] != "checking" or any(a.endswith("-review") for a, k in active)
+                tid in reopen
+                or row["status"] != "checking"
+                or any(a.endswith("-review") for a, k in active)
             ):
                 ops.append((tid + "/browser", "verify"))
-            if not row["parent_id"] and ops and self.write_pending(rid):
+            if not row["parent_id"] and ops and self.write_pending(rid, reopen=tid in reopen):
                 ops.insert(1, (tid + "/write", "solve"))
             if ops:
                 for key in sorted(due, key=str):
@@ -775,10 +779,22 @@ class Store:
         available = self.available_calls(self.get_run(rid))
         return available is None or available >= count
 
-    def require_reopen_budget(self, rid):
+    def require_reopen_budget(self, rid, *, reopen=()):
         """Check a proposed revision inside its transaction, before invalidating prior work."""
         if self.has_submission(rid):
-            required = len(self.unfinished(rid))
+            graph = self.unfinished(rid, reopen=reopen)
+            # Existing reservations fund unaffected operations. Invalidating
+            # a task returns its unsent holds, never its dispatched calls.
+            funded = sum(
+                (
+                    att["status"] == ATTEMPT_RESERVED
+                    if att["task_id"] in reopen
+                    else att["id"] in graph
+                )
+                for att in self.list_attempts(run_id=rid)
+                if att["status"] in (ATTEMPT_RESERVED, ATTEMPT_DISPATCHED)
+            )
+            required = max(0, len(graph) - funded)
             if not self.can_fund(rid, required):
                 raise ValueError(
                     f"Reopening this work needs {required} calls. Check the remaining budget before continuing."
@@ -1333,7 +1349,8 @@ class Store:
                 self.set_run_status(run_id, RUN_ACTIVE)
             tasks = {t["id"]: t for t in self.list_tasks(run_id=run_id)}
             original = task_id or run["root_task_id"]
-            for target in self.affected(tasks, [original] if original else []):
+            affected = self.affected(tasks, [original] if original else [])
+            for target in affected:
                 status = tasks[target]["status"]
                 if status == TASK_DONE:
                     self.set_task_status(target, TASK_READY)
@@ -1341,8 +1358,7 @@ class Store:
                     # The dependency may finish its revision before this attempt returns.
                     # Leave the attempt in flight but prevent stale publication.
                     self._conn.execute("UPDATE tasks SET inputs_changed=1 WHERE id=?", (target,))
-            if run["status"] == RUN_COMPLETED:
-                self.require_reopen_budget(run_id)
+            self.require_reopen_budget(run_id, reopen=affected)
             row = self._conn.execute(
                 "SELECT COALESCE(MAX(revision), 0) + 1 AS next FROM guidance WHERE run_id=?",
                 (run_id,),

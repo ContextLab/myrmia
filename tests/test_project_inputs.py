@@ -224,6 +224,37 @@ class ProjectTests(unittest.TestCase):
                 if not exact:
                     self.assertIn(check, str(call))
 
+    def test_direct_notes_without_files(self):
+        goal = "Compare 40m to 10 m, state which is taller and explain."
+        self.post.side_effect = [
+            reply(t)
+            for t in (
+                'MYRMIA {"note":"compare metres"}',
+                PLAN,
+                'MYRMIA {"note":"check 40 > 10"}',
+                "40 m is taller.",
+                'MYRMIA {"notes":0}',
+                "PASS",
+            )
+        ]
+        run = self.client.submit_prompt(goal, worker=self.worker, max_calls=6).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(run.artifacts()[0].read_text().strip(), "40 m is taller.")
+        self.assertEqual(self.post.call_count, 6)
+        for idx in [0, 2, 4]:
+            self.assertIn("MYRMIA", str(self.post.call_args_list[idx]))
+        self.assertIn("compare metres", str(self.post.call_args_list[2]))
+        self.assertIn("check 40 > 10", str(self.post.call_args_list[4]))
+        self.assertIn("compare metres", str(self.post.call_args_list[5]))
+        events = run.submission_trace()["events"]
+        self.assertEqual(sum(e["kind"] == "note" for e in events), 2)
+        self.assertEqual(sum(e["kind"] == "workspace" for e in events), 3)
+        self.post.reset_mock()
+        self.post.side_effect = [reply('MYRMIA {"note":"no spare calls"}'), reply("PASS")]
+        run = self.client.submit_prompt(goal, worker=self.worker, plan=False, max_calls=2).wait(5)
+        self.assertFalse(run.artifacts())
+        self.assertEqual(self.post.call_count, 1)
+
     def test_child_uses_parent_question_and_notes_without_files(self):
         draft = json.loads(PLAN)
         draft["subtasks"] = [dict(goal="List one comparison", check="one")]
@@ -1135,6 +1166,69 @@ with Client(sys.argv[1]) as client:
             run.record_test(aid, True, "Clicked")
         self.assertFalse(run.artifacts())
         self.assertEqual(len(run.candidates()), 1)
+
+    def test_literal_file_free_brief(self):
+        goal = "How many spaces are at the end of this prompt?   "
+        self.post.side_effect = [reply("3"), reply("PASS")]
+        run = self.client.submit_prompt(goal, worker=self.worker, plan=False, max_calls=2).wait(5)
+        self.assertEqual(run.status, "completed")
+        for call in self.post.call_args_list:
+            self.assertIn(goal, call.args[1]["messages"][-1]["content"])
+
+    def test_guide_completed_child(self):
+        from myrmia import Job
+        import time
+
+        for limit in (4, 6):
+            self.post.reset_mock()
+            self.post.side_effect = [reply("first"), reply("PASS")] + [
+                reply("with units"),
+                reply("PASS"),
+            ] * 2
+            run = self.client.submit(
+                Job(
+                    "Compare the two rows.",
+                    self.worker,
+                    "Check accuracy",
+                    max_calls=limit,
+                    subtasks=[dict(goal="Check the first row.", check="Correct")],
+                )
+            )
+            self.client.step()
+            child = run.id + ":part-1"
+            end = time.monotonic() + 3
+            while self.client._store.get_task(child)["status"] != "done" and time.monotonic() < end:
+                time.sleep(0.01)
+            self.assertEqual(self.client._store.get_task(child)["status"], "done")
+            if limit == 4:
+                with self.assertRaisesRegex(ValueError, "4 calls"):
+                    run.guide("Include the units.", task=child)
+                self.assertFalse(self.client._store.list_guidance(run.id))
+                self.assertEqual(self.client._store.get_task(child)["status"], "done")
+            else:
+                run.guide("Include the units.", task=child)
+            self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, limit)
+
+    def test_guide_inflight_cost(self):
+        for limit in (2, 3):
+            self.post.reset_mock()
+            run = self.client.submit_prompt(
+                "Name a town", worker=self.worker, max_calls=limit, plan=False
+            )
+
+            def send(*a, **kw):
+                if self.post.call_count == 1:
+                    if limit == 2:
+                        with self.assertRaises(ValueError):
+                            run.guide("Use a town in Somerset")
+                    else:
+                        run.guide("Use a town in Somerset")
+                return reply("PASS" if self.post.call_count == limit else "Taunton")
+
+            self.post.side_effect = send
+            self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, limit)
 
     def test_guide_rejects_short_revision(self):
         self.post.side_effect = [reply("Hello."), reply("PASS")]

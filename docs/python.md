@@ -12,7 +12,7 @@ Start with the smallest plan that can pass your check. Use `client.feedback()` t
 
 ## Choose the controller
 
-Use `with Client(folder) as client` to manage jobs in one folder. Only one client or board process can use it at a time. Closing the client waits for outstanding calls. After a crash during a known free local request, Myrmia counts the interrupted call and stops with an unknown outcome. An explicit resume must pass the normal server occupancy check before another send. Unresolved paid dispatches still block continuation. Reopen a job by ID with `client.run`, as in the [continuation example](tutorials.md#7-reuse-work-after-a-stop).
+Use `with Client(folder) as client` to manage jobs in one folder. Only one client or board process can use it at a time. Closing the client waits for outstanding calls. A guidance note that would reopen a completed assignment must leave enough calls for the revision and all remaining checks, even while other assignments are running. If the revision cannot fit, the earlier result stays in place. After a crash during a known free local request, Myrmia counts the interrupted call and stops with an unknown outcome. An explicit resume must pass the normal server occupancy check before another send. Unresolved paid dispatches still block continuation. Reopen a job by ID with `client.run`, as in the [continuation example](tutorials.md#7-reuse-work-after-a-stop).
 
 `client.submit(job)` returns a `Run`. To advance all active jobs, call `run.wait()`, call `client.step()` periodically, or start the board with `with client.board() as url`.
 
