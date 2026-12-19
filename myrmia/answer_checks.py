@@ -1,0 +1,345 @@
+"""Versioned checks for the final linked chat answer, separate from model judgment."""
+
+import json
+import re
+from decimal import Decimal, InvalidOperation
+
+from . import project
+
+# A complete final instruction is intentionally narrower than finding keywords
+# anywhere in examples, source text or an assignment to a child.
+_INSTRUCTION = re.compile(
+    r"(?:please )?(?:give|return|send|print|output|respond|answer|reply|provide)"
+    r"(?: with| in| as)? (?:(?:just|only) (?:a |an |the )?(number|integer)"
+    r"|(?:a single|one) (line)|(?:only|just) (?:a |an |the )?(?:compact )?json (object|array)"
+    r"|(?:a |an |the )?(number|integer) only)[.!]?",
+    re.I,
+)
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_LABEL = {
+    "integer": "one plain integer",
+    "number": "one plain number",
+    "line": "one line",
+    "object": "one JSON object with unique keys",
+    "array": "one JSON array with unique object keys",
+}
+_SCOPE = (
+    "\nCheck the scope of each quantity independently. Which applies once and which "
+    "repeats? A rate for one item does not settle another quantity. Compare both results. "
+    "Use only a rule or permission from the user or supplied sources, never a default."
+)
+_REVIEW = (
+    "\nReject wrong results and check the whole answer, including format. If a choice "
+    "changes the result without support or alternatives, reply FAIL ASSUMPTION with the "
+    "missing fact, both outcomes and any other errors. Otherwise FAIL with a fix for errors. "
+    "Approval requires one evidence line before PASS. Use exactly one of these forms:\n"
+    'BASIS "exact decisive source words" "explain which scope those words settle and why"\n'
+    'CASES "first conditional result in answer" "second conditional result in answer"\n'
+    "Quote the source of the disputed rule, not the base rate. CASES requires two distinct single-number "
+    "conditional outcomes in the answer. Use JSON strings, no Markdown or extra text."
+)
+
+
+def inputs(session, task):
+    """Only root instructions can prescribe the public output."""
+    options = session.request["options"]
+    yield "goal", session.request["goal"]
+    for key in ("instructions", "check"):
+        if isinstance(options.get(key), str) and options[key] and options.get("mode") != "exact":
+            yield key, options[key]
+    guidance = session.store.list_guidance(task["run_id"])
+    if not guidance:
+        return
+    responses = {e["data"]["id"]: e["data"] for e in session.events("response")}
+    applied = {
+        e["data"]["guidance"]: e["data"]["id"]
+        for e in session.events("applied")
+        if "guidance" in e["data"]
+    }
+    for row in guidance:
+        if row["task_id"] not in (None, task["id"]):
+            continue
+        note = row["note"]
+        if row["id"] in applied:
+            note = responses[applied[row["id"]]]["answer"]
+        elif note.startswith("Clarification "):
+            # Older applied events lacked a guidance ID. Match the complete
+            # generated envelope, never split on a marker inside a question.
+            for data in responses.values():
+                if note == (
+                    f"Clarification {data['version']} from {data['task']} (apply where relevant): "
+                    + data["question"]
+                    + "\nUser response: "
+                    + data["answer"]
+                ):
+                    note = data["answer"]
+                    break
+        yield f"guidance-{row['id']}", note
+
+
+def contract(session, task):
+    if task["parent_id"]:
+        return {}
+    sources = list(inputs(session, task))
+    goal = session.request["goal"]
+    scope = bool(
+        re.search(
+            r"(?i)\b(how (?:many|much)|calculate|compute|total|sum|combined|altogether)\b", goal
+        )
+        and re.search(
+            r"\b[0-9]+(?:[.,][0-9]+)*%?(?: +[a-z]+){0,3} +(?:per|each|apiece)\b", goal, re.I
+        )
+        and len(re.findall(r"(?<!\w)[0-9]+(?:[.,][0-9]+)*\b", goal)) >= 2
+    )
+    found = {}
+    conflict = False
+    for origin, text in sources:
+        clauses = re.split(r"(?<=[.!?])\s+|\n+", text.strip())
+        matches = [_INSTRUCTION.fullmatch(c.strip()) for c in clauses]
+        if any(matches[:-1]):
+            conflict = True
+        match = matches[-1]
+        preceding = " ".join(clauses[:-1]).strip()
+        # A prohibition on extra content reinforces a bare output instruction.
+        additions = re.sub(
+            r"(?i)\b(?:(?:do not|don['’]t|never) (?:include|give|add|provide|show|append|use)|no) "
+            r"(?:an? |the |your )?(?:explanation|reasons?|reasoning|work|steps|units|markdown)\b",
+            "",
+            preceding if match else text,
+        )
+        if origin.startswith("guidance-") and re.search(
+            r"(?i)\b(?:format|explain|markdown|append|instead|ignore|replace|"
+            r"change (?:the )?(?:answer|response|output)|(?:return|reply|respond|answer) with)\b",
+            additions,
+        ):
+            conflict = True
+        if re.search(
+            r"(?i)\b(?:include|give|add|provide|show|append) (?:an? |the |your )?(?:explanation|reasons?|reasoning|work|steps|units)\b",
+            additions,
+        ):
+            conflict = True
+        if match and not re.search(
+            r"(?i)\b(example|hypothetical|instead|otherwise|ignore|quoted|translate|rewrite|verbatim)\b|[\x60]{3}|:$",
+            preceding,
+        ):
+            found[origin] = next(x.lower() for x in match.groups() if x)
+    kinds = set(found.values())
+    kind = next(iter(kinds)) if len(kinds) == 1 and not conflict else None
+    return dict(version=1, shape=kind, origins=found, scope=scope)
+
+
+def instruction(rules, *, checking=False, repair=False):
+    prompt = ""
+    if shape := rules.get("shape"):
+        prompt += "\nThe whole answer must be " + _LABEL[shape] + "."
+        if shape != "line":
+            prompt += " No added text or Markdown."
+    if rules.get("scope"):
+        prompt += _SCOPE
+        if checking:
+            prompt += _REVIEW
+            if not repair:
+                prompt += '\nThen on the next line write PASS "exact answer excerpt".'
+        else:
+            prompt += (
+                "\nIf unsettled, give both labeled outcomes. If the requested format "
+                'prevents that, reply only MYRMIA {"question":"one precise question"}.'
+            )
+    return prompt
+
+
+def _unique(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
+def _invalid(value):
+    raise ValueError("nonstandard constant")
+
+
+def _bounded(text):
+    # Bound nesting independent of interpreter recursion and native stack limits.
+    depth = 0
+    string = escaped = False
+    for ch in text:
+        if escaped:
+            escaped = False
+        elif string and ch == "\\":
+            escaped = True
+        elif ch == '"':
+            string = not string
+        elif not string:
+            depth += (ch in "[{") - (ch in "]}")
+            if not 0 <= depth <= 128:
+                return False
+    return True
+
+
+def conforms(shape, body):
+    answer = body.strip()
+    if shape == "line":
+        return len(answer.splitlines()) == 1
+    if shape == "integer":
+        return bool(re.fullmatch("[+-]?[0-9]+", answer))
+    if shape == "number":
+        return bool(_NUMBER.fullmatch(answer))
+    if shape in ("object", "array") and _bounded(answer):
+        try:
+            obj = json.loads(
+                answer,
+                object_pairs_hook=_unique,
+                parse_constant=_invalid,
+                parse_int=str,
+                parse_float=str,
+            )
+        except (ValueError, RecursionError):
+            return False
+        return isinstance(obj, dict if shape == "object" else list)
+    return False
+
+
+_VALUE = re.compile(r"[+-]?(?:[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _outcome(text, body, numbers):
+    # Compare the complete number in the answer, never a substring of it.
+    label = re.match(r"(?i)^\s*(?:case|option|scenario)\s+\d+\b", text)
+    values = list(_VALUE.finditer(text, label.end() if label else 0))
+    if len(values) != 1:
+        return None
+    value = values[0]
+    try:
+        number = Decimal(value[0].replace(",", ""))
+    except InvalidOperation:
+        return None
+    positions = []
+    start = body.find(text)
+    while start != -1:
+        if (start + value.start(), start + value.end()) in numbers:
+            positions.append(start)
+        start = body.find(text, start + 1)
+    if positions:
+        return number, positions[0] + len(text), positions[-1]
+    return None
+
+
+def _pair(line):
+    kind, _, data = line.partition(" ")
+    decoder = json.JSONDecoder()
+    try:
+        first, end = decoder.raw_decode(data)
+        if not data[end:].startswith(" "):
+            return None
+        second = json.loads(data[end:].lstrip())
+    except (ValueError, RecursionError):
+        return None
+    if not all(isinstance(s, str) and re.search(r"[^\W\d_]", s) for s in (first, second)):
+        return None
+    return kind, first, second
+
+
+def evidence(line, body, sources):
+    """Check attribution, not the truth or relevance of a quoted premise."""
+    if not (pair := _pair(line)):
+        return None
+    kind, first, second = pair
+    if kind == "BASIS" and len(first.split()) >= 2 and len(second.split()) >= 3 and first != second:
+        return next((name for name, source in sources if first in source), None)
+    if kind == "CASES" and first in body and second in body:
+        numbers = {m.span() for m in _VALUE.finditer(body)}
+        a, b = _outcome(first, body, numbers), _outcome(second, body, numbers)
+        if a and b and a[0] != b[0] and (a[1] <= b[2] or b[1] <= a[2]):
+            return "answer"
+    return None
+
+
+def raw_span(page):
+    if (
+        "text" in page
+        and "id" in page
+        and "start" in page
+        and not page.get("view")
+        and not page.get("cells")
+    ):
+        return (page["id"], page["start"], page["start"] + len(page["text"].encode()))
+
+
+def delivered(request, payload):
+    """Credit only the fitted base prompt and reads sent after shortening."""
+    users = [m.get("content") for m in payload.get("messages", []) if m.get("role") == "user"]
+    if (
+        not users
+        or not isinstance(users[0], str)
+        or not users[0].startswith(request.meta["basis_prefix"])
+    ):
+        return None
+    ranges = list(request.meta["inline_files"])
+    if users[0].startswith(request.prompt):
+        ranges.extend(request.meta.get("preview_files", []))
+    if page := request.meta.pop("basis_page", None):
+        ranges.append(page)
+    return dict(files=[r for r in ranges if r], instructions=request.meta["basis_inputs"])
+
+
+def sources(session, task, review):
+    entries = dict(inputs(session, task))
+    seen = set()
+    selected = project.selection(session, task=task["id"])
+    for event in session.current_source_events("send"):
+        data = event["data"]
+        if data["role"].get("attempt") != review or not (visible := data.get("basis_sources")):
+            continue
+        for name in visible["instructions"]:
+            if name in entries:
+                yield name, entries[name].strip()
+        for i, start, end in visible["files"]:
+            if (i, start, end) in seen or (selected and i not in selected):
+                continue
+            seen.add((i, start, end))
+            entry = session.files[i]
+            if entry.get("derived") or not entry["text"]:
+                continue
+            raw = project.read(session.root, entry)
+            yield f"file-{i}[{start}:{end}]", raw[start:end].decode()
+
+
+def judge(rules, session, task, review, body, text, verdict, *, repair):
+    """Run after checking input versions. Never rescue an unclear verdict."""
+    if not rules:
+        return verdict(text)
+    if rules.get("version") != 1:
+        return None, "Unknown answer check version. Review again."
+    origin = None
+    remainder = text
+    if rules["scope"] and (text or "").strip().startswith(("BASIS ", "CASES ")):
+        line, _, remainder = text.strip().partition("\n")
+        origin = evidence(line, body, sources(session, task, review))
+        if not repair and (len(remainder.splitlines()) != 1 or not remainder.startswith('PASS "')):
+            return (
+                None,
+                "Unclear approval. Use one PASS line with a JSON string after the evidence.",
+            )
+        if not repair:
+            try:
+                quote = json.loads(remainder[5:])
+            except ValueError:
+                return None, "Unclear approval. Supply one JSON string after PASS."
+            if not isinstance(quote, str) or not quote.strip() or quote not in body:
+                return None, "Unclear approval. Quote exact text of the answer."
+        if not origin or not remainder.startswith("PASS"):
+            return (
+                None,
+                "Unclear approval. Supply source evidence or distinct conditional results before PASS.",
+            )
+    passed, reason = verdict(remainder)
+    if passed is True and rules["scope"] and remainder.strip() == "PASS":
+        return None, "Unclear approval. Quote the answer after PASS."
+    if passed is True and rules["scope"] and origin is None:
+        return None, "Unclear approval. Missing evidence for quantity scope."
+    if passed is not None and (shape := rules["shape"]) and not conforms(shape, body):
+        fix = f"The whole answer must be {_LABEL[shape]}. Check all text and formatting."
+        return False, (f"{reason}\n{fix}" if not passed else "FAIL " + fix)
+    if passed and origin:
+        return True, text.strip()
+    return passed, reason

@@ -10,6 +10,30 @@ For text reviews, the checker should compare the result with the original eviden
 
 Begin with the plain word `PASS` or `FAIL`. Markdown wrappers and JSON objects can make a verdict unreadable to Myrmia. An initial approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
 
+## Whole answers and quantity scope
+
+For ordinary linked chat reviews of a final `response.txt`, Myrmia can check the complete saved text after the checker responds. A positive verdict or numbered repair disposition cannot override a recognized format error. For instance, if you ask “Give just the number.”, the digits in `**12**` match a quote, but the Markdown still fails. The candidate remains available. A failed format check can trigger a repair only within the run's existing limits.
+
+The recognizer covers a narrow set of English instructions at the end of a prompt, check or guidance message. Examples include “Return just the integer.”, “Reply in one line.” and “Return only a JSON object.” Outer whitespace is ignored. Numbers use ASCII digits, an optional sign and optional decimal or exponent. Integers exclude decimals and exponents. Arrays and objects must be complete JSON of the requested top-level type, with unique keys, no nonstandard constants, and nesting at most 128 levels. This checks structure only. It does not check a JSON schema or layout. Ambiguous revisions, examples and conflicting instructions can disable recognition. Unsupported wording still goes to the model. Inspect the submission's `answer_checks` events and the run's `review_contract` events for the actual coverage. Child tasks do not inherit a final-answer format.
+
+A narrower check applies to quantitative prompts with multiple digit quantities, a calculation cue such as “how many” or “total”, and a rate expressed with “per”, “each” or “apiece” near a quantity. A price per item, for example, need not imply that a separate charge applies to each item. Myrmia asks the writer to compare readings and give conditional outcomes or ask for clarification if the requested format prevents that. A real question pauses the run and requires a user reply. A question in an ordinary published answer does not pause the run.
+
+For these prompts, a checker approving the answer must give an evidence line followed by a single PASS line with a quoted answer excerpt. For example
+
+```text
+BASIS "once for the full order" "The packing charge applies once to all items together."
+PASS "Total 42"
+```
+
+The first string must quote multiple words of an applicable user instruction, user reply or delivered original plain-text source. The second must explain the decision in at least three words. The send event records the source references under `basis_sources`. A scratch note, previous answer or tool suggestion cannot independently supply the premise. Omitted material or transformed views cannot supply a plain-text citation. Alternatively, the checker can quote two distinct conditional outcomes from the answer, each with one number and a label.
+
+```text
+CASES "42 if shared" "48 if separate"
+PASS "42 if shared"
+```
+
+On a repair, keep the evidence line and use the numbered PASS form below in place of the single PASS line. The ordinary FAIL rules still apply. Missing or malformed approval evidence stops publication. Older receipts use their recorded rules. These checks establish that words were supplied and outcomes differ numerically. **They cannot establish that a source resolves the right issue or that the calculation is correct.** An exact but irrelevant quote may pass. Specialized reviews and scripted responders retain their existing protocols.
+
 ## Review a repaired answer
 
 For a linked chat answer in `response.txt` without a dedicated document window, the checker is asked to try another plausible interpretation of labels, units or scope. When a missing fact changes a required result and the user has not authorized assumptions, the answer should show alternatives or ask for clarification. Even an explicit guess can be wrong. The checker should return `FAIL ASSUMPTION` with the missing fact, both outcomes and any other errors. This instruction cannot ensure the model notices ambiguity. An approval can still quote an unsupported answer exactly. Every failed rubric review counts, including an ordinary `FAIL`. After a repair Myrmia gives the checker all failed reviews for the same task and current inputs. The checker must compare each one with the request, sources and new answer. Old advice can be wrong.

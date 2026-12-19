@@ -8,7 +8,7 @@ import time
 import shutil
 import uuid
 
-from . import project, allocation, source_views, review_history
+from . import project, allocation, source_views, review_history, answer_checks
 
 current = ContextVar("submission", default=None)
 
@@ -502,6 +502,8 @@ class Submission:
             req.meta["phase_observer"] = observer
 
         def record(event, **data):
+            if event == "send" and "basis_prefix" in req.meta:
+                data["basis_sources"] = answer_checks.delivered(req, data["payload"])
             if observer and event == "send":
                 observer.start(data)
             if (
@@ -696,6 +698,14 @@ class Submission:
             req.meta["project_window"] = limit
             self.event("context", role=role, window=limit, image_estimate=FRAME_ALLOWANCE)
             return
+        if "basis_inputs" in req.meta:
+            req.meta["basis_prefix"] = req.prompt
+        if not planning and tid == owner and role["kind"] in ("solve", "integrate", "repair"):
+            task = self.store.get_task(tid)
+            if review_history.applies(task, worker):
+                rules = answer_checks.contract(self, task)
+                self.event("answer_checks", role=role, **rules)
+                req.prompt += answer_checks.instruction(rules)
         goal = self.request["goal"]
         options = self.request["options"]
         size = req.meta.get("document_window")
@@ -942,6 +952,14 @@ class Submission:
                                 "Supplemental source evidence cannot fit before review and no further reads are affordable"
                             )
                         req.meta.setdefault("needs_source", []).extend(missing_views)
+        if "basis_inputs" in req.meta:
+            previews = json.loads(overview).get("samples", [])
+            req.meta["preview_files"] = [answer_checks.raw_span(p) for p in previews]
+            if options.get("has_project"):
+                req.meta["preview_files"].extend(answer_checks.raw_span(p) for p in fitted)
+                req.meta["preview_files"].extend(
+                    (p["id"], p["start"], p["end"]) for p in ranges if not p["cells"]
+                )
         due = {} if planning else self.store.reads_due(rid)
         assigned = {key: item for key, item in due.items() if key and key.partition("/")[0] == tid}
         if assigned:
@@ -1023,6 +1041,7 @@ class Submission:
                     room - reply_reserve - len(prefix.encode()),
                     checking=role["kind"] == "verify",
                     shorten=_fit_feedback,
+                    scoped="basis_inputs" in req.meta,
                 )
                 fitted_feedback = prefix + fitted_feedback
                 self.event("review_history", role=role, count=len(reviews), omitted_bytes=omitted)
@@ -1098,6 +1117,8 @@ class Submission:
             def fitted_page(compact):
                 # The worker adapter can shorten the page before the next send.
                 page = json.loads(compact)
+                if "basis_inputs" in req.meta:
+                    req.meta["basis_page"] = answer_checks.raw_span(page)
                 file = page.get("id")
                 if page.get("text"):
                     cells = page.get("cells")

@@ -3,6 +3,8 @@
 import json
 import re
 
+from . import answer_checks
+
 
 def applies(task, worker):
     return (
@@ -62,13 +64,13 @@ def history(session, task):
     return scope, items, contracts
 
 
-def bind(session, task, review):
+def bind(session, task, review, rules):
     scope, items, _ = history(session, task)
     session.store.log_event(
         task["run_id"],
         task["id"],
         "review_contract",
-        dict(review=review, inputs=scope, failures=list(items)),
+        dict(review=review, inputs=scope, failures=list(items), answer_checks=rules),
     )
     return list(items.values())
 
@@ -109,21 +111,34 @@ def disposition(text, body, count):
     return True
 
 
-def settle(session, task, review, body, text, default):
+def settle(session, task, review, body, text, verdict):
     scope, items, contracts = history(session, task)
     contract = contracts.get(review)
     if not contract:  # Receipt from an older build.
-        return default
+        return verdict(text)
     if contract["inputs"] != scope or contract["failures"] != list(items):
         return None, "Review inputs changed. Recheck the current answer."
-    if not items or not (text or "").strip().upper().startswith("PASS"):
-        return default
-    if not disposition(text, body, len(items)):
-        return (
-            None,
-            "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
-        )
-    return True, text.strip()
+
+    def validate(reply):
+        if not items or not (reply or "").strip().upper().startswith("PASS"):
+            return verdict(reply)
+        if not disposition(reply, body, len(items)):
+            return (
+                None,
+                "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
+            )
+        return True, reply.strip()
+
+    return answer_checks.judge(
+        contract.get("answer_checks"),
+        session,
+        task,
+        review,
+        body,
+        text,
+        validate,
+        repair=bool(items),
+    )
 
 
 CHECK = (
@@ -137,12 +152,17 @@ CHECK = (
 )
 
 
-def fit(items, room, *, checking, shorten):
+def fit(items, room, *, checking, shorten, scoped=False):
     """Allocate space to every prior check. The verifier must see each in full."""
     labels = [f"\nReview {i}: " for i in range(1, len(items) + 1)]
     room -= sum(len(label) for label in labels)
+    check = CHECK
+    if scoped:
+        check = CHECK.replace(
+            "Write PASS alone", "Write the BASIS or CASES line, then PASS alone on the next line"
+        )
     if checking:
-        room -= len(CHECK.encode())
+        room -= len(check.encode())
     sizes = [len(text.encode()) for text in items]
     budgets = list(sizes)
     if sum(sizes) > room:
@@ -166,4 +186,4 @@ def fit(items, room, *, checking, shorten):
         fitted, missing = shorten(text, limit)
         parts.append(label + fitted)
         omitted += missing
-    return "".join(parts) + (CHECK if checking else ""), omitted
+    return "".join(parts) + (check if checking else ""), omitted

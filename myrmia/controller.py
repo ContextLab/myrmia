@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
-from . import review_history, store as st, visual, webplan
+from . import answer_checks, review_history, store as st, visual, webplan
 from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
@@ -411,14 +411,14 @@ class Controller:
                 data = row["data"]
                 if data["id"] in {e["data"].get("id") for e in item.events("applied")}:
                     continue
-                self.store.add_guidance(
+                guidance = self.store.add_guidance(
                     rid,
                     f"Clarification {data['version']} from {data['task']} (apply where relevant): "
                     + data["question"]
                     + "\nUser response: "
                     + data["answer"],
                 )
-                item.event("applied", id=data["id"])
+                item.event("applied", id=data["id"], guidance=guidance)
 
     def continue_run(
         self, rid, task_id, note, calls, duration, allow_cloud=False, *, interactive=False
@@ -899,7 +899,10 @@ class Controller:
             and not task["expected"]
             and not prepared
         ):
-            prompt += '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
+            if review_history.applies(task, worker_row):
+                prompt += '\nTest competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
+            else:
+                prompt += '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
         window = doc["window"] if doc else task.get("context_window")
         if prepared:
             output_limit = paged.GENERATION
@@ -1376,6 +1379,31 @@ class Controller:
         if not task["parent_id"] and self.store.has_submission(rid):
             from . import allocation, submission
 
+            if (
+                task.get("reply_name") == "response.txt"
+                and not task["expected"]
+                and not task["check_cmd"]
+            ):
+                if len(paths) != 1:
+                    self.store.release(att["id"] + "-review")
+                    self._finish_check(
+                        task,
+                        run,
+                        att["id"],
+                        paths,
+                        False,
+                        "Expected one public text answer.",
+                        repair=False,
+                    )
+                    return
+                try:
+                    Path(root, paths[0]).read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    self.store.release(att["id"] + "-review")
+                    self._finish_check(
+                        task, run, att["id"], paths, False, "Expected a UTF-8 answer.", repair=False
+                    )
+                    return
             if problem := allocation.output_problem(submission.load(self.store, rid), paths, root):
                 self.store.release(att["id"] + "-review")
                 self._finish_check(task, run, att["id"], paths, False, problem, repair=False)
@@ -1929,6 +1957,7 @@ class Controller:
             prompt = (
                 f"{instruction}\nREQUEST: {task['goal']}\nCRITERIA: {criterion}\nANSWER:\n{bodies}"
             )
+        inline_files = []
         if not task.get("paged") and self.store.has_submission(run["id"]):
             from . import project, submission
 
@@ -1943,6 +1972,7 @@ class Controller:
                         continue
                     if entry["text"] and entry["size"] < 8192:
                         text = project.read(original.root, entry).decode()
+                        inline_files.append((entry["id"], 0, entry["size"]))
                         sources.append(f"## {entry['path']}\n{text}")
             for path in sorted(Path(task["workspace"]).glob("child-*.txt")):
                 if path.is_file() and not path.is_symlink():
@@ -1961,7 +1991,13 @@ class Controller:
                 "Check each claim against the source evidence below before returning PASS or FAIL."
             )
         prompt += documents.evidence(task)
-        if linked_text:
+        rules = answer_checks.contract(original, task) if linked_text else {}
+        if rules.get("scope"):
+            prompt += answer_checks.instruction(
+                rules, checking=True, repair=bool(review_history.history(original, task)[1])
+            )
+        elif linked_text:
+            prompt += answer_checks.instruction(rules, checking=True)
             prompt += (
                 "\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact "
                 "changes required result? Unless alternatives, clarification or permission "
@@ -2010,11 +2046,27 @@ class Controller:
         )
         deferred = self.store.has_submission(run["id"])
         if linked_text:
-            from .submission import load
-
-            req.meta["prior_reviews"] = review_history.bind(
-                load(self.store, run["id"]), task, attempt_id
-            )
+            req.meta["prior_reviews"] = review_history.bind(original, task, attempt_id, rules)
+            if rules.get("scope"):
+                req.meta["inline_files"] = inline_files
+                req.meta["basis_inputs"] = [
+                    key
+                    for key, value in answer_checks.inputs(original, task)
+                    if key.startswith("guidance-")
+                    or (key == "check" and value.strip() == task["check_spec"])
+                    or (
+                        key == "goal"
+                        and (
+                            task["goal"] == value.strip()
+                            or task["goal"].startswith(value.strip() + "\n\n")
+                        )
+                    )
+                    or (
+                        key == "instructions"
+                        and task["goal"]
+                        == original.request["goal"].strip() + "\n\n" + value.strip()
+                    )
+                ]
         if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
             return None, "verifier failed: Stopped before verification"
@@ -2042,15 +2094,16 @@ class Controller:
     def _review_result(self, task, slot, bodies, text):
         from .submission import load
 
-        default = self._rubric_verdict(task, bodies, text)
-        worker = self.store.get_worker(self.store.get_attempt(slot)["worker_id"])
-        if (
-            worker
-            and review_history.applies(task, worker)
-            and (session := load(self.store, task["run_id"]))
+        def verdict(reply):
+            return self._rubric_verdict(task, bodies, reply)
+
+        # The receipt's contract belongs to the original dispatch. The current
+        # registration can refer to a different adapter after a restart.
+        if task.get("reply_name") == "response.txt" and (
+            session := load(self.store, task["run_id"])
         ):
-            return review_history.settle(session, task, slot, bodies, text, default)
-        return default
+            return review_history.settle(session, task, slot, bodies, text, verdict)
+        return verdict(text)
 
     @staticmethod
     def _rubric_verdict(task, bodies, content):
