@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**First comparison.** See the [matched repeat on the corrected build](repeat/README.md) for the later results. The observations below retain their original build IDs and outcomes.
+
 **No usable Client delivery in either group of eight.** The board returned one draft in four attempts on the candidate and none on the reference. That draft corrupted a source fact. The [Stage 1 gate](../planning-and-resources.md#4-implementation-order-and-acceptance-tests) stays open. Both builds preserved all submitted files. A shorter wait on failed attempts tells us little about how well the harness solves problems.
 
 **Start with the [strict tram walkthrough](tram.html#candidate-strict-10).** The writer had the two complete files. It gave a plausible answer under an assumption, then the checker started to say PASS and ran out of output. Myrmia kept the text as a candidate and reported failure. Compare the [strict figure walkthrough](figure.html#candidate-strict-02), which stopped before a run existed. Each page starts with the original request. Use the attempt links, expand the events in time order, and unfold commentary separately. The task and call index links each assignment to its recorded messages, relationships, file ranges and available versions. An empty send list means the record has no model request for that task. The numbered messages and replies are what the application recorded. No observer wrote a child prompt, supplied an interpretation, approved a draft or repaired an answer.
@@ -74,7 +76,7 @@ Both used `Client.ask` with `files` and `sole_model=True` targeting Qwen4-35B. N
 
 Later changes protect checks and source reads, retain prior evidence during repairs, keep qualifying questions in document assignments and warn the planner when it cannot take another turn. The checker now has explicit instructions to preserve requested details and avoid invented constraints. After an interrupted send, confirmed busy service can wait within the budget. Unknown occupancy still blocks dispatch. The walkthroughs include task claims stored against task IDs which the original Run view skipped. No stored outcome was changed. Additional regressions cover edited patch requirements, long child results, deadline changes during logging and two parallel file reads under an eight-call limit.
 
-These corrections have offline test evidence. Their effect on real deliveries is unmeasured. No observed stop proves that an alternative schedule could have succeeded. The parallel evaluation work in [5A](../practical-implementation.md) still needs disjoint calibration and held-out runs, matched controls, and independent fresh-user testing. No published benchmark score or general small-model capability follows from these records.
+The [repeat](repeat/README.md) measured the corrected build separately. Primary Client deliveries remained at zero. No observed stop proves that an alternative schedule could have succeeded. The parallel evaluation work in [5A](../practical-implementation.md) still needs disjoint calibration and held-out runs, matched controls, and independent fresh-user testing. No published benchmark score or general small-model capability follows from these records.
 
 ## Cost and observation limits
 

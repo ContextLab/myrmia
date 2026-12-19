@@ -2,7 +2,7 @@
 
 **Approved plan · baseline `403151b` · Stage 1 remains open**
 
-[Observed results and strict walkthroughs](allocation/README.md) cover the first activated implementation. Neither matched build delivered a usable Client result. Subsequent fixes have separate test evidence. D and E retain the prerequisites below.
+[Observed results and strict walkthroughs](allocation/README.md) cover the first activated implementation. Neither matched build delivered a usable Client result. The [corrected build comparison](allocation/repeat/README.md) also had zero primary deliveries. One separate diagnostic published a partial answer. D and E retain the prerequisites below.
 
 [Roadmap](practical-plan.md) · [Design](practical-design.md) · [Build sequence](practical-implementation.md) · [Observed runs](stage-1/README.md)
 

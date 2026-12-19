@@ -9,6 +9,14 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [corrected allocation comparison](plans/allocation/repeat/README.md) repeated the 32 scheduled starts
+on `403151b` and `f66f22e`. Both returned 0/8 primary Client deliveries and 0/4 board drafts.
+[Research readers](plans/allocation/repeat/claim.html#candidate-main-08) received assignments
+covering both XML files. Every read timed out. The [tram diagnostic](plans/allocation/repeat/tram.html#candidate-more-10)
+published a repair that reopened but missed one interpretation. Keep it separate from
+the first attempt and the [strict walkthrough](plans/allocation/repeat/tram.html#candidate-strict-10).
+The delivery checkpoint stays open.
+
 Read the [intake comparison](plans/stage-1/README.md), [tram calls](plans/stage-1/tram.html)
 and [figure calls](plans/stage-1/figure.html) alongside the [Stage 0 baseline](plans/stage-0/README.md).
 All 12 repeat submissions archived the originals. None completed the user's job.
