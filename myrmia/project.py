@@ -197,20 +197,23 @@ def without_exclusions(text):
     )
 
 
-def require_inputs(entries, text):
+def require_inputs(entries, text, selected):
     """Check direct reading instructions without making the named file exclusive."""
     from . import resources
 
     action = r"read|consult|inspect|summari[sz]e|analy[sz]e"
+    # Preserve a comma-separated list as one coordinated instruction.
+    text = re.sub(r"""(?i),\s*(?:and\s+)?(?=['"`]?([\w.-]+/)*[\w.-]+\.[a-z])""", " and ", text)
+    available = {f["path"].casefold() for f in entries if not selected or f["id"] in selected}
     for part in resources.instructions(text, shared=action):
         match = re.match(
             rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:the\s+)?(?:attached\s+)?|use\s+(?:the\s+)?attached\s+)"
             r"""['"`]?((?:[\w.-]+/)*[\w.-]+\.[a-z][\w-]*)(?=['"`\s,;:!?]|\.$|$)""",
             part,
         )
-        if match and not any(f["path"].casefold() == match[1].casefold() for f in entries):
+        if match and match[1].casefold() not in available:
             raise ValueError(
-                f"Unavailable source selection: {match[1]}. Supply the requested file."
+                f"Unavailable source selection: {match[1]}. Supply the file and include it in the selected sources."
             )
 
 
@@ -264,7 +267,9 @@ def exclusive(entries, text):
 def child_selection(entries, parent, child):
     check = child.get("check") or child.get("check_spec")
     fields = [child.get("goal"), check]
-    chosen = exclusive(entries, "\n".join(v for v in fields if isinstance(v, str)))
+    text = "\n".join(v for v in fields if isinstance(v, str))
+    chosen = exclusive(entries, text)
+    require_inputs(entries, text, chosen or parent)
     if chosen and parent and not chosen <= parent:
         raise ValueError("Conflicting source selection between the assignment and its parent.")
     return chosen or parent

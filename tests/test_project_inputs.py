@@ -2001,6 +2001,14 @@ with Client(sys.argv[1]) as client:
         from myrmia import Job
 
         self.post.side_effect = [reply("Prints 23"), reply("PASS")]
+        for text in (
+            "Read a.txt, b.txt, and c.txt. Which date changed?",
+            "Use only a.txt. Read b.txt. What date does it give?",
+        ):
+            with self.assertRaisesRegex(ValueError, "source selection"):
+                self.client.ask(
+                    text, worker=self.worker, files={"a.txt": "A", "b.txt": "B"}, max_calls=2
+                )
         goal = "Read the attached main.py. What does it print?"
         for files in ({}, {"other.py": "print(23)"}):
             for action in (self.client.ask, self.client.draft):

@@ -325,8 +325,8 @@ def outputs(goal, files, instructions=None, check=None):
         raise ValueError("Use text for the goal, instructions and acceptance check")
     from . import project
 
-    for field in fields:
-        project.require_inputs(files, field)
+    text = "\n".join(fields)
+    project.require_inputs(files, text, project.exclusive(files, text))
     requested = [_requirements(v, files) for v in fields]
     requests = [_classify(v, files, names, items) for v, (names, items) in zip(fields, requested)]
     names = {name for paths, _ in requested for name in paths}
