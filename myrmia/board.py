@@ -143,9 +143,17 @@ def check_assignments(parts, files):
         if isinstance(part, dict) and isinstance(part.get("goal"), str):
             if not files:
                 project.child_selection(files, None, part)
-            kind, output, *_ = allocation.outputs(part["goal"], files, check=part.get("check"))
+            kind, output, name, _ = allocation.outputs(part["goal"], files, check=part.get("check"))
             if kind == "binary":
                 raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
+            page = any(
+                resources.page_request(field) for field in (part["goal"], part.get("check") or "")
+            )
+            if kind == "artifact" or page:
+                requested = name or ("HTML page" if page else output)
+                raise ValueError(
+                    f"Unmet requirement: subtask requests {requested}. Use a text handoff or submit a separate job for that deliverable."
+                )
 
 
 def output_name(body, files):
@@ -317,7 +325,11 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
         if not isinstance(subtasks, list) or len(subtasks) > 12:
             raise ValueError("Provide up to 12 subtasks")
         if subtasks:
-            if session:
+            # Built-in web roles quote the original page brief as context.
+            # Their own assignments are text specifications for the developer.
+            if session and not (
+                session.request["origin"] == "ask" and resources.html_output(reply_name)
+            ):
                 check_assignments(subtasks, session.files)
             minimum = resources.minimum(parts=len(subtasks), exact=bool(plan))
             if not preview and calls is not None and calls < minimum:

@@ -27,7 +27,7 @@ Use `with Client(folder) as client` to manage jobs in one folder. Only one clien
 | `sole_model` | Skip optional advice and require the selected response model ID. Also set this on `Client.draft` when drafting the job. |
 | `draft_id` | Links a draft once to the accepted job. Keep the original goal, worker and input bytes. |
 | `filename` | Set for exact checking. Then `check` is the expected text. Choose a separate, visible output outside the reserved `child-` prefix. |
-| `subtasks` | Up to 12 dictionaries, each with a goal and check. The owner receives the checked outputs. |
+| `subtasks` | Up to 12 dictionaries, each with a goal and check. The owner receives the checked outputs. Use text handoffs for model subtasks. A recognized request for a separate file or application in a subtask stops before dispatch. |
 | `documents` | A `DocumentOptions` instance for [hierarchical reading](document-processing.md). Use the actual loaded context if overriding detection. |
 | `max_calls`, `deadline` | Default 8 calls and 10 minutes. Set either to `None` to remove that limit. Use seconds or a duration like `1h30m`. |
 | `allow_cloud` | Required for remote jobs including SSH. Authorizes sharing and potential costs without a dollar cap. |

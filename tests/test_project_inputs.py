@@ -1329,6 +1329,39 @@ with Client(sys.argv[1]) as client:
                 ).wait(4)
                 self.assertEqual(bool(run.artifacts()), expected, run.snapshot()["run"])
 
+    def test_child_artifact(self):
+        from myrmia import Job
+
+        goal = "Return a plain text answer."
+        child = dict(goal="Save a table as evidence.csv.", check="Delivers evidence.csv")
+        job = Job(goal, self.worker, "Correct", max_calls=4, subtasks=[child])
+        for action in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "evidence.csv"):
+                action(job)
+        self.post.assert_not_called()
+        self.post.side_effect = [
+            reply(json.dumps(dict(json.loads(PLAN), subtasks=[child]))),
+            reply("Okay"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(goal, worker=self.worker, max_calls=5).wait(5)
+        self.assertEqual(run.status, "completed")
+        self.assertTrue(
+            any(
+                e["kind"] == "discarded_plan" and "evidence.csv" in e["data"]["reason"]
+                for e in run.submission_trace()["events"]
+            )
+        )
+        self.post.side_effect = [reply(t) for t in ("yes", "PASS", "Okay", "PASS")]
+        text = Job(
+            goal,
+            self.worker,
+            "Correct",
+            max_calls=4,
+            subtasks=[dict(goal="List the columns.", check="Complete")],
+        )
+        self.assertEqual(self.client.submit(text).wait(5).status, "completed")
+
     def test_child_revision(self):
         from myrmia import Job
 
