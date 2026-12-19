@@ -503,7 +503,9 @@ def output_problem(session, paths, root):
         return None
     spec = requirements[-1]["data"]
     output = spec["output"].lower()
-    names = [Path(p).name for p in paths]
+    from .artifacts import result_path
+
+    names = [result_path(p).as_posix() for p in paths]
     expected = spec.get("filename")
     if expected and expected not in names:
         return f"Unmet requirement: the requested file {expected} was not produced."
@@ -517,7 +519,7 @@ def output_problem(session, paths, root):
     if targets:
         # Versions use versions/<attempt>/<relative output path>. Comparing
         # basenames would let a different folder satisfy a required edit.
-        saved = {Path(*Path(p).parts[2:]).as_posix(): Path(root, p) for p in paths}
+        saved = {result_path(p).as_posix(): Path(root, p) for p in paths}
         originals = {f["path"]: f["sha256"] for f in session.files}
         for source in sorted(targets):
             changed = saved.get(expected or source)

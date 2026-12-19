@@ -187,6 +187,11 @@ def compare(root, paths, expected):
     return False, f"Expected {wanted[:500]!r}. Observed {actual[:500]!r}."
 
 
+def result_path(version):
+    """Path within versions/<attempt>/, retained through review and publication."""
+    return Path(*Path(version).parts[2:])
+
+
 def publish(root, attempt, paths, *, stopped=lambda: False):
     """A directory rename makes the checked file set visible in one operation."""
     published = []
@@ -199,7 +204,7 @@ def publish(root, attempt, paths, *, stopped=lambda: False):
         for path in paths:
             if stopped():
                 raise ValueError("Stopped before publishing the checked files")
-            rel = Path(*Path(path).parts[2:])
+            rel = result_path(path)
             target = work / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(Path(root, path), target)

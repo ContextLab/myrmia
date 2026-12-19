@@ -213,6 +213,22 @@ def main():
                     page.get_by_text("Download private trace").click()
                 assert json.loads(downloaded.value.path().read_text())["run"]["calls_made"] == 3
                 page.close()
+            from tests.test_project_inputs import nested_outputs
+
+            run, results = nested_outputs(
+                client, client.workers()[0]["id"], Path(tmp) / "nested", send
+            )
+            assert run.status == "completed", run.snapshot()["run"]
+            with patch("myrmia.downloads.MAC", False), client.board() as url:
+                page = browser.new_page(viewport={"width": 390, "height": 850})
+                page.set_default_timeout(5000)
+                page.goto(url + "/#board")
+                for name, content in results.items():
+                    with page.expect_download() as downloaded:
+                        page.get_by_text("Download " + name, exact=False).first.click()
+                    assert downloaded.value.suggested_filename == "main.py"
+                    assert downloaded.value.path().read_text() == content
+                page.close()
     print("Verified folder intake, draft payloads, budgets and local history at two widths.")
 
 

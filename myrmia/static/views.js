@@ -714,6 +714,13 @@ export function board(run, tasks, grouped, view) {
  ${taskHeading(tasks, grouped, "Task board")}${lanes(tasks, grouped, false, view)}`;
 }
 
+function resultLabel(file) {
+  const parts = file.split("/");
+  if (["versions", "artifacts"].includes(parts[0]) && parts.length > 2)
+    return parts.slice(2).join("/");
+  return parts.at(-1);
+}
+
 function downloads(task, compact = false) {
   if (
     !task?.files.length ||
@@ -732,7 +739,7 @@ function downloads(task, compact = false) {
           download: "1",
         });
         const raw = file.split("/").at(-1);
-        const filename = esc(raw);
+        const filename = esc(resultLabel(file));
         const url =
           "/api/artifact/" + encodeURIComponent(raw) + "?" + esc(query);
         if (task.finder) {
@@ -742,7 +749,7 @@ function downloads(task, compact = false) {
             <button class="text" data-action="reveal" ${args} aria-label="Show ${filename} in Finder">Show in Finder</button>
           </div>`;
         }
-        return `<a class="button primary" download="${filename}" href="${url}">↓ Download ${filename}</a>`;
+        return `<a class="button primary" download="${esc(raw)}" href="${url}">↓ Download ${filename}</a>`;
       })
       .join("")}
     ${!compact && task.status === "needs_test" ? link(task.run, task.files[0], "View source") : ""}
@@ -753,7 +760,7 @@ function downloads(task, compact = false) {
 function link(run, file, label) {
   if (!file) return "";
   const query = new URLSearchParams({ run_id: run.id, path: file });
-  return `<a target="_blank" rel="noopener" href="/api/artifact?${esc(query)}">${esc(label || file.split("/").at(-1))} ↗</a>`;
+  return `<a target="_blank" rel="noopener" href="/api/artifact?${esc(query)}">${esc(label || resultLabel(file))} ↗</a>`;
 }
 
 function timeline(t, example) {

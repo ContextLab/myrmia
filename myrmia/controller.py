@@ -1374,7 +1374,10 @@ class Controller:
                 passed, evidence = self._run_command_check(task)
             elif task["check_spec"]:
                 files = [
-                    (Path(name).name, Path(root, name).read_text(errors="replace"))
+                    (
+                        artifacts.result_path(name).as_posix(),
+                        Path(root, name).read_text(errors="replace"),
+                    )
                     for name in paths
                 ]
                 if task.get("reply_name") == webplan.MODULE:

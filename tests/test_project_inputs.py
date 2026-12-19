@@ -16,6 +16,31 @@ PLAN = json.dumps(
 )
 
 
+def nested_outputs(client, worker, folder, post):
+    from myrmia import Job
+
+    results = {"a/main.py": "FIRST", "b/main.py": "SECOND"}
+    tools = []
+    for name, content in results.items():
+        (folder / name).parent.mkdir(parents=True)
+        (folder / name).write_text("original")
+        args = json.dumps(dict(path=name, content=content))
+        tools.append(
+            dict(id=name, type="function", function=dict(name="write_file", arguments=args))
+        )
+    post.side_effect = [reply(tools=tools), reply(None), reply("PASS")]
+    run = client.submit(
+        Job(
+            "Edit a/main.py and b/main.py. Change the former to FIRST and the latter to SECOND.",
+            worker,
+            "Check both paths and values.",
+            project=folder,
+            max_calls=3,
+        )
+    ).wait(5)
+    return run, results
+
+
 class ProjectTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -2531,6 +2556,16 @@ with Client(sys.argv[1]) as client:
                 e["data"] for e in run.submission_trace()["events"] if e["kind"] == "requirements"
             )
             self.assertEqual(contract["filename"], "result.py")
+
+    def test_nested_review(self):
+        run, results = nested_outputs(
+            self.client, self.worker, self.root.parent / "nested", self.post
+        )
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        review = "\n".join(m["content"] for m in self.post.call_args.args[1]["messages"])
+        for name, body in results.items():
+            self.assertIn(f"## {name}\n{body}", review)
+        self.assertEqual({"/".join(p.parts[-2:]): p.read_text() for p in run.artifacts()}, results)
 
     def test_required_edits(self):
         from myrmia import Job
