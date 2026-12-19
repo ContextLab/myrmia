@@ -15,7 +15,6 @@ from . import (
     planning,
     webplan,
     submission,
-    project as projects,
 )
 from .api import Client, Job, LM_STUDIO, OLLAMA
 from .documents import DocumentOptions
@@ -126,9 +125,18 @@ def complete(client, prompt, *, project=None, input_paths=(), **options):
     ) as session:
         if input_paths:
             options["files"] = session.cli_files(input_paths)
-            board._capture(
-                session, {}, [dict(name=k, content=v) for k, v in options["files"].items()]
-            )
+        # Preserve the bounded originals even if the requested route or
+        # execution limits are rejected before a Run can be created.
+        files = options.get("files")
+        if files is not None:
+            if not isinstance(files, Mapping) or any(
+                not isinstance(v, str) for pair in files.items() for v in pair
+            ):
+                raise TypeError("Files must map names to text")
+            options["files"] = files = dict(files)
+        board._capture(
+            session, {}, [dict(name=k, content=v) for k, v in (files or {}).items()], project
+        )
         return _complete(client, prompt, session=session, project=project, **options)
 
 
@@ -174,10 +182,6 @@ def _complete(
     name = "index.html" if page else "response.txt"
     if project is not None and (page or files):
         raise ValueError("Use a project directory alone for a text answer")
-    if project is not None:
-        session.capture(projects.directory(project, client._store.state_dir))
-        if not session.files:
-            raise ValueError("Choose a nonempty project")
     if sole_model and (worker is None or router is not None):
         raise ValueError("Select one explicit worker without a router for sole_model")
     session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
@@ -205,8 +209,6 @@ def _complete(
         documents=DocumentOptions() if documents is None else documents,
     )
     body = job._body()
-    if job.files and not session.files:
-        session.capture((f["name"], f["content"].encode()) for f in body["files"])
     if page:
         name = board.output_name(dict(body, mode="page"), session.files)
         # The page instructions consume context and can turn a short

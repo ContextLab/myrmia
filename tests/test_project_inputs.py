@@ -48,6 +48,26 @@ class ProjectTests(unittest.TestCase):
     def trace(self):
         return self.client.trace(self.client.submissions()[0]["id"])
 
+    def test_rejected_route_preserves_attachments(self):
+        ids = []
+        for goal, inputs in (
+            ("Write report.md and results.csv.", dict(project=self.root)),
+            ("Build a single HTML page from the attached data.", dict(project=self.root)),
+            ("What was charged?", dict(files={"charge.txt": "$2"}, max_calls=1)),
+        ):
+            with self.assertRaises(ValueError) as stopped:
+                self.client.submit_prompt(goal, worker=self.worker, **inputs)
+            ids.append(stopped.exception.submission_id)
+        self.client.close()
+        with Client(self.state) as client:
+            for sid in ids:
+                self.assertEqual(client.trace(sid)["status"], "stopped")
+            for sid in ids[:2]:
+                for name in ("a/notes", "b/notes", "sample.bin"):
+                    self.assertEqual(client.original(sid, name), (self.root / name).read_bytes())
+            self.assertEqual(client.original(ids[2], "charge.txt"), b"$2")
+        self.post.assert_not_called()
+
     def test_project_reopens_after_original_changes(self):
         self.post.side_effect = [
             reply(PLAN),
