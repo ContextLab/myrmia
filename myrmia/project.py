@@ -168,13 +168,30 @@ def overview(root, entries, room, selected=None):
     return compact(data)
 
 
-def named(entries, text):
+def requested_metadata(entries, selected, text, room):
+    """Supply recorded metadata that the ordinary compact directory index omits."""
+    if not re.search(r"(?i)\b(?:sha-?256|mime|metadata|checksum|file types?)\b", text):
+        return ""
+    candidates = [f for f in entries if not selected or f["id"] in selected]
+    mentioned = named(candidates, text, text_only=False)
+    if mentioned and not re.search(r"(?i)\b(?:all|every|each|both)\b", text):
+        candidates = [f for f in candidates if f["id"] in mentioned]
+    result = "\nFile metadata (SHA-256, MIME type inferred from name):"
+    for entry in candidates:
+        row = "\n" + compact({k: entry[k] for k in ("path", "size", "sha256", "media")})
+        if len((result + row).encode()) > room:
+            raise ValueError("Requested file metadata cannot fit. Specify fewer files.")
+        result += row
+    return result if candidates else ""
+
+
+def named(entries, text, *, text_only=True):
     """Match whole relative paths. A path component or a suffix is not a reference."""
     folded = text.casefold()
     return {
         f["id"]
         for f in entries
-        if f["text"]
+        if (f["text"] or not text_only)
         and f["path"].casefold() in folded
         and re.search(
             r"(?<![\w./-])" + re.escape(f["path"].casefold()) + r"(?![\w/-]|\.\w)", folded
@@ -396,7 +413,20 @@ def unseen(entries, overview_text, goal):
     return {i: start for i, start in missing.items() if i in requested} or missing
 
 
-def command(session, role, obj):
+def visible_notes(session, selected):
+    """A note can depend on any source available to its author."""
+    notes = []
+    readable = {f["id"] for f in session.files if f["text"]}
+    for event in session.current_source_events("note"):
+        data = event["data"].copy()
+        scope = data.pop("scope", None)
+        if selected and not set(scope or readable) <= selected:
+            continue
+        notes.append({**event, "data": data})
+    return notes
+
+
+def command(session, role, obj, selected):
     if not isinstance(obj, dict):
         raise ValueError("Expected one project operation")
     if "list" in obj:
@@ -406,7 +436,7 @@ def command(session, role, obj):
         if type(i) is not int or not 0 <= i < len(session.files):
             raise ValueError("Unknown file id")
         entry = session.files[i]
-        if (selected := selection(session, task=role.get("task"))) and i not in selected:
+        if selected and i not in selected:
             raise ValueError("File outside the requested source selection")
         if not entry["text"]:
             return dict(binary=True, path=entry["path"], size=entry["size"], unsupported=True)
@@ -435,13 +465,13 @@ def command(session, role, obj):
         note = obj["note"]
         if not isinstance(note, str) or not note.strip() or len(note.encode()) > 768:
             raise ValueError("Use 1 to 768 bytes per note")
-        session.event("note", author=role, note=note)
+        session.event("note", author=role, note=note, scope=sorted(selected) if selected else None)
         return dict(shared=True)
     if "notes" in obj:
         start = obj["notes"]
         if type(start) is not int or start < 0:
             raise ValueError("Invalid note index")
-        notes = session.current_source_events("note")
+        notes = visible_notes(session, selected)
         return dict(
             notes=notes[start : start + 1], next=start + 1 if start + 1 < len(notes) else None
         )

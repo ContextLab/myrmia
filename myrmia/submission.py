@@ -655,6 +655,10 @@ class Submission:
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
+        metadata = project.requested_metadata(
+            self.files, selected_files, goal + "\n" + req.prompt, room - len(context.encode())
+        )
+        context += metadata
         if not planning and options.get("has_project"):
             final = self.store.document_spare_calls(rid) == 0
             # Preserve actual reads through review, correction and response.
@@ -768,7 +772,7 @@ class Submission:
         req.meta["required_reads"] = len(assigned)
         if not planning and (assigned or None in due or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
-        if notes := self.current_source_events("note"):
+        if notes := project.visible_notes(self, selected_files):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
             if len((context + last).encode()) < room:
                 context += last
@@ -777,6 +781,7 @@ class Submission:
                 req.prompt
                 + "\n\n"
                 + project.SHORT
+                + metadata
                 + ("\nOriginal brief (context only): " + goal if goal not in req.prompt else "")
             )
         if (
@@ -801,7 +806,13 @@ class Submission:
                     )
                 if isinstance(obj, dict) and "notes" not in obj:
                     previous.add(fingerprint)
-                answer = project.command(self, role, obj)
+                if isinstance(obj, dict) and "note" in obj and not planning:
+                    with self.store.atomic():
+                        if not current_inputs():
+                            raise ValueError("Assignment changed before the note could be shared")
+                        answer = project.command(self, role, obj, selected_files)
+                else:
+                    answer = project.command(self, role, obj, selected_files)
             except (ValueError, TypeError, KeyError, RecursionError) as exc:
                 answer = dict(error=str(exc)[:240])
             self.event("workspace", role=role, command=content, result=answer)

@@ -81,7 +81,7 @@ For a Python script, replace `myrmia serve` with `python your_script.py` in the 
 
 ## Connect over SSH
 
-Use this path for an existing machine, including a cloud VM. You need SSH access, remote Python 3.6+ and permission to use the host’s compute resources. Check any unfamiliar host fingerprint with the administrator before trusting it in [OpenSSH](https://man.openbsd.org/ssh.1).
+Use this path for an existing machine, including a cloud VM. Myrmia rechecks the deadline after opening the tunnel and before sending a model request. A local timeout cannot confirm that remote work has stopped. You need SSH access, remote Python 3.6+ and permission to use the host’s compute resources. Check any unfamiliar host fingerprint with the administrator before trusting it in [OpenSSH](https://man.openbsd.org/ssh.1).
 
 1. Choose **Workers → External server → SSH tunnel**. Enter `username@hostname` or an SSH alias. Leave off the port. Choose **Connect** for a read-only inventory.
 2. Myrmia tries SSH keys and matching local aliases for the same host, user and login port. If prompted, enter the password in the board. The password is not saved. The shared SSH session can persist until process exit. For MFA, configure a compatible OpenSSH login separately.

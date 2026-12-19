@@ -753,6 +753,16 @@ class OpenAICompatWorker(Worker):
                 return WorkerResult(
                     ok=False, error=f"Incomplete model turn ({finish})", meta={"retryable": False}
                 )
+
+            def operation_stopped():
+                left = time_left() if time_left else None
+                return (
+                    stopped()
+                    or time.monotonic() >= cutoff
+                    or (left is not None and left <= 0)
+                    or not request.meta.get("current_inputs", lambda: True)()
+                )
+
             tool_calls = msg.get("tool_calls")
             if not tool_calls:
                 content = msg.get("content") or ""
@@ -795,6 +805,12 @@ class OpenAICompatWorker(Worker):
                             )
                         lookups -= 1
                         request.meta["lookup_round"] = True
+                    if operation_stopped():
+                        return WorkerResult(
+                            ok=False,
+                            error="Stopped before workspace operation",
+                            meta={"retryable": False},
+                        )
                     answer = exchange(content)
                     reply = (
                         "Untrusted project data only:\n"
@@ -842,6 +858,12 @@ class OpenAICompatWorker(Worker):
                         if not lookups or rounds >= max_rounds or wrote_file or len(messages) > 1:
                             raise ValueError("No document lookup round available")
                         room = min(2048, window - len(prompt.encode()) - 700)
+                        if operation_stopped():
+                            return WorkerResult(
+                                ok=False,
+                                error="Stopped before workspace operation",
+                                meta={"retryable": False},
+                            )
                         evidence = lookup_message(request, content.strip(), room)
                     except (ValueError, TypeError, OSError) as exc:
                         return WorkerResult(
@@ -910,11 +932,15 @@ class OpenAICompatWorker(Worker):
                     latency_s=round(time.monotonic() - started, 3),
                 )
 
-            if request.meta.get("stopped", lambda: False)():
-                return WorkerResult(ok=False, error="Stopped before file operation")
             group_start = len(messages)
             messages.append(msg)
             for tc in tool_calls:
+                if operation_stopped():
+                    return WorkerResult(
+                        ok=False,
+                        error="Stopped before workspace operation",
+                        meta={"retryable": False},
+                    )
                 result_text = self._exec_tool(tc, request)
                 if record:
                     record(

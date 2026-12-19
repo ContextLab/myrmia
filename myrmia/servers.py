@@ -116,10 +116,15 @@ def ssh_json(endpoint, path, payload=None, timeout=20):
     # -W also works with a password-authenticated OpenSSH control connection.
     with _channel(host, port, timeout) as conn:
         try:
+            body = json.dumps(payload).encode() if payload else None
+            if body:
+                from .admission import before_post
+
+                conn.sock.settimeout(before_post(timeout))
             conn.request(
                 "POST" if payload else "GET",
                 "/api/ps" if path == "api/ps" else "/v1/" + path,
-                body=json.dumps(payload).encode() if payload else None,
+                body=body,
                 headers={"Content-Type": "application/json"},
             )
             with conn.getresponse() as resp:

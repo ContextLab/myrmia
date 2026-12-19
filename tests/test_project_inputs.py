@@ -594,6 +594,60 @@ with Client(sys.argv[1]) as client:
                     self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
                     self.post.assert_not_called()
 
+    def test_halt_before_workspace_operation(self):
+        from myrmia import Job
+        from myrmia.submission import Submission
+
+        original = Submission.event
+
+        def halt_after(session, kind, **data):
+            result = original(session, kind, **data)
+            if kind == trigger:
+                run.halt()
+            return result
+
+        tools = [
+            dict(
+                id=name,
+                type="function",
+                function=dict(
+                    name="write_file", arguments=json.dumps(dict(path=name, content="WROTE"))
+                ),
+            )
+            for name in ("a.py", "b.py")
+        ]
+        with patch.object(Submission, "event", halt_after):
+            trigger = "tool_result"
+            self.post.return_value = reply(tools=tools)
+            run = self.client.submit(
+                Job(
+                    "Edit a.py and b.py.",
+                    self.worker,
+                    "Check both paths.",
+                    files={"a.py": "first", "b.py": "second"},
+                    max_calls=3,
+                )
+            )
+            run.wait(5)
+            self.assertEqual(run.status, "halted")
+            self.assertEqual(
+                [p.name for p in run.candidates() if p.read_text() == "WROTE"], ["a.py"]
+            )
+            trigger = "receive"
+            self.post.return_value = reply('MYRMIA {"note":"too late"}')
+            run = self.client.submit_prompt(
+                "Find the word.",
+                worker=self.worker,
+                project=self.selection_folder(),
+                plan=False,
+                max_calls=3,
+            )
+            run.wait(5)
+            self.assertEqual(run.status, "halted")
+            self.assertFalse(
+                any(e["kind"] in {"workspace", "note"} for e in run.submission_trace()["events"])
+            )
+
     def test_final_write_has_a_result_even_when_next_call_is_denied(self):
         from myrmia import Job
 
@@ -1632,6 +1686,42 @@ with Client(sys.argv[1]) as client:
         for call in self.post.call_args_list[4:]:
             self.assertIn("BETAMARKER", str(call))
             self.assertNotIn("ALPHAMARKER", str(call))
+
+    def test_child_selection_notes(self):
+        from myrmia import Job
+
+        self.post.side_effect = [
+            reply(t)
+            for t in (
+                'MYRMIA {"note":"shared ALPHAMARKER"}',
+                "AMBER",
+                "PASS",
+                'MYRMIA {"notes":0}',
+                "BETA",
+                "PASS",
+                "AMBER and BETA",
+                "PASS",
+            )
+        ]
+        run = self.client.submit(
+            Job(
+                "List both words.",
+                self.worker,
+                "Check both.",
+                project=self.selection_folder(),
+                subtasks=[
+                    dict(goal=f"Use only {name}.txt. Read it.", check="Check.") for name in "ab"
+                ],
+                max_calls=8,
+            )
+        ).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        sent = self.post.call_args_list
+        self.assertIn("shared ALPHAMARKER", str(sent[2]))
+        for call in sent[3:6]:
+            self.assertNotIn("ALPHAMARKER", str(call))
+        self.assertIn("shared ALPHAMARKER", str(sent[6]))
+        self.assertTrue(any(e["kind"] == "note" for e in run.submission_trace()["events"]))
 
     def test_selection_notes(self):
         self.post.side_effect = [
@@ -3363,6 +3453,41 @@ with Client(sys.argv[1]) as client:
         check = next(e["detail"] for e in run.events() if e["type"] == "check")
         self.assertIs(check["passed"], False)
         self.assertTrue(run.file(check["check"]).read_text().startswith("FAIL\n"))
+
+    def test_required_metadata(self):
+        import hashlib
+
+        folder = self.root.parent / "metadata"
+        folder.mkdir()
+        raw = b"\x89PNG\x00"
+        (folder / "image.png").write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        self.post.side_effect = [reply("candidate"), reply("PASS")]
+        run = self.client.submit_prompt(
+            "What is the SHA256 and MIME type of image.png?",
+            project=folder,
+            worker=self.worker,
+            plan=False,
+            max_calls=2,
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        for call in self.post.call_args_list:
+            self.assertIn(digest, str(call))
+            self.assertIn("image/png", str(call))
+        self.post.reset_mock()
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        for n in range(100):
+            (folder / f"image{n}.png").write_bytes(raw)
+        run = self.client.submit_prompt(
+            "List SHA-256 and MIME metadata for each file.",
+            project=folder,
+            worker=self.worker,
+            plan=False,
+            max_calls=2,
+        ).wait(4)
+        self.assertEqual(run.status, "failed")
+        self.assertIn("metadata", run.snapshot()["run"]["error"])
+        self.post.assert_not_called()
 
     def test_mixed_unreadable_sources(self):
         from myrmia import Job

@@ -137,7 +137,7 @@ def _classify(goal, files, names, required):
             f.get("path") and f["path"].casefold() in goal.casefold() for f in unreadable
         )
         metadata = re.search(
-            r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha256)\b",
+            r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha-?256|checksum)\b",
             goal,
         )
         entire = re.search(

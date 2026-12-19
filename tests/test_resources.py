@@ -185,6 +185,39 @@ class AdmissionTests(unittest.TestCase):
             with b.lease(endpoint, 1, lambda: False):
                 opener.open.assert_not_called()
 
+    def test_ssh_setup_cutoff(self):
+        from myrmia.admission import transmit
+        from myrmia.servers import ssh_json
+        from unittest.mock import MagicMock, patch
+        import threading
+        import time
+
+        opened, release, exited = threading.Event(), threading.Event(), threading.Event()
+        channel = MagicMock()
+
+        def delayed(*args):
+            opened.set()
+            release.wait(2)
+            return channel
+
+        def request(timeout):
+            try:
+                return ssh_json(
+                    "ssh://gpu:11434/v1", "chat/completions", {"model": "test"}, timeout
+                )
+            finally:
+                exited.set()
+
+        with patch("myrmia.servers._channel", side_effect=delayed):
+            try:
+                with self.assertRaises(TimeoutError):
+                    transmit(request, time.monotonic() + 0.15, None, lambda: False, lambda: None)
+                self.assertTrue(opened.is_set())
+            finally:
+                release.set()
+                self.assertTrue(exited.wait(1))
+            channel.__enter__.return_value.request.assert_not_called()
+
     def test_model_profiles(self):
         from myrmia.resources import profile
 
