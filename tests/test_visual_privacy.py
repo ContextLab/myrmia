@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
+from tests.browser_runtime import fixture_browser_args
 from myrmia import LM_STUDIO, OLLAMA, WorkerRequest, browser, visual
 from myrmia.workers.openai_compat import OpenAICompatWorker
 from tests.test_models import reply
@@ -89,6 +90,7 @@ class RenderedEvidence(unittest.TestCase):
             self.assertFalse(visual.finding(brief, stats, {"defect": defect}))
         self.assertTrue(visual.finding(brief, stats, {"defect": "The plot is empty."}))
 
+    @fixture_browser_args(isolate_helpers=True)
     def test_delayed_plot_is_remeasured_before_review(self):
         source = b"""<canvas width="480" height="320"></canvas><button>OK</button>
         <script>setTimeout(()=>{

@@ -6,6 +6,7 @@ import time
 import unittest
 from unittest.mock import patch
 
+from tests.browser_runtime import fixture_browser_args
 from myrmia import review
 from myrmia.board import add_downloads, change, submit
 from tests.helpers import Scenario
@@ -40,6 +41,7 @@ class ReviewTests(unittest.TestCase):
         no_heading = revised.replace("Clock", "") + "<title>Clock</title>"
         self.assertIn("heading", repair_regression(original, no_heading))
 
+    @fixture_browser_args()
     def test_agent_observes_pressed_state_and_narrow_overflow(self):
         from myrmia import browser
 

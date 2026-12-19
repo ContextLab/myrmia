@@ -10,7 +10,7 @@ def single_process():
 
 
 @contextmanager
-def fixture_browser_args():
+def fixture_browser_args(*, isolate_helpers=False):
     """Also cover the board's internal validator when exercising local test HTML."""
     if not single_process():
         yield
@@ -21,7 +21,22 @@ def fixture_browser_args():
 
     def fixture_launch(self, **options):
         options["args"] = [*options.get("args", []), "--single-process"]
-        return launch(self, **options)
+        browser = launch(self, **options)
+        if isolate_helpers:
+            # Closing a second context in single-process Chromium can kill
+            # the original page. Give the plot decoder its own browser.
+            def helper_page(**kwargs):
+                helper = launch(self, **options)
+                try:
+                    page = helper.new_page(**kwargs)
+                except Exception:
+                    helper.close()
+                    raise
+                page.close = helper.close
+                return page
+
+            browser.new_page = helper_page
+        return browser
 
     with patch.object(BrowserType, "launch", fixture_launch):
         yield
