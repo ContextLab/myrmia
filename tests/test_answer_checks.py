@@ -363,3 +363,21 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
                 documents=DocumentOptions(context=32768),
             )
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_prior_literal_verdicts(self):
+        # Replay the original public replies from literal-results without inference.
+        library = "The library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number."
+        discount = "Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?"
+        single = "**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**"
+        for prompt, answer, approval in [
+            (library, "**12**", 'PASS "12"'),
+            (discount, single, 'PASS "$115"'),
+        ]:
+            run = self.job(prompt, answer, approval)
+            self.assertEqual(run.status, "failed")
+            self.assertFalse(run.artifacts())
+            self.assertEqual(self.post.call_count, 2)
+        # A genuine base-rate quote still cannot prove the scope of the discount.
+        irrelevant = 'BASIS "$40 per person" "The discount applies once to the group"\n'
+        run = self.job(discount, single, irrelevant + 'PASS "$115"')
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])

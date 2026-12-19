@@ -30,3 +30,7 @@ The user's requests govern the work under [the implementation plan](../practical
 - Bind evidence to the actual issuing review. At send time associate authorized source IDs and ranges with that attempt's delivered messages after fitting, including continuations. Only grant credit for matching excerpts of original plain text delivered on that attempt. Use recorded selection, revisions and input identity at replay. Do not confer authority by substring search of a whole concatenated prompt. Treat untraceable passages and unsupported views as unavailable. An exact but irrelevant quote with a plausible explanation or two fragments of one calculation can still mislead. Test and disclose this boundary and grade relevance independently, including the earlier rate versus discount case. Machine checks establish provenance and form. The model owns entailment.
 - The first independent reviews prioritized checking the actual public artifact across repair and recovery, authority boundaries and matched comparisons. The next readers added the scoped grammar, delivered ranges, misleading quote and real clarification controls above.
 - Two fresh third-round readers found no remaining material blockers before implementation.
+
+## Outcome
+
+The [matched walkthroughs and review findings](answer-results/README.md) preserve all eight first outcomes. The original pre-dispatch plan ends above this heading.

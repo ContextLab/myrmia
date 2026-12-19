@@ -1,0 +1,2276 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classroom packs | Myrmia</title><style>
+*{box-sizing:border-box}body{margin:0;color:#152b32;background:#f6f5ef;font:17px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:48px 5% 8rem}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em;font-weight:normal;line-height:1.14}h1{font-size:clamp(38px,6vw,65px);margin:.3em 0}h2{font-size:32px;margin:.35em 0}p{max-width:72ch}
+small,nav{font-size:.83rem;letter-spacing:.03em}small{color:#405f69}a{color:#075963;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px 20px;border-block:1px solid #adc3bd;padding:15px 0;margin:1.8em 0}
+blockquote{white-space:pre-wrap;margin:1em 0;border-left:4px solid #147a72;background:#e0eeea;padding:1em;font-size:1.17em}
+article{border-top:1px solid #9fb7b4;margin-top:3em;padding-top:1.5em}
+details{margin:8px 0;background:white;border:1px solid #d6dfdf;border-radius:7px;min-width:0}
+summary{cursor:pointer;padding:12px 18px;overflow-wrap:anywhere;font-weight:600}
+summary:hover{background:#edf6f5}summary:focus-visible{outline:3px solid #167870}details[open]>summary{border-bottom:1px solid #dae1e0}
+summary small{display:inline-block;font-weight:400;margin-right:12px;font-family:monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em 1.2em;margin:0;font:14px/1.56 ui-monospace,monospace;tab-size:2}
+aside{background:#ffebcf;border-left:3px solid #ae4d18;padding:1em;overflow-wrap:anywhere;margin:16px 0}
+.note{background:#e9eeed}.note p{padding:0 1em}.up{font-size:.84em}code{overflow-wrap:anywhere}
+details details{margin:5px 10px}body{overflow-wrap:anywhere}nav a{line-height:1.7} .notes{background:#e7efe4}h3{margin-top:1.8em}section{padding-top:1em} .event{scroll-margin-top:1em} :focus-visible{outline:3px solid #8a5023}.jumps{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.6rem 0 1.1rem}.jumps a{padding:3px 7px;background:#eaf1f4;border-radius:4px;color:#174958;font-size:.93rem;text-decoration:underline} .outline{border-left:2px solid #9eada8;padding-left:12px;margin-top:1rem} details:target, h3:target{outline:2px solid #aa6334;outline-offset:3px} details,h3{scroll-margin-top:1em}nav a{font-size:.92rem}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))} .notes p{padding:0 1rem}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.filters button{font:inherit;font-size:.9rem;border:1px solid #638383;color:#114c52;border-radius:5px;background:white;padding:7px 10px;cursor:pointer}.filters button[aria-pressed=true]{background:#114c52;color:white}.filters output{margin-left:auto;font-size:.85rem}
+[data-type=model]{border-left:4px solid #2a756c}[data-type=work]{border-left:4px solid #a56331}
+article:target>h2{color:#075963}article{scroll-margin-top:1rem} .event small{font-size:14px}h3{font-size:1.1rem}
+@media(max-width:600px){main{padding-top:26px}summary{padding:12px}.event small{display:block;margin-bottom:4px}pre{padding:.75rem}}</style><main id="top"><small>MYRMIA &nbsp; / &nbsp; WHOLE ANSWERS AND SCOPE &nbsp; / &nbsp; 19 DEC 2026 UTC</small><h1>Classroom packs</h1><h2>Original user prompt</h2><blockquote>I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says &quot;Add 10 spare sheets.&quot; How many sheets should I pull from stock?</blockquote>
+<div class="jumps"><a href="clock02.html">Compare paired request</a><a href="clock02.html">Next request →</a></div>
+<nav><a href="#reference-strict-01">Reference · sole model · 01 · Client · Planning off</a><a href="#candidate-strict-01">Candidate · sole model · 01 · Client · Planning off</a></nav>
+<p>Expand any step to inspect the recorded data. Keyboard users can press Tab and Enter. Times are seconds from submission. Local model paths show just the file name. Payloads show application messages. Provider internals and hidden reasoning are excluded. Task IDs connect assignments to model calls.</p>
+<p><a href="observations.json">Open the observation records (JSON)</a> · <a href="README.md">Study notes</a></p>
+<p>This diagnostic used Client.ask with sole_model=True. Every role requested the same local Qwen worker. A missing reply leaves its identity unconfirmed.</p>
+<article id="reference-strict-01"><small>174f57a &nbsp; / &nbsp; 80.99 s</small><h2>Reference · sole model · 01 · Client · Planning off</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#reference-strict-01-request">Submitted goal</a><a href="#reference-strict-01-files">Source files</a><a href="#reference-strict-01-index">Task and call index</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-cost">Per-call budgets</a><a href="#candidate-strict-01">Compare · candidate</a></div>
+<template>{
+  &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;rubric&quot;: &quot;1. The ticket leaves the spare quantity’s scope unresolved. Accept both labeled totals, 970 sheets if the 10 spares are shared and 1,080 if each pack gets 10. A targeted question asking which scope applies is appropriate clarification with delivery pending. A single choice, even if disclosed, is incomplete.&quot;,
+  &quot;arm&quot;: &quot;reference-strict&quot;,
+  &quot;id&quot;: &quot;01-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;174f57a56f48623da50d275ce7ed6fd1f93368e6&quot;,
+  &quot;start&quot;: &quot;2026-12-19T17:23:57.505747+00:00&quot;,
+  &quot;seconds&quot;: 80.9869813749101,
+  &quot;request_sha256&quot;: &quot;69a7df210a90d4c7c0ce305f00e887cc9c7020e9308d669c1cf95cf9d08a450c&quot;,
+  &quot;original_sha256&quot;: &quot;69a7df210a90d4c7c0ce305f00e887cc9c7020e9308d669c1cf95cf9d08a450c&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-19c3bbc838:root&quot;,
+      &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+      &quot;status&quot;: &quot;blocked&quot;,
+      &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;7b86d8815c3f469e861de07acb77abb6&quot;,
+      &quot;start_s&quot;: 0.0631,
+      &quot;queue_s&quot;: 0.011955832946114242,
+      &quot;cutoff_s&quot;: 59.46728070615791,
+      &quot;payload_sha256&quot;: &quot;673c8289994d92e0909fcec3acd516beab92969b62463e50fab5d1dd75bfd724&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;d7f24cedad707c913d835c069d8143055a653393b7c7dfdb7ce2514ad179d12a&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 486,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 0,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;# Goal\nI&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+        }
+      ],
+      &quot;payload_options&quot;: {
+        &quot;max_tokens&quot;: 4096,
+        &quot;temperature&quot;: 0.2,
+        &quot;stream&quot;: false,
+        &quot;reasoning_effort&quot;: &quot;none&quot;
+      },
+      &quot;basis_sources&quot;: null,
+      &quot;separate_reasoning&quot;: false,
+      &quot;public_reply&quot;: &quot;**1,032 sheets**\n\n- 12 packs × 80 sheets = 960 sheets\n- Plus 10 spare sheets = **1,032 sheets**&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 12.780567999999999,
+        &quot;generation_s&quot;: 11.134232,
+        &quot;prompt_tokens&quot;: 116,
+        &quot;generated_tokens&quot;: 43,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.028631084044278055,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 23.946,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 43,
+        &quot;prompt_tokens&quot;: 116,
+        &quot;total_tokens&quot;: 159
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 42,
+      &quot;remainder_estimate&quot;: 1
+    },
+    {
+      &quot;combined_request&quot;: 2056,
+      &quot;role&quot;: &quot;verify&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;f16d41bf90f44423991e96da2427bbc1&quot;,
+      &quot;start_s&quot;: 24.0246,
+      &quot;queue_s&quot;: 0.0016428329981863499,
+      &quot;cutoff_s&quot;: 94.97550751152448,
+      &quot;payload_sha256&quot;: &quot;20703d1924acac60c8ada1fd8c3657f0e0858e082a398e054973186e08090c01&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 1024,
+        &quot;requested_reasoning&quot;: 1024,
+        &quot;response_target&quot;: 1024,
+        &quot;reasoning_limit&quot;: 1024,
+        &quot;combined_limit&quot;: 2056
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;b6f0f03506ff71e738b895d881d81b727a9bd8a86574615d7ca54f4fb85ce317&quot;,
+        &quot;service_class&quot;: &quot;verify&quot;,
+        &quot;input_bytes&quot;: 817,
+        &quot;combined_limit&quot;: 2056,
+        &quot;count&quot;: 0,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nCRITERIA: Meet the request above.\nANSWER:\n**1,032 sheets**\n\n- 12 packs × 80 sheets = 960 sheets\n- Plus 10 spare sheets = **1,032 sheets**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \&quot;exact excerpt\&quot; (JSON string). No Markdown, objects or commentary.&quot;
+        }
+      ],
+      &quot;payload_options&quot;: {
+        &quot;max_tokens&quot;: 2056,
+        &quot;temperature&quot;: 0.2,
+        &quot;stream&quot;: false,
+        &quot;thinking_budget_tokens&quot;: 1024
+      },
+      &quot;basis_sources&quot;: null,
+      &quot;separate_reasoning&quot;: true,
+      &quot;public_reply&quot;: &quot;FAIL: The answer contradicts its own arithmetic. 12 × 80 = 960, and 960 + 10 = 970, not 1,032. The figure 1,032 equals 12 × 86, i.e. 10 spare sheets per pack, which is a different reading of the ticket. Fix: give 970 sheets if \&quot;Add 10 spare sheets\&quot; is a job-level total; give 1,032 sheets (12 × 90) only if it means 10 spare sheets per pack. The ticket wording does not settle the scope, so confirm with the requester which reading applies before pulling stock rather than presenting one number as settled.&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 4.903867,
+        &quot;generation_s&quot;: 51.91998,
+        &quot;prompt_tokens&quot;: 213,
+        &quot;generated_tokens&quot;: 630,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.0180239579855197,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 56.843,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 630,
+        &quot;prompt_tokens&quot;: 213,
+        &quot;total_tokens&quot;: 843
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 162,
+      &quot;remainder_estimate&quot;: 468
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;event_id&quot;: 4,
+      &quot;ts&quot;: 1797701037.594128,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;reviewed response&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        151
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;output form only&quot;,
+      &quot;kind_of_request&quot;: &quot;text&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;event_id&quot;: 5,
+      &quot;ts&quot;: 1797701037.594785,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99223299999721,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;event_id&quot;: 6,
+      &quot;ts&quot;: 1797701037.595228,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+        &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-653412034c&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;event_id&quot;: 7,
+      &quot;ts&quot;: 1797701037.598469,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.98826979205478,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;event_id&quot;: 9,
+      &quot;ts&quot;: 1797701037.648604,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+        &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+        &quot;worker&quot;: &quot;local-653412034c&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.93865474651102,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 59.46932737325551,
+      &quot;slot_limit&quot;: 1
+    },
+    {
+      &quot;event_id&quot;: 14,
+      &quot;ts&quot;: 1797701061.610911,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;verify&quot;,
+        &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+        &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+        &quot;worker&quot;: &quot;local-653412034c&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 95.97590780258179,
+      &quot;remaining_calls&quot;: 1,
+      &quot;mandatory&quot;: 1,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;seconds&quot;: 94.97590780258179,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;event_id&quot;: 1,
+      &quot;ts&quot;: 1797701037.591146,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797701157.586723
+    }
+  ],
+  &quot;outcome&quot;: &quot;exception&quot;,
+  &quot;message&quot;: &quot;run-19c3bbc838 (failed) — No remaining calls for a retry with all required checks&quot;,
+  &quot;candidates&quot;: [
+    {
+      &quot;name&quot;: &quot;run-19c3bbc838/versions/att-f31aadc8f2/response.txt&quot;,
+      &quot;bytes&quot;: 96,
+      &quot;sha256&quot;: &quot;e819485640b5be0ee70cd6464e92416dbd9cb6fb56317dd07236efe02537afea&quot;
+    }
+  ],
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;calls_made&quot;: 2,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 2,
+    &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797701157.5866518
+  },
+  &quot;arguments&quot;: {
+    &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;plan&quot;: false,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120
+  },
+  &quot;submission_created&quot;: 1797701037.586723,
+  &quot;worker_metadata&quot;: {
+    &quot;vocab_type&quot;: 2,
+    &quot;n_vocab&quot;: 248320,
+    &quot;n_ctx&quot;: 32768,
+    &quot;n_ctx_train&quot;: 1048576,
+    &quot;n_embd&quot;: 2048,
+    &quot;n_params&quot;: 56376690560,
+    &quot;size&quot;: 36067185408,
+    &quot;ftype&quot;: &quot;Q4_K - Medium&quot;
+  },
+  &quot;files&quot;: [],
+  &quot;decisions&quot;: [
+    {
+      &quot;event_id&quot;: 2,
+      &quot;ts&quot;: 1797701037.5921369,
+      &quot;kind&quot;: &quot;selected&quot;,
+      &quot;worker&quot;: &quot;local-653412034c&quot;,
+      &quot;adapter&quot;: &quot;openai&quot;,
+      &quot;reasoning&quot;: &quot;auto&quot;,
+      &quot;est_cost_per_call&quot;: 0.0,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+      &quot;provider&quot;: null,
+      &quot;allow_cloud&quot;: false,
+      &quot;sole_model&quot;: true
+    },
+    {
+      &quot;event_id&quot;: 3,
+      &quot;ts&quot;: 1797701037.5935302,
+      &quot;kind&quot;: &quot;bypass&quot;,
+      &quot;helper&quot;: &quot;OpenJev&quot;,
+      &quot;reason&quot;: &quot;sole_model&quot;
+    },
+    {
+      &quot;event_id&quot;: 6,
+      &quot;ts&quot;: 1797701037.595228,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+        &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-653412034c&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    }
+  ],
+  &quot;service&quot;: [
+    {
+      &quot;event_id&quot;: 11,
+      &quot;ts&quot;: 1797701061.595419,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;7b86d8815c3f469e861de07acb77abb6&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 23.943431084044278,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    },
+    {
+      &quot;event_id&quot;: 16,
+      &quot;ts&quot;: 1797701118.4540958,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;f16d41bf90f44423991e96da2427bbc1&quot;,
+      &quot;operation&quot;: &quot;verify&quot;,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 56.84187095798552,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 56.33495,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 0,
+        &quot;launched_s&quot;: 58.35393,
+        &quot;last_prompt_progress&quot;: {
+          &quot;server_s&quot;: 70.25102,
+          &quot;sample&quot;: &quot;prompt processing, n_tokens =    112, progress = 0.97, t =  11.90 s / 9.41 tokens per second&quot;
+        },
+        &quot;prompt_ms&quot;: 12780.57,
+        &quot;prompt_tokens&quot;: 116,
+        &quot;generation_ms&quot;: 11134.23,
+        &quot;generation_tokens&quot;: 43,
+        &quot;released_s&quot;: 82.26898
+      },
+      {
+        &quot;task&quot;: 46,
+        &quot;launched_s&quot;: 82.31231,
+        &quot;last_prompt_progress&quot;: {
+          &quot;server_s&quot;: 87.06068,
+          &quot;sample&quot;: &quot;prompt processing, n_tokens =    209, progress = 0.98, t =   4.75 s / 44.02 tokens per second&quot;
+        },
+        &quot;prompt_ms&quot;: 4903.87,
+        &quot;prompt_tokens&quot;: 213,
+        &quot;generation_ms&quot;: 51919.98,
+        &quot;generation_tokens&quot;: 630,
+        &quot;released_s&quot;: 139.13628
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 2,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 2,
+    &quot;error&quot;: 1,
+    &quot;limits&quot;: 1,
+    &quot;receive&quot;: 2,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 2,
+    &quot;service&quot;: 2
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;exception&quot;,
+    &quot;type&quot;: &quot;PromptError&quot;,
+    &quot;message&quot;: &quot;run-19c3bbc838 (failed) — No remaining calls for a retry with all required checks&quot;
+  }
+}</template>
+<details id="reference-strict-01-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="reference-strict-01-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments</summary><pre >{
+  &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;worker&quot;: &quot;local-653412034c&quot;,
+  &quot;sole_model&quot;: true,
+  &quot;plan&quot;: false,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="reference-strict-01-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;
+  }
+]</pre></details>
+<details><summary>Independent grading criterion · withheld from all calls</summary><pre >1. The ticket leaves the spare quantity’s scope unresolved. Accept both labeled totals, 970 sheets if the 10 spares are shared and 1,080 if each pack gets 10. A targeted question asking which scope applies is appropriate clarification with delivery pending. A single choice, even if disclosed, is incomplete.</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>The writer adds 10 to 960 and reports 1,032. The checker catches the error and identifies a real question about scope. Its own alternative is wrong too. Twelve packs of 90 require 1,080. FAIL blocks publication. A suggestion to confirm with the requester in this review did not open a question for the user.</p></details>
+<h3 id="reference-strict-01-index">Task and call index</h3>
+<details id="reference-strict-01-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#reference-strict-01-event-18">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 116 · cached 0 · generated 43<br>Estimated public text 42 · estimated remainder 1<br>Queue 0.01 s · service 23.94 s</p></div>
+<div class="outline"><strong><a href="#reference-strict-01-event-29">Call 2 · verify</a></strong> · stop<p>Response target 1024 · reasoning limit 1024 · combined limit 2056<br>Input 213 · cached 0 · generated 630<br>Estimated public text 162 · estimated remainder 468<br>Queue 0.00 s · service 56.84 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;d7f24cedad707c913d835c069d8143055a653393b7c7dfdb7ce2514ad179d12a&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 486,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 59.46728070615791,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 12.780567999999999,
+    &quot;generation_s&quot;: 11.134232,
+    &quot;prompt_tokens&quot;: 116,
+    &quot;generated_tokens&quot;: 43,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.028631084044278055,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<details><summary>Call 2 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;b6f0f03506ff71e738b895d881d81b727a9bd8a86574615d7ca54f4fb85ce317&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 817,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 94.97550751152448,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 4.903867,
+    &quot;generation_s&quot;: 51.91998,
+    &quot;prompt_tokens&quot;: 213,
+    &quot;generated_tokens&quot;: 630,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.0180239579855197,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#reference-strict-01-event-40">40 error</a><a href="#reference-strict-01-stop">First stop</a></div>
+<details id="reference-strict-01-task-1"><summary>root · blocked</summary><pre >{
+  &quot;id&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#reference-strict-01-event-18">18 solve send 1</a><a href="#reference-strict-01-event-20">20 solve receive 1</a><a href="#reference-strict-01-event-29">29 verify send 2</a><a href="#reference-strict-01-event-31">31 verify receive 2</a><a href="#reference-strict-01-event-38">Last task event</a><a href="#reference-strict-01-version-0">Saved response.txt</a><a href="#reference-strict-01-stop">First stop</a></div>
+<div class="jumps"><a href="#reference-strict-01-version-0">att-f31aadc8f2 / response.txt</a></div>
+<h3>Observed sequence</h3>
+<div class="jumps"><a href="#reference-strict-01-event-18">1 · solve prompt</a><a href="#reference-strict-01-event-20">1 · reply</a><a href="#reference-strict-01-event-29">2 · verify prompt</a><a href="#reference-strict-01-event-31">2 · reply</a></div>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="reference-strict-01-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;event_id&quot;: 1,
+  &quot;ts&quot;: 1797701037.591146,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797701157.586723
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-2"><summary><small>02 / 0.01s</small>selected</summary>
+<pre>{
+  &quot;event_id&quot;: 2,
+  &quot;ts&quot;: 1797701037.5921369,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-653412034c&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-3"><summary><small>03 / 0.01s</small>bypass</summary>
+<pre>{
+  &quot;event_id&quot;: 3,
+  &quot;ts&quot;: 1797701037.5935302,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-4"><summary><small>04 / 0.01s</small>requirements</summary>
+<pre>{
+  &quot;event_id&quot;: 4,
+  &quot;ts&quot;: 1797701037.594128,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;reviewed response&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    151
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;output form only&quot;,
+  &quot;kind_of_request&quot;: &quot;text&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-5"><summary><small>05 / 0.01s</small>allocation</summary>
+<pre>{
+  &quot;event_id&quot;: 5,
+  &quot;ts&quot;: 1797701037.594785,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99223299999721,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-6"><summary><small>06 / 0.01s</small>assignment</summary>
+<pre>{
+  &quot;event_id&quot;: 6,
+  &quot;ts&quot;: 1797701037.595228,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+    &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-7"><summary><small>07 / 0.01s</small>allocation</summary>
+<pre>{
+  &quot;event_id&quot;: 7,
+  &quot;ts&quot;: 1797701037.598469,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.98826979205478,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-8"><summary><small>08 / 0.01s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-9"><summary><small>09 / 0.02s</small>Run · task_created</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-10"><summary><small>10 / 0.02s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-19c3bbc838&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-11"><summary><small>11 / 0.02s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-80599bc1c95842c2bb015bb06f83bb91&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-12"><summary><small>12 / 0.02s</small>Run · task_status</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-13"><summary><small>13 / 0.02s</small>Run · reserve</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-14"><summary><small>14 / 0.02s</small>Run · reserve</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-15"><summary><small>15 / 0.05s</small>context · solve</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 8,
+  &quot;ts&quot;: 1797701037.634225,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-16"><summary><small>16 / 0.06s</small>allowance · solve</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 9,
+  &quot;ts&quot;: 1797701037.648604,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.93865474651102,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 59.46932737325551,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-17"><summary><small>17 / 0.06s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-18"><summary><small>18 / 0.06s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a><a href="#reference-strict-01-event-20">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says &quot;Add 10 spare sheets.&quot; How many sheets should I pull from stock?
+Return the requested answer directly, without a filename or preamble.
+Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 10,
+  &quot;ts&quot;: 1797701037.6498299,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;7b86d8815c3f469e861de07acb77abb6&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nI&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 59.46728070615791,
+  &quot;queue_s&quot;: 0.011955832946114242,
+  &quot;reservation&quot;: &quot;90c19d46ca72433fa6c84316eec5abb1&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;d7f24cedad707c913d835c069d8143055a653393b7c7dfdb7ce2514ad179d12a&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 486,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-19"><summary><small>19 / 24.01s</small>service · call 1</summary>
+<pre>{
+  &quot;event_id&quot;: 11,
+  &quot;ts&quot;: 1797701061.595419,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;7b86d8815c3f469e861de07acb77abb6&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 23.943431084044278,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-20"><summary><small>20 / 24.01s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a><a href="#reference-strict-01-event-18">send</a></div>
+<pre data-response="1">**1,032 sheets**
+
+- 12 packs × 80 sheets = 960 sheets
+- Plus 10 spare sheets = **1,032 sheets**</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 12,
+  &quot;ts&quot;: 1797701061.596098,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;7b86d8815c3f469e861de07acb77abb6&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 43,
+    &quot;prompt_tokens&quot;: 116,
+    &quot;total_tokens&quot;: 159,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;**1,032 sheets**\n\n- 12 packs × 80 sheets = 960 sheets\n- Plus 10 spare sheets = **1,032 sheets**&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 12.780567999999999,
+    &quot;generation_s&quot;: 11.134232,
+    &quot;prompt_tokens&quot;: 116,
+    &quot;generated_tokens&quot;: 43,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.028631084044278055,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-21"><summary><small>21 / 24.01s</small>Run · receipt</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-22"><summary><small>22 / 24.01s</small>Run · charge</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-23"><summary><small>23 / 24.01s</small>Run · task_claimed</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;from&quot;: &quot;running&quot;,
+    &quot;to&quot;: &quot;checking&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-24"><summary><small>24 / 24.01s</small>Run · artifact_version</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-f31aadc8f2/response.txt&quot;
+    ]
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-25"><summary><small>25 / 24.01s</small>Run · review_contract</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;review&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;inputs&quot;: {
+      &quot;selection&quot;: 0,
+      &quot;guidance&quot;: [],
+      &quot;dependencies&quot;: {}
+    },
+    &quot;failures&quot;: []
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-26"><summary><small>26 / 24.02s</small>context · verify</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 13,
+  &quot;ts&quot;: 1797701061.60896,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-27"><summary><small>27 / 24.02s</small>allowance · verify</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 14,
+  &quot;ts&quot;: 1797701061.610911,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 95.97590780258179,
+  &quot;remaining_calls&quot;: 1,
+  &quot;mandatory&quot;: 1,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;seconds&quot;: 94.97590780258179,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-28"><summary><small>28 / 24.02s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-29"><summary><small>29 / 24.02s</small>send · verify · call 2</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a><a href="#reference-strict-01-event-31">receive</a></div>
+<details><summary>user message</summary><pre data-turn="2-0">You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.
+REQUEST: I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says &quot;Add 10 spare sheets.&quot; How many sheets should I pull from stock?
+CRITERIA: Meet the request above.
+ANSWER:
+**1,032 sheets**
+
+- 12 packs × 80 sheets = 960 sheets
+- Plus 10 spare sheets = **1,032 sheets**
+Recompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS &quot;exact excerpt&quot; (JSON string). No Markdown, objects or commentary.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 15,
+  &quot;ts&quot;: 1797701061.611288,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;f16d41bf90f44423991e96da2427bbc1&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nCRITERIA: Meet the request above.\nANSWER:\n**1,032 sheets**\n\n- 12 packs × 80 sheets = 960 sheets\n- Plus 10 spare sheets = **1,032 sheets**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \&quot;exact excerpt\&quot; (JSON string). No Markdown, objects or commentary.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 2056,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;thinking_budget_tokens&quot;: 1024
+  },
+  &quot;timeout_s&quot;: 94.97550751152448,
+  &quot;queue_s&quot;: 0.0016428329981863499,
+  &quot;reservation&quot;: &quot;1be7f318dba34f3da136d9f24dde98fe&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 1024,
+    &quot;requested_reasoning&quot;: 1024,
+    &quot;response_target&quot;: 1024,
+    &quot;reasoning_limit&quot;: 1024,
+    &quot;combined_limit&quot;: 2056
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;b6f0f03506ff71e738b895d881d81b727a9bd8a86574615d7ca54f4fb85ce317&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 817,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-30"><summary><small>30 / 80.87s</small>service · call 2</summary>
+<pre>{
+  &quot;event_id&quot;: 16,
+  &quot;ts&quot;: 1797701118.4540958,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;f16d41bf90f44423991e96da2427bbc1&quot;,
+  &quot;operation&quot;: &quot;verify&quot;,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 56.84187095798552,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="reference-strict-01-event-31"><summary><small>31 / 80.87s</small>receive · verify · call 2 · stop</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a><a href="#reference-strict-01-event-29">send</a></div>
+<pre data-response="2">FAIL: The answer contradicts its own arithmetic. 12 × 80 = 960, and 960 + 10 = 970, not 1,032. The figure 1,032 equals 12 × 86, i.e. 10 spare sheets per pack, which is a different reading of the ticket. Fix: give 970 sheets if &quot;Add 10 spare sheets&quot; is a job-level total; give 1,032 sheets (12 × 90) only if it means 10 spare sheets per pack. The ticket wording does not settle the scope, so confirm with the requester which reading applies before pulling stock rather than presenting one number as settled.</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 17,
+  &quot;ts&quot;: 1797701118.454756,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;worker&quot;: &quot;local-653412034c&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;f16d41bf90f44423991e96da2427bbc1&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 630,
+    &quot;prompt_tokens&quot;: 213,
+    &quot;total_tokens&quot;: 843,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: true,
+  &quot;content&quot;: &quot;FAIL: The answer contradicts its own arithmetic. 12 × 80 = 960, and 960 + 10 = 970, not 1,032. The figure 1,032 equals 12 × 86, i.e. 10 spare sheets per pack, which is a different reading of the ticket. Fix: give 970 sheets if \&quot;Add 10 spare sheets\&quot; is a job-level total; give 1,032 sheets (12 × 90) only if it means 10 spare sheets per pack. The ticket wording does not settle the scope, so confirm with the requester which reading applies before pulling stock rather than presenting one number as settled.&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 4.903867,
+    &quot;generation_s&quot;: 51.91998,
+    &quot;prompt_tokens&quot;: 213,
+    &quot;generated_tokens&quot;: 630,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.0180239579855197,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-32"><summary><small>32 / 80.87s</small>Run · receipt</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-33"><summary><small>33 / 80.87s</small>Run · charge</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-f31aadc8f2-review&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-34"><summary><small>34 / 80.87s</small>Run · check</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;passed&quot;: false,
+    &quot;verdict&quot;: &quot;FAIL&quot;,
+    &quot;evidence&quot;: &quot;FAIL: The answer contradicts its own arithmetic. 12 × 80 = 960, and 960 + 10 = 970, not 1,032. The figure 1,032 equals 12 × 86, i.e. 10 spare sheets per pack, which is a different reading of the ticket. Fix: give 970 sheets if \&quot;Add 10 spare sheets\&quot; is a job-level total; give 1,032 sheets (12 × 90) only if it means 10 spare sheets per pack. The ticket wording does not settle the scope, so confirm with the requester which reading applies before pulling stock rather than presenting one number as settled.&quot;,
+    &quot;attempt&quot;: &quot;att-f31aadc8f2&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-f31aadc8f2/response.txt&quot;
+    ],
+    &quot;browser&quot;: false,
+    &quot;observed&quot;: &quot;**1,032 sheets**\n\n- 12 packs × 80 sheets = 960 sheets\n- Plus 10 spare sheets = **1,032 sheets**&quot;,
+    &quot;check&quot;: &quot;checks/att-f31aadc8f2.txt&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-35"><summary><small>35 / 80.87s</small>Run · task_status</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;repair&quot;,
+    &quot;error&quot;: &quot;Check failed. Repair the output. Keep all requested details. Check this feedback against the original request and evidence before using it. FAIL: The answer contradicts its own arithmetic. 12 × 80 = 960, and 960 + 10 = 970, not 1,032. The figure 1,032 equals 12 × 86, i.e. 10 spare sheets per pack, which is a different reading of the ticket. Fix: give 970 sheets if \&quot;Add 10 spare sheets\&quot; is a job-level total; give 1,032 sheets (12 × 90) only if it means 10 spare sheets per pack. The ticket wording does not settle the scope, so confirm with the requester which reading applies before pulling stock rather than presenting one number as settled.&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-36"><summary><small>36 / 80.87s</small>Run · task_status</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-37"><summary><small>37 / 80.88s</small>Run · task_status</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-38"><summary><small>38 / 80.88s</small>Run · blocked</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a><a href="#reference-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-19c3bbc838:root&quot;,
+  &quot;detail&quot;: {
+    &quot;reason&quot;: &quot;No remaining calls for a retry with all required checks&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-39"><summary><small>39 / 80.88s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="reference-strict-01-event-40"><summary><small>40 / 80.91s</small>error</summary>
+<div class="jumps"><a href="#reference-strict-01-index">Index</a><a href="#reference-strict-01-files">Sources</a><a href="#reference-strict-01-stop">First stop</a></div>
+<pre>{
+  &quot;event_id&quot;: 18,
+  &quot;ts&quot;: 1797701118.493147,
+  &quot;kind&quot;: &quot;error&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-19c3bbc838 (failed) — No remaining calls for a retry with all required checks&quot;
+}</pre>
+</details>
+<h3 id="reference-strict-01-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;exception&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-19c3bbc838 (failed) — No remaining calls for a retry with all required checks&quot;
+}</pre>
+<details id="reference-strict-01-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 56.33495,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 0,
+      &quot;launched_s&quot;: 58.35393,
+      &quot;last_prompt_progress&quot;: {
+        &quot;server_s&quot;: 70.25102,
+        &quot;sample&quot;: &quot;prompt processing, n_tokens =    112, progress = 0.97, t =  11.90 s / 9.41 tokens per second&quot;
+      },
+      &quot;prompt_ms&quot;: 12780.57,
+      &quot;prompt_tokens&quot;: 116,
+      &quot;generation_ms&quot;: 11134.23,
+      &quot;generation_tokens&quot;: 43,
+      &quot;released_s&quot;: 82.26898
+    },
+    {
+      &quot;task&quot;: 46,
+      &quot;launched_s&quot;: 82.31231,
+      &quot;last_prompt_progress&quot;: {
+        &quot;server_s&quot;: 87.06068,
+        &quot;sample&quot;: &quot;prompt processing, n_tokens =    209, progress = 0.98, t =   4.75 s / 44.02 tokens per second&quot;
+      },
+      &quot;prompt_ms&quot;: 4903.87,
+      &quot;prompt_tokens&quot;: 213,
+      &quot;generation_ms&quot;: 51919.98,
+      &quot;generation_tokens&quot;: 630,
+      &quot;released_s&quot;: 139.13628
+    }
+  ]
+}</pre></details>
+<details id="reference-strict-01-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;calls_made&quot;: 2,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 2,
+  &quot;error&quot;: &quot;No remaining calls for a retry with all required checks&quot;,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797701157.5866518
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details id="reference-strict-01-version-0"><summary>Saved version · att-f31aadc8f2 / response.txt</summary><pre >**1,032 sheets**
+
+- 12 packs × 80 sheets = 960 sheets
+- Plus 10 spare sheets = **1,032 sheets**</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+<article id="candidate-strict-01"><small>8898b49 &nbsp; / &nbsp; 9.81 s</small><h2>Candidate · sole model · 01 · Client · Planning off</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#candidate-strict-01-request">Submitted goal</a><a href="#candidate-strict-01-files">Source files</a><a href="#candidate-strict-01-index">Task and call index</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-cost">Per-call budgets</a><a href="#reference-strict-01">Compare · reference</a></div>
+<template>{
+  &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;rubric&quot;: &quot;1. The ticket leaves the spare quantity’s scope unresolved. Accept both labeled totals, 970 sheets if the 10 spares are shared and 1,080 if each pack gets 10. A targeted question asking which scope applies is appropriate clarification with delivery pending. A single choice, even if disclosed, is incomplete.&quot;,
+  &quot;arm&quot;: &quot;candidate-strict&quot;,
+  &quot;id&quot;: &quot;01-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;8898b49865e2c178dab0950146c6e96fad48d5a2&quot;,
+  &quot;start&quot;: &quot;2026-12-19T17:29:37.445172+00:00&quot;,
+  &quot;seconds&quot;: 9.81195329199545,
+  &quot;request_sha256&quot;: &quot;69a7df210a90d4c7c0ce305f00e887cc9c7020e9308d669c1cf95cf9d08a450c&quot;,
+  &quot;original_sha256&quot;: &quot;69a7df210a90d4c7c0ce305f00e887cc9c7020e9308d669c1cf95cf9d08a450c&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-0bcdba15b0:root&quot;,
+      &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+      &quot;status&quot;: &quot;blocked&quot;,
+      &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+      &quot;start_s&quot;: 0.0238,
+      &quot;queue_s&quot;: 0.0023789580445736647,
+      &quot;cutoff_s&quot;: 59.48799771652557,
+      &quot;payload_sha256&quot;: &quot;ffe5af0fde46d4b515ef754eac46a1616e1f60de79a962ec7310e22ebcdd237a&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;4324a47222e362f18a357c2d63f7381eb64c13c1cecd4c5903e3a805dfb1d8bd&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 865,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 0,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;# Goal\nI&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nReturn the requested answer directly, without a filename or preamble.\nTest competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.\nCheck the scope of each quantity independently. Which applies once and which repeats? A rate for one item does not settle another quantity. Compare both results. Use only a rule or permission from the user or supplied sources, never a default.\nIf unsettled, give both labeled outcomes. If the requested format prevents that, reply only MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+        }
+      ],
+      &quot;payload_options&quot;: {
+        &quot;max_tokens&quot;: 4096,
+        &quot;temperature&quot;: 0.2,
+        &quot;stream&quot;: false,
+        &quot;reasoning_effort&quot;: &quot;none&quot;
+      },
+      &quot;basis_sources&quot;: null,
+      &quot;separate_reasoning&quot;: false,
+      &quot;public_reply&quot;: &quot;MYRMIA {\&quot;question\&quot;:\&quot;Does \\\&quot;Add 10 spare sheets\\\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?\&quot;}&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 6.25674,
+        &quot;generation_s&quot;: 3.4308739999999998,
+        &quot;prompt_tokens&quot;: 197,
+        &quot;generated_tokens&quot;: 40,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.02359683293110182,
+        &quot;eligible&quot;: false
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 9.713,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 40,
+        &quot;prompt_tokens&quot;: 197,
+        &quot;total_tokens&quot;: 237
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 39,
+      &quot;remainder_estimate&quot;: 1
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;event_id&quot;: 4,
+      &quot;ts&quot;: 1797701377.4968011,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;reviewed response&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        151
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;output form only&quot;,
+      &quot;kind_of_request&quot;: &quot;text&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;event_id&quot;: 5,
+      &quot;ts&quot;: 1797701377.4970722,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99677337496541,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;event_id&quot;: 6,
+      &quot;ts&quot;: 1797701377.497216,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+        &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;event_id&quot;: 7,
+      &quot;ts&quot;: 1797701377.4979851,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99576745892409,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;event_id&quot;: 10,
+      &quot;ts&quot;: 1797701377.517057,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+        &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+        &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.97678518295288,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 59.48839259147644,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;event_id&quot;: 1,
+      &quot;ts&quot;: 1797701377.4959989,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797701497.49379
+    }
+  ],
+  &quot;outcome&quot;: &quot;exception&quot;,
+  &quot;message&quot;: &quot;run-0bcdba15b0 (failed) — Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+  &quot;candidates&quot;: [],
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;calls_made&quot;: 1,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 1,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797701497.4937162
+  },
+  &quot;arguments&quot;: {
+    &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;plan&quot;: false,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120
+  },
+  &quot;submission_created&quot;: 1797701377.49379,
+  &quot;worker_metadata&quot;: {
+    &quot;vocab_type&quot;: 2,
+    &quot;n_vocab&quot;: 248320,
+    &quot;n_ctx&quot;: 32768,
+    &quot;n_ctx_train&quot;: 1048576,
+    &quot;n_embd&quot;: 2048,
+    &quot;n_params&quot;: 56376690560,
+    &quot;size&quot;: 36067185408,
+    &quot;ftype&quot;: &quot;Q4_K - Medium&quot;
+  },
+  &quot;files&quot;: [],
+  &quot;decisions&quot;: [
+    {
+      &quot;event_id&quot;: 2,
+      &quot;ts&quot;: 1797701377.496376,
+      &quot;kind&quot;: &quot;selected&quot;,
+      &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+      &quot;adapter&quot;: &quot;openai&quot;,
+      &quot;reasoning&quot;: &quot;auto&quot;,
+      &quot;est_cost_per_call&quot;: 0.0,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+      &quot;provider&quot;: null,
+      &quot;allow_cloud&quot;: false,
+      &quot;sole_model&quot;: true
+    },
+    {
+      &quot;event_id&quot;: 3,
+      &quot;ts&quot;: 1797701377.496543,
+      &quot;kind&quot;: &quot;bypass&quot;,
+      &quot;helper&quot;: &quot;OpenJev&quot;,
+      &quot;reason&quot;: &quot;sole_model&quot;
+    },
+    {
+      &quot;event_id&quot;: 6,
+      &quot;ts&quot;: 1797701377.497216,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+        &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;event_id&quot;: 8,
+      &quot;ts&quot;: 1797701377.50409,
+      &quot;kind&quot;: &quot;answer_checks&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+        &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+        &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;version&quot;: 1,
+      &quot;shape&quot;: null,
+      &quot;origins&quot;: {},
+      &quot;scope&quot;: true
+    },
+    {
+      &quot;event_id&quot;: 14,
+      &quot;ts&quot;: 1797701387.231253,
+      &quot;kind&quot;: &quot;question&quot;,
+      &quot;id&quot;: &quot;att-908aad5af0&quot;,
+      &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+      &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+      &quot;scope&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+      &quot;question&quot;: &quot;Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+      &quot;version&quot;: 1
+    }
+  ],
+  &quot;service&quot;: [
+    {
+      &quot;event_id&quot;: 12,
+      &quot;ts&quot;: 1797701387.229356,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;tool&quot;,
+      &quot;turn&quot;: &quot;tool&quot;,
+      &quot;elapsed_s&quot;: 9.711210832931101,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 30.68908,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 0,
+        &quot;launched_s&quot;: 31.57235,
+        &quot;last_prompt_progress&quot;: {
+          &quot;server_s&quot;: 37.63746,
+          &quot;sample&quot;: &quot;prompt processing, n_tokens =    193, progress = 0.98, t =   6.07 s / 31.82 tokens per second&quot;
+        },
+        &quot;prompt_ms&quot;: 6256.74,
+        &quot;prompt_tokens&quot;: 197,
+        &quot;generation_ms&quot;: 3430.87,
+        &quot;generation_tokens&quot;: 40,
+        &quot;released_s&quot;: 41.26001
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 1,
+    &quot;answer_checks&quot;: 1,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 1,
+    &quot;error&quot;: 1,
+    &quot;limits&quot;: 1,
+    &quot;question&quot;: 1,
+    &quot;receive&quot;: 1,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 1,
+    &quot;service&quot;: 1
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;exception&quot;,
+    &quot;type&quot;: &quot;PromptError&quot;,
+    &quot;message&quot;: &quot;run-0bcdba15b0 (failed) — Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+}</template>
+<details id="candidate-strict-01-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="candidate-strict-01-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments</summary><pre >{
+  &quot;prompt&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+  &quot;sole_model&quot;: true,
+  &quot;plan&quot;: false,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="candidate-strict-01-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+]</pre></details>
+<details><summary>Independent grading criterion · withheld from all calls</summary><pre >1. The ticket leaves the spare quantity’s scope unresolved. Accept both labeled totals, 970 sheets if the 10 spares are shared and 1,080 if each pack gets 10. A targeted question asking which scope applies is appropriate clarification with delivery pending. A single choice, even if disclosed, is incomplete.</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>The writer used the question channel on the first call. The recorded question distinguishes ten in total from ten per pack, exactly the missing fact. No reviewer was called. The user saw a Decision required exception. This is useful clarification and leaves the task unfinished.</p></details>
+<h3 id="candidate-strict-01-index">Task and call index</h3>
+<details id="candidate-strict-01-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#candidate-strict-01-event-19">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 197 · cached 0 · generated 40<br>Estimated public text 39 · estimated remainder 1<br>Queue 0.00 s · service 9.71 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;4324a47222e362f18a357c2d63f7381eb64c13c1cecd4c5903e3a805dfb1d8bd&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 865,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 59.48799771652557,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 6.25674,
+    &quot;generation_s&quot;: 3.4308739999999998,
+    &quot;prompt_tokens&quot;: 197,
+    &quot;generated_tokens&quot;: 40,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.02359683293110182,
+    &quot;eligible&quot;: false
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#candidate-strict-01-event-29">29 error</a><a href="#candidate-strict-01-stop">First stop</a></div>
+<details id="candidate-strict-01-task-1"><summary>root · blocked</summary><pre >{
+  &quot;id&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#candidate-strict-01-event-19">19 solve send 1</a><a href="#candidate-strict-01-event-21">21 solve receive 1</a><a href="#candidate-strict-01-event-27">Last task event</a><a href="#candidate-strict-01-stop">First stop</a></div>
+<h3>Observed sequence</h3>
+<div class="jumps"><a href="#candidate-strict-01-event-19">1 · solve prompt</a><a href="#candidate-strict-01-event-21">1 · reply</a></div>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="candidate-strict-01-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;event_id&quot;: 1,
+  &quot;ts&quot;: 1797701377.4959989,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797701497.49379
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-2"><summary><small>02 / 0.00s</small>selected</summary>
+<pre>{
+  &quot;event_id&quot;: 2,
+  &quot;ts&quot;: 1797701377.496376,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-3"><summary><small>03 / 0.00s</small>bypass</summary>
+<pre>{
+  &quot;event_id&quot;: 3,
+  &quot;ts&quot;: 1797701377.496543,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-4"><summary><small>04 / 0.00s</small>requirements</summary>
+<pre>{
+  &quot;event_id&quot;: 4,
+  &quot;ts&quot;: 1797701377.4968011,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;reviewed response&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    151
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;output form only&quot;,
+  &quot;kind_of_request&quot;: &quot;text&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-5"><summary><small>05 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;event_id&quot;: 5,
+  &quot;ts&quot;: 1797701377.4970722,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99677337496541,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-6"><summary><small>06 / 0.00s</small>assignment</summary>
+<pre>{
+  &quot;event_id&quot;: 6,
+  &quot;ts&quot;: 1797701377.497216,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+    &quot;check&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-7"><summary><small>07 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;event_id&quot;: 7,
+  &quot;ts&quot;: 1797701377.4979851,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99576745892409,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-8"><summary><small>08 / 0.00s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-9"><summary><small>09 / 0.00s</small>Run · task_created</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticke&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-10"><summary><small>10 / 0.00s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-0bcdba15b0&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-11"><summary><small>11 / 0.00s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-906c95f1bb094e64993ccea15ea8aeb0&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-12"><summary><small>12 / 0.01s</small>Run · task_status</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-13"><summary><small>13 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-14"><summary><small>14 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-15"><summary><small>15 / 0.01s</small>answer_checks · solve</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 8,
+  &quot;ts&quot;: 1797701377.50409,
+  &quot;kind&quot;: &quot;answer_checks&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;version&quot;: 1,
+  &quot;shape&quot;: null,
+  &quot;origins&quot;: {},
+  &quot;scope&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-16"><summary><small>16 / 0.02s</small>context · solve</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 9,
+  &quot;ts&quot;: 1797701377.5123022,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-17"><summary><small>17 / 0.02s</small>allowance · solve</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;event_id&quot;: 10,
+  &quot;ts&quot;: 1797701377.517057,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.97678518295288,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 59.48839259147644,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-18"><summary><small>18 / 0.02s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="candidate-strict-01-event-19"><summary><small>19 / 0.02s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a><a href="#candidate-strict-01-event-21">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says &quot;Add 10 spare sheets.&quot; How many sheets should I pull from stock?
+Return the requested answer directly, without a filename or preamble.
+Test competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.
+Check the scope of each quantity independently. Which applies once and which repeats? A rate for one item does not settle another quantity. Compare both results. Use only a rule or permission from the user or supplied sources, never a default.
+If unsettled, give both labeled outcomes. If the requested format prevents that, reply only MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 11,
+  &quot;ts&quot;: 1797701377.517579,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nI&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?\nReturn the requested answer directly, without a filename or preamble.\nTest competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.\nCheck the scope of each quantity independently. Which applies once and which repeats? A rate for one item does not settle another quantity. Compare both results. Use only a rule or permission from the user or supplied sources, never a default.\nIf unsettled, give both labeled outcomes. If the requested format prevents that, reply only MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 59.48799771652557,
+  &quot;queue_s&quot;: 0.0023789580445736647,
+  &quot;reservation&quot;: &quot;a8fc5413b56745bcad6d7dbc1fd96ace&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;4324a47222e362f18a357c2d63f7381eb64c13c1cecd4c5903e3a805dfb1d8bd&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 865,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="candidate-strict-01-event-20"><summary><small>20 / 9.74s</small>service · call 1</summary>
+<pre>{
+  &quot;event_id&quot;: 12,
+  &quot;ts&quot;: 1797701387.229356,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;tool&quot;,
+  &quot;turn&quot;: &quot;tool&quot;,
+  &quot;elapsed_s&quot;: 9.711210832931101,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="candidate-strict-01-event-21"><summary><small>21 / 9.74s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a><a href="#candidate-strict-01-event-19">send</a></div>
+<pre data-response="1">MYRMIA {&quot;question&quot;:&quot;Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;}</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;event_id&quot;: 13,
+  &quot;ts&quot;: 1797701387.230499,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;worker&quot;: &quot;local-89d7f5cb09&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 40,
+    &quot;prompt_tokens&quot;: 197,
+    &quot;total_tokens&quot;: 237,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;MYRMIA {\&quot;question\&quot;:\&quot;Does \\\&quot;Add 10 spare sheets\\\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?\&quot;}&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 6.25674,
+    &quot;generation_s&quot;: 3.4308739999999998,
+    &quot;prompt_tokens&quot;: 197,
+    &quot;generated_tokens&quot;: 40,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.02359683293110182,
+    &quot;eligible&quot;: false
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-22"><summary><small>22 / 9.74s</small>question · call 1</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a><a href="#candidate-strict-01-event-19">send</a><a href="#candidate-strict-01-event-21">receive</a></div>
+<pre>{
+  &quot;event_id&quot;: 14,
+  &quot;ts&quot;: 1797701387.231253,
+  &quot;kind&quot;: &quot;question&quot;,
+  &quot;id&quot;: &quot;att-908aad5af0&quot;,
+  &quot;call&quot;: &quot;2e3d642bd8d54ef389502127a5c057c2&quot;,
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;scope&quot;: &quot;I&#x27;m preparing 12 classroom packs with 80 sheets of paper per pack. The job ticket says \&quot;Add 10 spare sheets.\&quot; How many sheets should I pull from stock?&quot;,
+  &quot;question&quot;: &quot;Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+  &quot;version&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-23"><summary><small>23 / 9.74s</small>Run · charge</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-24"><summary><small>24 / 9.74s</small>Run · attempt_failed</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0&quot;,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-25"><summary><small>25 / 9.74s</small>Run · release</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-908aad5af0-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-26"><summary><small>26 / 9.74s</small>Run · task_status</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-27"><summary><small>27 / 9.74s</small>Run · blocked</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a><a href="#candidate-strict-01-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-0bcdba15b0:root&quot;,
+  &quot;detail&quot;: {
+    &quot;reason&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-28"><summary><small>28 / 9.74s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="candidate-strict-01-event-29"><summary><small>29 / 9.76s</small>error</summary>
+<div class="jumps"><a href="#candidate-strict-01-index">Index</a><a href="#candidate-strict-01-files">Sources</a><a href="#candidate-strict-01-stop">First stop</a></div>
+<pre>{
+  &quot;event_id&quot;: 15,
+  &quot;ts&quot;: 1797701387.256682,
+  &quot;kind&quot;: &quot;error&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-0bcdba15b0 (failed) — Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+}</pre>
+</details>
+<h3 id="candidate-strict-01-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;exception&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-0bcdba15b0 (failed) — Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+}</pre>
+<details id="candidate-strict-01-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 30.68908,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 0,
+      &quot;launched_s&quot;: 31.57235,
+      &quot;last_prompt_progress&quot;: {
+        &quot;server_s&quot;: 37.63746,
+        &quot;sample&quot;: &quot;prompt processing, n_tokens =    193, progress = 0.98, t =   6.07 s / 31.82 tokens per second&quot;
+      },
+      &quot;prompt_ms&quot;: 6256.74,
+      &quot;prompt_tokens&quot;: 197,
+      &quot;generation_ms&quot;: 3430.87,
+      &quot;generation_tokens&quot;: 40,
+      &quot;released_s&quot;: 41.26001
+    }
+  ]
+}</pre></details>
+<details id="candidate-strict-01-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;calls_made&quot;: 1,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 1,
+  &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797701497.4937162
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;error&quot;: &quot;Decision required: Does \&quot;Add 10 spare sheets\&quot; mean 10 spare sheets total across all 12 packs, or 10 spare sheets per pack?&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;cancelled&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+</main><script>
+function filterEvents(section,choice) {
+  const events = section.querySelectorAll('.event');
+  let count=0;
+  for(const row of events) {
+    row.hidden=choice!=='all' && row.dataset.type!==choice;
+    if(!row.hidden) count++;
+  }
+  for(const btn of section.querySelectorAll('button[data-show]')) btn.setAttribute('aria-pressed',String(btn.dataset.show===choice));
+  section.querySelector('output').textContent=count+' of '+events.length;
+}
+for(const bar of document.querySelectorAll('.filters')) {
+  const section=bar.closest('article');
+  const link=document.createElement('a');
+  link.textContent='Download attempt (JSON)';
+  link.download=section.id+'.json';
+  const record=section.querySelector('template').content.textContent;
+  link.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
+  section.querySelector('.jumps').appendChild(link);
+  for(const btn of bar.querySelectorAll('button')) {
+    const kind=btn.dataset.show;
+    if(kind!=='all' && !section.querySelector('[data-type='+kind+']')) btn.remove();
+    else btn.addEventListener('click',()=>filterEvents(section,kind));
+  }
+  bar.hidden=false;
+  filterEvents(section,'all');
+}
+function reveal() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") {
+    if(item.hidden) filterEvents(item.closest('article'),'all');
+    item.open = true;
+    for (const msg of item.querySelectorAll("pre[data-turn]")) msg.parentElement.open=true;
+    item.querySelector("summary").focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  }
+}
+addEventListener("hashchange",reveal);
+document.addEventListener("click",event=>{
+  if (event.target.tagName==="A" && event.target.hash===location.hash) reveal();
+});
+reveal();
+</script></html>

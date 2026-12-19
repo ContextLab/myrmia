@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+The [whole-answer study](answer-results/README.md) compares two builds on four matched requests under the [reviewed plan](answer-checks.md). Each delivered one fully supported answer. Follow the [file example](answer-results/clock04.html) from user prompt to correct draft and failed verification.
+
 The [first-pass study](first-results/README.md) covers ten original requests and long-reply warnings. A [separate follow-up](literal-results/README.md) checks the revised verdict instructions on three new requests.
 
 The [call timing and repair study](phase-results/README.md) tests separate forecasts and checks how earlier objections reach the next reviewer.

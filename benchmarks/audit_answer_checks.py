@@ -1,0 +1,103 @@
+"""Audit public matched call records offline. No inference or access to original state."""
+
+import hashlib
+import json
+import re
+from html import unescape
+from pathlib import Path
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def audit(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    evidence = data["preflight"]
+    rows = data["records"]
+    reference, candidate = rows[:4], rows[4:]
+    assert len(reference) == len(candidate) == 4
+    assert evidence["build"] != evidence["reference"]
+    assert (
+        digest("".join(r["prompt"] + "\n" for r in reference)) == evidence["sha256"]["timing.txt"]
+    )
+    assert (
+        digest("".join(r["rubric"] + "\n" for r in reference) + data["scoring"] + "\n")
+        == evidence["sha256"]["dev/criteria.txt"]
+    )
+    seen = set()
+    for i, (before, after) in enumerate(zip(reference, candidate), 1):
+        page = (path.parent / f"clock{i:02}.html").read_text(encoding="utf-8")
+        assert [
+            unescape(text) for text in re.findall(r"<blockquote>(.*?)</blockquote>", page, re.S)
+        ] == [before["prompt"]]
+        downloads = re.findall(r"<template>(.*?)</template>", page, re.S)
+        assert [json.loads(unescape(text)) for text in downloads] == [before, after]
+        for key in ("prompt", "rubric", "id", "files", "worker_metadata"):
+            assert before[key] == after[key], (i, key)
+        for label, row in (("reference", before), ("candidate", after)):
+            assert row["build"] == evidence["reference" if label == "reference" else "build"]
+            assert row["arm"] == label + "-strict"
+            frozen = data["frozen"][row["arm"]]
+            assert frozen["order"][i - 1] == row["id"]
+            assert frozen["observers"]["timing.py"] == evidence["sha256"]["dev/timing.py"]
+            assert row["outcome"] == row["first_stop"]["status"]
+            args = row["arguments"]
+            assert row["prompt"] == args["prompt"]
+            assert digest(row["prompt"]) == row["request_sha256"] == row["original_sha256"]
+            assert args["sole_model"] and row["sole_model"]
+            assert args.get("plan", True) == (i > 2)
+            assert args.get("deadline", "10m") == (120 if i <= 2 else "10m")
+            assert args.get("max_calls", 16) == (2 if i <= 2 else 16)
+            assert set(args.get("files", {})) == {file["path"] for file in row["files"]}
+            assert len(row["files"]) == int(i == 4)
+            for file in row["files"]:
+                assert (
+                    digest(args["files"][file["path"]])
+                    == file["sha256"]
+                    == evidence["sha256"][file["path"]]
+                )
+            (limits,) = row["limits"]
+            assert limits["calls"] == (2 if i <= 2 else 16)
+            assert limits["deadline"] - row["submission_created"] == (120 if i <= 2 else 600)
+            calls = row["calls"]
+            assert len(calls) == row["event_counts"].get("send", 0) <= args.get("max_calls", 16)
+            assert sum("public_reply" in c for c in calls) == row["event_counts"].get("receive", 0)
+            for call in calls:
+                assert call["call_id"] not in seen and call["messages"]
+                seen.add(call["call_id"])
+                assert call["model"] == "Qwen4-35B-A3B-Q4_K_M.gguf"
+                payload = dict(
+                    model=call["model"], messages=call["messages"], **call["payload_options"]
+                )
+                assert (
+                    digest(json.dumps(payload, indent=2, ensure_ascii=False))
+                    == call["payload_sha256"]
+                )
+                assert (
+                    call["combined_request"]
+                    == payload["max_tokens"]
+                    == call["generation"]["combined_limit"]
+                )
+                if "public_reply" in call:
+                    assert call["identity"] == "match" and call["reported"] == call["model"]
+                    assert call["estimated_usd"] == 0
+                    usage = call["usage"]
+                    assert (
+                        usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"]
+                    )
+                    assert (
+                        call["visible_estimate"] + call["remainder_estimate"]
+                        == usage["completion_tokens"]
+                    )
+            if row["outcome"] == "returned":
+                assert row["reopened"] and row["returned"] == row["first_stop"]["text"]
+                assert digest(row["returned"]) in {x["sha256"] for x in row["candidates"]}
+            print(i, label, row["outcome"], " ".join(call["role"] for call in calls))
+    print(len(rows), "starts,", len(seen), "sends checked")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
+    audit(Path(__file__).resolve().parents[1] / "plans/allocation/answer-results/observations.json")
