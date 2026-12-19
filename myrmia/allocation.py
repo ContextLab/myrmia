@@ -81,8 +81,8 @@ def _classify(goal, files, names, required):
 
         # A file named as an explicit exclusion is not a request to read it.
         # Keep other instructions intact, including separate binary requests.
-        if project.exclusive(files, goal):
-            goal = project.without_exclusions(goal)
+        original = goal
+        goal = project.without_exclusions(goal)
         content = re.search(
             r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
             goal,
@@ -95,12 +95,24 @@ def _classify(goal, files, names, required):
             r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha256)\b",
             goal,
         )
-        advice = re.search(
-            r"(?i)\b(?:how (?:do|can|would|should) (?:i|we)|how to|ignore|exclude|without reading)\b",
+        advice = re.search(r"(?i)\b(?:how (?:do|can|would|should) (?:i|we)|how to)\b", goal)
+        entire = re.search(
+            r"(?i)\b(?:all|every|each|these)\s+(?:(?:of|the|attached|uploaded|provided|input|project|source)\s+)*(?:files?|documents?|attachments?)\b",
             goal,
         )
+        # Excluding every unreadable attachment still permits a text-only summary.
+        if entire and goal != original:
+            excluded = [
+                f
+                for f in unreadable
+                if f.get("path")
+                and f["path"].casefold() in original.casefold()
+                and f["path"].casefold() not in goal.casefold()
+            ]
+            if len(excluded) == len(unreadable):
+                entire = None
         if (
-            (explicit or mentioned or (len(unreadable) == len(files) and content))
+            (explicit or mentioned or ((entire or len(unreadable) == len(files)) and content))
             and not advice
             and (not metadata or content)
         ):

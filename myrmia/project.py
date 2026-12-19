@@ -189,7 +189,11 @@ _EXCLUSION = re.compile(
 
 def without_exclusions(text):
     return "\n".join(
-        _EXCLUSION.split(clause, maxsplit=1)[0] for clause in re.split(r"[.!?;](?=\s|$)|\n", text)
+        _EXCLUSION.split(clause, maxsplit=1)[0]
+        for clause in re.split(
+            r"(?i)[.!?;](?=\s|$)|\n|,\s+|\band\s+(?=(?:read|summari[sz]e|compare|extract|review|analy[sz]e|describe|interpret|explain|transcribe)\b)",
+            text,
+        )
     )
 
 

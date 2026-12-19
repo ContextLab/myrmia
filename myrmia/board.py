@@ -138,6 +138,16 @@ def needs_write(body, files, name, options=None):
     return write
 
 
+def check_assignments(parts, files):
+    if not any(not f["text"] for f in files):
+        return
+    for part in parts or ():
+        if isinstance(part, dict) and isinstance(part.get("goal"), str):
+            kind, output, *_ = allocation.outputs(part["goal"], files, check=part.get("check"))
+            if kind == "binary":
+                raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
+
+
 def output_name(body, files):
     """Resolve the primary output before pricing a draft, preview or accepted job."""
     goal = body["goal"]
@@ -149,6 +159,9 @@ def output_name(body, files):
         body.get("instructions"),
         None if body.get("mode") == "exact" else body.get("check"),
     )
+    if kind == "binary":
+        raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
+    check_assignments(body.get("subtasks"), files)
     if problem := allocation.patch_conflict(required):
         raise ValueError(problem)
     if extra := body.get("instructions"):
@@ -304,6 +317,8 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
         if not isinstance(subtasks, list) or len(subtasks) > 12:
             raise ValueError("Provide up to 12 subtasks")
         if subtasks:
+            if session:
+                check_assignments(subtasks, session.files)
             minimum = resources.minimum(parts=len(subtasks), exact=bool(plan))
             if not preview and calls is not None and calls < minimum:
                 raise ValueError(f"Allow at least {minimum} calls for all tasks and checks")
@@ -541,6 +556,7 @@ def draft(controller, body, *, directory=None):
             try:
                 proposal = dict(
                     body,
+                    subtasks=body.get("subtasks", result["subtasks"]),
                     instructions=body.get("instructions", result.get("instructions")),
                     check=body.get("check") or result.get("check"),
                 )

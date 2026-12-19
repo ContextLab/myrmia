@@ -2507,6 +2507,51 @@ with Client(sys.argv[1]) as client:
         self.assertIs(check["passed"], False)
         self.assertTrue(run.file(check["check"]).read_text().startswith("FAIL\n"))
 
+    def test_mixed_unreadable_sources(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "mixed"
+        folder.mkdir()
+        (folder / "findings.pdf").write_bytes(b"%PDF-1.7\xff\x00")
+        (folder / "notes.txt").write_text("notes")
+        for goal in (
+            "Summarize findings.pdf and ignore notes.txt.",
+            "Ignore notes.txt and read findings.pdf.",
+            "Summarize all attached files.",
+            "Read every document in the folder.",
+        ):
+            job = Job(goal, self.worker, "Check", project=folder)
+            for method in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "binary"):
+                    method(job)
+            with self.assertRaisesRegex(ValueError, "binary"):
+                self.client.draft(goal, self.worker, project=folder)
+            with self.assertRaisesRegex(ValueError, "binary"):
+                self.client.submit_prompt(goal, worker=self.worker, project=folder, max_calls=2)
+        for method in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "binary"):
+                method(
+                    Job(
+                        "Answer in plain text.",
+                        self.worker,
+                        "Check",
+                        project=folder,
+                        max_calls=4,
+                        subtasks=[dict(goal="Summarize findings.pdf.", check="Accurate")],
+                    )
+                )
+        self.post.assert_not_called()
+        for goal in (
+            "Ignore findings.pdf. Summarize notes.txt.",
+            "Summarize notes.txt and ignore findings.pdf.",
+            "List the names and sizes of all files.",
+            "How do I summarize a PDF?",
+        ):
+            self.post.side_effect = [reply("Notes"), reply("PASS")]
+            self.assertEqual(
+                self.client.ask(goal, worker=self.worker, project=folder, max_calls=2), "Notes"
+            )
+
     def test_unreadable_sources_and_revisions(self):
         folder = self.root.parent / "pdf"
         folder.mkdir()
