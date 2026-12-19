@@ -181,6 +181,8 @@ class Controller:
         for att in attempts:
             if att["status"] == st.ATTEMPT_DISPATCHED:
                 receipt = self.store.get_receipt(att["id"])
+                if receipt is None:
+                    self._save_partial(att)
                 if self.store.get_task(att["task_id"])["status"] == st.TASK_HALTED:
                     self.store.mark_late(att["id"])
                     self.store.charge(att["id"], att["est_cost"])
@@ -1062,10 +1064,43 @@ class Controller:
             or (run["deadline"] and self.store.remaining_time(rid) <= 0)
         )
 
+    def _save_partial(self, att):
+        """Expose a recorded workspace write once, independently of settlement."""
+        from . import submission
+
+        rid, tid, aid = att["run_id"], att["task_id"], att["id"]
+        if att["kind"] == "verify":
+            return
+        session = submission.load(self.store, rid)
+        if not session or not any(
+            e["data"].get("role", {}).get("attempt") == aid
+            and str(e["data"].get("content", "")).startswith("wrote ")
+            for e in session.events("tool_result")
+        ):
+            return
+        with self.store.atomic():
+            if any(
+                e["type"] == "artifact_version" and json.loads(e["detail"]).get("attempt") == aid
+                for e in self.store.list_events(rid, limit=-1)
+            ):
+                return
+            task = self.store.get_task(tid)
+            try:
+                paths = artifacts.save_version(self._run_dir(rid), task, aid, "")
+            except OSError as exc:
+                self.store.log_event(
+                    rid, tid, "partial_save_failed", dict(attempt=aid, error=str(exc))
+                )
+                return
+            self.store.log_event(
+                rid, tid, "artifact_version", dict(attempt=aid, files=paths, partial=True)
+            )
+
     def _attempt_crashed(self, attempt_id, error):
         att = self.store.get_attempt(attempt_id)
         if att is None:
             return
+        self._save_partial(att)
         self.store.mark_attempt_failed(attempt_id, error)
         task = self.store.get_task(att["task_id"])
         run = self.store.get_run(att["run_id"])
@@ -1085,7 +1120,10 @@ class Controller:
         if run is None or task is None:
             return
 
-        if self._closed(run["id"], task["id"]):
+        closed = self._closed(run["id"], task["id"])
+        if closed or not result or not result.ok:
+            self._save_partial(att)
+        if closed:
             # Terminal run (halted/failed): a late return is real spend but is
             # never merged into the run.
             self.store.store_receipt(
@@ -1166,22 +1204,6 @@ class Controller:
                     return
         if result is None or not result.ok:
             error = result.error if result else "worker produced no result"
-            if self.store.has_submission(run["id"]):
-                from . import submission
-
-                session = submission.load(self.store, run["id"])
-                if any(
-                    e["data"].get("role", {}).get("attempt") == attempt_id
-                    and str(e["data"].get("content", "")).startswith("wrote ")
-                    for e in session.events("tool_result")
-                ):
-                    paths = artifacts.save_version(self._run_dir(run["id"]), task, attempt_id, "")
-                    self.store.log_event(
-                        run["id"],
-                        task["id"],
-                        "artifact_version",
-                        dict(attempt=attempt_id, files=paths, partial=True),
-                    )
             self.store.mark_attempt_failed(attempt_id, error)
             self.store.release(attempt_id + "-review")
             if result and result.meta.get("retryable") is False:

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import re
 import tempfile
 import threading
 from functools import partial
@@ -179,7 +180,12 @@ def output_name(body, files):
                 )
     if not name and "patch" in required:
         name = "changes.patch"
-    if not name and kind == "text" and body.get("files"):
+    plain = re.search(
+        r"(?i)\b(?:(?:in|as|return|output|give me) (?:plain[- ])?text|text[- ]only|"
+        r"plain[- ]text (?:answer|reply|response)|(?:answer|respond|reply) directly)\b",
+        goal + "\n" + (body.get("check") or ""),
+    )
+    if not name and ((kind == "text" and body.get("files")) or (plain and not required)):
         name = "response.txt"
     if name:
         allocation.check_source_output(

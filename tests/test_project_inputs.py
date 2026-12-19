@@ -435,6 +435,69 @@ class ProjectTests(unittest.TestCase):
             [(r, 16384) for r in ("draft", "solve", "verify")],
         )
 
+    def test_plain_text_job(self):
+        from myrmia import Job
+
+        for project_dir in (None, self.selection_folder()):
+            self.post.reset_mock()
+            self.post.side_effect = [reply("2"), reply("PASS")]
+            job = Job(
+                "Answer in plain text. What is 1 + 1?",
+                self.worker,
+                "reply 2",
+                project=project_dir,
+                max_calls=2,
+            )
+            self.assertEqual(self.client.preview(job)["minimum"], 2)
+            run = self.client.submit(job).wait(4)
+            self.assertEqual(run.artifacts()[0].read_text(), "2")
+            payload = self.post.call_args_list[0].args[1]
+            self.assertFalse(payload.get("tools"))
+            self.assertNotIn("Use relative paths to write", str(payload))
+
+    def test_interrupted_writer_partial(self):
+        import subprocess
+        import sys
+
+        self.client.close()
+        code = """
+import json, os, sys
+from pathlib import Path
+from unittest.mock import patch
+from myrmia import Client, Job
+from tests.test_models import reply
+with Client(sys.argv[1]) as client:
+    client._controller.capacity.directory = Path(sys.argv[1]) / "leases"
+    worker = client.add_worker("mock",endpoint="http://127.0.0.1:18543/v1")
+    args=json.dumps(dict(path="app.py",content="print(2)"))
+    tool=dict(id="write",type="function",function=dict(name="write_file",arguments=args))
+    def send(*args, **kwargs):
+        if post.call_count==1:
+            return reply(tools=[tool])
+        if sys.argv[2]=="crash":
+            os._exit(45)
+        run.halt()
+        return reply(None)
+    with patch("myrmia.workers.openai_compat._post_json",side_effect=send) as post, patch("myrmia.documents._get_json",return_value={}):
+        run=client.submit(Job("Build an app",worker,"prints 2",max_calls=3))
+        run.wait(5)
+"""
+        for mode in ("crash", "halt"):
+            state = self.root.parent / mode
+            process = subprocess.run([sys.executable, "-c", code, str(state), mode], timeout=12)
+            self.assertEqual(process.returncode, 45 if mode == "crash" else 0)
+            for _ in range(2):
+                with Client(state, repair_limit=0) as client:
+                    run = client.run(client.submissions()[0]["run_id"]).wait(4)
+                    self.assertEqual(run.status, "failed" if mode == "crash" else "halted")
+                    self.assertFalse(run.artifacts())
+                    self.assertEqual(
+                        [(p.name, p.read_text()) for p in run.candidates()],
+                        [("app.py", "print(2)")],
+                    )
+                    self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
+                    self.post.assert_not_called()
+
     def test_final_write_has_a_result_even_when_next_call_is_denied(self):
         from myrmia import Job
 
