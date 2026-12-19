@@ -99,11 +99,22 @@ class ClockTests(unittest.TestCase):
 
             def answer(*args, **kwargs):
                 time.sleep(0.043)
-                return response('PASS "June"' if "acceptance checker" in str(args) else "June")
+                # A slow synthetic decode makes the full cap too long even with
+                # ample wall time for both mock calls.
+                data = response('PASS "June"' if "acceptance checker" in str(args) else "June")
+                data["timings"]["predicted_n"] = data["usage"]["completion_tokens"] = 1
+                return data
+
+            original = phases.Observer.start
+            before = {}
+
+            def capture(observer, send):
+                before[send["call"]] = send["timeout_s"]
+                original(observer, send)
 
             def observed():
                 run = client.submit_prompt(
-                    "Name month 6.", worker=wid, plan=False, max_calls=2, deadline=2
+                    "Name month 6.", worker=wid, plan=False, max_calls=2, deadline=20
                 ).wait(5)
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
                 self.assertEqual(run.snapshot()["run"]["budget_charged"], 0)
@@ -113,6 +124,7 @@ class ClockTests(unittest.TestCase):
                 return sends
 
             with (
+                patch.object(phases.Observer, "start", capture),
                 patch.object(client._store, "transport_slot", return_value=nullcontext()),
                 patch("myrmia.documents._get_json", return_value={}),
                 patch("myrmia.workers.openai_compat._post_json", side_effect=answer),
@@ -126,7 +138,7 @@ class ClockTests(unittest.TestCase):
                     self.assertTrue(a["phase_forecast"]["length"]["cap_exceeds"])
                     self.assertNotIn("phase_forecast", b)
                     self.assertEqual(a["payload"], b["payload"])
-                    self.assertAlmostEqual(a["timeout_s"], b["timeout_s"], delta=0.2)
+                    self.assertEqual(a["timeout_s"], before[a["call"]])
 
     def test_timeout_cache_restart_and_identity(self):
         import time

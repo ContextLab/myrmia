@@ -2850,6 +2850,8 @@ with Client(sys.argv[1]) as client:
         self.assertNotIn("BETAMARKER", str(self.post.call_args))
 
     def test_cold_multislot(self):
+        import threading
+
         from myrmia import Job
 
         with Client(self.root.parent / "multislot", service_slots=2) as client:
@@ -2868,11 +2870,31 @@ with Client(sys.argv[1]) as client:
                 client.ask("Say Bravo", worker=wid, deadline=4, plan=False, max_calls=2)
             b = client.submit_prompt("Say Bravo", worker=wid, deadline=4, max_calls=3)
             self.post.assert_not_called()
-            self.post.side_effect = lambda url, payload, **kw: reply(
-                "PASS" if "acceptance checker" in str(payload) else "answer"
-            )
-            self.assertEqual(b.wait(4).status, "completed")
-            self.assertEqual(a.status, "completed")
+            occupied = threading.Barrier(3, timeout=2)
+            release = threading.Event()
+
+            def send(url, payload, **kw):
+                if not release.is_set():
+                    occupied.wait()
+                    self.assertTrue(release.wait(2))
+                return reply("PASS" if "acceptance checker" in str(payload) else "answer")
+
+            self.post.side_effect = send
+            try:
+                client._controller.tick()
+                occupied.wait()
+                self.assertEqual(self.post.call_count, 2)
+                self.assertFalse(client._store.list_attempts(b.id))
+            finally:
+                release.set()
+
+            # Bravo can finish in a spare slot while Alpha still needs integration.
+            for run, calls in ((b, 2), (a, 6)):
+                self.assertEqual(run.wait(4).status, "completed", run.snapshot()["run"])
+                self.assertEqual([f.read_text() for f in run.artifacts()], ["answer"])
+                row = run.snapshot()["run"]
+                self.assertEqual((row["calls_made"], row["calls_reserved"]), (calls, calls))
+                self.assertEqual((row["budget_charged"], row["budget_reserved"]), (0, 0))
 
     def test_cold_queue(self):
         self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("Bravo"), reply("PASS")]
