@@ -437,6 +437,7 @@ class Store:
             return self._conn.execute(
                 """
                 SELECT COUNT(*) FROM attempts WHERE task_id=? AND (? IS NULL OR kind=?)
+                AND status NOT IN ('reserved','cancelled')
                 AND (? = 0 OR (status='failed' AND started_at IS NOT NULL))
                 AND created_at >= COALESCE((SELECT MAX(ts) FROM events WHERE task_id=? AND type='continued'),0)
                 """,
@@ -1166,6 +1167,20 @@ class Store:
         return True
 
     # -- attempts / receipts ----------------------------------------------------
+    def pending_repair(self, tid):
+        """Recover the instruction claimed by a running task before any send."""
+        with self._lock:
+            rows = self._conn.execute(
+                """SELECT detail FROM events WHERE task_id=? AND type='task_status'
+                   ORDER BY id DESC LIMIT 2""",
+                (tid,),
+            ).fetchall()
+        if len(rows) == 2:
+            current, previous = (json.loads(r[0]) for r in rows)
+            if current["status"] == TASK_RUNNING and previous["status"] == TASK_REPAIR:
+                return previous.get("error") or ""
+        return None
+
     def current_producer(self, tid):
         """The latest producer reserved since this task entered its current execution."""
         with self._lock:

@@ -240,7 +240,14 @@ class Controller:
                             "Interrupted during verification. No verified result is available.",
                         )
                     else:
-                        self.store.set_task_status(task["id"], st.TASK_READY)
+                        feedback = None
+                        if not producer or producer["status"] == st.ATTEMPT_CANCELLED:
+                            feedback = self.store.pending_repair(task["id"])
+                        self.store.set_task_status(
+                            task["id"],
+                            st.TASK_REPAIR if feedback is not None else st.TASK_READY,
+                            feedback,
+                        )
 
     def _restore_browser_test(self, task, run):
         """A retest or relink owns a saved version and must never start a new writer."""

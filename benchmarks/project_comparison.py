@@ -37,8 +37,8 @@ def direct(client, worker, goal, folder, *, calls=16, seconds=600):
     ) as session:
         session.limits(*board.limits(dict(max_calls=calls, deadline=seconds)))
         selected = board.selected_worker(client._controller, dict(worker=worker))
-        session.select(selected, False, True)
         session.capture(project.directory(folder, client._store.state_dir))
+        session.select(selected, False, True)
         session.minimum = 0
         req = WorkerRequest(
             prompt=goal, system=DIRECT, timeout_s=min(600, seconds), max_output_tokens=4096

@@ -475,6 +475,57 @@ class ProjectTests(unittest.TestCase):
             self.assertFalse(payload.get("tools"))
             self.assertNotIn("Use relative paths to write", str(payload))
 
+    def test_restart_before_repair(self):
+        import subprocess
+        import sys
+
+        self.client.close()
+        code = """
+import os,sys
+from unittest.mock import patch
+from myrmia import Client
+from tests.test_models import reply
+client=Client(sys.argv[1],repair_limit=1)
+controller=client._controller
+worker=client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+stage=sys.argv[2]
+original=getattr(controller,stage)
+def interrupt(*args):
+    kind=args[2] if stage=="_dispatch" else args[1].meta["kind"]
+    if kind=="repair":
+        os._exit(47)
+    return original(*args)
+setattr(controller,stage,interrupt)
+with patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("bad"),reply("FAIL Must include UNIQUE_FEEDBACK")]),patch("myrmia.documents._get_json",return_value={}):
+    client.submit_prompt("Say A",worker=worker,plan=False,max_calls=4,deadline=60).wait(5)
+"""
+        for stage in ("_dispatch", "_execute"):
+            state = self.root.parent / stage
+            process = subprocess.run([sys.executable, "-c", code, str(state), stage], timeout=12)
+            self.assertEqual(process.returncode, 47)
+            self.post.reset_mock()
+            self.post.side_effect = [reply("A"), reply("PASS")]
+            with Client(state, repair_limit=1) as client:
+                run = client.run(client.submissions()[0]["run_id"]).wait(5)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(run.snapshot()["run"]["calls_made"], 4)
+                self.assertEqual(self.post.call_count, 2)
+                self.assertIn("UNIQUE_FEEDBACK", str(self.post.call_args_list[0]))
+                self.assertEqual(
+                    client._store.attempts_since_continue(
+                        run.snapshot()["run"]["root_task_id"], "repair"
+                    ),
+                    1,
+                )
+                self.assertEqual(
+                    [
+                        e["data"]["role"]["kind"]
+                        for e in run.submission_trace()["events"]
+                        if e["kind"] == "send"
+                    ],
+                    ["solve", "verify", "repair", "verify"],
+                )
+
     def test_interrupted_writer_partial(self):
         import subprocess
         import sys
