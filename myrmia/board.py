@@ -604,7 +604,7 @@ def draft(controller, body, *, directory=None):
         return result
 
 
-def observed_submit(controller, body, preview=False, *, directory=None, **kwargs):
+def observed_submit(controller, body, preview=False, *, directory=None, input_paths=(), **kwargs):
     store = controller.store
     with submission.intake(
         store,
@@ -629,6 +629,11 @@ def observed_submit(controller, body, preview=False, *, directory=None, **kwargs
             )
         },
     ) as session:
+        if input_paths:
+            body = dict(
+                body,
+                files=[dict(name=k, content=v) for k, v in session.cli_files(input_paths).items()],
+            )
         _capture(session, body, body.get("files"), directory)
         calls, seconds = limits(body)
         session.limits(calls, seconds)

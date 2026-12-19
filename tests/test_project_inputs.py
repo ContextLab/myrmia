@@ -2212,6 +2212,54 @@ with Client(sys.argv[1]) as client:
         self.assertIn("forecast_miss", errors[0])
         self.post.assert_not_called()
 
+    def test_cli_input_time_is_charged(self):
+        import time
+        from myrmia.cli import main
+
+        self.client.close()
+        source = self.root / "original.txt"
+        source.write_text("red")
+        read = Path.read_bytes
+
+        def slow(path):
+            if path == source:
+                time.sleep(0.16)
+            return read(path)
+
+        for command, flags in (
+            ("ask", ["--no-plan"]),
+            ("ask", ["--queue"]),
+            ("submit", ["--wait"]),
+        ):
+            for limit in ("0.12s", "invalid"):
+                args = [
+                    "--state-dir",
+                    str(self.state),
+                    command,
+                    "Which color?",
+                    "--worker",
+                    self.worker,
+                    "--check",
+                    "Accurate",
+                    "--input",
+                    str(source),
+                    "--max-calls",
+                    "2",
+                    "--deadline",
+                    limit,
+                    *flags,
+                ]
+                self.post.side_effect = [reply("red"), reply("PASS")]
+                with patch.object(Path, "read_bytes", slow), self.assertRaises(SystemExit):
+                    main(args)
+                self.post.assert_not_called()
+                with Client(self.state) as client:
+                    item = client.trace(client.submissions()[0]["id"])
+                    self.assertEqual(item["request"]["options"]["deadline"], limit)
+                    self.assertEqual(item["status"], "stopped")
+                    self.assertEqual(item["request"]["goal"], "Which color?")
+                    self.assertEqual(client.original(item["id"], source.name), b"red")
+
     def test_cli_pinned_checked_submit_is_inspectable(self):
         from myrmia.cli import main
         from contextlib import redirect_stdout

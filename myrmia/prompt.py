@@ -115,7 +115,7 @@ def web_parts(prompt):
     ]
 
 
-def complete(client, prompt, *, project=None, **options):
+def complete(client, prompt, *, project=None, input_paths=(), **options):
     with submission.intake(
         client._store,
         "ask",
@@ -124,6 +124,11 @@ def complete(client, prompt, *, project=None, **options):
         has_project=project is not None,
         **board._context({}, options.get("documents")),
     ) as session:
+        if input_paths:
+            options["files"] = session.cli_files(input_paths)
+            board._capture(
+                session, {}, [dict(name=k, content=v) for k, v in options["files"].items()]
+            )
         return _complete(client, prompt, session=session, project=project, **options)
 
 
@@ -200,7 +205,7 @@ def _complete(
         documents=DocumentOptions() if documents is None else documents,
     )
     body = job._body()
-    if job.files:
+    if job.files and not session.files:
         session.capture((f["name"], f["content"].encode()) for f in body["files"])
     if page:
         name = board.output_name(dict(body, mode="page"), session.files)

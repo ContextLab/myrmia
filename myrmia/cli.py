@@ -116,29 +116,14 @@ def cmd_respond(args):
 
 
 def cmd_ask(args):
-    from .prompt import ask
-    from pathlib import Path
+    from .api import Client
+    from .prompt import complete
 
-    files = {}
-    try:
-        for path in map(Path, args.input):
-            if path.name in files:
-                raise ValueError("Input filenames must be unique")
-            files[path.name] = path.read_bytes().decode("utf-8")
-    except (ValueError, OSError):
-        from . import submission
-
-        store = open_store(args)
-        try:
-            with submission.intake(
-                store, "cli", args.prompt, inputs=[Path(p).name for p in args.input]
-            ):
-                raise
-        finally:
-            store.close()
     options = dict(
         worker=args.worker,
-        files=files,
+        input_paths=args.input,
+        files=None,
+        documents=None,
         project=args.project,
         sole_model=args.sole_model,
         format=args.format,
@@ -148,13 +133,11 @@ def cmd_ask(args):
         allow_cloud=args.allow_cloud,
         plan=not args.no_plan,
     )
-    if args.queue:
-        from .api import Client
-
-        with Client(args.state_dir) as client:
-            print(client.submit_prompt(args.prompt, **options).id)
-    else:
-        print(ask(args.prompt, state_dir=args.state_dir, **options))
+    with Client(args.state_dir) as client:
+        if args.queue:
+            options["queue_only"] = True
+        result = complete(client, args.prompt, **options)
+        print(result.id if args.queue else result)
 
 
 def cmd_submit(args):
@@ -175,7 +158,6 @@ def cmd_submit(args):
         with open(args.plan) as f:
             plan = json.load(f)
         validate_plan(plan)
-    deadline_s = parse_duration(args.deadline)
     if not args.worker and args.check and not args.check_cmd and not args.plan:
         from .controller import default_worker
 
@@ -187,9 +169,8 @@ def cmd_submit(args):
         and not args.check_cmd
         and not args.plan
     ):
-        from . import board, submission
+        from . import board
         from types import SimpleNamespace
-        from pathlib import Path
 
         # The board may already own the scheduler. Enqueue without starting
         # another controller, as for the legacy CLI plan path below.
@@ -198,25 +179,18 @@ def cmd_submit(args):
             cli_budget=args.cloud_budget,
             submit=lambda goal, **kw: create_run_tree(store, goal, **kw),
         )
-        try:
-            files = [
-                dict(name=Path(f).name, content=Path(f).read_bytes().decode("utf8"))
-                for f in args.input
-            ]
-        except (ValueError, OSError):
-            with submission.intake(store, "cli", args.goal, worker=args.worker):
-                raise
         run_id = board.observed_submit(
             intake,
             dict(
                 worker=worker["id"],
                 goal=args.goal,
                 check=args.check,
-                files=files,
+                files=[],
                 max_calls=args.max_calls,
                 deadline=args.deadline,
                 allow_cloud=args.allow_cloud,
             ),
+            input_paths=args.input,
         )["run_id"]
     else:
         run_id = create_run_tree(
@@ -226,7 +200,7 @@ def cmd_submit(args):
             check_cmd=args.check_cmd,
             cloud_budget=args.cloud_budget,
             max_calls=args.max_calls,
-            deadline_s=deadline_s,
+            deadline_s=parse_duration(args.deadline),
             inputs=args.input,
             plan=plan,
             worker_id=args.worker,

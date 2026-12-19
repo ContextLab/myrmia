@@ -269,6 +269,16 @@ class Submission:
             run=self.store.get_run(self.row["run_id"]) if self.row["run_id"] else None,
         )
 
+    def cli_files(self, paths):
+        """Read local CLI inputs after allocating the submission and its clock."""
+        files = {}
+        self.event("input_names", names=[Path(p).name for p in paths])
+        for path in map(Path, paths):
+            if path.name in files:
+                raise ValueError("Input filenames must be unique")
+            files[path.name] = path.read_bytes().decode("utf-8")
+        return files
+
     def capture(self, items):
         try:
             self.files = project.snapshot(self.root, items)
