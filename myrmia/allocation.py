@@ -231,6 +231,29 @@ def discovery(session, proposal=None, *, parts=None):
 UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project folder"}
 
 
+def separate_patch_output(text):
+    """A filename can name the patch itself or an independently requested output."""
+    for part in resources.instructions(text, shared=_DELIVER):
+        if not re.match(rf"(?i)^(?:{_DELIVER})\b", part):
+            continue
+        if re.match(
+            rf"(?i)^(?:{_DELIVER})\s+(?:me\s+)?(?:(?:an?|the|separate|updated|modified|changed|revised|new|full)\s+)*"
+            r"(?:cop(?:y|ies)|source (?:code|files?)|(?:changed|updated|modified|revised) (?:source|files?))\b",
+            part,
+        ):
+            return True
+        for match in _NAME.finditer(part):
+            prefix = part[: match.start(1)]
+            if re.search(r"(?i)\b(?:patch|diff|it)\b", prefix):
+                continue
+            if re.search(
+                r"(?i)\b(?:report|summary|table|document|notes|analysis|explanation|copy|file|script)\b",
+                prefix,
+            ):
+                return True
+    return False
+
+
 def patch_conflict(required):
     """A patch may have its own filename. It cannot double as a modified project."""
     if "patch" in required and set(required) - {"patch", "named file"}:
@@ -335,6 +358,8 @@ def outputs(goal, files, instructions=None, check=None):
     required = list(dict.fromkeys(item for _, items in requested for item in items))
     if names:
         required.append("named file")
+    if "patch" in required and separate_patch_output(text):
+        required.append("separate output")
     for kind, out in requests:
         if kind == "binary":
             return kind, out, None, required

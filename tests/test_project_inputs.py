@@ -4118,8 +4118,27 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         for goal in (
             "Modify main.py and return the modified source as result.py. Include a patch.",
             "Update main.py in place. Also give me a patch.",
+            "Produce a patch and an updated copy of main.py.",
+            "Provide a patch. Separately write a report as report.md.",
         ):
             job = Job(goal, self.worker, "Correct", files={"main.py": "print(1)"}, max_calls=2)
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "patch"):
+                    action(job)
+        self.post.assert_not_called()
+
+    def test_patch_with_separate_named_output(self):
+        from myrmia import Job
+
+        for field in ("instructions", "check"):
+            fields = {"check": "Correct", field: "Separately write a report as report.md."}
+            job = Job(
+                "Provide a patch.",
+                self.worker,
+                files={"main.py": "print(1)"},
+                max_calls=2,
+                **fields,
+            )
             for action in (self.client.preview, self.client.submit):
                 with self.assertRaisesRegex(ValueError, "patch"):
                     action(job)
