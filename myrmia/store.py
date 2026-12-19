@@ -688,7 +688,7 @@ class Store:
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
-                """SELECT t.id,t.parent_id,t.digest,t.status,t.check_spec,t.expected,t.check_cmd,t.reply_name,
+                """SELECT t.id,t.parent_id,t.digest,t.status,t.inputs_changed,t.check_spec,t.expected,t.check_cmd,t.reply_name,
                    t.document IS NOT NULL AS reader,t.page_plan,a.id AS attempt,a.kind
                    FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
                    AND a.status IN ('reserved','dispatched')
@@ -696,6 +696,7 @@ class Store:
                    ORDER BY t.id, a.kind='verify'""",
                 (rid,),
             ).fetchall()
+        reopen = set(reopen) | {row["id"] for row in rows if row["inputs_changed"]}
         groups = {}
         children = {}
         for row in rows:
@@ -779,22 +780,20 @@ class Store:
         available = self.available_calls(self.get_run(rid))
         return available is None or available >= count
 
+    def unfunded_calls(self, rid, *, reopen=()):
+        """An invalidation frees its unsent holds, never a dispatched call."""
+        graph = self.unfinished(rid, reopen=reopen)
+        funded = sum(
+            att["status"] == ATTEMPT_RESERVED
+            or (att["status"] == ATTEMPT_DISPATCHED and att["id"] in graph)
+            for att in self.list_attempts(run_id=rid)
+        )
+        return max(0, len(graph) - funded)
+
     def require_reopen_budget(self, rid, *, reopen=()):
         """Check a proposed revision inside its transaction, before invalidating prior work."""
         if self.has_submission(rid):
-            graph = self.unfinished(rid, reopen=reopen)
-            # Existing reservations fund unaffected operations. Invalidating
-            # a task returns its unsent holds, never its dispatched calls.
-            funded = sum(
-                (
-                    att["status"] == ATTEMPT_RESERVED
-                    if att["task_id"] in reopen
-                    else att["id"] in graph
-                )
-                for att in self.list_attempts(run_id=rid)
-                if att["status"] in (ATTEMPT_RESERVED, ATTEMPT_DISPATCHED)
-            )
-            required = max(0, len(graph) - funded)
+            required = self.unfunded_calls(rid, reopen=reopen)
             if not self.can_fund(rid, required):
                 raise ValueError(
                     f"Reopening this work needs {required} calls. Check the remaining budget before continuing."
@@ -852,6 +851,14 @@ class Store:
                     AND a.status IN ('reserved','dispatched'))))""",
                     (rid,),
                 ).fetchone()[0]
+                # Pending edits still need a replacement after the old send
+                # settles. Count it even while a sibling seeks an optional turn.
+                if self._conn.execute(
+                    "SELECT 1 FROM tasks WHERE run_id=? AND inputs_changed=1", (rid,)
+                ).fetchone():
+                    remaining = max(
+                        remaining, self.unfunded_calls(rid) - len(self.unclaimed_reads(rid))
+                    )
             return max(0, available - remaining)
 
     def document_nodes(self, rid):
@@ -1354,7 +1361,7 @@ class Store:
                 status = tasks[target]["status"]
                 if status == TASK_DONE:
                     self.set_task_status(target, TASK_READY)
-                elif target != original and status in (TASK_RUNNING, TASK_CHECKING):
+                elif status in (TASK_RUNNING, TASK_CHECKING):
                     # The dependency may finish its revision before this attempt returns.
                     # Leave the attempt in flight but prevent stale publication.
                     self._conn.execute("UPDATE tasks SET inputs_changed=1 WHERE id=?", (target,))

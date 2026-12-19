@@ -739,13 +739,9 @@ class Controller:
                 latest = self.store.get_run(run["id"])
                 available = self.store.available_calls(latest)
                 if available is not None:
-                    held = self.store.mandatory_roles(run["id"], None)
-                    outstanding = sum(
-                        a["status"] in (st.ATTEMPT_RESERVED, st.ATTEMPT_DISPATCHED)
-                        for a in self.store.list_attempts(run["id"])
-                    )
-                    if len(held) - outstanding > available:
-                        if planning and len(held) - outstanding - 1 <= available:
+                    required = self.store.unfunded_calls(run["id"])
+                    if required > available:
+                        if planning and required - 1 <= available:
                             from . import submission
 
                             session = submission.load(self.store, run["id"])
@@ -997,7 +993,7 @@ class Controller:
                 # Unlike an advertised document lookup, a project operation
                 # competes on demand. next_round checks and charges atomically.
                 spare = self.store.document_spare_calls(attempt["run_id"])
-                limit = max(3, req.meta.get("required_reads", 0))
+                limit = req.meta["max_tool_rounds"] - 1
                 req.meta["lookups"] = limit if spare is None else min(limit, spare)
             if attempt:
                 req.meta["stopped"] = lambda: self._closed(attempt["run_id"], attempt["task_id"])
@@ -1154,9 +1150,9 @@ class Controller:
                     )
             return
 
-        if result and result.meta.get("stale"):
+        if task["inputs_changed"] or (result and result.meta.get("stale")):
             with self.store.atomic():
-                self.store.mark_attempt_failed(attempt_id, result.error)
+                self.store.mark_attempt_failed(attempt_id, "Inputs changed during dispatch")
                 self.store.release(attempt_id + "-review")
                 if not self._closed(run["id"], task["id"]):
                     self.store.set_task_status(task["id"], st.TASK_READY)
@@ -1203,6 +1199,13 @@ class Controller:
 
             with self.store.atomic():
                 if not self._closed(run["id"], task["id"]):
+                    if self.store.get_task(task["id"])["inputs_changed"]:
+                        self.store.mark_attempt_failed(
+                            attempt_id, "Inputs changed before clarification"
+                        )
+                        self.store.release(attempt_id + "-review")
+                        self.store.set_task_status(task["id"], st.TASK_READY)
+                        return
                     session = submission.load(self.store, run["id"])
                     session.event(
                         "question",

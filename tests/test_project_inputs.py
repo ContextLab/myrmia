@@ -2021,6 +2021,26 @@ with Client(sys.argv[1]) as client:
             )
         self.post.assert_not_called()
 
+    def test_project_lookups_and_notes_share_spare_calls(self):
+        folder = self.root.parent / "values"
+        folder.mkdir()
+        (folder / "values.txt").write_text("x" + "".join("x" * 2999 + letter for letter in "ABCD"))
+        for required in (False, True):
+            self.post.reset_mock()
+            goal = "Which four letters are hidden in values.txt?"
+            turns = []
+            if required:
+                goal = "Read values.txt at byte offsets 3000, 6000, 9000 and 12000. " + goal
+                turns.append('MYRMIA {"note":"single letters"}')
+            turns += [f'MYRMIA {{"read":0,"offset":{pos}}}' for pos in (3000, 6000, 9000, 12000)]
+            turns += ["ABCD", "PASS"]
+            self.post.side_effect = [reply(t) for t in turns]
+            run = self.client.submit_prompt(
+                goal, worker=self.worker, project=folder, plan=False, max_calls=len(turns)
+            ).wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, len(turns))
+
     def test_write_at_page_limit(self):
         from myrmia import Job
 
@@ -2050,6 +2070,13 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual(self.post.call_count, 18)
         self.assertEqual(run.artifacts()[0].read_text(), "print(2)")
+        self.assertNotIn("Finish now without another request", str(self.post.call_args_list[15]))
+        self.post.reset_mock()
+        self.post.side_effect = [reply('MYRMIA {"note":"unnecessary"}'), reply("extra")]
+        run = self.client.submit(job(19)).wait(5)
+        self.assertEqual(run.status, "failed")
+        self.assertEqual(self.post.call_count, 1)
+        self.assertIn("required reads", run.snapshot()["run"]["error"])
 
     def test_long_workspace_write(self):
         from myrmia import Job
@@ -4587,6 +4614,67 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             self.assertEqual(self.post.call_count - before, 4 + int(planned))
             for call in self.post.call_args_list[-2:]:
                 self.assertIn("word ENDMARKER", str(call.args[1])[-12000:])
+
+    def test_stale_question_after_revision(self):
+        def send(*a, **kw):
+            if self.post.call_count == 1:
+                run.guide("Use a town in Somerset")
+                return reply('MYRMIA {"question":"In which county?"}')
+            return reply("Taunton" if self.post.call_count == 2 else "PASS")
+
+        self.post.side_effect = send
+        run = self.client.submit_prompt("Name a town", worker=self.worker, max_calls=3, plan=False)
+        self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 3)
+        self.assertFalse(run.submission_trace()["pending"])
+
+    def test_hold_concurrent_revisions(self):
+        from myrmia import Job
+        import threading
+
+        with Client(self.root.parent / "parallel", service_slots=2, repair_limit=0) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            for limit in (7, 8):
+                waiting = threading.Barrier(3, timeout=4)
+                release = threading.Event()
+                self.post.reset_mock()
+
+                def send(url, payload, **kw):
+                    if "acceptance checker" in str(payload):
+                        return reply("PASS")
+                    if not release.is_set():
+                        waiting.wait()
+                        release.wait(5)
+                    return reply("Taunton and Exeter")
+
+                self.post.side_effect = send
+                run = client.submit(
+                    Job(
+                        "Give two locations",
+                        worker,
+                        "Check both",
+                        subtasks=[
+                            dict(goal=goal, check="Check")
+                            for goal in ("Name a town", "Name a city")
+                        ],
+                        max_calls=limit,
+                    )
+                )
+                try:
+                    client.step()
+                    waiting.wait()
+                    run.guide("Use a town in Somerset", task=run.id + ":part-1")
+                    self.assertEqual(client._store.document_spare_calls(run.id), limit - 7)
+                    if limit == 7:
+                        with self.assertRaises(ValueError):
+                            run.guide("Use a city in Devon", task=run.id + ":part-2")
+                    else:
+                        run.guide("Use a city in Devon", task=run.id + ":part-2")
+                    self.assertEqual(client._store.document_spare_calls(run.id), 0)
+                finally:
+                    release.set()
+                self.assertEqual(run.wait(6).status, "completed", run.snapshot()["run"])
+                self.assertEqual(self.post.call_count, limit)
 
     def test_note_during_charged_read(self):
         import threading

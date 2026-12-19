@@ -729,6 +729,12 @@ class OpenAICompatWorker(Worker):
                     tools=_visible(msg.get("tool_calls")),
                 )
 
+            if not request.meta.get("current_inputs", lambda: True)():
+                return WorkerResult(
+                    ok=False,
+                    error="Inputs changed after dispatch",
+                    meta={"stale": True, "retryable": False},
+                )
             if request.meta.get("sole_model") and data.get("model") != request.meta["sole_model"]:
                 return WorkerResult(
                     ok=False,
@@ -824,7 +830,10 @@ class OpenAICompatWorker(Worker):
                     if (not lookups and "charge" not in request.meta) or request.meta.get(
                         "final_turn", lambda: False
                     )():
-                        reply += " Finish now without another request."
+                        if required_write and not wrote_file:
+                            reply += " No more lookups. Use write_file for the required changes."
+                        else:
+                            reply += " Finish now without another request."
                     project_pages.append(
                         [dict(role="assistant", content=content), dict(role="user", content=reply)]
                     )
@@ -856,6 +865,13 @@ class OpenAICompatWorker(Worker):
                         project_pages.pop(0)
                     if fitted := request.meta.get("fitted_page"):
                         fitted(answer)
+                    if due := request.meta.get("required_reads"):
+                        if not request.meta.get("source_progress") and due() >= page_limit - rounds:
+                            return WorkerResult(
+                                ok=False,
+                                error="Remaining project turns are reserved for required reads",
+                                meta={"retryable": False},
+                            )
                     continue
                 if request.lookup and re.match(r"^LOOKUP\s+\{", content.strip()):
                     try:

@@ -782,7 +782,10 @@ class Submission:
                         )
         due = {} if planning else self.store.reads_due(rid)
         assigned = {key: item for key, item in due.items() if key and key.partition("/")[0] == tid}
-        req.meta["required_reads"] = len(assigned)
+        if assigned:
+            req.meta["required_reads"] = lambda: len(
+                assigned.keys() & self.store.reads_due(rid).keys()
+            )
         if not planning and (assigned or None in due or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
         if notes := project.visible_notes(self, selected_files):
