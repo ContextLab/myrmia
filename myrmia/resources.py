@@ -56,15 +56,23 @@ def instructions(goal, *, shared=None):
         verb = None
         input_list = False
         for index, clause in enumerate(re.split(r"(?i)\band\b", sentence)):
+            request = re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip())
             if how_to:
-                # A fresh request to the assistant can follow a how-to question.
-                if not index or not re.match(
-                    r"(?i)^\s*(?:(?:also|separately|finally)\s+)*(?:please|(?:can|could|will|would) you)\b",
-                    clause,
+                # Keep instructions to the respondent distinct from the
+                # actions the user is asking how to carry out.
+                if not index or not (
+                    re.match(r"(?i)^(?:please|(?:can|could|will|would) you)\b", request)
+                    or re.search(r"(?i)\b(?:me|us|your (?:answer|response|reply))\b", request)
+                    or (
+                        not sentence.lower().startswith("how ")
+                        and re.match(
+                            r"(?i)^(?:include|provide|give|return|deliver|send)\b", request
+                        )
+                    )
                 ):
                     continue
                 how_to = False
-            part = lead(re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip()))
+            part = lead(request)
             if not part or ADVICE.match(part):
                 verb = None
                 continue

@@ -3180,6 +3180,18 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 self.client.ask(goal, worker=self.worker, files=files, max_calls=2), "Advice"
             )
 
+    def test_advice_with_separate_deliverable(self):
+        for goal in (
+            "Explain how to fix main.py and also give me a unified diff.",
+            "Please explain how to fix main.py and include a patch in your response.",
+            "Explain how to fix main.py and provide the patch.",
+        ):
+            with self.subTest(goal=goal), self.assertRaisesRegex(ValueError, "patch"):
+                self.client.submit_prompt(
+                    goal, files={"main.py": "print(1)"}, worker=self.worker, max_calls=2
+                )
+        self.post.assert_not_called()
+
     def test_coordinated_advice(self):
         for question in (
             "Please explain how to create and apply a patch for main.py.",
