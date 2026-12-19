@@ -64,6 +64,26 @@ def audit(path):
             assert len(calls) == row["event_counts"].get("send", 0) <= args.get("max_calls", 16)
             assert sum("public_reply" in c for c in calls) == row["event_counts"].get("receive", 0)
             for call in calls:
+                messages = "\n".join(m["content"] for m in call["messages"])
+                assert row["rubric"] not in messages and data["scoring"] not in messages
+                if path.parent.name == "independent-results":
+                    assert row["prompt"] in messages
+                    if i == 4:
+                        source = args["files"]["export.txt"]
+                        # The planner sees a JSON preview. Later calls also get inline text.
+                        assert json.dumps(source, ensure_ascii=False) in messages
+                        if call["role"] != "draft":
+                            assert source in messages
+                    if label == "candidate" and call["role"] == "verify":
+                        assert "Tentative planner suggestions only" not in messages
+                        for event in row["decisions"]:
+                            if event["kind"] == "owner_suggestion":
+                                hint = {k: event[k] for k in ("instructions", "check")}
+                                assert (
+                                    json.dumps(hint, ensure_ascii=False, separators=(",", ":"))
+                                    not in messages
+                                )
+
                 assert call["call_id"] not in seen and call["messages"]
                 seen.add(call["call_id"])
                 assert call["model"] == "Qwen4-35B-A3B-Q4_K_M.gguf"
@@ -100,4 +120,7 @@ def audit(path):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
-    audit(Path(__file__).resolve().parents[1] / "plans/allocation/answer-results/observations.json")
+    root = Path(__file__).resolve().parents[1] / "plans/allocation"
+    for folder in ("answer-results", "independent-results"):
+        print(folder)
+        audit(root / folder / "observations.json")
