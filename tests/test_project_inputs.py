@@ -1862,6 +1862,65 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(run.resume(note, max_calls=3).wait(5).status, "completed")
         self.assertIn("FIRST", str(self.post.call_args.args[1]))
 
+    def test_retained_read_positions(self):
+        folder = self.selection_folder()
+        for name in ("a.txt", "b.txt"):
+            (folder / name).write_text("x" * 6000 + "FIRST" + "x" * 4995 + "LAST")
+        goal = "Read a.txt and b.txt at byte offset 6000."
+        for initial in (True, False):
+            run = self.client.submit_prompt(
+                goal if initial else "Compare the two words.",
+                worker=self.worker,
+                project=folder,
+                plan=False,
+                max_calls=4,
+            )
+            if not initial:
+                run.guide(goal)
+            run.guide("Use only a.txt and b.txt.")
+            due = self.client._store.reads_due(run.id)
+            self.assertEqual(
+                sorted((item["files"], item["offsets"]) for item in due.values()),
+                [([0], [6000]), ([1], [6000])],
+            )
+            self.post.side_effect = [
+                reply('MYRMIA {"read":0,"offset":11000}'),
+                reply("wrong"),
+                reply("PASS"),
+            ]
+            self.assertFalse(run.wait(4).artifacts())
+
+    def test_sampled_offset(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "sampled"
+        folder.mkdir()
+        (folder / "a.txt").write_text("A" + "x" * 1399 + "A" + "x" * 8000)
+        goal = "Read a.txt at byte offset 0. Which letter is at this position?"
+        self.assertEqual(
+            self.client.preview(Job(goal, self.worker, "Correct", project=folder))["minimum"], 2
+        )
+        self.post.side_effect = [reply("A"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(goal, worker=self.worker, project=folder, plan=False, max_calls=2), "A"
+        )
+        self.post.reset_mock()
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 3600
+        self.post.side_effect = [
+            reply('MYRMIA {"read":0,"offset":6000}'),
+            reply("X"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            goal.replace("offset 0", "offset 1400"),
+            worker=self.worker,
+            project=folder,
+            plan=False,
+            max_calls=4,
+        ).wait(5)
+        self.assertFalse(run.artifacts())
+        self.assertNotIn("xxxAxxx", str(self.post.call_args_list))
+
     def test_multiple_named_reads(self):
         from myrmia import Job
 

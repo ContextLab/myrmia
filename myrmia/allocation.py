@@ -177,7 +177,7 @@ def supplied(session, room=1800, *, readable_only=False, proposal=None, task=Non
     return selected <= full if selected else len(full) == sum(f["text"] for f in session.files)
 
 
-def assigned_reads(session, parts, proposal=None, *, persisted=False):
+def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=None):
     """Each explicitly scoped reader needs its own continuation for omitted text."""
     from . import project
 
@@ -191,9 +191,53 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
     text = "\n".join(filter(None, fields))
     view = project.overview(session.root, session.files, 1800, selected)
     unseen = project.unseen(session.files, view, "")
-    if session.source_version():
-        text = session.events("source_selection")[-1]["data"].get("instruction", "")
-    targets = project.read_targets(session.files, text, selected, unseen)
+
+    def retained(text, scope, missing, task):
+        # Reopening selected files invalidates old evidence, not instructions
+        # for sources that are still in scope. Replay changes in event order.
+        if not persisted:
+            return project.read_targets(session.files, text, scope, missing)
+        initial = project.exclusive(session.files, text)
+        targets = project.read_targets(session.files, text, initial, missing)
+        changes = session.events("source_selection") + session.events("revised_reads")
+        for event in sorted(changes, key=lambda e: e["id"]):
+            data = event["data"]
+            if event["kind"] == "source_selection":
+                selected_now = set(data["files"])
+                targets = {i: v for i, v in targets.items() if i in selected_now}
+                if task != root:
+                    continue
+                additions = project.read_targets(
+                    session.files, data.get("instruction", ""), selected_now, missing
+                )
+            elif data.get("task") == task:
+                additions = {
+                    int(i): v for i, v in data.get("targets", {}).items() if int(i) in missing
+                }
+            else:
+                continue
+            for i, offsets in additions.items():
+                targets.setdefault(i, set()).update(offsets)
+        return targets
+
+    root = session.store.get_run(session.row["run_id"])["root_task_id"] if persisted else None
+    if sampled is None:
+        sampled = {}
+
+    def price(name, task, scope, missing, owner):
+        positions = retained(task, scope, {i: 0 for i in missing}, owner)
+        due = {}
+        for i, offsets in positions.items():
+            if i not in missing:
+                continue
+            omitted = {n for n in offsets if n >= missing[i]}
+            if offsets - omitted:
+                sampled.setdefault(name, []).extend((i, n) for n in sorted(offsets - omitted))
+            if omitted or not offsets:
+                due[i] = omitted
+        return due
+
+    targets = price("root", text, selected, unseen, root)
     result = {}
     remaining = {i: set(offsets) for i, offsets in targets.items()}
 
@@ -211,9 +255,9 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
         task = "\n".join(
             filter(None, (part.get("goal"), part.get("check") or part.get("check_spec")))
         )
-        direct = project.read_targets(session.files, task, effective, missing)
         key = part["id"].split(":", 1)[1] if persisted else f"part-{index}"
-        if not direct and scoped:
+        direct = price(key, task, effective, missing, part.get("id"))
+        if not direct and scoped and key not in sampled:
             omitted = scoped.intersection(missing)
             if len(omitted) == 1:
                 direct = {i: set() for i in omitted}
@@ -229,7 +273,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
             assign(key, i, offsets)
     for i, offsets in remaining.items():
         assign("root", i, offsets)
-    if result and not targets:
+    if result and not targets and "root" not in sampled:
         wanted = project.unseen(session.files, view, text)
         if selected:
             wanted = set(wanted) & selected
@@ -242,13 +286,24 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
     return result
 
 
+def record_reads(session, parts, *, persisted=False):
+    sampled = {}
+    tasks = assigned_reads(session, parts, persisted=persisted, sampled=sampled)
+    if tasks or sampled or persisted:
+        session.event("assigned_reads", tasks=tasks, sampled=sampled)
+    return sampled
+
+
 def discovery(session, proposal=None, *, parts=None):
     """A general folder lookup can be covered by a relevant scoped reader."""
     if not session.request["options"].get("has_project") or not session.files:
         return 0
     if parts is None:
         parts = session.request["options"].get("subtasks")
-    assigned = assigned_reads(session, parts, proposal)
+    sampled = {}
+    assigned = assigned_reads(session, parts, proposal, sampled=sampled)
+    if "root" in sampled:
+        return len(assigned)
     return max(
         len(assigned),
         int(
@@ -457,12 +512,14 @@ def revise_reads(session, task, text, scope):
         return False
     view = project.overview(session.root, session.files, 1800, scope)
     missing = project.unseen(session.files, view, "")
-    targets = project.read_targets(session.files, text, scope, missing)
+    targets = project.read_targets(session.files, text, scope, {i: 0 for i in missing})
     if not targets:
         return False
     rid = session.row["run_id"]
     due = session.store.reads_due(rid)
+    sampled = []
     for i, offsets in targets.items():
+        sampled.extend((i, n) for n in sorted(offsets) if n < missing[i])
         for key, item in list(due.items()):
             if key and key.partition("/")[0] != task:
                 continue
@@ -472,11 +529,20 @@ def revise_reads(session, task, text, scope):
             if item.get("offset") is not None:
                 offsets.add(item["offset"])
             del due[key]
-        for n, group in enumerate(project.read_groups(offsets)):
+        pending = {n for n in offsets if n >= missing[i]}
+        if offsets and not pending:
+            continue
+        for n, group in enumerate(project.read_groups(pending)):
             due[f"{task}/file-{i}-{n}"] = dict(files=[i], offsets=group)
     if sum(key and key.partition("/")[0] == task for key in due if key) > 15:
         raise ValueError("Required file reads exceed one assignment’s project page limit.")
-    session.event("revised_reads", tasks={key or "*": item for key, item in due.items()})
+    session.event(
+        "revised_reads",
+        task=task,
+        sampled=sampled,
+        targets={str(i): sorted(v) for i, v in targets.items()},
+        tasks={key or "*": item for key, item in due.items()},
+    )
     return True
 
 
@@ -562,9 +628,8 @@ def check_revision(session, text, task_id=None):
                 instruction=text,
             )
             if selected != prior_files:
-                session.event(
-                    "assigned_reads", tasks=assigned_reads(session, children, persisted=True)
-                )
+                if "root" in record_reads(session, children, persisted=True):
+                    return
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return
@@ -897,8 +962,7 @@ def confirm(session, worker, plan):
         readers=readers + discovery(session, parts=nodes),
     )
     decide(session, worker, manual=True, **route)
-    if assignments := assigned_reads(session, nodes):
-        session.event("assigned_reads", tasks=assignments)
+    record_reads(session, nodes)
 
 
 def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, write=False):

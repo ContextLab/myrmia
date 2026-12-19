@@ -663,6 +663,7 @@ class Submission:
                 t["id"] for t in self.store.list_tasks(parent_id=role["task"])
             }
             pages = {}
+            fitted = []
             for entry in reversed(self.current_source_events("workspace")):
                 data = entry["data"]
                 result = data["result"]
@@ -682,6 +683,7 @@ class Submission:
                 for page, result in pages.items():
                     if len((context + page).encode()) < room:
                         context += page
+                        fitted.append(result)
                     elif final:
                         raise ValueError("Retrieved evidence cannot fit and no reads remain")
                     else:
@@ -715,6 +717,33 @@ class Submission:
                 context += f"\n{len(self.files)} files available by index."
         if not planning and options.get("has_project"):
             visible = project.unseen(self.files, overview, "")
+            # The preview window is an estimate. Check the positions it
+            # credited against this recipient’s fitted samples and pages.
+            assignments = self.events("assigned_reads")
+            name = "root" if tid == owner else tid.split(":", 1)[-1]
+            credited = (
+                list(assignments[-1]["data"].get("sampled", {}).get(name, []))
+                if assignments
+                else []
+            )
+            for event in self.current_source_events("revised_reads"):
+                if event["data"].get("task") == tid:
+                    credited.extend(event["data"].get("sampled", []))
+            for i, n in credited:
+                if (
+                    i in visible
+                    and n >= visible[i]
+                    and not any(
+                        result["id"] == i
+                        and result["start"] <= n < result["start"] + len(result["text"].encode())
+                        for result in fitted
+                    )
+                ):
+                    if final:
+                        raise ValueError(
+                            "Requested position cannot fit and no further reads are affordable"
+                        )
+                    req.meta.setdefault("needs_source", []).append((i, n, n + 1))
             if "needs_source" in req.meta:
                 # A narrower recipient window can omit text already delivered
                 # to another worker. Track these byte ranges independently.
