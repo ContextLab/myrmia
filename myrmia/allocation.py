@@ -128,18 +128,22 @@ def _classify(goal, files, names, required):
                 resources.lead(clause),
             )
         )
+        # The object of "show" or "compare" may be a recorded property.
+        # Leave other actions intact, including separate requests for content.
+        properties = re.sub(
+            rf"(?i)\b(?:show|compare|describe|read|report|extract)\s+(?:me\s+)?(?:the\s+)?(?={project.METADATA}\b)",
+            "",
+            goal,
+        )
         content = re.search(
             r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
-            goal,
+            properties,
         )
         explicit = re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", goal)
         mentioned = any(
             f.get("path") and f["path"].casefold() in goal.casefold() for f in unreadable
         )
-        metadata = re.search(
-            r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha-?256|checksum)\b",
-            goal,
-        )
+        metadata = re.search(rf"(?i)\b{project.METADATA}\b", goal)
         entire = re.search(
             r"(?i)\b(?:all|every|each|these)\s+(?:(?:of|the|attached|uploaded|provided|input|project|source)\s+)*(?:files?|documents?|attachments?)\b",
             goal,
@@ -304,7 +308,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
             wanted = set(wanted) & selected
         if wanted and not any(set(item["files"]) <= set(wanted) for item in result.values()):
             result["root"] = dict(files=sorted(wanted))
-    # The project adapter can make at most 15 continuations in one task.
+    # Up to 15 project continuations per assignment, plus a separately priced required write.
     owners = [key.partition("/")[0] for key in result]
     if any(owners.count(owner) > 15 for owner in set(owners)):
         raise ValueError("Required file reads exceed one assignment’s project page limit.")
@@ -327,7 +331,11 @@ def discovery(session, proposal=None, *, parts=None):
         parts = session.request["options"].get("subtasks")
     sampled = {}
     assigned = assigned_reads(session, parts, proposal, sampled=sampled)
-    if "root" in sampled:
+    from . import project
+
+    if "root" in sampled or (
+        not parts and project.metadata_only(session.files, session.request["goal"])
+    ):
         return len(assigned)
     return max(
         len(assigned),

@@ -763,6 +763,10 @@ class OpenAICompatWorker(Worker):
                     or not request.meta.get("current_inputs", lambda: True)()
                 )
 
+            # The allocator prices a mandatory write separately from the
+            # bounded project lookups. Only a write group can use that turn.
+            required_write = bool(request.meta.get("write_required"))
+            page_limit = max_rounds + int(required_write and wrote_file)
             tool_calls = msg.get("tool_calls")
             if not tool_calls:
                 content = msg.get("content") or ""
@@ -794,7 +798,7 @@ class OpenAICompatWorker(Worker):
                             meta={"retryable": False, "question": obj["question"], "call": cid},
                         )
                 if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
-                    if rounds >= max_rounds:
+                    if rounds >= page_limit:
                         return WorkerResult(
                             ok=False, error="Project page limit reached", meta={"retryable": False}
                         )
@@ -922,7 +926,19 @@ class OpenAICompatWorker(Worker):
                     },
                 )
 
-            if not use_tools or rounds >= max_rounds:
+            final_write = (
+                required_write
+                and not wrote_file
+                and rounds == max_rounds
+                and isinstance(tool_calls, list)
+                and all(
+                    isinstance(tc, dict)
+                    and isinstance(tc.get("function"), dict)
+                    and tc["function"].get("name") == "write_file"
+                    for tc in tool_calls
+                )
+            )
+            if not use_tools or (rounds >= page_limit and not final_write):
                 # Tool calls arrived but we are not looping (or ran out of
                 # rounds): surface them as the content so nothing is lost.
                 return WorkerResult(

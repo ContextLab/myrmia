@@ -168,9 +168,29 @@ def overview(root, entries, room, selected=None):
     return compact(data)
 
 
+METADATA = r"(?:file ?names?|(?:file )?sizes?|bytes|extensions?|paths?|mime(?: types?)?|metadata|list files|(?:file )?types?|sha-?256|checksums?)"
+
+
+def metadata_only(entries, goal):
+    """Only omit generic discovery for a direct question entirely about the index."""
+    from .resources import lead
+
+    request = lead(goal).casefold().rstrip(".?! ")
+    for i in named(entries, goal, text_only=False):
+        request = request.replace(entries[i]["path"].casefold(), "file")
+    return bool(
+        re.fullmatch(
+            rf"(?:what (?:is|are)|show|list|report|give|return|compare) (?:me )?(?:the )?{METADATA}"
+            rf"(?:(?:,| and) (?:the )?{METADATA})*"
+            r"(?: (?:of|for) )?(?:(?:all|the|these|each|every|attached|both|and|files?|documents?|attachments?)\b|[, `'\"\n])*",
+            request,
+        )
+    )
+
+
 def requested_metadata(entries, selected, text, room):
     """Supply recorded metadata that the ordinary compact directory index omits."""
-    if not re.search(r"(?i)\b(?:sha-?256|mime|metadata|checksum|file types?)\b", text):
+    if not re.search(r"(?i)\b(?:sha-?256|mime|metadata|checksums?|file (?:sizes?|types?))\b", text):
         return ""
     candidates = [f for f in entries if not selected or f["id"] in selected]
     mentioned = named(candidates, text, text_only=False)

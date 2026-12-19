@@ -551,6 +551,39 @@ with patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("bad"),r
                     ["solve", "verify", "repair", "verify"],
                 )
 
+    def test_resume_interrupted_local_dispatch(self):
+        import sys
+        import subprocess
+
+        code = """
+import sys,os
+from pathlib import Path
+from unittest.mock import patch
+from myrmia import Client
+with Client(sys.argv[1]) as client:
+    client._controller.capacity.directory = Path(sys.argv[1]) / "leases"
+    worker=client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+    with patch("myrmia.workers.openai_compat._post_json",side_effect=lambda *a,**k:os._exit(45)),patch("myrmia.documents._get_json",return_value={}):
+        client.submit_prompt("Say HELLO",worker=worker,plan=False,max_calls=4).wait(5)
+"""
+        state = self.root.parent / "interrupt"
+        process = subprocess.run([sys.executable, "-c", code, str(state)], timeout=12)
+        self.assertEqual(process.returncode, 45)
+        with Client(state) as client:
+            capacity = client._controller.capacity
+            capacity.directory = state / "leases"
+            run = client.run(client.submissions()[0]["run_id"]).wait(4)
+            self.assertEqual(run.status, "failed")
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 1)
+            self.post.assert_not_called()
+            self.post.side_effect = [reply("HELLO"), reply("PASS")]
+            with patch.object(capacity, "_idle", return_value=True) as idle:
+                run.resume("Finish the answer.", max_calls=2).wait(4)
+                self.assertTrue(idle.called)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 3)
+            self.assertEqual(self.post.call_count, 2)
+
     def test_interrupted_writer_partial(self):
         import subprocess
         import sys
@@ -1893,6 +1926,36 @@ with Client(sys.argv[1]) as client:
                 attachments=[dict(name="main.py", content="print(1)")],
             )
         self.post.assert_not_called()
+
+    def test_write_at_page_limit(self):
+        from myrmia import Job
+
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 65536
+        folder = self.root.parent / "code"
+        folder.mkdir()
+        (folder / "main.py").write_text("x" * 55000)
+        positions = range(5000, 35000, 2000)
+        goal = (
+            "Read main.py at byte offsets "
+            + ", ".join(map(str, positions))
+            + ". Modify main.py to print 2."
+        )
+
+        def job(limit):
+            return Job(goal, self.worker, "Updated main.py", project=folder, max_calls=limit)
+
+        self.assertEqual(self.client.preview(job(18))["minimum"], 18)
+        with self.assertRaises(ValueError):
+            self.client.submit(job(17))
+        args = json.dumps(dict(path="main.py", content="print(2)"))
+        tool = dict(id="last", type="function", function=dict(name="write_file", arguments=args))
+        self.post.side_effect = [
+            reply(f'MYRMIA {{"read":0,"offset":{pos}}}') for pos in positions
+        ] + [reply(tools=[tool]), reply(None), reply("PASS")]
+        run = self.client.submit(job(18)).wait(6)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 18)
+        self.assertEqual(run.artifacts()[0].read_text(), "print(2)")
 
     def test_long_workspace_write(self):
         from myrmia import Job
@@ -3453,6 +3516,68 @@ with Client(sys.argv[1]) as client:
         check = next(e["detail"] for e in run.events() if e["type"] == "check")
         self.assertIs(check["passed"], False)
         self.assertTrue(run.file(check["check"]).read_text().startswith("FAIL\n"))
+
+    def test_metadata_in_answer(self):
+        folder = self.root.parent / "bundle"
+        folder.mkdir()
+        (folder / "README.txt").write_text("This folder contains seismic records.")
+        for i in range(20):
+            (folder / f"f{i}.png").write_bytes(b"\x89PNG\x00")
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        self.post.side_effect = [
+            reply("There are seismic records. No additional metadata."),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "What is the topic of the first file?",
+            project=folder,
+            worker=self.worker,
+            plan=False,
+            max_calls=2,
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_metadata_actions(self):
+        folder = self.root.parent / "images"
+        folder.mkdir()
+        for i in (1, 2):
+            (folder / f"f{i}.png").write_bytes(b"\x89PNG\x00" * i)
+        for goal in ("Show the SHA256 of f1.png.", "Compare the file sizes of f1.png and f2.png."):
+            self.post.side_effect = [reply("candidate"), reply("PASS")]
+            run = self.client.submit_prompt(
+                goal, project=folder, worker=self.worker, plan=False, max_calls=2
+            ).wait(4)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        with self.assertRaisesRegex(ValueError, "binary"):
+            self.client.submit_prompt(
+                "Show the metadata of f1.png and describe its contents.",
+                project=folder,
+                worker=self.worker,
+                plan=False,
+                max_calls=2,
+            )
+
+    def test_metadata_alone_does_not_require_a_page(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "large"
+        folder.mkdir()
+        (folder / "data.txt").write_text("x" * 5000)
+        for attribute in ("SHA-256", "MIME type", "file size"):
+            goal = f"What is the {attribute} of data.txt?"
+            self.assertEqual(
+                self.client.preview(Job(goal, self.worker, "Check", project=folder))["minimum"], 2
+            )
+            self.post.side_effect = [reply("candidate"), reply("PASS")]
+            run = self.client.submit_prompt(
+                goal, project=folder, worker=self.worker, plan=False, max_calls=2
+            ).wait(4)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        mixed = "What is the SHA-256 of data.txt? Also find the final line."
+        with self.assertRaises(ValueError):
+            self.client.submit_prompt(
+                mixed, project=folder, worker=self.worker, plan=False, max_calls=2
+            )
 
     def test_required_metadata(self):
         import hashlib

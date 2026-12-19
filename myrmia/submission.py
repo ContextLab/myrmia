@@ -655,8 +655,21 @@ class Submission:
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
+        # Only instructions can request metadata. A candidate response,
+        # scratch note or source excerpt cannot add a requirement to its review.
+        instructions = [goal, options.get("instructions")]
+        if options.get("mode") != "exact":
+            instructions.append(options.get("check"))
+        if not planning:
+            instructions.extend(notes)
+            if tid != owner and ":part-" in tid:
+                part = self.store.get_task(tid)
+                instructions.extend([part["goal"], part["check_spec"]])
         metadata = project.requested_metadata(
-            self.files, selected_files, goal + "\n" + req.prompt, room - len(context.encode())
+            self.files,
+            selected_files,
+            "\n".join(filter(None, instructions)),
+            room - len(context.encode()),
         )
         context += metadata
         if not planning and options.get("has_project"):

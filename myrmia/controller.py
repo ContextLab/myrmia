@@ -196,11 +196,21 @@ class Controller:
                             or self.store.has_submission(att["run_id"])
                         )
                     ):
-                        self.store.set_task_status(
-                            att["task_id"],
-                            st.TASK_BLOCKED,
-                            "Dispatch outcome unknown. Reconcile cost before retrying.",
-                        )
+                        message = "Dispatch outcome unknown. Reconcile cost before retrying."
+                        session = submission.load(self.store, att["run_id"])
+                        choices = session.events("selected") if session else []
+                        selected = choices[-1]["data"] if choices else {}
+                        # Settle an interrupted, known-free local attempt without
+                        # retrying it or clearing the server occupancy marker.
+                        with self.store.atomic():
+                            if (
+                                selected.get("worker") == att["worker_id"]
+                                and not selected.get("provider")
+                                and selected.get("est_cost_per_call") == att["est_cost"] == 0
+                            ):
+                                message = "Local dispatch outcome unknown. Call counted. Resume explicitly to retry."
+                                self.store.mark_attempt_failed(att["id"], message)
+                            self.store.set_task_status(att["task_id"], st.TASK_BLOCKED, message)
                         continue
                     else:
                         self.store.mark_attempt_failed(att["id"], "Lost dispatch on restart")
