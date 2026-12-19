@@ -35,15 +35,19 @@ def guide(store, rid, note, task_id=None):
     """Public guidance must keep the selected delivery route on every interface."""
     with store.atomic():
         run = store.get_run(rid)
-        if run and (not task_id or task_id == run["root_task_id"]):
+        if run:
             item = load(store, rid)
             before = item.source_version() if item else 0
-            allocation.check_revision(item, note)
+            allocation.check_revision(item, note, task_id)
             if item and item.source_version() != before and store.list_attempts(rid):
                 raise ValueError(
                     "Use resume on a stopped run to change sources and recheck all assignments."
                 )
-            if item and not store.list_attempts(rid):
+            if (
+                item
+                and (not task_id or task_id == run["root_task_id"])
+                and not store.list_attempts(rid)
+            ):
                 store.require_reopen_budget(rid)
         return store.add_guidance(rid, note, task_id)
 

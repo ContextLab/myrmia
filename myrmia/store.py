@@ -439,9 +439,13 @@ class Store:
                 SELECT COUNT(*) FROM attempts WHERE task_id=? AND (? IS NULL OR kind=?)
                 AND status NOT IN ('reserved','cancelled')
                 AND (? = 0 OR (status='failed' AND started_at IS NOT NULL))
-                AND created_at >= COALESCE((SELECT MAX(ts) FROM events WHERE task_id=? AND type='continued'),0)
+                AND id IN (
+                    SELECT json_extract(detail,'$.attempt') FROM events
+                    WHERE task_id=? AND type='reserve'
+                    AND id>COALESCE((SELECT MAX(id) FROM events WHERE task_id=? AND type='continued'),0)
+                )
                 """,
-                (task_id, kind, kind, failed_only, task_id),
+                (task_id, kind, kind, failed_only, task_id, task_id),
             ).fetchone()[0]
 
     def set_run_status(self, run_id, status, error=None):
@@ -784,7 +788,10 @@ class Store:
                     "AND (status IN ('ready','repair','waiting') OR (status='running' AND "
                     "NOT EXISTS (SELECT 1 FROM attempts WHERE task_id=tasks.id AND "
                     "attempts.status IN ('reserved','dispatched','charged') AND "
-                    "(attempts.status IN ('reserved','dispatched') OR attempts.created_at>=tasks.updated_at))))",
+                    "(attempts.status IN ('reserved','dispatched') OR attempts.id IN ("
+                    "SELECT json_extract(e.detail,'$.attempt') FROM events e WHERE e.task_id=tasks.id "
+                    "AND e.type='reserve' AND e.id>COALESCE((SELECT MAX(id) FROM events "
+                    "WHERE task_id=tasks.id AND type='task_status'),0))))))",
                     (rid,),
                 ).fetchone()[0]
                 or 0
@@ -941,9 +948,12 @@ class Store:
                 "UPDATE tasks SET attempts_made = attempts_made + 1, updated_at=? WHERE id=?",
                 (now, task_id),
             )
-        self.log_event(
-            run_id, task_id, "reserve", {"attempt": attempt_id, "est_cost": est_cost, "kind": kind}
-        )
+            self.log_event(
+                run_id,
+                task_id,
+                "reserve",
+                {"attempt": attempt_id, "est_cost": est_cost, "kind": kind},
+            )
         return True
 
     def next_round(self, attempt_id, cost, *, lookup=False, discovery=None):

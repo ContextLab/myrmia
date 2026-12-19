@@ -1329,6 +1329,82 @@ with Client(sys.argv[1]) as client:
                 ).wait(4)
                 self.assertEqual(bool(run.artifacts()), expected, run.snapshot()["run"])
 
+    def test_child_revision(self):
+        from myrmia import Job
+
+        folder = self.root.parent / "brief"
+        folder.mkdir()
+        files = {"a.txt": "AMBER", "b.txt": "BLUE"}
+        for name, value in files.items():
+            (folder / name).write_text(value)
+        for inputs in (dict(files=files), dict(project=folder)):
+            run = self.client.submit(
+                Job(
+                    "Find the word.",
+                    self.worker,
+                    "Accurate",
+                    subtasks=[dict(goal="Use only a.txt. Read it.", check="Check.")],
+                    max_calls=4,
+                    **inputs,
+                )
+            )
+            child = run.id + ":part-1"
+            for text in ("Use only b.txt instead.", "Use b.txt instead.", "Return a patch."):
+                with self.assertRaisesRegex(ValueError, "new request"):
+                    run.guide(text, task=child)
+            self.assertEqual(self.client._store.list_guidance(run.id), [])
+            run.guide("Use only a.txt. Be concise.", task=child)
+            self.post.side_effect = [reply(t) for t in ("AMBER", "PASS", "AMBER", "PASS")]
+            self.assertEqual(run.wait(5).status, "completed")
+            with self.assertRaisesRegex(ValueError, "new request"):
+                run.resume("Use only b.txt instead.", task=child)
+            self.assertEqual(run.status, "completed")
+            self.assertEqual(run.artifacts()[0].read_text(), "AMBER")
+
+    def test_failed_sample_keeps_forecast(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        worker = self.client._store.get_worker(self.worker)
+        with intake(self.client._store, "fixture", goal) as sample:
+            for role, n in (("solve", 40), ("verify", 10)):
+                for _ in range(3):
+                    allocation.timing(sample, worker, role, n, True)
+            allocation.timing(sample, worker, "solve", 45, False)
+        with self.assertRaisesRegex(ValueError, "forecast_miss"):
+            self.client.submit_prompt(
+                goal, worker=self.worker, deadline=30, max_calls=2, plan=False
+            )
+        self.post.assert_not_called()
+
+    def test_retry_after_clock_change(self):
+        import time
+        from unittest.mock import patch
+
+        self.client.close()
+        with Client(self.state, repair_limit=1, task_attempt_limit=1) as client:
+            for replies, count in (
+                ([reply("C"), reply("FAIL wrong")] * 3, 4),
+                ([ConnectionRefusedError("down")] * 2, 1),
+            ):
+                self.post.side_effect = [
+                    reply("A"),
+                    reply("PASS"),
+                    *replies,
+                    reply("B"),
+                    reply("PASS"),
+                ]
+                run = client.submit_prompt("Say A", worker=self.worker, plan=False).wait(5)
+                self.assertEqual(run.status, "completed")
+                self.post.reset_mock()
+                run.resume("Say B", max_calls=None, deadline=None)
+                now = time.time
+                with patch("time.time", side_effect=lambda: now() - 5):
+                    run.wait(5)
+                self.assertEqual(self.post.call_count, count)
+                self.assertNotEqual(run.status, "completed")
+
     def test_flat_child_scope(self):
         from myrmia import Job
 

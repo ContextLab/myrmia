@@ -344,13 +344,18 @@ def profile(samples):
     result = {}
     for role, observations in samples.items():
         complete = [n for n, ok in observations if ok]
-        if len(complete) < 3 or len(complete) != len(observations):
+        if len(complete) < 3:
             continue
+        # An interrupted observation only gives a lower bound. It can
+        # increase the forecast but cannot make supported service cheaper.
+        elapsed = [n for n, _ in observations]
         result[role] = dict(
-            expected=median(complete),
-            conservative=max(complete) * 1.25,
+            expected=max(median(complete), median(elapsed)),
+            conservative=max(elapsed) * 1.25,
             count=len(complete),
+            incomplete=len(elapsed) - len(complete),
             minimum=min(complete),
             maximum=max(complete),
+            longest_elapsed=max(elapsed),
         )
     return result

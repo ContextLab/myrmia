@@ -390,7 +390,7 @@ def contract(session, *, text_only, instructions=None, check=None):
     return kind
 
 
-def check_revision(session, text):
+def check_revision(session, text, task_id=None):
     """A continuation cannot silently change the selected delivery route."""
     if not session or not text:
         return
@@ -405,6 +405,23 @@ def check_revision(session, text):
         )
     prior = set(original.get("outputs", [original["output"]]))
     run = session.store.get_run(session.row["run_id"])
+    if task_id and task_id != run["root_task_id"]:
+        from . import project
+
+        # A child has its own input window, check and workspace. Updating a
+        # note alone cannot change these or the parent’s handoff contract.
+        scoped = project.selection(session, task=task_id)
+        selected = project.exclusive(session.files, text)
+        if (
+            (selected and selected != scoped)
+            or (scoped and not selected and project.named(session.files, text) - scoped)
+            or requested
+            or resources.page_request(text)
+        ):
+            raise ValueError(
+                "Start a new request to change an assignment’s sources or deliverable."
+            )
+        return
     task = session.store.get_task(run["root_task_id"])
     name = json.loads(task["expected"])["name"] if task["expected"] else task["reply_name"]
     if (

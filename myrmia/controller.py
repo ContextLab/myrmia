@@ -421,8 +421,8 @@ class Controller:
             from . import submission, allocation
 
             item = submission.load(self.store, rid)
-            if item and not interactive and target == run["root_task_id"]:
-                allocation.check_revision(item, note)
+            if item and not interactive:
+                allocation.check_revision(item, note, target)
             refreshed = item.events("source_workspaces") if item else []
             changed = item and item.source_version() > (refreshed[-1]["id"] if refreshed else 0)
             # Preserve completed work unless it consumes an input we are revising.
