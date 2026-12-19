@@ -251,8 +251,8 @@ def require_inputs(entries, text, selected):
     return required
 
 
-def read_targets(entries, text, selected, missing):
-    """Explicit files absent from the handoff, with any requested byte position."""
+def read_targets(entries, text, selected):
+    """Explicit read requirements, independent of the estimated handoff size."""
     targets = {}
     for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
         # A shared offset can follow a file list. A new filename after an
@@ -273,10 +273,7 @@ def read_targets(entries, text, selected, missing):
             for i in files:
                 if offsets and max(offsets) >= entries[i]["size"]:
                     raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
-                if i in missing:
-                    due = {n for n in offsets if n >= missing[i]}
-                    if due or not offsets:
-                        targets.setdefault(i, set()).update(due)
+                targets.setdefault(i, set()).update(offsets)
     return targets
 
 

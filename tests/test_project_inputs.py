@@ -1921,6 +1921,27 @@ with Client(sys.argv[1]) as client:
         self.assertFalse(run.artifacts())
         self.assertNotIn("xxxAxxx", str(self.post.call_args_list))
 
+    def test_mixed_sampled_offset(self):
+        folder = self.selection_folder()
+        (folder / "a.txt").write_text("x" * 700 + "MARKER")
+        (folder / "b.txt").write_text("x" * 8000 + "SECOND" + "x" * 2000)
+        goal = "Read a.txt at byte offset 700. Read b.txt at byte offset 8000. Which words do you find?"
+        for size in (4096, 32768):
+            self.get.return_value["default_generation_settings"]["n_ctx"] = size
+            self.post.reset_mock()
+            self.post.side_effect = [
+                reply('MYRMIA {"read":1,"offset":8000}'),
+                reply("Answer"),
+                reply("PASS"),
+            ]
+            run = self.client.submit_prompt(
+                goal, worker=self.worker, project=folder, plan=False, max_calls=3
+            ).wait(5)
+            self.assertEqual(bool(run.artifacts()), size == 32768, run.snapshot()["run"])
+            if size == 32768:
+                self.assertIn("MARKER", str(self.post.call_args.args[1]))
+                self.assertIn("SECOND", str(self.post.call_args.args[1]))
+
     def test_multiple_named_reads(self):
         from myrmia import Job
 

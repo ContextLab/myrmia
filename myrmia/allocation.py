@@ -192,13 +192,13 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
     view = project.overview(session.root, session.files, 1800, selected)
     unseen = project.unseen(session.files, view, "")
 
-    def retained(text, scope, missing, task):
+    def retained(text, scope, task):
         # Reopening selected files invalidates old evidence, not instructions
         # for sources that are still in scope. Replay changes in event order.
         if not persisted:
-            return project.read_targets(session.files, text, scope, missing)
+            return project.read_targets(session.files, text, scope)
         initial = project.exclusive(session.files, text)
-        targets = project.read_targets(session.files, text, initial, missing)
+        targets = project.read_targets(session.files, text, initial)
         changes = session.events("source_selection") + session.events("revised_reads")
         for event in sorted(changes, key=lambda e: e["id"]):
             data = event["data"]
@@ -208,12 +208,10 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
                 if task != root:
                     continue
                 additions = project.read_targets(
-                    session.files, data.get("instruction", ""), selected_now, missing
+                    session.files, data.get("instruction", ""), selected_now
                 )
             elif data.get("task") == task:
-                additions = {
-                    int(i): v for i, v in data.get("targets", {}).items() if int(i) in missing
-                }
+                additions = {int(i): v for i, v in data.get("targets", {}).items()}
             else:
                 continue
             for i, offsets in additions.items():
@@ -225,10 +223,11 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
         sampled = {}
 
     def price(name, task, scope, missing, owner):
-        positions = retained(task, scope, {i: 0 for i in missing}, owner)
+        positions = retained(task, scope, owner)
         due = {}
         for i, offsets in positions.items():
             if i not in missing:
+                sampled.setdefault(name, []).extend((i, n) for n in sorted(offsets or {None}))
                 continue
             omitted = {n for n in offsets if n >= missing[i]}
             if offsets - omitted:
@@ -512,14 +511,16 @@ def revise_reads(session, task, text, scope):
         return False
     view = project.overview(session.root, session.files, 1800, scope)
     missing = project.unseen(session.files, view, "")
-    targets = project.read_targets(session.files, text, scope, {i: 0 for i in missing})
+    targets = project.read_targets(session.files, text, scope)
     if not targets:
         return False
     rid = session.row["run_id"]
     due = session.store.reads_due(rid)
     sampled = []
     for i, offsets in targets.items():
-        sampled.extend((i, n) for n in sorted(offsets) if n < missing[i])
+        sampled.extend((i, n) for n in sorted(offsets) if i not in missing or n < missing[i])
+        if i not in missing and not offsets:
+            sampled.append((i, None))
         for key, item in list(due.items()):
             if key and key.partition("/")[0] != task:
                 continue
@@ -529,6 +530,8 @@ def revise_reads(session, task, text, scope):
             if item.get("offset") is not None:
                 offsets.add(item["offset"])
             del due[key]
+        if i not in missing:
+            continue
         pending = {n for n in offsets if n >= missing[i]}
         if offsets and not pending:
             continue

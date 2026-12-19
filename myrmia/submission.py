@@ -730,20 +730,25 @@ class Submission:
                 if event["data"].get("task") == tid:
                     credited.extend(event["data"].get("sampled", []))
             for i, n in credited:
-                if (
-                    i in visible
-                    and n >= visible[i]
-                    and not any(
-                        result["id"] == i
-                        and result["start"] <= n < result["start"] + len(result["text"].encode())
-                        for result in fitted
+                if i not in visible:
+                    continue
+                start, end = (visible[i], self.files[i]["size"]) if n is None else (n, n + 1)
+                if start < visible[i]:
+                    continue
+                absent = [(i, start, end)]
+                for result in fitted:
+                    absent = project.uncovered(
+                        absent,
+                        result["id"],
+                        result["start"],
+                        result["start"] + len(result["text"].encode()),
                     )
-                ):
+                if absent:
                     if final:
                         raise ValueError(
                             "Requested position cannot fit and no further reads are affordable"
                         )
-                    req.meta.setdefault("needs_source", []).append((i, n, n + 1))
+                    req.meta.setdefault("needs_source", []).extend(absent)
             if "needs_source" in req.meta:
                 # A narrower recipient window can omit text already delivered
                 # to another worker. Track these byte ranges independently.
