@@ -46,6 +46,41 @@ class WebPlanTests(unittest.TestCase):
             1,
         )
 
+    def test_optional_plan_timeout(self):
+        from myrmia import browser
+        from pathlib import Path
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask(browser.JUDGE, "Clicked Go")
+            return True, "Tested"
+
+        self.review.side_effect = check
+        capacity = self.client._controller.capacity
+        for idle in (True, None):
+            capacity.directory = Path(self.client._store.state_dir) / f"leases-{idle}"
+            self.model.reset_mock()
+            self.model.side_effect = [
+                TimeoutError("slow"),
+                reply(PAGE),
+                reply("actions"),
+                reply("PASS"),
+            ]
+            with (
+                patch("myrmia.documents._get_json", return_value={}),
+                patch.object(capacity, "_idle", return_value=idle) as probe,
+            ):
+                run = self.client.submit_prompt(
+                    BRIEF, worker=self.worker, max_calls=12, deadline=10
+                ).wait(5)
+                self.assertTrue(probe.called)
+                self.assertEqual(
+                    run.status, "completed" if idle else "failed", run.snapshot()["run"]
+                )
+                self.assertEqual(self.model.call_count, 4 if idle else 1)
+                self.assertEqual(run.snapshot()["run"]["calls_made"], self.model.call_count)
+                self.assertTrue(any(e["type"] == "plan_fallback" for e in run.events()))
+
     def test_optional_page_plan_too_large(self):
         from myrmia import browser, DocumentOptions
 

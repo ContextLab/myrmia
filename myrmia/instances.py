@@ -1043,12 +1043,15 @@ class Execution:
         admitted.set_result(True)
         return job
 
-    def permit(self):
+    def stopped(self):
         # A long scan can pin an old WAL snapshot on the coordinator connection.
         with self.reader.connection(self.cfg["id"]) as db:
             r = db.execute("SELECT generation,status FROM run").fetchone()
-            if r[0] != self.generation or r[1] not in ACTIVE:
-                raise ValueError("Reading stopped")
+            return r[0] != self.generation or r[1] not in ACTIVE
+
+    def permit(self):
+        if self.stopped():
+            raise ValueError("Reading stopped")
         self.reader.authorized(self.cfg)
 
     def count(self, text):
@@ -1540,7 +1543,8 @@ class Execution:
 
     def invoke(self, attempt, prompt, req):
         controller = self.reader.controller
-        with controller.transport_slot(self.cfg, 300, lambda: False):
+        with controller.transport_slot(self.cfg, 300, self.stopped):
+            self.permit()
             self.engine.check()
             self.reader.authorized(self.cfg)
             with self.reader.connection(self.cfg["id"]) as db:

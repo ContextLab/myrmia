@@ -1349,6 +1349,15 @@ with Client(sys.argv[1]) as client:
             )
         self.post.assert_not_called()
 
+    def test_comparison_and_destination(self):
+        from myrmia import allocation
+
+        self.assertFalse(
+            allocation.outputs("Provide a comparison of the app and the website.", [])[3]
+        )
+        for goal in ("Save the changes to result.txt.", "Write the changes to updated.py."):
+            self.assertEqual(allocation.outputs(goal, [])[2], goal.split()[-1][:-1])
+
     def test_source_mentions_and_outputs(self):
         from myrmia import Job
 

@@ -70,7 +70,9 @@ def instructions(goal, *, shared=None):
                 elif verb:
                     noun = re.match(r"(?i)^(?:(?:a|an|the)\s+|patch\b|pdf\b|diff\b)", part)
                     filename = re.match(r"""['"`]?\w[\w-]*\.\w+""", part)
-                    if noun or (filename and not input_list):
+                    if (noun and not (input_list and part.lower().startswith("the "))) or (
+                        filename and not input_list
+                    ):
                         part = verb + " " + part
                         input_list = False
             yield part

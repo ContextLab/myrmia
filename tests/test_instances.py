@@ -77,6 +77,38 @@ class Instances(unittest.TestCase):
         self.reader.start(rid, **kw)
         return self.reader.wait(rid)
 
+    def test_stop_while_waiting_for_service(self):
+        controller = self.c._controller
+        capacity = controller.capacity
+        capacity.directory = self.path / "leases"
+        endpoint = "http://127.0.0.1:18888/v1"
+        queued = threading.Event()
+        slot = controller.transport_slot
+
+        def enter(*args):
+            queued.set()
+            return slot(*args)
+
+        rid = self.stage(b"alpha")
+        with (
+            capacity.lease(endpoint, 5, lambda: False),
+            capacity.lease(endpoint, 5, lambda: False),
+            patch.object(controller, "transport_slot", side_effect=enter),
+            patch.object(Recording, "check") as check,
+        ):
+            self.reader.start(rid)
+            self.assertTrue(queued.wait(3))
+            check.reset_mock()
+            self.reader.stop(rid)
+            waiter = threading.Thread(target=self.reader.wait, args=(rid,))
+            waiter.start()
+            waiter.join(2)
+            self.assertFalse(waiter.is_alive())
+            self.assertEqual(self.reader.view(rid)["calls"], 0)
+            self.assertFalse(self.calls)
+            check.assert_not_called()
+        self.assertEqual(self.finish(rid)["status"], "complete")
+
     def test_reconstruct_duplicate_empty_and_unicode_inputs(self):
         docs = ["🏠\r\n<|eot_id|> ".encode() * 450, b"", b" \t\r\n", b"duplicate", b"duplicate"]
         for slots in (1, 3):

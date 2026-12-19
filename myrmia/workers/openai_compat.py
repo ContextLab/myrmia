@@ -573,7 +573,9 @@ class OpenAICompatWorker(Worker):
                 if record:
                     record("transport_error", call=cid, error="TimeoutError")
                 return WorkerResult(
-                    ok=False, error=f"TimeoutError: {exc}", meta={"retryable": False}
+                    ok=False,
+                    error=f"TimeoutError: {exc}",
+                    meta={"retryable": False, "local_timeout": not self.provider},
                 )
             except urllib.error.HTTPError as exc:
                 if record:

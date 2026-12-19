@@ -42,7 +42,7 @@ def _requirements(goal, files):
             if re.search(r"""(?i)\bto\s+[`'"]?$""", prefix) and (
                 not re.match(r"(?i)(?:write|save|output|send)\b", match[0])
                 or re.search(
-                    r"""(?i)\b(?:according|referring|changes|updates|references) to\s+[`'"]?$""",
+                    r"""(?i)\b(?:according|referring|references) to\s+[`'"]?$""",
                     prefix,
                 )
             ):

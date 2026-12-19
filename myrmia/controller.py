@@ -1148,8 +1148,10 @@ class Controller:
         if (
             att["kind"] == "plan"
             and result
-            and result.meta.get("context_stop")
-            and att["status"] == st.ATTEMPT_RESERVED
+            and (
+                (result.meta.get("context_stop") and att["status"] == st.ATTEMPT_RESERVED)
+                or (result.meta.get("local_timeout") and att["status"] == st.ATTEMPT_DISPATCHED)
+            )
         ):
             from . import submission
 
@@ -1158,7 +1160,12 @@ class Controller:
                 with self.store.atomic():
                     if self._closed(run["id"], task["id"]):
                         return
-                    self.store.release(attempt_id)
+                    if att["status"] == st.ATTEMPT_DISPATCHED:
+                        # Keep the failed send charged. Re-admission checks the
+                        # server's occupancy before a direct writer can start.
+                        self.store.mark_attempt_failed(attempt_id, result.error)
+                    else:
+                        self.store.release(attempt_id)
                     self.store.log_event(
                         run["id"], task["id"], "plan_fallback", {"reason": result.error}
                     )
