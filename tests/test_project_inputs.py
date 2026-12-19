@@ -1128,6 +1128,36 @@ class ProjectTests(unittest.TestCase):
             self.assertNotIn("EXCLUDED", str(call))
         self.assertIn("EXCLUDED", str(self.post.call_args_list[2]))
 
+    def test_only_list_ends_before_purpose(self):
+        files = {"a.txt": "AMBER", "b.txt": "EXCLUDED"}
+        goal = "Use only a.txt to determine whether b.txt is needed."
+        self.post.side_effect = [reply(t) for t in (PLAN, "No", "PASS")]
+        self.client.draft(goal, self.worker, files=files)
+        self.assertEqual(self.client.ask(goal, worker=self.worker, files=files, max_calls=2), "No")
+        for call in self.post.call_args_list:
+            self.assertIn("AMBER", str(call))
+            self.assertNotIn("EXCLUDED", str(call))
+        entries = self.trace()["files"]
+        self.assertEqual(project.exclusive(entries, "Use only a.txt and b.txt to compare."), {0, 1})
+        self.assertEqual(project.exclusive(entries, "Use only a.txt when discussing b.txt."), {0})
+
+    def test_modified_artifact_requests(self):
+        for goal in (
+            "Can you build a complicated app from these requirements?",
+            "Please build a simple website.",
+            "Create an updated patch for main.py.",
+        ):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.ask(goal, files={"main.py": "print(2)"}, worker=self.worker)
+        self.post.assert_not_called()
+        for goal in (
+            "How do I build a complicated app?",
+            "Write a summary of the proposed website.",
+            "Give me suggestions for a simple website.",
+        ):
+            self.post.side_effect = [reply("Advice"), reply("PASS")]
+            self.assertEqual(self.client.ask(goal, worker=self.worker, max_calls=2), "Advice")
+
     def test_flat_source_selection(self):
         from myrmia import Job
 

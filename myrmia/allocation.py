@@ -15,7 +15,10 @@ from . import resources
 _DELIVER = r"give|apply|include|deliver|provide|return|create|generate|produce|build|send|write|supply|save|output|make"
 _EDIT = r"implement|patch|modify|fix|update|refactor|migrate|add|remove|change|edit|revise"
 _OUTPUT = re.compile(
-    rf"(?i)\b(?:{_DELIVER})\s+(?:(?:a|an|the|me|working|downloadable|git|unified|separate|complete|valid|minimal)\s+)*"
+    # Match modifiers of the requested object, stopping at a new phrase
+    # such as "a summary of the app" or "suggestions for a patch".
+    rf"(?i)\b(?:{_DELIVER})\s+"
+    r"(?:(?!(?:for|to|from|on|in|of|about|with|by|as|using|how|that|which|into|without|like|and|or)\b)[\w-]+\s+){0,8}?"
     r"(patch|diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b"
 )
 _NAME = re.compile(

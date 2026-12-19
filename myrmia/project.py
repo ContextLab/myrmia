@@ -202,21 +202,36 @@ def exclusive(entries, text):
             clause,
         ):
             source = _EXCLUSION.split(clause[match.end() :], maxsplit=1)[0]
-            ids = named(entries, source)
-            # Recognize explicit relative filenames in a source list. Do
-            # not widen an unavailable or conflicting list to every file.
-            paths = {entry["path"].casefold() for entry in entries if entry["id"] in ids}
-            for item in re.split(r"(?i),\s*|\s+and\s+", source):
-                item = item.lstrip(" '\"`").casefold()
-                if any(
-                    item.startswith(path) and item[len(path) : len(path) + 1] in " '\"`"
-                    for path in paths
-                ):
-                    continue
-                if match := re.match(r"(?i)(?:[\w.-]+/)+[\w.-]+|[\w.-]+\.[a-z][\w-]*\b", item):
-                    raise ValueError(
-                        f"Unavailable source selection: {match[0]}. Choose a readable attached file."
-                    )
+            # Match the explicit list only. Later mentions can be the subject
+            # of the question ("Use only a.txt to decide if b.txt is needed").
+            paths = {entry["path"].casefold(): entry["id"] for entry in entries if entry["text"]}
+            rest = re.sub(r"(?i)^(?:the\s+)?(?:attached\s+)?(?:files?\s+)?", "", source).casefold()
+            ids = set()
+            while rest:
+                rest = rest.lstrip(" '\"`")
+                path = max(
+                    (
+                        p
+                        for p in paths
+                        if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"
+                    ),
+                    key=len,
+                    default=None,
+                )
+                if not path:
+                    if unknown := re.match(
+                        r"(?i)(?:[\w.-]+/)+[\w.-]+|[\w.-]+\.[a-z][\w-]*\b", rest
+                    ):
+                        raise ValueError(
+                            f"Unavailable source selection: {unknown[0]}. Choose a readable attached file."
+                        )
+                    break
+                ids.add(paths[path])
+                tail = rest[len(path) :].lstrip("'\"`")
+                join = re.match(r"(?:\s*,\s*(?:and\s+)?|\s+and\s+)", tail)
+                if not join:
+                    break
+                rest = tail[join.end() :]
             if selected and ids and ids != selected:
                 raise ValueError(
                     "Conflicting source selection. Specify one consistent set of files."
