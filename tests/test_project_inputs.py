@@ -1501,6 +1501,35 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(project.exclusive(entries, "Use only a.txt and b.txt to compare."), {0, 1})
         self.assertEqual(project.exclusive(entries, "Use only a.txt when discussing b.txt."), {0})
 
+    def test_desired_output_form(self):
+        from myrmia import Job
+
+        files = {"main.py": "print(1)"}
+        patch_request = "Return the fix as a unified diff for main.py."
+        edit = "Return a corrected main.py."
+        for goal in (patch_request, edit):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.ask(goal, worker=self.worker, files=files, max_calls=2)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(Job(edit, self.worker, "Correct", files=files, max_calls=2))
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("I recommend a fix."), reply("PASS")]
+        self.assertFalse(
+            self.client.submit(Job(patch_request, self.worker, "Correct", files=files, max_calls=2))
+            .wait(4)
+            .artifacts()
+        )
+        self.post.side_effect = [reply("It prints 1."), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(
+                "What does main.py do? No need to write a patch.",
+                worker=self.worker,
+                files=files,
+                max_calls=2,
+            ),
+            "It prints 1.",
+        )
+
     def test_modified_artifact_requests(self):
         for goal in (
             "Can you build a complicated app from these requirements?",

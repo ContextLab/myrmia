@@ -30,7 +30,7 @@ def lead(goal):
 
 
 ADVICE = re.compile(
-    r"(?i)^(?:explain|describe|review|suggest|advise|is|what|which|how|why|where|when|tell me how|show me how|(?:give|offer|provide) (?:me )?(?:some )?(?:advice|guidance|suggestions)|do not|don't|never)\b"
+    r"(?i)^(?:explain|describe|review|suggest|advise|is|what|which|how|why|where|when|tell me how|show me how|(?:give|offer|provide) (?:me )?(?:some )?(?:advice|guidance|suggestions)|do not|don't|never|no need (?:to|for)|(?:you )?(?:do not|don't) need to|without|instead of)\b"
 )
 
 

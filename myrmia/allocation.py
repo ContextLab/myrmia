@@ -29,6 +29,25 @@ _EXPORT = re.compile(
 )
 
 
+def requested_edit(part, files):
+    """An imperative edit or a request for a corrected copy of a source."""
+    if edit := re.match(rf"(?i)^({_EDIT})\b", part):
+        return edit[1].lower()
+    if match := re.match(
+        rf"(?i)^(?:{_DELIVER})\s+(?:(?:me|us|a|an|the|fully)\s+)*"
+        r"(?:corrected|modified|updated|fixed|edited|revised|refactored)\s+"
+        r"(?:(?:copy|version) of\s+)?(?:the\s+)?",
+        part,
+    ):
+        target = part[match.end() :].lstrip("'\"`").casefold()
+        if any(
+            f.get("path") and re.match(re.escape(f["path"].casefold()) + r"(?![\w/-]|\.\w)", target)
+            for f in files
+        ):
+            return "modify"
+    return None
+
+
 def _requirements(goal, files):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
@@ -52,18 +71,25 @@ def _requirements(goal, files):
             ].lower().endswith((".patch", ".diff")):
                 continue
             names.append(match[1])
+        # An explicit format can follow the object, as in "return the
+        # fix as a unified diff". Keep source references out of this rule.
+        if re.match(rf"(?i)^(?:{_DELIVER})\b", part) and not _EXPORT.search(part):
+            for suffix in re.split(r"(?i)\s+(?:as|in the form of)\s+", part)[1:]:
+                if fmt := _OUTPUT.match("Return " + suffix):
+                    item = fmt[1].lower()
+                    required.append("patch" if item == "diff" else item)
         for match in _OUTPUT.finditer(part):
             if _EXPORT.search(part[: match.start()]):
                 continue
             item = match[1].lower()
             required.append("patch" if item == "diff" else item)
-        edit = re.match(rf"(?i)^({_EDIT})\b", part)
+        edit = requested_edit(part, files)
         if edit and (
-            edit[1].lower() in ("patch", "apply")
+            edit in ("patch", "apply")
             or (
                 files
                 and (
-                    edit[1].lower() in ("refactor", "implement", "migrate", "modify", "fix", "edit")
+                    edit in ("refactor", "implement", "migrate", "modify", "fix", "edit")
                     or re.search(
                         r"(?i)\b(?:implementation|source|code|feature|files?|repository|project|support|options?|controls?|function|module|class|component|dependency|tests?|bug|interface|logic)\b",
                         part,
@@ -356,7 +382,7 @@ def edit_targets(fields, files):
         for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", field):
             coordinated = False
             for part in resources.instructions(sentence):
-                direct = re.match(rf"(?i)^(?:{_EDIT})\b", part)
+                direct = requested_edit(part, files)
                 if not direct and not coordinated:
                     continue
                 subject = re.split(
@@ -370,7 +396,7 @@ def edit_targets(fields, files):
                 ):
                     coordinated = False
                     continue
-                if direct and direct[0].lower() == "apply":
+                if direct == "apply":
                     # The supplied patch is evidence, not the requested edit.
                     subject = re.split(r"(?i)\s+to\s+", subject, maxsplit=1)[-1]
                     subject = re.sub(r"(?i)\S+\.(patch|diff)\b", "", subject)
@@ -391,7 +417,7 @@ def check_source_output(fields, files, name, required):
         for field in fields
         if field
         for part in resources.instructions(field)
-        if re.match(rf"(?i)^({_EDIT})\b", part)
+        if requested_edit(part, files)
     ]
     targets = edit_targets(fields, files)
     separate = any(re.search(r"(?i)\bin[ -]place\b", part) for part in edits) or any(
