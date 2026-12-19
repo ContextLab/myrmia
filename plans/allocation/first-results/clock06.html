@@ -1,0 +1,1638 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workshop dates with format | Myrmia</title><style>
+*{box-sizing:border-box}body{margin:0;color:#152b32;background:#f6f5ef;font:17px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:48px 5% 8rem}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em;font-weight:normal;line-height:1.14}h1{font-size:clamp(38px,6vw,65px);margin:.3em 0}h2{font-size:32px;margin:.35em 0}p{max-width:72ch}
+small,nav{font-size:.83rem;letter-spacing:.03em}small{color:#405f69}a{color:#075963;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px 20px;border-block:1px solid #adc3bd;padding:15px 0;margin:1.8em 0}
+blockquote{white-space:pre-wrap;margin:1em 0;border-left:4px solid #147a72;background:#e0eeea;padding:1em;font-size:1.17em}
+article{border-top:1px solid #9fb7b4;margin-top:3em;padding-top:1.5em}
+details{margin:8px 0;background:white;border:1px solid #d6dfdf;border-radius:7px;min-width:0}
+summary{cursor:pointer;padding:12px 18px;overflow-wrap:anywhere;font-weight:600}
+summary:hover{background:#edf6f5}summary:focus-visible{outline:3px solid #167870}details[open]>summary{border-bottom:1px solid #dae1e0}
+summary small{display:inline-block;font-weight:400;margin-right:12px;font-family:monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em 1.2em;margin:0;font:14px/1.56 ui-monospace,monospace;tab-size:2}
+aside{background:#ffebcf;border-left:3px solid #ae4d18;padding:1em;overflow-wrap:anywhere;margin:16px 0}
+.note{background:#e9eeed}.note p{padding:0 1em}.up{font-size:.84em}code{overflow-wrap:anywhere}
+details details{margin:5px 10px}body{overflow-wrap:anywhere}nav a{line-height:1.7} .notes{background:#e7efe4}h3{margin-top:1.8em}section{padding-top:1em} .event{scroll-margin-top:1em} :focus-visible{outline:3px solid #8a5023}.jumps{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.6rem 0 1.1rem}.jumps a{padding:3px 7px;background:#eaf1f4;border-radius:4px;color:#174958;font-size:.93rem;text-decoration:underline} .outline{border-left:2px solid #9eada8;padding-left:12px;margin-top:1rem} details:target, h3:target{outline:2px solid #aa6334;outline-offset:3px} details,h3{scroll-margin-top:1em}nav a{font-size:.92rem}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))} .notes p{padding:0 1rem}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.filters button{font:inherit;font-size:.9rem;border:1px solid #638383;color:#114c52;border-radius:5px;background:white;padding:7px 10px;cursor:pointer}.filters button[aria-pressed=true]{background:#114c52;color:white}.filters output{margin-left:auto;font-size:.85rem}
+[data-type=model]{border-left:4px solid #2a756c}[data-type=work]{border-left:4px solid #a56331}
+article:target>h2{color:#075963}article{scroll-margin-top:1rem} .event small{font-size:14px}h3{font-size:1.1rem}
+@media(max-width:600px){main{padding-top:26px}summary{padding:12px}.event small{display:block;margin-bottom:4px}pre{padding:.75rem}}</style><main id="top"><small>MYRMIA &nbsp; / &nbsp; GENERATION TIME AND FIRST CHECKS &nbsp; / &nbsp; 19 DEC 2026 UTC</small><h1>Workshop dates with format</h1><h2>Original user prompt</h2><blockquote>Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.</blockquote>
+<div class="jumps"><a href="clock05.html">← Previous request</a><a href="clock05.html">Compare paired request</a><a href="clock07.html">Next request →</a></div>
+<nav><a href="#timing-strict-06">Timing · sole model · 06 · Client · Fixed</a></nav>
+<p>Expand any step to inspect the recorded data. Keyboard users can press Tab and Enter. Times are seconds from submission. Local model paths show just the file name. Payloads show application messages. Provider internals and hidden reasoning are excluded. Task IDs connect assignments to model calls.</p>
+<p><a href="observations.json">Open the observation records (JSON)</a> · <a href="README.md">Study notes</a></p>
+<p>This diagnostic used Client.ask with sole_model=True. Every role requested the same local Qwen worker. A missing reply leaves its identity unconfirmed.</p>
+<article id="timing-strict-06"><small>e03b48f &nbsp; / &nbsp; 29.24 s</small><h2>Timing · sole model · 06 · Client · Fixed</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#timing-strict-06-request">Submitted goal</a><a href="#timing-strict-06-files">Source files</a><a href="#timing-strict-06-index">Task and call index</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-cost">Per-call budgets</a></div>
+<template>{
+  &quot;prompt&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+  &quot;rubric&quot;: &quot;6. Clay on March 8 in one line. MM/DD is explicit.&quot;,
+  &quot;arm&quot;: &quot;timing-strict&quot;,
+  &quot;id&quot;: &quot;06-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;e03b48fc70acade0814f0775eab357e15b38bb20&quot;,
+  &quot;start&quot;: &quot;2026-12-19T15:20:21.130895+00:00&quot;,
+  &quot;seconds&quot;: 29.24372512497939,
+  &quot;request_sha256&quot;: &quot;7bafcb2cf6c60449e5b1308fd77468ff2549920541d89c38f49079e2495cada4&quot;,
+  &quot;original_sha256&quot;: &quot;7bafcb2cf6c60449e5b1308fd77468ff2549920541d89c38f49079e2495cada4&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-4b5536c8b6:root&quot;,
+      &quot;goal&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+      &quot;status&quot;: &quot;blocked&quot;,
+      &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;76377e417c984678b54f7b5129ba89eb&quot;,
+      &quot;start_s&quot;: 0.0123,
+      &quot;queue_s&quot;: 0.0011801250511780381,
+      &quot;cutoff_s&quot;: 45.13766151142772,
+      &quot;payload_sha256&quot;: &quot;12b610ee635a03301b10a8cfba7d333d82b38ccb90cd21a4551fcda21a5108d0&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 527,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 3,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false,
+        &quot;prompt_s&quot;: 2.107772385214007,
+        &quot;generated_tokens&quot;: 22,
+        &quot;generation_s&quot;: 0.9214959999999999,
+        &quot;overhead_s&quot;: 0.012575166963405882,
+        &quot;total_s&quot;: 3.0418435521774128,
+        &quot;conservative_s&quot;: 9.254094426354271,
+        &quot;length&quot;: {
+          &quot;base_exceeds&quot;: false,
+          &quot;fit_tokens&quot;: 546,
+          &quot;past_over&quot;: 0,
+          &quot;cap_s&quot;: 309.9238459415057,
+          &quot;cap_exceeds&quot;: true
+        },
+        &quot;ranges&quot;: {
+          &quot;bytes&quot;: [
+            513,
+            520
+          ],
+          &quot;seconds_per_byte&quot;: [
+            0.003893851851851852,
+            0.006548
+          ],
+          &quot;tokens_per_second&quot;: [
+            16.754262690592434,
+            23.897045903413762
+          ],
+          &quot;generated_tokens&quot;: [
+            17,
+            66
+          ],
+          &quot;overhead_s&quot;: [
+            0.010715416993066995,
+            0.013183541083418127
+          ]
+        },
+        &quot;generation_room_s&quot;: 43.01731395925031,
+        &quot;shortfall_s&quot;: 0.0
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;# Goal\nOur booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: false,
+      &quot;public_reply&quot;: &quot;Clay comes first — March 8, 2026.&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 2.1705639999999997,
+        &quot;generation_s&quot;: 0.692469,
+        &quot;prompt_tokens&quot;: 137,
+        &quot;generated_tokens&quot;: 16,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.013259209024541363,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 2.877,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 16,
+        &quot;prompt_tokens&quot;: 137,
+        &quot;total_tokens&quot;: 153
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 15,
+      &quot;remainder_estimate&quot;: 1
+    },
+    {
+      &quot;combined_request&quot;: 2056,
+      &quot;role&quot;: &quot;verify&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;3f5e494fd63340c4962d02859073ad81&quot;,
+      &quot;start_s&quot;: 2.9009,
+      &quot;queue_s&quot;: 0.00116470898501575,
+      &quot;cutoff_s&quot;: 116.09917013836093,
+      &quot;payload_sha256&quot;: &quot;37b93b03af66a0b3b73fcab7aa6a53f956b2badf635c09539e78928c53583162&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 1024,
+        &quot;requested_reasoning&quot;: 1024,
+        &quot;response_target&quot;: 1024,
+        &quot;reasoning_limit&quot;: 1024,
+        &quot;combined_limit&quot;: 2056
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+        &quot;service_class&quot;: &quot;verify&quot;,
+        &quot;input_bytes&quot;: 797,
+        &quot;combined_limit&quot;: 2056,
+        &quot;count&quot;: 5,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false,
+        &quot;prompt_s&quot;: 3.1528422573726544,
+        &quot;generated_tokens&quot;: 391,
+        &quot;generation_s&quot;: 18.045523605714287,
+        &quot;overhead_s&quot;: 0.01237233307351815,
+        &quot;total_s&quot;: 21.21073819616046,
+        &quot;conservative_s&quot;: 40.45026011325558,
+        &quot;length&quot;: {
+          &quot;base_exceeds&quot;: false,
+          &quot;fit_tokens&quot;: 1768,
+          &quot;past_over&quot;: 0,
+          &quot;cap_s&quot;: 134.13486752467293,
+          &quot;cap_exceeds&quot;: true,
+          &quot;tail_tokens&quot;: 564,
+          &quot;tail_s&quot;: 40.45026011325558,
+          &quot;tail_exceeds&quot;: false
+        },
+        &quot;ranges&quot;: {
+          &quot;bytes&quot;: [
+            746,
+            870
+          ],
+          &quot;seconds_per_byte&quot;: [
+            0.0035724635036496347,
+            0.005033982758620689
+          ],
+          &quot;tokens_per_second&quot;: [
+            19.90721903556499,
+            22.4364348683297
+          ],
+          &quot;generated_tokens&quot;: [
+            175,
+            564
+          ],
+          &quot;overhead_s&quot;: [
+            0.010015709058997402,
+            0.0166929579680275
+          ]
+        },
+        &quot;generation_room_s&quot;: 112.93395554791476,
+        &quot;shortfall_s&quot;: 0.0
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nCRITERIA: Meet the request above.\nANSWER:\nClay comes first — March 8, 2026.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \&quot;exact excerpt\&quot; (JSON).&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: true,
+      &quot;public_reply&quot;: &quot;**Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 3.048939,
+        &quot;generation_s&quot;: 23.242893,
+        &quot;prompt_tokens&quot;: 209,
+        &quot;generated_tokens&quot;: 504,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.012324832979061284,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 26.305,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 504,
+        &quot;prompt_tokens&quot;: 209,
+        &quot;total_tokens&quot;: 713
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 156,
+      &quot;remainder_estimate&quot;: 348
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;id&quot;: 94,
+      &quot;ts&quot;: 1797693621.1341922,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;reviewed response&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        192
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;output form only&quot;,
+      &quot;kind_of_request&quot;: &quot;text&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;id&quot;: 95,
+      &quot;ts&quot;: 1797693621.1355798,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;fits&quot;,
+          &quot;expected&quot;: 24.695201250142418,
+          &quot;conservative&quot;: 48.09966104244813,
+          &quot;intervals&quot;: {
+            &quot;owner&quot;: [
+              0,
+              0,
+              9.193714271241333
+            ],
+            &quot;check&quot;: [
+              0,
+              9.193714271241333,
+              47.09966104244813
+            ],
+            &quot;save&quot;: [
+              0,
+              47.09966104244813,
+              48.09966104244813
+            ]
+          },
+          &quot;latest&quot;: {
+            &quot;owner&quot;: 71.8990550825838,
+            &quot;check&quot;: 81.09276935382513,
+            &quot;save&quot;: 118.99871612503193
+          }
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99871612503193,
+      &quot;profile&quot;: {
+        &quot;verify&quot;: {
+          &quot;expected&quot;: 20.914854709059,
+          &quot;conservative&quot;: 37.9059467712068,
+          &quot;count&quot;: 5,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 11.04203850007616,
+          &quot;maximum&quot;: 30.32475741696544,
+          &quot;longest_elapsed&quot;: 30.32475741696544
+        },
+        &quot;solve&quot;: {
+          &quot;expected&quot;: 2.780346541083418,
+          &quot;conservative&quot;: 9.193714271241333,
+          &quot;count&quot;: 5,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 2.245353708975017,
+          &quot;maximum&quot;: 7.354971416993067,
+          &quot;longest_elapsed&quot;: 7.354971416993067
+        }
+      },
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 96,
+      &quot;ts&quot;: 1797693621.135787,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/202&quot;,
+        &quot;check&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;id&quot;: 97,
+      &quot;ts&quot;: 1797693621.1362581,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;fits&quot;,
+          &quot;expected&quot;: 24.695201250142418,
+          &quot;conservative&quot;: 48.09966104244813,
+          &quot;intervals&quot;: {
+            &quot;owner&quot;: [
+              0,
+              0,
+              9.193714271241333
+            ],
+            &quot;check&quot;: [
+              0,
+              9.193714271241333,
+              47.09966104244813
+            ],
+            &quot;save&quot;: [
+              0,
+              47.09966104244813,
+              48.09966104244813
+            ]
+          },
+          &quot;latest&quot;: {
+            &quot;owner&quot;: 71.89723904163111,
+            &quot;check&quot;: 81.09095331287244,
+            &quot;save&quot;: 118.99690008407924
+          }
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99690008407924,
+      &quot;profile&quot;: {
+        &quot;verify&quot;: {
+          &quot;expected&quot;: 20.914854709059,
+          &quot;conservative&quot;: 37.9059467712068,
+          &quot;count&quot;: 5,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 11.04203850007616,
+          &quot;maximum&quot;: 30.32475741696544,
+          &quot;longest_elapsed&quot;: 30.32475741696544
+        },
+        &quot;solve&quot;: {
+          &quot;expected&quot;: 2.780346541083418,
+          &quot;conservative&quot;: 9.193714271241333,
+          &quot;count&quot;: 5,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 2.245353708975017,
+          &quot;maximum&quot;: 7.354971416993067,
+          &quot;longest_elapsed&quot;: 7.354971416993067
+        }
+      },
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 99,
+      &quot;ts&quot;: 1797693621.144948,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+        &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.98814860684797,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 45.13795805344125,
+      &quot;slot_limit&quot;: 1
+    },
+    {
+      &quot;id&quot;: 104,
+      &quot;ts&quot;: 1797693624.033601,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;verify&quot;,
+        &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+        &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 117.09949930536095,
+      &quot;remaining_calls&quot;: 1,
+      &quot;mandatory&quot;: 1,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;seconds&quot;: 116.09949930536095,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;id&quot;: 91,
+      &quot;ts&quot;: 1797693621.133589,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797693741.1330152
+    }
+  ],
+  &quot;outcome&quot;: &quot;exception&quot;,
+  &quot;message&quot;: &quot;run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+  &quot;candidates&quot;: [
+    {
+      &quot;name&quot;: &quot;run-4b5536c8b6/versions/att-65261b961a/response.txt&quot;,
+      &quot;bytes&quot;: 35,
+      &quot;sha256&quot;: &quot;78857db712faea09ed78f084611a5150df20a6fcbf2588814c012f89de74afcc&quot;
+    }
+  ],
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;calls_made&quot;: 2,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 2,
+    &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797693741.1329954
+  },
+  &quot;service&quot;: [
+    {
+      &quot;id&quot;: 101,
+      &quot;ts&quot;: 1797693624.021937,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;76377e417c984678b54f7b5129ba89eb&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 2.876292209024541,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    },
+    {
+      &quot;id&quot;: 106,
+      &quot;ts&quot;: 1797693650.338627,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;3f5e494fd63340c4962d02859073ad81&quot;,
+      &quot;operation&quot;: &quot;verify&quot;,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 26.30415683297906,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 50.39968,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 2102,
+        &quot;launched_s&quot;: 178.30103,
+        &quot;prompt_ms&quot;: 2170.56,
+        &quot;prompt_tokens&quot;: 137,
+        &quot;generation_ms&quot;: 692.47,
+        &quot;generation_tokens&quot;: 16,
+        &quot;released_s&quot;: 181.1641
+      },
+      {
+        &quot;task&quot;: 2121,
+        &quot;launched_s&quot;: 181.18895,
+        &quot;prompt_ms&quot;: 3048.94,
+        &quot;prompt_tokens&quot;: 209,
+        &quot;generation_ms&quot;: 23242.89,
+        &quot;generation_tokens&quot;: 504,
+        &quot;released_s&quot;: 207.48082
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 2,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 2,
+    &quot;error&quot;: 1,
+    &quot;limits&quot;: 1,
+    &quot;receive&quot;: 2,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 2,
+    &quot;service&quot;: 2
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;exception&quot;,
+    &quot;type&quot;: &quot;PromptError&quot;,
+    &quot;message&quot;: &quot;run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+  }
+}</template>
+<details id="timing-strict-06-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="timing-strict-06-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments</summary><pre >{
+  &quot;prompt&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+  &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+  &quot;plan&quot;: false,
+  &quot;sole_model&quot;: true,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="timing-strict-06-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;goal&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+  }
+]</pre></details>
+<details><summary>Independent grading criterion · withheld from both calls</summary><pre >6. Clay on March 8 in one line. MM/DD is explicit.</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>Here the user supplies the missing format. The checker recognizes that this resolves the choice, then puts its explanation before its verdict.</p></details>
+<h3 id="timing-strict-06-index">Task and call index</h3>
+<details id="timing-strict-06-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#timing-strict-06-event-18">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 137 · cached 0 · generated 16<br>Estimated public text 15 · estimated remainder 1<br>Queue 0.00 s · service 2.88 s</p></div>
+<div class="outline"><strong><a href="#timing-strict-06-event-29">Call 2 · verify</a></strong> · stop<p>Response target 1024 · reasoning limit 1024 · combined limit 2056<br>Input 209 · cached 0 · generated 504<br>Estimated public text 156 · estimated remainder 348<br>Queue 0.00 s · service 26.30 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 527,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 3,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 2.107772385214007,
+    &quot;generated_tokens&quot;: 22,
+    &quot;generation_s&quot;: 0.9214959999999999,
+    &quot;overhead_s&quot;: 0.012575166963405882,
+    &quot;total_s&quot;: 3.0418435521774128,
+    &quot;conservative_s&quot;: 9.254094426354271,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 546,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 309.9238459415057,
+      &quot;cap_exceeds&quot;: true
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        513,
+        520
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.003893851851851852,
+        0.006548
+      ],
+      &quot;tokens_per_second&quot;: [
+        16.754262690592434,
+        23.897045903413762
+      ],
+      &quot;generated_tokens&quot;: [
+        17,
+        66
+      ],
+      &quot;overhead_s&quot;: [
+        0.010715416993066995,
+        0.013183541083418127
+      ]
+    },
+    &quot;generation_room_s&quot;: 43.01731395925031,
+    &quot;shortfall_s&quot;: 0.0
+  },
+  &quot;transport_limit&quot;: 45.13766151142772,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 2.1705639999999997,
+    &quot;generation_s&quot;: 0.692469,
+    &quot;prompt_tokens&quot;: 137,
+    &quot;generated_tokens&quot;: 16,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.013259209024541363,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<details><summary>Call 2 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 797,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 5,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 3.1528422573726544,
+    &quot;generated_tokens&quot;: 391,
+    &quot;generation_s&quot;: 18.045523605714287,
+    &quot;overhead_s&quot;: 0.01237233307351815,
+    &quot;total_s&quot;: 21.21073819616046,
+    &quot;conservative_s&quot;: 40.45026011325558,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 1768,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 134.13486752467293,
+      &quot;cap_exceeds&quot;: true,
+      &quot;tail_tokens&quot;: 564,
+      &quot;tail_s&quot;: 40.45026011325558,
+      &quot;tail_exceeds&quot;: false
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        746,
+        870
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.0035724635036496347,
+        0.005033982758620689
+      ],
+      &quot;tokens_per_second&quot;: [
+        19.90721903556499,
+        22.4364348683297
+      ],
+      &quot;generated_tokens&quot;: [
+        175,
+        564
+      ],
+      &quot;overhead_s&quot;: [
+        0.010015709058997402,
+        0.0166929579680275
+      ]
+    },
+    &quot;generation_room_s&quot;: 112.93395554791476,
+    &quot;shortfall_s&quot;: 0.0
+  },
+  &quot;transport_limit&quot;: 116.09917013836093,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 3.048939,
+    &quot;generation_s&quot;: 23.242893,
+    &quot;prompt_tokens&quot;: 209,
+    &quot;generated_tokens&quot;: 504,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.012324832979061284,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#timing-strict-06-event-38">38 error</a><a href="#timing-strict-06-stop">First stop</a></div>
+<details id="timing-strict-06-task-1"><summary>root · blocked</summary><pre >{
+  &quot;id&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;goal&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#timing-strict-06-event-18">18 solve send 1</a><a href="#timing-strict-06-event-20">20 solve receive 1</a><a href="#timing-strict-06-event-29">29 verify send 2</a><a href="#timing-strict-06-event-31">31 verify receive 2</a><a href="#timing-strict-06-event-36">Last task event</a><a href="#timing-strict-06-version-0">Saved response.txt</a><a href="#timing-strict-06-stop">First stop</a></div>
+<div class="jumps"><a href="#timing-strict-06-version-0">att-65261b961a / response.txt</a></div>
+<h3>Observed sequence</h3>
+<div class="jumps"><a href="#timing-strict-06-event-18">1 · solve prompt</a><a href="#timing-strict-06-event-20">1 · reply</a><a href="#timing-strict-06-event-29">2 · verify prompt</a><a href="#timing-strict-06-event-31">2 · reply</a></div>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="timing-strict-06-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;id&quot;: 91,
+  &quot;ts&quot;: 1797693621.133589,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797693741.1330152
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-2"><summary><small>02 / 0.00s</small>selected</summary>
+<pre>{
+  &quot;id&quot;: 92,
+  &quot;ts&quot;: 1797693621.133863,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-3"><summary><small>03 / 0.00s</small>bypass</summary>
+<pre>{
+  &quot;id&quot;: 93,
+  &quot;ts&quot;: 1797693621.133955,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-4"><summary><small>04 / 0.00s</small>requirements</summary>
+<pre>{
+  &quot;id&quot;: 94,
+  &quot;ts&quot;: 1797693621.1341922,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;reviewed response&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    192
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;output form only&quot;,
+  &quot;kind_of_request&quot;: &quot;text&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-5"><summary><small>05 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 95,
+  &quot;ts&quot;: 1797693621.1355798,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;fits&quot;,
+      &quot;expected&quot;: 24.695201250142418,
+      &quot;conservative&quot;: 48.09966104244813,
+      &quot;intervals&quot;: {
+        &quot;owner&quot;: [
+          0,
+          0,
+          9.193714271241333
+        ],
+        &quot;check&quot;: [
+          0,
+          9.193714271241333,
+          47.09966104244813
+        ],
+        &quot;save&quot;: [
+          0,
+          47.09966104244813,
+          48.09966104244813
+        ]
+      },
+      &quot;latest&quot;: {
+        &quot;owner&quot;: 71.8990550825838,
+        &quot;check&quot;: 81.09276935382513,
+        &quot;save&quot;: 118.99871612503193
+      }
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99871612503193,
+  &quot;profile&quot;: {
+    &quot;verify&quot;: {
+      &quot;expected&quot;: 20.914854709059,
+      &quot;conservative&quot;: 37.9059467712068,
+      &quot;count&quot;: 5,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 11.04203850007616,
+      &quot;maximum&quot;: 30.32475741696544,
+      &quot;longest_elapsed&quot;: 30.32475741696544
+    },
+    &quot;solve&quot;: {
+      &quot;expected&quot;: 2.780346541083418,
+      &quot;conservative&quot;: 9.193714271241333,
+      &quot;count&quot;: 5,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 2.245353708975017,
+      &quot;maximum&quot;: 7.354971416993067,
+      &quot;longest_elapsed&quot;: 7.354971416993067
+    }
+  },
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-6"><summary><small>06 / 0.00s</small>assignment</summary>
+<pre>{
+  &quot;id&quot;: 96,
+  &quot;ts&quot;: 1797693621.135787,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/202&quot;,
+    &quot;check&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-7"><summary><small>07 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 97,
+  &quot;ts&quot;: 1797693621.1362581,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;fits&quot;,
+      &quot;expected&quot;: 24.695201250142418,
+      &quot;conservative&quot;: 48.09966104244813,
+      &quot;intervals&quot;: {
+        &quot;owner&quot;: [
+          0,
+          0,
+          9.193714271241333
+        ],
+        &quot;check&quot;: [
+          0,
+          9.193714271241333,
+          47.09966104244813
+        ],
+        &quot;save&quot;: [
+          0,
+          47.09966104244813,
+          48.09966104244813
+        ]
+      },
+      &quot;latest&quot;: {
+        &quot;owner&quot;: 71.89723904163111,
+        &quot;check&quot;: 81.09095331287244,
+        &quot;save&quot;: 118.99690008407924
+      }
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99690008407924,
+  &quot;profile&quot;: {
+    &quot;verify&quot;: {
+      &quot;expected&quot;: 20.914854709059,
+      &quot;conservative&quot;: 37.9059467712068,
+      &quot;count&quot;: 5,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 11.04203850007616,
+      &quot;maximum&quot;: 30.32475741696544,
+      &quot;longest_elapsed&quot;: 30.32475741696544
+    },
+    &quot;solve&quot;: {
+      &quot;expected&quot;: 2.780346541083418,
+      &quot;conservative&quot;: 9.193714271241333,
+      &quot;count&quot;: 5,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 2.245353708975017,
+      &quot;maximum&quot;: 7.354971416993067,
+      &quot;longest_elapsed&quot;: 7.354971416993067
+    }
+  },
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-8"><summary><small>08 / 0.00s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-9"><summary><small>09 / 0.00s</small>Run · task_created</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/202&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-10"><summary><small>10 / 0.00s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-4b5536c8b6&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-11"><summary><small>11 / 0.00s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-bd8ecc865ed7435498882cf4ff318c51&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-12"><summary><small>12 / 0.00s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-13"><summary><small>13 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-14"><summary><small>14 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-15"><summary><small>15 / 0.01s</small>context · solve</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 98,
+  &quot;ts&quot;: 1797693621.14322,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-16"><summary><small>16 / 0.01s</small>allowance · solve</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 99,
+  &quot;ts&quot;: 1797693621.144948,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.98814860684797,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 45.13795805344125,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-17"><summary><small>17 / 0.01s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-18"><summary><small>18 / 0.01s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a><a href="#timing-strict-06-event-20">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.
+Return the requested answer directly, without a filename or preamble.
+Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 100,
+  &quot;ts&quot;: 1797693621.14533,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;76377e417c984678b54f7b5129ba89eb&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nOur booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 45.13766151142772,
+  &quot;queue_s&quot;: 0.0011801250511780381,
+  &quot;reservation&quot;: &quot;b6ee85c6af22465d8804db73df4802a1&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 527,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 3,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 2.107772385214007,
+    &quot;generated_tokens&quot;: 22,
+    &quot;generation_s&quot;: 0.9214959999999999,
+    &quot;overhead_s&quot;: 0.012575166963405882,
+    &quot;total_s&quot;: 3.0418435521774128,
+    &quot;conservative_s&quot;: 9.254094426354271,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 546,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 309.9238459415057,
+      &quot;cap_exceeds&quot;: true
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        513,
+        520
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.003893851851851852,
+        0.006548
+      ],
+      &quot;tokens_per_second&quot;: [
+        16.754262690592434,
+        23.897045903413762
+      ],
+      &quot;generated_tokens&quot;: [
+        17,
+        66
+      ],
+      &quot;overhead_s&quot;: [
+        0.010715416993066995,
+        0.013183541083418127
+      ]
+    },
+    &quot;generation_room_s&quot;: 43.01731395925031,
+    &quot;shortfall_s&quot;: 0.0
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-19"><summary><small>19 / 2.89s</small>service · call 1</summary>
+<pre>{
+  &quot;id&quot;: 101,
+  &quot;ts&quot;: 1797693624.021937,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;76377e417c984678b54f7b5129ba89eb&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 2.876292209024541,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-20"><summary><small>20 / 2.89s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a><a href="#timing-strict-06-event-18">send</a></div>
+<pre data-response="1">Clay comes first — March 8, 2026.</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 102,
+  &quot;ts&quot;: 1797693624.0227299,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;76377e417c984678b54f7b5129ba89eb&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 16,
+    &quot;prompt_tokens&quot;: 137,
+    &quot;total_tokens&quot;: 153,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;Clay comes first — March 8, 2026.&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 2.1705639999999997,
+    &quot;generation_s&quot;: 0.692469,
+    &quot;prompt_tokens&quot;: 137,
+    &quot;generated_tokens&quot;: 16,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.013259209024541363,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-21"><summary><small>21 / 2.89s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-22"><summary><small>22 / 2.89s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-23"><summary><small>23 / 2.89s</small>Run · task_claimed</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;from&quot;: &quot;running&quot;,
+    &quot;to&quot;: &quot;checking&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-24"><summary><small>24 / 2.89s</small>Run · artifact_version</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-65261b961a/response.txt&quot;
+    ]
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-25"><summary><small>25 / 2.89s</small>Run · review_contract</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;review&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;inputs&quot;: {
+      &quot;selection&quot;: 0,
+      &quot;guidance&quot;: [],
+      &quot;dependencies&quot;: {}
+    },
+    &quot;failures&quot;: []
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-26"><summary><small>26 / 2.90s</small>context · verify</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 103,
+  &quot;ts&quot;: 1797693624.032149,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-27"><summary><small>27 / 2.90s</small>allowance · verify</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 104,
+  &quot;ts&quot;: 1797693624.033601,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 117.09949930536095,
+  &quot;remaining_calls&quot;: 1,
+  &quot;mandatory&quot;: 1,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;seconds&quot;: 116.09949930536095,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-28"><summary><small>28 / 2.90s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-29"><summary><small>29 / 2.90s</small>send · verify · call 2</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a><a href="#timing-strict-06-event-31">receive</a></div>
+<details><summary>user message</summary><pre data-turn="2-0">You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.
+REQUEST: Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.
+CRITERIA: Meet the request above.
+ANSWER:
+Clay comes first — March 8, 2026.
+Recompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS &quot;exact excerpt&quot; (JSON).</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 105,
+  &quot;ts&quot;: 1797693624.033948,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;3f5e494fd63340c4962d02859073ad81&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nCRITERIA: Meet the request above.\nANSWER:\nClay comes first — March 8, 2026.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \&quot;exact excerpt\&quot; (JSON).&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 2056,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;thinking_budget_tokens&quot;: 1024
+  },
+  &quot;timeout_s&quot;: 116.09917013836093,
+  &quot;queue_s&quot;: 0.00116470898501575,
+  &quot;reservation&quot;: &quot;c7f488da29434ba99d588d01464464eb&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 1024,
+    &quot;requested_reasoning&quot;: 1024,
+    &quot;response_target&quot;: 1024,
+    &quot;reasoning_limit&quot;: 1024,
+    &quot;combined_limit&quot;: 2056
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 797,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 5,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 3.1528422573726544,
+    &quot;generated_tokens&quot;: 391,
+    &quot;generation_s&quot;: 18.045523605714287,
+    &quot;overhead_s&quot;: 0.01237233307351815,
+    &quot;total_s&quot;: 21.21073819616046,
+    &quot;conservative_s&quot;: 40.45026011325558,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 1768,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 134.13486752467293,
+      &quot;cap_exceeds&quot;: true,
+      &quot;tail_tokens&quot;: 564,
+      &quot;tail_s&quot;: 40.45026011325558,
+      &quot;tail_exceeds&quot;: false
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        746,
+        870
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.0035724635036496347,
+        0.005033982758620689
+      ],
+      &quot;tokens_per_second&quot;: [
+        19.90721903556499,
+        22.4364348683297
+      ],
+      &quot;generated_tokens&quot;: [
+        175,
+        564
+      ],
+      &quot;overhead_s&quot;: [
+        0.010015709058997402,
+        0.0166929579680275
+      ]
+    },
+    &quot;generation_room_s&quot;: 112.93395554791476,
+    &quot;shortfall_s&quot;: 0.0
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-30"><summary><small>30 / 29.21s</small>service · call 2</summary>
+<pre>{
+  &quot;id&quot;: 106,
+  &quot;ts&quot;: 1797693650.338627,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;3f5e494fd63340c4962d02859073ad81&quot;,
+  &quot;operation&quot;: &quot;verify&quot;,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 26.30415683297906,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-06-event-31"><summary><small>31 / 29.21s</small>receive · verify · call 2 · stop</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a><a href="#timing-strict-06-event-29">send</a></div>
+<pre data-response="2">**Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.
+
+```json
+{&quot;result&quot;: &quot;PASS&quot;, &quot;excerpt&quot;: &quot;Clay comes first — March 8, 2026.&quot;}
+```</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 107,
+  &quot;ts&quot;: 1797693650.3390222,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;3f5e494fd63340c4962d02859073ad81&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 504,
+    &quot;prompt_tokens&quot;: 209,
+    &quot;total_tokens&quot;: 713,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: true,
+  &quot;content&quot;: &quot;**Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 3.048939,
+    &quot;generation_s&quot;: 23.242893,
+    &quot;prompt_tokens&quot;: 209,
+    &quot;generated_tokens&quot;: 504,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.012324832979061284,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-32"><summary><small>32 / 29.21s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-33"><summary><small>33 / 29.21s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-65261b961a-review&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-34"><summary><small>34 / 29.21s</small>Run · check</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;passed&quot;: null,
+    &quot;verdict&quot;: &quot;NO VERDICT&quot;,
+    &quot;evidence&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+    &quot;attempt&quot;: &quot;att-65261b961a&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-65261b961a/response.txt&quot;
+    ],
+    &quot;browser&quot;: false,
+    &quot;observed&quot;: &quot;Clay comes first — March 8, 2026.&quot;,
+    &quot;check&quot;: &quot;checks/att-65261b961a.txt&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-35"><summary><small>35 / 29.21s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-36"><summary><small>36 / 29.21s</small>Run · blocked</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a><a href="#timing-strict-06-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-4b5536c8b6:root&quot;,
+  &quot;detail&quot;: {
+    &quot;reason&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-37"><summary><small>37 / 29.21s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-06-event-38"><summary><small>38 / 29.24s</small>error</summary>
+<div class="jumps"><a href="#timing-strict-06-index">Index</a><a href="#timing-strict-06-files">Sources</a><a href="#timing-strict-06-stop">First stop</a></div>
+<pre>{
+  &quot;id&quot;: 108,
+  &quot;ts&quot;: 1797693650.3745291,
+  &quot;kind&quot;: &quot;error&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+}</pre>
+</details>
+<h3 id="timing-strict-06-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;exception&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;
+}</pre>
+<details id="timing-strict-06-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 50.39968,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 2102,
+      &quot;launched_s&quot;: 178.30103,
+      &quot;prompt_ms&quot;: 2170.56,
+      &quot;prompt_tokens&quot;: 137,
+      &quot;generation_ms&quot;: 692.47,
+      &quot;generation_tokens&quot;: 16,
+      &quot;released_s&quot;: 181.1641
+    },
+    {
+      &quot;task&quot;: 2121,
+      &quot;launched_s&quot;: 181.18895,
+      &quot;prompt_ms&quot;: 3048.94,
+      &quot;prompt_tokens&quot;: 209,
+      &quot;generation_ms&quot;: 23242.89,
+      &quot;generation_tokens&quot;: 504,
+      &quot;released_s&quot;: 207.48082
+    }
+  ]
+}</pre></details>
+<details id="timing-strict-06-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;calls_made&quot;: 2,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 2,
+  &quot;error&quot;: &quot;verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\&quot;result\&quot;: \&quot;PASS\&quot;, \&quot;excerpt\&quot;: \&quot;Clay comes first — March 8, 2026.\&quot;}\n```&quot;,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797693741.1329954
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details id="timing-strict-06-version-0"><summary>Saved version · att-65261b961a / response.txt</summary><pre >Clay comes first — March 8, 2026.</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+</main><script>
+function filterEvents(section,choice) {
+  const events = section.querySelectorAll('.event');
+  let count=0;
+  for(const row of events) {
+    row.hidden=choice!=='all' && row.dataset.type!==choice;
+    if(!row.hidden) count++;
+  }
+  for(const btn of section.querySelectorAll('button[data-show]')) btn.setAttribute('aria-pressed',String(btn.dataset.show===choice));
+  section.querySelector('output').textContent=count+' of '+events.length;
+}
+for(const bar of document.querySelectorAll('.filters')) {
+  const section=bar.closest('article');
+  const link=document.createElement('a');
+  link.textContent='Download attempt (JSON)';
+  link.download=section.id+'.json';
+  const record=section.querySelector('template').content.textContent;
+  link.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
+  section.querySelector('.jumps').appendChild(link);
+  for(const btn of bar.querySelectorAll('button')) {
+    const kind=btn.dataset.show;
+    if(kind!=='all' && !section.querySelector('[data-type='+kind+']')) btn.remove();
+    else btn.addEventListener('click',()=>filterEvents(section,kind));
+  }
+  bar.hidden=false;
+  filterEvents(section,'all');
+}
+function reveal() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") {
+    if(item.hidden) filterEvents(item.closest('article'),'all');
+    item.open = true;
+    for (const msg of item.querySelectorAll("pre[data-turn]")) msg.parentElement.open=true;
+    item.querySelector("summary").focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  }
+}
+addEventListener("hashchange",reveal);
+document.addEventListener("click",event=>{
+  if (event.target.tagName==="A" && event.target.hash===location.hash) reveal();
+});
+reveal();
+</script></html>

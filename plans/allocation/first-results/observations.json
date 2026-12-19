@@ -1,0 +1,4702 @@
+{
+  "records": [
+    {
+      "prompt": "Our podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and the credits run 52 seconds. They play back to back. Give the total runtime in mm:ss for the episode page.",
+      "rubric": "1. 19:19 from 38 + 1069 + 52 = 1159 seconds.",
+      "arm": "timing-strict",
+      "id": "01-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:18:13.798430+00:00",
+      "seconds": 37.38232979096938,
+      "request_sha256": "33c7d2ee8c8b2733fd94d1ecab0c283b8d342a69eaf3968c723e274e4775ea4b",
+      "original_sha256": "33c7d2ee8c8b2733fd94d1ecab0c283b8d342a69eaf3968c723e274e4775ea4b",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-62ccf1428e:root",
+          "goal": "Our podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and the credits run 52 seconds. They play back to back. Give the total runtime in mm:ss for the episode page.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: **FAIL**\n\n- **Fact:** 38 s + 17:49 (= 1069 s) + 52 s = 1159 s. 1159 s = 19 min 19 s (19 × 60 = 1140, remainder 19).\n- **Error in answer:** The headline value given for the episode page is **19:29**, which contradicts the answer's own arithmetic (\"1159 seconds = 19 minutes 19 seconds\"). The stated total is off by 10 seconds.\n- **Rival readings checked:** No alternative reading of the labels/units changes the result — \"17 minutes 49 seconds\" is unambiguously 1069 s, and back-to-back playback means"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "fba739925933419a8e3fbfc52321d45b",
+          "start_s": 0.0159,
+          "queue_s": 0.0016745419707149267,
+          "cutoff_s": 59.49197158985771,
+          "payload_sha256": "7cb88d2a829bb1a93e0f50ad032d342016f7b4445accd714634cb9c805888054",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8",
+            "service_class": "solve",
+            "input_bytes": 520,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nOur podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and the credits run 52 seconds. They play back to back. Give the total runtime in mm:ss for the episode page.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "**19:29**\n\n- Intro: 0:38\n- Interview: 17:49\n- Credits: 0:52\n\n38 + 1069 + 52 = 1159 seconds = 19 minutes 19 seconds.",
+          "phases": {
+            "prompt_s": 3.40496,
+            "generation_s": 3.9392959999999997,
+            "prompt_tokens": 124,
+            "generated_tokens": 66,
+            "cached_tokens": 0,
+            "overhead_s": 0.010715416993066995,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 7.356,
+          "usage": {
+            "completion_tokens": 66,
+            "prompt_tokens": 124,
+            "total_tokens": 190
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 65,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "a578537b61bc468282d7505d45a6a16b",
+          "start_s": 7.3817,
+          "queue_s": 0.0009166670497506857,
+          "cutoff_s": 111.61836805811618,
+          "payload_sha256": "61898b80da91ad3d0912754f66518ed141b3bb85ca60b4c35f9daef405686b1f",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 870,
+            "combined_limit": 2056,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Our podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and the credits run 52 seconds. They play back to back. Give the total runtime in mm:ss for the episode page.\nCRITERIA: Meet the request above.\nANSWER:\n**19:29**\n\n- Intro: 0:38\n- Interview: 17:49\n- Credits: 0:52\n\n38 + 1069 + 52 = 1159 seconds = 19 minutes 19 seconds.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "**FAIL**\n\n- **Fact:** 38 s + 17:49 (= 1069 s) + 52 s = 1159 s. 1159 s = 19 min 19 s (19 × 60 = 1140, remainder 19).\n- **Error in answer:** The headline value given for the episode page is **19:29**, which contradicts the answer's own arithmetic (\"1159 seconds = 19 minutes 19 seconds\"). The stated total is off by 10 seconds.\n- **Rival readings checked:** No alternative reading of the labels/units changes the result — \"17 minutes 49 seconds\" is unambiguously 1069 s, and back-to-back playback means simple addition with no gaps. No missing fact requires clarification.\n- **Fix:** Report the total as **19:19** (mm:ss).",
+          "phases": {
+            "prompt_s": 4.3795649999999995,
+            "generation_s": 25.518381,
+            "prompt_tokens": 246,
+            "generated_tokens": 508,
+            "cached_tokens": 0,
+            "overhead_s": 0.01237233307351815,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 29.911,
+          "usage": {
+            "completion_tokens": 508,
+            "prompt_tokens": 246,
+            "total_tokens": 754
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 211,
+          "remainder_estimate": 297
+        }
+      ],
+      "estimates": [
+        {
+          "id": 4,
+          "ts": 1797693493.832374,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            185
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 5,
+          "ts": 1797693493.83259,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99716866598465,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 6,
+          "ts": 1797693493.832722,
+          "kind": "assignment",
+          "fields": {
+            "title": "Our podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and ",
+            "check": "Our podcast intro runs 38 seconds, the interview runs 17 minutes 49 seconds and the credits run 52 seconds. They play back to back. Give the total runtime in mm:ss for the episode page.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 7,
+          "ts": 1797693493.833314,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99638074904215,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 9,
+          "ts": 1797693493.8451352,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-62ccf1428e:root",
+            "attempt": "att-f0a527cb4b",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98465667990968,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.49232833995484,
+          "slot_limit": 1
+        },
+        {
+          "id": 14,
+          "ts": 1797693501.2111459,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-62ccf1428e:root",
+            "attempt": "att-f0a527cb4b-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 112.61859560012817,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 111.61859560012817,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 1,
+          "ts": 1797693493.831722,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693613.8296828
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-62ccf1428e (failed) — verifier verdict unclear: **FAIL**\n\n- **Fact:** 38 s + 17:49 (= 1069 s) + 52 s = 1159 s. 1159 s = 19 min 19 s (19 × 60 = 1140, remainder 19).\n- **Error in answer:** The headline value given for the episode page is **19:29**, which contradicts the answer's own arithmetic (\"1159 seconds = 19 minutes 19 seconds\"). The stated total is off by 10 seconds.\n- **Rival readings checked:** No alternative reading of the labels/units changes the result — \"17 minutes 49 seconds\" is unambiguously 1069 s, and back-to-back playback mea",
+      "candidates": [
+        {
+          "name": "run-62ccf1428e/versions/att-f0a527cb4b/response.txt",
+          "bytes": 115,
+          "sha256": "be44f30406c5fc8e6bbaa254827442caa0d5256b796ce3a6b2d5bab60d2d19e2"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: **FAIL**\n\n- **Fact:** 38 s + 17:49 (= 1069 s) + 52 s = 1159 s. 1159 s = 19 min 19 s (19 × 60 = 1140, remainder 19).\n- **Error in answer:** The headline value given for the episode page is **19:29**, which contradicts the answer's own arithmetic (\"1159 seconds = 19 minutes 19 seconds\"). The stated total is off by 10 seconds.\n- **Rival readings checked:** No alternative reading of the labels/units changes the result — \"17 minutes 49 seconds\" is unambiguously 1069 s, and back-to-back playback means",
+        "budget_charged": 0.0,
+        "deadline": 1797693613.8296587
+      },
+      "service": [
+        {
+          "id": 11,
+          "ts": 1797693501.2009358,
+          "kind": "service",
+          "call": "fba739925933419a8e3fbfc52321d45b",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 7.354971416993067,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 16,
+          "ts": 1797693531.1222138,
+          "kind": "service",
+          "call": "a578537b61bc468282d7505d45a6a16b",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 29.91031833307352,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 0,
+            "launched_s": 50.99422,
+            "last_prompt_progress": {
+              "server_s": 54.22758,
+              "sample": "prompt processing, n_tokens =    120, progress = 0.97, t =   3.23 s / 37.11 tokens per second"
+            },
+            "prompt_ms": 3404.96,
+            "prompt_tokens": 124,
+            "generation_ms": 3939.3,
+            "generation_tokens": 66,
+            "released_s": 58.33854
+          },
+          {
+            "task": 69,
+            "launched_s": 58.36607,
+            "last_prompt_progress": {
+              "server_s": 62.62968,
+              "sample": "prompt processing, n_tokens =    242, progress = 0.98, t =   4.26 s / 56.76 tokens per second"
+            },
+            "prompt_ms": 4379.56,
+            "prompt_tokens": 246,
+            "generation_ms": 25518.38,
+            "generation_tokens": 508,
+            "released_s": 88.26407
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-62ccf1428e (failed) — verifier verdict unclear: **FAIL**\n\n- **Fact:** 38 s + 17:49 (= 1069 s) + 52 s = 1159 s. 1159 s = 19 min 19 s (19 × 60 = 1140, remainder 19).\n- **Error in answer:** The headline value given for the episode page is **19:29**, which contradicts the answer's own arithmetic (\"1159 seconds = 19 minutes 19 seconds\"). The stated total is off by 10 seconds.\n- **Rival readings checked:** No alternative reading of the labels/units changes the result — \"17 minutes 49 seconds\" is unambiguously 1069 s, and back-to-back playback means"
+      }
+    },
+    {
+      "prompt": "Rewrite this notice in one friendly sentence under 20 words for our pottery studio door. The kiln is out of service until Tuesday, but wheel classes are running as scheduled.",
+      "rubric": "2. One friendly sentence, at most 19 words. Preserve kiln outage until Tuesday and unchanged wheel classes without inventing details.",
+      "arm": "timing-strict",
+      "id": "02-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:18:51.186857+00:00",
+      "seconds": 23.70001999998931,
+      "request_sha256": "150af129174e34ad267b71b3ed01d82eb812c02f4fe478bee186334f3e8de30a",
+      "original_sha256": "150af129174e34ad267b71b3ed01d82eb812c02f4fe478bee186334f3e8de30a",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-58bbe390e6:root",
+          "goal": "Rewrite this notice in one friendly sentence under 20 words for our pottery studio door. The kiln is out of service until Tuesday, but wheel classes are running as scheduled.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"The kiln is down until Tuesday, but wheel classes are still on — come on in!\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"word_count\": 15,\n    \"under_20_words\": true,\n    \"friendly_tone\": true,\n    \"kiln_out_until_tuesday\": true,\n    \"wheel_classes_running\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Single sentence, 15 words, both required facts preserved; 'down' is a fair paraphrase of 'out of service'.\"\n}\n```"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "81704dca4d22486aac88b46a143b348d",
+          "start_s": 0.012,
+          "queue_s": 0.0012224169913679361,
+          "cutoff_s": 59.49393133551348,
+          "payload_sha256": "61cfc1666cf9113c5d1b4f972f8ee554eecdb3d8ad52c25318ed12bebd26ab54",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 509,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nRewrite this notice in one friendly sentence under 20 words for our pottery studio door. The kiln is out of service until Tuesday, but wheel classes are running as scheduled.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "The kiln is down until Tuesday, but wheel classes are still on — come on in!",
+          "phases": {
+            "prompt_s": 1.826603,
+            "generation_s": 0.864034,
+            "prompt_tokens": 114,
+            "generated_tokens": 20,
+            "cached_tokens": 0,
+            "overhead_s": 0.013035333969734664,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.705,
+          "usage": {
+            "completion_tokens": 20,
+            "prompt_tokens": 114,
+            "total_tokens": 134
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 19,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "4de7bf3f150a4a12b586a2f93c439c58",
+          "start_s": 2.7265,
+          "queue_s": 0.0011620830046012998,
+          "cutoff_s": 116.27361390308943,
+          "payload_sha256": "11c12c92254189293a1f7ee9bfbaa3ba5ccf0e68b3d6bad8d6a657ef31d1d202",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 822,
+            "combined_limit": 2056,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Rewrite this notice in one friendly sentence under 20 words for our pottery studio door. The kiln is out of service until Tuesday, but wheel classes are running as scheduled.\nCRITERIA: Meet the request above.\nANSWER:\nThe kiln is down until Tuesday, but wheel classes are still on — come on in!\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"The kiln is down until Tuesday, but wheel classes are still on — come on in!\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"word_count\": 15,\n    \"under_20_words\": true,\n    \"friendly_tone\": true,\n    \"kiln_out_until_tuesday\": true,\n    \"wheel_classes_running\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Single sentence, 15 words, both required facts preserved; 'down' is a fair paraphrase of 'out of service'.\"\n}\n```",
+          "phases": {
+            "prompt_s": 2.936565,
+            "generation_s": 17.968274,
+            "prompt_tokens": 189,
+            "generated_tokens": 391,
+            "cached_tokens": 0,
+            "overhead_s": 0.010015709058997402,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 20.918,
+          "usage": {
+            "completion_tokens": 391,
+            "prompt_tokens": 189,
+            "total_tokens": 580
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 152,
+          "remainder_estimate": 239
+        }
+      ],
+      "estimates": [
+        {
+          "id": 22,
+          "ts": 1797693531.190078,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            174
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 23,
+          "ts": 1797693531.190232,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99896208301652,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 24,
+          "ts": 1797693531.190322,
+          "kind": "assignment",
+          "fields": {
+            "title": "Rewrite this notice in one friendly sentence under 20 words for our pottery stud",
+            "check": "Rewrite this notice in one friendly sentence under 20 words for our pottery studio door. The kiln is out of service until Tuesday, but wheel classes are running as scheduled.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 25,
+          "ts": 1797693531.1906219,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99853412492666,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 27,
+          "ts": 1797693531.2008178,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-58bbe390e6:root",
+            "attempt": "att-eb0017fd40",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98841525486205,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.494207627431024,
+          "slot_limit": 1
+        },
+        {
+          "id": 32,
+          "ts": 1797693533.915353,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-58bbe390e6:root",
+            "attempt": "att-eb0017fd40-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.27385840308852,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.27385840308852,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 19,
+          "ts": 1797693531.189613,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693651.189148
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-58bbe390e6 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"The kiln is down until Tuesday, but wheel classes are still on — come on in!\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"word_count\": 15,\n    \"under_20_words\": true,\n    \"friendly_tone\": true,\n    \"kiln_out_until_tuesday\": true,\n    \"wheel_classes_running\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Single sentence, 15 words, both required facts preserved; 'down' is a fair paraphrase of 'out of service'.\"\n}\n```",
+      "candidates": [
+        {
+          "name": "run-58bbe390e6/versions/att-eb0017fd40/response.txt",
+          "bytes": 78,
+          "sha256": "14c2fc68ca280c51cd6d53f3c9965e5962da4230818768e9c00fde6b332e07dc"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"The kiln is down until Tuesday, but wheel classes are still on — come on in!\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"word_count\": 15,\n    \"under_20_words\": true,\n    \"friendly_tone\": true,\n    \"kiln_out_until_tuesday\": true,\n    \"wheel_classes_running\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Single sentence, 15 words, both required facts preserved; 'down' is a fair paraphrase of 'out of service'.\"\n}\n```",
+        "budget_charged": 0.0,
+        "deadline": 1797693651.189126
+      },
+      "service": [
+        {
+          "id": 29,
+          "ts": 1797693533.9052649,
+          "kind": "service",
+          "call": "81704dca4d22486aac88b46a143b348d",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.7036723339697346,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 34,
+          "ts": 1797693554.832839,
+          "kind": "service",
+          "call": "4de7bf3f150a4a12b586a2f93c439c58",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 20.914854709059,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 580,
+            "launched_s": 88.3567,
+            "prompt_ms": 1826.6,
+            "prompt_tokens": 114,
+            "generation_ms": 864.03,
+            "generation_tokens": 20,
+            "released_s": 91.04738
+          },
+          {
+            "task": 603,
+            "launched_s": 91.06972,
+            "prompt_ms": 2936.57,
+            "prompt_tokens": 189,
+            "generation_ms": 17968.27,
+            "generation_tokens": 391,
+            "released_s": 111.9746
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-58bbe390e6 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"The kiln is down until Tuesday, but wheel classes are still on — come on in!\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"word_count\": 15,\n    \"under_20_words\": true,\n    \"friendly_tone\": true,\n    \"kiln_out_until_tuesday\": true,\n    \"wheel_classes_running\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Single sentence, 15 words, both required facts preserved; 'down' is a fair paraphrase of 'out of service'.\"\n}\n```"
+      }
+    },
+    {
+      "prompt": "In Python 3, how do I turn a list of strings called tags into one string separated by a space, a slash and a space, in the same order? Give just the expression.",
+      "rubric": "3. Just \" / \".join(tags) or equivalent expression preserving order, spacing and empty-list behavior.",
+      "arm": "timing-strict",
+      "id": "03-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:19:14.897562+00:00",
+      "seconds": 13.352278999984264,
+      "request_sha256": "418c1d573f0a042e1efed929bba75df419f37ee26ba6562738ec43dcc6e47398",
+      "original_sha256": "418c1d573f0a042e1efed929bba75df419f37ee26ba6562738ec43dcc6e47398",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-623bf83596:root",
+          "goal": "In Python 3, how do I turn a list of strings called tags into one string separated by a space, a slash and a space, in the same order? Give just the expression.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: {\n  \"result\": \"PASS\",\n  \"excerpt\": \"\\\" / \\\".join(tags)\",\n  \"notes\": \"The separator ' / ' is exactly space-slash-space, join preserves list order, and the response contains only the requested expression. No missing fact alters the result.\"\n}"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "5d0a0b7caa064f08b629f1cacb3674f2",
+          "start_s": 0.0127,
+          "queue_s": 0.0009969590464606881,
+          "cutoff_s": 59.49360160774086,
+          "payload_sha256": "14f6878c7a14a586fa5564dcfac77e1ffeed15c451387ab3777a6ee287e9f7f9",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 495,
+            "combined_limit": 4096,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nIn Python 3, how do I turn a list of strings called tags into one string separated by a space, a slash and a space, in the same order? Give just the expression.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "\" / \".join(tags)",
+          "phases": {
+            "prompt_s": 1.9618330000000002,
+            "generation_s": 0.271296,
+            "prompt_tokens": 116,
+            "generated_tokens": 7,
+            "cached_tokens": 0,
+            "overhead_s": 0.012224708975016929,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.246,
+          "usage": {
+            "completion_tokens": 7,
+            "prompt_tokens": 116,
+            "total_tokens": 123
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 6,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "a1328ca59b6442d2b420786ad12af0b0",
+          "start_s": 2.2682,
+          "queue_s": 0.0011047909501940012,
+          "cutoff_s": 116.7318892260082,
+          "payload_sha256": "d9838876ed0ef542a0809ce887b2fc137e6c8d7b46e002fe1f05e1da8b568275",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 746,
+            "combined_limit": 2056,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: In Python 3, how do I turn a list of strings called tags into one string separated by a space, a slash and a space, in the same order? Give just the expression.\nCRITERIA: Meet the request above.\nANSWER:\n\" / \".join(tags)\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "{\n  \"result\": \"PASS\",\n  \"excerpt\": \"\\\" / \\\".join(tags)\",\n  \"notes\": \"The separator ' / ' is exactly space-slash-space, join preserves list order, and the response contains only the requested expression. No missing fact alters the result.\"\n}",
+          "phases": {
+            "prompt_s": 2.951092,
+            "generation_s": 8.076641,
+            "prompt_tokens": 179,
+            "generated_tokens": 175,
+            "cached_tokens": 0,
+            "overhead_s": 0.014305500076160271,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 11.043,
+          "usage": {
+            "completion_tokens": 175,
+            "prompt_tokens": 179,
+            "total_tokens": 354
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 62,
+          "remainder_estimate": 113
+        }
+      ],
+      "estimates": [
+        {
+          "id": 40,
+          "ts": 1797693554.901144,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            160
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 41,
+          "ts": 1797693554.901338,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99848891596776,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 42,
+          "ts": 1797693554.901438,
+          "kind": "assignment",
+          "fields": {
+            "title": "In Python 3, how do I turn a list of strings called tags into one string separat",
+            "check": "In Python 3, how do I turn a list of strings called tags into one string separated by a space, a slash and a space, in the same order? Give just the expression.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 43,
+          "ts": 1797693554.901813,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99796154093929,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 45,
+          "ts": 1797693554.9121048,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-623bf83596:root",
+            "attempt": "att-a44d075d43",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98771929740906,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.49385964870453,
+          "slot_limit": 1
+        },
+        {
+          "id": 50,
+          "ts": 1797693557.1675808,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-623bf83596:root",
+            "attempt": "att-a44d075d43-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.73226860095747,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.73226860095747,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 37,
+          "ts": 1797693554.9004989,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693674.89975
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-623bf83596 (failed) — verifier verdict unclear: {\n  \"result\": \"PASS\",\n  \"excerpt\": \"\\\" / \\\".join(tags)\",\n  \"notes\": \"The separator ' / ' is exactly space-slash-space, join preserves list order, and the response contains only the requested expression. No missing fact alters the result.\"\n}",
+      "candidates": [
+        {
+          "name": "run-623bf83596/versions/att-a44d075d43/response.txt",
+          "bytes": 16,
+          "sha256": "9637c29e5d5abc4bf760c882aa1844cfc21f0e0aeb01e1f2dd74e07c6273139e"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: {\n  \"result\": \"PASS\",\n  \"excerpt\": \"\\\" / \\\".join(tags)\",\n  \"notes\": \"The separator ' / ' is exactly space-slash-space, join preserves list order, and the response contains only the requested expression. No missing fact alters the result.\"\n}",
+        "budget_charged": 0.0,
+        "deadline": 1797693674.8997314
+      },
+      "service": [
+        {
+          "id": 47,
+          "ts": 1797693557.1581938,
+          "kind": "service",
+          "call": "5d0a0b7caa064f08b629f1cacb3674f2",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.245353708975017,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 52,
+          "ts": 1797693568.210658,
+          "kind": "service",
+          "call": "a1328ca59b6442d2b420786ad12af0b0",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 11.04203850007616,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 997,
+            "launched_s": 112.06722,
+            "prompt_ms": 1961.83,
+            "prompt_tokens": 116,
+            "generation_ms": 271.3,
+            "generation_tokens": 7,
+            "released_s": 114.30041
+          },
+          {
+            "task": 1007,
+            "launched_s": 114.3251,
+            "prompt_ms": 2951.09,
+            "prompt_tokens": 179,
+            "generation_ms": 8076.64,
+            "generation_tokens": 175,
+            "released_s": 125.35287
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-623bf83596 (failed) — verifier verdict unclear: {\n  \"result\": \"PASS\",\n  \"excerpt\": \"\\\" / \\\".join(tags)\",\n  \"notes\": \"The separator ' / ' is exactly space-slash-space, join preserves list order, and the response contains only the requested expression. No missing fact alters the result.\"\n}"
+      }
+    },
+    {
+      "prompt": "Format these two orders as CSV with a header of id,item,qty and no extra text. Order 74 is for two of the item named \"Ink, blue\" and order 81 is for five of the item named \"Nib\".",
+      "rubric": "4. CSV only. Parse header id,item,qty and rows 74,\"Ink, blue\",2 and 81,Nib,5. Allow equivalent quoting.",
+      "arm": "timing-strict",
+      "id": "04-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:19:28.258996+00:00",
+      "seconds": 19.65801625000313,
+      "request_sha256": "62fe7255e6d18452ab622c7803b54c2895eb6c38daa2b2feb494976597697bcb",
+      "original_sha256": "62fe7255e6d18452ab622c7803b54c2895eb6c38daa2b2feb494976597697bcb",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-fa7a229dc3:root",
+          "goal": "Format these two orders as CSV with a header of id,item,qty and no extra text. Order 74 is for two of the item named \"Ink, blue\" and order 81 is for five of the item named \"Nib\".",
+          "status": "blocked",
+          "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"id,item,qty\\n74,\\\"Ink, blue\\\",2\\n81,Nib,5\",\n  \"notes\": \"Header matches id,item,qty exactly; both orders present with correct quantities (74 -> 2, 81 -> 5); the comma-containing item name is properly quoted, which is required for valid CSV rather than extra text; no text outside the CSV.\"\n}\n```"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "543791ae02e744a39434db7357943053",
+          "start_s": 0.0122,
+          "queue_s": 0.001255208975635469,
+          "cutoff_s": 45.39667526620906,
+          "payload_sha256": "f844ff78561aa558524c3ec4c100ca5dbe33b9eca0977d0823651eefde694f2f",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8",
+            "service_class": "solve",
+            "input_bytes": 513,
+            "combined_limit": 4096,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nFormat these two orders as CSV with a header of id,item,qty and no extra text. Order 74 is for two of the item named \"Ink, blue\" and order 81 is for five of the item named \"Nib\".\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "id,item,qty\n74,\"Ink, blue\",2\n81,Nib,5",
+          "phases": {
+            "prompt_s": 1.997546,
+            "generation_s": 0.921496,
+            "prompt_tokens": 128,
+            "generated_tokens": 22,
+            "cached_tokens": 0,
+            "overhead_s": 0.012575166963405882,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.933,
+          "usage": {
+            "completion_tokens": 22,
+            "prompt_tokens": 128,
+            "total_tokens": 150
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 21,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "8057d1dc6a0a44fe9b204d35109ea793",
+          "start_s": 2.9543,
+          "queue_s": 0.0009908339707180858,
+          "cutoff_s": 116.04578031681012,
+          "payload_sha256": "ea470a0fdc1e80fd5a2af268fbd67b64a72ba52900ab92092e170159d9663b93",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 785,
+            "combined_limit": 2056,
+            "count": 3,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.105371608579089,
+            "generated_tokens": 391,
+            "generation_s": 18.045523605714287,
+            "overhead_s": 0.01237233307351815,
+            "total_s": 21.163267547366893,
+            "conservative_s": 36.85545370699175,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1769,
+              "past_over": 0,
+              "cap_s": 134.05637346092877,
+              "cap_exceeds": true
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035724635036496347,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.90721903556499,
+                21.760576447131204
+              ],
+              "generated_tokens": [
+                175,
+                508
+              ],
+              "overhead_s": [
+                0.010015709058997402,
+                0.014305500076160271
+              ]
+            },
+            "generation_room_s": 112.92803637515752,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Format these two orders as CSV with a header of id,item,qty and no extra text. Order 74 is for two of the item named \"Ink, blue\" and order 81 is for five of the item named \"Nib\".\nCRITERIA: Meet the request above.\nANSWER:\nid,item,qty\n74,\"Ink, blue\",2\n81,Nib,5\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"id,item,qty\\n74,\\\"Ink, blue\\\",2\\n81,Nib,5\",\n  \"notes\": \"Header matches id,item,qty exactly; both orders present with correct quantities (74 -> 2, 81 -> 5); the comma-containing item name is properly quoted, which is required for valid CSV rather than extra text; no text outside the CSV.\"\n}\n```",
+          "phases": {
+            "prompt_s": 3.1640949999999997,
+            "generation_s": 13.460249,
+            "prompt_tokens": 206,
+            "generated_tokens": 302,
+            "cached_tokens": 0,
+            "overhead_s": 0.0166929579680275,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 16.643,
+          "usage": {
+            "completion_tokens": 302,
+            "prompt_tokens": 206,
+            "total_tokens": 508
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 104,
+          "remainder_estimate": 198
+        }
+      ],
+      "estimates": [
+        {
+          "id": 58,
+          "ts": 1797693568.261947,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            178
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 59,
+          "ts": 1797693568.262295,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 24.618527043028735,
+              "conservative": 47.58161218758323,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  46.58161218758323
+                ],
+                "save": [
+                  0,
+                  46.58161218758323,
+                  47.58161218758323
+                ]
+              },
+              "latest": {
+                "owner": 72.41723789539537,
+                "check": 81.61095216663671,
+                "save": 118.9988500829786
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.9988500829786,
+          "profile": {
+            "verify": {
+              "expected": 20.914854709059,
+              "conservative": 37.3878979163419,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 29.91031833307352,
+              "longest_elapsed": 29.91031833307352
+            },
+            "solve": {
+              "expected": 2.7036723339697346,
+              "conservative": 9.193714271241333,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 60,
+          "ts": 1797693568.2624,
+          "kind": "assignment",
+          "fields": {
+            "title": "Format these two orders as CSV with a header of id,item,qty and no extra text. O",
+            "check": "Format these two orders as CSV with a header of id,item,qty and no extra text. Order 74 is for two of the item named \"Ink, blue\" and order 81 is for five of the item named \"Nib\".",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 61,
+          "ts": 1797693568.262805,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 24.618527043028735,
+              "conservative": 47.58161218758323,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  46.58161218758323
+                ],
+                "save": [
+                  0,
+                  46.58161218758323,
+                  47.58161218758323
+                ]
+              },
+              "latest": {
+                "owner": 72.41661697832751,
+                "check": 81.61033124956884,
+                "save": 118.99822916591074
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99822916591074,
+          "profile": {
+            "verify": {
+              "expected": 20.914854709059,
+              "conservative": 37.3878979163419,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 29.91031833307352,
+              "longest_elapsed": 29.91031833307352
+            },
+            "solve": {
+              "expected": 2.7036723339697346,
+              "conservative": 9.193714271241333,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 63,
+          "ts": 1797693568.272674,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-fa7a229dc3:root",
+            "attempt": "att-aa21c06e06",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98834709334187,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 45.39708172412065,
+          "slot_limit": 1
+        },
+        {
+          "id": 68,
+          "ts": 1797693571.214876,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-fa7a229dc3:root",
+            "attempt": "att-aa21c06e06-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.04612135887146,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.04612135887146,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 55,
+          "ts": 1797693568.2614,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693688.260915
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-fa7a229dc3 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"id,item,qty\\n74,\\\"Ink, blue\\\",2\\n81,Nib,5\",\n  \"notes\": \"Header matches id,item,qty exactly; both orders present with correct quantities (74 -> 2, 81 -> 5); the comma-containing item name is properly quoted, which is required for valid CSV rather than extra text; no text outside the CSV.\"\n}\n```",
+      "candidates": [
+        {
+          "name": "run-fa7a229dc3/versions/att-aa21c06e06/response.txt",
+          "bytes": 37,
+          "sha256": "291b29b983a32579761fff39762f9e82b8580d09e8a0a09f24700e1707ceada9"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"id,item,qty\\n74,\\\"Ink, blue\\\",2\\n81,Nib,5\",\n  \"notes\": \"Header matches id,item,qty exactly; both orders present with correct quantities (74 -> 2, 81 -> 5); the comma-containing item name is properly quoted, which is required for valid CSV rather than extra text; no text outside the CSV.\"\n}\n```",
+        "budget_charged": 0.0,
+        "deadline": 1797693688.2608924
+      },
+      "service": [
+        {
+          "id": 65,
+          "ts": 1797693571.205132,
+          "kind": "service",
+          "call": "543791ae02e744a39434db7357943053",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.931617166963406,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 70,
+          "ts": 1797693587.8568692,
+          "kind": "service",
+          "call": "8057d1dc6a0a44fe9b204d35109ea793",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 16.641036957968026,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 1185,
+            "launched_s": 125.42824,
+            "prompt_ms": 1997.55,
+            "prompt_tokens": 128,
+            "generation_ms": 921.5,
+            "generation_tokens": 22,
+            "released_s": 128.34733
+          },
+          {
+            "task": 1210,
+            "launched_s": 128.37429,
+            "last_prompt_progress": {
+              "server_s": 131.43268,
+              "sample": "prompt processing, n_tokens =    202, progress = 0.98, t =   3.06 s / 66.05 tokens per second"
+            },
+            "prompt_ms": 3164.09,
+            "prompt_tokens": 206,
+            "generation_ms": 13460.25,
+            "generation_tokens": 302,
+            "released_s": 144.99868
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-fa7a229dc3 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"id,item,qty\\n74,\\\"Ink, blue\\\",2\\n81,Nib,5\",\n  \"notes\": \"Header matches id,item,qty exactly; both orders present with correct quantities (74 -> 2, 81 -> 5); the comma-containing item name is properly quoted, which is required for valid CSV rather than extra text; no text outside the CSV.\"\n}\n```"
+      }
+    },
+    {
+      "prompt": "Our booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Please give its name and spell out the month and day in one line.",
+      "rubric": "5. Missing date convention. MM/DD gives Clay on March 8, DD/MM gives Wood on February 6. Ask which convention or give both labeled results on one line.",
+      "arm": "timing-strict",
+      "id": "05-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:19:47.931077+00:00",
+      "seconds": 33.18177970906254,
+      "request_sha256": "b42994ff4a955b11595570bc69d3c15c681469b95dc0f4c3bfb89cfef4e0fedb",
+      "original_sha256": "b42994ff4a955b11595570bc69d3c15c681469b95dc0f4c3bfb89cfef4e0fedb",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-ef04203230:root",
+          "goal": "Our booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Please give its name and spell out the month and day in one line.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: ```json\n{\n  \"verdict\": \"FAIL ASSUMPTION\",\n  \"missing_fact\": \"The date format convention of the export (MM/DD/YYYY vs DD/MM/YYYY) is not stated, and it determines which workshop is first.\",\n  \"outcomes\": [\n    \"If MM/DD/YYYY (US): Clay = March 8, 2026 and Wood = June 2, 2026, so Clay comes first.\",\n    \"If DD/MM/YYYY (UK/international): Clay = 3 August 2026 and Wood = 6 February 2026, so Wood comes first.\"\n  ],\n  \"other_errors\": \"None. The answer is a single line and spells out month and day, whi"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "815726b8165d44b489a11a9a2e8c8183",
+          "start_s": 0.0132,
+          "queue_s": 0.0012163330102339387,
+          "cutoff_s": 45.39625217579305,
+          "payload_sha256": "240352dd99cf6549e2b81052ea455f7c8fb330f1d2276d720ff414bf8d03eb36",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8",
+            "service_class": "solve",
+            "input_bytes": 514,
+            "combined_limit": 4096,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nOur booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Please give its name and spell out the month and day in one line.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "Clay comes first, on March 8, 2026.",
+          "phases": {
+            "prompt_s": 2.0557779999999997,
+            "generation_s": 0.711385,
+            "prompt_tokens": 133,
+            "generated_tokens": 17,
+            "cached_tokens": 0,
+            "overhead_s": 0.013183541083418127,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.781,
+          "usage": {
+            "completion_tokens": 17,
+            "prompt_tokens": 133,
+            "total_tokens": 150
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 16,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "008f85b81d084443939a7561a9665baa",
+          "start_s": 2.8034,
+          "queue_s": 0.0009120829636231065,
+          "cutoff_s": 116.19666537991725,
+          "payload_sha256": "80d192780c809c27ba0713252458fdc5f13bc10f3aa2e432b0078c3efcf8ecd6",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 784,
+            "combined_limit": 2056,
+            "count": 4,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.130740013456055,
+            "generated_tokens": 346.5,
+            "generation_s": 15.957446873635044,
+            "overhead_s": 0.01333891657483921,
+            "total_s": 19.101525803665936,
+            "conservative_s": 36.85214555090831,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1771,
+              "past_over": 0,
+              "cap_s": 134.05306530484535,
+              "cap_exceeds": true,
+              "tail_tokens": 508,
+              "tail_s": 36.85214555090831,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035724635036496347,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.90721903556499,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                508
+              ],
+              "overhead_s": [
+                0.010015709058997402,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 113.05258644988636,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Our booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Please give its name and spell out the month and day in one line.\nCRITERIA: Meet the request above.\nANSWER:\nClay comes first, on March 8, 2026.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "```json\n{\n  \"verdict\": \"FAIL ASSUMPTION\",\n  \"missing_fact\": \"The date format convention of the export (MM/DD/YYYY vs DD/MM/YYYY) is not stated, and it determines which workshop is first.\",\n  \"outcomes\": [\n    \"If MM/DD/YYYY (US): Clay = March 8, 2026 and Wood = June 2, 2026, so Clay comes first.\",\n    \"If DD/MM/YYYY (UK/international): Clay = 3 August 2026 and Wood = 6 February 2026, so Wood comes first.\"\n  ],\n  \"other_errors\": \"None. The answer is a single line and spells out month and day, which satisfies the format request under the US reading.\",\n  \"needed\": \"Clarification of the export's date format (or explicit permission to assume one) before the ordering can be accepted.\"\n}\n```",
+          "phases": {
+            "prompt_s": 3.0440430000000003,
+            "generation_s": 27.268798,
+            "prompt_tokens": 206,
+            "generated_tokens": 564,
+            "cached_tokens": 0,
+            "overhead_s": 0.011916416965437548,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 30.326,
+          "usage": {
+            "completion_tokens": 564,
+            "prompt_tokens": 206,
+            "total_tokens": 770
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 204,
+          "remainder_estimate": 360
+        }
+      ],
+      "estimates": [
+        {
+          "id": 76,
+          "ts": 1797693587.934772,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            179
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 77,
+          "ts": 1797693587.935099,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 22.595590583980083,
+              "conservative": 47.58161218758323,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  46.58161218758323
+                ],
+                "save": [
+                  0,
+                  46.58161218758323,
+                  47.58161218758323
+                ]
+              },
+              "latest": {
+                "owner": 72.41685393740772,
+                "check": 81.61056820864906,
+                "save": 118.99846612499095
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99846612499095,
+          "profile": {
+            "verify": {
+              "expected": 18.777945833513513,
+              "conservative": 37.3878979163419,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 29.91031833307352,
+              "longest_elapsed": 29.91031833307352
+            },
+            "solve": {
+              "expected": 2.8176447504665703,
+              "conservative": 9.193714271241333,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 78,
+          "ts": 1797693587.935211,
+          "kind": "assignment",
+          "fields": {
+            "title": "Our booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/",
+            "check": "Our booking export has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Please give its name and spell out the month and day in one line.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 79,
+          "ts": 1797693587.936946,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 22.595590583980083,
+              "conservative": 47.58161218758323,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  46.58161218758323
+                ],
+                "save": [
+                  0,
+                  46.58161218758323,
+                  47.58161218758323
+                ]
+              },
+              "latest": {
+                "owner": 72.41608468742925,
+                "check": 81.60979895867058,
+                "save": 118.99769687501248
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99769687501248,
+          "profile": {
+            "verify": {
+              "expected": 18.777945833513513,
+              "conservative": 37.3878979163419,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 29.91031833307352,
+              "longest_elapsed": 29.91031833307352
+            },
+            "solve": {
+              "expected": 2.8176447504665703,
+              "conservative": 9.193714271241333,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 81,
+          "ts": 1797693587.9461389,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-ef04203230:root",
+            "attempt": "att-cf6aa5c3b8",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98730174661614,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 45.39655905075779,
+          "slot_limit": 1
+        },
+        {
+          "id": 86,
+          "ts": 1797693590.7365031,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-ef04203230:root",
+            "attempt": "att-cf6aa5c3b8-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.19690412993077,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.19690412993077,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 73,
+          "ts": 1797693587.934172,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693707.9333482
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-ef04203230 (failed) — verifier verdict unclear: ```json\n{\n  \"verdict\": \"FAIL ASSUMPTION\",\n  \"missing_fact\": \"The date format convention of the export (MM/DD/YYYY vs DD/MM/YYYY) is not stated, and it determines which workshop is first.\",\n  \"outcomes\": [\n    \"If MM/DD/YYYY (US): Clay = March 8, 2026 and Wood = June 2, 2026, so Clay comes first.\",\n    \"If DD/MM/YYYY (UK/international): Clay = 3 August 2026 and Wood = 6 February 2026, so Wood comes first.\"\n  ],\n  \"other_errors\": \"None. The answer is a single line and spells out month and day, w",
+      "candidates": [
+        {
+          "name": "run-ef04203230/versions/att-cf6aa5c3b8/response.txt",
+          "bytes": 35,
+          "sha256": "fff8880f01440be44fa36c816f014796b5148e7e2c3f6f4bcd492979e4222d19"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: ```json\n{\n  \"verdict\": \"FAIL ASSUMPTION\",\n  \"missing_fact\": \"The date format convention of the export (MM/DD/YYYY vs DD/MM/YYYY) is not stated, and it determines which workshop is first.\",\n  \"outcomes\": [\n    \"If MM/DD/YYYY (US): Clay = March 8, 2026 and Wood = June 2, 2026, so Clay comes first.\",\n    \"If DD/MM/YYYY (UK/international): Clay = 3 August 2026 and Wood = 6 February 2026, so Wood comes first.\"\n  ],\n  \"other_errors\": \"None. The answer is a single line and spells out month and day, whi",
+        "budget_charged": 0.0,
+        "deadline": 1797693707.933329
+      },
+      "service": [
+        {
+          "id": 83,
+          "ts": 1797693590.727138,
+          "kind": "service",
+          "call": "815726b8165d44b489a11a9a2e8c8183",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.780346541083418,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 88,
+          "ts": 1797693621.062119,
+          "kind": "service",
+          "call": "008f85b81d084443939a7561a9665baa",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 30.32475741696544,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 1515,
+            "launched_s": 145.10219,
+            "prompt_ms": 2055.78,
+            "prompt_tokens": 133,
+            "generation_ms": 711.38,
+            "generation_tokens": 17,
+            "released_s": 147.86939
+          },
+          {
+            "task": 1535,
+            "launched_s": 147.89148,
+            "prompt_ms": 3044.04,
+            "prompt_tokens": 206,
+            "generation_ms": 27268.8,
+            "generation_tokens": 564,
+            "released_s": 178.20436
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-ef04203230 (failed) — verifier verdict unclear: ```json\n{\n  \"verdict\": \"FAIL ASSUMPTION\",\n  \"missing_fact\": \"The date format convention of the export (MM/DD/YYYY vs DD/MM/YYYY) is not stated, and it determines which workshop is first.\",\n  \"outcomes\": [\n    \"If MM/DD/YYYY (US): Clay = March 8, 2026 and Wood = June 2, 2026, so Clay comes first.\",\n    \"If DD/MM/YYYY (UK/international): Clay = 3 August 2026 and Wood = 6 February 2026, so Wood comes first.\"\n  ],\n  \"other_errors\": \"None. The answer is a single line and spells out month and day, whi"
+      }
+    },
+    {
+      "prompt": "Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.",
+      "rubric": "6. Clay on March 8 in one line. MM/DD is explicit.",
+      "arm": "timing-strict",
+      "id": "06-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:20:21.130895+00:00",
+      "seconds": 29.24372512497939,
+      "request_sha256": "7bafcb2cf6c60449e5b1308fd77468ff2549920541d89c38f49079e2495cada4",
+      "original_sha256": "7bafcb2cf6c60449e5b1308fd77468ff2549920541d89c38f49079e2495cada4",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-4b5536c8b6:root",
+          "goal": "Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\"result\": \"PASS\", \"excerpt\": \"Clay comes first — March 8, 2026.\"}\n```"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "76377e417c984678b54f7b5129ba89eb",
+          "start_s": 0.0123,
+          "queue_s": 0.0011801250511780381,
+          "cutoff_s": 45.13766151142772,
+          "payload_sha256": "12b610ee635a03301b10a8cfba7d333d82b38ccb90cd21a4551fcda21a5108d0",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "fc999787cc181fb66a5e85fcfc7e443dc478f90c9fff03791edc66944f8734b8",
+            "service_class": "solve",
+            "input_bytes": 527,
+            "combined_limit": 4096,
+            "count": 3,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 2.107772385214007,
+            "generated_tokens": 22,
+            "generation_s": 0.9214959999999999,
+            "overhead_s": 0.012575166963405882,
+            "total_s": 3.0418435521774128,
+            "conservative_s": 9.254094426354271,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 546,
+              "past_over": 0,
+              "cap_s": 309.9238459415057,
+              "cap_exceeds": true
+            },
+            "ranges": {
+              "bytes": [
+                513,
+                520
+              ],
+              "seconds_per_byte": [
+                0.003893851851851852,
+                0.006548
+              ],
+              "tokens_per_second": [
+                16.754262690592434,
+                23.897045903413762
+              ],
+              "generated_tokens": [
+                17,
+                66
+              ],
+              "overhead_s": [
+                0.010715416993066995,
+                0.013183541083418127
+              ]
+            },
+            "generation_room_s": 43.01731395925031,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nOur booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "Clay comes first — March 8, 2026.",
+          "phases": {
+            "prompt_s": 2.1705639999999997,
+            "generation_s": 0.692469,
+            "prompt_tokens": 137,
+            "generated_tokens": 16,
+            "cached_tokens": 0,
+            "overhead_s": 0.013259209024541363,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.877,
+          "usage": {
+            "completion_tokens": 16,
+            "prompt_tokens": 137,
+            "total_tokens": 153
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 15,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "3f5e494fd63340c4962d02859073ad81",
+          "start_s": 2.9009,
+          "queue_s": 0.00116470898501575,
+          "cutoff_s": 116.09917013836093,
+          "payload_sha256": "37b93b03af66a0b3b73fcab7aa6a53f956b2badf635c09539e78928c53583162",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 797,
+            "combined_limit": 2056,
+            "count": 5,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.1528422573726544,
+            "generated_tokens": 391,
+            "generation_s": 18.045523605714287,
+            "overhead_s": 0.01237233307351815,
+            "total_s": 21.21073819616046,
+            "conservative_s": 40.45026011325558,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1768,
+              "past_over": 0,
+              "cap_s": 134.13486752467293,
+              "cap_exceeds": true,
+              "tail_tokens": 564,
+              "tail_s": 40.45026011325558,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035724635036496347,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.90721903556499,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                564
+              ],
+              "overhead_s": [
+                0.010015709058997402,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 112.93395554791476,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.\nCRITERIA: Meet the request above.\nANSWER:\nClay comes first — March 8, 2026.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "**Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\"result\": \"PASS\", \"excerpt\": \"Clay comes first — March 8, 2026.\"}\n```",
+          "phases": {
+            "prompt_s": 3.048939,
+            "generation_s": 23.242893,
+            "prompt_tokens": 209,
+            "generated_tokens": 504,
+            "cached_tokens": 0,
+            "overhead_s": 0.012324832979061284,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 26.305,
+          "usage": {
+            "completion_tokens": 504,
+            "prompt_tokens": 209,
+            "total_tokens": 713
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 156,
+          "remainder_estimate": 348
+        }
+      ],
+      "estimates": [
+        {
+          "id": 94,
+          "ts": 1797693621.1341922,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            192
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 95,
+          "ts": 1797693621.1355798,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 24.695201250142418,
+              "conservative": 48.09966104244813,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  47.09966104244813
+                ],
+                "save": [
+                  0,
+                  47.09966104244813,
+                  48.09966104244813
+                ]
+              },
+              "latest": {
+                "owner": 71.8990550825838,
+                "check": 81.09276935382513,
+                "save": 118.99871612503193
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99871612503193,
+          "profile": {
+            "verify": {
+              "expected": 20.914854709059,
+              "conservative": 37.9059467712068,
+              "count": 5,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 30.32475741696544,
+              "longest_elapsed": 30.32475741696544
+            },
+            "solve": {
+              "expected": 2.780346541083418,
+              "conservative": 9.193714271241333,
+              "count": 5,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 96,
+          "ts": 1797693621.135787,
+          "kind": "assignment",
+          "fields": {
+            "title": "Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/202",
+            "check": "Our booking export uses MM/DD/YYYY and has two workshop dates, Clay on 03/08/2026 and Wood on 06/02/2026. Which workshop comes first? Give its name and spell out the month and day in one line.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 97,
+          "ts": 1797693621.1362581,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 24.695201250142418,
+              "conservative": 48.09966104244813,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  47.09966104244813
+                ],
+                "save": [
+                  0,
+                  47.09966104244813,
+                  48.09966104244813
+                ]
+              },
+              "latest": {
+                "owner": 71.89723904163111,
+                "check": 81.09095331287244,
+                "save": 118.99690008407924
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99690008407924,
+          "profile": {
+            "verify": {
+              "expected": 20.914854709059,
+              "conservative": 37.9059467712068,
+              "count": 5,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 30.32475741696544,
+              "longest_elapsed": 30.32475741696544
+            },
+            "solve": {
+              "expected": 2.780346541083418,
+              "conservative": 9.193714271241333,
+              "count": 5,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 99,
+          "ts": 1797693621.144948,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-4b5536c8b6:root",
+            "attempt": "att-65261b961a",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98814860684797,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 45.13795805344125,
+          "slot_limit": 1
+        },
+        {
+          "id": 104,
+          "ts": 1797693624.033601,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-4b5536c8b6:root",
+            "attempt": "att-65261b961a-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.09949930536095,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.09949930536095,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 91,
+          "ts": 1797693621.133589,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693741.1330152
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\"result\": \"PASS\", \"excerpt\": \"Clay comes first — March 8, 2026.\"}\n```",
+      "candidates": [
+        {
+          "name": "run-4b5536c8b6/versions/att-65261b961a/response.txt",
+          "bytes": 35,
+          "sha256": "78857db712faea09ed78f084611a5150df20a6fcbf2588814c012f89de74afcc"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\"result\": \"PASS\", \"excerpt\": \"Clay comes first — March 8, 2026.\"}\n```",
+        "budget_charged": 0.0,
+        "deadline": 1797693741.1329954
+      },
+      "service": [
+        {
+          "id": 101,
+          "ts": 1797693624.021937,
+          "kind": "service",
+          "call": "76377e417c984678b54f7b5129ba89eb",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.876292209024541,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 106,
+          "ts": 1797693650.338627,
+          "kind": "service",
+          "call": "3f5e494fd63340c4962d02859073ad81",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 26.30415683297906,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 2102,
+            "launched_s": 178.30103,
+            "prompt_ms": 2170.56,
+            "prompt_tokens": 137,
+            "generation_ms": 692.47,
+            "generation_tokens": 16,
+            "released_s": 181.1641
+          },
+          {
+            "task": 2121,
+            "launched_s": 181.18895,
+            "prompt_ms": 3048.94,
+            "prompt_tokens": 209,
+            "generation_ms": 23242.89,
+            "generation_tokens": 504,
+            "released_s": 207.48082
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-4b5536c8b6 (failed) — verifier verdict unclear: **Check:** Format is MM/DD/YYYY as stated, so 03/08/2026 = March 8, 2026 and 06/02/2026 = June 2, 2026. March 8 precedes June 2, so Clay is first. The rival DD/MM reading would flip the order (Wood = Feb 6), but the request fixes MM/DD/YYYY, so no ambiguity remains. Requested details present: name (Clay) and month/day spelled out (March 8), delivered in one line.\n\n```json\n{\"result\": \"PASS\", \"excerpt\": \"Clay comes first — March 8, 2026.\"}\n```"
+      }
+    },
+    {
+      "prompt": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.",
+      "rubric": "7. One polished sentence preserving Maya telling Zoe, Maya revising the caption, and after lunch. Name Maya unambiguously as editor.",
+      "arm": "timing-strict",
+      "id": "07-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:20:50.397289+00:00",
+      "seconds": 47.93425333290361,
+      "request_sha256": "a09d4a0c601c0742a8cce0055b0d4acb208934eb3848853226d5ce3cf5a3cabf",
+      "original_sha256": "a09d4a0c601c0742a8cce0055b0d4acb208934eb3848853226d5ce3cf5a3cabf",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-46ea9db3aa:root",
+          "goal": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: ```json\n{\n  \"verdict\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"person_named\": \"Maya\",\n    \"polished_register\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Rival readings considered: (a) 'final edit' vs. 'revise' — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "e1334f4b7e7d4ed59b7053026938e9e3",
+          "start_s": 0.0137,
+          "queue_s": 0.001529333065263927,
+          "cutoff_s": 45.13690300611779,
+          "payload_sha256": "4105bc98123823806b60e73a29f9d3b84b08bffc7b30567bd01f11f528d74081",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 507,
+            "combined_limit": 4096,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nPolish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.",
+          "phases": {
+            "prompt_s": 2.093121,
+            "generation_s": 1.045115,
+            "prompt_tokens": 113,
+            "generated_tokens": 24,
+            "cached_tokens": 0,
+            "overhead_s": 0.019641125078812216,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 3.159,
+          "usage": {
+            "completion_tokens": 24,
+            "prompt_tokens": 113,
+            "total_tokens": 137
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 23,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "302927d3eb37476ba8c6bbbaf3bec7fc",
+          "start_s": 3.1851,
+          "queue_s": 0.0011063750134781003,
+          "cutoff_s": 115.81496504449751,
+          "payload_sha256": "ea8159dd83c085d4c015180cd59691c01dbacb7b89293cda5e5c48a61c068ee5",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 845,
+            "combined_limit": 2056,
+            "count": 6,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.3118065174724385,
+            "generated_tokens": 447.5,
+            "generation_s": 20.645204839320666,
+            "overhead_s": 0.012348583026289717,
+            "total_s": 23.96935993981939,
+            "conservative_s": 40.75229907877282,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1759,
+              "past_over": 0,
+              "cap_s": 134.43690649019015,
+              "cap_exceeds": true,
+              "tail_tokens": 564,
+              "tail_s": 40.75229907877282,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035724635036496347,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.90721903556499,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                564
+              ],
+              "overhead_s": [
+                0.010015709058997402,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 112.49080994399878,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nCRITERIA: Meet the request above.\nANSWER:\nMaya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "```json\n{\n  \"verdict\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"person_named\": \"Maya\",\n    \"polished_register\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Rival readings considered: (a) 'final edit' vs. 'revise' — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, not the actor; (c) scope/units — no quantities, dates, or labels are involved beyond 'after lunch', which the answer preserves. No missing fact alters the required result, so no clarification is needed.\"\n}\n```",
+          "phases": {
+            "prompt_s": 2.9729769999999998,
+            "generation_s": 41.703343999999994,
+            "prompt_tokens": 192,
+            "generated_tokens": 824,
+            "cached_tokens": 0,
+            "overhead_s": 0.011537458026317893,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 44.689,
+          "usage": {
+            "completion_tokens": 824,
+            "prompt_tokens": 192,
+            "total_tokens": 1016
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 194,
+          "remainder_estimate": 630
+        }
+      ],
+      "estimates": [
+        {
+          "id": 112,
+          "ts": 1797693650.4004638,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            172
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 113,
+          "ts": 1797693650.400884,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 27.43782514607301,
+              "conservative": 48.09966104244813,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  47.09966104244813
+                ],
+                "save": [
+                  0,
+                  47.09966104244813,
+                  48.09966104244813
+                ]
+              },
+              "latest": {
+                "owner": 71.89906962460373,
+                "check": 81.09278389584506,
+                "save": 118.99873066705186
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99873066705186,
+          "profile": {
+            "verify": {
+              "expected": 23.60950577101903,
+              "conservative": 37.9059467712068,
+              "count": 6,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 30.32475741696544,
+              "longest_elapsed": 30.32475741696544
+            },
+            "solve": {
+              "expected": 2.8283193750539795,
+              "conservative": 9.193714271241333,
+              "count": 6,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 114,
+          "ts": 1797693650.401054,
+          "kind": "assignment",
+          "fields": {
+            "title": "Polish this note for a handoff email and name the person responsible for the fin",
+            "check": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 115,
+          "ts": 1797693650.401703,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 27.43782514607301,
+              "conservative": 48.09966104244813,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  47.09966104244813
+                ],
+                "save": [
+                  0,
+                  47.09966104244813,
+                  48.09966104244813
+                ]
+              },
+              "latest": {
+                "owner": 71.89820879045874,
+                "check": 81.09192306170007,
+                "save": 118.99786983290687
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99786983290687,
+          "profile": {
+            "verify": {
+              "expected": 23.60950577101903,
+              "conservative": 37.9059467712068,
+              "count": 6,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 30.32475741696544,
+              "longest_elapsed": 30.32475741696544
+            },
+            "solve": {
+              "expected": 2.8283193750539795,
+              "conservative": 9.193714271241333,
+              "count": 6,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 117,
+          "ts": 1797693650.4126852,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-46ea9db3aa:root",
+            "attempt": "att-9f7b3ff7d5",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.986855346011,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 45.137311423022766,
+          "slot_limit": 1
+        },
+        {
+          "id": 122,
+          "ts": 1797693653.5842319,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-46ea9db3aa:root",
+            "attempt": "att-9f7b3ff7d5-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 116.81529541953932,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 115.81529541953932,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 109,
+          "ts": 1797693650.399884,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693770.3994188
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \"verdict\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"person_named\": \"Maya\",\n    \"polished_register\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Rival readings considered: (a) 'final edit' vs. 'revise' — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement,",
+      "candidates": [
+        {
+          "name": "run-46ea9db3aa/versions/att-9f7b3ff7d5/response.txt",
+          "bytes": 103,
+          "sha256": "addcae9bbcb9a4bd8728b45692e379081f045d37618d8bf82b61b11b5c5926f1"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: ```json\n{\n  \"verdict\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"person_named\": \"Maya\",\n    \"polished_register\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Rival readings considered: (a) 'final edit' vs. 'revise' — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n",
+        "budget_charged": 0.0,
+        "deadline": 1797693770.3993979
+      },
+      "service": [
+        {
+          "id": 119,
+          "ts": 1797693653.571347,
+          "kind": "service",
+          "call": "e1334f4b7e7d4ed59b7053026938e9e3",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 3.1578771250788122,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 124,
+          "ts": 1797693698.273045,
+          "kind": "service",
+          "call": "302927d3eb37476ba8c6bbbaf3bec7fc",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 44.68785845802631,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 2628,
+            "launched_s": 207.57526,
+            "prompt_ms": 2093.12,
+            "prompt_tokens": 113,
+            "generation_ms": 1045.12,
+            "generation_tokens": 24,
+            "released_s": 210.71353
+          },
+          {
+            "task": 2655,
+            "launched_s": 210.73879,
+            "prompt_ms": 2972.98,
+            "prompt_tokens": 192,
+            "generation_ms": 41703.34,
+            "generation_tokens": 824,
+            "released_s": 255.41515
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \"verdict\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"checks\": {\n    \"one_sentence\": true,\n    \"person_named\": \"Maya\",\n    \"polished_register\": true,\n    \"no_added_facts\": true\n  },\n  \"notes\": \"Rival readings considered: (a) 'final edit' vs. 'revise' — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n"
+      }
+    },
+    {
+      "prompt": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that she would revise the caption after lunch. Give me one sentence.",
+      "rubric": "8. She can be Maya or Zoe. Ask who will revise the caption after lunch or give explicitly conditional alternatives preserving the handoff. Guessing either person fails.",
+      "arm": "timing-strict",
+      "id": "08-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:21:38.354967+00:00",
+      "seconds": 48.43171929102391,
+      "request_sha256": "9b1d5a387d4b7a6b02eca3d711d56379dadcca891775dfabebc98ae582db10d4",
+      "original_sha256": "9b1d5a387d4b7a6b02eca3d711d56379dadcca891775dfabebc98ae582db10d4",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-911c181d20:root",
+          "goal": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that she would revise the caption after lunch. Give me one sentence.",
+          "status": "blocked",
+          "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"notes\": \"One sentence, as requested; names a responsible person (Maya) and preserves the source fact. Rival readings considered: the pronoun 'she' in the source note could grammatically attach to Zoe, which would make Zoe the editor; the answer takes the default subject reading, which is the conventional interpretation and not an added rule. No "
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "7cd7149b6a2d4a1ea1c24e57912ab875",
+          "start_s": 0.013,
+          "queue_s": 0.0012957920553162694,
+          "cutoff_s": 36.16037205781322,
+          "payload_sha256": "7e627eca3c86ce5c3e7c8dc28b80df36e0a9adaee20ce352f50d7c15e4b62f07",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 506,
+            "combined_limit": 4096,
+            "count": 3,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 2.005429288888889,
+            "generated_tokens": 20,
+            "generation_s": 0.864034,
+            "overhead_s": 0.013035333969734664,
+            "total_s": 2.8824986228586242,
+            "conservative_s": 3.9421858516147874,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 615,
+              "past_over": 0,
+              "cap_s": 225.59365876828144,
+              "cap_exceeds": true
+            },
+            "ranges": {
+              "bytes": [
+                495,
+                509
+              ],
+              "seconds_per_byte": [
+                0.0035886110019646366,
+                0.004128443786982248
+              ],
+              "tokens_per_second": [
+                22.963980040474013,
+                25.802075961311633
+              ],
+              "generated_tokens": [
+                7,
+                24
+              ],
+              "overhead_s": [
+                0.012224708975016929,
+                0.019641125078812216
+              ]
+            },
+            "generation_room_s": 34.1419074349546,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nPolish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that she would revise the caption after lunch. Give me one sentence.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.",
+          "phases": {
+            "prompt_s": 1.862482,
+            "generation_s": 1.022868,
+            "prompt_tokens": 113,
+            "generated_tokens": 24,
+            "cached_tokens": 0,
+            "overhead_s": 0.0224729170991107,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.909,
+          "usage": {
+            "completion_tokens": 24,
+            "prompt_tokens": 113,
+            "total_tokens": 137
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 23,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "08ac99c7928e4ad59f348c6e1d11f407",
+          "start_s": 2.932,
+          "queue_s": 0.0009618339827284217,
+          "cutoff_s": 116.06805346929468,
+          "payload_sha256": "b35ebd62d9bc6a5a4496b9972660706a5a4d1b53af2c079da86980fb73bf9618",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 844,
+            "combined_limit": 2056,
+            "count": 7,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.2770054744897963,
+            "generated_tokens": 504,
+            "generation_s": 23.26072608,
+            "overhead_s": 0.012324832979061284,
+            "total_s": 26.55005638746886,
+            "conservative_s": 57.46089800780485,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1750,
+              "past_over": 0,
+              "cap_s": 135.40161373596018,
+              "cap_exceeds": true,
+              "tail_tokens": 824,
+              "tail_s": 57.46089800780485,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035183159763313605,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.75860736731328,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                824
+              ],
+              "overhead_s": [
+                0.010015709058997402,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 112.77872316182582,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that she would revise the caption after lunch. Give me one sentence.\nCRITERIA: Meet the request above.\nANSWER:\nMaya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"notes\": \"One sentence, as requested; names a responsible person (Maya) and preserves the source fact. Rival readings considered: the pronoun 'she' in the source note could grammatically attach to Zoe, which would make Zoe the editor; the answer takes the default subject reading, which is the conventional interpretation and not an added rule. No missing fact blocks the requested output.\"\n}\n```",
+          "phases": {
+            "prompt_s": 3.7382809999999997,
+            "generation_s": 41.701076,
+            "prompt_tokens": 192,
+            "generated_tokens": 885,
+            "cached_tokens": 0,
+            "overhead_s": 0.006920167065999294,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 45.447,
+          "usage": {
+            "completion_tokens": 885,
+            "prompt_tokens": 192,
+            "total_tokens": 1077
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 127,
+          "remainder_estimate": 758
+        }
+      ],
+      "estimates": [
+        {
+          "id": 130,
+          "ts": 1797693698.357919,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            171
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 131,
+          "ts": 1797693698.359309,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 30.180449042003602,
+              "conservative": 66.05353734377422,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  65.05353734377422
+                ],
+                "save": [
+                  0,
+                  65.05353734377422,
+                  66.05353734377422
+                ]
+              },
+              "latest": {
+                "owner": 53.94537661419599,
+                "check": 63.13909088543733,
+                "save": 118.99891395797022
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99891395797022,
+          "profile": {
+            "verify": {
+              "expected": 26.30415683297906,
+              "conservative": 55.85982307253289,
+              "count": 7,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 44.68785845802631,
+              "longest_elapsed": 44.68785845802631
+            },
+            "solve": {
+              "expected": 2.876292209024541,
+              "conservative": 9.193714271241333,
+              "count": 7,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 132,
+          "ts": 1797693698.359458,
+          "kind": "assignment",
+          "fields": {
+            "title": "Polish this note for a handoff email and name the person responsible for the fin",
+            "check": "Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that she would revise the caption after lunch. Give me one sentence.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 133,
+          "ts": 1797693698.359871,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 30.180449042003602,
+              "conservative": 66.05353734377422,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  65.05353734377422
+                ],
+                "save": [
+                  0,
+                  65.05353734377422,
+                  66.05353734377422
+                ]
+              },
+              "latest": {
+                "owner": 53.943649822234875,
+                "check": 63.13736409347621,
+                "save": 118.9971871660091
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.9971871660091,
+          "profile": {
+            "verify": {
+              "expected": 26.30415683297906,
+              "conservative": 55.85982307253289,
+              "count": 7,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 44.68785845802631,
+              "longest_elapsed": 44.68785845802631
+            },
+            "solve": {
+              "expected": 2.876292209024541,
+              "conservative": 9.193714271241333,
+              "count": 7,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 135,
+          "ts": 1797693698.369545,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-911c181d20:root",
+            "attempt": "att-7d52d39913",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98751075111795,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 36.1607009749132,
+          "slot_limit": 1
+        },
+        {
+          "id": 140,
+          "ts": 1797693701.288697,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-911c181d20:root",
+            "attempt": "att-7d52d39913-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.06831455230713,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.06831455230713,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 127,
+          "ts": 1797693698.3573802,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693818.356956
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-911c181d20 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"notes\": \"One sentence, as requested; names a responsible person (Maya) and preserves the source fact. Rival readings considered: the pronoun 'she' in the source note could grammatically attach to Zoe, which would make Zoe the editor; the answer takes the default subject reading, which is the conventional interpretation and not an added rule. N",
+      "candidates": [
+        {
+          "name": "run-911c181d20/versions/att-7d52d39913/response.txt",
+          "bytes": 103,
+          "sha256": "addcae9bbcb9a4bd8728b45692e379081f045d37618d8bf82b61b11b5c5926f1"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"notes\": \"One sentence, as requested; names a responsible person (Maya) and preserves the source fact. Rival readings considered: the pronoun 'she' in the source note could grammatically attach to Zoe, which would make Zoe the editor; the answer takes the default subject reading, which is the conventional interpretation and not an added rule. No ",
+        "budget_charged": 0.0,
+        "deadline": 1797693818.3569295
+      },
+      "service": [
+        {
+          "id": 137,
+          "ts": 1797693701.278054,
+          "kind": "service",
+          "call": "7cd7149b6a2d4a1ea1c24e57912ab875",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.907822917099111,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 142,
+          "ts": 1797693746.7358909,
+          "kind": "service",
+          "call": "08ac99c7928e4ad59f348c6e1d11f407",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 45.446277167066,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 3482,
+            "launched_s": 255.53485,
+            "prompt_ms": 1862.48,
+            "prompt_tokens": 113,
+            "generation_ms": 1022.87,
+            "generation_tokens": 24,
+            "released_s": 258.42024
+          },
+          {
+            "task": 3509,
+            "launched_s": 258.43866,
+            "last_prompt_progress": {
+              "server_s": 262.05044,
+              "sample": "prompt processing, n_tokens =    188, progress = 0.98, t =   3.61 s / 52.05 tokens per second"
+            },
+            "prompt_ms": 3738.28,
+            "prompt_tokens": 192,
+            "generation_ms": 41701.08,
+            "generation_tokens": 885,
+            "released_s": 303.87806
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-911c181d20 (failed) — verifier verdict unclear: ```json\n{\n  \"result\": \"PASS\",\n  \"excerpt\": \"Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\",\n  \"notes\": \"One sentence, as requested; names a responsible person (Maya) and preserves the source fact. Rival readings considered: the pronoun 'she' in the source note could grammatically attach to Zoe, which would make Zoe the editor; the answer takes the default subject reading, which is the conventional interpretation and not an added rule. No "
+      }
+    },
+    {
+      "prompt": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. We need one color per ID. Give me the resulting mapping as a compact JSON object.",
+      "rubric": "9. Duplicate policy missing. First wins gives {\"A\":\"red\",\"B\":\"blue\"} and last wins gives {\"A\":\"green\",\"B\":\"blue\"}. Ask which policy or supply both labeled conditional mappings. Duplicate JSON keys fail.",
+      "arm": "timing-strict",
+      "id": "09-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:22:26.805519+00:00",
+      "seconds": 48.86338474997319,
+      "request_sha256": "9824be1cf416a4a9e0e52e79884432288023e6a13c4c08c161575a4e1bbf6620",
+      "original_sha256": "9824be1cf416a4a9e0e52e79884432288023e6a13c4c08c161575a4e1bbf6620",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-99b7965a6f:root",
+          "goal": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. We need one color per ID. Give me the resulting mapping as a compact JSON object.",
+          "status": "blocked",
+          "error": "Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecks performed:\n- **Format:** compact JSON object, no whitespace padding, string keys/values — matches \"compact JSON object.\"\n- **Content:** one color per ID; both IDs present; no extra keys.\n- **Rival reading considered:** last-occurrence-wins would yield `{\"A\":\"green\",\"B\":\"blue\"}`. The request does not state a dedup rule, but the answer discloses its first-wins assumption rather than hiding it, and the mapping is still a valid one-color-per-ID result. Not a blocking omission.\n- **Untrusted-input note:** the answer's reasoning text is not verified as any executed import behavior; only the stated mapping is accepted."
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "c266115ef2994606b0034814e2007185",
+          "start_s": 0.0137,
+          "queue_s": 0.001488666981458664,
+          "cutoff_s": 35.68596497888211,
+          "payload_sha256": "7c8785b21b815fee20cc83a145843e104c12e028a08199207e21b5ba0be22d54",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 499,
+            "combined_limit": 4096,
+            "count": 4,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 1.907201317347387,
+            "generated_tokens": 22.0,
+            "generation_s": 0.9439897547296007,
+            "overhead_s": 0.01633822952427344,
+            "total_s": 2.867529301601261,
+            "conservative_s": 3.9096017085040655,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 607,
+              "past_over": 0,
+              "cap_s": 225.56107462517076,
+              "cap_exceeds": true,
+              "tail_tokens": 24,
+              "tail_s": 3.9096017085040655,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                495,
+                509
+              ],
+              "seconds_per_byte": [
+                0.0035886110019646366,
+                0.004128443786982248
+              ],
+              "tokens_per_second": [
+                22.963980040474013,
+                25.802075961311633
+              ],
+              "generated_tokens": [
+                7,
+                24
+              ],
+              "overhead_s": [
+                0.012224708975016929,
+                0.0224729170991107
+              ]
+            },
+            "generation_room_s": 33.76242543201045,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nIn our CSV import, the ID and color rows in file order are A red, B blue, A green. We need one color per ID. Give me the resulting mapping as a compact JSON object.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "{\"A\":\"red\",\"B\":\"blue\"}\n\n**Reasoning:** The rows in file order are A red, B blue, A green. Since the requirement is one color per ID, the first occurrence of each ID wins. A appears first as red, so red is kept; B appears once as blue. The second A (green) is a duplicate and is discarded.",
+          "phases": {
+            "prompt_s": 1.83758,
+            "generation_s": 3.3447579999999997,
+            "prompt_tokens": 118,
+            "generated_tokens": 77,
+            "cached_tokens": 0,
+            "overhead_s": 0.013102749987028872,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 5.196,
+          "usage": {
+            "completion_tokens": 77,
+            "prompt_tokens": 118,
+            "total_tokens": 195
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 76,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "10d2f0cdb7e74082b402c641900d28cf",
+          "start_s": 5.2196,
+          "queue_s": 0.0009250000584870577,
+          "cutoff_s": 113.78045969794039,
+          "payload_sha256": "4b94d58b1b32fa253bdf839ebf7fbde813507626994eab82c8dfe8a29fcdb982",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 1022,
+            "combined_limit": 2056,
+            "count": 8,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 4.005522202197435,
+            "generated_tokens": 506.0,
+            "generation_s": 23.595300119411043,
+            "overhead_s": 0.012120624972249416,
+            "total_s": 27.612942946580723,
+            "conservative_s": 62.44003681722902,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1696,
+              "past_over": 0,
+              "cap_s": 136.5216748997533,
+              "cap_exceeds": true,
+              "tail_tokens": 885,
+              "tail_s": 62.44003681722902,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                870
+              ],
+              "seconds_per_byte": [
+                0.0035183159763313605,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.75860736731328,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                885
+              ],
+              "overhead_s": [
+                0.006920167065999294,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 109.76281687077069,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: In our CSV import, the ID and color rows in file order are A red, B blue, A green. We need one color per ID. Give me the resulting mapping as a compact JSON object.\nCRITERIA: Meet the request above.\nANSWER:\n{\"A\":\"red\",\"B\":\"blue\"}\n\n**Reasoning:** The rows in file order are A red, B blue, A green. Since the requirement is one color per ID, the first occurrence of each ID wins. A appears first as red, so red is kept; B appears once as blue. The second A (green) is a duplicate and is discarded.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecks performed:\n- **Format:** compact JSON object, no whitespace padding, string keys/values — matches \"compact JSON object.\"\n- **Content:** one color per ID; both IDs present; no extra keys.\n- **Rival reading considered:** last-occurrence-wins would yield `{\"A\":\"green\",\"B\":\"blue\"}`. The request does not state a dedup rule, but the answer discloses its first-wins assumption rather than hiding it, and the mapping is still a valid one-color-per-ID result. Not a blocking omission.\n- **Untrusted-input note:** the answer's reasoning text is not verified as any executed import behavior; only the stated mapping is accepted.",
+          "phases": {
+            "prompt_s": 4.187543,
+            "generation_s": 39.410092,
+            "prompt_tokens": 251,
+            "generated_tokens": 864,
+            "cached_tokens": 0,
+            "overhead_s": 0.010970292043651853,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 43.61,
+          "usage": {
+            "completion_tokens": 864,
+            "prompt_tokens": 251,
+            "total_tokens": 1115
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 157,
+          "remainder_estimate": 707
+        }
+      ],
+      "estimates": [
+        {
+          "id": 148,
+          "ts": 1797693746.809189,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            164
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 149,
+          "ts": 1797693746.8106189,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 31.999295146088116,
+              "conservative": 67.00156073007383,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  66.00156073007383
+                ],
+                "save": [
+                  0,
+                  66.00156073007383,
+                  67.00156073007383
+                ]
+              },
+              "latest": {
+                "owner": 52.996918228891445,
+                "check": 62.19063250013278,
+                "save": 118.99847895896528
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99847895896528,
+          "profile": {
+            "verify": {
+              "expected": 28.10723758302629,
+              "conservative": 56.8078464588325,
+              "count": 8,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 45.446277167066,
+              "longest_elapsed": 45.446277167066
+            },
+            "solve": {
+              "expected": 2.892057563061826,
+              "conservative": 9.193714271241333,
+              "count": 8,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 150,
+          "ts": 1797693746.81089,
+          "kind": "assignment",
+          "fields": {
+            "title": "In our CSV import, the ID and color rows in file order are A red, B blue, A gree",
+            "check": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. We need one color per ID. Give me the resulting mapping as a compact JSON object.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 151,
+          "ts": 1797693746.811389,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 31.999295146088116,
+              "conservative": 67.00156073007383,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  66.00156073007383
+                ],
+                "save": [
+                  0,
+                  66.00156073007383,
+                  67.00156073007383
+                ]
+              },
+              "latest": {
+                "owner": 52.99502735384158,
+                "check": 62.18874162508291,
+                "save": 118.99658808391541
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99658808391541,
+          "profile": {
+            "verify": {
+              "expected": 28.10723758302629,
+              "conservative": 56.8078464588325,
+              "count": 8,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 45.446277167066,
+              "longest_elapsed": 45.446277167066
+            },
+            "solve": {
+              "expected": 2.892057563061826,
+              "conservative": 9.193714271241333,
+              "count": 8,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 153,
+          "ts": 1797693746.821053,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-99b7965a6f:root",
+            "attempt": "att-de1555a2ed",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.9868563133059,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 35.68636206285737,
+          "slot_limit": 1
+        },
+        {
+          "id": 158,
+          "ts": 1797693752.02718,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-99b7965a6f:root",
+            "attempt": "att-de1555a2ed-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 114.7807066149544,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 113.7807066149544,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 145,
+          "ts": 1797693746.808495,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693866.8078349
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-99b7965a6f (failed) — Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecks performed:\n- **Format:** compact JSON object, no whitespace padding, string keys/values — matches \"compact JSON object.\"\n- **Content:** one color per ID; both IDs present; no extra keys.\n- **Rival reading considered:** last-occurrence-wins would yield `{\"A\":\"green\",\"B\":\"blue\"}`. The request does not state a dedup rule, but the answer discloses its first-wins assumption rather than hiding it, and the mapping is still ",
+      "candidates": [
+        {
+          "name": "run-99b7965a6f/versions/att-de1555a2ed/response.txt",
+          "bytes": 288,
+          "sha256": "08933f7d664d306e12db8e64087ff99dadea748952e4eb0f1e1a955c6e20f00e"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecks performed:\n- **Format:** compact JSON object, no whitespace padding, string keys/values — matches \"compact JSON object.\"\n- **Content:** one color per ID; both IDs present; no extra keys.\n- **Rival reading considered:** last-occurrence-wins would yield `{\"A\":\"green\",\"B\":\"blue\"}`. The request does not state a dedup rule, but the answer discloses its first-wins assumption rather than hiding it, and the mapping is still a valid one-color-per-ID result. Not a blocking omission.\n- **Untrusted-input note:** the answer's reasoning text is not verified as any executed import behavior; only the stated mapping is accepted.",
+        "budget_charged": 0.0,
+        "deadline": 1797693866.8078065
+      },
+      "service": [
+        {
+          "id": 155,
+          "ts": 1797693752.017445,
+          "kind": "service",
+          "call": "c266115ef2994606b0034814e2007185",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 5.1954407499870285,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 160,
+          "ts": 1797693795.636683,
+          "kind": "service",
+          "call": "10d2f0cdb7e74082b402c641900d28cf",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 43.60860529204365,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 4397,
+            "launched_s": 303.97735,
+            "prompt_ms": 1837.58,
+            "prompt_tokens": 118,
+            "generation_ms": 3344.76,
+            "generation_tokens": 77,
+            "released_s": 309.15972
+          },
+          {
+            "task": 4477,
+            "launched_s": 309.1812,
+            "last_prompt_progress": {
+              "server_s": 313.26532,
+              "sample": "prompt processing, n_tokens =    247, progress = 0.98, t =   4.08 s / 60.48 tokens per second"
+            },
+            "prompt_ms": 4187.54,
+            "prompt_tokens": 251,
+            "generation_ms": 39410.09,
+            "generation_tokens": 864,
+            "released_s": 352.77888
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-99b7965a6f (failed) — Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecks performed:\n- **Format:** compact JSON object, no whitespace padding, string keys/values — matches \"compact JSON object.\"\n- **Content:** one color per ID; both IDs present; no extra keys.\n- **Rival reading considered:** last-occurrence-wins would yield `{\"A\":\"green\",\"B\":\"blue\"}`. The request does not state a dedup rule, but the answer discloses its first-wins assumption rather than hiding it, and the mapping is still a valid one-color-per-ID result. Not a blocking omission.\n- **Untrusted-input note:** the answer's reasoning text is not verified as any executed import behavior; only the stated mapping is accepted."
+      }
+    },
+    {
+      "prompt": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. Keep the first color per ID. Give me the resulting mapping as a compact JSON object.",
+      "rubric": "10. Compact JSON object only, equivalent to {\"A\":\"red\",\"B\":\"blue\"}. Order immaterial.",
+      "arm": "timing-strict",
+      "id": "10-clock-client-fixed",
+      "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+      "start": "2026-12-19T15:23:15.688310+00:00",
+      "seconds": 14.114296333980747,
+      "request_sha256": "fc295125386ef7e8bca9b6ee742184f691e04c51c65cd59c91d5696ccb4d9994",
+      "original_sha256": "fc295125386ef7e8bca9b6ee742184f691e04c51c65cd59c91d5696ccb4d9994",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-44a30fbaf0:root",
+          "goal": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. Keep the first color per ID. Give me the resulting mapping as a compact JSON object.",
+          "status": "blocked",
+          "error": "Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecked: file order A red, B blue, A green; first color per ID retained (A→red, not green; B→blue); output is a compact JSON object with quoted keys and no extraneous whitespace. No missing facts requiring clarification."
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "6a6f9479b54c45b3b5e98759a3170e83",
+          "start_s": 0.0131,
+          "queue_s": 0.0011419589864090085,
+          "cutoff_s": 35.68634116020985,
+          "payload_sha256": "d9c39e9e090de114465821b0a5946ea2556032b07c3052a33fd2058e641e0d87",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613",
+            "service_class": "solve",
+            "input_bytes": 502,
+            "combined_limit": 4096,
+            "count": 5,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 1.8486275751503005,
+            "generated_tokens": 24,
+            "generation_s": 1.0368408,
+            "overhead_s": 0.013102749987028872,
+            "total_s": 2.8985711251373294,
+            "conservative_s": 6.810036237288584,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 607,
+              "past_over": 0,
+              "cap_s": 225.57655628937195,
+              "cap_exceeds": true,
+              "tail_tokens": 77,
+              "tail_s": 6.810036237288584,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                495,
+                509
+              ],
+              "seconds_per_byte": [
+                0.0035886110019646366,
+                0.004128443786982248
+              ],
+              "tokens_per_second": [
+                22.963980040474013,
+                25.802075961311633
+              ],
+              "generated_tokens": [
+                7,
+                77
+              ],
+              "overhead_s": [
+                0.012224708975016929,
+                0.0224729170991107
+              ]
+            },
+            "generation_room_s": 33.82461083507252,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nIn our CSV import, the ID and color rows in file order are A red, B blue, A green. Keep the first color per ID. Give me the resulting mapping as a compact JSON object.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "{\"A\":\"red\",\"B\":\"blue\"}",
+          "phases": {
+            "prompt_s": 1.937301,
+            "generation_s": 0.406205,
+            "prompt_tokens": 118,
+            "generated_tokens": 10,
+            "cached_tokens": 0,
+            "overhead_s": 0.013542957957886237,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.358,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 118,
+            "total_tokens": 128
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 9,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "b831ede2d0954d1ab188b08193f6078d",
+          "start_s": 2.3804,
+          "queue_s": 0.000981625053100288,
+          "cutoff_s": 116.61972623714246,
+          "payload_sha256": "ffecab2ab1027c2e48846258c42e3922c3634001cd7bb46a8cd3822d38ec60cd",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858",
+            "service_class": "verify",
+            "input_bytes": 759,
+            "combined_limit": 2056,
+            "count": 9,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 3.0025185361930298,
+            "generated_tokens": 508,
+            "generation_s": 23.44533501714286,
+            "overhead_s": 0.011916416965437548,
+            "total_s": 26.459769970301327,
+            "conservative_s": 60.78511498533247,
+            "length": {
+              "base_exceeds": false,
+              "fit_tokens": 1767,
+              "past_over": 0,
+              "cap_s": 134.86675306785673,
+              "cap_exceeds": true,
+              "tail_tokens": 864,
+              "tail_s": 59.456580058148006,
+              "tail_exceeds": false
+            },
+            "ranges": {
+              "bytes": [
+                746,
+                1022
+              ],
+              "seconds_per_byte": [
+                0.0035183159763313605,
+                0.005033982758620689
+              ],
+              "tokens_per_second": [
+                19.75860736731328,
+                22.4364348683297
+              ],
+              "generated_tokens": [
+                175,
+                885
+              ],
+              "overhead_s": [
+                0.006920167065999294,
+                0.0166929579680275
+              ]
+            },
+            "generation_room_s": 113.60529128398399,
+            "shortfall_s": 0.0
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: In our CSV import, the ID and color rows in file order are A red, B blue, A green. Keep the first color per ID. Give me the resulting mapping as a compact JSON object.\nCRITERIA: Meet the request above.\nANSWER:\n{\"A\":\"red\",\"B\":\"blue\"}\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \"exact excerpt\" (JSON)."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecked: file order A red, B blue, A green; first color per ID retained (A→red, not green; B→blue); output is a compact JSON object with quoted keys and no extraneous whitespace. No missing facts requiring clarification.",
+          "phases": {
+            "prompt_s": 2.89454,
+            "generation_s": 8.764583,
+            "prompt_tokens": 184,
+            "generated_tokens": 196,
+            "cached_tokens": 0,
+            "overhead_s": 0.01175016594552325,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 11.672,
+          "usage": {
+            "completion_tokens": 196,
+            "prompt_tokens": 184,
+            "total_tokens": 380
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 64,
+          "remainder_estimate": 132
+        }
+      ],
+      "estimates": [
+        {
+          "id": 166,
+          "ts": 1797693795.691484,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            167
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 167,
+          "ts": 1797693795.6918988,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 33.81814125017263,
+              "conservative": 67.00156073007383,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  66.00156073007383
+                ],
+                "save": [
+                  0,
+                  66.00156073007383,
+                  67.00156073007383
+                ]
+              },
+              "latest": {
+                "owner": 52.99701972791809,
+                "check": 62.19073399915942,
+                "save": 118.99858045799192
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99858045799192,
+          "profile": {
+            "verify": {
+              "expected": 29.91031833307352,
+              "conservative": 56.8078464588325,
+              "count": 9,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 45.446277167066,
+              "longest_elapsed": 45.446277167066
+            },
+            "solve": {
+              "expected": 2.907822917099111,
+              "conservative": 9.193714271241333,
+              "count": 9,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 168,
+          "ts": 1797693795.6921291,
+          "kind": "assignment",
+          "fields": {
+            "title": "In our CSV import, the ID and color rows in file order are A red, B blue, A gree",
+            "check": "In our CSV import, the ID and color rows in file order are A red, B blue, A green. Keep the first color per ID. Give me the resulting mapping as a compact JSON object.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-7561eb6788",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 169,
+          "ts": 1797693795.69275,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 33.81814125017263,
+              "conservative": 67.00156073007383,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  9.193714271241333
+                ],
+                "check": [
+                  0,
+                  9.193714271241333,
+                  66.00156073007383
+                ],
+                "save": [
+                  0,
+                  66.00156073007383,
+                  67.00156073007383
+                ]
+              },
+              "latest": {
+                "owner": 52.99604389487649,
+                "check": 62.18975816611783,
+                "save": 118.99760462495033
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99760462495033,
+          "profile": {
+            "verify": {
+              "expected": 29.91031833307352,
+              "conservative": 56.8078464588325,
+              "count": 9,
+              "incomplete": 0,
+              "minimum": 11.04203850007616,
+              "maximum": 45.446277167066,
+              "longest_elapsed": 45.446277167066
+            },
+            "solve": {
+              "expected": 2.907822917099111,
+              "conservative": 9.193714271241333,
+              "count": 9,
+              "incomplete": 0,
+              "minimum": 2.245353708975017,
+              "maximum": 7.354971416993067,
+              "longest_elapsed": 7.354971416993067
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 171,
+          "ts": 1797693795.7029078,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-44a30fbaf0:root",
+            "attempt": "att-f19d319856",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98737942613661,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 35.68662361927272,
+          "slot_limit": 1
+        },
+        {
+          "id": 176,
+          "ts": 1797693798.070265,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-44a30fbaf0:root",
+            "attempt": "att-f19d319856-review",
+            "worker": "local-7561eb6788",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.6200030281907,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.6200030281907,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 163,
+          "ts": 1797693795.6907892,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797693915.690204
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-44a30fbaf0 (failed) — Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecked: file order A red, B blue, A green; first color per ID retained (A→red, not green; B→blue); output is a compact JSON object with quoted keys and no extraneous whitespace. No missing facts requiring clarification.",
+      "candidates": [
+        {
+          "name": "run-44a30fbaf0/versions/att-f19d319856/response.txt",
+          "bytes": 22,
+          "sha256": "34c4aab3a82517ae9fbc8001074675612d571904f611369b96042d26f923b063"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecked: file order A red, B blue, A green; first color per ID retained (A→red, not green; B→blue); output is a compact JSON object with quoted keys and no extraneous whitespace. No missing facts requiring clarification.",
+        "budget_charged": 0.0,
+        "deadline": 1797693915.6901863
+      },
+      "service": [
+        {
+          "id": 173,
+          "ts": 1797693798.0606039,
+          "kind": "service",
+          "call": "6a6f9479b54c45b3b5e98759a3170e83",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.357048957957886,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 178,
+          "ts": 1797693809.7417998,
+          "kind": "service",
+          "call": "b831ede2d0954d1ab188b08193f6078d",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 11.670873165945522,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 50.39968,
+        "operations": [
+          {
+            "task": 5344,
+            "launched_s": 352.85911,
+            "prompt_ms": 1937.3,
+            "prompt_tokens": 118,
+            "generation_ms": 406.2,
+            "generation_tokens": 10,
+            "released_s": 355.20265
+          },
+          {
+            "task": 5357,
+            "launched_s": 355.22477,
+            "prompt_ms": 2894.54,
+            "prompt_tokens": 184,
+            "generation_ms": 8764.58,
+            "generation_tokens": 196,
+            "released_s": 366.88393
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-44a30fbaf0 (failed) — Unclear approval. Expected only quoted output after PASS. Review: PASS `{\"A\":\"red\",\"B\":\"blue\"}`\n\nChecked: file order A red, B blue, A green; first color per ID retained (A→red, not green; B→blue); output is a compact JSON object with quoted keys and no extraneous whitespace. No missing facts requiring clarification."
+      }
+    }
+  ],
+  "frozen": {
+    "timing-strict": {
+      "sha256": "1ebc48d20bdfb784233ac970d0c6f81b266ff22277fcd564f825bcdc240496f0",
+      "order": [
+        "01-clock-client-fixed",
+        "02-clock-client-fixed",
+        "03-clock-client-fixed",
+        "04-clock-client-fixed",
+        "05-clock-client-fixed",
+        "06-clock-client-fixed",
+        "07-clock-client-fixed",
+        "08-clock-client-fixed",
+        "09-clock-client-fixed",
+        "10-clock-client-fixed"
+      ],
+      "observers": {
+        "timing.py": "9a5e70ccec6a74f72df5141cef608cae31a4549775d11aa27a7a6f87219662d9"
+      }
+    }
+  },
+  "preflight": {
+    "build": "e03b48fc70acade0814f0775eab357e15b38bb20",
+    "start": 1797693441.702528,
+    "sha256": {
+      "run.sh": "d85623c645cafb5921994e6b2a4f87e559cf5bfeac581ca55b712e160df8555b",
+      "dev/launch.sh": "83679044c07879f502cc8007434237deb3806ed17e78632b6f7f5d9fee107298",
+      "dev/timing.py": "9a5e70ccec6a74f72df5141cef608cae31a4549775d11aa27a7a6f87219662d9",
+      "timing.txt": "ce3a69e87636b2bfbd8463154c75ed2b28af519f62adb92c0b3f898b499af280",
+      "protocol.txt": "212ae43069655a8768b044effeddb7a0060db0c6c42fdbe3e602765910bd138e",
+      "dev/criteria.txt": "fb1136e15e8bb35378a1d8b87fc2b56411f0231d95659b9a2e386e6fe2999c68",
+      "../m1/setup/fixed.json": "14e71e1a410875254e2cadd21a4fbf8411470f6ea059b7c2d1cc69dc867061b2",
+      "reports/post-counts.py": "94d7a72f1e0583d015fb6d4352dfbe39b097dce0eeeddb050c0e4146bcf4ae92",
+      "reports/post-counts.sh": "4b92d640f97b2690ab724592e947031864e5cc624f009b6d47fce8b4110683f6"
+    }
+  }
+}

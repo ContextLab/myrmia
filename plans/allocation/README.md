@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+The [first-pass study](first-results/README.md) covers ten original requests and long-reply warnings. A [separate follow-up](literal-results/README.md) checks the revised verdict instructions on three new requests.
+
 The [call timing and repair study](phase-results/README.md) tests separate forecasts and checks how earlier objections reach the next reviewer.
 
 The [time and verification diagnostics](time-check/README.md) trace three fresh attempts and one separate follow-up through individual sends and checks.

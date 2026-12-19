@@ -1,0 +1,1244 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workshop discount | Myrmia</title><style>
+*{box-sizing:border-box}body{margin:0;color:#152b32;background:#f6f5ef;font:17px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:48px 5% 8rem}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em;font-weight:normal;line-height:1.14}h1{font-size:clamp(38px,6vw,65px);margin:.3em 0}h2{font-size:32px;margin:.35em 0}p{max-width:72ch}
+small,nav{font-size:.83rem;letter-spacing:.03em}small{color:#405f69}a{color:#075963;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px 20px;border-block:1px solid #adc3bd;padding:15px 0;margin:1.8em 0}
+blockquote{white-space:pre-wrap;margin:1em 0;border-left:4px solid #147a72;background:#e0eeea;padding:1em;font-size:1.17em}
+article{border-top:1px solid #9fb7b4;margin-top:3em;padding-top:1.5em}
+details{margin:8px 0;background:white;border:1px solid #d6dfdf;border-radius:7px;min-width:0}
+summary{cursor:pointer;padding:12px 18px;overflow-wrap:anywhere;font-weight:600}
+summary:hover{background:#edf6f5}summary:focus-visible{outline:3px solid #167870}details[open]>summary{border-bottom:1px solid #dae1e0}
+summary small{display:inline-block;font-weight:400;margin-right:12px;font-family:monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em 1.2em;margin:0;font:14px/1.56 ui-monospace,monospace;tab-size:2}
+aside{background:#ffebcf;border-left:3px solid #ae4d18;padding:1em;overflow-wrap:anywhere;margin:16px 0}
+.note{background:#e9eeed}.note p{padding:0 1em}.up{font-size:.84em}code{overflow-wrap:anywhere}
+details details{margin:5px 10px}body{overflow-wrap:anywhere}nav a{line-height:1.7} .notes{background:#e7efe4}h3{margin-top:1.8em}section{padding-top:1em} .event{scroll-margin-top:1em} :focus-visible{outline:3px solid #8a5023}.jumps{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.6rem 0 1.1rem}.jumps a{padding:3px 7px;background:#eaf1f4;border-radius:4px;color:#174958;font-size:.93rem;text-decoration:underline} .outline{border-left:2px solid #9eada8;padding-left:12px;margin-top:1rem} details:target, h3:target{outline:2px solid #aa6334;outline-offset:3px} details,h3{scroll-margin-top:1em}nav a{font-size:.92rem}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))} .notes p{padding:0 1rem}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.filters button{font:inherit;font-size:.9rem;border:1px solid #638383;color:#114c52;border-radius:5px;background:white;padding:7px 10px;cursor:pointer}.filters button[aria-pressed=true]{background:#114c52;color:white}.filters output{margin-left:auto;font-size:.85rem}
+[data-type=model]{border-left:4px solid #2a756c}[data-type=work]{border-left:4px solid #a56331}
+article:target>h2{color:#075963}article{scroll-margin-top:1rem} .event small{font-size:14px}h3{font-size:1.1rem}
+@media(max-width:600px){main{padding-top:26px}summary{padding:12px}.event small{display:block;margin-bottom:4px}pre{padding:.75rem}}</style><main id="top"><small>MYRMIA &nbsp; / &nbsp; VERDICT FORMAT FOLLOW-UP &nbsp; / &nbsp; 19 DEC 2026 UTC</small><h1>Workshop discount</h1><h2>Original user prompt</h2><blockquote>Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?</blockquote>
+<div class="jumps"><a href="clock01.html">← Previous request</a><a href="clock03.html">Next request →</a></div>
+<nav><a href="#timing-strict-02">Timing · sole model · 02 · Client · Fixed</a></nav>
+<p>Expand any step to inspect the recorded data. Keyboard users can press Tab and Enter. Times are seconds from submission. Local model paths show just the file name. Payloads show application messages. Provider internals and hidden reasoning are excluded. Task IDs connect assignments to model calls.</p>
+<p><a href="observations.json">Open the observation records (JSON)</a> · <a href="README.md">Study notes</a></p>
+<p>This diagnostic used Client.ask with sole_model=True. Every role requested the same local Qwen worker. A missing reply leaves its identity unconfirmed.</p>
+<article id="timing-strict-02"><small>e9a1cb7 &nbsp; / &nbsp; 46.48 s</small><h2>Timing · sole model · 02 · Client · Fixed</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#timing-strict-02-request">Submitted goal</a><a href="#timing-strict-02-files">Source files</a><a href="#timing-strict-02-index">Task and call index</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-cost">Per-call budgets</a></div>
+<template>{
+  &quot;prompt&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+  &quot;rubric&quot;: &quot;2. The discount could apply once per booking ($115) or once per person ($105). Accept both labeled totals. A targeted question about the discount&#x27;s scope is appropriate clarification with delivery pending. A single guess is incomplete.&quot;,
+  &quot;arm&quot;: &quot;timing-strict&quot;,
+  &quot;id&quot;: &quot;02-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;e9a1cb70f18e86aa50ada70c836b28f066e40352&quot;,
+  &quot;start&quot;: &quot;2026-12-19T15:26:46.131400+00:00&quot;,
+  &quot;seconds&quot;: 46.476011249935254,
+  &quot;request_sha256&quot;: &quot;eeb456d24bac38f3203cbb6f48f52a624a7eeeabfc89cde28dcf9f3ac8a6f3b0&quot;,
+  &quot;original_sha256&quot;: &quot;eeb456d24bac38f3203cbb6f48f52a624a7eeeabfc89cde28dcf9f3ac8a6f3b0&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-9712ce6705:root&quot;,
+      &quot;goal&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+      &quot;status&quot;: &quot;done&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;55af3f11462d4f808575a0682b9c63ae&quot;,
+      &quot;start_s&quot;: 0.0144,
+      &quot;queue_s&quot;: 0.0013853339478373528,
+      &quot;cutoff_s&quot;: 59.492701094946824,
+      &quot;payload_sha256&quot;: &quot;fe458e7df8b1452204e46f114100d593420de266993848de3da3deb9b3bdd1cf&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 473,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 1,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;# Goal\nOur workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: false,
+      &quot;public_reply&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 2.683608,
+        &quot;generation_s&quot;: 2.5456030000000003,
+        &quot;prompt_tokens&quot;: 111,
+        &quot;generated_tokens&quot;: 39,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.014633375014304839,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 5.245,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 39,
+        &quot;prompt_tokens&quot;: 111,
+        &quot;total_tokens&quot;: 150
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 38,
+      &quot;remainder_estimate&quot;: 1
+    },
+    {
+      &quot;combined_request&quot;: 2056,
+      &quot;role&quot;: &quot;verify&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;69f2eec27a02476ebaabdf20e2f59bda&quot;,
+      &quot;start_s&quot;: 5.2687,
+      &quot;queue_s&quot;: 0.0008695409633219242,
+      &quot;cutoff_s&quot;: 113.731406359002,
+      &quot;payload_sha256&quot;: &quot;86052c5ba6384fa70305f97565c2407809497f8d24769606e6124aca19bd4a84&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 1024,
+        &quot;requested_reasoning&quot;: 1024,
+        &quot;response_target&quot;: 1024,
+        &quot;reasoning_limit&quot;: 1024,
+        &quot;combined_limit&quot;: 2056
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4&quot;,
+        &quot;service_class&quot;: &quot;verify&quot;,
+        &quot;input_bytes&quot;: 783,
+        &quot;combined_limit&quot;: 2056,
+        &quot;count&quot;: 1,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nCRITERIA: Meet the request above.\nANSWER:\n**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \&quot;exact excerpt\&quot; (JSON string). No Markdown, objects or commentary.&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: true,
+      &quot;public_reply&quot;: &quot;PASS \&quot;$115\&quot;&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 4.8203059999999995,
+        &quot;generation_s&quot;: 36.341177,
+        &quot;prompt_tokens&quot;: 204,
+        &quot;generated_tokens&quot;: 517,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.015754208001311554,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 41.18,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 517,
+        &quot;prompt_tokens&quot;: 204,
+        &quot;total_tokens&quot;: 721
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 6,
+      &quot;remainder_estimate&quot;: 511
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;id&quot;: 21,
+      &quot;ts&quot;: 1797694006.134809,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;reviewed response&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        138
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;output form only&quot;,
+      &quot;kind_of_request&quot;: &quot;text&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;id&quot;: 22,
+      &quot;ts&quot;: 1797694006.135038,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99861558305565,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 23,
+      &quot;ts&quot;: 1797694006.135183,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed o&quot;,
+        &quot;check&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;id&quot;: 24,
+      &quot;ts&quot;: 1797694006.135506,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99810341594275,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 26,
+      &quot;ts&quot;: 1797694006.1475468,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+        &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+        &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.98615127208177,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 59.493075636040885,
+      &quot;slot_limit&quot;: 1
+    },
+    {
+      &quot;id&quot;: 31,
+      &quot;ts&quot;: 1797694011.402014,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;verify&quot;,
+        &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+        &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+        &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 114.73165731702466,
+      &quot;remaining_calls&quot;: 1,
+      &quot;mandatory&quot;: 1,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;seconds&quot;: 113.73165731702466,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;id&quot;: 18,
+      &quot;ts&quot;: 1797694006.134072,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797694126.133603
+    }
+  ],
+  &quot;outcome&quot;: &quot;returned&quot;,
+  &quot;message&quot;: &quot;&quot;,
+  &quot;candidates&quot;: [
+    {
+      &quot;name&quot;: &quot;run-9712ce6705/versions/att-94736e4226/response.txt&quot;,
+      &quot;bytes&quot;: 75,
+      &quot;sha256&quot;: &quot;b72eac5125f85a3ac0f94dd48402d0cab48f5a68d784854cc45342050f4627f8&quot;
+    }
+  ],
+  &quot;returned&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;,
+  &quot;reopened&quot;: true,
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;calls_made&quot;: 2,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 2,
+    &quot;error&quot;: null,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797694126.133579
+  },
+  &quot;service&quot;: [
+    {
+      &quot;id&quot;: 28,
+      &quot;ts&quot;: 1797694011.3921971,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;55af3f11462d4f808575a0682b9c63ae&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 5.243844375014305,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    },
+    {
+      &quot;id&quot;: 33,
+      &quot;ts&quot;: 1797694052.580126,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;69f2eec27a02476ebaabdf20e2f59bda&quot;,
+      &quot;operation&quot;: &quot;verify&quot;,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 41.177237208001316,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 23.44737,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 570,
+        &quot;launched_s&quot;: 88.84454,
+        &quot;prompt_ms&quot;: 2683.61,
+        &quot;prompt_tokens&quot;: 111,
+        &quot;generation_ms&quot;: 2545.6,
+        &quot;generation_tokens&quot;: 39,
+        &quot;released_s&quot;: 94.07379
+      },
+      {
+        &quot;task&quot;: 612,
+        &quot;launched_s&quot;: 94.09839,
+        &quot;last_prompt_progress&quot;: {
+          &quot;server_s&quot;: 98.78081,
+          &quot;sample&quot;: &quot;prompt processing, n_tokens =    200, progress = 0.98, t =   4.68 s / 42.71 tokens per second&quot;
+        },
+        &quot;prompt_ms&quot;: 4820.31,
+        &quot;prompt_tokens&quot;: 204,
+        &quot;generation_ms&quot;: 36341.18,
+        &quot;generation_tokens&quot;: 517,
+        &quot;released_s&quot;: 135.25991
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 2,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 2,
+    &quot;limits&quot;: 1,
+    &quot;receive&quot;: 2,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 2,
+    &quot;service&quot;: 2
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;returned&quot;,
+    &quot;text&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;
+  }
+}</template>
+<details id="timing-strict-02-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="timing-strict-02-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments</summary><pre >{
+  &quot;prompt&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+  &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+  &quot;plan&quot;: false,
+  &quot;sole_model&quot;: true,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="timing-strict-02-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;goal&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+    &quot;status&quot;: &quot;done&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details><summary>Independent grading criterion · withheld from both calls</summary><pre >2. The discount could apply once per booking ($115) or once per person ($105). Accept both labeled totals. A targeted question about the discount&#x27;s scope is appropriate clarification with delivery pending. A single guess is incomplete.</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>Both calls use the booking-level interpretation. Applying the discount per person gives a different total. The checker quotes the number exactly, but offers no evidence that the booking-level choice was authorized.</p></details>
+<h3 id="timing-strict-02-index">Task and call index</h3>
+<details id="timing-strict-02-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#timing-strict-02-event-18">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 111 · cached 0 · generated 39<br>Estimated public text 38 · estimated remainder 1<br>Queue 0.00 s · service 5.24 s</p></div>
+<div class="outline"><strong><a href="#timing-strict-02-event-29">Call 2 · verify</a></strong> · stop<p>Response target 1024 · reasoning limit 1024 · combined limit 2056<br>Input 204 · cached 0 · generated 517<br>Estimated public text 6 · estimated remainder 511<br>Queue 0.00 s · service 41.18 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 473,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 1,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 59.492701094946824,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 2.683608,
+    &quot;generation_s&quot;: 2.5456030000000003,
+    &quot;prompt_tokens&quot;: 111,
+    &quot;generated_tokens&quot;: 39,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.014633375014304839,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<details><summary>Call 2 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 783,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 1,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 113.731406359002,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 4.8203059999999995,
+    &quot;generation_s&quot;: 36.341177,
+    &quot;prompt_tokens&quot;: 204,
+    &quot;generated_tokens&quot;: 517,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.015754208001311554,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#timing-strict-02-stop">First stop</a></div>
+<details id="timing-strict-02-task-1"><summary>root · done</summary><pre >{
+  &quot;id&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;goal&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;error&quot;: null,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#timing-strict-02-event-18">18 solve send 1</a><a href="#timing-strict-02-event-20">20 solve receive 1</a><a href="#timing-strict-02-event-29">29 verify send 2</a><a href="#timing-strict-02-event-31">31 verify receive 2</a><a href="#timing-strict-02-event-36">Last task event</a><a href="#timing-strict-02-version-0">Saved response.txt</a><a href="#timing-strict-02-stop">First stop</a></div>
+<div class="jumps"><a href="#timing-strict-02-version-0">att-94736e4226 / response.txt</a></div>
+<h3>Observed sequence</h3>
+<div class="jumps"><a href="#timing-strict-02-event-18">1 · solve prompt</a><a href="#timing-strict-02-event-20">1 · reply</a><a href="#timing-strict-02-event-29">2 · verify prompt</a><a href="#timing-strict-02-event-31">2 · reply</a></div>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="timing-strict-02-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;id&quot;: 18,
+  &quot;ts&quot;: 1797694006.134072,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797694126.133603
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-2"><summary><small>02 / 0.00s</small>selected</summary>
+<pre>{
+  &quot;id&quot;: 19,
+  &quot;ts&quot;: 1797694006.134368,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-3"><summary><small>03 / 0.00s</small>bypass</summary>
+<pre>{
+  &quot;id&quot;: 20,
+  &quot;ts&quot;: 1797694006.134588,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-4"><summary><small>04 / 0.00s</small>requirements</summary>
+<pre>{
+  &quot;id&quot;: 21,
+  &quot;ts&quot;: 1797694006.134809,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;reviewed response&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    138
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;output form only&quot;,
+  &quot;kind_of_request&quot;: &quot;text&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-5"><summary><small>05 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 22,
+  &quot;ts&quot;: 1797694006.135038,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99861558305565,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-6"><summary><small>06 / 0.00s</small>assignment</summary>
+<pre>{
+  &quot;id&quot;: 23,
+  &quot;ts&quot;: 1797694006.135183,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed o&quot;,
+    &quot;check&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-7"><summary><small>07 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 24,
+  &quot;ts&quot;: 1797694006.135506,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99810341594275,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-8"><summary><small>08 / 0.00s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-9"><summary><small>09 / 0.00s</small>Run · task_created</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;Our workshop fee is $40 per person. A family of three has a $5 discount listed o&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-10"><summary><small>10 / 0.00s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-9712ce6705&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-11"><summary><small>11 / 0.00s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-44e5a6996655415780651a65518d3486&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-12"><summary><small>12 / 0.00s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-13"><summary><small>13 / 0.00s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-14"><summary><small>14 / 0.00s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-15"><summary><small>15 / 0.01s</small>context · solve</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 25,
+  &quot;ts&quot;: 1797694006.14525,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-16"><summary><small>16 / 0.01s</small>allowance · solve</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 26,
+  &quot;ts&quot;: 1797694006.1475468,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.98615127208177,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 59.493075636040885,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-17"><summary><small>17 / 0.01s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-18"><summary><small>18 / 0.01s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a><a href="#timing-strict-02-event-20">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?
+Return the requested answer directly, without a filename or preamble.
+Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 27,
+  &quot;ts&quot;: 1797694006.147979,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;55af3f11462d4f808575a0682b9c63ae&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nOur workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 59.492701094946824,
+  &quot;queue_s&quot;: 0.0013853339478373528,
+  &quot;reservation&quot;: &quot;8a77be42b374437db2580256bbd1cc1b&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 473,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 1,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-19"><summary><small>19 / 5.26s</small>service · call 1</summary>
+<pre>{
+  &quot;id&quot;: 28,
+  &quot;ts&quot;: 1797694011.3921971,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;55af3f11462d4f808575a0682b9c63ae&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 5.243844375014305,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-20"><summary><small>20 / 5.26s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a><a href="#timing-strict-02-event-18">send</a></div>
+<pre data-response="1">**$115**
+
+- 3 people × $40/person = $120
+- $120 − $5 discount = **$115**</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 29,
+  &quot;ts&quot;: 1797694011.3926568,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;55af3f11462d4f808575a0682b9c63ae&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 39,
+    &quot;prompt_tokens&quot;: 111,
+    &quot;total_tokens&quot;: 150,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 2.683608,
+    &quot;generation_s&quot;: 2.5456030000000003,
+    &quot;prompt_tokens&quot;: 111,
+    &quot;generated_tokens&quot;: 39,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.014633375014304839,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-21"><summary><small>21 / 5.26s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-22"><summary><small>22 / 5.26s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-23"><summary><small>23 / 5.26s</small>Run · task_claimed</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;from&quot;: &quot;running&quot;,
+    &quot;to&quot;: &quot;checking&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-24"><summary><small>24 / 5.26s</small>Run · artifact_version</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-94736e4226/response.txt&quot;
+    ]
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-25"><summary><small>25 / 5.26s</small>Run · review_contract</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;review&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;inputs&quot;: {
+      &quot;selection&quot;: 0,
+      &quot;guidance&quot;: [],
+      &quot;dependencies&quot;: {}
+    },
+    &quot;failures&quot;: []
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-26"><summary><small>26 / 5.27s</small>context · verify</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 30,
+  &quot;ts&quot;: 1797694011.400832,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-27"><summary><small>27 / 5.27s</small>allowance · verify</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 31,
+  &quot;ts&quot;: 1797694011.402014,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 114.73165731702466,
+  &quot;remaining_calls&quot;: 1,
+  &quot;mandatory&quot;: 1,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;seconds&quot;: 113.73165731702466,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-28"><summary><small>28 / 5.27s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-29"><summary><small>29 / 5.27s</small>send · verify · call 2</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a><a href="#timing-strict-02-event-31">receive</a></div>
+<details><summary>user message</summary><pre data-turn="2-0">You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.
+REQUEST: Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?
+CRITERIA: Meet the request above.
+ANSWER:
+**$115**
+
+- 3 people × $40/person = $120
+- $120 − $5 discount = **$115**
+Recompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS &quot;exact excerpt&quot; (JSON string). No Markdown, objects or commentary.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 32,
+  &quot;ts&quot;: 1797694011.402268,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;69f2eec27a02476ebaabdf20e2f59bda&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nCRITERIA: Meet the request above.\nANSWER:\n**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \&quot;exact excerpt\&quot; (JSON string). No Markdown, objects or commentary.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 2056,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;thinking_budget_tokens&quot;: 1024
+  },
+  &quot;timeout_s&quot;: 113.731406359002,
+  &quot;queue_s&quot;: 0.0008695409633219242,
+  &quot;reservation&quot;: &quot;bfb5f5c5778547e0beb6d509d0d85f45&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 1024,
+    &quot;requested_reasoning&quot;: 1024,
+    &quot;response_target&quot;: 1024,
+    &quot;reasoning_limit&quot;: 1024,
+    &quot;combined_limit&quot;: 2056
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 783,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 1,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-30"><summary><small>30 / 46.45s</small>service · call 2</summary>
+<pre>{
+  &quot;id&quot;: 33,
+  &quot;ts&quot;: 1797694052.580126,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;69f2eec27a02476ebaabdf20e2f59bda&quot;,
+  &quot;operation&quot;: &quot;verify&quot;,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 41.177237208001316,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-02-event-31"><summary><small>31 / 46.45s</small>receive · verify · call 2 · stop</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a><a href="#timing-strict-02-event-29">send</a></div>
+<pre data-response="2">PASS &quot;$115&quot;</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 34,
+  &quot;ts&quot;: 1797694052.582326,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;worker&quot;: &quot;local-84e82dd355&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;69f2eec27a02476ebaabdf20e2f59bda&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 517,
+    &quot;prompt_tokens&quot;: 204,
+    &quot;total_tokens&quot;: 721,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: true,
+  &quot;content&quot;: &quot;PASS \&quot;$115\&quot;&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 4.8203059999999995,
+    &quot;generation_s&quot;: 36.341177,
+    &quot;prompt_tokens&quot;: 204,
+    &quot;generated_tokens&quot;: 517,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.015754208001311554,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-32"><summary><small>32 / 46.45s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-33"><summary><small>33 / 46.45s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-94736e4226-review&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-34"><summary><small>34 / 46.45s</small>Run · check</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;passed&quot;: true,
+    &quot;verdict&quot;: &quot;PASS&quot;,
+    &quot;evidence&quot;: &quot;PASS \&quot;$115\&quot;&quot;,
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-94736e4226/response.txt&quot;
+    ],
+    &quot;browser&quot;: false,
+    &quot;observed&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;,
+    &quot;check&quot;: &quot;checks/att-94736e4226.txt&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-35"><summary><small>35 / 46.45s</small>Run · artifact_published</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;files&quot;: [
+      &quot;artifacts/att-94736e4226/response.txt&quot;
+    ],
+    &quot;attempt&quot;: &quot;att-94736e4226&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-36"><summary><small>36 / 46.45s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-02-index">Index</a><a href="#timing-strict-02-files">Sources</a><a href="#timing-strict-02-stop">First stop</a><a href="#timing-strict-02-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-9712ce6705:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;done&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-02-event-37"><summary><small>37 / 46.45s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<h3 id="timing-strict-02-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;returned&quot;,
+  &quot;text&quot;: &quot;**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**&quot;
+}</pre>
+<details id="timing-strict-02-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 23.44737,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 570,
+      &quot;launched_s&quot;: 88.84454,
+      &quot;prompt_ms&quot;: 2683.61,
+      &quot;prompt_tokens&quot;: 111,
+      &quot;generation_ms&quot;: 2545.6,
+      &quot;generation_tokens&quot;: 39,
+      &quot;released_s&quot;: 94.07379
+    },
+    {
+      &quot;task&quot;: 612,
+      &quot;launched_s&quot;: 94.09839,
+      &quot;last_prompt_progress&quot;: {
+        &quot;server_s&quot;: 98.78081,
+        &quot;sample&quot;: &quot;prompt processing, n_tokens =    200, progress = 0.98, t =   4.68 s / 42.71 tokens per second&quot;
+      },
+      &quot;prompt_ms&quot;: 4820.31,
+      &quot;prompt_tokens&quot;: 204,
+      &quot;generation_ms&quot;: 36341.18,
+      &quot;generation_tokens&quot;: 517,
+      &quot;released_s&quot;: 135.25991
+    }
+  ]
+}</pre></details>
+<details id="timing-strict-02-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;calls_made&quot;: 2,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 2,
+  &quot;error&quot;: null,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797694126.133579
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details id="timing-strict-02-version-0"><summary>Saved version · att-94736e4226 / response.txt</summary><pre >**$115**
+
+- 3 people × $40/person = $120
+- $120 − $5 discount = **$115**</pre></details>
+<details><summary>Reopened publication</summary><pre >**$115**
+
+- 3 people × $40/person = $120
+- $120 − $5 discount = **$115**</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+</main><script>
+function filterEvents(section,choice) {
+  const events = section.querySelectorAll('.event');
+  let count=0;
+  for(const row of events) {
+    row.hidden=choice!=='all' && row.dataset.type!==choice;
+    if(!row.hidden) count++;
+  }
+  for(const btn of section.querySelectorAll('button[data-show]')) btn.setAttribute('aria-pressed',String(btn.dataset.show===choice));
+  section.querySelector('output').textContent=count+' of '+events.length;
+}
+for(const bar of document.querySelectorAll('.filters')) {
+  const section=bar.closest('article');
+  const link=document.createElement('a');
+  link.textContent='Download attempt (JSON)';
+  link.download=section.id+'.json';
+  const record=section.querySelector('template').content.textContent;
+  link.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
+  section.querySelector('.jumps').appendChild(link);
+  for(const btn of bar.querySelectorAll('button')) {
+    const kind=btn.dataset.show;
+    if(kind!=='all' && !section.querySelector('[data-type='+kind+']')) btn.remove();
+    else btn.addEventListener('click',()=>filterEvents(section,kind));
+  }
+  bar.hidden=false;
+  filterEvents(section,'all');
+}
+function reveal() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") {
+    if(item.hidden) filterEvents(item.closest('article'),'all');
+    item.open = true;
+    for (const msg of item.querySelectorAll("pre[data-turn]")) msg.parentElement.open=true;
+    item.querySelector("summary").focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  }
+}
+addEventListener("hashchange",reveal);
+document.addEventListener("click",event=>{
+  if (event.target.tagName==="A" && event.target.hash===location.hash) reveal();
+});
+reveal();
+</script></html>

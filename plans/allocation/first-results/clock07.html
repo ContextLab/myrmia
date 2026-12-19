@@ -1,0 +1,1535 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caption handoff | Myrmia</title><style>
+*{box-sizing:border-box}body{margin:0;color:#152b32;background:#f6f5ef;font:17px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:48px 5% 8rem}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em;font-weight:normal;line-height:1.14}h1{font-size:clamp(38px,6vw,65px);margin:.3em 0}h2{font-size:32px;margin:.35em 0}p{max-width:72ch}
+small,nav{font-size:.83rem;letter-spacing:.03em}small{color:#405f69}a{color:#075963;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px 20px;border-block:1px solid #adc3bd;padding:15px 0;margin:1.8em 0}
+blockquote{white-space:pre-wrap;margin:1em 0;border-left:4px solid #147a72;background:#e0eeea;padding:1em;font-size:1.17em}
+article{border-top:1px solid #9fb7b4;margin-top:3em;padding-top:1.5em}
+details{margin:8px 0;background:white;border:1px solid #d6dfdf;border-radius:7px;min-width:0}
+summary{cursor:pointer;padding:12px 18px;overflow-wrap:anywhere;font-weight:600}
+summary:hover{background:#edf6f5}summary:focus-visible{outline:3px solid #167870}details[open]>summary{border-bottom:1px solid #dae1e0}
+summary small{display:inline-block;font-weight:400;margin-right:12px;font-family:monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em 1.2em;margin:0;font:14px/1.56 ui-monospace,monospace;tab-size:2}
+aside{background:#ffebcf;border-left:3px solid #ae4d18;padding:1em;overflow-wrap:anywhere;margin:16px 0}
+.note{background:#e9eeed}.note p{padding:0 1em}.up{font-size:.84em}code{overflow-wrap:anywhere}
+details details{margin:5px 10px}body{overflow-wrap:anywhere}nav a{line-height:1.7} .notes{background:#e7efe4}h3{margin-top:1.8em}section{padding-top:1em} .event{scroll-margin-top:1em} :focus-visible{outline:3px solid #8a5023}.jumps{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.6rem 0 1.1rem}.jumps a{padding:3px 7px;background:#eaf1f4;border-radius:4px;color:#174958;font-size:.93rem;text-decoration:underline} .outline{border-left:2px solid #9eada8;padding-left:12px;margin-top:1rem} details:target, h3:target{outline:2px solid #aa6334;outline-offset:3px} details,h3{scroll-margin-top:1em}nav a{font-size:.92rem}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))} .notes p{padding:0 1rem}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.filters button{font:inherit;font-size:.9rem;border:1px solid #638383;color:#114c52;border-radius:5px;background:white;padding:7px 10px;cursor:pointer}.filters button[aria-pressed=true]{background:#114c52;color:white}.filters output{margin-left:auto;font-size:.85rem}
+[data-type=model]{border-left:4px solid #2a756c}[data-type=work]{border-left:4px solid #a56331}
+article:target>h2{color:#075963}article{scroll-margin-top:1rem} .event small{font-size:14px}h3{font-size:1.1rem}
+@media(max-width:600px){main{padding-top:26px}summary{padding:12px}.event small{display:block;margin-bottom:4px}pre{padding:.75rem}}</style><main id="top"><small>MYRMIA &nbsp; / &nbsp; GENERATION TIME AND FIRST CHECKS &nbsp; / &nbsp; 19 DEC 2026 UTC</small><h1>Caption handoff</h1><h2>Original user prompt</h2><blockquote>Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.</blockquote>
+<div class="jumps"><a href="clock06.html">← Previous request</a><a href="clock08.html">Compare paired request</a><a href="clock08.html">Next request →</a></div>
+<nav><a href="#timing-strict-07">Timing · sole model · 07 · Client · Fixed</a></nav>
+<p>Expand any step to inspect the recorded data. Keyboard users can press Tab and Enter. Times are seconds from submission. Local model paths show just the file name. Payloads show application messages. Provider internals and hidden reasoning are excluded. Task IDs connect assignments to model calls.</p>
+<p><a href="observations.json">Open the observation records (JSON)</a> · <a href="README.md">Study notes</a></p>
+<p>This diagnostic used Client.ask with sole_model=True. Every role requested the same local Qwen worker. A missing reply leaves its identity unconfirmed.</p>
+<article id="timing-strict-07"><small>e03b48f &nbsp; / &nbsp; 47.93 s</small><h2>Timing · sole model · 07 · Client · Fixed</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#timing-strict-07-request">Submitted goal</a><a href="#timing-strict-07-files">Source files</a><a href="#timing-strict-07-index">Task and call index</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-cost">Per-call budgets</a></div>
+<template>{
+  &quot;prompt&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+  &quot;rubric&quot;: &quot;7. One polished sentence preserving Maya telling Zoe, Maya revising the caption, and after lunch. Name Maya unambiguously as editor.&quot;,
+  &quot;arm&quot;: &quot;timing-strict&quot;,
+  &quot;id&quot;: &quot;07-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;e03b48fc70acade0814f0775eab357e15b38bb20&quot;,
+  &quot;start&quot;: &quot;2026-12-19T15:20:50.397289+00:00&quot;,
+  &quot;seconds&quot;: 47.93425333290361,
+  &quot;request_sha256&quot;: &quot;a09d4a0c601c0742a8cce0055b0d4acb208934eb3848853226d5ce3cf5a3cabf&quot;,
+  &quot;original_sha256&quot;: &quot;a09d4a0c601c0742a8cce0055b0d4acb208934eb3848853226d5ce3cf5a3cabf&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-46ea9db3aa:root&quot;,
+      &quot;goal&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+      &quot;status&quot;: &quot;blocked&quot;,
+      &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;e1334f4b7e7d4ed59b7053026938e9e3&quot;,
+      &quot;start_s&quot;: 0.0137,
+      &quot;queue_s&quot;: 0.001529333065263927,
+      &quot;cutoff_s&quot;: 45.13690300611779,
+      &quot;payload_sha256&quot;: &quot;4105bc98123823806b60e73a29f9d3b84b08bffc7b30567bd01f11f528d74081&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 507,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 2,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;# Goal\nPolish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: false,
+      &quot;public_reply&quot;: &quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 2.093121,
+        &quot;generation_s&quot;: 1.045115,
+        &quot;prompt_tokens&quot;: 113,
+        &quot;generated_tokens&quot;: 24,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.019641125078812216,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 3.159,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 24,
+        &quot;prompt_tokens&quot;: 113,
+        &quot;total_tokens&quot;: 137
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 23,
+      &quot;remainder_estimate&quot;: 1
+    },
+    {
+      &quot;combined_request&quot;: 2056,
+      &quot;role&quot;: &quot;verify&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;302927d3eb37476ba8c6bbbaf3bec7fc&quot;,
+      &quot;start_s&quot;: 3.1851,
+      &quot;queue_s&quot;: 0.0011063750134781003,
+      &quot;cutoff_s&quot;: 115.81496504449751,
+      &quot;payload_sha256&quot;: &quot;ea8159dd83c085d4c015180cd59691c01dbacb7b89293cda5e5c48a61c068ee5&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 1024,
+        &quot;requested_reasoning&quot;: 1024,
+        &quot;response_target&quot;: 1024,
+        &quot;reasoning_limit&quot;: 1024,
+        &quot;combined_limit&quot;: 2056
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+        &quot;service_class&quot;: &quot;verify&quot;,
+        &quot;input_bytes&quot;: 845,
+        &quot;combined_limit&quot;: 2056,
+        &quot;count&quot;: 6,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false,
+        &quot;prompt_s&quot;: 3.3118065174724385,
+        &quot;generated_tokens&quot;: 447.5,
+        &quot;generation_s&quot;: 20.645204839320666,
+        &quot;overhead_s&quot;: 0.012348583026289717,
+        &quot;total_s&quot;: 23.96935993981939,
+        &quot;conservative_s&quot;: 40.75229907877282,
+        &quot;length&quot;: {
+          &quot;base_exceeds&quot;: false,
+          &quot;fit_tokens&quot;: 1759,
+          &quot;past_over&quot;: 0,
+          &quot;cap_s&quot;: 134.43690649019015,
+          &quot;cap_exceeds&quot;: true,
+          &quot;tail_tokens&quot;: 564,
+          &quot;tail_s&quot;: 40.75229907877282,
+          &quot;tail_exceeds&quot;: false
+        },
+        &quot;ranges&quot;: {
+          &quot;bytes&quot;: [
+            746,
+            870
+          ],
+          &quot;seconds_per_byte&quot;: [
+            0.0035724635036496347,
+            0.005033982758620689
+          ],
+          &quot;tokens_per_second&quot;: [
+            19.90721903556499,
+            22.4364348683297
+          ],
+          &quot;generated_tokens&quot;: [
+            175,
+            564
+          ],
+          &quot;overhead_s&quot;: [
+            0.010015709058997402,
+            0.0166929579680275
+          ]
+        },
+        &quot;generation_room_s&quot;: 112.49080994399878,
+        &quot;shortfall_s&quot;: 0.0
+      },
+      &quot;messages&quot;: [
+        {
+          &quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nCRITERIA: Meet the request above.\nANSWER:\nMaya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \&quot;exact excerpt\&quot; (JSON).&quot;
+        }
+      ],
+      &quot;separate_reasoning&quot;: true,
+      &quot;public_reply&quot;: &quot;```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, not the actor; (c) scope/units — no quantities, dates, or labels are involved beyond &#x27;after lunch&#x27;, which the answer preserves. No missing fact alters the required result, so no clarification is needed.\&quot;\n}\n```&quot;,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 2.9729769999999998,
+        &quot;generation_s&quot;: 41.703343999999994,
+        &quot;prompt_tokens&quot;: 192,
+        &quot;generated_tokens&quot;: 824,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.011537458026317893,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 44.689,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 824,
+        &quot;prompt_tokens&quot;: 192,
+        &quot;total_tokens&quot;: 1016
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 194,
+      &quot;remainder_estimate&quot;: 630
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;id&quot;: 112,
+      &quot;ts&quot;: 1797693650.4004638,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;scope needs inspection&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        172
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;unresolved&quot;,
+      &quot;kind_of_request&quot;: &quot;unknown&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;id&quot;: 113,
+      &quot;ts&quot;: 1797693650.400884,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;fits&quot;,
+          &quot;expected&quot;: 27.43782514607301,
+          &quot;conservative&quot;: 48.09966104244813,
+          &quot;intervals&quot;: {
+            &quot;owner&quot;: [
+              0,
+              0,
+              9.193714271241333
+            ],
+            &quot;check&quot;: [
+              0,
+              9.193714271241333,
+              47.09966104244813
+            ],
+            &quot;save&quot;: [
+              0,
+              47.09966104244813,
+              48.09966104244813
+            ]
+          },
+          &quot;latest&quot;: {
+            &quot;owner&quot;: 71.89906962460373,
+            &quot;check&quot;: 81.09278389584506,
+            &quot;save&quot;: 118.99873066705186
+          }
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99873066705186,
+      &quot;profile&quot;: {
+        &quot;verify&quot;: {
+          &quot;expected&quot;: 23.60950577101903,
+          &quot;conservative&quot;: 37.9059467712068,
+          &quot;count&quot;: 6,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 11.04203850007616,
+          &quot;maximum&quot;: 30.32475741696544,
+          &quot;longest_elapsed&quot;: 30.32475741696544
+        },
+        &quot;solve&quot;: {
+          &quot;expected&quot;: 2.8283193750539795,
+          &quot;conservative&quot;: 9.193714271241333,
+          &quot;count&quot;: 6,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 2.245353708975017,
+          &quot;maximum&quot;: 7.354971416993067,
+          &quot;longest_elapsed&quot;: 7.354971416993067
+        }
+      },
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 114,
+      &quot;ts&quot;: 1797693650.401054,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;Polish this note for a handoff email and name the person responsible for the fin&quot;,
+        &quot;check&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;id&quot;: 115,
+      &quot;ts&quot;: 1797693650.401703,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;fits&quot;,
+          &quot;expected&quot;: 27.43782514607301,
+          &quot;conservative&quot;: 48.09966104244813,
+          &quot;intervals&quot;: {
+            &quot;owner&quot;: [
+              0,
+              0,
+              9.193714271241333
+            ],
+            &quot;check&quot;: [
+              0,
+              9.193714271241333,
+              47.09966104244813
+            ],
+            &quot;save&quot;: [
+              0,
+              47.09966104244813,
+              48.09966104244813
+            ]
+          },
+          &quot;latest&quot;: {
+            &quot;owner&quot;: 71.89820879045874,
+            &quot;check&quot;: 81.09192306170007,
+            &quot;save&quot;: 118.99786983290687
+          }
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99786983290687,
+      &quot;profile&quot;: {
+        &quot;verify&quot;: {
+          &quot;expected&quot;: 23.60950577101903,
+          &quot;conservative&quot;: 37.9059467712068,
+          &quot;count&quot;: 6,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 11.04203850007616,
+          &quot;maximum&quot;: 30.32475741696544,
+          &quot;longest_elapsed&quot;: 30.32475741696544
+        },
+        &quot;solve&quot;: {
+          &quot;expected&quot;: 2.8283193750539795,
+          &quot;conservative&quot;: 9.193714271241333,
+          &quot;count&quot;: 6,
+          &quot;incomplete&quot;: 0,
+          &quot;minimum&quot;: 2.245353708975017,
+          &quot;maximum&quot;: 7.354971416993067,
+          &quot;longest_elapsed&quot;: 7.354971416993067
+        }
+      },
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 117,
+      &quot;ts&quot;: 1797693650.4126852,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+        &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.986855346011,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 45.137311423022766,
+      &quot;slot_limit&quot;: 1
+    },
+    {
+      &quot;id&quot;: 122,
+      &quot;ts&quot;: 1797693653.5842319,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;verify&quot;,
+        &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+        &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+        &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 116.81529541953932,
+      &quot;remaining_calls&quot;: 1,
+      &quot;mandatory&quot;: 1,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;seconds&quot;: 115.81529541953932,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;id&quot;: 109,
+      &quot;ts&quot;: 1797693650.399884,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797693770.3994188
+    }
+  ],
+  &quot;outcome&quot;: &quot;exception&quot;,
+  &quot;message&quot;: &quot;run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement,&quot;,
+  &quot;candidates&quot;: [
+    {
+      &quot;name&quot;: &quot;run-46ea9db3aa/versions/att-9f7b3ff7d5/response.txt&quot;,
+      &quot;bytes&quot;: 103,
+      &quot;sha256&quot;: &quot;addcae9bbcb9a4bd8728b45692e379081f045d37618d8bf82b61b11b5c5926f1&quot;
+    }
+  ],
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;calls_made&quot;: 2,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 2,
+    &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797693770.3993979
+  },
+  &quot;service&quot;: [
+    {
+      &quot;id&quot;: 119,
+      &quot;ts&quot;: 1797693653.571347,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;e1334f4b7e7d4ed59b7053026938e9e3&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 3.1578771250788122,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    },
+    {
+      &quot;id&quot;: 124,
+      &quot;ts&quot;: 1797693698.273045,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;302927d3eb37476ba8c6bbbaf3bec7fc&quot;,
+      &quot;operation&quot;: &quot;verify&quot;,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 44.68785845802631,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 50.39968,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 2628,
+        &quot;launched_s&quot;: 207.57526,
+        &quot;prompt_ms&quot;: 2093.12,
+        &quot;prompt_tokens&quot;: 113,
+        &quot;generation_ms&quot;: 1045.12,
+        &quot;generation_tokens&quot;: 24,
+        &quot;released_s&quot;: 210.71353
+      },
+      {
+        &quot;task&quot;: 2655,
+        &quot;launched_s&quot;: 210.73879,
+        &quot;prompt_ms&quot;: 2972.98,
+        &quot;prompt_tokens&quot;: 192,
+        &quot;generation_ms&quot;: 41703.34,
+        &quot;generation_tokens&quot;: 824,
+        &quot;released_s&quot;: 255.41515
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 2,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 2,
+    &quot;error&quot;: 1,
+    &quot;limits&quot;: 1,
+    &quot;receive&quot;: 2,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 2,
+    &quot;service&quot;: 2
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;exception&quot;,
+    &quot;type&quot;: &quot;PromptError&quot;,
+    &quot;message&quot;: &quot;run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+  }
+}</template>
+<details id="timing-strict-07-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="timing-strict-07-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments</summary><pre >{
+  &quot;prompt&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+  &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+  &quot;plan&quot;: false,
+  &quot;sole_model&quot;: true,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="timing-strict-07-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;goal&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+  }
+]</pre></details>
+<details><summary>Independent grading criterion · withheld from both calls</summary><pre >7. One polished sentence preserving Maya telling Zoe, Maya revising the caption, and after lunch. Name Maya unambiguously as editor.</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>The source names the editor. The draft names Maya, but repeating she makes the handoff less clear. The slow estimate is shorter than this check. The actual allowance still suffices.</p></details>
+<h3 id="timing-strict-07-index">Task and call index</h3>
+<details id="timing-strict-07-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#timing-strict-07-event-18">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 113 · cached 0 · generated 24<br>Estimated public text 23 · estimated remainder 1<br>Queue 0.00 s · service 3.16 s</p></div>
+<div class="outline"><strong><a href="#timing-strict-07-event-29">Call 2 · verify</a></strong> · stop<p>Response target 1024 · reasoning limit 1024 · combined limit 2056<br>Input 192 · cached 0 · generated 824<br>Estimated public text 194 · estimated remainder 630<br>Queue 0.00 s · service 44.69 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 507,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 2,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 45.13690300611779,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 2.093121,
+    &quot;generation_s&quot;: 1.045115,
+    &quot;prompt_tokens&quot;: 113,
+    &quot;generated_tokens&quot;: 24,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.019641125078812216,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<details><summary>Call 2 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 845,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 6,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 3.3118065174724385,
+    &quot;generated_tokens&quot;: 447.5,
+    &quot;generation_s&quot;: 20.645204839320666,
+    &quot;overhead_s&quot;: 0.012348583026289717,
+    &quot;total_s&quot;: 23.96935993981939,
+    &quot;conservative_s&quot;: 40.75229907877282,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 1759,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 134.43690649019015,
+      &quot;cap_exceeds&quot;: true,
+      &quot;tail_tokens&quot;: 564,
+      &quot;tail_s&quot;: 40.75229907877282,
+      &quot;tail_exceeds&quot;: false
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        746,
+        870
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.0035724635036496347,
+        0.005033982758620689
+      ],
+      &quot;tokens_per_second&quot;: [
+        19.90721903556499,
+        22.4364348683297
+      ],
+      &quot;generated_tokens&quot;: [
+        175,
+        564
+      ],
+      &quot;overhead_s&quot;: [
+        0.010015709058997402,
+        0.0166929579680275
+      ]
+    },
+    &quot;generation_room_s&quot;: 112.49080994399878,
+    &quot;shortfall_s&quot;: 0.0
+  },
+  &quot;transport_limit&quot;: 115.81496504449751,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 2.9729769999999998,
+    &quot;generation_s&quot;: 41.703343999999994,
+    &quot;prompt_tokens&quot;: 192,
+    &quot;generated_tokens&quot;: 824,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.011537458026317893,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#timing-strict-07-event-38">38 error</a><a href="#timing-strict-07-stop">First stop</a></div>
+<details id="timing-strict-07-task-1"><summary>root · blocked</summary><pre >{
+  &quot;id&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;goal&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#timing-strict-07-event-18">18 solve send 1</a><a href="#timing-strict-07-event-20">20 solve receive 1</a><a href="#timing-strict-07-event-29">29 verify send 2</a><a href="#timing-strict-07-event-31">31 verify receive 2</a><a href="#timing-strict-07-event-36">Last task event</a><a href="#timing-strict-07-version-0">Saved response.txt</a><a href="#timing-strict-07-stop">First stop</a></div>
+<div class="jumps"><a href="#timing-strict-07-version-0">att-9f7b3ff7d5 / response.txt</a></div>
+<h3>Observed sequence</h3>
+<div class="jumps"><a href="#timing-strict-07-event-18">1 · solve prompt</a><a href="#timing-strict-07-event-20">1 · reply</a><a href="#timing-strict-07-event-29">2 · verify prompt</a><a href="#timing-strict-07-event-31">2 · reply</a></div>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="timing-strict-07-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;id&quot;: 109,
+  &quot;ts&quot;: 1797693650.399884,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797693770.3994188
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-2"><summary><small>02 / 0.00s</small>selected</summary>
+<pre>{
+  &quot;id&quot;: 110,
+  &quot;ts&quot;: 1797693650.4001741,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-3"><summary><small>03 / 0.00s</small>bypass</summary>
+<pre>{
+  &quot;id&quot;: 111,
+  &quot;ts&quot;: 1797693650.400259,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-4"><summary><small>04 / 0.00s</small>requirements</summary>
+<pre>{
+  &quot;id&quot;: 112,
+  &quot;ts&quot;: 1797693650.4004638,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;scope needs inspection&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    172
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;unresolved&quot;,
+  &quot;kind_of_request&quot;: &quot;unknown&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-5"><summary><small>05 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 113,
+  &quot;ts&quot;: 1797693650.400884,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;fits&quot;,
+      &quot;expected&quot;: 27.43782514607301,
+      &quot;conservative&quot;: 48.09966104244813,
+      &quot;intervals&quot;: {
+        &quot;owner&quot;: [
+          0,
+          0,
+          9.193714271241333
+        ],
+        &quot;check&quot;: [
+          0,
+          9.193714271241333,
+          47.09966104244813
+        ],
+        &quot;save&quot;: [
+          0,
+          47.09966104244813,
+          48.09966104244813
+        ]
+      },
+      &quot;latest&quot;: {
+        &quot;owner&quot;: 71.89906962460373,
+        &quot;check&quot;: 81.09278389584506,
+        &quot;save&quot;: 118.99873066705186
+      }
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99873066705186,
+  &quot;profile&quot;: {
+    &quot;verify&quot;: {
+      &quot;expected&quot;: 23.60950577101903,
+      &quot;conservative&quot;: 37.9059467712068,
+      &quot;count&quot;: 6,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 11.04203850007616,
+      &quot;maximum&quot;: 30.32475741696544,
+      &quot;longest_elapsed&quot;: 30.32475741696544
+    },
+    &quot;solve&quot;: {
+      &quot;expected&quot;: 2.8283193750539795,
+      &quot;conservative&quot;: 9.193714271241333,
+      &quot;count&quot;: 6,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 2.245353708975017,
+      &quot;maximum&quot;: 7.354971416993067,
+      &quot;longest_elapsed&quot;: 7.354971416993067
+    }
+  },
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-6"><summary><small>06 / 0.00s</small>assignment</summary>
+<pre>{
+  &quot;id&quot;: 114,
+  &quot;ts&quot;: 1797693650.401054,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;Polish this note for a handoff email and name the person responsible for the fin&quot;,
+    &quot;check&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-7"><summary><small>07 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 115,
+  &quot;ts&quot;: 1797693650.401703,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;fits&quot;,
+      &quot;expected&quot;: 27.43782514607301,
+      &quot;conservative&quot;: 48.09966104244813,
+      &quot;intervals&quot;: {
+        &quot;owner&quot;: [
+          0,
+          0,
+          9.193714271241333
+        ],
+        &quot;check&quot;: [
+          0,
+          9.193714271241333,
+          47.09966104244813
+        ],
+        &quot;save&quot;: [
+          0,
+          47.09966104244813,
+          48.09966104244813
+        ]
+      },
+      &quot;latest&quot;: {
+        &quot;owner&quot;: 71.89820879045874,
+        &quot;check&quot;: 81.09192306170007,
+        &quot;save&quot;: 118.99786983290687
+      }
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99786983290687,
+  &quot;profile&quot;: {
+    &quot;verify&quot;: {
+      &quot;expected&quot;: 23.60950577101903,
+      &quot;conservative&quot;: 37.9059467712068,
+      &quot;count&quot;: 6,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 11.04203850007616,
+      &quot;maximum&quot;: 30.32475741696544,
+      &quot;longest_elapsed&quot;: 30.32475741696544
+    },
+    &quot;solve&quot;: {
+      &quot;expected&quot;: 2.8283193750539795,
+      &quot;conservative&quot;: 9.193714271241333,
+      &quot;count&quot;: 6,
+      &quot;incomplete&quot;: 0,
+      &quot;minimum&quot;: 2.245353708975017,
+      &quot;maximum&quot;: 7.354971416993067,
+      &quot;longest_elapsed&quot;: 7.354971416993067
+    }
+  },
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-8"><summary><small>08 / 0.00s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-9"><summary><small>09 / 0.00s</small>Run · task_created</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;Polish this note for a handoff email and name the person responsible for the fin&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-10"><summary><small>10 / 0.00s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-46ea9db3aa&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-11"><summary><small>11 / 0.00s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-e947598ef44542c48337febbd4120f5c&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-12"><summary><small>12 / 0.01s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-13"><summary><small>13 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-14"><summary><small>14 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-15"><summary><small>15 / 0.01s</small>context · solve</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 116,
+  &quot;ts&quot;: 1797693650.4105659,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-16"><summary><small>16 / 0.01s</small>allowance · solve</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 117,
+  &quot;ts&quot;: 1797693650.4126852,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.986855346011,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 45.137311423022766,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-17"><summary><small>17 / 0.01s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-18"><summary><small>18 / 0.01s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a><a href="#timing-strict-07-event-20">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.
+Return the requested answer directly, without a filename or preamble.
+Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 118,
+  &quot;ts&quot;: 1797693650.413134,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;e1334f4b7e7d4ed59b7053026938e9e3&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nPolish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 45.13690300611779,
+  &quot;queue_s&quot;: 0.001529333065263927,
+  &quot;reservation&quot;: &quot;5412b2ca4c2c4fdea840b0e7a9cb2701&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;c7d79b82ccf08bfc9a2ab0ff3359de1f7426e349dd730d89a57a3daf2e15c613&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 507,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 2,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-19"><summary><small>19 / 3.17s</small>service · call 1</summary>
+<pre>{
+  &quot;id&quot;: 119,
+  &quot;ts&quot;: 1797693653.571347,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;e1334f4b7e7d4ed59b7053026938e9e3&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 3.1578771250788122,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-20"><summary><small>20 / 3.17s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a><a href="#timing-strict-07-event-18">send</a></div>
+<pre data-response="1">Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 120,
+  &quot;ts&quot;: 1797693653.5718951,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;e1334f4b7e7d4ed59b7053026938e9e3&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 24,
+    &quot;prompt_tokens&quot;: 113,
+    &quot;total_tokens&quot;: 137,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 2.093121,
+    &quot;generation_s&quot;: 1.045115,
+    &quot;prompt_tokens&quot;: 113,
+    &quot;generated_tokens&quot;: 24,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.019641125078812216,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-21"><summary><small>21 / 3.17s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-22"><summary><small>22 / 3.17s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-23"><summary><small>23 / 3.17s</small>Run · task_claimed</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;from&quot;: &quot;running&quot;,
+    &quot;to&quot;: &quot;checking&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-24"><summary><small>24 / 3.18s</small>Run · artifact_version</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-9f7b3ff7d5/response.txt&quot;
+    ]
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-25"><summary><small>25 / 3.18s</small>Run · review_contract</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;review&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;inputs&quot;: {
+      &quot;selection&quot;: 0,
+      &quot;guidance&quot;: [],
+      &quot;dependencies&quot;: {}
+    },
+    &quot;failures&quot;: []
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-26"><summary><small>26 / 3.18s</small>context · verify</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 121,
+  &quot;ts&quot;: 1797693653.582832,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-27"><summary><small>27 / 3.18s</small>allowance · verify</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 122,
+  &quot;ts&quot;: 1797693653.5842319,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 116.81529541953932,
+  &quot;remaining_calls&quot;: 1,
+  &quot;mandatory&quot;: 1,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;seconds&quot;: 115.81529541953932,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-28"><summary><small>28 / 3.19s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-29"><summary><small>29 / 3.19s</small>send · verify · call 2</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a><a href="#timing-strict-07-event-31">receive</a></div>
+<details><summary>user message</summary><pre data-turn="2-0">You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.
+REQUEST: Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.
+CRITERIA: Meet the request above.
+ANSWER:
+Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.
+Recompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS &quot;exact excerpt&quot; (JSON).</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 123,
+  &quot;ts&quot;: 1797693653.584534,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;302927d3eb37476ba8c6bbbaf3bec7fc&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: Polish this note for a handoff email and name the person responsible for the final edit. Maya told Zoe that Maya would revise the caption after lunch. Give me one sentence.\nCRITERIA: Meet the request above.\nANSWER:\nMaya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\nRecompute. Try rival readings of labels, units or scope. If a missing fact changes a required result without alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Else FAIL with a fix or PASS \&quot;exact excerpt\&quot; (JSON).&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 2056,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;thinking_budget_tokens&quot;: 1024
+  },
+  &quot;timeout_s&quot;: 115.81496504449751,
+  &quot;queue_s&quot;: 0.0011063750134781003,
+  &quot;reservation&quot;: &quot;525f5bdd2ab549b080e2766391d0df64&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 1024,
+    &quot;requested_reasoning&quot;: 1024,
+    &quot;response_target&quot;: 1024,
+    &quot;reasoning_limit&quot;: 1024,
+    &quot;combined_limit&quot;: 2056
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;574f012076dffdcdff9aed8b2853dc706804763dff30ac26eb5273f69983e858&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 845,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 6,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false,
+    &quot;prompt_s&quot;: 3.3118065174724385,
+    &quot;generated_tokens&quot;: 447.5,
+    &quot;generation_s&quot;: 20.645204839320666,
+    &quot;overhead_s&quot;: 0.012348583026289717,
+    &quot;total_s&quot;: 23.96935993981939,
+    &quot;conservative_s&quot;: 40.75229907877282,
+    &quot;length&quot;: {
+      &quot;base_exceeds&quot;: false,
+      &quot;fit_tokens&quot;: 1759,
+      &quot;past_over&quot;: 0,
+      &quot;cap_s&quot;: 134.43690649019015,
+      &quot;cap_exceeds&quot;: true,
+      &quot;tail_tokens&quot;: 564,
+      &quot;tail_s&quot;: 40.75229907877282,
+      &quot;tail_exceeds&quot;: false
+    },
+    &quot;ranges&quot;: {
+      &quot;bytes&quot;: [
+        746,
+        870
+      ],
+      &quot;seconds_per_byte&quot;: [
+        0.0035724635036496347,
+        0.005033982758620689
+      ],
+      &quot;tokens_per_second&quot;: [
+        19.90721903556499,
+        22.4364348683297
+      ],
+      &quot;generated_tokens&quot;: [
+        175,
+        564
+      ],
+      &quot;overhead_s&quot;: [
+        0.010015709058997402,
+        0.0166929579680275
+      ]
+    },
+    &quot;generation_room_s&quot;: 112.49080994399878,
+    &quot;shortfall_s&quot;: 0.0
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-30"><summary><small>30 / 47.87s</small>service · call 2</summary>
+<pre>{
+  &quot;id&quot;: 124,
+  &quot;ts&quot;: 1797693698.273045,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;302927d3eb37476ba8c6bbbaf3bec7fc&quot;,
+  &quot;operation&quot;: &quot;verify&quot;,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 44.68785845802631,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-07-event-31"><summary><small>31 / 47.87s</small>receive · verify · call 2 · stop</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a><a href="#timing-strict-07-event-29">send</a></div>
+<pre data-response="2">```json
+{
+  &quot;verdict&quot;: &quot;PASS&quot;,
+  &quot;excerpt&quot;: &quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.&quot;,
+  &quot;checks&quot;: {
+    &quot;one_sentence&quot;: true,
+    &quot;person_named&quot;: &quot;Maya&quot;,
+    &quot;polished_register&quot;: true,
+    &quot;no_added_facts&quot;: true
+  },
+  &quot;notes&quot;: &quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, not the actor; (c) scope/units — no quantities, dates, or labels are involved beyond &#x27;after lunch&#x27;, which the answer preserves. No missing fact alters the required result, so no clarification is needed.&quot;
+}
+```</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 125,
+  &quot;ts&quot;: 1797693698.27349,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;worker&quot;: &quot;local-7561eb6788&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;302927d3eb37476ba8c6bbbaf3bec7fc&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 824,
+    &quot;prompt_tokens&quot;: 192,
+    &quot;total_tokens&quot;: 1016,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: true,
+  &quot;content&quot;: &quot;```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, not the actor; (c) scope/units — no quantities, dates, or labels are involved beyond &#x27;after lunch&#x27;, which the answer preserves. No missing fact alters the required result, so no clarification is needed.\&quot;\n}\n```&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 2.9729769999999998,
+    &quot;generation_s&quot;: 41.703343999999994,
+    &quot;prompt_tokens&quot;: 192,
+    &quot;generated_tokens&quot;: 824,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.011537458026317893,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-32"><summary><small>32 / 47.87s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-33"><summary><small>33 / 47.87s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5-review&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-34"><summary><small>34 / 47.88s</small>Run · check</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;passed&quot;: null,
+    &quot;verdict&quot;: &quot;NO VERDICT&quot;,
+    &quot;evidence&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;,
+    &quot;attempt&quot;: &quot;att-9f7b3ff7d5&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-9f7b3ff7d5/response.txt&quot;
+    ],
+    &quot;browser&quot;: false,
+    &quot;observed&quot;: &quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.&quot;,
+    &quot;check&quot;: &quot;checks/att-9f7b3ff7d5.txt&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-35"><summary><small>35 / 47.88s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;blocked&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-36"><summary><small>36 / 47.88s</small>Run · blocked</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a><a href="#timing-strict-07-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-46ea9db3aa:root&quot;,
+  &quot;detail&quot;: {
+    &quot;reason&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-37"><summary><small>37 / 47.90s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;failed&quot;,
+    &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-07-event-38"><summary><small>38 / 47.93s</small>error</summary>
+<div class="jumps"><a href="#timing-strict-07-index">Index</a><a href="#timing-strict-07-files">Sources</a><a href="#timing-strict-07-stop">First stop</a></div>
+<pre>{
+  &quot;id&quot;: 126,
+  &quot;ts&quot;: 1797693698.331558,
+  &quot;kind&quot;: &quot;error&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+}</pre>
+</details>
+<h3 id="timing-strict-07-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;exception&quot;,
+  &quot;type&quot;: &quot;PromptError&quot;,
+  &quot;message&quot;: &quot;run-46ea9db3aa (failed) — verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;
+}</pre>
+<details id="timing-strict-07-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 50.39968,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 2628,
+      &quot;launched_s&quot;: 207.57526,
+      &quot;prompt_ms&quot;: 2093.12,
+      &quot;prompt_tokens&quot;: 113,
+      &quot;generation_ms&quot;: 1045.12,
+      &quot;generation_tokens&quot;: 24,
+      &quot;released_s&quot;: 210.71353
+    },
+    {
+      &quot;task&quot;: 2655,
+      &quot;launched_s&quot;: 210.73879,
+      &quot;prompt_ms&quot;: 2972.98,
+      &quot;prompt_tokens&quot;: 192,
+      &quot;generation_ms&quot;: 41703.34,
+      &quot;generation_tokens&quot;: 824,
+      &quot;released_s&quot;: 255.41515
+    }
+  ]
+}</pre></details>
+<details id="timing-strict-07-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;calls_made&quot;: 2,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 2,
+  &quot;error&quot;: &quot;verifier verdict unclear: ```json\n{\n  \&quot;verdict\&quot;: \&quot;PASS\&quot;,\n  \&quot;excerpt\&quot;: \&quot;Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.\&quot;,\n  \&quot;checks\&quot;: {\n    \&quot;one_sentence\&quot;: true,\n    \&quot;person_named\&quot;: \&quot;Maya\&quot;,\n    \&quot;polished_register\&quot;: true,\n    \&quot;no_added_facts\&quot;: true\n  },\n  \&quot;notes\&quot;: \&quot;Rival readings considered: (a) &#x27;final edit&#x27; vs. &#x27;revise&#x27; — the source names only Maya as the reviser, so she is the sole supported candidate; (b) Zoe as owner — Zoe is only the recipient of the statement, n&quot;,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797693770.3993979
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details id="timing-strict-07-version-0"><summary>Saved version · att-9f7b3ff7d5 / response.txt</summary><pre >Maya is responsible for the final edit of the caption, as she told Zoe she would revise it after lunch.</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+</main><script>
+function filterEvents(section,choice) {
+  const events = section.querySelectorAll('.event');
+  let count=0;
+  for(const row of events) {
+    row.hidden=choice!=='all' && row.dataset.type!==choice;
+    if(!row.hidden) count++;
+  }
+  for(const btn of section.querySelectorAll('button[data-show]')) btn.setAttribute('aria-pressed',String(btn.dataset.show===choice));
+  section.querySelector('output').textContent=count+' of '+events.length;
+}
+for(const bar of document.querySelectorAll('.filters')) {
+  const section=bar.closest('article');
+  const link=document.createElement('a');
+  link.textContent='Download attempt (JSON)';
+  link.download=section.id+'.json';
+  const record=section.querySelector('template').content.textContent;
+  link.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
+  section.querySelector('.jumps').appendChild(link);
+  for(const btn of bar.querySelectorAll('button')) {
+    const kind=btn.dataset.show;
+    if(kind!=='all' && !section.querySelector('[data-type='+kind+']')) btn.remove();
+    else btn.addEventListener('click',()=>filterEvents(section,kind));
+  }
+  bar.hidden=false;
+  filterEvents(section,'all');
+}
+function reveal() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") {
+    if(item.hidden) filterEvents(item.closest('article'),'all');
+    item.open = true;
+    for (const msg of item.querySelectorAll("pre[data-turn]")) msg.parentElement.open=true;
+    item.querySelector("summary").focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  }
+}
+addEventListener("hashchange",reveal);
+document.addEventListener("click",event=>{
+  if (event.target.tagName==="A" && event.target.hash===location.hash) reveal();
+});
+reveal();
+</script></html>

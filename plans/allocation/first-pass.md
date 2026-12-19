@@ -2,6 +2,8 @@
 
 ## Quick review
 
+See the [ten original requests](first-results/README.md) and the [three separate checks](literal-results/README.md) for results.
+
 The [last diagnostic](phase-results/README.md) found a 10.03-second service time against 2.05 predicted (7.62 seconds generating against 0.10) and a rejected repair whose original ambiguity went unnoticed. Starting from `b3d03e8`, expose how much generation would fit at the observed slow rate and margin and how easily a long reply could overrun it. Ask the existing checker to try a competing interpretation before accepting any linked text answer. Test both on ten new requests. Keep cutoffs unchanged and report mistakes even when protocol checks catch them.
 
 This is a development step under [planning and resources](../planning-and-resources.md#5-show-what-happened-and-measure-the-change). The user's prompts govern scope. Preserve the [previous safeguards and evaluation gates](phase-review.md#scope-and-requirements), including hierarchical files, scratchpad, original user intent, autonomous node prompts, planner, repairs and recovery, Python, CLI and board, usage and total price controls, and the separate published and larger project evaluations. No change to paid calls, model reasoning settings or response targets. No assistant intervention in a trial.

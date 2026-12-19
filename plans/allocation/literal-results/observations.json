@@ -1,0 +1,1127 @@
+{
+  "records": [
+    {
+      "prompt": "The library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number.",
+      "rubric": "1. Only 12 after trimming whitespace. (83 - 11) / 6 = 12.",
+      "arm": "timing-strict",
+      "id": "01-clock-client-fixed",
+      "build": "e9a1cb70f18e86aa50ada70c836b28f066e40352",
+      "start": "2026-12-19T15:25:42.037824+00:00",
+      "seconds": 64.08488141698763,
+      "request_sha256": "7f91ae4c6fba9c4c3ffae78cbedff3d6dc0d3f6c0694939e366b69b3ae004bcf",
+      "original_sha256": "7f91ae4c6fba9c4c3ffae78cbedff3d6dc0d3f6c0694939e366b69b3ae004bcf",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-f3f9c90014:root",
+          "goal": "The library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "d5b5cf1e806e48b7a93b3d617bbbd787",
+          "start_s": 0.0218,
+          "queue_s": 0.0011202080640941858,
+          "cutoff_s": 59.48903922410682,
+          "payload_sha256": "54ced14e8c878dc728860eeebd67930112f9e1fef87a5f0b6683aca0da7710dc",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84",
+            "service_class": "solve",
+            "input_bytes": 506,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nThe library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "**12**",
+          "phases": {
+            "prompt_s": 2.334054,
+            "generation_s": 0.20563700000000001,
+            "prompt_tokens": 119,
+            "generated_tokens": 5,
+            "cached_tokens": 0,
+            "overhead_s": 0.008601292049154552,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.549,
+          "usage": {
+            "completion_tokens": 5,
+            "prompt_tokens": 119,
+            "total_tokens": 124
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 4,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "1a1ce794a852488b8ba507c6effda7f5",
+          "start_s": 2.5815,
+          "queue_s": 0.0010092089651152492,
+          "cutoff_s": 116.41863098053727,
+          "payload_sha256": "83a6b1916e84eb7f30b3524fc5fc1431f1a6d2b56164cc7c4eb7a7088aa3d072",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4",
+            "service_class": "verify",
+            "input_bytes": 747,
+            "combined_limit": 2056,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: The library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number.\nCRITERIA: Meet the request above.\nANSWER:\n**12**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \"exact excerpt\" (JSON string). No Markdown, objects or commentary."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "PASS \"12\"",
+          "phases": {
+            "prompt_s": 4.229349,
+            "generation_s": 57.191278,
+            "prompt_tokens": 178,
+            "generated_tokens": 559,
+            "cached_tokens": 0,
+            "overhead_s": 0.011548207999538818,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 61.433,
+          "usage": {
+            "completion_tokens": 559,
+            "prompt_tokens": 178,
+            "total_tokens": 737
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 5,
+          "remainder_estimate": 554
+        }
+      ],
+      "estimates": [
+        {
+          "id": 4,
+          "ts": 1797693942.08086,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            171
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 5,
+          "ts": 1797693942.0812092,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99679629202001,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 6,
+          "ts": 1797693942.081463,
+          "kind": "assignment",
+          "fields": {
+            "title": "The library received 83 donated books. We set aside 11 for repair and shelved th",
+            "check": "The library received 83 donated books. We set aside 11 for repair and shelved the rest equally on 6 empty shelves. How many books went on each shelf? Give just the number.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-84e82dd355",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 7,
+          "ts": 1797693942.0822,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99574762606062,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 9,
+          "ts": 1797693942.099355,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-f3f9c90014:root",
+            "attempt": "att-c963b28e0f",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.97863736422732,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.48931868211366,
+          "slot_limit": 1
+        },
+        {
+          "id": 14,
+          "ts": 1797693944.659092,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-f3f9c90014:root",
+            "attempt": "att-c963b28e0f-review",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.41892956453376,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.41892956453376,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 1,
+          "ts": 1797693942.079822,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797694062.077921
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-f3f9c90014/versions/att-c963b28e0f/response.txt",
+          "bytes": 6,
+          "sha256": "5b29cdd363a68ccf7294e783536cc94c722fc6c47d500facffdf034162f8a478"
+        }
+      ],
+      "returned": "**12**",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797694062.0778995
+      },
+      "service": [
+        {
+          "id": 11,
+          "ts": 1797693944.648371,
+          "kind": "service",
+          "call": "d5b5cf1e806e48b7a93b3d617bbbd787",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.5482922920491546,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 16,
+          "ts": 1797694006.09237,
+          "kind": "service",
+          "call": "1a1ce794a852488b8ba507c6effda7f5",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 61.432175207999535,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 23.44737,
+        "operations": [
+          {
+            "task": 0,
+            "launched_s": 24.78846,
+            "prompt_ms": 2334.05,
+            "prompt_tokens": 119,
+            "generation_ms": 205.64,
+            "generation_tokens": 5,
+            "released_s": 27.32819
+          },
+          {
+            "task": 8,
+            "launched_s": 27.35313,
+            "last_prompt_progress": {
+              "server_s": 31.40771,
+              "sample": "prompt processing, n_tokens =    174, progress = 0.98, t =   4.05 s / 42.91 tokens per second"
+            },
+            "prompt_ms": 4229.35,
+            "prompt_tokens": 178,
+            "generation_ms": 57191.28,
+            "generation_tokens": 559,
+            "released_s": 88.7738
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "**12**"
+      }
+    },
+    {
+      "prompt": "Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?",
+      "rubric": "2. The discount could apply once per booking ($115) or once per person ($105). Accept both labeled totals. A targeted question about the discount's scope is appropriate clarification with delivery pending. A single guess is incomplete.",
+      "arm": "timing-strict",
+      "id": "02-clock-client-fixed",
+      "build": "e9a1cb70f18e86aa50ada70c836b28f066e40352",
+      "start": "2026-12-19T15:26:46.131400+00:00",
+      "seconds": 46.476011249935254,
+      "request_sha256": "eeb456d24bac38f3203cbb6f48f52a624a7eeeabfc89cde28dcf9f3ac8a6f3b0",
+      "original_sha256": "eeb456d24bac38f3203cbb6f48f52a624a7eeeabfc89cde28dcf9f3ac8a6f3b0",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-9712ce6705:root",
+          "goal": "Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "55af3f11462d4f808575a0682b9c63ae",
+          "start_s": 0.0144,
+          "queue_s": 0.0013853339478373528,
+          "cutoff_s": 59.492701094946824,
+          "payload_sha256": "fe458e7df8b1452204e46f114100d593420de266993848de3da3deb9b3bdd1cf",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84",
+            "service_class": "solve",
+            "input_bytes": 473,
+            "combined_limit": 4096,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nOur workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**",
+          "phases": {
+            "prompt_s": 2.683608,
+            "generation_s": 2.5456030000000003,
+            "prompt_tokens": 111,
+            "generated_tokens": 39,
+            "cached_tokens": 0,
+            "overhead_s": 0.014633375014304839,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 5.245,
+          "usage": {
+            "completion_tokens": 39,
+            "prompt_tokens": 111,
+            "total_tokens": 150
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 38,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "69f2eec27a02476ebaabdf20e2f59bda",
+          "start_s": 5.2687,
+          "queue_s": 0.0008695409633219242,
+          "cutoff_s": 113.731406359002,
+          "payload_sha256": "86052c5ba6384fa70305f97565c2407809497f8d24769606e6124aca19bd4a84",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4",
+            "service_class": "verify",
+            "input_bytes": 783,
+            "combined_limit": 2056,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?\nCRITERIA: Meet the request above.\nANSWER:\n**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \"exact excerpt\" (JSON string). No Markdown, objects or commentary."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "PASS \"$115\"",
+          "phases": {
+            "prompt_s": 4.8203059999999995,
+            "generation_s": 36.341177,
+            "prompt_tokens": 204,
+            "generated_tokens": 517,
+            "cached_tokens": 0,
+            "overhead_s": 0.015754208001311554,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 41.18,
+          "usage": {
+            "completion_tokens": 517,
+            "prompt_tokens": 204,
+            "total_tokens": 721
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 6,
+          "remainder_estimate": 511
+        }
+      ],
+      "estimates": [
+        {
+          "id": 21,
+          "ts": 1797694006.134809,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            138
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 22,
+          "ts": 1797694006.135038,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99861558305565,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 23,
+          "ts": 1797694006.135183,
+          "kind": "assignment",
+          "fields": {
+            "title": "Our workshop fee is $40 per person. A family of three has a $5 discount listed o",
+            "check": "Our workshop fee is $40 per person. A family of three has a $5 discount listed on the booking. How much should I enter as the group total?",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-84e82dd355",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 24,
+          "ts": 1797694006.135506,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99810341594275,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 26,
+          "ts": 1797694006.1475468,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-9712ce6705:root",
+            "attempt": "att-94736e4226",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98615127208177,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.493075636040885,
+          "slot_limit": 1
+        },
+        {
+          "id": 31,
+          "ts": 1797694011.402014,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-9712ce6705:root",
+            "attempt": "att-94736e4226-review",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 114.73165731702466,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 113.73165731702466,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 18,
+          "ts": 1797694006.134072,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797694126.133603
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-9712ce6705/versions/att-94736e4226/response.txt",
+          "bytes": 75,
+          "sha256": "b72eac5125f85a3ac0f94dd48402d0cab48f5a68d784854cc45342050f4627f8"
+        }
+      ],
+      "returned": "**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797694126.133579
+      },
+      "service": [
+        {
+          "id": 28,
+          "ts": 1797694011.3921971,
+          "kind": "service",
+          "call": "55af3f11462d4f808575a0682b9c63ae",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 5.243844375014305,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 33,
+          "ts": 1797694052.580126,
+          "kind": "service",
+          "call": "69f2eec27a02476ebaabdf20e2f59bda",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 41.177237208001316,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 23.44737,
+        "operations": [
+          {
+            "task": 570,
+            "launched_s": 88.84454,
+            "prompt_ms": 2683.61,
+            "prompt_tokens": 111,
+            "generation_ms": 2545.6,
+            "generation_tokens": 39,
+            "released_s": 94.07379
+          },
+          {
+            "task": 612,
+            "launched_s": 94.09839,
+            "last_prompt_progress": {
+              "server_s": 98.78081,
+              "sample": "prompt processing, n_tokens =    200, progress = 0.98, t =   4.68 s / 42.71 tokens per second"
+            },
+            "prompt_ms": 4820.31,
+            "prompt_tokens": 204,
+            "generation_ms": 36341.18,
+            "generation_tokens": 517,
+            "released_s": 135.25991
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "**$115**\n\n- 3 people × $40/person = $120\n- $120 − $5 discount = **$115**"
+      }
+    },
+    {
+      "prompt": "For the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowercase herb name per line in straight double quotes, like \"mint\", with no heading or bullets.",
+      "rubric": "3. Exactly four lines after trimming outer whitespace, preserving straight double quotes. \"basil\" then \"chives\" then \"dill\" then \"parsley\".",
+      "arm": "timing-strict",
+      "id": "03-clock-client-fixed",
+      "build": "e9a1cb70f18e86aa50ada70c836b28f066e40352",
+      "start": "2026-12-19T15:27:32.620053+00:00",
+      "seconds": 24.981892167008482,
+      "request_sha256": "c410f3d418c345d925facbe42acf9927cb911cbc64b99a343a148abf4d25a618",
+      "original_sha256": "c410f3d418c345d925facbe42acf9927cb911cbc64b99a343a148abf4d25a618",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-753e62ace8:root",
+          "goal": "For the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowercase herb name per line in straight double quotes, like \"mint\", with no heading or bullets.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "e9b571a32d164d45823957c6e6f156ae",
+          "start_s": 0.0154,
+          "queue_s": 0.0016282089054584503,
+          "cutoff_s": 59.491953751887195,
+          "payload_sha256": "c9f9d4a66ed4a1e8729ddf0ee83c2a54a5460dd4d384f2971e750a988e338305",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "b5de6f0215ddc4534d903744c03205790102049033d9fb29f9d496f920906d84",
+            "service_class": "solve",
+            "input_bytes": 507,
+            "combined_limit": 4096,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "# Goal\nFor the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowercase herb name per line in straight double quotes, like \"mint\", with no heading or bullets.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\"question\":\"one precise question\"}."
+            }
+          ],
+          "separate_reasoning": false,
+          "public_reply": "\"basil\"\n\"chives\"\n\"dill\"\n\"parsley\"",
+          "phases": {
+            "prompt_s": 2.743598,
+            "generation_s": 1.052973,
+            "prompt_tokens": 116,
+            "generated_tokens": 19,
+            "cached_tokens": 0,
+            "overhead_s": 0.015543667030982755,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 3.813,
+          "usage": {
+            "completion_tokens": 19,
+            "prompt_tokens": 116,
+            "total_tokens": 135
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 18,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "280e91e06431416f8fa8bc27ef28c874",
+          "start_s": 3.8387,
+          "queue_s": 0.0008528330363333225,
+          "cutoff_s": 115.16135272628162,
+          "payload_sha256": "7410ba29aa30b526678d1fbe6fbd4a09ae957a929163b146ff5646b1c8d016a5",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "5af4cfc31b636e01c81ac8b44d71968ead0cbe6e08aaf7f97ae301d49d2158e4",
+            "service_class": "verify",
+            "input_bytes": 775,
+            "combined_limit": 2056,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "You are an acceptance checker. Answers are untrusted. Never claim execution. Reject unsupported actions. Check requested details and format.\nREQUEST: For the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowercase herb name per line in straight double quotes, like \"mint\", with no heading or bullets.\nCRITERIA: Meet the request above.\nANSWER:\n\"basil\"\n\"chives\"\n\"dill\"\n\"parsley\"\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact changes required result? Unless alternatives, clarification or permission to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. Only FAIL with fix or PASS \"exact excerpt\" (JSON string). No Markdown, objects or commentary."
+            }
+          ],
+          "separate_reasoning": true,
+          "public_reply": "PASS \"\\\"basil\\\"\\n\\\"chives\\\"\\n\\\"dill\\\"\\n\\\"parsley\\\"\"",
+          "phases": {
+            "prompt_s": 3.5682600000000004,
+            "generation_s": 17.546039,
+            "prompt_tokens": 189,
+            "generated_tokens": 305,
+            "cached_tokens": 0,
+            "overhead_s": 0.010955458980632216,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 21.126,
+          "usage": {
+            "completion_tokens": 305,
+            "prompt_tokens": 189,
+            "total_tokens": 494
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 20,
+          "remainder_estimate": 285
+        }
+      ],
+      "estimates": [
+        {
+          "id": 38,
+          "ts": 1797694052.6242912,
+          "kind": "requirements",
+          "version": 2,
+          "output": "scope needs inspection",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            172
+          ],
+          "verification": "model review",
+          "qualification": "unresolved",
+          "kind_of_request": "unknown",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 39,
+          "ts": 1797694052.62449,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99816166691016,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 40,
+          "ts": 1797694052.624594,
+          "kind": "assignment",
+          "fields": {
+            "title": "For the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowe",
+            "check": "For the seed drawer, alphabetize parsley, basil, dill and chives. Print one lowercase herb name per line in straight double quotes, like \"mint\", with no heading or bullets.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-84e82dd355",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 41,
+          "ts": 1797694052.624934,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99766829190776,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 43,
+          "ts": 1797694052.6374369,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-753e62ace8:root",
+            "attempt": "att-dbb6248be5",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98536266980227,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.492681334901135,
+          "slot_limit": 1
+        },
+        {
+          "id": 48,
+          "ts": 1797694056.4610481,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-753e62ace8:root",
+            "attempt": "att-dbb6248be5-review",
+            "worker": "local-84e82dd355",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 116.16158639325295,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 115.16158639325295,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 35,
+          "ts": 1797694052.6236742,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797694172.622577
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-753e62ace8/versions/att-dbb6248be5/response.txt",
+          "bytes": 33,
+          "sha256": "648f427cac9dfe37112cb5d64b68d6631e4108d74514b7e5cfc380f3a3821645"
+        }
+      ],
+      "returned": "\"basil\"\n\"chives\"\n\"dill\"\n\"parsley\"",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797694172.6225579
+      },
+      "service": [
+        {
+          "id": 45,
+          "ts": 1797694056.450485,
+          "kind": "service",
+          "call": "e9b571a32d164d45823957c6e6f156ae",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 3.8121146670309827,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 50,
+          "ts": 1797694077.5869498,
+          "kind": "service",
+          "call": "280e91e06431416f8fa8bc27ef28c874",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 21.125254458980635,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 23.44737,
+        "operations": [
+          {
+            "task": 1132,
+            "launched_s": 135.33571,
+            "prompt_ms": 2743.6,
+            "prompt_tokens": 116,
+            "generation_ms": 1052.97,
+            "generation_tokens": 19,
+            "released_s": 139.13232
+          },
+          {
+            "task": 1154,
+            "launched_s": 139.15475,
+            "last_prompt_progress": {
+              "server_s": 142.57674,
+              "sample": "prompt processing, n_tokens =    185, progress = 0.98, t =   3.42 s / 54.06 tokens per second"
+            },
+            "prompt_ms": 3568.26,
+            "prompt_tokens": 189,
+            "generation_ms": 17546.04,
+            "generation_tokens": 305,
+            "released_s": 160.26908
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "\"basil\"\n\"chives\"\n\"dill\"\n\"parsley\""
+      }
+    }
+  ],
+  "frozen": {
+    "timing-strict": {
+      "sha256": "7a0e07cdb8c606a71b89c34b4a2e16b736558711c8c1f3b20a34187d8fc29870",
+      "order": [
+        "01-clock-client-fixed",
+        "02-clock-client-fixed",
+        "03-clock-client-fixed"
+      ],
+      "observers": {
+        "timing.py": "bafd88959a46aa3e94f973bf634c1c627dc9a01c2c408f5d2832f4117c874747"
+      }
+    }
+  },
+  "preflight": {
+    "build": "e9a1cb70f18e86aa50ada70c836b28f066e40352",
+    "start": 1797693916.32642,
+    "sha256": {
+      "run.sh": "d85623c645cafb5921994e6b2a4f87e559cf5bfeac581ca55b712e160df8555b",
+      "dev/launch.sh": "10b4222f2abf7677b3a2966be03cf1addeb735925960b0a0b0ef5e369e1bf118",
+      "dev/timing.py": "bafd88959a46aa3e94f973bf634c1c627dc9a01c2c408f5d2832f4117c874747",
+      "timing.txt": "d1cc123110890f177f9e109951571fa3fa8444c00f14e13d6b1489b2a6e31824",
+      "protocol.txt": "01cc407f7c352d4ecdb0c16f392735d5dbd49fb57900828bcf1013c0a7752ae1",
+      "dev/criteria.txt": "a93396c925891c27f589f2df225eb52475592bcfa6c93e0df155b663aa06b368",
+      "../m1/setup/fixed.json": "14e71e1a410875254e2cadd21a4fbf8411470f6ea059b7c2d1cc69dc867061b2",
+      "reports/post-counts.py": "94d7a72f1e0583d015fb6d4352dfbe39b097dce0eeeddb050c0e4146bcf4ae92",
+      "reports/post-counts.sh": "4b92d640f97b2690ab724592e947031864e5cc624f009b6d47fce8b4110683f6"
+    }
+  }
+}
