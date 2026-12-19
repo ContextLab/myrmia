@@ -267,7 +267,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
     remaining = {i: set(offsets) for i, offsets in targets.items()}
 
     def assign(owner, i, offsets):
-        for n, group in enumerate(project.read_groups(offsets)):
+        for n, group in enumerate(project.read_groups(session.root, session.files[i], offsets)):
             result[f"{owner}/file-{i}-{n}"] = dict(files=[i], offsets=group)
 
     for index, part in enumerate(parts or (), 1):
@@ -561,7 +561,7 @@ def revise_reads(session, task, text, scope):
         pending = {n for n in offsets if n >= missing[i]}
         if offsets and not pending:
             continue
-        for n, group in enumerate(project.read_groups(pending)):
+        for n, group in enumerate(project.read_groups(session.root, session.files[i], pending)):
             due[f"{task}/file-{i}-{n}"] = dict(files=[i], offsets=group)
     if sum(key and key.partition("/")[0] == task for key in due if key) > 15:
         raise ValueError("Required file reads exceed one assignment’s project page limit.")

@@ -205,7 +205,7 @@ def require_inputs(entries, text, selected):
     # Resolve names from the manifest first, including extensionless files.
     paths = {f["path"].casefold(): f.get("id", i) for i, f in enumerate(entries)}
     required = set()
-    prefix = rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
+    prefix = rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:only\s+)?(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
 
     def target(rest):
         rest = rest.strip(" '\"`").casefold()
@@ -277,14 +277,19 @@ def read_targets(entries, text, selected):
     return targets
 
 
-def read_groups(offsets):
-    """Minimum pages for the requested positions. A generic read takes one page."""
+def read_groups(root, entry, offsets):
+    """Use the same UTF-8 boundaries as a read starting at each first uncovered byte."""
+    if len(offsets) <= 1:
+        return [list(offsets)]
+    raw = read(root, entry)
+    end = 0
     groups = []
     for pos in sorted(offsets):
-        if not groups or pos - groups[-1][0] >= PAGE:
+        if pos >= end:
+            end = page(raw, pos)["next"] or len(raw)
             groups.append([])
         groups[-1].append(pos)
-    return groups or [[]]
+    return groups
 
 
 def exclusive(entries, text):

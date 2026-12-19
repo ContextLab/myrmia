@@ -581,6 +581,15 @@ class OpenAICompatWorker(Worker):
             except urllib.error.HTTPError as exc:
                 if record:
                     record("transport_error", call=cid, http=exc.code)
+                from ..admission import interrupted
+
+                if interrupted(exc):
+                    exc.close()
+                    return WorkerResult(
+                        ok=False,
+                        error=f"HTTP {exc.code}: gateway lost the upstream response, occupancy unknown",
+                        meta={"retryable": False, "http_status": exc.code},
+                    )
                 if image:
                     # LM Studio may include the submitted data URL in its diagnostics.
                     exc.close()

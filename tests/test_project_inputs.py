@@ -2003,6 +2003,42 @@ with Client(sys.argv[1]) as client:
             job(0.27)
         self.post.assert_not_called()
 
+    def test_exclusive_read_list(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        for name in "ab":
+            (folder / f"{name}.txt").write_text("z" * 17000 + name)
+        goal = "Read only a.txt and b.txt. List the last word of each file."
+        for parts, minimum in (([], 4), ([dict(goal=goal, check="Both words")], 6)):
+            job = Job(goal, self.worker, "Both words", project=folder, subtasks=parts)
+            self.assertEqual(self.client.preview(job)["minimum"], minimum)
+        with self.assertRaises(ValueError):
+            self.client.submit_prompt(
+                goal, worker=self.worker, project=folder, plan=False, max_calls=3
+            )
+        self.post.assert_not_called()
+
+    def test_utf8_read_prices(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        (folder / "a.txt").write_text("x" * 5000 + "🏡" + "x" * 1018 + "🏡TAIL")
+        for start, end, cost in ((5000, 6021, 3), (5000, 6022, 4), (5003, 6024, 4)):
+            goal = f"Read a.txt at byte offsets {start} and {end}. Identify both characters."
+            job = Job(goal, self.worker, "Both characters", project=folder)
+            self.assertEqual(self.client.preview(job)["minimum"], cost)
+            turns = [f'MYRMIA {{"read":0,"offset":{start}}}']
+            if cost == 4:
+                turns.append(f'MYRMIA {{"read":0,"offset":{end}}}')
+            self.post.side_effect = [
+                reply(t) for t in turns + ["🏡 and " + ("x" if cost == 3 else "🏡"), "PASS"]
+            ]
+            run = self.client.submit_prompt(
+                goal, worker=self.worker, project=folder, plan=False, max_calls=cost
+            ).wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
     def test_multiple_named_reads(self):
         from myrmia import Job
 
@@ -2071,7 +2107,9 @@ with Client(sys.argv[1]) as client:
         with self.assertRaisesRegex(ValueError, "insufficient calls"):
             self.client.submit(job(7))
         self.post.assert_not_called()
-        for manual in (True, False):
+        # Exercise automatic splitting cold. Completed manual runs provide
+        # execution timings that can suppress an unmeasured optional draft.
+        for manual in (False, True):
             turns = [] if manual else [json.dumps(dict(json.loads(PLAN), subtasks=parts))]
             turns += [
                 'MYRMIA {"read":0,"offset":17000}',
@@ -4743,6 +4781,8 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         for i, error in enumerate(
             (
                 http.client.BadStatusLine("HT"),
+                urllib.error.HTTPError("http://localhost", 504, "Gateway Timeout", {}, None),
+                urllib.error.HTTPError("http://localhost", 502, "Bad Gateway", {}, None),
                 urllib.error.URLError(OSError(errno.ENETRESET, "reset")),
             )
         ):

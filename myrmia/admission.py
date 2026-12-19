@@ -21,7 +21,8 @@ _transport = threading.local()
 def interrupted(exc):
     """A failed exchange can leave inference running even after the socket closes."""
     if isinstance(exc, urllib.error.HTTPError):
-        return False
+        # A gateway can lose an upstream response while inference continues.
+        return exc.code in (502, 504)
     if isinstance(exc, urllib.error.URLError):
         exc = exc.reason
     if isinstance(exc, (http.client.InvalidURL, ConnectionRefusedError)):
