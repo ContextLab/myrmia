@@ -425,7 +425,7 @@ class Client:
         """Return archived input bytes for a relative name, even after restart."""
         s = submission.load(self._store, key)
         if s:
-            for entry in s.files:
+            for entry in s.originals:
                 if path == entry["path"]:
                     return projects.read(s.root, entry)
         raise ValueError("Unknown submission input")

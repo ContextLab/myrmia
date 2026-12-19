@@ -12,8 +12,8 @@ from . import resources
 
 # Use the same action vocabulary for a standalone instruction and one
 # following a request for analysis. Keep the complete original for the model.
-_DELIVER = r"give|apply|include|deliver|provide|return|create|generate|produce|build|send|write|supply|save|output|make"
-_EDIT = r"implement|patch|modify|fix|update|refactor|migrate|add|remove|change|edit|revise"
+_DELIVER = r"give|include|deliver|provide|return|create|generate|produce|build|send|write|supply|save|output|make"
+_EDIT = r"apply(?=[^;\n]*\b(?:patch|diff)\b)|implement|patch|modify|fix|update|refactor|migrate|add|remove|change|edit|revise"
 _OUTPUT = re.compile(
     # Match modifiers of the requested object, stopping at a new phrase
     # such as "a summary of the app" or "suggestions for a patch".
@@ -35,7 +35,7 @@ def _requirements(goal, files):
     for part in resources.instructions(goal, shared=_DELIVER):
         for match in _NAME.finditer(part):
             prefix = part[: match.start(1)]
-            if _EXPORT.search(prefix):
+            if _EXPORT.search(prefix) or (match.start() and match[0].lower().startswith("output ")):
                 continue
             # "According to ..." and "changes to ..." describe sources.
             # Reserve a bare "to FILE" destination for file-writing actions.
@@ -59,7 +59,7 @@ def _requirements(goal, files):
             required.append("patch" if item == "diff" else item)
         edit = re.match(rf"(?i)^({_EDIT})\b", part)
         if edit and (
-            edit[1].lower() == "patch"
+            edit[1].lower() in ("patch", "apply")
             or (
                 files
                 and (
@@ -263,6 +263,10 @@ def edit_targets(fields, files):
                 ):
                     coordinated = False
                     continue
+                if direct and direct[0].lower() == "apply":
+                    # The supplied patch is evidence, not the requested edit.
+                    subject = re.split(r"(?i)\s+to\s+", subject, maxsplit=1)[-1]
+                    subject = re.sub(r"(?i)\S+\.(patch|diff)\b", "", subject)
                 ids = project.named(files, subject)
                 targets.update(f["path"] for f in files if f["id"] in ids)
                 coordinated = bool(ids)
@@ -502,6 +506,8 @@ def output_problem(session, paths, root):
                 or hashlib.sha256(changed.read_bytes()).hexdigest() == originals[source]
             ):
                 return f"Unmet project change: no changed version of {source} was delivered."
+    if "project change" in required and len(patches) == len(paths):
+        return "Unmet project change: a diff alone does not apply the edit."
     if "patch" in required or patches:
         for path in patches or paths:
             data = Path(root, path).read_text(errors="replace")

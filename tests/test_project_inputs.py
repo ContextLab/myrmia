@@ -3723,6 +3723,48 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             self.assertFalse(run.artifacts())
             self.assertEqual([p.name for p in run.candidates()], ["advice.md"])
 
+    def test_compare_output_to_source(self):
+        self.post.side_effect = [reply("Mismatch"), reply("PASS")]
+        files = {"actual.txt": "1", "expected.txt": "2"}
+        self.assertEqual(
+            self.client.ask(
+                "Compare my output to expected.txt. What is wrong?",
+                worker=self.worker,
+                files=files,
+                max_calls=2,
+            ),
+            "Mismatch",
+        )
+        with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+            self.client.ask("Output to expected.txt", worker=self.worker, files=files, max_calls=2)
+
+    def test_apply_supplied_patch(self):
+        from myrmia import Job
+        from dataclasses import replace
+
+        diff = "--- a/main.py\n+++ b/main.py\n@@ -1 +1 @@\n-print(1)\n+print(2)\n"
+        job = Job(
+            "Apply the attached patch to main.py in place.",
+            self.worker,
+            "Check the result.",
+            files={"main.py": "print(1)\n", "fix.patch": diff},
+            max_calls=2,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaisesRegex(ValueError, "insufficient calls"):
+            self.client.submit(job)
+        self.post.assert_not_called()
+        for name, body in (("changes.patch", diff), ("main.py", "print(2)\n")):
+            args = json.dumps(dict(path=name, content=body))
+            tool = dict(
+                id="write", type="function", function=dict(name="write_file", arguments=args)
+            )
+            self.post.side_effect = [reply(tools=[tool]), reply(None), reply("PASS")]
+            run = self.client.submit(replace(job, max_calls=3)).wait(4)
+            self.assertEqual(bool(run.artifacts()), name == "main.py", run.snapshot()["run"])
+            if run.artifacts():
+                self.assertEqual(run.artifacts()[0].read_text(), body)
+
     def test_patch_and_source_obligations(self):
         from myrmia import Job
 

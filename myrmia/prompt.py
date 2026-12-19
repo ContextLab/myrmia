@@ -160,6 +160,10 @@ def _complete(
     page_data=None,
     queue_only=False,
 ):
+    encoded = None
+    if page_data is not None and project is None and not files:
+        encoded = webplan.encode_data(page_data)
+        session.capture([("page-data.json", encoded)], page_data=True)
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16000:
         raise ValueError("Enter a prompt of 1 to 16,000 characters")
     if format not in ("auto", "text", "html") or type(plan) is not bool:
@@ -178,7 +182,6 @@ def _complete(
     )
     if page_data is not None and (not page or files):
         raise ValueError("Use page_data with an HTML prompt and no document inputs")
-    encoded = webplan.encode_data(page_data) if page_data is not None else None
     name = "index.html" if page else "response.txt"
     if project is not None and (page or files):
         raise ValueError("Use a project directory alone for a text answer")

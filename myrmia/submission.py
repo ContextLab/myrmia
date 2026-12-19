@@ -117,7 +117,7 @@ class Submission:
         self.row = row
         self.id = row["id"]
         self.request = json.loads(row["request"])
-        self.files = json.loads(row["files"])
+        self._set_originals(json.loads(row["files"]))
         self.root = Path(store.state_dir, "submissions", self.id)
         self.used = 0
         self.deadline = None
@@ -241,7 +241,7 @@ class Submission:
             pending=self.pending(),
             results=self.results(),
             version=1,
-            **(self.row | dict(files=self.files, request=self.request)),
+            **(self.row | dict(files=self.originals, request=self.request)),
             events=events,
             tasks=[
                 {
@@ -279,15 +279,24 @@ class Submission:
             files[path.name] = path.read_bytes().decode("utf-8")
         return files
 
-    def capture(self, items):
+    def _set_originals(self, entries):
+        self.originals = entries
+        # Runtime page data may be reopened but never offered as a source tool or sample.
+        self.files = [entry for entry in entries if entry.get("purpose") != "page_data"]
+
+    def capture(self, items, *, page_data=False):
         try:
-            self.files = project.snapshot(self.root, items)
+            entries = project.snapshot(self.root, items)
+            if page_data:
+                for entry in entries:
+                    entry["purpose"] = "page_data"
+            self._set_originals(entries)
         except Exception:
             shutil.rmtree(self.root, ignore_errors=True)
             raise
         with self.store.atomic():
             self.store._conn.execute(
-                "UPDATE submissions SET files=? WHERE id=?", (json.dumps(self.files), self.id)
+                "UPDATE submissions SET files=? WHERE id=?", (json.dumps(self.originals), self.id)
             )
 
     def finish(self, status, rid=None):

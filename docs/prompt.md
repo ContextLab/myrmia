@@ -119,7 +119,7 @@ With fewer than 12 calls or with attachments, Myrmia requests design and behavio
 
 ### Use a dataset in the page
 
-Pass `page_data` when the browser needs a complete dataset and the model only needs its shape. Describe field order, units and any known answers in the prompt. For example, pass `page_data={"measurements": [[0, 15], [1, 18]]}` and ask for an interactive plot of `window.measurements` with rows of day number and temperature in Celsius. See the [earthquake example](gallery.md#try-automatic-planning) for a full experiment.
+Pass `page_data` when the browser needs a complete dataset and the model only needs its shape. Myrmia archives the serialized JSON as `page-data.json` for `client.original`, including when the call budget is too small to start. This dataset stays out of text samples and file tools. Describe field order, units and any known answers in the prompt. For example, pass `page_data={"measurements": [[0, 15], [1, 18]]}` and ask for an interactive plot of `window.measurements` with rows of day number and temperature in Celsius. See the [earthquake example](gallery.md#try-automatic-planning) for a full experiment.
 
 Use up to 16 JavaScript identifiers and 8 MB of serialized JSON. Avoid browser globals and names starting with `_` or `on`. Use this option without `files`. The client records the data in local state and embeds it in every HTML version. Planning, generation and repair prompts receive the variable names. **Review can expose values** to the selected worker through page text, browser observations and download previews. Share a page only if you can share all of its inputs.
 

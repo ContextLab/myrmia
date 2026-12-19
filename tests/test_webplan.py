@@ -382,6 +382,26 @@ class WebPlanTests(unittest.TestCase):
             self.assertIn("window.readings", str(self.model.call_args_list[i].args[1]))
         self.assertIn("Start", result)
 
+    def test_reopen_page_data_after_rejection_and_delivery(self):
+        data = {"readings": [23.22467, 15.7]}
+        with self.assertRaisesRegex(ValueError, "at least 3") as refused:
+            self.client.submit_prompt(
+                BRIEF, worker=self.worker, page_data=data, max_calls=2, plan=False
+            )
+        self.model.assert_not_called()
+        self.model.return_value = reply(PAGE)
+        run = self.client.submit_prompt(
+            BRIEF, worker=self.worker, page_data=data, max_calls=3, plan=False
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertNotIn("23.22467", str(self.model.call_args_list))
+        state = self.client._store.state_dir
+        self.client.close()
+        with Client(state) as client:
+            for key in (refused.exception.submission_id, run.id):
+                self.assertEqual(client.trace(key)["files"][0]["purpose"], "page_data")
+                self.assertEqual(client.original(key, "page-data.json"), webplan.encode_data(data))
+
     def test_runtime_data_preserves_short_budget_handoffs(self):
         self.model.side_effect = [
             reply(x) for x in ("Use ochre", "PASS", "Use meters", "PASS", PAGE)
