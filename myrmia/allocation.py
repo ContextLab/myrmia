@@ -37,6 +37,16 @@ def _requirements(goal, files):
             prefix = part[: match.start(1)]
             if _EXPORT.search(prefix):
                 continue
+            # "According to ..." and "changes to ..." describe sources.
+            # Reserve a bare "to FILE" destination for file-writing actions.
+            if re.search(r"""(?i)\bto\s+[`'"]?$""", prefix) and (
+                not re.match(r"(?i)(?:write|save|output|send)\b", match[0])
+                or re.search(
+                    r"""(?i)\b(?:according|referring|changes|updates|references) to\s+[`'"]?$""",
+                    prefix,
+                )
+            ):
+                continue
             if re.search(r"(?i)\b(?:patch|diff) to\s+[`'\"]?$", prefix) and not match[
                 1
             ].lower().endswith((".patch", ".diff")):

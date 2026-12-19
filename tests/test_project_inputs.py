@@ -1349,6 +1349,30 @@ with Client(sys.argv[1]) as client:
             )
         self.post.assert_not_called()
 
+    def test_source_mentions_and_outputs(self):
+        from myrmia import Job
+
+        files = {"main.py": "print(2)", "report.txt": "$4"}
+        for goal in (
+            "Give me a summary of the changes to main.py.",
+            "Return the price according to report.txt, in dollars.",
+        ):
+            self.assertEqual(
+                self.client.preview(Job(goal, self.worker, "Check", files=files))["minimum"], 2
+            )
+            self.post.side_effect = [reply("Answer"), reply("PASS")]
+            self.assertEqual(
+                self.client.ask(goal, worker=self.worker, files=files, max_calls=2), "Answer"
+            )
+        self.post.reset_mock()
+        for goal in (
+            "Provide a summary of this bug and a patch.",
+            "Save the summary to report.txt.",
+        ):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                self.client.ask(goal, worker=self.worker, files=files, max_calls=2)
+        self.post.assert_not_called()
+
     def test_coordinated_deliverables(self):
         from myrmia import Job
 

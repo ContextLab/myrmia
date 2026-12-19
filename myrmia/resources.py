@@ -45,6 +45,7 @@ def instructions(goal, *, shared=None):
             r"(?i)\bhow (?:to|(?:do|can|would|should|could) (?:i|we|one))\b", sentence
         )
         verb = None
+        input_list = False
         for index, clause in enumerate(re.split(r"(?i)\band\b", sentence)):
             if how_to:
                 # A fresh request to the assistant can follow a how-to question.
@@ -63,12 +64,15 @@ def instructions(goal, *, shared=None):
                 # Keep lists of inputs under their own preposition.
                 if action := re.match(rf"(?i)^({shared})\b", part):
                     verb = action[1]
-                elif verb and re.match(
-                    r"""(?i)^(?:(?:a|an|the)\s+|['"`]?\w[\w-]*\.\w+|patch\b|pdf\b|diff\b)""", part
-                ):
-                    part = verb + " " + part
-                if re.search(r"(?i)\b(?:of|from|using|between|about|compare|based on)\b", part):
-                    verb = None
+                    input_list = bool(
+                        re.search(r"(?i)\b(?:of|from|using|between|about|compare|based on)\b", part)
+                    )
+                elif verb:
+                    noun = re.match(r"(?i)^(?:(?:a|an|the)\s+|patch\b|pdf\b|diff\b)", part)
+                    filename = re.match(r"""['"`]?\w[\w-]*\.\w+""", part)
+                    if noun or (filename and not input_list):
+                        part = verb + " " + part
+                        input_list = False
             yield part
 
 
