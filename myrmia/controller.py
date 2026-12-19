@@ -1959,9 +1959,10 @@ class Controller:
         )
         if linked_text:
             prompt += (
-                "\nRecompute. FAIL with a fix for errors or conflicts. Test unlabeled data and assumptions. "
-                "If readings change the result without alternatives or clarification, reply FAIL ASSUMPTION and explain. "
-                'Otherwise quote exact JSON strings, e.g. PASS "excerpt". No array or commentary.'
+                "\nRecompute. Try rival readings of labels, units or scope. If a missing fact "
+                "changes a required result without alternatives, clarification or permission "
+                "to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. "
+                'Else FAIL with a fix or PASS "exact excerpt" (JSON).'
             )
         else:
             prompt += (

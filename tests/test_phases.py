@@ -27,13 +27,13 @@ def response(text="June", cached=0, model="local"):
 class ClockTests(unittest.TestCase):
     def test_holdout(self):
         samples = [(256, 1.0, 20, 2.0, 0.1), (300, 1.2, 30, 3.0, 0.1), (400, 1.6, 40, 4.0, 0.1)]
-        self.assertIsNone(phases.forecast(samples[:2], 350, 50))
-        prediction = phases.forecast(samples, 350, 50)
+        self.assertIsNone(phases.forecast(samples[:2], 350, 50, 10))
+        prediction = phases.forecast(samples, 350, 50, 10)
         self.assertAlmostEqual(prediction["prompt_s"], 1.4)
         self.assertAlmostEqual(prediction["generation_s"], 3.0)
         self.assertAlmostEqual(prediction["total_s"], 4.5)
         self.assertGreater(prediction["conservative_s"], 4.5)
-        self.assertEqual(phases.forecast(samples, 350, 10)["generation_s"], 1.0)
+        self.assertEqual(phases.forecast(samples, 350, 10, 10)["generation_s"], 1.0)
 
     def test_measurement(self):
         d = response(cached=12)
@@ -91,6 +91,43 @@ class ClockTests(unittest.TestCase):
                         if e["kind"] == "receive":
                             self.assertEqual(e["data"]["phases"]["generated_tokens"], 20)
 
+    def test_warnings_do_not_control_sends(self):
+        import time
+
+        with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:
+            wid = client.add_worker("local", endpoint="http://127.0.0.1:18623/v1")
+
+            def answer(*args, **kwargs):
+                time.sleep(0.043)
+                return response('PASS "June"' if "acceptance checker" in str(args) else "June")
+
+            def observed():
+                run = client.submit_prompt(
+                    "Name month 6.", worker=wid, plan=False, max_calls=2, deadline=2
+                ).wait(5)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(run.snapshot()["run"]["budget_charged"], 0)
+                events = run.submission_trace()["events"]
+                sends = [e["data"] for e in events if e["kind"] == "send"]
+                self.assertEqual(len(sends), 2)
+                return sends
+
+            with (
+                patch.object(client._store, "transport_slot", return_value=nullcontext()),
+                patch("myrmia.documents._get_json", return_value={}),
+                patch("myrmia.workers.openai_compat._post_json", side_effect=answer),
+            ):
+                for _ in range(4):
+                    observed()
+                on = observed()
+                with patch("myrmia.phases.local", return_value=None):
+                    off = observed()
+                for a, b in zip(on, off):
+                    self.assertTrue(a["phase_forecast"]["length"]["cap_exceeds"])
+                    self.assertNotIn("phase_forecast", b)
+                    self.assertEqual(a["payload"], b["payload"])
+                    self.assertAlmostEqual(a["timeout_s"], b["timeout_s"], delta=0.2)
+
     def test_timeout_cache_restart_and_identity(self):
         import time
 
@@ -138,6 +175,12 @@ class ClockTests(unittest.TestCase):
                 clock, _ = ask(client, worker, response(model=model))
                 self.assertEqual(clock["count"], 3)
                 self.assertFalse(clock["enforced"])
+                self.assertEqual(clock["length"]["past_over"], 0)
+                self.assertNotIn("tail_tokens", clock["length"])
+                clock, status = ask(client, worker, response(model=model))
+                self.assertEqual(status, "completed")
+                self.assertEqual(clock["length"]["tail_tokens"], 20)
+                self.assertEqual(clock["timeout_count"], 1)
                 self.assertEqual(clock["shortfall_s"], 0)
                 client.configure_worker(worker, reasoning=8192)
                 self.assertEqual(ask(client, worker, response(model=model))[0]["count"], 0)

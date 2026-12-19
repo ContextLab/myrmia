@@ -12,7 +12,7 @@ An initial approval consists of `PASS` followed by exact excerpts from the outpu
 
 ## Review a repaired answer
 
-For a linked chat answer in `response.txt` without a dedicated document window, the checker should flag a choice that changes the answer with `FAIL ASSUMPTION` and explain what is missing. Every failed rubric review counts, including an ordinary `FAIL`. After a repair Myrmia gives the checker all failed reviews for the same task and current inputs. The checker must compare each one with the request, sources and new answer. Old advice can be wrong.
+For a linked chat answer in `response.txt` without a dedicated document window, the checker is asked to try another plausible interpretation of labels, units or scope. When a missing fact changes a required result and the user has not authorized assumptions, the answer should show alternatives or ask for clarification. Even an explicit guess can be wrong. The checker should return `FAIL ASSUMPTION` with the missing fact, both outcomes and any other errors. This instruction cannot ensure the model notices ambiguity. An approval can still quote an unsupported answer exactly. Every failed rubric review counts, including an ordinary `FAIL`. After a repair Myrmia gives the checker all failed reviews for the same task and current inputs. The checker must compare each one with the request, sources and new answer. Old advice can be wrong.
 
 A positive recheck starts with a line containing only `PASS`. Give one numbered line per earlier failed review, in order. Use `FIXED` for a resolved review and `DISMISSED` for advice disproved by the evidence. Each line needs an exact excerpt of the current answer encoded as one JSON string. For example, after two failed reviews a checker might return
 

@@ -30,6 +30,35 @@ class HistoryTests(unittest.TestCase):
             "Give the sum.", worker=self.wid, plan=False, max_calls=len(answers)
         ).wait(6)
 
+    def test_permitted_estimate(self):
+        self.post.side_effect = [reply("About 6 assuming dry weather."), reply('PASS "About 6"')]
+        run = self.client.submit_prompt(
+            "Estimate hours. You may assume the weather.",
+            worker=self.wid,
+            plan=False,
+            max_calls=2,
+        ).wait(6)
+        self.assertEqual(run.status, "completed")
+        prompt = self.post.call_args.args[1]["messages"][-1]["content"]
+        self.assertIn("permission to assume", prompt)
+        self.assertIn("required result", prompt)
+        self.assertIn("You may assume the weather.", prompt)
+
+    def test_mixed_first_review(self):
+        critique = "FAIL ASSUMPTION Missing units. 2 m or 2 cm changes scale. Also 1+1 is 2."
+        run = self.submit("3 cm", critique, "2 m or 2 cm", 'PASS\n1 FIXED "2 m or 2 cm"')
+        self.assertEqual(run.status, "completed")
+        _, first, repair, recheck = [
+            call.args[1]["messages"][-1]["content"] for call in self.post.call_args_list
+        ]
+        for prompt in (first, recheck):
+            self.assertIn("rival", prompt)
+            self.assertIn("FAIL ASSUMPTION", prompt)
+            self.assertIn("outcomes", prompt)
+            self.assertIn("other errors", prompt)
+        for prompt in (repair, recheck):
+            self.assertIn(critique, prompt)
+
     def test_lost_assumption(self):
         run = self.submit("5", "FAIL ASSUMPTION Which units?", "6", 'PASS "6"')
         self.assertEqual(run.status, "failed")

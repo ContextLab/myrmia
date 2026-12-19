@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+from bisect import bisect_right
 from statistics import median
 from urllib.parse import urlsplit
 
@@ -47,7 +48,28 @@ def measure(data, elapsed):
     )
 
 
-def forecast(samples, size, limit):
+def _length_scenarios(counts, limit, allowance, slow):
+    """Invert the same service curve used for warnings, including at equality."""
+    # Binary search avoids rounding a whole token down at an exact cutoff.
+    fit = max(0, bisect_right(range(limit + 1), allowance, key=slow) - 1)
+    cap = slow(limit)
+    result = dict(
+        base_exceeds=slow(0) > allowance,
+        fit_tokens=fit,
+        past_over=sum(n > fit for n in counts),
+        cap_s=cap,
+        cap_exceeds=cap > allowance,
+    )
+    if len(counts) >= 4:
+        # With only four through eight observations this is still the maximum.
+        rank = math.ceil(0.8 * (len(counts) + 1))
+        tokens = min(limit, sorted(counts)[rank - 1])
+        tail = slow(tokens)
+        result.update(tail_tokens=tokens, tail_s=tail, tail_exceeds=tail > allowance)
+    return result
+
+
+def forecast(samples, size, limit, allowance):
     """Point estimate and a slow scenario from earlier comparable, uncached answers."""
     if len(samples) < 3:
         return None
@@ -59,14 +81,19 @@ def forecast(samples, size, limit):
     tokens = min(limit, median(counts))
     generation = tokens / median(speeds)
     overhead = median(extra)
-    high = size * max(costs) + min(limit, max(counts)) / min(speeds) + max(extra)
+    high_prompt, low_speed, high_extra = size * max(costs), min(speeds), max(extra)
+
+    def slow(n):
+        return (high_prompt + n / low_speed + high_extra) * resources.SERVICE_MARGIN
+
     return dict(
         prompt_s=prompt,
         generated_tokens=tokens,
         generation_s=generation,
         overhead_s=overhead,
         total_s=prompt + generation + overhead,
-        conservative_s=high * resources.SERVICE_MARGIN,
+        conservative_s=slow(min(limit, max(counts))),
+        length=_length_scenarios(counts, limit, allowance, slow),
         ranges={
             name: [min(seq), max(seq)]
             for name, seq in (
@@ -134,7 +161,7 @@ class Observer:
             basis="uncached local answers",
             enforced=False,
         )
-        if estimate := forecast(samples, self.size, self.limit):
+        if estimate := forecast(samples, self.size, self.limit, send["timeout_s"]):
             info.update(estimate)
             room = send["timeout_s"] - estimate["prompt_s"] - estimate["overhead_s"]
             info.update(
