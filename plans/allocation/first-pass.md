@@ -24,3 +24,14 @@ This is a development step under [planning and resources](../planning-and-resour
 ## Review record
 
 Three rounds preceded implementation. Round one added the archived replay and outlier stream, mixed-error checks, and separate recognition, explanation and clarification scores. Round two clarified the training allowance and corrected the distinction between service and generation. Both fresh readers in round three found no remaining blockers.
+
+## Verification correction after the frozen run
+
+On `e03b48f` the compact direction ending in `(JSON)` produced two unsupported approval objects on useful answers and a Markdown-wrapped rejection in the first three trials. Keep the frozen series and its scoring intact. Do not edit its code, prompts or model environment or retry any case. This is a correction to the planned checker instructions before closing this step.
+
+1. Preserve the full existing grammar and parser. After the current ten jobs finish, replace the ambiguous shorthand in the linked checker only. Name the literal first word, a JSON string example, no extra text after an approval, and exclude objects and Markdown wrappers. Maintain the same total rendered length where possible, alternatives or clarification and authorized assumptions, labels/units/scope, mixed errors, untrusted content, verification limits, repair override, source access and specialization. No instructions specific to a test. Add a red mocked transport regression for the actual invalid verdict patterns on an unrelated prompt and inspect the revised payload. Do not silently convert malformed decisions to approvals.
+2. Use fresh planning and code reviews until clean. Run the same package checks. After freezing new build, prompts and criteria separately, validate with three disjoint short requests from another independent author including one ambiguous case and two controls. Keep the original series settings in new state with a new server. Six sends at most, six minutes plus up to five minutes each setup and counting, under 1 GB extra, USD 0. The subset tests communication, with no timing calibration expected. Preserve failures, no substitutions or retries. Report separately with the same original-first trace, raw records retained locally, disclosure of each build and independent dual grading of all calls and outcomes. Do not infer causal improvement or loop on live trials.
+
+Include a multiline control with embedded quotation marks. Separately score quoted evidence (including correct escaping) even if the protocol accepts a one-line answer with bare PASS. Record verdict syntax, semantic correctness, accepted status and independently usable delivery separately. Check the original unedited inputs and all calls with both readers.
+
+Round one added the quoted multiline control and independent scoring of excerpts. Both fresh second-round readers found the correction plan clean.
