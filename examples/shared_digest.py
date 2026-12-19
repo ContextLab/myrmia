@@ -15,9 +15,11 @@ def worker(request):
 
     if "acceptance checker" in text:
         # A deterministic reviewer checks the output, independent of the computed answer.
-        criterion, output = text.split("OUTPUT:\n", 1)
+        criterion, review = text.split("OUTPUT:\n", 1)
+        # The fixture expects a single file header and its complete answer.
+        output = review.rsplit("\nRecompute from evidence.", 1)[0].partition("\n")[2]
         expected = "Total 18" if "Sum the counts" in criterion else "Peak day 2"
-        return "PASS" if output.strip().endswith(expected) else "FAIL"
+        return f'PASS "{expected}"' if output.strip() == expected else "FAIL"
 
     folder = Path(request.workspace)
     inputs = [p.read_text() for p in folder.glob("child-*.txt")]

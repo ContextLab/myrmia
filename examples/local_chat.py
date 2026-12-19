@@ -133,9 +133,11 @@ class Fixture(BaseHTTPRequestHandler):
                 )
             )
         elif "acceptance checker" in prompt:
-            criterion, output = prompt.split("OUTPUT:\n", 1)
+            criterion, review = prompt.split("OUTPUT:\n", 1)
+            # The fixture expects a single file header and its complete answer.
+            output = review.rsplit("\nRecompute from evidence.", 1)[0].partition("\n")[2]
             expected = "North=7" if "Count North" in criterion else "South=11"
-            answer = "PASS" if output.strip().endswith(expected) else "FAIL"
+            answer = f'PASS "{expected}"' if output.strip() == expected else "FAIL"
         elif "Count North" in prompt or "Sum 3 and 4" in prompt:
             answer = "North=7"
         elif "Count South" in prompt or "Sum 5 and 6" in prompt:

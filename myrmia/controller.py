@@ -1955,10 +1955,10 @@ class Controller:
             )
         prompt += documents.evidence(task)
         prompt += (
-            "\nRecompute from evidence. FAIL with a correction for any error, omission or conflict "
-            "between steps, tables and conclusions. If interpretations change the result, require "
-            "alternatives or a precise question. Otherwise reply PASS with exact output excerpts "
-            "as JSON strings. No commentary after PASS."
+            "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
+            "steps, tables and conclusions. If ambiguity changes the result, FAIL unless the "
+            "answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. "
+            'PASS "exact excerpt". No array or commentary.'
         )
         if documents.needs_quotes(task):
             prompt += (
