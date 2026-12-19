@@ -826,6 +826,11 @@ class Store:
             available = self.available_calls(run)
             if available is None:
                 return None
+            if self.has_submission(rid):
+                # next_round assigns the remaining reads individually. Everything
+                # else in the graph, including a pending page writer, stays held.
+                remaining = self.unfunded_calls(rid) - len(self.unclaimed_reads(rid))
+                return max(0, available - max(0, remaining))
             remaining = (
                 self._conn.execute(
                     "SELECT SUM(CASE WHEN page_plan IS NOT NULL AND json_extract(page_plan,'$.relink') IS NOT NULL THEN 1 "
@@ -842,23 +847,6 @@ class Store:
                 ).fetchone()[0]
                 or 0
             )
-            if self.has_submission(rid):
-                remaining += int(self.write_pending(rid))
-                remaining += self._conn.execute(
-                    """SELECT COUNT(*) FROM tasks WHERE run_id=? AND (lower(reply_name) LIKE '%.html' OR lower(reply_name) LIKE '%.htm')
-                    AND (status IN ('ready','repair','waiting','running') OR (status='checking'
-                    AND EXISTS (SELECT 1 FROM attempts a WHERE a.task_id=tasks.id AND a.id LIKE '%-review'
-                    AND a.status IN ('reserved','dispatched'))))""",
-                    (rid,),
-                ).fetchone()[0]
-                # Pending edits still need a replacement after the old send
-                # settles. Count it even while a sibling seeks an optional turn.
-                if self._conn.execute(
-                    "SELECT 1 FROM tasks WHERE run_id=? AND inputs_changed=1", (rid,)
-                ).fetchone():
-                    remaining = max(
-                        remaining, self.unfunded_calls(rid) - len(self.unclaimed_reads(rid))
-                    )
             return max(0, available - remaining)
 
     def document_nodes(self, rid):

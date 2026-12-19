@@ -135,13 +135,18 @@ class Controller:
                 if stopped() or time.monotonic() - started >= timeout:
                     raise TimeoutError("Stopped while queued for inference")
                 time.sleep(0.01)
-        with acquire(self.inference_slots, timeout - (time.monotonic() - started), stopped):
-            if not local:
-                yield None
-                return
-            remaining = timeout - (time.monotonic() - started)
-            with self.capacity.lease(endpoint(worker) or "native", remaining, stopped) as token:
-                with self.local_pool.reserve():
+        # A waiting probe must not take the last controller permit while
+        # the synchronous reviewer holds its lane and needs that permit.
+        lane = (
+            self.capacity.lease(
+                endpoint(worker) or "native", timeout - (time.monotonic() - started), stopped
+            )
+            if local
+            else nullcontext()
+        )
+        with lane as token:
+            with acquire(self.inference_slots, timeout - (time.monotonic() - started), stopped):
+                with self.local_pool.reserve() if local else nullcontext():
                     yield token
 
     def _acquire_lock(self):
@@ -1169,7 +1174,10 @@ class Controller:
             and result
             and (
                 (result.meta.get("context_stop") and att["status"] == st.ATTEMPT_RESERVED)
-                or (result.meta.get("local_timeout") and att["status"] == st.ATTEMPT_DISPATCHED)
+                or (
+                    (result.meta.get("local_timeout") or result.meta.get("continuation_limit"))
+                    and att["status"] == st.ATTEMPT_DISPATCHED
+                )
             )
         ):
             from . import submission

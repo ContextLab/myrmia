@@ -341,50 +341,69 @@ def read_groups(root, entry, offsets):
     return groups
 
 
-def exclusive(entries, text):
-    """Recognize a direct source restriction in a user instruction."""
-    selected = set()
+def _source_list(paths, source, *, required):
+    """Resolve only the leading list, excluding references in the question that follows."""
+    rest = re.sub(r"(?i)^(?:the\s+)?(?:attached\s+)?(?:files?\s+)?", "", source).casefold()
+    ids = set()
+    while rest:
+        rest = rest.lstrip(" '\"`")
+        path = max(
+            (
+                p
+                for p in paths
+                if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"
+            ),
+            key=len,
+            default=None,
+        )
+        if not path:
+            if required and (
+                unknown := re.match(r"(?i)(?:[\w.-]+/)+[\w.-]+|[\w.-]+\.[a-z][\w-]*\b", rest)
+            ):
+                raise ValueError(
+                    f"Unavailable source selection: {unknown[0]}. Choose a readable attached file."
+                )
+            break
+        ids.add(paths[path])
+        tail = rest[len(path) :].lstrip("'\"`")
+        join = re.match(r"(?:\s*,\s*(?:and\s+)?|\s+and\s+)", tail)
+        if not join:
+            break
+        rest = tail[join.end() :]
+    return ids
+
+
+def exclusive(entries, text, *, parent=None):
+    """Recognize direct source restrictions, including named exclusions."""
+    paths = {entry["path"].casefold(): entry["id"] for entry in entries if entry["text"]}
+    selected, excluded = set(), set()
     for clause in re.split(r"[.!?;](?=\s|$)|\n", text):
-        if match := re.search(
-            r"(?i)\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
+        for match in re.finditer(
+            r"(?i)\b(?P<negative>(?:(?:do not|don't|don’t|never)\s+(?:read|use|consult|consider|inspect)|ignore|exclude|skip))\s+"
+            r"|\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
             clause,
         ):
             source = _EXCLUSION.split(clause[match.end() :], maxsplit=1)[0]
-            # Match the explicit list only. Later mentions can be the subject
-            # of the question ("Use only a.txt to decide if b.txt is needed").
-            paths = {entry["path"].casefold(): entry["id"] for entry in entries if entry["text"]}
-            rest = re.sub(r"(?i)^(?:the\s+)?(?:attached\s+)?(?:files?\s+)?", "", source).casefold()
-            ids = set()
-            while rest:
-                rest = rest.lstrip(" '\"`")
-                path = max(
-                    (
-                        p
-                        for p in paths
-                        if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"
-                    ),
-                    key=len,
-                    default=None,
-                )
-                if not path:
-                    if unknown := re.match(
-                        r"(?i)(?:[\w.-]+/)+[\w.-]+|[\w.-]+\.[a-z][\w-]*\b", rest
-                    ):
-                        raise ValueError(
-                            f"Unavailable source selection: {unknown[0]}. Choose a readable attached file."
-                        )
-                    break
-                ids.add(paths[path])
-                tail = rest[len(path) :].lstrip("'\"`")
-                join = re.match(r"(?:\s*,\s*(?:and\s+)?|\s+and\s+)", tail)
-                if not join:
-                    break
-                rest = tail[join.end() :]
+            negative = bool(match["negative"])
+            ids = _source_list(paths, source, required=not negative)
+            if negative:
+                excluded.update(ids)
+                continue
             if selected and ids and ids != selected:
                 raise ValueError(
                     "Conflicting source selection. Specify one consistent set of files."
                 )
             selected.update(ids)
+    if excluded:
+        if selected & excluded:
+            raise ValueError("Conflicting source selection. A required file was also excluded.")
+        selected = (selected or parent or set(paths.values())) - excluded
+        if not selected:
+            if any(not entry["text"] for entry in entries):
+                raise ValueError(
+                    "Unavailable source selection. Only unreadable binary attachments remain."
+                )
+            raise ValueError("Unavailable source selection. No readable files remain.")
     return selected or None
 
 
@@ -392,7 +411,7 @@ def child_selection(entries, parent, child):
     check = child.get("check") or child.get("check_spec")
     fields = [child.get("goal"), check]
     text = "\n".join(v for v in fields if isinstance(v, str))
-    chosen = exclusive(entries, text)
+    chosen = exclusive(entries, text, parent=parent)
     require_inputs(entries, text, chosen or parent)
     if chosen and parent and not chosen <= parent:
         raise ValueError("Conflicting source selection between the assignment and its parent.")

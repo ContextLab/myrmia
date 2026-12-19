@@ -73,6 +73,30 @@ class ProjectTests(unittest.TestCase):
     def trace(self):
         return self.client.trace(self.client.submissions()[0]["id"])
 
+    def test_invalid_job_intake(self):
+        from myrmia import Job
+
+        for action in (self.client.preview, self.client.submit):
+            for inputs in (dict(project=self.root), dict(files={"sample.txt": "ORIGINAL"})):
+                job = Job(
+                    "Return letter",
+                    self.worker,
+                    "letter",
+                    instructions="Keep the first one",
+                    max_calls=1.5,
+                    **inputs,
+                )
+                with self.assertRaises(ValueError) as exc:
+                    action(job)
+                trace = self.client.trace(exc.exception.submission_id)
+                self.assertEqual(trace["request"]["options"]["max_calls"], 1.5)
+                self.assertEqual(trace["request"]["options"]["check"], "letter")
+                self.assertEqual(trace["request"]["options"]["instructions"], job.instructions)
+                self.assertEqual(len(trace["files"]), 3 if job.project else 1)
+                self.assertEqual(trace["status"], "stopped")
+                self.assertFalse(trace["run"])
+        self.post.assert_not_called()
+
     def test_rejected_route_preserves_attachments(self):
         ids = []
         for goal, inputs in (
@@ -1234,6 +1258,46 @@ with Client(sys.argv[1]) as client:
             self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count, limit)
 
+    def test_board_test_waits_for_review(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        with (
+            Client(self.root.parent / "serial", max_workers=1) as client,
+            ThreadPoolExecutor(1) as pool,
+        ):
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            controller = client._controller
+            check = controller._run_rubric_check
+            lease = controller.capacity.lease
+            in_gap, waiting = threading.Event(), threading.Event()
+
+            def queued(*a, **kw):
+                if in_gap.is_set():
+                    waiting.set()
+                return lease(*a, **kw)
+
+            def review(*a, **kw):
+                in_gap.set()
+                self.assertTrue(waiting.wait(2))
+                return check(*a, **kw)
+
+            self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("OK")]
+            with (
+                patch.object(controller, "_run_rubric_check", side_effect=review),
+                patch.object(controller.capacity, "lease", side_effect=queued),
+            ):
+                run = client.submit_prompt(
+                    "Say Alpha", worker=worker, plan=False, max_calls=2, deadline=2
+                )
+                first = pool.submit(run.wait, 5)
+                self.assertTrue(in_gap.wait(2))
+                result = client._change("test", id=worker)
+                self.assertEqual(first.result().status, "completed", run.snapshot()["run"])
+                self.assertTrue(result["ok"])
+            self.assertEqual(self.post.call_count, 3)
+            self.assertIn("acceptance checker", str(self.post.call_args_list[1]))
+
     def test_review_handoff_across_profiles(self):
         import threading
         from concurrent.futures import ThreadPoolExecutor
@@ -2088,6 +2152,39 @@ with Client(sys.argv[1]) as client:
             ),
             "Summary",
         )
+
+    def test_excluded_source_instruction(self):
+        folder = self.selection_folder()
+        goal = "Read a.txt. Do not read b.txt. Summarize the allowed source."
+        for inputs in (
+            dict(project=folder),
+            dict(files={"a.txt": "ALPHAMARKER", "b.txt": "BETAMARKER"}),
+        ):
+            self.post.reset_mock()
+            self.post.side_effect = [reply(PLAN), reply("answer"), reply("PASS")]
+            run = self.client.submit_prompt(goal, worker=self.worker, max_calls=3, **inputs).wait(4)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.post.call_count, 3)
+            for call in self.post.call_args_list:
+                self.assertNotIn("BETAMARKER", str(call))
+                self.assertIn("ALPHAMARKER", str(call))
+        self.post.reset_mock()
+        with self.assertRaisesRegex(ValueError, "source selection"):
+            self.client.submit_prompt(
+                "Read a.txt. Do not read a.txt.", worker=self.worker, project=folder
+            )
+        self.post.assert_not_called()
+        self.post.side_effect = [
+            reply('MYRMIA {"read":1,"offset":0}'),
+            reply("answer"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            goal, worker=self.worker, project=folder, plan=False, max_calls=3
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertIn("outside the requested source selection", str(self.post.call_args_list[1]))
+        self.assertNotIn("BETAMARKER", str(self.post.call_args_list))
 
     def test_excluded_binary(self):
         from myrmia import Job

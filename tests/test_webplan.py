@@ -17,6 +17,36 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 
 class WebPlanTests(unittest.TestCase):
+    def test_planner_notes_leave_page_budget(self):
+        from myrmia import browser
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask(browser.JUDGE, "Clicked Go")
+            return True, "Tested"
+
+        self.review.side_effect = check
+        for limit in (4, 12):
+            self.model.reset_mock()
+            self.model.side_effect = [
+                reply(f'MYRMIA {{"note":"note {i}"}}') for i in range(limit - 3)
+            ] + [reply(PAGE), reply("actions"), reply("PASS")]
+            with patch("myrmia.documents._get_json", return_value={}):
+                run = self.client.submit_prompt(BRIEF, worker=self.worker, max_calls=12)
+                if limit == 4:
+                    run.halt()
+                    run.resume(max_calls=limit, deadline=60)
+                run.wait(6)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            self.assertEqual(self.model.call_count, limit)
+            self.assertEqual(
+                sum(
+                    e["kind"] == "send" and e["data"]["role"]["kind"] == "plan"
+                    for e in run.submission_trace()["events"]
+                ),
+                limit - 3,
+            )
+
     def test_retry_preserves_page(self):
         from myrmia import browser
 

@@ -647,9 +647,47 @@ class Client:
         try:
             body = job._body()
         except (ValueError, TypeError):
-            with submission.intake(
-                self._store, "preview" if preview else "submit", job.goal, worker=job.worker
+            # Keep representable inputs when a field fails Python validation
+            # before the board can accept a normalized Job body.
+            options = {}
+            for key in (
+                "worker",
+                "title",
+                "check",
+                "instructions",
+                "filename",
+                "subtasks",
+                "max_calls",
+                "deadline",
+                "draft_id",
+                "allow_cloud",
+                "sole_model",
             ):
+                value = getattr(job, key)
+                try:
+                    json.dumps(value, allow_nan=False)
+                except (TypeError, ValueError, RecursionError):
+                    continue
+                options[key] = value
+            with submission.intake(
+                self._store,
+                "preview" if preview else "submit",
+                job.goal,
+                has_project=job.project is not None,
+                mode="exact" if job.filename is not None else "review",
+                **board._context({}, job.documents),
+                **options,
+            ) as session:
+                files = (
+                    [
+                        dict(name=k, content=v)
+                        for k, v in job.files.items()
+                        if isinstance(k, str) and isinstance(v, str)
+                    ]
+                    if isinstance(job.files, Mapping)
+                    else []
+                )
+                board._capture(session, {}, files, job.project)
                 raise
         return board.observed_submit(
             self._controller, body, preview=preview, directory=job.project, options=job.documents

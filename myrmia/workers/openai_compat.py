@@ -496,7 +496,7 @@ class OpenAICompatWorker(Worker):
                             return WorkerResult(
                                 ok=False,
                                 error="Tool loop stopped by run limits",
-                                meta={"retryable": False},
+                                meta={"retryable": False, "continuation_limit": True},
                             )
                         request.meta["lookup_round"] = False
                         if (
@@ -814,12 +814,16 @@ class OpenAICompatWorker(Worker):
                 if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
                     if rounds >= page_limit:
                         return WorkerResult(
-                            ok=False, error="Project page limit reached", meta={"retryable": False}
+                            ok=False,
+                            error="Project page limit reached",
+                            meta={"retryable": False, "continuation_limit": True},
                         )
                     if "charge" not in request.meta:
                         if not lookups:
                             return WorkerResult(
-                                ok=False, error="No spare project calls", meta={"retryable": False}
+                                ok=False,
+                                error="No spare project calls",
+                                meta={"retryable": False, "continuation_limit": True},
                             )
                         lookups -= 1
                         request.meta["lookup_round"] = True

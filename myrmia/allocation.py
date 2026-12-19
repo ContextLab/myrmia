@@ -640,8 +640,8 @@ def check_revision(session, text, task_id=None):
         from . import project
 
         named = project.named(session.files, text)
-        selected = project.exclusive(session.files, text)
         prior_files = project.selection(session)
+        selected = project.exclusive(session.files, text, parent=prior_files)
         if not selected and prior_files and named - prior_files:
             if re.search(r"(?i)\binstead\b", text) and len(named - prior_files) == 1:
                 selected = named - prior_files
