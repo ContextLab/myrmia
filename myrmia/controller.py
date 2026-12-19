@@ -253,6 +253,19 @@ class Controller:
                             run,
                             "Interrupted during verification. No verified result is available.",
                         )
+                    elif (
+                        producer
+                        and producer["status"] == st.ATTEMPT_FAILED
+                        and self.store.has_submission(run["id"])
+                    ):
+                        # No later task decision was committed. The failure
+                        # alone cannot authorize another dispatch on restart.
+                        self._block(
+                            task,
+                            run,
+                            producer["error"]
+                            or "Interrupted after a failed attempt. Resume explicitly to retry.",
+                        )
                     else:
                         feedback = None
                         if not producer or producer["status"] == st.ATTEMPT_CANCELLED:

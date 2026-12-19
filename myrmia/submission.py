@@ -850,7 +850,10 @@ class Submission:
             )
             specific = due.get(None, {}).get("files")
             parent_missing = project.unseen(
-                self.files, parent_view, "" if specific else "\n".join(filter(None, fields))
+                self.files,
+                parent_view,
+                "" if specific else "\n".join(filter(None, fields)),
+                parent_files,
             )
             missing = {
                 i: max(start, visible[i])

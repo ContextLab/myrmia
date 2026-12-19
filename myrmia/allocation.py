@@ -227,7 +227,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
         # for sources that are still in scope. Replay changes in event order.
         if not persisted:
             return project.read_targets(session.files, text, scope)
-        initial = project.exclusive(session.files, text)
+        initial = project.exclusive(session.files, text, parent=scope if task != root else None)
         targets = project.read_targets(session.files, text, initial)
         changes = session.events("source_selection") + session.events("revised_reads")
         for event in sorted(changes, key=lambda e: e["id"]):
@@ -287,7 +287,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
         key = part["id"].split(":", 1)[1] if persisted else f"part-{index}"
         direct = price(key, task, effective, missing, part.get("id"))
         if not direct and scoped and key not in sampled:
-            omitted = scoped.intersection(missing)
+            omitted = effective.intersection(missing)
             if len(omitted) == 1:
                 direct = {i: set() for i in omitted}
             elif omitted:
@@ -303,9 +303,7 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False, sampled=No
     for i, offsets in remaining.items():
         assign("root", i, offsets)
     if result and not targets and "root" not in sampled:
-        wanted = project.unseen(session.files, view, text)
-        if selected:
-            wanted = set(wanted) & selected
+        wanted = project.unseen(session.files, view, text, selected)
         if wanted and not any(set(item["files"]) <= set(wanted) for item in result.values()):
             result["root"] = dict(files=sorted(wanted))
     # Up to 15 project continuations per assignment, plus a separately priced required write.
@@ -676,7 +674,9 @@ def check_revision(session, text, task_id=None):
             overview = project.overview(
                 session.root, session.files, 1800, project.selection(session)
             )
-            missing = set(project.unseen(session.files, overview, text)) & named
+            missing = (
+                set(project.unseen(session.files, overview, text, selected or prior_files)) & named
+            )
             reads = session.current_source_events("source_read")
             if missing and (
                 session.store.discovery_pending(run["id"])

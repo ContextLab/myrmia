@@ -375,7 +375,11 @@ def _source_list(paths, source, *, required):
 
 def exclusive(entries, text, *, parent=None):
     """Recognize direct source restrictions, including named exclusions."""
-    paths = {entry["path"].casefold(): entry["id"] for entry in entries if entry["text"]}
+    paths = {
+        entry["path"].casefold(): entry.get("id", i)
+        for i, entry in enumerate(entries)
+        if entry["text"]
+    }
     selected, excluded = set(), set()
     for clause in re.split(r"[.!?;](?=\s|$)|\n", text):
         for match in re.finditer(
@@ -452,13 +456,13 @@ def uncovered(ranges, file, start, end):
     return remaining
 
 
-def unseen(entries, overview_text, goal):
+def unseen(entries, overview_text, goal, selected=None):
     """First unseen byte per incomplete source. Prefer files named in the request."""
     shown = {s["id"]: len(s["text"].encode()) for s in json.loads(overview_text).get("samples", [])}
     missing = {
         f["id"]: shown.get(f["id"], 0)
         for f in entries
-        if f["text"] and shown.get(f["id"], 0) < f["size"]
+        if (not selected or f["id"] in selected) and f["text"] and shown.get(f["id"], 0) < f["size"]
     }
     requested = named(entries, goal)
     return {i: start for i, start in missing.items() if i in requested} or missing

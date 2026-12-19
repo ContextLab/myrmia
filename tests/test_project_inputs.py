@@ -630,6 +630,27 @@ with patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("bad"),r
                     ["solve", "verify", "repair", "verify"],
                 )
 
+    def test_restart_after_settled_failure(self):
+        controller = self.client._controller
+        directory = self.root.parent / "interrupted-leases"
+        controller.capacity.directory = directory
+        self.post.side_effect = ConnectionResetError("reset")
+        run = self.client.submit_prompt("Say ALPHA", worker=self.worker, plan=False, max_calls=3)
+        with patch.object(controller, "_block", side_effect=SystemExit(45)):
+            self.client.step()
+            self.client.close()
+        self.assertEqual(self.post.call_count, 1)
+        self.post.side_effect = [reply("ALPHA"), reply("PASS")]
+        with Client(self.state) as client:
+            client._controller.capacity.directory = directory
+            with patch.object(client._controller.capacity, "_idle", return_value=True):
+                reopened = client.run(run.id).wait(5)
+                self.assertEqual(reopened.status, "failed")
+                self.assertIn("Interrupted transport", reopened.snapshot()["run"]["error"])
+                self.assertEqual(self.post.call_count, 1)
+                self.assertEqual(reopened.resume("Retry", max_calls=2).wait(5).status, "completed")
+                self.assertEqual(self.post.call_count, 3)
+
     def test_resume_interrupted_local_dispatch(self):
         import sys
         import subprocess
@@ -2152,6 +2173,49 @@ with Client(sys.argv[1]) as client:
             ),
             "Summary",
         )
+
+    def test_excluded_name_cannot_claim_read(self):
+        folder = self.selection_folder()
+        (folder / "a.txt").write_text("x" * 6000 + "LAST")
+        self.post.side_effect = [
+            reply('MYRMIA {"read":0,"offset":5500}'),
+            reply("LAST"),
+            reply("PASS"),
+        ]
+        run = self.client.submit_prompt(
+            "Do not read b.txt. What is the last word?",
+            worker=self.worker,
+            project=folder,
+            plan=False,
+            max_calls=3,
+        ).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 3)
+        self.assertNotIn("BETAMARKER", str(self.post.call_args_list))
+        self.assertIn("LAST", str(self.post.call_args_list[1]))
+
+    def test_nested_exclusion_does_not_add_files(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        (folder / "c.txt").write_text("OMITTED" * 3000)
+        job = Job(
+            "Use only a.txt and b.txt. Report both words.",
+            self.worker,
+            "Accurate",
+            project=folder,
+            subtasks=[
+                dict(goal="Do not read b.txt. Identify the first word.", check="Check accuracy")
+            ],
+            max_calls=4,
+        )
+        self.assertEqual(self.client.preview(job)["minimum"], 4)
+        self.post.side_effect = [reply(t) for t in ("first", "PASS", "both", "PASS")]
+        run = self.client.submit(job).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 4)
+        self.assertNotIn("OMITTED", str(self.post.call_args_list))
+        self.assertNotIn("BETAMARKER", str(self.post.call_args_list[:2]))
 
     def test_excluded_source_instruction(self):
         folder = self.selection_folder()
