@@ -190,6 +190,7 @@ class AdmissionTests(unittest.TestCase):
 
         self.assertEqual(profile({"verify": [(2, True), (5, True), (15, False)]}), {})
         self.assertEqual(profile({"verify": [(5, True)] * 3})["verify"]["conservative"], 6.25)
+        self.assertEqual(profile({"solve": [(0.0001, True)] * 3})["solve"]["conservative"], 0.1)
 
 
 class RecoveryTests(unittest.TestCase):

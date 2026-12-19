@@ -387,7 +387,9 @@ def profile(samples):
         elapsed = [n for n, _ in observations]
         result[role] = dict(
             expected=max(median(complete), median(elapsed)),
-            conservative=max(elapsed) * 1.25,
+            # A cached response can be faster than recording admission and
+            # starting the transport thread. Include a local dispatch floor.
+            conservative=max(0.1, max(elapsed) * 1.25),
             count=len(complete),
             incomplete=len(elapsed) - len(complete),
             minimum=min(complete),
