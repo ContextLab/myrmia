@@ -276,7 +276,7 @@ class NotSent(ValueError):
     """The transport never acquired permission to start."""
 
 
-def transmit(operation, cutoff, remaining, stopped, cancelled):
+def transmit(operation, cutoff, remaining, stopped, cancelled, *, blocked=None):
     """Keep the durable intent on uncertainty. Reconcile only a proven non-send."""
     import time
     from concurrent.futures import Future
@@ -288,11 +288,17 @@ def transmit(operation, cutoff, remaining, stopped, cancelled):
     hold = os.dup(fd) if fd is not None else None
 
     def available():
+        start = time.monotonic()
         wall = remaining() if remaining else None
-        left = cutoff - time.monotonic()
-        if wall is not None:
-            left = min(left, wall)
-        if left <= 0 or stopped():
+        deadline = min(cutoff, start + wall) if wall is not None else cutoff
+        if time.monotonic() >= deadline or stopped():
+            raise NotSent("Stopped before send at the dispatch deadline")
+        # The clock checkpoint can contend with a sibling's failure. Check
+        # the dependency after the checkpoint, only at the send gate.
+        if blocked and blocked():
+            raise NotSent("Required document work stopped before send")
+        left = deadline - time.monotonic()
+        if left <= 0:
             raise NotSent("Stopped before send at the dispatch deadline")
         return left
 

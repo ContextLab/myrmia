@@ -168,11 +168,12 @@ def _score(prompt, labels):
     try:
         if session:
             from .allocation import share
-            from .admission import transmit
+            from .admission import transmit, NotSent
 
             worker = {"endpoint": API.replace("/api/", "/v1")}
             window = min(90, share(session.remaining(), session.minimum + 2) or 90)
-            until = time.monotonic() + window
+            queued = time.monotonic()
+            until = queued + window
             with session.store.transport_slot(worker, window, lambda: False) as token:
                 remaining = until - time.monotonic()
                 if remaining <= 0:
@@ -181,19 +182,34 @@ def _score(prompt, labels):
                     session.charge()
                     session.event(
                         "send",
-                        role={"kind": "classifier"},
+                        role={"kind": "classifier", "model": MODEL},
+                        provider="local",
+                        queue_s=time.monotonic() - queued,
                         call="classifier",
                         payload=payload,
                         reservation=token,
                         timeout_s=remaining,
                     )
-                data = transmit(
-                    lambda timeout: _post_json(API + "generate", payload, timeout=timeout),
-                    until,
-                    session.remaining,
-                    lambda: False,
-                    lambda: session.unspent("classifier", {"kind": "classifier"}),
-                )
+                started = time.monotonic()
+                try:
+                    data = transmit(
+                        lambda timeout: _post_json(API + "generate", payload, timeout=timeout),
+                        until,
+                        session.remaining,
+                        lambda: False,
+                        lambda: session.unspent("classifier", {"kind": "classifier"}),
+                    )
+                except NotSent:
+                    started = None
+                    raise
+                finally:
+                    if started is not None:
+                        session.event(
+                            "service",
+                            operation="classifier",
+                            call="classifier",
+                            elapsed_s=time.monotonic() - started,
+                        )
         else:
             data = _post_json(API + "generate", payload, timeout=90)
     except Exception as exc:
@@ -207,6 +223,10 @@ def _score(prompt, labels):
             model=data.get("model"),
             content=data.get("response"),
             tokens=data.get("eval_count"),
+            usage=dict(
+                prompt_tokens=data.get("prompt_eval_count"),
+                completion_tokens=data.get("eval_count"),
+            ),
         )
     if data["model"] != MODEL or not data["done"] or data["prompt_eval_count"] >= 4095:
         return "", None

@@ -234,6 +234,7 @@ class Store:
             self._ensure_column("tasks", "paged", "TEXT")
             self._ensure_column("workers", "est_cost_per_call", "REAL")
             self._ensure_column("workers", "provider", "TEXT")
+            self._ensure_column("workers", "reasoning", "TEXT NOT NULL DEFAULT 'auto'")
             self._ensure_column("workers", "credential_source", "TEXT")
             self._ensure_column("tasks", "repair_spec", "TEXT")
             self._ensure_column("runs", "title", "TEXT")
@@ -549,6 +550,19 @@ class Store:
             rows = self._conn.execute(q, args).fetchall()
         return [dict(r) for r in rows]
 
+    def stopped_document(self, rid, attempt=None):
+        """Bar queued sends and continuations once a required document node fails."""
+        with self._lock:
+            if attempt in self.active_sends:
+                # Already-sent work settles normally and keeps its charge.
+                return None
+            row = self._conn.execute(
+                "SELECT id FROM tasks WHERE run_id=? AND document IS NOT NULL "
+                "AND status IN ('blocked','failed','halted') ORDER BY id LIMIT 1",
+                (rid,),
+            ).fetchone()
+            return row["id"] if row else None
+
     def runnable_tasks(self, rid):
         """Skip settled tasks and already-waiting parents until their inputs settle."""
         with self._lock:
@@ -684,12 +698,12 @@ class Store:
                 key for owner, key in self._read_claims.values() if owner == rid
             }
 
-    def unfinished(self, rid, *, reopen=()):
+    def unfinished(self, rid, *, reopen=(), document_services=None):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
                 """SELECT t.id,t.parent_id,t.digest,t.status,t.inputs_changed,t.check_spec,t.expected,t.check_cmd,t.reply_name,
-                   t.document IS NOT NULL AS reader,t.page_plan,a.id AS attempt,a.kind
+                   t.document,t.document IS NOT NULL AS reader,t.page_plan,a.id AS attempt,a.kind
                    FROM tasks t LEFT JOIN attempts a ON t.id=a.task_id
                    AND a.status IN ('reserved','dispatched')
                    WHERE t.run_id=? AND t.status IN ('ready','repair','waiting','running','checking')
@@ -750,6 +764,11 @@ class Store:
                         not row["parent_id"] and key is None
                     ):
                         ops.insert(1, ((key or tid) + "/discovery", "read"))
+            if document_services is not None and row["document"]:
+                service = resources.document_service(json.loads(row["document"]))
+                for key, op in ops:
+                    if op == "read" and not key.endswith("/discovery"):
+                        document_services[key] = service
             routes[tid] = ops
         graph = {}
         for tid, ops in routes.items():
@@ -819,7 +838,7 @@ class Store:
             self._lookup_offers.pop(attempt, None)
             self._read_claims.pop(attempt, None)
 
-    def document_spare_calls(self, rid):
+    def document_spare_calls(self, rid, task=None):
         """Do not offer optional lookups at the expense of unstarted tree nodes."""
         with self._lock:
             run = self.get_run(rid)
@@ -829,7 +848,11 @@ class Store:
             if self.has_submission(rid):
                 # next_round assigns the remaining reads individually. Everything
                 # else in the graph, including a pending page writer, stays held.
-                remaining = self.unfunded_calls(rid) - len(self.unclaimed_reads(rid))
+                reads = self.unclaimed_reads(rid)
+                if task is not None:
+                    # An assigned read for a sibling cannot fund this turn.
+                    reads = {key for key in reads if key is None or key.partition("/")[0] == task}
+                remaining = self.unfunded_calls(rid) - len(reads)
                 return max(0, available - max(0, remaining))
             remaining = (
                 self._conn.execute(
@@ -1432,6 +1455,7 @@ class Store:
                 " tier, enabled, capabilities, est_cost_per_call, created_at,provider,credential_source)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, name=excluded.name,"
+                " reasoning=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model AND kind IS excluded.kind THEN reasoning ELSE 'auto' END,"
                 " last_test=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model THEN last_test END,"
                 " last_tested_at=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model THEN last_tested_at END,"
                 " endpoint=excluded.endpoint, model=excluded.model,"
@@ -1456,6 +1480,23 @@ class Store:
             )
         self.log_event(None, None, "worker_upserted", {"id": wid, "kind": kind, "name": name})
         return wid
+
+    def set_reasoning(self, wid, level):
+        from .resources import endpoint
+        from .workers.openai_compat import local_qwen_gguf, REASONING
+
+        with self.atomic():
+            worker = self.get_worker(wid)
+            if (
+                not worker
+                or worker["kind"] != "openai"
+                or not local_qwen_gguf(endpoint(worker), worker["model"], worker["provider"])
+            ):
+                raise ValueError("Reasoning levels require a local Qwen4 GGUF worker")
+            if not isinstance(level, str) or (level != "auto" and level not in REASONING):
+                raise ValueError("Choose auto, none, low, medium or high")
+            self._conn.execute("UPDATE workers SET reasoning=? WHERE id=?", (level, wid))
+            self.log_event(None, None, "worker_reasoning", dict(id=wid, reasoning=level))
 
     def set_worker_enabled(self, wid, enabled):
         """Flip only the enabled flag; other fields (kind, endpoint, model,

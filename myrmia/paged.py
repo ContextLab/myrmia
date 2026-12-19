@@ -91,6 +91,7 @@ class Budget:
             raise ValueError(
                 "Paged request exceeds the active context or evidence allowance. Replan with a smaller fraction or shorter guidance."
             )
+        self.output_room = active - count - MARGIN
         return count
 
 

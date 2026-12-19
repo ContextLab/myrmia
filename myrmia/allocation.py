@@ -139,10 +139,21 @@ def _classify(goal, files, names, required):
             r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
             properties,
         )
-        explicit = re.search(r"(?i)\b(?:pdf|image|screenshot|video|recording|binary)\b", goal)
-        mentioned = any(
-            f.get("path") and f["path"].casefold() in goal.casefold() for f in unreadable
-        )
+        # A readable PDF may share a folder with an unrelated image or an
+        # unreadable PDF. Its filename is not a request for either binary.
+        binary_goal = goal.casefold()
+        readable_pdfs = [f["path"].casefold() for f in files if f.get("derived")]
+        for path in readable_pdfs:
+            if path in binary_goal:
+                binary_goal = re.sub(
+                    r"(?<![\w./-])" + re.escape(path) + r"(?![\w/-]|\.\w)", "", binary_goal
+                )
+        if readable_pdfs and not any(
+            f.get("path", "").casefold().endswith(".pdf") for f in unreadable
+        ):
+            binary_goal = re.sub(r"\bpdf\b", "", binary_goal)
+        explicit = re.search(r"\b(?:pdf|image|screenshot|video|recording|binary)\b", binary_goal)
+        mentioned = any(f.get("path") and f["path"].casefold() in binary_goal for f in unreadable)
         metadata = re.search(rf"(?i)\b{project.METADATA}\b", goal)
         entire = re.search(
             r"(?i)\b(?:all|every|each|these)\s+(?:(?:of|the|attached|uploaded|provided|input|project|source)\s+)*(?:files?|documents?|attachments?)\b",
@@ -754,13 +765,19 @@ def output_problem(session, paths, root):
 
 def identity(worker, slots, session):
     # No source content or model output is stored in the service history.
-    fields = [resources.endpoint(worker), worker["model"], worker["provider"]]
+    fields = [
+        resources.endpoint(worker),
+        worker["model"],
+        worker["provider"],
+        worker.get("reasoning", "auto"),
+        bool(session.request["options"].get("has_project")),
+    ]
     return hashlib.sha256(
         json.dumps(
             [
                 fields,
                 slots,
-                2,
+                3,
                 platform.machine(),
                 platform.release(),
                 session.request["options"].get("documents"),
@@ -784,7 +801,7 @@ def samples(store, key):
     return resources.profile(groups)
 
 
-def timing(session, worker, role, seconds, complete):
+def timing(session, worker, role, seconds, complete, call=None):
     slots = session.store.service_slots
     role = "solve" if role == "integrate" else role
     key = identity(worker, slots, session)
@@ -795,12 +812,45 @@ def timing(session, worker, role, seconds, complete):
         )
         session.event(
             "service",
-            operation=role,
+            call=call,
+            operation=role.partition(":")[0],
+            **({"service_class": role} if role.startswith("read:") else {}),
             elapsed_s=seconds,
             complete=complete,
             slots=slots,
             profile=key,
         )
+
+
+def document_roles(session, nodes):
+    """Remember only the service classes, never the text of the previewed tree."""
+    session.document_roles = [
+        resources.document_service(node["document"])[0] for node in nodes if node.get("document")
+    ]
+
+
+def _read_class(role, history):
+    # Generic read profiles can describe a whole workload. An observed
+    # section or merge class must never stand in for a different class.
+    return "read" if "read" in history and role not in history else role
+
+
+def _reader_roles(session, readers, history):
+    roles = session.document_roles
+    if len(roles) > readers:
+        return ["read"] * readers
+    matched = [_read_class(role, history) for role in roles]
+    return matched + ["read"] * (readers - len(roles))
+
+
+def _forecast_graph(store, rid, history, sizes=None):
+    services = {}
+    graph = store.unfinished(rid, document_services=services)
+    for key, (role, size) in services.items():
+        graph[key] = (_read_class(role, history), graph[key][1])
+        if sizes is not None and size:
+            sizes[key] = size
+    return graph
 
 
 def _remaining_steps(store, graph, profile):
@@ -870,10 +920,10 @@ def commitments(session, worker, *, running=()):
             other = store.get_worker(root["worker_id"]) if root else None
             if not other:
                 continue
-            graph = store.unfinished(rid)
+            history = samples(store, identity(other, slots, prior))
+            graph = _forecast_graph(store, rid, history)
             if not graph:
                 continue
-            history = samples(store, identity(other, slots, prior))
             active = {}
             if rid in live:
                 active = {
@@ -915,7 +965,7 @@ def can_start(store, task, worker, running):
         return True
     slots = store.service_slots
     history = samples(store, identity(worker, slots, session))
-    graph = store.unfinished(rid)
+    graph = _forecast_graph(store, rid, history)
     tid = task["id"]
     pending = [key for key in graph if key.startswith(tid + "/")]
     if not pending:
@@ -960,6 +1010,7 @@ def decide(
         balance = None if session.limit is None else session.limit - session.used
     slots = session.store.service_slots
     history = samples(session.store, identity(worker, slots, session))
+    reader_roles = _reader_roles(session, readers, history)
     cash = resources.cash_calls(
         session.request["options"].get("cloud_budget"), worker.get("est_cost_per_call")
     )
@@ -972,8 +1023,7 @@ def decide(
         roles = {"solve"}
         if not exact or n or browser:
             roles.add("verify")
-        if readers:
-            roles.add("read")
+        roles.update(reader_roles)
         row = dict(parts=n, minimum=count, timing="unknown")
         if balance is not None and balance < count:
             row["rejected"] = "insufficient calls for required work and checks"
@@ -989,6 +1039,7 @@ def decide(
                 steps = resources.workload(
                     parts=n,
                     readers=readers,
+                    reader_roles=reader_roles,
                     profile=profile,
                     exact=exact,
                     browser=browser,
@@ -1046,6 +1097,7 @@ def confirm(session, worker, plan):
     if not session or not session.route:
         return
     nodes = (plan or {}).get("tasks", [])
+    document_roles(session, nodes)
     readers = sum(bool(node.get("document")) for node in nodes)
     route = dict(
         session.route,
@@ -1071,7 +1123,9 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
     if remaining is None:
         return False
     history = samples(session.store, identity(worker, session.store.service_slots, session))
-    roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
+    roles = (
+        _reader_roles(session, readers, history) + ["solve", "verify"] + ["verify"] * int(browser)
+    )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     missing = sorted(set(roles) - history.keys())
     if missing and draft is None:
@@ -1108,6 +1162,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     """Called after queueing. The current operation is included exactly once."""
     store = session.store
     rid = session.row["run_id"]
+    doc_sizes = {}
+    weights = None
+    history = samples(store, identity(worker, store.service_slots, session))
     if planning:
         if not queued:
             # A board draft can wait for an active producer and review. It
@@ -1115,8 +1172,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             check_isolation(session, worker)
         seconds = session.remaining()
         if session.work:
+            reader_roles = _reader_roles(session, session.work["readers"], history)
             future = (
-                ["read"] * session.work["readers"]
+                reader_roles
                 + ["solve", "verify"] * session.work["parts"]
                 + ["solve"] * (1 + int(session.work["write"]))
                 + ["verify"] * (int(not session.work["exact"]) + int(session.work["browser"]))
@@ -1127,7 +1185,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     else:
         run = store.get_run(rid)
         seconds = store.remaining_time(rid)
-        graph = store.unfinished(rid)
+        graph = _forecast_graph(store, rid, history, doc_sizes)
         if req.meta.get("source_progress"):
             # This send carries the fitted page. Count it once in both queue
             # and service estimates. Only receipt satisfies the durable check.
@@ -1148,7 +1206,6 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     if seconds is None:
         budget = None
     else:
-        history = samples(store, identity(worker, store.service_slots, session))
         current = role["kind"] if planning else graph.get(role["attempt"], (role["kind"], ()))[0]
         floors = [history.get(op, {}).get("conservative", 0) for op in [current, *future]]
         waiting = 0
@@ -1164,7 +1221,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             raise ValueError("Earlier work occupies remaining deadline: forecast_miss")
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
-            steps = resources.workload(**session.work, profile=dict(profile, save=0))
+            steps = resources.workload(
+                **session.work, reader_roles=reader_roles, profile=dict(profile, save=0)
+            )
             hold = resources.schedule(steps, store.service_slots, busy=busy).finish
             budget = resources.service_windows(seconds, [floors[0], hold], protected=save)[0]
             if queued:
@@ -1188,7 +1247,14 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             if queued:
                 budget += estimate.intervals[job][1]
         else:
-            windows = resources.service_windows(seconds, floors, protected=save + delay)
+            if doc_sizes and store.service_slots == 1 and not waiting and not all(floors):
+                # Cold serial estimate, in relative input bytes. Include a fixed
+                # instruction/summary allowance and protect the owner and reviewer.
+                keys = [role["attempt"], *(key for key in graph if key != role["attempt"])]
+                weights = [2048 + doc_sizes[key] if key in doc_sizes else 6144 for key in keys]
+            windows = resources.service_windows(
+                seconds, floors, protected=save + delay, weights=weights
+            )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
         return budget
@@ -1200,6 +1266,11 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         remaining_s=seconds,
         remaining_calls=balance,
         mandatory=count,
+        **(
+            {"weights": weights, "floors": floors, "basis": "document bytes for unmeasured roles"}
+            if weights
+            else {}
+        ),
         seconds=budget,
         slot_limit=store.service_slots,
     )

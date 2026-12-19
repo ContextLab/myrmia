@@ -421,6 +421,16 @@ class Client:
             raise ValueError("Unknown submission or legacy run")
         return s.trace()
 
+    def usage(self, key: str, *, rates=None, retokenize=False) -> dict:
+        """Total submission calls, including drafts and retries. Rates are USD per million tokens.
+
+        Optional retokenization sends public replies to the matching loopback model.
+        This estimates visible text separately from generation and framing.
+        """
+        from .usage import summarize
+
+        return summarize(self.trace(key)["events"], rates=rates, retokenize=retokenize)
+
     def original(self, key: str, path: str) -> bytes:
         """Return archived input bytes for a relative name, even after restart."""
         s = submission.load(self._store, key)
@@ -784,23 +794,35 @@ class Client:
         provider: str | None = None,
         source: str = "env",
         tier: int = 3,
+        reasoning: str | None = None,
     ) -> str:
         """Register a model and return its worker ID. Local defaults to Ollama.
 
         Use provider for cloud models, ssh or hf-endpoint. Only local and
         external servers accept endpoint. Use env, keychain or existing for source.
         """
-        return self._change(
-            "workers", model=model, tier=tier, **_destination(endpoint, provider, source)
-        )["id"]
+        with self._store.atomic():
+            wid = self._change(
+                "workers", model=model, tier=tier, **_destination(endpoint, provider, source)
+            )["id"]
+            if reasoning is not None:
+                self._store.set_reasoning(wid, reasoning)
+            return wid
 
     def configure_worker(
-        self, worker: str, *, enabled: bool | None = None, tier: int | None = None
+        self,
+        worker: str,
+        *,
+        enabled: bool | None = None,
+        tier: int | None = None,
+        reasoning: str | None = None,
     ) -> None:
-        """Change enabled status or scheduling tier (1 to 99) without changing identity."""
+        """Change enabled status, tier (1 to 99) or local Qwen4 GGUF submission reasoning."""
         if enabled is not None and type(enabled) is not bool:
             raise TypeError("enabled must be boolean")
         with self._store.atomic():
+            if reasoning is not None:
+                self._store.set_reasoning(worker, reasoning)
             if tier is not None:
                 self._change("tier", id=worker, tier=tier)
             if enabled is not None:

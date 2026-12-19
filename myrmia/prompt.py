@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from collections.abc import Mapping
 from os import PathLike
 
 from . import (
     allocation,
+    project as sources,
     resources,
     board,
     openjev,
@@ -275,6 +277,26 @@ def _complete(
             "direct", reason="short question and complete text fit one reviewed assignment"
         )
         plan = False
+    if (
+        plan
+        and not page
+        and job.files
+        and readers > 1
+        and session.limit is not None
+        and session.limit - session.used <= session.minimum + 1
+        and session.store.service_slots == 1
+        and session.deadline is not None
+    ):
+        # The document hierarchy already defines the required split. A single
+        # spare turn cannot support both inspection and a planning response.
+        session.event(
+            "direct",
+            reason="protect mandatory document tree and review",
+            readers=readers,
+            minimum=session.minimum,
+            available=session.limit - session.used,
+        )
+        plan = False
     if plan and allocation.protect_execution(
         session,
         selected,
@@ -375,6 +397,39 @@ def _complete(
                 session.event("discarded_plan", reason=str(exc))
             if selected_parts:
                 body = proposed
+        if draft.get("instructions") and (not draft["subtasks"] or body.get("subtasks")):
+            # The text route cannot adopt a new artifact request from a planner.
+            suggestions = dict(instructions=draft["instructions"], check=draft.get("check", ""))
+            page_terms = r"(?i)\b(?:web\s*(?:page|site|app)|html|interactive app)\b"
+            try:
+                selected_files = sources.selection(session)
+                sources.child_selection(
+                    session.files,
+                    selected_files,
+                    dict(goal=suggestions["instructions"], check=suggestions["check"]),
+                )
+                for suggestion in suggestions.values():
+                    sources.read_targets(session.files, suggestion, selected_files)
+                incompatible = any(
+                    (
+                        selected_files is not None
+                        and not sources.named(session.files, text, text_only=False)
+                        <= selected_files
+                    )
+                    or allocation.brief(text, session.files)[0] in {"artifact", "binary"}
+                    or resources.page_request(text)
+                    or (re.search(page_terms, text) and not re.search(page_terms, prompt))
+                    for text in suggestions.values()
+                )
+            except ValueError:
+                # Optional hints never add a prerequisite to an accepted job.
+                incompatible = True
+            if incompatible:
+                session.event(
+                    "discarded_suggestion", reason="incompatible with the requested text route"
+                )
+            else:
+                session.event("owner_suggestion", **suggestions)
     if adaptive:
         session.event(
             "page_reservation", minimum=resources.planned_page(), available_calls=max_calls

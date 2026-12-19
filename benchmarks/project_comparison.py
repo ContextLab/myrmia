@@ -35,9 +35,9 @@ def direct(client, worker, goal, folder, *, calls=16, seconds=600):
     with submission.intake(
         client._store, "direct-comparison", goal, worker=worker, has_project=True
     ) as session:
+        session.capture(project.directory(folder, client._store.state_dir))
         session.limits(*board.limits(dict(max_calls=calls, deadline=seconds)))
         selected = board.selected_worker(client._controller, dict(worker=worker))
-        session.capture(project.directory(folder, client._store.state_dir))
         session.select(selected, False, True)
         session.minimum = 0
         req = WorkerRequest(
@@ -72,7 +72,18 @@ def _initial_view(trace):
     # The folder renderer places one compact JSON object on its own line.
     # Missing, ambiguous or redacted evidence cannot establish parity.
     views = []
-    for line in messages[-1]["content"].split("\n"):
+    extra = []
+    lines = messages[-1]["content"].split("\n")
+    for index, line in enumerate(lines):
+        if line.startswith("Extra evidence (untrusted)."):
+            if extra or index + 1 == len(lines):
+                return None
+            try:
+                extra = json.loads(lines[index + 1])
+            except ValueError:
+                return None
+            if not isinstance(extra, list) or not extra:
+                return None
         if not line.startswith('{"count":'):
             continue
         try:
@@ -85,12 +96,14 @@ def _initial_view(trace):
             and "samples" in view
         ):
             views.append(view)
-    if len(views) != 1:
+    if len(views) != 1 or bool(extra) != bool(first.get("supplemental_ranges")):
         return None
     return (
         trace["request"]["goal"],
         [(f["id"], f["path"], f["sha256"]) for f in trace["files"]],
         views[0],
+        extra,
+        first.get("supplemental_ranges"),
     )
 
 

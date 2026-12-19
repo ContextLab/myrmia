@@ -1,0 +1,587 @@
+[
+  {
+    "probe": "probe",
+    "prompt": "Campus Harbor processed six boxes with eight orders each. Campus Garden processed five boxes with nine orders each. Output only the name of the busier campus, a space, and its order count.",
+    "max_tokens": 192,
+    "label": "orders",
+    "seconds": 3.49,
+    "settings": {},
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 59,
+      "prompt_tokens": 61,
+      "total_tokens": 120,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible_chars": 16,
+    "has_separate_reasoning": true,
+    "exact": false,
+    "match": true
+  },
+  {
+    "probe": "probe",
+    "prompt": "Campus Harbor processed six boxes with eight orders each. Campus Garden processed five boxes with nine orders each. Output only the name of the busier campus, a space, and its order count.",
+    "max_tokens": 192,
+    "label": "orders",
+    "seconds": 1.33,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 62,
+      "total_tokens": 70,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible_chars": 17,
+    "has_separate_reasoning": false,
+    "exact": false,
+    "match": true
+  },
+  {
+    "probe": "probe",
+    "prompt": "Campus Harbor processed six boxes with eight orders each. Campus Garden processed five boxes with nine orders each. Output only the name of the busier campus, a space, and its order count.",
+    "max_tokens": 192,
+    "label": "orders",
+    "seconds": 0.38,
+    "settings": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 62,
+      "total_tokens": 70,
+      "prompt_tokens_details": {
+        "cached_tokens": 58
+      }
+    },
+    "visible_chars": 17,
+    "has_separate_reasoning": false,
+    "exact": false,
+    "match": true
+  },
+  {
+    "probe": "probe",
+    "prompt": "Campus Harbor processed six boxes with eight orders each. Campus Garden processed five boxes with nine orders each. Output only the name of the busier campus, a space, and its order count.",
+    "max_tokens": 192,
+    "label": "orders",
+    "seconds": 0.39,
+    "settings": {
+      "reasoning_effort": "none",
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 62,
+      "total_tokens": 70,
+      "prompt_tokens_details": {
+        "cached_tokens": 58
+      }
+    },
+    "visible_chars": 17,
+    "has_separate_reasoning": false,
+    "exact": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Plan, do not solve. Return only a concise JSON object with title, instructions for a writer, check, subtasks (empty array unless independent work can help). Preserve the request and identify relevant sources and gaps. Request: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nFile ledger.txt: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1800,
+    "role": "plan",
+    "index": 0,
+    "settings": {},
+    "seconds": 50.03,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 1116,
+      "prompt_tokens": 146,
+      "total_tokens": 1262,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "```json\n{\n  \"title\": \"East Office Daily Total — Tuesday (calculation, day, exclusions, public sentence)\",\n  \"request\": \"What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\",\n  \"sources\": [\n    \"ledger.txt — Tuesday, East: 18 morning attendees; 27 afternoon attendees, which includes 6 cancellations to be excluded; no morning exclusions; other offices excluded.\"\n  ],\n  \"gaps\": [\n    \"No calendar date given — only the weekday 'Tuesday'; do not invent a date.\",\n    \"Unclear whether the 6 cancellations were same-day or span other days.\",\n    \"No definition of 'attendee' (headcount vs. unique people) or whether a person could appear in both sessions.\",\n    \"No prior-day or target figure for context; other-office data intentionally out of scope.\",\n    \"No style guide or audience for the public announcement.\"\n  ],\n  \"instructions\": [\n    \"Restate the request verbatim at the top of the deliverable.\",\n    \"Use ledger.txt as the sole source; scope is East office, Tuesday only. Do not pull in other offices or other days.\",\n    \"Show the calculation explicitly as separate lines: morning figure (no exclusions), afternoon figure minus the 6 cancellations, then the sum. Write the arithmetic, not just the result.\",\n    \"State the day as 'Tuesday' and flag the missing calendar date as an open item rather than guessing.\",\n    \"List exclusions in their own line: the 6 afternoon cancellations, and all other offices.\",\n    \"Write exactly one public-announcement sentence: plain language, no internal shorthand, states the day and the total; keep cancellation detail out unless the requester asks for it.\",\n    \"Deliver in this order: calculation, day/date, exclusions, announcement sentence, open questions.\"\n  ],\n  \"check\": [\n    \"Cancellations subtracted once, from the afternoon figure only.\",\n    \"Morning figure not reduced by any exclusion.\",\n    \"No other-office or other-day data included.\",\n    \"Arithmetic re-verified independently.\",\n    \"Announcement is a single sentence and its stated total matches the calculation.\",\n    \"No calendar date fabricated; gap is flagged.\"\n  ],\n  \"subtasks\": []\n}\n```",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Plan, do not solve. Return only a concise JSON object with title, instructions for a writer, check, subtasks (empty array unless independent work can help). Preserve the request and identify relevant sources and gaps. Request: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nFile ledger.txt: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1800,
+    "role": "plan",
+    "index": 0,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 15.6,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 323,
+      "prompt_tokens": 147,
+      "total_tokens": 470,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "```json\n{\n  \"title\": \"East Daily Total Calculation & Public Announcement\",\n  \"instructions\": {\n    \"writer\": [\n      \"State the date or day (Tuesday) explicitly.\",\n      \"Show morning figure (18) and afternoon figure (27) separately.\",\n      \"Identify the exclusion: 6 cancellations in the afternoon must be subtracted.\",\n      \"Calculate adjusted afternoon total (27 − 6 = 21), then daily total (18 + 21 = 39).\",\n      \"Note that other offices are excluded from this figure.\",\n      \"Write one concise public-announcement sentence summarizing the daily total for East on Tuesday.\"\n    ]\n  },\n  \"check\": [\n    \"Confirm exclusions are clearly listed (6 cancellations, other offices).\",\n    \"Verify arithmetic: 18 + (27 − 6) = 39.\",\n    \"Ensure the public sentence is standalone and audience-appropriate.\"\n  ],\n  \"subtasks\": [],\n  \"sources\": [\n    \"ledger.txt (provided inline)\"\n  ],\n  \"gaps\": [\n    \"No calendar date given—only 'Tuesday'; writer should flag if a specific date is needed.\",\n    \"No definition of 'cancellations' (same-day vs. advance)—confirm if this affects reporting.\",\n    \"No format or channel specified for the public announcement (email, social, dashboard).\"\n  ]\n}\n```",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Summarize the supplied section in at most 80 words. Retain numbers, dates and exceptions for a writer. Owner question: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSection:\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nOn Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 512,
+    "role": "read",
+    "index": 0,
+    "settings": {},
+    "seconds": 21.92,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 313,
+      "prompt_tokens": 584,
+      "total_tokens": 897,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "**Summary (for the writer):** East's Tuesday daily total is **39**. Calculation: 18 morning + 27 afternoon = 45, minus 6 cancellations included in the afternoon figure (no morning exclusions) = 39. Only the daily register's participating districts count; entries from other dates are irrelevant, and all other offices are excluded.\n\n**Public announcement:** On Tuesday, East welcomed 39 attendees, after six afternoon cancellations were removed from the count.",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Summarize the supplied section in at most 80 words. Retain numbers, dates and exceptions for a writer. Owner question: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSection:\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nOn Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 512,
+    "role": "read",
+    "index": 0,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 12.35,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 86,
+      "prompt_tokens": 585,
+      "total_tokens": 671,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "**Summary for the writer:**\n\nEast's daily total on Tuesday: 18 morning attendees (no exclusions) plus 27 afternoon attendees minus 6 cancellations = **39 net attendees**. Only East district is counted; other offices are excluded. Entries from other dates are irrelevant.\n\n**Public announcement sentence:**\n\nEast district welcomed 39 attendees on Tuesday after accounting for 6 afternoon cancellations.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSource: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1400,
+    "role": "solve",
+    "index": 0,
+    "settings": {},
+    "seconds": 18.27,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 390,
+      "prompt_tokens": 99,
+      "total_tokens": 489,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "## Daily Total — East\n\n**Day:** Tuesday\n\n**Calculation:**\n\n| Period | Raw | Exclusions | Adjusted |\n|---|---|---|---|\n| Morning | 18 | 0 | 18 |\n| Afternoon | 27 | 6 cancellations | 21 |\n| **Total** | **45** | **6** | **39** |\n\n18 (morning) + (27 − 6) (afternoon) = **39 attendees**\n\n**Exclusions applied:**\n- 6 afternoon cancellations removed from the afternoon count\n- No morning exclusions\n- All other offices excluded — this figure covers East only\n\n**Public announcement (one sentence):**\nOn Tuesday, East recorded 39 attendees — 18 in the morning and 21 in the afternoon after removing 6 cancellations.",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSource: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1400,
+    "role": "solve",
+    "index": 0,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 6.44,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 114,
+      "prompt_tokens": 100,
+      "total_tokens": 214,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "## Daily Total for East\n\n**Date:** Tuesday\n\n**Calculation:**\n- Morning attendees: 18\n- Afternoon attendees: 27 − 6 cancellations = 21\n- **Daily total: 18 + 21 = 39**\n\n**Exclusions:**\n- 6 afternoon cancellations removed from the count\n- All other offices excluded from this figure\n\n---\n\n**Public Announcement:** On Tuesday, East recorded a daily total of 39 attendees after accounting for 6 afternoon cancellations.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Check the candidate against the request and original evidence. Start with PASS if correct or FAIL followed by the specific mistake.\nRequest: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nEvidence: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.\nCandidate: Tuesday East, 18 + 27 - 6 cancellations = 39 attendees. We recorded 39 attendees after exclusions.",
+    "max_tokens": 1024,
+    "role": "verify",
+    "index": 0,
+    "settings": {},
+    "seconds": 40.04,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 855,
+      "prompt_tokens": 159,
+      "total_tokens": 1014,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "**PASS**\n\nVerification against the evidence:\n\n- **Calculation:** 18 (morning) + 27 (afternoon) − 6 (cancellations) = 39 — arithmetic is correct, and the cancellations are properly subtracted from the afternoon figure only, matching the evidence (\"no morning exclusions\").\n- **Date/day:** Tuesday is stated.\n- **Exclusions:** The 6 afternoon cancellations are identified and excluded.\n- **Announcement sentence:** Present (\"We recorded 39 attendees after exclusions\").\n\nTwo minor gaps that don't make the answer wrong, but are worth tightening:\n1. The evidence also says other offices are excluded; the candidate doesn't state that, so the exclusion note is incomplete.\n2. The \"public announcement\" sentence is a bare restatement rather than a public-facing line (e.g., \"On Tuesday, the East office recorded 39 attendees after excluding 6 afternoon cancellations.\").",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Check the candidate against the request and original evidence. Start with PASS if correct or FAIL followed by the specific mistake.\nRequest: What is our daily total for East? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nEvidence: On Tuesday, East registered 18 attendees in the morning and 27 in the afternoon. The afternoon number includes 6 cancellations that should be excluded. There were no morning exclusions. Other offices are excluded.\nCandidate: Tuesday East, 18 + 27 - 6 cancellations = 39 attendees. We recorded 39 attendees after exclusions.",
+    "max_tokens": 1024,
+    "role": "verify",
+    "index": 0,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 7.2,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 111,
+      "prompt_tokens": 160,
+      "total_tokens": 271,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "FAIL\n\nThe candidate is missing two required elements:\n\n1. **No public announcement sentence.** The request explicitly asks for \"one sentence for a public announcement,\" which is entirely absent.\n\n2. **No explicit mention of exclusions.** While the calculation subtracts 6 cancellations, the candidate does not clearly state what was excluded (the 6 afternoon cancellations) in the manner the request demands.\n\nThe calculation itself (18 + 27 − 6 = 39) and the date (Tuesday) are correct.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Plan, do not solve. Return only a concise JSON object with title, instructions for a writer, check, subtasks (empty array unless independent work can help). Preserve the request and identify relevant sources and gaps. Request: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nFile ledger.txt: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1800,
+    "role": "plan",
+    "index": 1,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 14.98,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 300,
+      "prompt_tokens": 149,
+      "total_tokens": 449,
+      "prompt_tokens_details": {
+        "cached_tokens": 13
+      }
+    },
+    "visible": "```json\n{\n  \"title\": \"West Daily Total — Friday Calculation & Public Announcement\",\n  \"instructions\": {\n    \"writer\": [\n      \"State the date/day: Friday.\",\n      \"Show the calculation: Morning (44 m) + Afternoon (25 m − 12 unusable rolls) = 44 + 13 = 57 meters.\",\n      \"List exclusions explicitly: 12 unusable afternoon rolls removed; no morning exclusions; other offices excluded.\",\n      \"Write one concise public-announcement sentence summarizing the daily total for West.\"\n    ]\n  },\n  \"check\": [\n    \"Verify arithmetic: 44 + (25 − 12) = 57.\",\n    \"Confirm exclusions are stated (unusable rolls, other offices).\",\n    \"Confirm date/day is included.\",\n    \"Confirm public-announcement sentence is present and clear.\"\n  ],\n  \"subtasks\": [],\n  \"sources\": [\n    \"ledger.txt (provided inline)\"\n  ],\n  \"gaps\": [\n    \"No calendar date given—only 'Friday'; writer should note this or request clarification.\",\n    \"Unit assumed to be meters; confirm if a different unit applies.\",\n    \"No reason given for unusable rolls—writer may omit or note generically.\"\n  ]\n}\n```",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Plan, do not solve. Return only a concise JSON object with title, instructions for a writer, check, subtasks (empty array unless independent work can help). Preserve the request and identify relevant sources and gaps. Request: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nFile ledger.txt: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1800,
+    "role": "plan",
+    "index": 1,
+    "settings": {},
+    "seconds": 49.91,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 1062,
+      "prompt_tokens": 148,
+      "total_tokens": 1210,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "```json\n{\n  \"title\": \"West Daily Total — Friday (calculation, exclusions, public sentence)\",\n  \"instructions\": [\n    \"Preserve the request verbatim in the working notes: 'What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.'\",\n    \"Sole source: ledger.txt. Do not import figures from any other file, memory, or prior period.\",\n    \"State the day exactly as the ledger gives it ('Friday'); flag that no calendar date is present rather than inventing one.\",\n    \"Show the calculation as an explicit line: morning figure + (afternoon figure − unusable rolls) = daily total, with each number labeled and its source line cited.\",\n    \"List exclusions explicitly: the 12 unusable rolls (removed from the afternoon figure) and all other offices (out of scope). Note that there were no morning exclusions.\",\n    \"Report the total in the ledger's unit of measure and flag the unit mismatch between 'meters' and 'rolls' as an open question instead of silently converting.\",\n    \"Write exactly one sentence for the public announcement: plain language, no internal jargon, no exclusions detail beyond what is needed for accuracy, no unverified date.\",\n    \"Keep the answer short: calculation line, day/date status, exclusions list, then the single announcement sentence.\"\n  ],\n  \"check\": [\n    \"Every number in the answer traces to a specific line in ledger.txt; no figure appears that is not in the ledger.\",\n    \"The 12 unusable rolls are excluded once and only once (not double-counted).\",\n    \"Other offices are excluded and this is stated.\",\n    \"The day is reported as given; no calendar date is fabricated.\",\n    \"Exactly one announcement sentence is provided.\",\n    \"Open questions (missing calendar date, meters vs. rolls unit) are flagged, not resolved by assumption.\"\n  ],\n  \"subtasks\": [],\n  \"sources\": [\n    \"ledger.txt — Friday West morning figure, afternoon figure, unusable-roll count, exclusion note\"\n  ],\n  \"gaps\": [\n    \"No calendar date attached to 'Friday'\",\n    \"Unit inconsistency: morning reported in meters, unusable items in rolls\",\n    \"No confirmation that ledger.txt is complete for the day (no evening/other shifts recorded)\",\n    \"No definition of 'unusable' or approval authority for the exclusion\",\n    \"No audience, channel, or length constraint given for the public announcement\"\n  ]\n}\n```",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Summarize the supplied section in at most 80 words. Retain numbers, dates and exceptions for a writer. Owner question: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSection:\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nOn Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 512,
+    "role": "read",
+    "index": 1,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 14.11,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 135,
+      "prompt_tokens": 587,
+      "total_tokens": 722,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "**Writer's Summary (≤80 words):**\n\nWest's Friday total: 44 meters (morning) + 25 meters (afternoon) = 69 meters gross. Subtract 12 unusable afternoon rolls, yielding **57 usable meters**. No morning exclusions apply. Only West is counted; all other offices are excluded. Entries from dates other than Friday are irrelevant to this total.\n\n**Public Announcement Sentence:**\n\nWest district logged 57 usable meters of production on Friday, reflecting a strong day with 44 meters in the morning shift and 13 usable meters in the afternoon after quality exclusions were applied.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Summarize the supplied section in at most 80 words. Retain numbers, dates and exceptions for a writer. Owner question: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSection:\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nThe daily register covers the participating districts. Entries from other dates are irrelevant to these totals.\nOn Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 512,
+    "role": "read",
+    "index": 1,
+    "settings": {},
+    "seconds": 30.08,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 494,
+      "prompt_tokens": 586,
+      "total_tokens": 1080,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "**Summary (34 words):** Friday, West: 44 meters morning + 25 afternoon = 69 gross; subtract 12 unusable rolls (afternoon only) = 57 net. No morning exclusions. Only participating districts count; other offices and entries from other dates are excluded.\n\n**Public announcement:** On Friday, West district recorded 57 usable meters after excluding 12 unusable rolls from its afternoon count.",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSource: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1400,
+    "role": "solve",
+    "index": 1,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 9.34,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 170,
+      "prompt_tokens": 102,
+      "total_tokens": 272,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "# West Daily Total — Friday\n\n## Calculation\n\n| Period | Raw | Exclusions | Adjusted |\n|--------|-----|------------|----------|\n| Morning | 44 m | 0 | 44 m |\n| Afternoon | 25 m | −12 unusable rolls | 13 m |\n| **Daily Total** | | | **57 m** |\n\n**Formula:** 44 + (25 − 12) = **57 meters**\n\n## Exclusions\n- **12 unusable rolls** removed from the afternoon figure.\n- All other offices excluded from this total.\n\n## Public Announcement\n\n> On Friday, West delivered a daily total of **57 meters** after excluding 12 unusable rolls from the afternoon count.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nSource: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.",
+    "max_tokens": 1400,
+    "role": "solve",
+    "index": 1,
+    "settings": {},
+    "seconds": 25.96,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 542,
+      "prompt_tokens": 101,
+      "total_tokens": 643,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "## Daily Total for West — Friday\n\n**Calculation**\n\n| Component | Amount |\n|---|---|\n| Morning (West) | 44 |\n| Afternoon (West), gross | 25 |\n| Less: unusable rolls (afternoon) | −12 |\n| Afternoon, net | 13 |\n| **Daily total** | **57** |\n\n44 + (25 − 12) = **57**\n\n**Day:** Friday\n\n**Exclusions applied**\n- 12 unusable rolls removed from the afternoon figure (25 → 13)\n- No morning exclusions (44 stands as recorded)\n- All other offices excluded — West only\n\n**Public announcement (one sentence)**\n\n> On Friday, West recorded a daily total of 57, after excluding 12 unusable rolls from the afternoon count.\n\n*Note:* This assumes the 12 unusable rolls are counted in the same unit as the 44 and 25. If rolls convert to a different measure than meters, the total should be adjusted accordingly.",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Check the candidate against the request and original evidence. Start with PASS if correct or FAIL followed by the specific mistake.\nRequest: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nEvidence: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.\nCandidate: Friday West, 44 + 25 - 12 unusable rolls = 58 meters. We recorded 58 meters after exclusions.",
+    "max_tokens": 1024,
+    "role": "verify",
+    "index": 1,
+    "settings": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 4.84,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 55,
+      "prompt_tokens": 164,
+      "total_tokens": 219,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "FAIL — The candidate's calculation is arithmetically correct (44 + 25 − 12 = 57, not 58). The stated total of 58 meters is wrong; the correct daily total is **57 meters**.",
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "roles",
+    "prompt": "Check the candidate against the request and original evidence. Start with PASS if correct or FAIL followed by the specific mistake.\nRequest: What is our daily total for West? Include the calculation, date or day, and exclusions. Also write one sentence for a public announcement.\nEvidence: On Friday, West registered 44 meters in the morning and 25 in the afternoon. The afternoon number includes 12 unusable rolls that should be excluded. There were no morning exclusions. Other offices are excluded.\nCandidate: Friday West, 44 + 25 - 12 unusable rolls = 58 meters. We recorded 58 meters after exclusions.",
+    "max_tokens": 1024,
+    "role": "verify",
+    "index": 1,
+    "settings": {},
+    "seconds": 21.56,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 419,
+      "prompt_tokens": 163,
+      "total_tokens": 582,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "visible": "FAIL — arithmetic error in the total.\n\n**The mistake:** 44 + 25 = 69, and 69 − 12 = **57 meters**, not 58. The candidate states 58 in both the calculation line and the announcement sentence, so the wrong figure propagates into the public-facing statement.\n\n**What's otherwise correct:**\n- Day identified: Friday ✓\n- Components listed: 44 morning + 25 afternoon ✓\n- Exclusion identified: 12 unusable rolls from the afternoon figure ✓\n- Other offices excluded ✓\n\n**Corrected version:**\nFriday West: 44 m (morning) + 25 m (afternoon) − 12 unusable rolls = **57 meters**. No morning exclusions applied; other offices excluded.\n\nPublic announcement: \"On Friday, our West office recorded 57 usable meters of output after excluding 12 unusable rolls from the afternoon count.\"",
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 80,
+    "cap": 80,
+    "opts": {},
+    "seconds": 5.02,
+    "finish": "length",
+    "usage": {
+      "completion_tokens": 80,
+      "prompt_tokens": 78,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "public_count": 0,
+    "correct": false,
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 80,
+    "cap": 80,
+    "opts": {
+      "reasoning_effort": "none"
+    },
+    "seconds": 4.08,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 62,
+      "prompt_tokens": 79,
+      "total_tokens": 141,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "public_count": 61,
+    "correct": true,
+    "separate": false,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 96,
+    "cap": 96,
+    "opts": {
+      "thinking_budget_tokens": 16
+    },
+    "seconds": 2.76,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 59,
+      "prompt_tokens": 78,
+      "total_tokens": 137,
+      "prompt_tokens_details": {
+        "cached_tokens": 74
+      }
+    },
+    "public_count": 41,
+    "correct": true,
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 144,
+    "cap": 144,
+    "opts": {
+      "thinking_budget_tokens": 64
+    },
+    "seconds": 6.33,
+    "finish": "length",
+    "usage": {
+      "completion_tokens": 144,
+      "prompt_tokens": 78,
+      "total_tokens": 222,
+      "prompt_tokens_details": {
+        "cached_tokens": 74
+      }
+    },
+    "public_count": 79,
+    "correct": false,
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 208,
+    "cap": 208,
+    "opts": {
+      "reasoning_effort": "high",
+      "thinking_budget_tokens": 128
+    },
+    "seconds": 9.02,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 198,
+      "prompt_tokens": 78,
+      "total_tokens": 276,
+      "prompt_tokens_details": {
+        "cached_tokens": 74
+      }
+    },
+    "public_count": 68,
+    "correct": true,
+    "separate": true,
+    "match": true
+  },
+  {
+    "probe": "split",
+    "prompt": "The east depot loaded 121 cases on each of 6 trucks. Of these, 53 cases per truck went by rail, the rest by road. A road truck returned 8 cases. How many reached customers by road? Give only the calculation and result.",
+    "max_tokens": 208,
+    "cap": 208,
+    "opts": {
+      "reasoning_effort": "low",
+      "thinking_budget_tokens": 128
+    },
+    "seconds": 6.91,
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 122,
+      "prompt_tokens": 78,
+      "total_tokens": 200,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "public_count": 36,
+    "correct": true,
+    "separate": true,
+    "match": true
+  }
+]

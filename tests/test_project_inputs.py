@@ -1492,6 +1492,7 @@ with Client(sys.argv[1]) as client:
         self.post.side_effect = send
         for run in runs:
             self.assertEqual(run.wait(5).status, "completed")
+            self.assertEqual(self.client.usage(run.id)["estimated_usd"], 0)
         self.assertEqual(overlaps, [])
         self.assertEqual(self.post.call_count, 4)
         self.post.side_effect = [reply("OK")]

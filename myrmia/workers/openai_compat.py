@@ -22,6 +22,48 @@ from .base import Worker, WorkerResult
 from . import anthropic
 
 
+REASONING = {"none": 0, "low": 256, "medium": 1024, "high": 2048}
+
+
+def inline_thinking(text):
+    return isinstance(text, str) and bool(re.search(r"</?think>", text, re.I))
+
+
+def _generation(payload, key, target, room, level, role):
+    """The server counts reasoning, text and delimiters in a single ceiling."""
+    chosen = ("medium" if role == "verify" else "none") if level == "auto" else level
+    visible = min(target, room)
+    thinking = min(REASONING[chosen], max(0, room - visible - 8))
+    if thinking:
+        payload["thinking_budget_tokens"] = thinking
+        if level == "auto":
+            payload.pop("reasoning_effort", None)
+        else:
+            payload["reasoning_effort"] = level
+    else:
+        payload.pop("thinking_budget_tokens", None)
+        payload["reasoning_effort"] = "none"
+    payload[key] = visible + thinking + (8 if thinking else 0)
+    return dict(
+        setting=level,
+        requested_response=target,
+        response_target=visible,
+        reasoning_limit=thinking,
+        combined_limit=payload[key],
+    )
+
+
+def local_qwen_gguf(endpoint, model, provider):
+    """Match local OpenAI-compatible GGUF service IDs independently of port and directory."""
+    return bool(
+        not provider
+        and re.fullmatch(
+            r"http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?/v1/?", endpoint or "", re.I
+        )
+        and re.fullmatch(r"qwen4[-_.][^/]+\.gguf", (model or "").rsplit("/", 1)[-1], re.I)
+    )
+
+
 def _request_bytes(messages, payload):
     # HTTP escape sequences disappear before chat templating. Charge the
     # UTF-8 content once, keeping role, tool fields and framing overhead.
@@ -388,6 +430,8 @@ class OpenAICompatWorker(Worker):
         ) and self.model.lower().startswith(("qwen3:", "qwen3.5:", "qwen3.8:", "qwen4:")):
             # Ollama can otherwise spend a short test or review entirely on thinking.
             payload["reasoning_effort"] = "none"
+        role = request.meta.get("submission_role")
+        tunable = role and local_qwen_gguf(self.endpoint, self.model, self.provider)
         if use_tools:
             payload["tools"] = FILE_TOOLS
             payload["tool_choice"] = "auto"
@@ -432,6 +476,23 @@ class OpenAICompatWorker(Worker):
                     rendered = budget.check(messages, token_limit, evidence_tokens)
                 except (ValueError, OSError) as exc:
                     return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
+            generation = {}
+            if tunable and (budget or project_window):
+                room = getattr(budget, "output_room", token_limit) if budget else remaining_output
+                generation = _generation(
+                    payload,
+                    output_key,
+                    token_limit,
+                    room,
+                    request.meta.get("reasoning", "auto"),
+                    role,
+                )
+                if budget and request.meta.get("section"):
+                    # Paragraph breaks are common before the public answer.
+                    if generation["reasoning_limit"]:
+                        payload.pop("stop", None)
+                    else:
+                        payload["stop"] = ["\n\n"]
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)
@@ -441,6 +502,7 @@ class OpenAICompatWorker(Worker):
                 left = time_left()
                 if left is not None:
                     wait = min(wait, left)
+            overall_wait = wait
             if queue := request.meta.get("queue"):
                 queue_window = queue()
                 if queue_window is not None:
@@ -464,14 +526,14 @@ class OpenAICompatWorker(Worker):
                                 error="Active context shrank before dispatch",
                                 meta={"retryable": False},
                             )
-                    remaining = min(
-                        wait - (time.monotonic() - queued),
-                        request.timeout_s - (time.monotonic() - started),
-                    )
+                    # The queue share limits acquisition. Recalculate service
+                    # after queueing, then charge any wait for admission against it.
+                    cutoff = min(queued + overall_wait, started + request.timeout_s)
                     if allowance := request.meta.get("allowance"):
+                        assigned_at = time.monotonic()
                         share = allowance()
                         if share is not None:
-                            remaining = min(remaining, share)
+                            cutoff = min(cutoff, assigned_at + share)
                     with request.meta.get("admission", nullcontext)():
                         if not request.meta.get("current_inputs", lambda: True)():
                             if record:
@@ -487,7 +549,7 @@ class OpenAICompatWorker(Worker):
                                 error="Worker changed or disabled while queued",
                                 meta={"retryable": False},
                             )
-                        cutoff = time.monotonic() + remaining
+                        remaining = cutoff - time.monotonic()
                         if (
                             remaining <= 0
                             or stopped()
@@ -529,6 +591,7 @@ class OpenAICompatWorker(Worker):
                                 timeout_s=remaining,
                                 queue_s=time.monotonic() - queued,
                                 reservation=token,
+                                **({"generation": generation} if generation else {}),
                             )
                     calls += 1
                     rounds += 1
@@ -551,8 +614,10 @@ class OpenAICompatWorker(Worker):
                                 time_left,
                                 stopped,
                                 cancelled,
+                                blocked=request.meta.get("blocked_before_post"),
                             )
                         except NotSent as exc:
+                            service = None
                             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
                         complete = (
                             bool(
@@ -576,8 +641,8 @@ class OpenAICompatWorker(Worker):
                     finally:
                         if active:
                             active(None)
-                        if timing := request.meta.get("timing"):
-                            timing(time.monotonic() - service, complete)
+                        if service is not None and (timing := request.meta.get("timing")):
+                            timing(time.monotonic() - service, complete, cid)
             except TimeoutError as exc:
                 if record:
                     record("transport_error", call=cid, error="TimeoutError")
@@ -725,6 +790,11 @@ class OpenAICompatWorker(Worker):
                 if record:
                     record("malformed", call=cid)
                 return WorkerResult(ok=False, error=f"malformed response: {exc}", latency_s=latency)
+            # A server without a parser can send private reasoning inline.
+            # Never forward an ambiguous block to another role or a saved answer.
+            inline = tunable and inline_thinking(msg.get("content"))
+            if inline:
+                msg = {"content": None}
             if record:
                 record(
                     "receive",
@@ -732,11 +802,20 @@ class OpenAICompatWorker(Worker):
                     model=data.get("model"),
                     finish=finish,
                     native_finish=data.get("native_finish"),
-                    usage=data.get("usage"),
+                    usage=_visible(data.get("usage")),
+                    separate_reasoning=bool(
+                        inline or msg.get("reasoning_content") or msg.get("reasoning")
+                    ),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
                 )
 
+            if inline:
+                return WorkerResult(
+                    ok=False,
+                    error="Local server returned inline reasoning. Enable separate reasoning fields or turn reasoning off.",
+                    meta={"retryable": False},
+                )
             if not request.meta.get("current_inputs", lambda: True)():
                 return WorkerResult(
                     ok=False,
@@ -972,12 +1051,12 @@ class OpenAICompatWorker(Worker):
                 return WorkerResult(
                     ok=False,
                     error=f"tool call after {rounds} round(s) without completion: "
-                    + json.dumps(tool_calls)[:500],
+                    + json.dumps(_visible(tool_calls))[:500],
                     latency_s=round(time.monotonic() - started, 3),
                 )
 
             group_start = len(messages)
-            messages.append(msg)
+            messages.append(_visible(msg) if tunable else msg)
             for tc in tool_calls:
                 if operation_stopped():
                     return WorkerResult(

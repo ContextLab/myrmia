@@ -89,7 +89,9 @@ def local_worker(row):
     ):
         return False
     try:
-        local_endpoint(row["endpoint"] or "")
+        local_endpoint(
+            row["endpoint"] or ("" if row.get("provider") else resources.DEFAULT_ENDPOINT)
+        )
         return True
     except ValueError:
         return False
@@ -386,6 +388,8 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                     "A shared document digest cannot isolate child file selections. Use a project folder for independent selections."
                 )
         if preview:
+            if session:
+                allocation.document_roles(session, tree["tasks"] if tree else [])
             estimate = documents.estimate(tree, len(subtasks), body.get("mode") == "exact")
             if resources.html_output(reply_name):
                 estimate["minimum"] += 1
@@ -476,6 +480,7 @@ def draft(controller, body, *, directory=None):
         "draft",
         goal,
         worker=body.get("worker"),
+        draft_id=body.get("draft_id"),
         mode=body.get("mode"),
         instructions=body.get("instructions"),
         subtasks=body.get("subtasks"),

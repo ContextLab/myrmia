@@ -68,7 +68,9 @@ class DocumentOptions:
 
 def context(worker):
     """Prefer the active server window. An advertised model maximum can be much larger."""
-    endpoint = (worker.get("endpoint") or "").replace("http://localhost:", "http://127.0.0.1:")
+    from . import resources
+
+    endpoint = resources.endpoint(worker)
     from .submission import current
     from .admission import metadata
 

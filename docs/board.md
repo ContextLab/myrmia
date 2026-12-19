@@ -106,7 +106,7 @@ Open the submission history and choose **Jump to a task, call or result**. Inspe
 
 ## Read long documents
 
-Under **New run**, add up to 12 MB of UTF-8 text. Convert PDFs and other formats to plain text first. Myrmia [splits long files](document-processing.md) into overlapping sections and combines the summaries in stages. The board warns if the estimate exceeds your call limit.
+Under **New run**, add up to 12 MB of UTF-8 text with **Text files**. For notebook cells or optional PDF text extraction use [a project folder](prompt.md#give-it-a-project-folder). For section-by-section reading, supply plain text. Myrmia [splits long files](document-processing.md) into overlapping sections and combines the summaries in stages. The board warns if the estimate exceeds your call limit.
 
 The project board shows each active reading job. Select its title to open the run board. **Document processing** counts completed sections and merges for each file. Expand a file to open a task and download its summary. For more than one file, **Collection summary** shows the merges that combine them. In Activity, choose **Read source** or **Read summary** to see what a worker consulted. Compare important claims with the originals. The [document walkthrough](harness.md#document-harness) explains how the stages fit together.
 

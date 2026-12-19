@@ -10,6 +10,8 @@ import stat
 import unicodedata
 from pathlib import Path
 
+from . import source_views
+
 MAX_BYTES = 64_000_000
 MAX_FILES = 4096
 PAGE = 1024
@@ -91,6 +93,8 @@ def snapshot(root, items):
 
 
 def read(root, entry):
+    if entry.get("derived"):
+        return source_views.read_view(root, entry)
     data = (root / str(entry["id"])).read_bytes()
     if hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise ValueError("The archived input has changed")
@@ -118,7 +122,7 @@ def listing(entries, start=0, prefix="", room=1100):
     for f in entries[start:]:
         if not f["path"].startswith(prefix):
             continue
-        row = [f["id"], f["path"], f["size"], "text" if f["text"] else "binary"]
+        row = [f["id"], f["path"], f["size"], f.get("kind") or ("text" if f["text"] else "binary")]
         if rows and len(compact(rows + [row]).encode()) > room:
             return dict(files=rows, next=f["id"])
         rows.append(row)
@@ -246,27 +250,40 @@ def without_exclusions(text):
     )
 
 
-def require_inputs(entries, text, selected):
-    """Check direct reading instructions without making the named file exclusive."""
+_READ_ACTION = r"read|consult|inspect|summari[sz]e|analy[sz]e"
+
+
+_READ_PREFIX = rf"(?i)^(?:first\s+)?(?:(?:{_READ_ACTION})\s+(?:only\s+)?(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
+
+
+def _read_lead(part):
     from . import resources
 
-    action = r"read|consult|inspect|summari[sz]e|analy[sz]e"
+    return resources.lead(
+        re.sub(r"(?i)^(?:(?:also|separately|finally|then)\s+)+", "", part.strip())
+    )
+
+
+_READ_SEPARATOR = r"(?i)(,\s*(?:and\s+)?(?:then\s+)?|\band\s+(?:then\s+)?|\bthen\s+)"
+
+
+def _starts_with_name(rest, paths):
+    return max(
+        (p for p in paths if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"),
+        key=len,
+        default=None,
+    )
+
+
+def require_inputs(entries, text, selected):
+    """Check direct reading instructions without making the named file exclusive."""
     # Resolve names from the manifest first, including extensionless files.
     paths = {f["path"].casefold(): f.get("id", i) for i, f in enumerate(entries)}
     required = set()
-    prefix = rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:only\s+)?(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
 
     def target(rest):
         rest = rest.strip(" '\"`").casefold()
-        path = max(
-            (
-                p
-                for p in paths
-                if rest.startswith(p) and rest[len(p) : len(p) + 1] in " ,:;!?\t'\"`"
-            ),
-            key=len,
-            default=None,
-        )
+        path = _starts_with_name(rest, paths)
         if path:
             if selected and paths[path] not in selected:
                 if any(not f["text"] and f["path"].casefold() == path for f in entries):
@@ -289,40 +306,57 @@ def require_inputs(entries, text, selected):
     for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
         # Consume coordinated file lists before splitting off other actions.
         reading = False
-        for part in re.split(r"(?i),\s*(?:and\s+)?|\band\s+|\bthen\s+", sentence):
-            part = resources.lead(
-                re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", part.strip())
-            )
-            if match := re.match(prefix, part):
+        for part in re.split(_READ_SEPARATOR, sentence)[::2]:
+            part = _read_lead(part)
+            if match := re.match(_READ_PREFIX, part):
                 reading = target(part[match.end() :])
             elif reading:
                 reading = target(part)
     return required
 
 
+_BYTE_POSITIONS = r"\bbyte offsets?\s+(\d+(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)\d+)*)"
+
+
+def read_clauses(text, entries):
+    """Attach positions to the preceding list until a distinct read starts."""
+    for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
+        # Do not split the comma or conjunction between two positions.
+        pieces = re.split(_READ_SEPARATOR, sentence)
+        clause = pieces[0]
+        for delimiter, part in zip(pieces[1::2], pieces[2::2]):
+            lead = _read_lead(part)
+            if re.match(_READ_PREFIX, lead):
+                yield clause
+                clause = lead
+            elif re.search(_BYTE_POSITIONS + r"\s*$", clause, re.I) and (
+                not re.match(r"\d+(?=\s|$)", part)
+                or _starts_with_name(part.casefold(), (f["path"].casefold() for f in entries))
+            ):
+                yield clause
+                # Reuse the normal manifest resolver for a coordinated
+                # filename, including paths with spaces and no extension.
+                clause = "Read " + lead
+            else:
+                clause += delimiter + part
+        yield clause
+
+
 def read_targets(entries, text, selected):
     """Explicit read requirements, independent of the estimated handoff size."""
     targets = {}
-    for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
-        # A shared offset can follow a file list. A new filename after an
-        # offset starts its own instruction, even when it shares the verb.
-        sentence = re.sub(
-            r"(?i)(\bbyte offset\s+\d+)\s*(?:,\s*|\s+and\s+)(?=[\w./-]+\s+at\s+byte offset|(?:[\w.-]+/)*[\w.-]+\.[a-z])",
-            r"\1; Read ",
-            sentence,
-        )
-        for part in re.split(r"(?i);|\band\s+(?=read\b)", sentence):
-            files = require_inputs(entries, part.strip(), selected)
-            positions = re.findall(
-                r"(?i)\bbyte offsets?\s+(\d+(?:(?:,\s*(?:and )?| and )\d+)*)", part
-            )
-            offsets = {int(n) for item in positions for n in re.findall(r"\d+", item)}
-            if offsets and not files and selected and re.search(r"(?i)\bread\b", part):
-                files = selected
-            for i in files:
-                if offsets and max(offsets) >= entries[i]["size"]:
-                    raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
-                targets.setdefault(i, set()).update(offsets)
+    for part in read_clauses(text, entries):
+        files = require_inputs(entries, part.strip(), selected)
+        positions = re.findall(_BYTE_POSITIONS, part, re.I)
+        offsets = {int(n) for item in positions for n in re.findall(r"\d+", item)}
+        if offsets and not files and selected and re.search(r"(?i)\bread\b", part):
+            files = selected
+        for i in files:
+            if offsets and entries[i].get("derived"):
+                raise ValueError("Raw PDF byte positions cannot be inferred from extracted text.")
+            if offsets and max(offsets) >= entries[i]["size"]:
+                raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
+            targets.setdefault(i, set()).update(offsets)
     return targets
 
 
@@ -442,6 +476,33 @@ def selection(session, proposal=None, *, task=None):
     return chosen
 
 
+def range_key(result):
+    """A source-only notebook view has its own byte positions, independent of JSON."""
+    return (result["id"], "cells") if result.get("cells") else result["id"]
+
+
+def requires_notebook_json(instructions, entries, file):
+    """Stored outputs and notebook metadata cannot be read from cell source."""
+    return any(
+        re.search(
+            r"(?i)\b(?:(?:raw|original|notebook) (?:json|bytes?|file|notebook)|"
+            r"(?:stored|saved|cell|notebook) outputs?|execution[ _-]counts?|"
+            r"outputs?|metadata|byte offsets?|bytes?\s+\d+)\b",
+            re.sub(
+                r"(?im)(^|[.!?;]\s+|\band\s+)(?:please\s+)?"
+                r"(?:output\s+(?=only\b|as\b|a\b|an\b|one\b|json\b)|"
+                r"(?:return|provide|use|give)\s+(?:only\s+)?(?:json|plain text|csv|markdown)\s+output(?:\s+only)?$)",
+                " ",
+                field.strip(),
+            ),
+        )
+        for instruction in instructions
+        if instruction
+        for field in read_clauses(instruction, entries)
+        if not (ids := named(entries, field, text_only=False)) or file in ids
+    )
+
+
 def uncovered(ranges, file, start, end):
     """Subtract the bytes delivered to this recipient from its missing ranges."""
     remaining = []
@@ -495,7 +556,16 @@ def command(session, role, obj, selected):
             raise ValueError("File outside the requested source selection")
         if not entry["text"]:
             return dict(binary=True, path=entry["path"], size=entry["size"], unsupported=True)
-        raw = read(session.root, entry)
+        meta = {}
+        if obj.get("cells"):
+            if not entry.get("view") or entry.get("derived"):
+                raise ValueError("No notebook source view available")
+            meta = dict(cells=True, view=entry["view"]["kind"])
+            raw = source_views.read_view(session.root, entry)
+        else:
+            if entry.get("derived"):
+                meta = dict(view=entry["kind"])
+            raw = read(session.root, entry)
         if "outline" in obj:
             start, end = obj.get("start", 0), obj.get("end", len(raw))
             if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(raw):
@@ -505,7 +575,7 @@ def command(session, role, obj, selected):
                 [n, min(n + step, end), page(raw, n, min(54, end - n))["text"]]
                 for n in range(start, end, step)
             ]
-            return dict(id=i, ranges=spans, columns=["start", "end", "preview"])
+            return dict(id=i, **meta, ranges=spans, columns=["start", "end", "preview"])
         start = obj.get("offset", 0)
         if type(start) is not int or not 0 <= start <= len(raw):
             raise ValueError("Invalid offset")
@@ -515,7 +585,7 @@ def command(session, role, obj, selected):
             start = raw.find(obj["find"].encode(), start)
             if start < 0:
                 return dict(id=i, found=False)
-        return dict(id=i, path=entry["path"], **page(raw, start))
+        return dict(id=i, path=entry["path"], **meta, **page(raw, start))
     if "note" in obj:
         note = obj["note"]
         if not isinstance(note, str) or not note.strip() or len(note.encode()) > 768:

@@ -703,6 +703,11 @@ class Controller:
         patch_only = automatic and bool(layout.get("functions"))
         if layout.get("functions") and baseline:
             baseline = webplan.shell(baseline)
+        # Linked repairs get their actual window and source evidence in Submission.attach.
+        # Keep the review separate so it cannot displace a user constraint or a required read.
+        feedback = ""
+        if extra_prompt and not doc and self.store.has_submission(run["id"]):
+            feedback, extra_prompt = extra_prompt, ""
         prepared = (
             paged.prepare(self.store, task, worker_row, notes, extra_prompt)
             if task.get("paged")
@@ -934,6 +939,8 @@ class Controller:
                 "write_required": req_write,
             },
         )
+        if feedback:
+            req.meta["repair_feedback"] = feedback
         if prepared:
             req.scan = pages.scanner(self.store, run["id"], attempt_id)
             req.meta.update(
@@ -966,6 +973,12 @@ class Controller:
 
         attempt = self.store.get_attempt(attempt_id)
         try:
+            if attempt and worker_row["kind"] == "openai" and (req.lookup or req.scan):
+                req.meta["lookups"] = self.store.offer_lookups(
+                    attempt_id,
+                    attempt["run_id"],
+                    1 if req.meta.get("section") else 3,
+                )
             if attempt:
                 submission.prepare(req, self.store, attempt, worker_row)
             worker = worker_from_row(worker_row, self.scripted_responders)
@@ -1001,20 +1014,23 @@ class Controller:
                 lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
                 discovery=req.meta.get("source_progress"),
             )
-            if req.lookup or req.scan:
-                req.meta["lookups"] = self.store.offer_lookups(
-                    attempt_id,
-                    attempt["run_id"],
-                    1 if req.meta.get("section") else 3,
-                )
-            elif req.meta.get("exchange"):
+            if not (req.lookup or req.scan) and req.meta.get("exchange"):
                 # Unlike an advertised document lookup, a project operation
                 # competes on demand. next_round checks and charges atomically.
-                spare = self.store.document_spare_calls(attempt["run_id"])
+                spare = self.store.document_spare_calls(attempt["run_id"], attempt["task_id"])
                 limit = req.meta["max_tool_rounds"] - 1
                 req.meta["lookups"] = limit if spare is None else min(limit, spare)
             if attempt:
-                req.meta["stopped"] = lambda: self._closed(attempt["run_id"], attempt["task_id"])
+                rid = attempt["run_id"]
+                document = req.meta.get("section") and self.store.has_submission(rid)
+                if document:
+                    # The slot is active while the request is still serializing.
+                    # Check again at the final send gate, never during the reply.
+                    req.meta["blocked_before_post"] = lambda: self.store.stopped_document(rid)
+                req.meta["stopped"] = lambda: (
+                    self._closed(rid, attempt["task_id"])
+                    or bool(document and self.store.stopped_document(rid, attempt_id))
+                )
                 if "slot" not in req.meta:
                     req.meta["slot"] = lambda timeout, stopped: self.transport_slot(
                         worker_row, timeout, stopped
@@ -1677,7 +1693,11 @@ class Controller:
                 dict(
                     passed=passed if checked else None,
                     verdict=verdict,
-                    evidence=evidence[:2000],
+                    # A retried repair uses this review. Fit it at dispatch against
+                    # the recipient's window, just like the first repair.
+                    evidence=evidence
+                    if passed is False and self.store.has_submission(rid)
+                    else evidence[:2000],
                     attempt=attempt,
                     files=paths,
                     browser=page and not regression and not integration,
@@ -1905,7 +1925,7 @@ class Controller:
                 f"REQUEST: {task['goal']}\nCRITERIA: {criterion}\n"
                 f"ANSWER:\n{bodies}"
             )
-            prompt += "\nCheck calculations, facts and format. Start your reply with PASS if correct or FAIL followed by the specific mistake."
+            prompt += "\nCheck facts, calculations and format. Start with plain PASS or FAIL. Give brief evidence or a specific correction."
         if not task.get("paged") and self.store.has_submission(run["id"]):
             from . import project, submission
 
@@ -2148,7 +2168,7 @@ class Controller:
             instruction = "Check failed. Repair the output. "
             if self.store.has_submission(run["id"]):
                 instruction += "Keep all requested details. Check this feedback against the original request and evidence before using it. "
-            self.store.set_task_status(tid, st.TASK_REPAIR, instruction + evidence[:1000])
+            self.store.set_task_status(tid, st.TASK_REPAIR, instruction + evidence)
         else:
             self._block(
                 task, run, f"Acceptance check failed after {repairs} repairs. {evidence[:500]}"
@@ -2176,7 +2196,7 @@ class Controller:
                     ),
                     "",
                 )
-                feedback = f"Original review: {finding[:1000]}"
+                feedback = f"Original review: {finding}"
                 if task.get("reply_name") == webplan.MODULE and task["parent_id"]:
                     parent = self.store.get_task(task["parent_id"])
                     plan = json.loads(parent.get("page_plan") or "{}")
@@ -2261,6 +2281,11 @@ class Controller:
                         or self.store.get_task(tid)["status"] != task["status"]
                     ):
                         continue
+                    if task.get("document") and self.store.has_submission(rid):
+                        if failed := self.store.stopped_document(rid):
+                            self._block(task, run, "Required document work stopped at " + failed)
+                            progressed = True
+                            continue
                     children = self.store.list_tasks(parent_id=tid)
                     if task.get("digest"):
                         digest = self.store.get_task(task["digest"])

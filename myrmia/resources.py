@@ -154,23 +154,49 @@ def allocate(seconds, floors, *, protected=0):
     return [floor + spare / len(floors) for floor in floors]
 
 
-def service_windows(seconds, estimates, *, protected):
+def service_windows(seconds, estimates, *, protected, weights=None):
     """Share spare time only among operations without a supported estimate."""
     if all(estimates):
         return allocate(seconds, estimates, protected=protected)
     share = allocate(seconds, [0] * estimates.count(0), protected=protected + sum(estimates))[0]
     if share <= 0:
         raise ValueError("Mandatory work cannot fit the deadline")
+    if weights:
+        # Use relative work only where timing is unknown. Measured floors,
+        # queue commitments and the save allowance stay protected.
+        if len(weights) != len(estimates) or any(not isfinite(w) or w <= 0 for w in weights):
+            raise ValueError("Invalid service weights")
+        mean = sum(w for w, floor in zip(weights, estimates) if not floor) / estimates.count(0)
+        return [floor or share * w / mean for floor, w in zip(estimates, weights)]
     return [estimate or share for estimate in estimates]
 
 
-def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=False):
+def document_service(document):
+    """Estimate input bytes and pool comparable section, merge and revisit timings."""
+    limit = document.get("limit", 0)
+    children = document.get("children", ())
+    stage = document.get("stage") or ("merge" if children else "section")
+    if document.get("spans"):
+        size = sum(s["end"] - s["start"] for s in document["spans"])
+        if stage == "Revisit":
+            size += limit
+    elif "start" in document and "end" in document:
+        size = document["end"] - document["start"]
+    else:
+        size = len(children) * limit
+    return f"read:{stage}:{size.bit_length()}", size
+
+
+def workload(
+    *, parts=0, readers=0, profile, exact=False, browser=False, write=False, reader_roles=None
+):
     """Price one reviewed answer, including a conservative serial reader chain."""
     steps = []
     prior = ()
     for index in range(readers):
         label = f"read-{index}"
-        steps.append(Step(label, profile["read"], prior))
+        role = reader_roles[index] if reader_roles else "read"
+        steps.append(Step(label, profile[role], prior))
         prior = (label,)
     for index in range(parts):
         label = f"part-{index}"
