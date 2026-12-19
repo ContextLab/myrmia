@@ -1997,6 +1997,81 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(a.status, "completed")
         self.assertIn("Alpha", str(self.post.call_args_list[0]))
 
+    def test_missing_named_input(self):
+        from myrmia import Job
+
+        self.post.side_effect = [reply("Prints 23"), reply("PASS")]
+        goal = "Read the attached main.py. What does it print?"
+        for files in ({}, {"other.py": "print(23)"}):
+            for action in (self.client.ask, self.client.draft):
+                with self.assertRaisesRegex(ValueError, "main.py"):
+                    action(goal, worker=self.worker, files=files)
+            with self.assertRaisesRegex(ValueError, "main.py"):
+                self.client.submit(Job(goal, self.worker, "Correct", files=files))
+            with self.assertRaisesRegex(ValueError, "main.py"):
+                self.client.submit(
+                    Job(
+                        "Report the result.",
+                        self.worker,
+                        "Correct",
+                        files=files,
+                        subtasks=[dict(goal="Read main.py.", check="Correct")],
+                    )
+                )
+        self.post.assert_not_called()
+        self.assertEqual(
+            self.client.ask("How do I read main.py?", worker=self.worker, plan=False), "Prints 23"
+        )
+        self.post.side_effect = [reply("Prints 23"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(goal, worker=self.worker, files={"main.py": "print(23)"}, plan=False),
+            "Prints 23",
+        )
+
+    def test_cross_endpoint_capacity(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        for threads in (1, 2):
+            with tempfile.TemporaryDirectory() as d, Client(d, max_workers=threads) as client:
+                for i in range(threads + 1):
+                    wid = client.add_worker("mock", endpoint=f"http://127.0.0.1:{18543 + i}/v1")
+                    with intake(client._store, "fixture", goal) as s:
+                        for role in ("solve", "verify"):
+                            for _ in range(3):
+                                allocation.timing(s, client._store.get_worker(wid), role, 0.6, True)
+                    if i == threads:
+                        with self.assertRaisesRegex(ValueError, "forecast_miss"):
+                            client.submit_prompt(
+                                goal, worker=wid, plan=False, max_calls=2, deadline=2
+                            )
+                    else:
+                        client.submit_prompt(goal, worker=wid, plan=False, max_calls=2, deadline=2)
+        self.post.assert_not_called()
+
+    def test_unknown_operation_gets_slack(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        goal = "List two colors"
+        for measured in ("solve", "verify"):
+            with tempfile.TemporaryDirectory() as d, Client(d) as client:
+                wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                with intake(client._store, "fixture", goal) as s:
+                    for _ in range(3):
+                        allocation.timing(s, client._store.get_worker(wid), measured, 0.16, True)
+                self.post.side_effect = [reply("red blue"), reply("PASS")]
+                run = client.submit_prompt(
+                    goal, worker=wid, plan=False, max_calls=2, deadline=2
+                ).wait(4)
+                self.assertEqual(run.status, "completed")
+                window = next(
+                    e["data"] for e in run.submission_trace()["events"] if e["kind"] == "allowance"
+                )
+                expected = 0.2 if measured == "solve" else window["remaining_s"] * 0.98 - 0.2
+                self.assertAlmostEqual(window["seconds"], expected)
+
     def test_partial_history(self):
         from myrmia import Job, allocation
         from myrmia.submission import intake

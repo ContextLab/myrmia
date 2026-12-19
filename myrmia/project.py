@@ -197,6 +197,23 @@ def without_exclusions(text):
     )
 
 
+def require_inputs(entries, text):
+    """Check direct reading instructions without making the named file exclusive."""
+    from . import resources
+
+    action = r"read|consult|inspect|summari[sz]e|analy[sz]e"
+    for part in resources.instructions(text, shared=action):
+        match = re.match(
+            rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:the\s+)?(?:attached\s+)?|use\s+(?:the\s+)?attached\s+)"
+            r"""['"`]?((?:[\w.-]+/)*[\w.-]+\.[a-z][\w-]*)(?=['"`\s,;:!?]|\.$|$)""",
+            part,
+        )
+        if match and not any(f["path"].casefold() == match[1].casefold() for f in entries):
+            raise ValueError(
+                f"Unavailable source selection: {match[1]}. Supply the requested file."
+            )
+
+
 def exclusive(entries, text):
     """Recognize a direct source restriction in a user instruction."""
     selected = set()

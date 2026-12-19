@@ -323,6 +323,10 @@ def outputs(goal, files, instructions=None, check=None):
     fields = [goal] + [v for v in (instructions, check) if v and v != goal]
     if any(not isinstance(v, str) for v in fields):
         raise ValueError("Use text for the goal, instructions and acceptance check")
+    from . import project
+
+    for field in fields:
+        project.require_inputs(files, field)
     requested = [_requirements(v, files) for v in fields]
     requests = [_classify(v, files, names, items) for v, (names, items) in zip(fields, requested)]
     names = {name for paths, _ in requested for name in paths}
@@ -625,8 +629,11 @@ def commitments(session, worker, *, timed_only=False):
 
     store = session.store
     slots = store.service_slots
-    busy = []
+    bookings = []
     unknown = 0
+
+    def occupancy(row):
+        return resources.occupancy(bookings, resources.endpoint(row), slots, store.executor_slots)
 
     with store._lock:
         for run in store.list_runs(active_only=True):
@@ -642,7 +649,7 @@ def commitments(session, worker, *, timed_only=False):
                 continue
             root = store.get_task(run["root_task_id"])
             other = store.get_worker(root["worker_id"]) if root else None
-            if not other or resources.endpoint(other) != resources.endpoint(worker):
+            if not other:
                 continue
             graph = store.unfinished(rid)
             if not graph:
@@ -651,11 +658,13 @@ def commitments(session, worker, *, timed_only=False):
             if not all(op in history for op, _ in graph.values()):
                 unknown += 1
             steps = _remaining_steps(store, graph, history)
-            schedule = resources.schedule(steps, slots, busy=busy)
-            busy.extend(
-                interval for interval in schedule.intervals.values() if interval[2] > interval[1]
+            schedule = resources.schedule(steps, slots, busy=occupancy(other))
+            bookings.extend(
+                (resources.endpoint(other), start, end)
+                for _, start, end in schedule.intervals.values()
+                if end > start
             )
-    return busy, unknown
+    return occupancy(worker), unknown
 
 
 def check_isolation(session, worker):
@@ -900,7 +909,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             profile = {k: v["conservative"] for k, v in history.items()}
             steps = resources.workload(**session.work, profile=dict(profile, save=0))
             hold = resources.schedule(steps, store.service_slots, busy=busy).finish
-            budget = resources.allocate(seconds, [floors[0], hold], protected=save)[0]
+            budget = resources.service_windows(seconds, [floors[0], hold], protected=save)[0]
             if queued:
                 # Time until a lane opens is already included in the hold. The
                 # service cutoff is recomputed after acquiring the actual slot.
@@ -922,7 +931,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             if queued:
                 budget += estimate.intervals[job][1]
         else:
-            windows = resources.allocate(seconds, floors, protected=save + delay)
+            windows = resources.service_windows(seconds, floors, protected=save + delay)
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
         return budget

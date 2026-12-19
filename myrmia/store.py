@@ -222,6 +222,7 @@ class Store:
         self._lookup_offers = {}
         self._read_claims = {}
         self.service_slots = 1
+        self.executor_slots = 1
         self._countdowns = {}
         self.active_sends = {}
         self._sub_lock = threading.Lock()

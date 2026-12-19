@@ -85,6 +85,7 @@ class Controller:
         self.store = store
         self.scripted_responders = scripted_responders or {}
         self.max_workers = max_workers
+        store.executor_slots = max_workers
         from .admission import Pool, InferenceSlots, Capacity
 
         self.local_pool = Pool()

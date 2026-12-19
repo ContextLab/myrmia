@@ -146,6 +146,16 @@ def allocate(seconds, floors, *, protected=0):
     return [floor + spare / len(floors) for floor in floors]
 
 
+def service_windows(seconds, estimates, *, protected):
+    """Share spare time only among operations without a supported estimate."""
+    if all(estimates):
+        return allocate(seconds, estimates, protected=protected)
+    share = allocate(seconds, [0] * estimates.count(0), protected=protected + sum(estimates))[0]
+    if share <= 0:
+        raise ValueError("Mandatory work cannot fit the deadline")
+    return [estimate or share for estimate in estimates]
+
+
 def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=False):
     """Price one reviewed answer, including a conservative serial reader chain."""
     steps = []
@@ -168,6 +178,32 @@ def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=F
         steps.append(Step("browser", profile["verify"], (steps[-1].name,), continuation=True))
     steps.append(Step("save", profile["save"], (steps[-1].name,)))
     return steps
+
+
+def occupancy(bookings, endpoint, slots, threads):
+    """Service slots unavailable because of endpoint or shared executor load."""
+    if not bookings:
+        return []
+    changes = {}
+    for server, start, end in bookings:
+        for t, delta in ((start, 1), (end, -1)):
+            change = changes.setdefault(t, [0, 0])
+            change[0] += delta
+            if server == endpoint:
+                change[1] += delta
+    busy = []
+    starts = []
+    total = local = 0
+    for t, (all_delta, local_delta) in sorted(changes.items()):
+        total += all_delta
+        local += local_delta
+        blocked = max(local, slots - (threads - total))
+        while len(starts) > blocked:
+            start = starts.pop()
+            busy.append((len(starts), start, t))
+        while len(starts) < blocked:
+            starts.append(t)
+    return sorted(busy)
 
 
 def first_free(slots, busy):

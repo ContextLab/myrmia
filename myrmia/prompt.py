@@ -177,7 +177,7 @@ def _complete(
         and (
             resources.page_request(prompt)
             or resources.page_request(check or "")
-            or resources.html_output(allocation.outputs(prompt, [], check=check)[2])
+            or resources.html_output(allocation.outputs(prompt, session.files, check=check)[2])
         )
     )
     if page_data is not None and (not page or files):
