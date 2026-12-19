@@ -2,6 +2,8 @@
 
 **Approved plan · baseline `403151b` · Stage 1 remains open**
 
+The [next implementation plan](allocation/phase-review.md) covers prompt and generation forecasts and checking assumptions through repairs.
+
 The [time and verification diagnostics](allocation/time-check/README.md) test separate service estimates and stricter review. Three passage summaries completed. No first attempt returned an answer.
 
 The [reasoning and context repeat](allocation/worker-fit/README.md) reached a saved answer. Its checker approved a materially incomplete interpretation. No primary answer earned full credit.
