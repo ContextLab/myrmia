@@ -92,7 +92,16 @@ def _classify(goal, files, names, required):
         # A file named as an explicit exclusion is not a request to read it.
         # Keep other instructions intact, including separate binary requests.
         original = goal
-        goal = project.without_exclusions(goal)
+        # A how-to question exempts only its own instruction. Reading an
+        # attached source may still be an explicit prerequisite elsewhere.
+        goal = "\n".join(
+            clause
+            for clause in project.without_exclusions(goal).splitlines()
+            if not re.match(
+                r"(?i)^(?:(?:explain|describe|show me|tell me)\s+)?how (?:to|(?:do|can|would|should|could) (?:i|we|one))\b",
+                resources.lead(clause),
+            )
+        )
         content = re.search(
             r"(?i)\b(?:read|say|says|show|contain\w*|summari[sz]e|transcribe|extract|analy[sz]e|interpret|review|compare|describe|explain|contents?|findings? of|according to|based on)\b",
             goal,
@@ -105,7 +114,6 @@ def _classify(goal, files, names, required):
             r"(?i)\b(?:file ?names?|sizes?|bytes|extensions?|paths?|mime|metadata|list files|types?|sha256)\b",
             goal,
         )
-        advice = re.search(r"(?i)\b(?:how (?:do|can|would|should) (?:i|we)|how to)\b", goal)
         entire = re.search(
             r"(?i)\b(?:all|every|each|these)\s+(?:(?:of|the|attached|uploaded|provided|input|project|source)\s+)*(?:files?|documents?|attachments?)\b",
             goal,
@@ -124,12 +132,11 @@ def _classify(goal, files, names, required):
         if not content and (explicit or mentioned) and project.exclusive(files, original):
             # A text source can name a PDF without the user asking to open it.
             explicit = mentioned = False
-        if (
-            (explicit or mentioned or ((entire or len(unreadable) == len(files)) and content))
-            and not advice
-            and (not metadata or content)
+        if (explicit or mentioned or ((entire or len(unreadable) == len(files)) and content)) and (
+            not metadata or content
         ):
             return "binary", "reading a binary attachment"
+        goal = original
     if required:
         return "artifact", required[0]
     if names:

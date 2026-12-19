@@ -2659,6 +2659,9 @@ with Client(sys.argv[1]) as client:
         (folder / "notes.txt").write_text("notes")
         for goal in (
             "Summarize findings.pdf and ignore notes.txt.",
+            "Read findings.pdf and explain how to reproduce Figure 8.",
+            "Summarize the results of findings.pdf. How can I replicate the experiment?",
+            "How do I replicate the experiment? First read findings.pdf.",
             "Ignore notes.txt and read findings.pdf.",
             "Summarize all attached files.",
             "Read every document in the folder.",
