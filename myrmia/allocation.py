@@ -125,15 +125,16 @@ def supplied(session, room=1800, *, readable_only=False, proposal=None, task=Non
 
     if not session.files:
         return True
-    if not readable_only and not all(f["text"] for f in session.files):
+    selected = project.selection(session, proposal, task=task)
+    entries = [f for f in session.files if not selected or f["id"] in selected]
+    if not readable_only and not all(f["text"] for f in entries):
         return False
     if session.request["origin"] == "ask" and not session.request["options"].get("has_project"):
         # The classic inline text path renders complete workspace files on
         # both producer and review turns up to the document tree threshold.
-        return sum(f["size"] + len(f["path"].encode()) + 16 for f in session.files) <= 7900
+        return sum(f["size"] + len(f["path"].encode()) + 16 for f in entries) <= 7900
     if room < 160:
         return False
-    selected = project.selection(session, proposal, task=task)
     data = json.loads(project.overview(session.root, session.files, min(1800, room), selected))
     full = {
         s["id"] for s in data.get("samples", []) if s.get("start") == 0 and s.get("next") is None
@@ -385,7 +386,7 @@ def check_revision(session, text):
             if name:
                 raise ValueError("Use a new request for a different source edit.")
             session.event("additional_edits", paths=sorted(additional))
-    if session.request["options"].get("has_project"):
+    if session.files:
         from . import project
 
         named = project.named(session.files, text)
@@ -398,6 +399,10 @@ def check_revision(session, text):
                 raise ValueError(
                     "Conflicting source selection. Specify which files to use with 'Use only ...'."
                 )
+        if not session.request["options"].get("has_project"):
+            if selected and selected != prior_files:
+                raise ValueError("Start a new request to change the selected text attachments.")
+            return
         if selected:
             named = selected
             children = session.store.list_tasks(parent_id=run["root_task_id"])

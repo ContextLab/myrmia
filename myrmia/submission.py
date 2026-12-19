@@ -434,7 +434,11 @@ class Submission:
                 progress = req.meta.pop("source_progress", None)
                 if progress:
                     with self.store.atomic():
-                        if self.store.discovery_pending(self.row["run_id"]) and current_inputs():
+                        self.store.release_lookups(role["attempt"])
+                        if (
+                            progress["assigned"] in self.store.reads_due(self.row["run_id"])
+                            and current_inputs()
+                        ):
                             self.event("source_read", role=role, call=data["call"], **progress)
                 reported = data.get("model")
                 if req.meta.get("sole_model") and reported != req.meta["sole_model"]:

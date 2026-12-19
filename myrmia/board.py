@@ -273,6 +273,15 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             return result
     with tempfile.TemporaryDirectory() as tmp:
         inputs = []
+        session = submission.current.get()
+        selected = project.selection(session, body) if session else None
+
+        def restrict(paths, ids):
+            if not ids:
+                return paths
+            names = {session.files[i]["path"] for i in ids}
+            return [path for path in paths if Path(path).name in names]
+
         if sum(len(file["content"].encode()) for file in body.get("files", [])) > 12_000_000:
             raise ValueError("Choose up to 12 MB of text documents.")
         for file in body.get("files", []):
@@ -283,6 +292,8 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 raise ValueError("Convert this document to plain text first.")
             path.write_text(file["content"], encoding="utf-8")
             inputs.append(str(path))
+        inputs = restrict(inputs, selected)
+        narrowed = False
         subtasks = body.get("subtasks", [])
         if not isinstance(subtasks, list) or len(subtasks) > 12:
             raise ValueError("Provide up to 12 subtasks")
@@ -304,9 +315,11 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 objective, criterion = part["goal"].strip(), part["check"].strip()
                 if not objective or not criterion:
                     raise ValueError("Enter a goal and acceptance check for each subtask")
-                session = submission.current.get()
-                if session and session.request["options"].get("has_project"):
-                    project.child_selection(session.files, project.selection(session), part)
+                child_inputs = inputs
+                if session and session.files:
+                    subset = project.child_selection(session.files, selected, part)
+                    child_inputs = restrict(inputs, subset)
+                    narrowed |= child_inputs != inputs
                 children.append(
                     dict(
                         id=f"part-{n}",
@@ -314,7 +327,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                         goal=objective,
                         check=criterion,
                         worker=worker["id"],
-                        inputs=inputs,
+                        inputs=child_inputs,
                     )
                 )
             plan["tasks"] = children
@@ -333,13 +346,18 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             plan["root"]["reply_name"] = reply_name
             for part in plan.get("tasks", []):
                 part["reply_name"] = "response.txt"
-        if preview:
+        if preview or narrowed:
             tree = documents.build(inputs, worker, goal, check, None, options=options)
+            if narrowed and tree:
+                raise ValueError(
+                    "A shared document digest cannot isolate child file selections. Use a project folder for independent selections."
+                )
+        if preview:
             estimate = documents.estimate(tree, len(subtasks), body.get("mode") == "exact")
             if resources.html_output(reply_name):
                 estimate["minimum"] += 1
             return estimate
-        if inputs:
+        if inputs and not narrowed:
             plan = plan or {
                 "root": {"id": "root", "goal": goal, "title": body.get("title") or "Task"}
             }
@@ -463,7 +481,7 @@ def draft(controller, body, *, directory=None):
                         check=body.get("check") or fields.get("check") or goal,
                         instructions=body.get("instructions", fields.get("instructions", "")),
                         filename=body.get("filename") or "answer.txt",
-                        subtasks=[],
+                        subtasks=body.get("subtasks", fields.get("subtasks")) or [],
                     ),
                     True,
                     reply_name=resolved,

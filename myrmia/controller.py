@@ -1833,7 +1833,10 @@ class Controller:
             if not task.get("context_window") and not original.request["options"].get(
                 "has_project"
             ):
+                selected = project.selection(original, task=task["id"])
                 for entry in original.files:
+                    if selected and entry["id"] not in selected:
+                        continue
                     if entry["text"] and entry["size"] < 8192:
                         text = project.read(original.root, entry).decode()
                         sources.append(f"## {entry['path']}\n{text}")

@@ -220,6 +220,7 @@ class Store:
         self._pending = None
         self._subscribers = []
         self._lookup_offers = {}
+        self._read_claims = {}
         self.service_slots = 1
         self._countdowns = {}
         self.active_sends = {}
@@ -646,6 +647,13 @@ class Store:
     def discovery_pending(self, rid):
         return bool(self.reads_due(rid))
 
+    def unclaimed_reads(self, rid):
+        """Charged continuations hold their read until a reply or interruption."""
+        with self._lock:
+            return set(self.reads_due(rid)) - {
+                key for owner, key in self._read_claims.values() if owner == rid
+            }
+
     def unfinished(self, rid):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
@@ -666,7 +674,7 @@ class Store:
             if row["digest"]:
                 children.setdefault(row["id"], set()).add(row["digest"])
         routes = {}
-        due = self.reads_due(rid)
+        due = self.unclaimed_reads(rid)
         for tid, rows in groups.items():
             row = rows[0]
             page = resources.html_output(row["reply_name"])
@@ -758,6 +766,7 @@ class Store:
     def release_lookups(self, attempt):
         with self._lock:
             self._lookup_offers.pop(attempt, None)
+            self._read_claims.pop(attempt, None)
 
     def document_spare_calls(self, rid):
         """Do not offer optional lookups at the expense of unstarted tree nodes."""
@@ -953,11 +962,13 @@ class Store:
             ):
                 return False
             # A tool fallback is optional even if it isn't a document lookup.
+            claim = None
             if self.has_submission(run["id"]):
                 spare = self.document_spare_calls(run["id"])
-                due = self.reads_due(run["id"])
-                required = discovery and discovery.get("assigned") in due
-                if spare is not None and (spare == 0 or (not required and spare <= len(due))):
+                unclaimed = self.unclaimed_reads(run["id"])
+                if discovery and discovery["assigned"] in unclaimed:
+                    claim = (run["id"], discovery["assigned"])
+                if spare is not None and (spare == 0 or (not claim and spare <= len(unclaimed))):
                     return False
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))
@@ -974,6 +985,8 @@ class Store:
                 " budget_reserved=add_cost(budget_reserved, ?) WHERE id=?",
                 (cost, run["id"]),
             )
+            if claim:
+                self._read_claims[attempt_id] = claim
             self.log_event(run["id"], task["id"], "tool_round", {"attempt": attempt_id})
             return True
 

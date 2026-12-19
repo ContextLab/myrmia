@@ -1103,6 +1103,57 @@ class ProjectTests(unittest.TestCase):
                 ).wait(4)
                 self.assertEqual(bool(run.artifacts()), expected, run.snapshot()["run"])
 
+    def test_flat_child_scope(self):
+        from myrmia import Job
+
+        def job(extra):
+            return Job(
+                "Report both.",
+                self.worker,
+                "Accurate",
+                files={"a.txt": "AMBER", "b.txt": "EXCLUDED" + extra},
+                subtasks=[dict(goal="Use only a.txt. Read it.", check="Check.")],
+                max_calls=12,
+            )
+
+        for method in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "shared document digest"):
+                method(job("z" * 12000))
+        self.post.assert_not_called()
+        self.post.side_effect = [reply(t) for t in ("AMBER", "PASS", "AMBER and EXCLUDED", "PASS")]
+        run = self.client.submit(job("")).wait(4)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        for call in self.post.call_args_list[:2]:
+            self.assertIn("AMBER", str(call))
+            self.assertNotIn("EXCLUDED", str(call))
+        self.assertIn("EXCLUDED", str(self.post.call_args_list[2]))
+
+    def test_flat_source_selection(self):
+        from myrmia import Job
+
+        goal = "Use only a.txt. What is its last word?"
+        for size in (0, 12000):
+            files = {"a.txt": "AMBER", "b.txt": "EXCLUDED" + "z" * size}
+            job = Job(goal, self.worker, "Check", files=files, max_calls=2)
+            self.assertEqual(self.client.preview(job)["minimum"], 2)
+            self.post.reset_mock()
+            self.post.side_effect = [reply(t) for t in ("AMBER", "PASS", PLAN, "AMBER", "PASS")]
+            self.assertEqual(
+                self.client.ask(goal, worker=self.worker, files=files, max_calls=2), "AMBER"
+            )
+            self.assertEqual(
+                self.client.original(self.trace()["id"], "b.txt"), files["b.txt"].encode()
+            )
+            self.client.draft(goal, self.worker, files=files, max_calls=3)
+            self.assertEqual(self.client.submit(job).wait(5).status, "completed")
+            for call in self.post.call_args_list:
+                self.assertNotIn("EXCLUDED", str(call))
+                self.assertIn("AMBER", str(call))
+        self.post.reset_mock()
+        with self.assertRaisesRegex(ValueError, "source selection"):
+            self.client.ask("Use only missing.txt.", worker=self.worker, files=files)
+        self.post.assert_not_called()
+
     def test_selection_reprices_children(self):
         from myrmia import Job
 
@@ -3059,6 +3110,109 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
             self.assertEqual(self.post.call_count - before, 4 + int(planned))
             for call in self.post.call_args_list[-2:]:
                 self.assertIn("word ENDMARKER", str(call.args[1])[-12000:])
+
+    def test_note_during_charged_read(self):
+        import threading
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        (folder / "a.txt").write_text("x" * 6000 + "RED")
+        with Client(self.root.parent / "parallel", service_slots=2, repair_limit=0) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            goals = ("Use only a.txt. Read byte offset 6000.", "Share a note before answering")
+            for note_first in (False, True):
+                charged = threading.Event()
+                other = threading.Event()
+
+                def respond(url, payload, **kw):
+                    messages = payload["messages"]
+                    if "acceptance checker" in str(messages):
+                        return reply("PASS")
+                    for i, goal in enumerate(goals):
+                        if goal not in messages[0]["content"]:
+                            continue
+                        if len(messages) == 1:
+                            if i != note_first:
+                                charged.wait(3)
+                            return reply(
+                                ['MYRMIA {"read":0,"offset":6000}', 'MYRMIA {"note":"tentative"}'][
+                                    i
+                                ]
+                            )
+                        if i == note_first:
+                            charged.set()
+                            other.wait(3)
+                        else:
+                            other.set()
+                    return reply("RED")
+
+                self.post.side_effect = respond
+                run = client.submit(
+                    Job(
+                        "What is the last word of a.txt?",
+                        worker,
+                        "Check",
+                        project=folder,
+                        subtasks=[dict(goal=g, check="Check") for g in goals],
+                        max_calls=8,
+                    )
+                ).wait(10)
+                self.assertTrue(other.is_set())
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(run.snapshot()["run"]["calls_made"], 8)
+                self.assertFalse(client._store._read_claims)
+
+    def test_concurrent_duplicate_discovery(self):
+        from myrmia import Job
+        import threading
+
+        folder = self.selection_folder()
+        for file, word in zip("ab", ("RED", "AMBER")):
+            (folder / f"{file}.txt").write_text("x" * 6000 + word)
+        with Client(self.root.parent / "parallel", service_slots=2, repair_limit=0) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            goals = (
+                "Check the last word",
+                "Confirm the result",
+                "Use only a.txt. Read byte offset 6000.",
+            )
+            for limit in (10, 11):
+                ready = threading.Barrier(2, timeout=4)
+                arrivals = []
+
+                def respond(url, payload, **kw):
+                    messages = payload["messages"]
+                    if "acceptance checker" in str(messages):
+                        return reply("PASS")
+                    if any(g in messages[0]["content"] for g in goals[:2]):
+                        if len(messages) == 1:
+                            ready.wait()
+                            return reply('MYRMIA {"read":1,"offset":6000}')
+                        arrivals.append(1)
+                        try:
+                            ready.wait(timeout=0.3)
+                        except threading.BrokenBarrierError:
+                            pass
+                        return reply("AMBER")
+                    if goals[2] in messages[0]["content"] and len(messages) == 1:
+                        return reply('MYRMIA {"read":0,"offset":6000}')
+                    return reply("RED")
+
+                self.post.side_effect = respond
+                run = client.submit(
+                    Job(
+                        "What is the last word of b.txt?",
+                        worker,
+                        "Check",
+                        project=folder,
+                        subtasks=[dict(goal=g, check="Check") for g in goals],
+                        max_calls=limit,
+                    )
+                ).wait(8)
+                self.assertEqual(len(arrivals), limit - 9, run.snapshot()["run"])
+                if limit == 11:
+                    self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertLessEqual(run.snapshot()["run"]["calls_made"], limit)
 
     def test_parallel_project_reads_on_demand(self):
         from myrmia import Job

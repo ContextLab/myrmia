@@ -236,7 +236,7 @@ def child_selection(entries, parent, child):
 
 def selection(session, proposal=None, *, task=None):
     opts = session.request["options"]
-    if not opts.get("has_project"):
+    if not session.files:
         return None
     revised = session.events("source_selection")
     if proposal is not None:
@@ -249,7 +249,7 @@ def selection(session, proposal=None, *, task=None):
         if revised
         else exclusive(session.files, "\n".join(filter(None, fields)))
     )
-    if task:
+    if task and (opts.get("has_project") or ":part-" in task):
         child = session.store.get_task(task)
         if child and child["parent_id"]:
             return child_selection(session.files, chosen, child)
