@@ -1,6 +1,8 @@
 # Did Myrmia finish more work?
 
-The [latest comparison](worker-fit/README.md) examines reasoning budgets, source access and the time spent processing each prompt.
+The [time and verification diagnostics](time-check/README.md) trace three fresh attempts and one separate follow-up through individual sends and checks.
+
+The [earlier comparison](worker-fit/README.md) examines reasoning budgets, source access and the time spent processing each prompt.
 
 **First comparison.** See the [matched repeat on the corrected build](repeat/README.md) for the later results. The observations below retain their original build IDs and outcomes.
 

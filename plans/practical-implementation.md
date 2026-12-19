@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+The [time and verification diagnostics](allocation/time-check/README.md) separated lookup and writing times and required whole verdicts. No initial result was delivered. A follow-up reopened a partial answer.
+
 The [reasoning and context comparison](allocation/worker-fit/README.md) verified reopening one primary answer. Its ambiguity failed independent review. Keep the delivery checkpoint open.
 
 **What would change for a user?** Give Myrmia a project folder and a goal. Get back usable files, a short account of what worked and an optional walkthrough of how it happened. Myrmia chooses the approach and writes the worker prompts. A request that needs a decision or exceeds resources stops visibly.

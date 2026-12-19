@@ -2,6 +2,8 @@
 
 **Approved plan · baseline `403151b` · Stage 1 remains open**
 
+The [time and verification diagnostics](allocation/time-check/README.md) test separate service estimates and stricter review. Three passage summaries completed. No first attempt returned an answer.
+
 The [reasoning and context repeat](allocation/worker-fit/README.md) reached a saved answer. Its checker approved a materially incomplete interpretation. No primary answer earned full credit.
 
 [Observed results and strict walkthroughs](allocation/README.md) cover the first activated implementation. Neither matched build delivered a usable Client result. The [corrected build comparison](allocation/repeat/README.md) also had zero primary deliveries. One separate diagnostic published a partial answer. D and E retain the prerequisites below.

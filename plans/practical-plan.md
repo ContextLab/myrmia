@@ -2,7 +2,9 @@
 
 ## One-minute review
 
-[Latest observations](allocation/worker-fit/README.md) show how the reasoning setting changes generation costs and how an unsupported answer passed verification.
+The [time and verification checks](allocation/time-check/README.md) show how a correct route calculation can still rely on an unstated assumption.
+
+[Earlier observations](allocation/worker-fit/README.md) show how the reasoning setting changes generation costs and how an unsupported answer passed verification.
 
 **Goal.** Someone brings a problem and the materials they already have. Myrmia decides how to do the work, coordinates small models and tools, checks the result against the original request and hands back something the person can use. We measure how much work the person still has to do.
 
