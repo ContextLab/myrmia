@@ -37,13 +37,14 @@ def html_output(name):
     return bool(name and name.lower().endswith((".html", ".htm")))
 
 
-def instructions(goal):
+def instructions(goal, *, shared=None):
     """Keep coordinated infinitives under a how-to question in the same scope."""
     for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|\bthen\b)\s*", goal):
         sentence = lead(sentence)
         how_to = ADVICE.match(sentence) and re.search(
             r"(?i)\bhow (?:to|(?:do|can|would|should|could) (?:i|we|one))\b", sentence
         )
+        verb = None
         for index, clause in enumerate(re.split(r"(?i)\band\b", sentence)):
             if how_to:
                 # A fresh request to the assistant can follow a how-to question.
@@ -54,8 +55,21 @@ def instructions(goal):
                     continue
                 how_to = False
             part = lead(re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip()))
-            if part and not ADVICE.match(part):
-                yield part
+            if not part or ADVICE.match(part):
+                verb = None
+                continue
+            if shared:
+                # A shared delivery verb can govern several requested objects.
+                # Keep lists of inputs under their own preposition.
+                if action := re.match(rf"(?i)^({shared})\b", part):
+                    verb = action[1]
+                elif verb and re.match(
+                    r"""(?i)^(?:(?:a|an|the)\s+|['"`]?\w[\w-]*\.\w+|patch\b|pdf\b|diff\b)""", part
+                ):
+                    part = verb + " " + part
+                if re.search(r"(?i)\b(?:of|from|using|between|about|compare|based on)\b", part):
+                    verb = None
+            yield part
 
 
 def page_request(goal):
@@ -68,6 +82,7 @@ class Step:
     name: str
     seconds: float
     after: tuple[str, ...] = ()
+    continuation: bool = False
 
 
 @dataclass(frozen=True)
@@ -127,15 +142,15 @@ def workload(*, parts=0, readers=0, profile, exact=False, browser=False, write=F
     for index in range(parts):
         label = f"part-{index}"
         steps.append(Step(label, profile["solve"], prior))
-        steps.append(Step(label + "-check", profile["verify"], (label,)))
+        steps.append(Step(label + "-check", profile["verify"], (label,), continuation=True))
     ready = tuple(f"part-{i}-check" for i in range(parts)) or prior
     steps.append(Step("owner", profile["solve"], ready))
     if write:
-        steps.append(Step("after-write", profile["solve"], ("owner",)))
+        steps.append(Step("after-write", profile["solve"], ("owner",), continuation=True))
     if not exact:
-        steps.append(Step("check", profile["verify"], (steps[-1].name,)))
+        steps.append(Step("check", profile["verify"], (steps[-1].name,), continuation=True))
     if browser:
-        steps.append(Step("browser", profile["verify"], (steps[-1].name,)))
+        steps.append(Step("browser", profile["verify"], (steps[-1].name,), continuation=True))
     steps.append(Step("save", profile["save"], (steps[-1].name,)))
     return steps
 
@@ -147,6 +162,37 @@ def first_free(slots, busy):
         if start <= until[lane]:
             until[lane] = max(until[lane], end)
     return min(until)
+
+
+def _service_blocks(ops, order, successors, slots, seconds, busy, search):
+    """A running producer keeps its service lane through its synchronous checks."""
+    groups = {}
+    owners = {}
+    for name in order:
+        step = ops[name]
+        if step.continuation:
+            if len(step.after) != 1 or len(successors[step.after[0]]) != 1:
+                raise ValueError("A continuation requires an exclusive predecessor")
+            owners[name] = owners[step.after[0]]
+        else:
+            owners[name] = name
+        groups.setdefault(owners[name], []).append(step)
+    blocks = [
+        Step(key, sum(s.seconds for s in chain), tuple(owners[d] for d in chain[0].after))
+        for key, chain in groups.items()
+    ]
+    plan = schedule(blocks, slots, seconds, busy=busy, search=search)
+    latest = {}
+    intervals = {}
+    for key, chain in groups.items():
+        lane, start, end = plan.intervals[key]
+        offset = 0
+        for step in chain:
+            latest[step.name] = plan.latest[key] + offset
+            begin = start + offset
+            offset += step.seconds
+            intervals[step.name] = (lane, begin, min(end, start + offset))
+    return Schedule(plan.status, plan.finish, latest, intervals)
 
 
 def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
@@ -172,6 +218,8 @@ def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
     for name in order:
         for dep in ops[name].after:
             successors[dep].add(name)
+    if any(step.continuation for step in steps):
+        return _service_blocks(ops, order, successors, slots, seconds, busy, search)
     tail = {}
     for name in reversed(order):
         tail[name] = ops[name].seconds + max((tail[d] for d in successors[name]), default=0)

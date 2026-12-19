@@ -32,7 +32,7 @@ _EXPORT = re.compile(
 def _requirements(goal, files):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
-    for part in resources.instructions(goal):
+    for part in resources.instructions(goal, shared=_DELIVER):
         for match in _NAME.finditer(part):
             prefix = part[: match.start(1)]
             if _EXPORT.search(prefix):
@@ -111,6 +111,9 @@ def _classify(goal, files, names, required):
             ]
             if len(excluded) == len(unreadable):
                 entire = None
+        if not content and (explicit or mentioned) and project.exclusive(files, original):
+            # A text source can name a PDF without the user asking to open it.
+            explicit = mentioned = False
         if (
             (explicit or mentioned or ((entire or len(unreadable) == len(files)) and content))
             and not advice
@@ -571,7 +574,8 @@ def _remaining_steps(store, graph, profile):
         if key in active:
             start, end = active[key]
             duration = max(0, min(start + duration, end) - now)
-        steps.append(resources.Step(key, duration, deps))
+        continuation = bool(deps) and (op == "verify" or key.endswith(("/discovery", "/write")))
+        steps.append(resources.Step(key, duration, deps, continuation=continuation))
     return steps
 
 
@@ -764,15 +768,21 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
         return False
     history = samples(session.store, identity(worker, session.store.service_slots, session))
     roles = ["read"] * readers + ["solve", "verify"] + ["verify"] * int(browser)
-    if not all(role in history for role in roles):
-        return False
-    execution = sum(history[role]["conservative"] for role in roles) + resources.save_allowance(
-        remaining
-    )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
+    missing = sorted(set(roles) - history.keys())
+    if missing and draft is None:
+        return False
+    execution = sum(
+        history[role]["conservative"] for role in roles if role in history
+    ) + resources.save_allowance(remaining)
     skip = draft is None or execution + draft >= remaining
     session.event(
-        "preflight", remaining_s=remaining, execution_s=execution, draft_s=draft, skip_optional=skip
+        "preflight",
+        remaining_s=remaining,
+        execution_s=execution,
+        draft_s=draft,
+        unknown_roles=missing,
+        skip_optional=skip,
     )
     if skip:
         session.event("direct", reason="preserve execution and checks before optional planning")

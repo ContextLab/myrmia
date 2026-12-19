@@ -17,6 +17,15 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(minimum(parts=2, exact=True), 5)
         self.assertEqual(minimum(parts=3, browser=True), 9)
 
+    def test_nonpreemptible_review(self):
+        steps = workload(parts=3, profile=dict(solve=10, verify=10, save=1))
+        self.assertNotEqual(schedule(steps, 2, 55).status, "fits")
+        plan = schedule(steps, 2, 61)
+        self.assertEqual(plan.finish, 61)
+        for i in range(3):
+            lane, _, end = plan.intervals[f"part-{i}"]
+            self.assertEqual(plan.intervals[f"part-{i}-check"][:2], (lane, end))
+
     def test_reorder(self):
         graph = [Step(str(i), cost) for i, cost in enumerate([3, 3, 2, 2, 2])]
         self.assertEqual(schedule(graph, 2, 6, search=1).status, "search_exhausted")

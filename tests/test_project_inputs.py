@@ -1330,6 +1330,48 @@ with Client(sys.argv[1]) as client:
                 self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count, 6)
 
+    def test_selected_text_question_about_pdf(self):
+        folder = self.selection_folder()
+        (folder / "b.pdf").write_bytes(b"%PDF-1.7\x00")
+        for goal in (
+            "Use only a.txt to decide whether b.pdf is needed.",
+            "Use only a.txt. Which PDF does it cite?",
+        ):
+            self.post.side_effect = [reply("No citation."), reply("PASS")]
+            self.assertEqual(
+                self.client.ask(goal, worker=self.worker, project=folder, max_calls=2),
+                "No citation.",
+            )
+        self.post.reset_mock()
+        with self.assertRaisesRegex(ValueError, "binary"):
+            self.client.ask(
+                "Use only a.txt. Also summarize b.pdf.", worker=self.worker, project=folder
+            )
+        self.post.assert_not_called()
+
+    def test_coordinated_deliverables(self):
+        from myrmia import Job
+
+        with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+            self.client.ask(
+                "Could you write a short explanation and a patch?", worker=self.worker, max_calls=2
+            )
+        for goal in ("Write report.md and results.csv.", "Return a patch and an updated PDF."):
+            for action in (self.client.preview, self.client.submit):
+                with self.assertRaisesRegex(ValueError, "Multiple requested|Unmet requirement"):
+                    action(Job(goal, self.worker, "Correct", max_calls=2))
+        self.post.assert_not_called()
+        self.post.side_effect = [reply("Summary"), reply("PASS")]
+        self.assertEqual(
+            self.client.ask(
+                "Write a summary of a.txt and b.txt.",
+                worker=self.worker,
+                files={"a.txt": "A", "b.txt": "B"},
+                max_calls=2,
+            ),
+            "Summary",
+        )
+
     def test_excluded_binary(self):
         from myrmia import Job
 
@@ -2747,6 +2789,45 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 ),
                 "Instructions",
             )
+
+    def test_pair_commitments_at_admission_and_in_queue(self):
+        from myrmia import Job, allocation, resources
+        from myrmia.submission import intake
+
+        with tempfile.TemporaryDirectory() as d, Client(d, service_slots=2) as client:
+            wid = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            goal = "Compare lists."
+            with intake(client._store, "fixture", goal) as s:
+                worker = client._store.get_worker(wid)
+                for _ in range(3):
+                    for operation in ("solve", "verify"):
+                        allocation.timing(s, worker, operation, 8, True)
+                s.finish("fixture")
+
+            def job(seconds):
+                return Job(
+                    goal,
+                    wid,
+                    "check",
+                    max_calls=8,
+                    deadline=seconds,
+                    subtasks=[dict(goal=i, check="ok") for i in "abc"],
+                )
+
+            with self.assertRaisesRegex(ValueError, "No admissible route"):
+                client.submit(job(55))
+            run = client.submit(job(65))
+            with intake(client._store, "fixture", goal) as s:
+                busy, unknown = allocation.commitments(s, worker)
+                self.assertEqual(unknown, 0)
+                self.assertEqual(max(end for _, _, end in busy), 60)
+                graph = client._store.unfinished(run.id)
+                steps = allocation._remaining_steps(
+                    client._store, graph, {op: dict(conservative=10) for op in ("solve", "verify")}
+                )
+                self.assertEqual(resources.schedule(steps, 2).finish, 60)
+                s.finish("fixture")
+            self.post.assert_not_called()
 
     def test_parallel_review_deducts_elapsed_service(self):
         import time

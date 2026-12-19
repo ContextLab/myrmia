@@ -378,6 +378,23 @@ class WebPlanTests(unittest.TestCase):
                 self.client.ask(BRIEF, page_data=data)
         self.model.assert_not_called()
 
+    def test_expensive_optional_plan_with_unknown_execution(self):
+        from myrmia import allocation
+        from myrmia.submission import intake
+
+        with intake(self.client._store, "fixture", BRIEF) as s:
+            w = self.client._store.get_worker(self.worker)
+            for _ in range(3):
+                allocation.timing(s, w, "plan", 80, True)
+            s.finish("fixture")
+        self.model.side_effect = [reply(PAGE)]
+        run = self.client.submit_prompt(BRIEF, worker=self.worker, max_calls=12, deadline=60).wait(
+            4
+        )
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.model.call_count, 1)
+        self.review.assert_called_once()
+
     def test_adaptive_plan_preserves_affordable_page(self):
         from myrmia import allocation
         from myrmia.submission import intake
