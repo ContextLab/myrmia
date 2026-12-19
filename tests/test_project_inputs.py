@@ -3546,10 +3546,11 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         from myrmia import Job, allocation
         from myrmia.submission import intake
 
-        for shared in (True, False):
+        for shared, cold in ((True, None), (False, None), (True, "siblings"), (False, "jobs")):
+            slots = 3 if cold else 2
             with (
                 tempfile.TemporaryDirectory() as d,
-                Client(d, max_workers=2, service_slots=2) as client,
+                Client(d, max_workers=slots, service_slots=slots) as client,
             ):
                 worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
                 second = (
@@ -3560,6 +3561,8 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 book = "x" * 9000
                 goal = "Summarize text"
                 for name, wid, cost in ((goal, worker, 0.4), ("Say Bravo", second, 2.4)):
+                    if cold and name != goal:
+                        continue
                     with intake(client._store, "fixture", name) as s:
                         if name == goal:
                             s.capture([("book.txt", book.encode())])
@@ -3588,16 +3591,38 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                         deadline=6,
                     )
                 )
-                b = client.submit_prompt(
-                    "Say Bravo", worker=second, plan=False, deadline=12, max_calls=2
+                later = (
+                    [
+                        client.submit(
+                            Job(
+                                "Say Bravo",
+                                second,
+                                "correct",
+                                deadline=12,
+                                max_calls=6,
+                                subtasks=[dict(goal=k, check="ok") for k in ("One", "Two")],
+                            )
+                        )
+                    ]
+                    if cold == "siblings"
+                    else [
+                        client.submit_prompt(
+                            "Say Bravo", worker=second, plan=False, deadline=12, max_calls=2
+                        )
+                        for _ in range(2 if cold else 1)
+                    ]
                 )
                 try:
                     client._controller.tick()
                     self.assertTrue(entered.wait(2))
-                    self.assertEqual(client._store.list_attempts(b.id), [])
+                    self.assertEqual(
+                        sum(len(client._store.list_attempts(b.id)) for b in later),
+                        2 if cold else 0,
+                        cold,
+                    )
                 finally:
                     release.set()
-                for run in (a, b):
+                for run in (a, *later):
                     self.assertEqual(run.wait(6).status, "completed", run.snapshot()["run"])
 
     def test_parallel_review_deducts_elapsed_service(self):

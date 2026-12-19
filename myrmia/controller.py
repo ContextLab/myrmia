@@ -2208,7 +2208,11 @@ class Controller:
                     worker = self.store.get_worker(task["worker_id"])
                     if self._service_full(worker, running):
                         continue
-                    if position and run_id is None and not can_start(self.store, task, worker):
+                    if (
+                        position
+                        and run_id is None
+                        and not can_start(self.store, task, worker, running)
+                    ):
                         continue
                 with self.store.atomic():
                     if (

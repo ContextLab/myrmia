@@ -828,7 +828,7 @@ def earlier_work(session, *, timed_only=False):
     return False
 
 
-def commitments(session, worker):
+def commitments(session, worker, *, running=()):
     """Rebuild the earlier queue from remaining operations, not expired forecasts."""
     from . import submission
 
@@ -836,6 +836,14 @@ def commitments(session, worker):
     slots = store.service_slots
     bookings = []
     unknown = 0
+    # A cold task holds a real thread even when its estimated duration is
+    # zero. During dispatch protect the measured horizon against these tasks.
+    live = {}
+    for aid in running:
+        attempt = store.get_attempt(aid)
+        if attempt:
+            live.setdefault(attempt["run_id"], set()).add(attempt["task_id"])
+    cold = []
 
     def occupancy(row):
         return resources.occupancy(bookings, resources.endpoint(row), slots, store.executor_slots)
@@ -858,19 +866,35 @@ def commitments(session, worker):
             if not graph:
                 continue
             history = samples(store, identity(other, slots, prior))
+            active = {}
+            if rid in live:
+                active = {
+                    a["id"]: a["task_id"]
+                    for a in store.list_attempts(rid)
+                    if a["task_id"] in live[rid]
+                }
+            held = {
+                owner
+                for key, owner in active.items()
+                if key in graph and graph[key][0] not in history
+            }
+            cold.extend(resources.endpoint(other) for _ in held)
             if not all(op in history for op, _ in graph.values()):
                 unknown += 1
             steps = _remaining_steps(store, graph, history)
             schedule = resources.schedule(steps, slots, busy=occupancy(other))
             bookings.extend(
                 (resources.endpoint(other), start, end)
-                for _, start, end in schedule.intervals.values()
-                if end > start
+                for key, (_, start, end) in schedule.intervals.items()
+                if end > start and active.get(key, key.partition("/")[0]) not in held
             )
+    if bookings and running:
+        end = max(b for _, _, b in bookings)
+        bookings.extend((server, 0, end) for server in cold)
     return occupancy(worker), unknown
 
 
-def can_start(store, task, worker):
+def can_start(store, task, worker, running):
     """Recheck the producer and synchronous checks before claiming a thread."""
     from . import submission
 
@@ -878,7 +902,7 @@ def can_start(store, task, worker):
     session = submission.load(store, rid)
     if not session or not worker:
         return True
-    busy, _ = commitments(session, worker)
+    busy, _ = commitments(session, worker, running=running)
     if not busy:
         return True
     slots = store.service_slots
@@ -891,7 +915,10 @@ def can_start(store, task, worker):
     # An operation of unknown length cannot be assumed to fit into a
     # temporary gap before a reserved parallel phase.
     if any(graph[key][0] not in history for key in pending):
-        return len({lane for lane, _, _ in busy}) < slots
+        siblings = sum(
+            1 for aid in running if (attempt := store.get_attempt(aid)) and attempt["run_id"] == rid
+        )
+        return siblings + len({lane for lane, _, _ in busy}) < slots
     steps = _remaining_steps(store, graph, history)
     plan = resources.schedule(steps, slots, busy=busy)
     return plan.intervals[pending[0]][1] == 0

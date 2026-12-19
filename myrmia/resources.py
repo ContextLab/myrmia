@@ -205,7 +205,7 @@ def occupancy(bookings, endpoint, slots, threads):
     for t, (all_delta, local_delta) in sorted(changes.items()):
         total += all_delta
         local += local_delta
-        blocked = max(local, slots - (threads - total))
+        blocked = min(slots, max(local, slots - (threads - total)))
         while len(starts) > blocked:
             start = starts.pop()
             busy.append((len(starts), start, t))
