@@ -1,11 +1,12 @@
 """Whole-answer and source checks on the public linked chat path."""
 
+import json
 import tempfile
 import unittest
 from contextlib import nullcontext
 from unittest.mock import patch
 
-from myrmia import Client
+from myrmia import Client, DocumentOptions
 from tests.test_models import reply
 
 QUESTION = "For 3 groups at 10 each, add 2 extras. How many?"
@@ -217,6 +218,14 @@ from tests.test_models import reply
 from tests.test_answer_checks import CLEAR, NUMBER, BASIS
 client=Client(sys.argv[1])
 wid=client.add_worker("local",endpoint="http://127.0.0.1:18623/v1")
+from myrmia import answer_checks
+if sys.argv[4]=="legacy":
+    original=answer_checks.contract
+    def old_contract(*args):
+        rules=original(*args)
+        rules.pop("base_rate",None)
+        return dict(rules,version=1)
+    answer_checks.contract=old_contract
 finish=client._controller._finish_check
 def interrupt(*args,**kwargs):
     if client._store.get_attempt(args[2])["kind"]=="repair":
@@ -224,18 +233,22 @@ def interrupt(*args,**kwargs):
     return finish(*args,**kwargs)
 client._controller._finish_check=interrupt
 with patch.object(client._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("36"),reply("FAIL total"),reply(sys.argv[2]),reply(sys.argv[3])]):
-    client.submit_prompt(CLEAR+" "+NUMBER,worker=wid,plan=False,max_calls=4).wait(6)
+    goal=CLEAR if sys.argv[4]=="standard" else "Pay $10 per person. Add $2 to the whole order for 3 people. How much in total?"
+    client.submit_prompt(goal+" "+NUMBER,worker=wid,plan=False,max_calls=4).wait(6)
 """
         approval = 'PASS\n1 FIXED "32"'
-        for answer, verdict, success in [
-            ("**32**", BASIS + approval, False),
-            ("32", approval, False),
-            ("32", BASIS + approval, True),
-            ("**32**", 'PASS "32"', False),
+        bare = 'BASIS "$10 per person" "The extra fee is shared"\n' + approval
+        for answer, verdict, success, mode in [
+            ("**32**", BASIS + approval, False, "standard"),
+            ("32", approval, False, "standard"),
+            ("32", BASIS + approval, True, "standard"),
+            ("**32**", 'PASS "32"', False, "standard"),
+            ("32", bare, False, "current"),
+            ("32", bare, True, "legacy"),
         ]:
             with tempfile.TemporaryDirectory() as d:
                 result = subprocess.run(
-                    [sys.executable, "-c", code, d, answer, verdict], timeout=20
+                    [sys.executable, "-c", code, d, answer, verdict, mode], timeout=20
                 )
                 self.assertEqual(result.returncode, 43)
                 if verdict.startswith('PASS "'):
@@ -377,7 +390,130 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
             self.assertEqual(run.status, "failed")
             self.assertFalse(run.artifacts())
             self.assertEqual(self.post.call_count, 2)
-        # A genuine base-rate quote still cannot prove the scope of the discount.
+        # A bare rate cannot establish the discount scope.
         irrelevant = 'BASIS "$40 per person" "The discount applies once to the group"\n'
         run = self.job(discount, single, irrelevant + 'PASS "$115"')
+        self.assertFalse(run.artifacts())
+        self.assertIn("rate", run.snapshot()["run"]["error"].lower())
+
+    def test_scoped_planner_context(self):
+        plan = dict(
+            title="Estimate", instructions="Tentative hint ABC", check="Suggestion XYZ", subtasks=[]
+        )
+        self.post.side_effect = [
+            reply(json.dumps(plan)),
+            reply("36"),
+            reply("FAIL: count extras only once"),
+            reply("32"),
+            reply(BASIS + 'PASS\n1 FIXED "32"'),
+        ]
+        run = self.client.submit_prompt(
+            CLEAR + " " + NUMBER,
+            worker=self.worker,
+            max_calls=8,
+            documents=DocumentOptions(context=32768),
+        ).wait(6)
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.post.call_count, 5)
+        for i, call in enumerate(self.post.call_args_list[1:]):
+            body = str(call.args[1]["messages"])
+            self.assertIn(CLEAR, body)
+            for part in ("Tentative hint ABC", "Suggestion XYZ"):
+                self.assertEqual(part in body, i % 2 == 0)
+            if i % 2:
+                self.assertNotIn("CASES", body)
+                self.assertIn("BASIS", body)
+            if i >= 2:
+                self.assertIn("count extras only once", body)
+        events = [
+            e["data"] for e in run.submission_trace()["events"] if e["kind"] == "owner_context"
+        ]
+        self.assertEqual([e["included"] for e in events], [True, False, True, False])
+        self.assertEqual(events[1]["reason"], "scoped_review")
+
+    def test_mixed_reviews_stop_without_repair(self):
+        for objection in (
+            "FAIL",
+            "FAIL: ",
+            "FAILURE",
+            "FAIL ASSUMPTION",
+            'FAIL wrong\nPASS "32"',
+            'FAIL wrong PASS "32"',
+            "FAIL PASS",
+            "FAIL wrong\npass",
+            'FAIL wrong\nPass: "32"',
+            "FAIL wrong\n" + BASIS,
+            BASIS + "FAIL reason",
+            BASIS + 'CASES "one 1" "two 2"',
+        ):
+            with self.subTest(reply=objection):
+                run = self.job(CLEAR, "32", objection, "32", BASIS + 'PASS "32"')
+                self.assertEqual(self.post.call_count, 2)
+                self.assertFalse(run.artifacts())
+                self.assertIn("verdict", run.snapshot()["run"]["error"].lower())
+        for rejection in [
+            "FAIL wrong.\nFix the total.",
+            "FAIL: change the number",
+            "FAIL ASSUMPTION extras need support",
+            'FAIL ASSUMPTION Show both cases "32 if shared" and "36 if per group".',
+        ]:
+            run = self.job(CLEAR, "36", rejection, "32", BASIS + 'PASS\n1 FIXED "32"')
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_rate_scope(self):
+        goal = "Share the credit once per group and pay £40.50 per person. We have a £5 credit for 3 people. How much in total?"
+        for quote, ok in [
+            ("£40.50 per person", False),
+            ("per person", False),
+            ("credit once per group", True),
+        ]:
+            run = self.job(
+                goal, "116.50", f'BASIS "{quote}" "Apply the credit once"\nPASS "116.50"'
+            )
+            self.assertEqual(bool(run.artifacts()), ok, run.snapshot()["run"])
+        run = self.job(
+            "Pay £40.50 per person. We have a £5 credit for 3 people. How much in total?",
+            "116.50",
+            'BASIS "one credit per group" "Apply the credit once"\nPASS "116.50"',
+            files={"rule.txt": "Use one credit per group."},
+        )
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        run = self.job(
+            "Pay £40.50 per person. We have 3 people. How much in total?",
+            "121.50",
+            'BASIS "£40.50 per person" "The fee repeats per guest"\nPASS "121.50"',
+        )
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_repeated_rate_and_clarification(self):
+        goal = "Pay $40 per person, including tax. A family of three has a $5 discount through 12/31. How much is the group total?"
+        bare = 'BASIS "$40 per person," "The discount is shared"\nPASS "115"'
+        run = self.job(goal, "115", bare, files={"rates.txt": "$40 per person, including tax."})
+        self.assertFalse(run.artifacts())
+        run = self.job(goal, 'MYRMIA {"question":"Is the discount shared?"}', calls=3)
+        self.post.side_effect = [
+            reply("115"),
+            reply('BASIS "one discount per group" "The discount is shared"\nPASS "115"'),
+        ]
+        run.respond(
+            run.submission_trace()["pending"][0]["id"], "Apply one discount per group."
+        ).wait(6)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_rate_suffix_and_date(self):
+        from myrmia.answer_checks import contract
+        from unittest.mock import Mock
+
+        s = Mock()
+        s.store.list_guidance.return_value = []
+        for suffix, guard in [
+            ("/person", False),
+            (" / person", False),
+            (" each", False),
+            (" for tickets booked by 12/31", True),
+        ]:
+            s.request = dict(
+                goal=f"Rentals cost $40 per person. Add $5{suffix}. How much in total?", options={}
+            )
+            rules = contract(s, dict(id="t", parent_id=None, run_id="r"))
+            self.assertEqual("base_rate" in rules, guard)

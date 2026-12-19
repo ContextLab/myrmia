@@ -18,19 +18,25 @@ The recognizer covers a narrow set of English instructions at the end of a promp
 
 A narrower check applies to quantitative prompts with multiple digit quantities, a calculation cue such as “how many” or “total”, and a rate expressed with “per”, “each” or “apiece” near a quantity. A price per item, for example, need not imply that a separate charge applies to each item. Myrmia asks the writer to compare readings and give conditional outcomes or ask for clarification if the requested format prevents that. A question sent through the question channel stops the run with status `failed`. The blocking `Client.ask` call raises `PromptError` with the decision required. Inspect `run.submission_trace()["pending"]` and use `run.respond(question_id, reply)` to answer. This grants no extra time or calls. A question in ordinary answer text does not open a pending decision.
 
-For these prompts, a checker approving the answer must give an evidence line followed by a single PASS line with a quoted answer excerpt. For example
+For these prompts, the writer can still receive tentative planner suggestions when they fit. Myrmia withholds that optional block from the final checker and its rechecks. Look for `reason="scoped_review"` in `owner_context` when the block was withheld. The checker still sees the candidate, applicable user instructions and available evidence. Shared notes and child results can also contain proposed answers. This separation does not guarantee independent reasoning.
+
+A checker approving the answer must give an evidence line followed by a single PASS line with a quoted answer excerpt. For example
 
 ```text
 BASIS "once for the full order" "The packing charge applies once to all items together."
 PASS "Total 42"
 ```
 
-The first string must quote multiple words of an applicable user instruction, user reply or delivered original plain-text source. The second must explain the decision in at least three words. The send event records the source references under `basis_sources`. A scratch note, previous answer or tool suggestion cannot independently supply the premise. Omitted material or transformed views cannot supply a plain-text citation. Alternatively, the checker can quote two distinct conditional outcomes from the answer, each with one number and a label.
+The first string must quote multiple words of an applicable user instruction, user reply or delivered original plain-text source. The second must explain the decision in at least three words. The send event records the source references under `basis_sources`. A scratch note, previous answer or tool suggestion cannot independently supply the premise. Omitted material or transformed views cannot supply a plain-text citation. For scoped reviews under version 2, a bare rate like “$40 per person” cannot justify a separate monetary adjustment. The narrow check covers two prices with the same $, £ or € symbol, a first rate written with “per” and a second price in a later sentence without its own rate marker. Quote the words that settle the adjustment. The check can miss irrelevant longer quotes or reject an excerpt if the second price is incidental.
+
+When the answer can include alternatives, the checker can instead quote two distinct conditional outcomes from the answer, each with one number and a label.
 
 ```text
 CASES "42 if shared" "48 if separate"
 PASS "42 if shared"
 ```
+
+If the result is wrong, send `FAIL` and a fix. An unresolved assumption that changes the result calls for `FAIL ASSUMPTION` with the missing fact, differing outcomes and other errors. If the request already resolves the choice, an unsupported alternative is itself a reason to reject the answer. Empty failures and failures mixed with approval lines in version 2 stop without a verdict or automatic repair. The original reply remains in the submission trace.
 
 On a repair, keep the evidence line and use the numbered PASS form below in place of the single PASS line. The ordinary FAIL rules still apply. Missing or malformed approval evidence stops publication. Older receipts use their recorded rules. These checks establish that words were supplied and outcomes differ numerically. **They cannot establish that a source resolves the right issue or that the calculation is correct.** An exact but irrelevant quote may pass. Specialized reviews and scripted responders retain their existing protocols.
 

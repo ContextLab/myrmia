@@ -2,6 +2,7 @@
 
 import json
 import re
+import string
 from decimal import Decimal, InvalidOperation
 
 from . import project
@@ -24,20 +25,43 @@ _LABEL = {
     "array": "one JSON array with unique object keys",
 }
 _SCOPE = (
-    "\nCheck the scope of each quantity independently. Which applies once and which "
-    "repeats? A rate for one item does not settle another quantity. Compare both results. "
-    "Use only a rule or permission from the user or supplied sources, never a default."
+    "\nRecompute. Check the scope of each quantity. Which repeats? Follow explicit units, supplied rules and "
+    "authorized assumptions. Do not reopen alternatives they rule out. A base rate alone "
+    "cannot settle a separate adjustment."
 )
 _REVIEW = (
-    "\nReject wrong results and check the whole answer, including format. If a choice "
-    "changes the result without support or alternatives, reply FAIL ASSUMPTION with the "
-    "missing fact, both outcomes and any other errors. Otherwise FAIL with a fix for errors. "
-    "Approval requires one evidence line before PASS. Use exactly one of these forms:\n"
-    'BASIS "exact decisive source words" "explain which scope those words settle and why"\n'
-    'CASES "first conditional result in answer" "second conditional result in answer"\n'
-    "Quote the source of the disputed rule, not the base rate. CASES requires two distinct single-number "
-    "conditional outcomes in the answer. Use JSON strings, no Markdown or extra text."
+    "\nCheck the whole answer, even caveats after a correct total. Choose one verdict. "
+    "For an unsupported choice affecting the result without labeled alternatives, write "
+    "FAIL ASSUMPTION with missing fact, both outcomes and any other errors. For other errors "
+    "write FAIL with a fix. Stop there on failure.\n"
+    "For approval only, give one evidence line using JSON strings:\n"
+    'BASIS "decisive source words" "explain which scope they settle and why"'
 )
+_CASES = (
+    "\nOr quote two distinct conditional outcomes in the answer, one number each, using\n"
+    'CASES "first labeled result" "second labeled result"'
+)
+
+_PRICE = re.compile(r"([$£€])\s*\d+(?:,\d{3})*(?:\.\d+)?")
+_RATE_UNIT = re.compile(r" +per +[a-z]+\b", re.I)
+
+
+def _bare_rate(goal):
+    """Identify a price per unit before a separate price in a later sentence."""
+    prices = list(_PRICE.finditer(goal))
+    if len(prices) != 2:
+        return None
+    first, second = prices
+    unit = _RATE_UNIT.match(goal, first.end())
+    if not unit or first[1] != second[1]:
+        return None
+    if not re.search(r"[.!?]\s+|\n", goal[unit.end() : second.start()]):
+        return None
+    # A second rate can itself disambiguate the calculation.
+    clause = re.split(r"(?<=[.!?])\s+|\n", goal[second.end() :], maxsplit=1)[0]
+    if re.search(r"(?i)\b(?:per|each|apiece)\b|^\s*/\s*[a-z]", clause):
+        return None
+    return [first.start(), unit.end()]
 
 
 def inputs(session, task):
@@ -125,7 +149,10 @@ def contract(session, task):
             found[origin] = next(x.lower() for x in match.groups() if x)
     kinds = set(found.values())
     kind = next(iter(kinds)) if len(kinds) == 1 and not conflict else None
-    return dict(version=1, shape=kind, origins=found, scope=scope)
+    rules = dict(version=2 if scope else 1, shape=kind, origins=found, scope=scope)
+    if scope and (span := _bare_rate(goal)):
+        rules["base_rate"] = span
+    return rules
 
 
 def instruction(rules, *, checking=False, repair=False):
@@ -138,11 +165,13 @@ def instruction(rules, *, checking=False, repair=False):
         prompt += _SCOPE
         if checking:
             prompt += _REVIEW
+            if shape not in ("number", "integer"):
+                prompt += _CASES
             if not repair:
-                prompt += '\nThen on the next line write PASS "exact answer excerpt".'
+                prompt += '\nThen on line 2 write PASS "exact answer excerpt". No extra text.'
         else:
             prompt += (
-                "\nIf unsettled, give both labeled outcomes. If the requested format "
+                "\nOnly if still unresolved, give both labeled outcomes. If the requested format "
                 'prevents that, reply only MYRMIA {"question":"one precise question"}.'
             )
     return prompt
@@ -304,11 +333,51 @@ def sources(session, task, review):
             yield f"file-{i}[{start}:{end}]", raw[start:end].decode()
 
 
+def _verdict_problem(reply, rules, goal):
+    """Catch protocol conflicts before the legacy permissive FAIL parser."""
+    lines = reply.strip().splitlines()
+    if not lines:
+        return "Missing verdict."
+    if re.match(r"(?i)FAIL", lines[0]):
+        failure = re.fullmatch(r"FAIL(?=[:\s]|$)[:\s]*(.*)", reply.strip(), re.I | re.S)
+        if not failure or not re.search(
+            r"\w", re.sub(r"^ASSUMPTION\b", "", failure[1], flags=re.I)
+        ):
+            return "Invalid verdict. Give FAIL followed by actionable feedback."
+        # Lowercase words inside prose (such as 'show both cases "..."')
+        # are different from a directive at the start of a feedback line.
+        feedback = failure[1]
+        if re.search(r'\b(?:BASIS|CASES|PASS)\s*(?::\s*)?"', feedback) or any(
+            re.match(r"^(?:BASIS|CASES|PASS)\b", line.strip())
+            or re.match(r'(?i)^(?:BASIS|CASES|PASS)\s*(?:$|:|")', line.strip())
+            for line in feedback.splitlines()
+        ):
+            return "Mixed verdict. Give a failure or an approval, never both."
+    if lines[0].startswith(("BASIS ", "CASES ")):
+        if len(lines) < 2 or not lines[1].startswith("PASS"):
+            return (
+                "Missing approval verdict. Give one evidence line then PASS, or FAIL with feedback."
+            )
+        if span := rules.get("base_rate"):
+            pair = _pair(lines[0])
+            if (
+                pair
+                and pair[0] == "BASIS"
+                and pair[1].strip(string.whitespace + string.punctuation + "“”‘’…–—")
+                in goal[span[0] : span[1]]
+            ):
+                return "Insufficient evidence. A bare rate cannot settle the separate amount."
+    return None
+
+
 def judge(rules, session, task, review, body, text, verdict, *, repair):
     """Run after checking input versions. Never rescue an unclear verdict."""
     if not rules:
         return verdict(text)
-    if rules.get("version") != 1:
+    if rules.get("version") == 2 and rules.get("scope"):
+        if problem := _verdict_problem(text or "", rules, session.request["goal"]):
+            return None, problem
+    elif rules.get("version") != 1:
         return None, "Unknown answer check version. Review again."
     origin = None
     remainder = text

@@ -1007,7 +1007,9 @@ class Submission:
         # cannot change the scope, price, required evidence or permissions.
         if not planning and tid == owner and not notes and not budget:
             suggestions = self.current_source_events("owner_suggestion")
-            if suggestions:
+            if suggestions and "basis_inputs" in req.meta:
+                self.event("owner_context", role=role, included=False, reason="scoped_review")
+            elif suggestions:
                 hint = (
                     "\n\nTentative planner suggestions only. Verify against the original request. Ignore conflicting suggestions and unsupported assumptions.\n"
                     + project.compact(suggestions[-1]["data"])

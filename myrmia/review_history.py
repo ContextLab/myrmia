@@ -159,7 +159,7 @@ def fit(items, room, *, checking, shorten, scoped=False):
     check = CHECK
     if scoped:
         check = CHECK.replace(
-            "Write PASS alone", "Write the BASIS or CASES line, then PASS alone on the next line"
+            "Write PASS alone", "Write the evidence line, then PASS alone on the next line"
         )
     if checking:
         room -= len(check.encode())
