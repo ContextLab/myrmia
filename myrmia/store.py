@@ -704,7 +704,9 @@ class Store:
             if row["digest"]:
                 children.setdefault(row["id"], set()).add(row["digest"])
         routes = {}
-        due = self.unclaimed_reads(rid)
+        with self._lock:
+            due = self.unclaimed_reads(rid)
+            reading = set(self._read_claims)
         for tid, rows in groups.items():
             row = rows[0]
             page = resources.html_output(row["reply_name"])
@@ -720,7 +722,7 @@ class Store:
                         (
                             aid,
                             "read"
-                            if row["reader"] and kind != "verify"
+                            if aid in reading or (row["reader"] and kind != "verify")
                             else "solve"
                             if kind == "integrate"
                             else kind,

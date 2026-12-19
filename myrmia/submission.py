@@ -553,7 +553,7 @@ class Submission:
         req.meta["allowance"] = lambda: allocation.cutoff(self, req, role, worker, planning)
         category = "read" if req.meta.get("section") else role["kind"]
         req.meta["timing"] = lambda elapsed, ok: allocation.timing(
-            self, worker, category, elapsed, ok
+            self, worker, "read" if req.meta.get("source_progress") else category, elapsed, ok
         )
         if planning:
             req.meta["charge"] = self.charge

@@ -1126,6 +1126,8 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             key = (
                 req.meta["source_progress"].get("assigned") or run["root_task_id"]
             ) + "/discovery"
+            if role["attempt"] in graph:
+                graph[role["attempt"]] = ("read", graph[role["attempt"]][1])
             if key in graph:
                 _, prior = graph.pop(key)
                 graph = {

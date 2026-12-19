@@ -1971,6 +1971,38 @@ with Client(sys.argv[1]) as client:
                 self.assertIn("MARKER", str(self.post.call_args.args[1]))
                 self.assertIn("SECOND", str(self.post.call_args.args[1]))
 
+    def test_directory_timing(self):
+        folder = self.root.parent / "directory"
+        folder.mkdir()
+        (folder / "a.txt").write_text("x" * 6000 + "BANANA")
+        goal = "Read a.txt at byte offset 6000. Which word do you find?"
+
+        def job(seconds):
+            return self.client.submit_prompt(
+                goal, worker=self.worker, project=folder, max_calls=3, plan=False, deadline=seconds
+            )
+
+        for _ in range(3):
+            self.post.side_effect = [
+                reply('MYRMIA {"read":0,"offset":6000}'),
+                reply("BANANA"),
+                reply("PASS"),
+            ]
+            run = job(4).wait(5)
+            self.assertEqual(run.status, "completed")
+            self.assertEqual(
+                [
+                    e["data"]["operation"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "service"
+                ],
+                ["solve", "read", "verify"],
+            )
+        self.post.reset_mock()
+        with self.assertRaisesRegex(ValueError, "forecast_miss"):
+            job(0.27)
+        self.post.assert_not_called()
+
     def test_multiple_named_reads(self):
         from myrmia import Job
 
