@@ -668,7 +668,7 @@ class Submission:
         metadata = project.requested_metadata(
             self.files,
             selected_files,
-            "\n".join(filter(None, instructions)),
+            list(filter(None, instructions)),
             room - len(context.encode()),
         )
         context += metadata

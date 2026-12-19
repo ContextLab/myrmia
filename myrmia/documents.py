@@ -329,7 +329,7 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
                 path = f"passage-{len(specs):06d}.txt"
                 if folder:
                     path = Path(folder, path)
-                    path.write_text(part, encoding="utf-8")
+                    path.write_bytes(part.encode("utf-8"))
                 source = f"{label} · bytes {offset + start + 1}–{offset + end}"
                 leaf = node(
                     f"{label} · section {number}",
@@ -423,7 +423,7 @@ def prompt(task, notes):
         inputs = sorted(ws.glob("child-*.txt" if meta["level"] else "passage-*.txt"))
     if not inputs or any(not p.is_file() for p in inputs):
         raise ValueError("Missing document section or summary.")
-    source = "\n\n".join(path.read_text() for path in inputs)
+    source = "\n\n".join(path.read_bytes().decode("utf-8") for path in inputs)
     guidance = "\n".join(n["note"] for n in notes)
     text = f"{task['goal']}\n{guidance}\n<source>\n{source}\n</source>"
     if len(text.encode()) + 640 > meta["window"]:

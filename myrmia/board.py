@@ -317,7 +317,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 raise ValueError("Duplicate file name")
             if "\0" in file["content"] or file["content"].startswith("%PDF-"):
                 raise ValueError("Convert this document to plain text first.")
-            path.write_text(file["content"], encoding="utf-8")
+            path.write_bytes(file["content"].encode("utf-8"))
             inputs.append(str(path))
         inputs = restrict(inputs, selected)
         narrowed = False

@@ -1356,7 +1356,14 @@ class Store:
                 self.set_run_status(run_id, RUN_ACTIVE)
             tasks = {t["id"]: t for t in self.list_tasks(run_id=run_id)}
             original = task_id or run["root_task_id"]
-            affected = self.affected(tasks, [original] if original else [])
+            recipients = {original} if original else set()
+            # Parent guidance is part of every active child prompt. Those
+            # in-flight replies are superseded by the same revision.
+            if original == run["root_task_id"] and self.has_submission(run_id):
+                recipients.update(
+                    tid for tid, t in tasks.items() if t["status"] in (TASK_RUNNING, TASK_CHECKING)
+                )
+            affected = self.affected(tasks, recipients)
             for target in affected:
                 status = tasks[target]["status"]
                 if status == TASK_DONE:

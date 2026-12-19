@@ -118,6 +118,30 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 client.original(run.id, "../other")
 
+    def test_source_line_endings(self):
+        goal = "Is the last line of sample.txt terminated with CRLF or LF?"
+        source = "x" * 2600 + "TAIL\r\n"
+        self.post.side_effect = [reply("CRLF"), reply("PASS")]
+        run = self.client.submit_prompt(
+            goal, worker=self.worker, files={"sample.txt": source}, plan=False, max_calls=2
+        ).wait(5)
+        self.assertEqual(run.status, "completed")
+        for call in self.post.call_args_list:
+            self.assertIn(source, call.args[1]["messages"][-1]["content"])
+        self.post.reset_mock()
+        self.post.side_effect = lambda *a, **kw: reply(
+            "PASS" if "acceptance checker" in str(a) else "CRLF"
+        )
+        run = self.client.submit_prompt(
+            goal, worker=self.worker, files={"sample.txt": source * 14}, plan=False, max_calls=16
+        ).wait(8)
+        excerpts = [
+            call.args[1]["messages"][-1]["content"]
+            for call in self.post.call_args_list
+            if "<source>" in str(call)
+        ]
+        self.assertTrue(any("TAIL\r\n" in text for text in excerpts))
+
     def test_document_goals_keep_late_questions(self):
         from myrmia import documents
 
@@ -1209,6 +1233,89 @@ with Client(sys.argv[1]) as client:
                 run.guide("Include the units.", task=child)
             self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count, limit)
+
+    def test_review_handoff_across_profiles(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        controller = self.client._controller
+        original = controller._run_rubric_check
+        in_gap, waiting, second_sent = threading.Event(), threading.Event(), threading.Event()
+        with Client(self.root.parent / "second") as second, ThreadPoolExecutor(1) as pool:
+            b = second.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            controller.capacity.directory = second._controller.capacity.directory = (
+                self.root.parent / "shared-leases"
+            )
+            other = second._controller.capacity.lease
+
+            def queued(*a, **kw):
+                waiting.set()
+                return other(*a, **kw)
+
+            def send(url, payload, **kw):
+                if "Bravo" in str(payload):
+                    second_sent.set()
+                return reply("PASS" if "acceptance checker" in str(payload) else "Done")
+
+            def check(*a, **kw):
+                in_gap.set()
+                self.assertTrue(waiting.wait(3))
+                self.assertFalse(second_sent.wait(0.15))
+                return original(*a, **kw)
+
+            self.post.side_effect = send
+            with (
+                patch.object(controller, "_run_rubric_check", side_effect=check),
+                patch.object(second._controller.capacity, "lease", side_effect=queued),
+            ):
+                first = pool.submit(
+                    self.client.ask,
+                    "Say Alpha",
+                    worker=self.worker,
+                    plan=False,
+                    max_calls=2,
+                    deadline=5,
+                )
+                self.assertTrue(in_gap.wait(3))
+                self.assertEqual(
+                    second.ask("Say Bravo", worker=b, plan=False, max_calls=2, deadline=8), "Done"
+                )
+                self.assertEqual(first.result(timeout=5), "Done")
+            self.assertEqual(self.post.call_count, 4)
+            self.assertIn("Alpha", str(self.post.call_args_list[1]))
+
+    def test_owner_note_inflight_cost(self):
+        from myrmia import Job
+
+        for position in (1, 2):
+            for limit in (3 + position, 4 + position):
+                self.post.reset_mock()
+                accepted = []
+
+                def send(url, payload, **kw):
+                    if self.post.call_count == position:
+                        try:
+                            run.guide("Use a town in Somerset.")
+                            accepted.append(True)
+                        except ValueError as exc:
+                            self.assertIn("calls", str(exc))
+                            accepted.append(False)
+                    return reply("PASS" if "acceptance checker" in str(payload) else "Taunton")
+
+                self.post.side_effect = send
+                run = self.client.submit(
+                    Job(
+                        "Name a town.",
+                        self.worker,
+                        "Check",
+                        subtasks=[dict(goal="Find a town", check="Check it")],
+                        max_calls=limit,
+                    )
+                )
+                run.wait(5)
+                self.assertEqual(accepted, [limit == 4 + position])
+                self.assertEqual(run.status, "completed", run.snapshot()["run"])
+                self.assertEqual(self.post.call_count, limit if accepted[0] else 4)
 
     def test_guide_inflight_cost(self):
         for limit in (2, 3):
@@ -3637,6 +3744,36 @@ with Client(sys.argv[1]) as client:
         check = next(e["detail"] for e in run.events() if e["type"] == "check")
         self.assertIs(check["passed"], False)
         self.assertTrue(run.file(check["check"]).read_text().startswith("FAIL\n"))
+
+    def test_full_directory_metadata(self):
+        folder = self.root.parent / "many"
+        folder.mkdir()
+        names = [f"example-{i:03}.txt" for i in range(99)]
+        for name in names:
+            (folder / name).write_text("Source Data")
+        for field in ("file names", "paths", "extensions", "sizes", "bytes"):
+            goal = f"List the {field} of all files."
+            self.post.reset_mock()
+            self.post.side_effect = [reply("candidate"), reply("PASS")]
+            run = self.client.submit_prompt(
+                goal, worker=self.worker, plan=False, project=folder, max_calls=2
+            ).wait(5)
+            self.assertEqual(run.status, "completed", run.snapshot()["run"])
+            for call in self.post.call_args_list:
+                visible = str(call.args[1]["messages"])
+                self.assertTrue(all(name in visible for name in names))
+        self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
+        self.post.reset_mock()
+        run = self.client.submit_prompt(
+            "List the file names of all files.",
+            worker=self.worker,
+            plan=False,
+            project=folder,
+            max_calls=2,
+        ).wait(5)
+        self.assertEqual(run.status, "failed")
+        self.assertIn("metadata", run.snapshot()["run"]["error"])
+        self.post.assert_not_called()
 
     def test_metadata_in_answer(self):
         folder = self.root.parent / "bundle"

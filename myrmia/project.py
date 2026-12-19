@@ -175,6 +175,8 @@ def metadata_only(entries, goal):
     """Only omit generic discovery for a direct question entirely about the index."""
     from .resources import lead
 
+    if not re.search(rf"(?i)\b{METADATA}\b", goal):
+        return False
     request = lead(goal).casefold().rstrip(".?! ")
     for i in named(entries, goal, text_only=False):
         request = request.replace(entries[i]["path"].casefold(), "file")
@@ -188,21 +190,31 @@ def metadata_only(entries, goal):
     )
 
 
-def requested_metadata(entries, selected, text, room):
-    """Supply recorded metadata that the ordinary compact directory index omits."""
-    if not re.search(r"(?i)\b(?:sha-?256|mime|metadata|checksums?|file (?:sizes?|types?))\b", text):
+def requested_metadata(entries, selected, instructions, room):
+    """Every request exempted from content discovery needs a complete index."""
+    text = "\n".join(instructions)
+    details = re.search(r"(?i)\b(?:sha-?256|mime|metadata|checksums?|(?:file )?types?)\b", text)
+    if not details and not any(metadata_only(entries, field) for field in instructions):
         return ""
     candidates = [f for f in entries if not selected or f["id"] in selected]
     mentioned = named(candidates, text, text_only=False)
     if mentioned and not re.search(r"(?i)\b(?:all|every|each|both)\b", text):
         candidates = [f for f in candidates if f["id"] in mentioned]
-    result = "\nFile metadata (SHA-256, MIME type inferred from name):"
+    keys = ("path", "size", "sha256", "media") if details else ("path", "size")
+    header = (
+        "File metadata [path, size in bytes, SHA-256, MIME type inferred from name]"
+        if details
+        else "File metadata [path, size in bytes]"
+    )
+    rows = ["", header]
+    room -= len(header.encode()) + 1
     for entry in candidates:
-        row = "\n" + compact({k: entry[k] for k in ("path", "size", "sha256", "media")})
-        if len((result + row).encode()) > room:
+        row = compact([entry[k] for k in keys])
+        room -= len(row.encode()) + 1
+        if room < 0:
             raise ValueError("Requested file metadata cannot fit. Specify fewer files.")
-        result += row
-    return result if candidates else ""
+        rows.append(row)
+    return "\n".join(rows) if candidates else ""
 
 
 def named(entries, text, *, text_only=True):

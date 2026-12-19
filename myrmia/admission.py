@@ -101,7 +101,28 @@ class Capacity:
 
     def __init__(self, slots=1, directory=None):
         self.slots = slots
+        self._review = threading.local()
         self.directory = directory or Path.home() / ".cache" / "myrmia" / "service"
+
+    @contextmanager
+    def review_handoff(self, endpoint):
+        """Keep one lane between a final producer reply and its synchronous check.
+
+        No inference semaphore or pool lease spans the gap. The reviewer
+        consumes the descriptor and records a fresh intent for its own send.
+        """
+
+        def hold():
+            fd = getattr(_transport, "lease", None)
+            if fd is not None:
+                self._review.pending = (endpoint, os.dup(fd))
+
+        try:
+            yield hold
+        finally:
+            if pending := getattr(self._review, "pending", None):
+                del self._review.pending
+                os.close(pending[1])
 
     @staticmethod
     def _idle(endpoint, timeout):
@@ -140,11 +161,16 @@ class Capacity:
         busy = False
         while time.monotonic() < until and not stopped():
             for lane in range(self.slots):
-                fd = os.open(
-                    self.directory / f"{domain}.{lane}",
-                    os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
-                    0o600,
-                )
+                pending = getattr(self._review, "pending", None)
+                if pending and pending[0] == endpoint:
+                    del self._review.pending
+                    fd = pending[1]
+                else:
+                    fd = os.open(
+                        self.directory / f"{domain}.{lane}",
+                        os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
+                        0o600,
+                    )
                 try:
                     try:
                         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -163,6 +189,7 @@ class Capacity:
                         raise ValueError("Stopped while queued for inference")
                     token = uuid.uuid4().hex
                     os.ftruncate(fd, 0)
+                    os.lseek(fd, 0, os.SEEK_SET)
                     os.write(fd, token.encode())
                     os.fsync(fd)
                     try:

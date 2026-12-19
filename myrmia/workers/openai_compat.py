@@ -565,6 +565,14 @@ class OpenAICompatWorker(Worker):
                             and isinstance(data["choices"][0], dict)
                             else False
                         )
+                        if complete and (hold := request.meta.get("hold_for_review")):
+                            response = data["choices"][0].get("message")
+                            if isinstance(response, dict) and not response.get("tool_calls"):
+                                content = response.get("content") or ""
+                                if isinstance(content, str) and not re.match(
+                                    r"^(?:MYRMIA|LOOKUP)\s+", content.strip()
+                                ):
+                                    hold()
                     finally:
                         if active:
                             active(None)
@@ -1020,7 +1028,7 @@ class OpenAICompatWorker(Worker):
                 path = _safe_workspace_path(ws, args.get("path"))
                 if not os.path.isfile(path):
                     return f"ERROR: no such file: {args.get('path')}"
-                with open(path) as f:
+                with open(path, encoding="utf-8", newline="") as f:
                     return f.read()[:20000]
             if name == "list_dir":
                 rel = args.get("path") or ""
