@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+The [reasoning and context comparison](allocation/worker-fit/README.md) verified reopening one primary answer. Its ambiguity failed independent review. Keep the delivery checkpoint open.
+
 **What would change for a user?** Give Myrmia a project folder and a goal. Get back usable files, a short account of what worked and an optional walkthrough of how it happened. Myrmia chooses the approach and writes the worker prompts. A request that needs a decision or exceeds resources stops visibly.
 
 **First checkpoint remains open.** The baseline and intake repeat each created one run and delivered no answer or project. Both [matched allocation builds](allocation/README.md) also delivered zero usable Client results. The first candidate produced one flawed board draft. The [matched repeat](allocation/repeat/README.md) had no usable primary deliveries. A diagnostic tram answer reopened successfully and earned partial credit. Next, deliver one complete, observable path from a request and its original files through a saved result the user can reopen. Compare the before and after runs without concealing either failure. The first two walkthroughs cover the tram question and a real figure reproduction.

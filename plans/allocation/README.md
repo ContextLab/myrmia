@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+The [latest comparison](worker-fit/README.md) examines reasoning budgets, source access and the time spent processing each prompt.
+
 **First comparison.** See the [matched repeat on the corrected build](repeat/README.md) for the later results. The observations below retain their original build IDs and outcomes.
 
 **No usable Client delivery in either group of eight.** The board returned one draft in four attempts on the candidate and none on the reference. That draft corrupted a source fact. The [Stage 1 gate](../planning-and-resources.md#4-implementation-order-and-acceptance-tests) stays open. Both builds preserved all submitted files. A shorter wait on failed attempts tells us little about how well the harness solves problems.

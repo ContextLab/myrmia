@@ -2,6 +2,8 @@
 
 ## One-minute review
 
+[Latest observations](allocation/worker-fit/README.md) show how the reasoning setting changes generation costs and how an unsupported answer passed verification.
+
 **Goal.** Someone brings a problem and the materials they already have. Myrmia decides how to do the work, coordinates small models and tools, checks the result against the original request and hands back something the person can use. We measure how much work the person still has to do.
 
 **First findings.** The [12 Stage 0 observations](stage-0/README.md) include one observer setup failure, five stops at file intake and one created run. No delivery reached the user. The [first project intake repeat](stage-1/README.md) preserved the originals in all 12 cases. Delivery still failed. Inspect the [tram](stage-1/tram.html) and [figure](stage-1/figure.html) records. Keep the planned ten additional independently designed jobs. Show a clickable record of a whole run with Qwen4-35B as the only model, including setup, failures and every handoff.
