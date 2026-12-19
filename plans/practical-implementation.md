@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+The [component evaluation](allocation/phase-results/README.md) measured three live forecasts and kept earlier critiques visible during review. Generation length and ambiguity detection remain unresolved.
+
 The [time and verification diagnostics](allocation/time-check/README.md) separated lookup and writing times and required whole verdicts. No initial result was delivered. A follow-up reopened a partial answer.
 
 The [reasoning and context comparison](allocation/worker-fit/README.md) verified reopening one primary answer. Its ambiguity failed independent review. Keep the delivery checkpoint open.

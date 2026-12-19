@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+The [call timing and repair study](phase-results/README.md) tests separate forecasts and checks how earlier objections reach the next reviewer.
+
 The [time and verification diagnostics](time-check/README.md) trace three fresh attempts and one separate follow-up through individual sends and checks.
 
 The [earlier comparison](worker-fit/README.md) examines reasoning budgets, source access and the time spent processing each prompt.

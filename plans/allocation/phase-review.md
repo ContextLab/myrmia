@@ -2,6 +2,8 @@
 
 ## One-minute review
 
+[Implementation and observed results](phase-results/README.md) are recorded separately from this plan.
+
 Start from `00b8816`. A reader used 55.49 of 61.14 seconds just processing its prompt. A repaired answer discarded a reviewer's qualification. Another checker approved four correct paths under an unsupported reading. See the [first stops and separate follow-up](time-check/README.md).
 
 **Two deliverables.** Predict time spent processing the actual prompt and generating a reply separately, with support and uncertainty visible. Preserve an unresolved interpretation across repairs so that a fresh checker sees it and must check how the answer handles it. Keep the user’s original request and materials authoritative. An accurate quote alone cannot prove an answer correct.

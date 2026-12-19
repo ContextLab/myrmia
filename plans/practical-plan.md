@@ -2,6 +2,8 @@
 
 ## One-minute review
 
+The [latest component checks](allocation/phase-results/README.md) show why time forecasts remain observational and why a complete review history still requires independent grading.
+
 The [time and verification checks](allocation/time-check/README.md) show how a correct route calculation can still rely on an unstated assumption.
 
 [Earlier observations](allocation/worker-fit/README.md) show how the reasoning setting changes generation costs and how an unsupported answer passed verification.

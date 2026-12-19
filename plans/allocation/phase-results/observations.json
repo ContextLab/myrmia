@@ -1,0 +1,2647 @@
+{
+  "records": [
+    {
+      "arm": "candidate-strict",
+      "id": "10-tram-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:54:10.365853+00:00",
+      "seconds": 238.69045716698747,
+      "request_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "original_sha256": "6e719ffaccb711010a135878ff00fd95a8e42904403b105160fc2ebaccdbc964",
+      "n_files": 2,
+      "input_bytes": 346,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-e4474a15ec:root",
+          "goal": "Starting at Quay, which stops can I reach after exactly four tram rides?",
+          "status": "blocked",
+          "error": "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote."
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "90aab745cb4943898036858a03ec44fa",
+          "start_s": 0.0276,
+          "queue_s": 0.0014305419754236937,
+          "cutoff_s": 299.48614824330434,
+          "payload_sha256": "1750172cd4623f004fe3a9a0bbef36842bf5a2f927e3cddfc10ed50682527db1",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "b88a8cb7124745a019dd33c3e2aeecf148ca31e83ad3d116be285e193f923d11",
+            "service_class": "solve",
+            "input_bytes": 2252,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 10.739229,
+            "generation_s": 39.207750999999995,
+            "prompt_tokens": 691,
+            "generated_tokens": 696,
+            "cached_tokens": 0,
+            "overhead_s": 0.008567290970574959,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 49.957,
+          "usage": {
+            "completion_tokens": 696,
+            "prompt_tokens": 691,
+            "total_tokens": 1387
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 695,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "4c175fa71fb746b585167b553dae61ef",
+          "start_s": 49.9967,
+          "queue_s": 0.0008657920407131314,
+          "cutoff_s": 549.0033603257034,
+          "payload_sha256": "e844cc8d77b66d27694d0937d7cbaeb6c9bcbe636a5470930400d479b6d5bb90",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "fa48180b0835909704789f50f4d247a2ce2e1a4f85c3835d0f68c90a4f61d795",
+            "service_class": "verify",
+            "input_bytes": 4774,
+            "combined_limit": 2056,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 22.812406,
+            "generation_s": 49.119733999999994,
+            "prompt_tokens": 1447,
+            "generated_tokens": 864,
+            "cached_tokens": 0,
+            "overhead_s": 0.014301624895679765,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 71.948,
+          "usage": {
+            "completion_tokens": 864,
+            "prompt_tokens": 1447,
+            "total_tokens": 2311
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 267,
+          "remainder_estimate": 597
+        },
+        {
+          "combined_request": 4096,
+          "role": "repair",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "190ce282d64c4b68a5854d9a6e78f519",
+          "start_s": 121.9742,
+          "queue_s": 0.0010898750042542815,
+          "cutoff_s": 238.5127773383865,
+          "payload_sha256": "c93237517046611a03fad1c4ac5228c97a5b671d8fdd32c09e0d8931ff3a0d2b",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "35270c6f6e844df0c84e11ccbe8b16f1f8b4c52f488bc5dbecb16b091e510279",
+            "service_class": "repair",
+            "input_bytes": 5357,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 26.505551,
+            "generation_s": 17.152189999999997,
+            "prompt_tokens": 1673,
+            "generated_tokens": 314,
+            "cached_tokens": 0,
+            "overhead_s": 0.01644879201466054,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 43.675,
+          "usage": {
+            "completion_tokens": 314,
+            "prompt_tokens": 1673,
+            "total_tokens": 1987
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 313,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "b1de8b8a0c884566b73e5bbdac06460c",
+          "start_s": 165.6605,
+          "queue_s": 0.0010039589833468199,
+          "cutoff_s": 433.3396313157864,
+          "payload_sha256": "4d3d2a43bbb990cd15ab46e8b58629242a441ccf369dfd92c2b491c21d20414b",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "fa48180b0835909704789f50f4d247a2ce2e1a4f85c3835d0f68c90a4f61d795",
+            "service_class": "verify",
+            "input_bytes": 4867,
+            "combined_limit": 2056,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 21.602328,
+            "generation_s": 51.239466,
+            "prompt_tokens": 1458,
+            "generated_tokens": 1043,
+            "cached_tokens": 0,
+            "overhead_s": 0.014675167047180082,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 72.858,
+          "usage": {
+            "completion_tokens": 1043,
+            "prompt_tokens": 1458,
+            "total_tokens": 2501
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 17,
+          "remainder_estimate": 1026
+        }
+      ],
+      "estimates": [
+        {
+          "id": 4,
+          "ts": 1797692050.476222,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            72
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [
+            0,
+            1
+          ],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 6,
+          "ts": 1797692050.481814,
+          "kind": "document_estimate",
+          "window": 32768,
+          "goal_bytes": 72,
+          "check_bytes": 0,
+          "reserve": 1536,
+          "budget": 12000,
+          "minimum": 1100,
+          "total": 396
+        },
+        {
+          "id": 7,
+          "ts": 1797692050.482379,
+          "kind": "preview",
+          "estimate": {
+            "sections": 0,
+            "merges": 0,
+            "levels": 0,
+            "minimum": 2
+          }
+        },
+        {
+          "id": 8,
+          "ts": 1797692050.482562,
+          "kind": "direct",
+          "reason": "short question and complete text fit one reviewed assignment"
+        },
+        {
+          "id": 9,
+          "ts": 1797692050.48277,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 16,
+          "remaining_s": 599.9893401248846,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 10,
+          "ts": 1797692050.48288,
+          "kind": "assignment",
+          "fields": {
+            "title": "Starting at Quay, which stops can I reach after exactly four tram rides?",
+            "check": "Starting at Quay, which stops can I reach after exactly four tram rides?",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-970fa47955",
+            "max_calls": 16
+          }
+        },
+        {
+          "id": 12,
+          "ts": 1797692050.488022,
+          "kind": "document_estimate",
+          "window": 32768,
+          "goal_bytes": 72,
+          "check_bytes": 0,
+          "reserve": 1536,
+          "budget": 12000,
+          "minimum": 1100,
+          "total": 396
+        },
+        {
+          "id": 13,
+          "ts": 1797692050.4880729,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 16,
+          "remaining_s": 599.9839810010744,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 15,
+          "ts": 1797692050.499269,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-e4474a15ec:root",
+            "attempt": "att-f82e1ebf00",
+            "worker": "local-970fa47955",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 599.9728619025555,
+          "remaining_calls": 16,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 299.4864309512777,
+          "slot_limit": 1
+        },
+        {
+          "id": 20,
+          "ts": 1797692100.468488,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-e4474a15ec:root",
+            "attempt": "att-f82e1ebf00-review",
+            "worker": "local-970fa47955",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 550.0036265336676,
+          "remaining_calls": 15,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 549.0036265336676,
+          "slot_limit": 1
+        },
+        {
+          "id": 26,
+          "ts": 1797692172.4459898,
+          "kind": "allowance",
+          "role": {
+            "kind": "repair",
+            "task": "run-e4474a15ec:root",
+            "attempt": "att-46c7c8f9a4",
+            "worker": "local-970fa47955",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 478.02615667670034,
+          "remaining_calls": 14,
+          "mandatory": 2,
+          "service_class": "repair",
+          "seconds": 238.51307833835017,
+          "slot_limit": 1
+        },
+        {
+          "id": 32,
+          "ts": 1797692216.1321611,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-e4474a15ec:root",
+            "attempt": "att-46c7c8f9a4-review",
+            "worker": "local-970fa47955",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 434.3400242328644,
+          "remaining_calls": 13,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 433.3400242328644,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 1,
+          "ts": 1797692050.47577,
+          "kind": "limits",
+          "calls": 16,
+          "deadline": 1797692650.47204
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-e4474a15ec (failed) — Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
+      "candidates": [
+        {
+          "name": "run-e4474a15ec/versions/att-46c7c8f9a4/response.txt",
+          "bytes": 1006,
+          "sha256": "0dbdda9c6c3f27b0357763b9d6cc109a67abdfb71c4f6e0b98e332b9f0700943"
+        },
+        {
+          "name": "run-e4474a15ec/versions/att-f82e1ebf00/response.txt",
+          "bytes": 2258,
+          "sha256": "3db8c21c356a1f12d487412bda2b61f4311d8093fd095618295a5266c250e4ac"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 4,
+        "max_calls": 16,
+        "calls_reserved": 4,
+        "error": "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
+        "budget_charged": 0.0,
+        "deadline": 1797692650.4720192
+      },
+      "service": [
+        {
+          "id": 17,
+          "ts": 1797692100.455863,
+          "kind": "service",
+          "call": "90aab745cb4943898036858a03ec44fa",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 49.95554729097057,
+          "complete": true,
+          "slots": 1,
+          "profile": "2bf301575ca80f149ce903d1a61e9dd73a9cb3d10053a0e7a2a2a02d64be700b"
+        },
+        {
+          "id": 22,
+          "ts": 1797692172.4159648,
+          "kind": "service",
+          "call": "4c175fa71fb746b585167b553dae61ef",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 71.94644162489567,
+          "complete": true,
+          "slots": 1,
+          "profile": "2bf301575ca80f149ce903d1a61e9dd73a9cb3d10053a0e7a2a2a02d64be700b"
+        },
+        {
+          "id": 28,
+          "ts": 1797692216.121046,
+          "kind": "service",
+          "call": "190ce282d64c4b68a5854d9a6e78f519",
+          "operation": "repair",
+          "service_class": "repair",
+          "turn": "answer",
+          "elapsed_s": 43.67418979201466,
+          "complete": true,
+          "slots": 1,
+          "profile": "2bf301575ca80f149ce903d1a61e9dd73a9cb3d10053a0e7a2a2a02d64be700b"
+        },
+        {
+          "id": 34,
+          "ts": 1797692288.989792,
+          "kind": "service",
+          "call": "b1de8b8a0c884566b73e5bbdac06460c",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 72.85646916704718,
+          "complete": true,
+          "slots": 1,
+          "profile": "2bf301575ca80f149ce903d1a61e9dd73a9cb3d10053a0e7a2a2a02d64be700b"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 31.82211,
+        "operations": [
+          {
+            "task": 0,
+            "launched_s": 32.82919,
+            "last_prompt_progress": {
+              "server_s": 43.40663,
+              "sample": "prompt processing, n_tokens =    687, progress = 0.99, t =  10.58 s / 64.95 tokens per second"
+            },
+            "prompt_ms": 10739.23,
+            "prompt_tokens": 691,
+            "generation_ms": 39207.75,
+            "generation_tokens": 696,
+            "released_s": 82.77625
+          },
+          {
+            "task": 700,
+            "launched_s": 82.80666,
+            "last_prompt_progress": {
+              "server_s": 105.50444,
+              "sample": "prompt processing, n_tokens =   1443, progress = 1.00, t =  22.70 s / 63.57 tokens per second"
+            },
+            "prompt_ms": 22812.41,
+            "prompt_tokens": 1447,
+            "generation_ms": 49119.73,
+            "generation_tokens": 864,
+            "released_s": 154.73888
+          },
+          {
+            "task": 1568,
+            "launched_s": 154.7861,
+            "last_prompt_progress": {
+              "server_s": 181.02636,
+              "sample": "prompt processing, n_tokens =   1669, progress = 1.00, t =  26.24 s / 63.60 tokens per second"
+            },
+            "prompt_ms": 26505.55,
+            "prompt_tokens": 1673,
+            "generation_ms": 17152.19,
+            "generation_tokens": 314,
+            "released_s": 198.44392
+          },
+          {
+            "task": 1886,
+            "launched_s": 198.47086,
+            "last_prompt_progress": {
+              "server_s": 219.94262,
+              "sample": "prompt processing, n_tokens =   1454, progress = 1.00, t =  21.47 s / 67.72 tokens per second"
+            },
+            "prompt_ms": 21602.33,
+            "prompt_tokens": 1458,
+            "generation_ms": 51239.47,
+            "generation_tokens": 1043,
+            "released_s": 271.31273
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 4,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 4,
+        "direct": 1,
+        "document_estimate": 2,
+        "error": 1,
+        "limits": 1,
+        "preview": 1,
+        "receive": 4,
+        "requirements": 1,
+        "review_history": 2,
+        "selected": 1,
+        "send": 4,
+        "service": 4,
+        "window": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-e4474a15ec (failed) — Unclear approval. Each prior review needs a numbered disposition and an exact answer quote."
+      }
+    },
+    {
+      "arm": "timing-strict",
+      "id": "11-clock-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:58:34.070685+00:00",
+      "seconds": 11.55906145798508,
+      "request_sha256": "0b6116058fb0a8f596fe45bddd65e492e9f29f92e5fb032b7795704e759097c2",
+      "original_sha256": "0b6116058fb0a8f596fe45bddd65e492e9f29f92e5fb032b7795704e759097c2",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-f23cac48c3:root",
+          "goal": "My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What's the latest I can leave? Reply with HH:MM only.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "84eadbff4f05476596829813fe10e759",
+          "start_s": 0.0154,
+          "queue_s": 0.001186374924145639,
+          "cutoff_s": 59.492221561144106,
+          "payload_sha256": "bd8c675cd2f224db52481f580119df61e3fce9b358fed974ee0775af26e15d65",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4",
+            "service_class": "solve",
+            "input_bytes": 505,
+            "combined_limit": 4096,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 2.0444459999999998,
+            "generation_s": 0.222011,
+            "prompt_tokens": 125,
+            "generated_tokens": 6,
+            "cached_tokens": 0,
+            "overhead_s": 0.008562457913004112,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.276,
+          "usage": {
+            "completion_tokens": 6,
+            "prompt_tokens": 125,
+            "total_tokens": 131
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 5,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "c846b4a13c3340c29c4f7aa1e3da8872",
+          "start_s": 2.301,
+          "queue_s": 0.0008748749969527125,
+          "cutoff_s": 116.69905864889733,
+          "payload_sha256": "8bff497431af414d38b2433c1c09dd20bf1ac430f3a10a3c55b3badc3eaea170",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628",
+            "service_class": "verify",
+            "input_bytes": 745,
+            "combined_limit": 2056,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 3.214102,
+            "generation_s": 5.963033,
+            "prompt_tokens": 185,
+            "generated_tokens": 118,
+            "cached_tokens": 0,
+            "overhead_s": 0.011044458025842196,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 9.189,
+          "usage": {
+            "completion_tokens": 118,
+            "prompt_tokens": 185,
+            "total_tokens": 303
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 8,
+          "remainder_estimate": 110
+        }
+      ],
+      "estimates": [
+        {
+          "id": 4,
+          "ts": 1797692314.1080608,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            170
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 5,
+          "ts": 1797692314.108257,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99729408405256,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 6,
+          "ts": 1797692314.10836,
+          "kind": "assignment",
+          "fields": {
+            "title": "My train leaves at 14:35. The walk to the station takes 18 minutes and I want to",
+            "check": "My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What's the latest I can leave? Reply with HH:MM only.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-f3ef43f149",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 7,
+          "ts": 1797692314.108943,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99656875105575,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 9,
+          "ts": 1797692314.1205618,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-f23cac48c3:root",
+            "attempt": "att-c9c135a607",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98501320637297,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.492506603186484,
+          "slot_limit": 1
+        },
+        {
+          "id": 14,
+          "ts": 1797692316.406263,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-f23cac48c3:root",
+            "attempt": "att-c9c135a607-review",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.69928644085303,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.69928644085303,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 1,
+          "ts": 1797692314.1074681,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797692434.105477
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-f23cac48c3/versions/att-c9c135a607/response.txt",
+          "bytes": 5,
+          "sha256": "c8978709f896411a3d003699845dd41fd6973af9d949bb00d8a9e1b31f3259ef"
+        }
+      ],
+      "returned": "14:07",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797692434.1054633
+      },
+      "service": [
+        {
+          "id": 11,
+          "ts": 1797692316.396401,
+          "kind": "service",
+          "call": "84eadbff4f05476596829813fe10e759",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.275019457913004,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 16,
+          "ts": 1797692325.595009,
+          "kind": "service",
+          "call": "c846b4a13c3340c29c4f7aa1e3da8872",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 9.188179458025843,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 22.43204,
+        "operations": [
+          {
+            "task": 0,
+            "launched_s": 23.67567,
+            "prompt_ms": 2044.45,
+            "prompt_tokens": 125,
+            "generation_ms": 222.01,
+            "generation_tokens": 6,
+            "released_s": 25.94216
+          },
+          {
+            "task": 9,
+            "launched_s": 25.96581,
+            "last_prompt_progress": {
+              "server_s": 29.07113,
+              "sample": "prompt processing, n_tokens =    181, progress = 0.98, t =   3.11 s / 58.29 tokens per second"
+            },
+            "prompt_ms": 3214.1,
+            "prompt_tokens": 185,
+            "generation_ms": 5963.03,
+            "generation_tokens": 118,
+            "released_s": 35.143
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "14:07"
+      }
+    },
+    {
+      "arm": "timing-strict",
+      "id": "12-clock-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:58:45.637203+00:00",
+      "seconds": 11.586930667050183,
+      "request_sha256": "f3df87f770e66e7b8efc566b4ea7d642fde4eba8b1eefbf7d82a38e61c5e9035",
+      "original_sha256": "f3df87f770e66e7b8efc566b4ea7d642fde4eba8b1eefbf7d82a38e61c5e9035",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-54fca01957:root",
+          "goal": "For the spring concert print run, we need 145 invitations. There are 37 usable invitations left from the first batch. How many more should we print? Give just the number.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "3443cfd5d7a440b3b0ecb1d4a8ca7ed2",
+          "start_s": 0.0123,
+          "queue_s": 0.0012582080671563745,
+          "cutoff_s": 59.49380881607067,
+          "payload_sha256": "9a4f15fc8e595a54803cc175ea1243f75b53f034f6a3b69d944c2b29bd35f58f",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4",
+            "service_class": "solve",
+            "input_bytes": 505,
+            "combined_limit": 4096,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 1.814171,
+            "generation_s": 0.123736,
+            "prompt_tokens": 117,
+            "generated_tokens": 4,
+            "cached_tokens": 0,
+            "overhead_s": 0.011413458108559274,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 1.95,
+          "usage": {
+            "completion_tokens": 4,
+            "prompt_tokens": 117,
+            "total_tokens": 121
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 3,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "115d90666f514ae19bb8937deac8943c",
+          "start_s": 1.9715,
+          "queue_s": 0.0009691249579191208,
+          "cutoff_s": 117.02855924342293,
+          "payload_sha256": "59d1f00a37e764e946b4e0bdea341cd81d649c72823947c758b5b3473f02621f",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628",
+            "service_class": "verify",
+            "input_bytes": 743,
+            "combined_limit": 2056,
+            "count": 1,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 2.5462,
+            "generation_s": 7.0279549999999995,
+            "prompt_tokens": 175,
+            "generated_tokens": 163,
+            "cached_tokens": 0,
+            "overhead_s": 0.01117295798964868,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 9.586,
+          "usage": {
+            "completion_tokens": 163,
+            "prompt_tokens": 175,
+            "total_tokens": 338
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 6,
+          "remainder_estimate": 157
+        }
+      ],
+      "estimates": [
+        {
+          "id": 21,
+          "ts": 1797692325.640672,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            170
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 22,
+          "ts": 1797692325.640852,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99869879102334,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 23,
+          "ts": 1797692325.640979,
+          "kind": "assignment",
+          "fields": {
+            "title": "For the spring concert print run, we need 145 invitations. There are 37 usable i",
+            "check": "For the spring concert print run, we need 145 invitations. There are 37 usable invitations left from the first batch. How many more should we print? Give just the number.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-f3ef43f149",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 24,
+          "ts": 1797692325.641311,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99821099999826,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 26,
+          "ts": 1797692325.651339,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-54fca01957:root",
+            "attempt": "att-9d8c2ae2ef",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98827488219831,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.494137441099156,
+          "slot_limit": 1
+        },
+        {
+          "id": 31,
+          "ts": 1797692327.610729,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-54fca01957:root",
+            "attempt": "att-9d8c2ae2ef-review",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 118.02886282745749,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 117.02886282745749,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 18,
+          "ts": 1797692325.640158,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797692445.639508
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-54fca01957/versions/att-9d8c2ae2ef/response.txt",
+          "bytes": 3,
+          "sha256": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011"
+        }
+      ],
+      "returned": "108",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797692445.6394851
+      },
+      "service": [
+        {
+          "id": 28,
+          "ts": 1797692327.6015239,
+          "kind": "service",
+          "call": "3443cfd5d7a440b3b0ecb1d4a8ca7ed2",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 1.9493204581085593,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 33,
+          "ts": 1797692337.196672,
+          "kind": "service",
+          "call": "115d90666f514ae19bb8937deac8943c",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 9.585327957989648,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 22.43204,
+        "operations": [
+          {
+            "task": 130,
+            "launched_s": 35.2117,
+            "prompt_ms": 1814.17,
+            "prompt_tokens": 117,
+            "generation_ms": 123.74,
+            "generation_tokens": 4,
+            "released_s": 37.14965
+          },
+          {
+            "task": 137,
+            "launched_s": 37.17029,
+            "prompt_ms": 2546.2,
+            "prompt_tokens": 175,
+            "generation_ms": 7027.95,
+            "generation_tokens": 163,
+            "released_s": 46.74449
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "108"
+      }
+    },
+    {
+      "arm": "timing-strict",
+      "id": "13-clock-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:58:57.231258+00:00",
+      "seconds": 10.789480958948843,
+      "request_sha256": "7da4f975e8c540a83b59e0fcbd97f62517b20ca84eb6df241f6484ad056a5bb9",
+      "original_sha256": "7da4f975e8c540a83b59e0fcbd97f62517b20ca84eb6df241f6484ad056a5bb9",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-abb938a86a:root",
+          "goal": "Which room seats all 26 dinner guests with the fewest seats left over? Alder has 24 seats, Birch has 36, Cedar has 28 and Elm has 20. Please give only the room name here.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "725e95e4226241fb8a6a7222876c96c5",
+          "start_s": 0.013,
+          "queue_s": 0.0014198339777067304,
+          "cutoff_s": 59.49344319885131,
+          "payload_sha256": "cc94ea9000bf94011688143a383febb9bf91ca7e34b7333c3a7204bcc9a7594d",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4",
+            "service_class": "solve",
+            "input_bytes": 505,
+            "combined_limit": 4096,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 1.9627329999999998,
+            "generation_s": 0.082699,
+            "prompt_tokens": 128,
+            "generated_tokens": 3,
+            "cached_tokens": 0,
+            "overhead_s": 0.011500167033665049,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.058,
+          "usage": {
+            "completion_tokens": 3,
+            "prompt_tokens": 128,
+            "total_tokens": 131
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 2,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "f634f1267fd943cda831d565c8722f5c",
+          "start_s": 2.0792,
+          "queue_s": 0.0008791249711066484,
+          "cutoff_s": 116.9208168706391,
+          "payload_sha256": "0a98d5aaf726901ba8a85dd6d5de5df180f846e314dcdcd0cc8904202c375e8e",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628",
+            "service_class": "verify",
+            "input_bytes": 745,
+            "combined_limit": 2056,
+            "count": 2,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 2.6931,
+            "generation_s": 5.976408,
+            "prompt_tokens": 185,
+            "generated_tokens": 138,
+            "cached_tokens": 0,
+            "overhead_s": 0.011928083978042459,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 8.682,
+          "usage": {
+            "completion_tokens": 138,
+            "prompt_tokens": 185,
+            "total_tokens": 323
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 5,
+          "remainder_estimate": 133
+        }
+      ],
+      "estimates": [
+        {
+          "id": 38,
+          "ts": 1797692337.234455,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            170
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 39,
+          "ts": 1797692337.234664,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99867554195225,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 40,
+          "ts": 1797692337.234777,
+          "kind": "assignment",
+          "fields": {
+            "title": "Which room seats all 26 dinner guests with the fewest seats left over? Alder has",
+            "check": "Which room seats all 26 dinner guests with the fewest seats left over? Alder has 24 seats, Birch has 36, Cedar has 28 and Elm has 20. Please give only the room name here.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-f3ef43f149",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 41,
+          "ts": 1797692337.235117,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "unknown"
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99816362489946,
+          "profile": {},
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 43,
+          "ts": 1797692337.2458,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-abb938a86a:root",
+            "attempt": "att-5f8dbe80da",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.9875655657379,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 59.49378278286895,
+          "slot_limit": 1
+        },
+        {
+          "id": 48,
+          "ts": 1797692339.312274,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-abb938a86a:root",
+            "attempt": "att-5f8dbe80da-review",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.92105537070893,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.92105537070893,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 35,
+          "ts": 1797692337.233789,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797692457.233263
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-abb938a86a/versions/att-5f8dbe80da/response.txt",
+          "bytes": 5,
+          "sha256": "4529950e3cce03a46b67c9e1164cd14aaf51d864d4b05e942d7f86af604ce75c"
+        }
+      ],
+      "returned": "Cedar",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797692457.233241
+      },
+      "service": [
+        {
+          "id": 45,
+          "ts": 1797692339.303485,
+          "kind": "service",
+          "call": "725e95e4226241fb8a6a7222876c96c5",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.056932167033665,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 50,
+          "ts": 1797692347.9942029,
+          "kind": "service",
+          "call": "f634f1267fd943cda831d565c8722f5c",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 8.681436083978042,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 22.43204,
+        "operations": [
+          {
+            "task": 303,
+            "launched_s": 46.80618,
+            "prompt_ms": 1962.73,
+            "prompt_tokens": 128,
+            "generation_ms": 82.7,
+            "generation_tokens": 3,
+            "released_s": 48.85165
+          },
+          {
+            "task": 309,
+            "launched_s": 48.87279,
+            "prompt_ms": 2693.1,
+            "prompt_tokens": 185,
+            "generation_ms": 5976.41,
+            "generation_tokens": 138,
+            "released_s": 57.54234
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "Cedar"
+      }
+    },
+    {
+      "arm": "timing-strict",
+      "id": "14-clock-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:59:08.029242+00:00",
+      "seconds": 8.054764791042544,
+      "request_sha256": "a7507cae5b153d1d5093badab0f4d52f2653e6f30d126a30333d4beffa79a9be",
+      "original_sha256": "a7507cae5b153d1d5093badab0f4d52f2653e6f30d126a30333d4beffa79a9be",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-6a0ea14317:root",
+          "goal": "At the cafe we sold 16 teas on Monday, 24 on Tuesday and 14 on Wednesday. What was the average number of teas sold per day over those three days? Just the number, please.",
+          "status": "done",
+          "error": null
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "48edcd63bb1747f89a96d1bdd1fe0a39",
+          "start_s": 0.0131,
+          "queue_s": 0.0012853750959038734,
+          "cutoff_s": 54.924410660751164,
+          "payload_sha256": "bafe5efd30b60be29249ab0c46db2436c658fd817ac70e5bb5f1ec202b64c68b",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4",
+            "service_class": "solve",
+            "input_bytes": 505,
+            "combined_limit": 4096,
+            "count": 3,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 1.9627329999999998,
+            "generated_tokens": 4,
+            "generation_s": 0.12373600000000001,
+            "overhead_s": 0.011413458108559274,
+            "total_s": 2.097882458108559,
+            "conservative_s": 2.8474464587920814,
+            "ranges": {
+              "bytes": [
+                505,
+                505
+              ],
+              "seconds_per_byte": [
+                0.003592417821782178,
+                0.004048407920792078
+              ],
+              "tokens_per_second": [
+                27.025687916364507,
+                36.27613393148648
+              ],
+              "generated_tokens": [
+                3,
+                6
+              ],
+              "overhead_s": [
+                0.008562457913004112,
+                0.011500167033665049
+              ]
+            },
+            "generation_room_s": 52.95026420264261,
+            "shortfall_s": 0.0
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 1.9130909999999999,
+            "generation_s": 0.080193,
+            "prompt_tokens": 122,
+            "generated_tokens": 3,
+            "cached_tokens": 0,
+            "overhead_s": 0.012464457973823076,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 2.006,
+          "usage": {
+            "completion_tokens": 3,
+            "prompt_tokens": 122,
+            "total_tokens": 125
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 2,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "2a61771810aa447daf5a31a8c09377c9",
+          "start_s": 2.028,
+          "queue_s": 0.0007965000113472342,
+          "cutoff_s": 116.97203724912833,
+          "payload_sha256": "5aefc42a5368843f4dc523cba7b8a346e777d08792eb971d9cd85f8b030b4227",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628",
+            "service_class": "verify",
+            "input_bytes": 742,
+            "combined_limit": 2056,
+            "count": 3,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 2.6822553020134228,
+            "generated_tokens": 138,
+            "generation_s": 5.976408,
+            "overhead_s": 0.01117295798964868,
+            "total_s": 8.669836260003072,
+            "conservative_s": 14.31269799979396,
+            "ranges": {
+              "bytes": [
+                743,
+                745
+              ],
+              "seconds_per_byte": [
+                0.0034269179004037683,
+                0.004314230872483222
+              ],
+              "tokens_per_second": [
+                19.788587452056696,
+                23.193091020076253
+              ],
+              "generated_tokens": [
+                118,
+                163
+              ],
+              "overhead_s": [
+                0.011044458025842196,
+                0.011928083978042459
+              ]
+            },
+            "generation_room_s": 114.27860898912527,
+            "shortfall_s": 0.0
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 2.579699,
+            "generation_s": 3.4285419999999998,
+            "prompt_tokens": 179,
+            "generated_tokens": 79,
+            "cached_tokens": 0,
+            "overhead_s": 0.010598582917280552,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 6.02,
+          "usage": {
+            "completion_tokens": 79,
+            "prompt_tokens": 179,
+            "total_tokens": 258
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 5,
+          "remainder_estimate": 74
+        }
+      ],
+      "estimates": [
+        {
+          "id": 55,
+          "ts": 1797692348.03245,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            170
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 56,
+          "ts": 1797692348.032833,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 12.245111625059508,
+              "conservative": 15.825434269878315,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  2.843774322391255
+                ],
+                "check": [
+                  0,
+                  2.843774322391255,
+                  14.825434269878315
+                ],
+                "save": [
+                  0,
+                  14.825434269878315,
+                  15.825434269878315
+                ]
+              },
+              "latest": {
+                "owner": 104.17322031405638,
+                "check": 107.01699463644763,
+                "save": 118.9986545839347
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.9986545839347,
+          "profile": {
+            "verify": {
+              "expected": 9.188179458025843,
+              "conservative": 11.98165994748706,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 8.681436083978042,
+              "maximum": 9.585327957989648,
+              "longest_elapsed": 9.585327957989648
+            },
+            "solve": {
+              "expected": 2.056932167033665,
+              "conservative": 2.843774322391255,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 1.9493204581085593,
+              "maximum": 2.275019457913004,
+              "longest_elapsed": 2.275019457913004
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 57,
+          "ts": 1797692348.032942,
+          "kind": "assignment",
+          "fields": {
+            "title": "At the cafe we sold 16 teas on Monday, 24 on Tuesday and 14 on Wednesday. What w",
+            "check": "At the cafe we sold 16 teas on Monday, 24 on Tuesday and 14 on Wednesday. What was the average number of teas sold per day over those three days? Just the number, please.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-f3ef43f149",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 58,
+          "ts": 1797692348.033356,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 12.245111625059508,
+              "conservative": 15.825434269878315,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  2.843774322391255
+                ],
+                "check": [
+                  0,
+                  2.843774322391255,
+                  14.825434269878315
+                ],
+                "save": [
+                  0,
+                  14.825434269878315,
+                  15.825434269878315
+                ]
+              },
+              "latest": {
+                "owner": 104.1725863959582,
+                "check": 107.01636071834946,
+                "save": 118.99802066583652
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99802066583652,
+          "profile": {
+            "verify": {
+              "expected": 9.188179458025843,
+              "conservative": 11.98165994748706,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 8.681436083978042,
+              "maximum": 9.585327957989648,
+              "longest_elapsed": 9.585327957989648
+            },
+            "solve": {
+              "expected": 2.056932167033665,
+              "conservative": 2.843774322391255,
+              "count": 3,
+              "incomplete": 0,
+              "minimum": 1.9493204581085593,
+              "maximum": 2.275019457913004,
+              "longest_elapsed": 2.275019457913004
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 60,
+          "ts": 1797692348.0439491,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-6a0ea14317:root",
+            "attempt": "att-a1faf4e018",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.9874304466648,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 54.9247724107845,
+          "slot_limit": 1
+        },
+        {
+          "id": 65,
+          "ts": 1797692350.059031,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-6a0ea14317:root",
+            "attempt": "att-a1faf4e018-review",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 117.97227579110768,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 116.97227579110768,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 52,
+          "ts": 1797692348.031899,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797692468.0312572
+        }
+      ],
+      "outcome": "returned",
+      "message": "",
+      "candidates": [
+        {
+          "name": "run-6a0ea14317/versions/att-a1faf4e018/response.txt",
+          "bytes": 2,
+          "sha256": "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a"
+        }
+      ],
+      "returned": "18",
+      "reopened": true,
+      "run": {
+        "status": "completed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": null,
+        "budget_charged": 0.0,
+        "deadline": 1797692468.0312352
+      },
+      "service": [
+        {
+          "id": 62,
+          "ts": 1797692350.0503721,
+          "kind": "service",
+          "call": "48edcd63bb1747f89a96d1bdd1fe0a39",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 2.005748457973823,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 67,
+          "ts": 1797692356.078389,
+          "kind": "service",
+          "call": "2a61771810aa447daf5a31a8c09377c9",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 6.0188395829172805,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 22.43204,
+        "operations": [
+          {
+            "task": 450,
+            "launched_s": 57.60525,
+            "prompt_ms": 1913.09,
+            "prompt_tokens": 122,
+            "generation_ms": 80.19,
+            "generation_tokens": 3,
+            "released_s": 59.59857
+          },
+          {
+            "task": 456,
+            "launched_s": 59.61804,
+            "prompt_ms": 2579.7,
+            "prompt_tokens": 179,
+            "generation_ms": 3428.54,
+            "generation_tokens": 79,
+            "released_s": 65.62632
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "returned",
+        "text": "18"
+      }
+    },
+    {
+      "arm": "timing-strict",
+      "id": "15-clock-client-fixed",
+      "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+      "start": "2026-12-19T14:59:16.097067+00:00",
+      "seconds": 30.42820858291816,
+      "request_sha256": "3b76371fe1e300639bc9cf9d854717fa645258768a4297f6cc08677b609ddbca",
+      "original_sha256": "3b76371fe1e300639bc9cf9d854717fa645258768a4297f6cc08677b609ddbca",
+      "n_files": 0,
+      "input_bytes": 0,
+      "submission": "linked",
+      "tasks": [
+        {
+          "id": "run-f3b4f380df:root",
+          "goal": "Our complete trip log for today shows van K12 out at 09:10, J23 out at 09:25, K12 back at 10:05 and T41 out at 10:15. Which van was off site at 10:10? Send only its code.",
+          "status": "blocked",
+          "error": "No remaining calls for a retry with all required checks"
+        }
+      ],
+      "calls": [
+        {
+          "combined_request": 4096,
+          "role": "solve",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "b4561ffac5854ca286b2f8e29b228910",
+          "start_s": 0.0126,
+          "queue_s": 0.0011651660315692425,
+          "cutoff_s": 54.92467182222754,
+          "payload_sha256": "f9adc832a6ffc482bb2c3ee68ee34c53e8fff4827d1f2555ebd0aac855d8dcf5",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 4096,
+            "requested_reasoning": 0,
+            "response_target": 4096,
+            "reasoning_limit": 0,
+            "combined_limit": 4096
+          },
+          "phase_forecast": {
+            "profile": "3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4",
+            "service_class": "solve",
+            "input_bytes": 505,
+            "combined_limit": 4096,
+            "count": 4,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false,
+            "prompt_s": 1.9379119999999999,
+            "generated_tokens": 3.5,
+            "generation_s": 0.10203631923464823,
+            "overhead_s": 0.011456812571112161,
+            "total_s": 2.05140513180576,
+            "conservative_s": 2.8486518224672785,
+            "ranges": {
+              "bytes": [
+                505,
+                505
+              ],
+              "seconds_per_byte": [
+                0.003592417821782178,
+                0.004048407920792078
+              ],
+              "tokens_per_second": [
+                27.025687916364507,
+                37.40974898058434
+              ],
+              "generated_tokens": [
+                3,
+                6
+              ],
+              "overhead_s": [
+                0.008562457913004112,
+                0.012464457973823076
+              ]
+            },
+            "generation_room_s": 52.97530300965643,
+            "shortfall_s": 0.0
+          },
+          "separate_reasoning": false,
+          "phases": {
+            "prompt_s": 2.399245,
+            "generation_s": 7.62172,
+            "prompt_tokens": 151,
+            "generated_tokens": 174,
+            "cached_tokens": 0,
+            "overhead_s": 0.011389625058360053,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 10.034,
+          "usage": {
+            "completion_tokens": 174,
+            "prompt_tokens": 151,
+            "total_tokens": 325
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 173,
+          "remainder_estimate": 1
+        },
+        {
+          "combined_request": 2056,
+          "role": "verify",
+          "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "call_id": "8df3c7fb33c048faa2b085dffc0ce9eb",
+          "start_s": 10.0552,
+          "queue_s": 0.0007707499898970127,
+          "cutoff_s": 108.94482680631336,
+          "payload_sha256": "547da311c331219a52c0de893a4170145159a8f6f8afe5b1705b40c78cf9c0a1",
+          "generation": {
+            "setting": "auto",
+            "requested_response": 1024,
+            "requested_reasoning": 1024,
+            "response_target": 1024,
+            "reasoning_limit": 1024,
+            "combined_limit": 2056
+          },
+          "phase_forecast": {
+            "profile": "66988b26c1df1d70ea973bee0bed9a8dfac284078742f2c03b6023324ff0964e",
+            "service_class": "verify",
+            "input_bytes": 1101,
+            "combined_limit": 2056,
+            "count": 0,
+            "timeout_count": 0,
+            "timeout_lower_s": null,
+            "basis": "uncached local answers",
+            "enforced": false
+          },
+          "separate_reasoning": true,
+          "phases": {
+            "prompt_s": 5.352317,
+            "generation_s": 14.953524999999999,
+            "prompt_tokens": 379,
+            "generated_tokens": 357,
+            "cached_tokens": 0,
+            "overhead_s": 0.008478167060943065,
+            "eligible": true
+          },
+          "cached_tokens": 0,
+          "finish": "stop",
+          "reported": "Qwen4-35B-A3B-Q4_K_M.gguf",
+          "identity": "match",
+          "elapsed_s": 20.318,
+          "usage": {
+            "completion_tokens": 357,
+            "prompt_tokens": 379,
+            "total_tokens": 736
+          },
+          "reasoning_tokens": null,
+          "estimated_usd": 0.0,
+          "visible_estimate": 73,
+          "remainder_estimate": 284
+        }
+      ],
+      "estimates": [
+        {
+          "id": 72,
+          "ts": 1797692356.100759,
+          "kind": "requirements",
+          "version": 2,
+          "output": "reviewed response",
+          "outputs": [],
+          "filename": null,
+          "edit_targets": [],
+          "check_range": null,
+          "source_range": [
+            0,
+            170
+          ],
+          "verification": "model review",
+          "qualification": "output form only",
+          "kind_of_request": "text",
+          "source": "original goal",
+          "instructions_range": null,
+          "evidence": [],
+          "unreadable": [],
+          "reviewed_text_only": true
+        },
+        {
+          "id": 73,
+          "ts": 1797692356.1010518,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 11.966148083505686,
+              "conservative": 15.825434269878315,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  2.843774322391255
+                ],
+                "check": [
+                  0,
+                  2.843774322391255,
+                  14.825434269878315
+                ],
+                "save": [
+                  0,
+                  14.825434269878315,
+                  15.825434269878315
+                ]
+              },
+              "latest": {
+                "owner": 104.17334968908108,
+                "check": 107.01712401147233,
+                "save": 118.9987839589594
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.9987839589594,
+          "profile": {
+            "verify": {
+              "expected": 8.934807771001942,
+              "conservative": 11.98165994748706,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 6.0188395829172805,
+              "maximum": 9.585327957989648,
+              "longest_elapsed": 9.585327957989648
+            },
+            "solve": {
+              "expected": 2.031340312503744,
+              "conservative": 2.843774322391255,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 1.9493204581085593,
+              "maximum": 2.275019457913004,
+              "longest_elapsed": 2.275019457913004
+            }
+          },
+          "censored_bounds": {},
+          "manual": false,
+          "selected": 0
+        },
+        {
+          "id": 74,
+          "ts": 1797692356.1011572,
+          "kind": "assignment",
+          "fields": {
+            "title": "Our complete trip log for today shows van K12 out at 09:10, J23 out at 09:25, K1",
+            "check": "Our complete trip log for today shows van K12 out at 09:10, J23 out at 09:25, K12 back at 10:05 and T41 out at 10:15. Which van was off site at 10:10? Send only its code.",
+            "instructions": "",
+            "subtasks": [],
+            "worker": "local-f3ef43f149",
+            "max_calls": 2
+          }
+        },
+        {
+          "id": 75,
+          "ts": 1797692356.1016,
+          "kind": "allocation",
+          "options": [
+            {
+              "parts": 0,
+              "minimum": 2,
+              "timing": "fits",
+              "expected": 11.966148083505686,
+              "conservative": 15.825434269878315,
+              "intervals": {
+                "owner": [
+                  0,
+                  0,
+                  2.843774322391255
+                ],
+                "check": [
+                  0,
+                  2.843774322391255,
+                  14.825434269878315
+                ],
+                "save": [
+                  0,
+                  14.825434269878315,
+                  15.825434269878315
+                ]
+              },
+              "latest": {
+                "owner": 104.1727463141724,
+                "check": 107.01652063656365,
+                "save": 118.99818058405071
+              }
+            }
+          ],
+          "busy": [],
+          "unknown_jobs": 0,
+          "slots": 1,
+          "available_calls": 2,
+          "remaining_s": 119.99818058405071,
+          "profile": {
+            "verify": {
+              "expected": 8.934807771001942,
+              "conservative": 11.98165994748706,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 6.0188395829172805,
+              "maximum": 9.585327957989648,
+              "longest_elapsed": 9.585327957989648
+            },
+            "solve": {
+              "expected": 2.031340312503744,
+              "conservative": 2.843774322391255,
+              "count": 4,
+              "incomplete": 0,
+              "minimum": 1.9493204581085593,
+              "maximum": 2.275019457913004,
+              "longest_elapsed": 2.275019457913004
+            }
+          },
+          "censored_bounds": {},
+          "manual": true,
+          "selected": 0
+        },
+        {
+          "id": 77,
+          "ts": 1797692356.1119308,
+          "kind": "allowance",
+          "role": {
+            "kind": "solve",
+            "task": "run-f3b4f380df:root",
+            "attempt": "att-92a4ab71ee",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 119.98780526942573,
+          "remaining_calls": 2,
+          "mandatory": 2,
+          "service_class": "solve",
+          "seconds": 54.924959822164965,
+          "slot_limit": 1
+        },
+        {
+          "id": 82,
+          "ts": 1797692366.154668,
+          "kind": "allowance",
+          "role": {
+            "kind": "verify",
+            "task": "run-f3b4f380df:root",
+            "attempt": "att-92a4ab71ee-review",
+            "worker": "local-f3ef43f149",
+            "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "provider": "local"
+          },
+          "remaining_s": 109.94503618136514,
+          "remaining_calls": 1,
+          "mandatory": 1,
+          "service_class": "verify",
+          "seconds": 108.94503618136514,
+          "slot_limit": 1
+        }
+      ],
+      "limits": [
+        {
+          "id": 69,
+          "ts": 1797692356.100194,
+          "kind": "limits",
+          "calls": 2,
+          "deadline": 1797692476.0996559
+        }
+      ],
+      "outcome": "exception",
+      "message": "run-f3b4f380df (failed) — No remaining calls for a retry with all required checks",
+      "candidates": [
+        {
+          "name": "run-f3b4f380df/versions/att-92a4ab71ee/response.txt",
+          "bytes": 361,
+          "sha256": "8bb4e1fdd1a5b663cab972535d4f29ba77aed678cb8bc174092d9b7a6e62cff3"
+        }
+      ],
+      "run": {
+        "status": "failed",
+        "calls_made": 2,
+        "max_calls": 2,
+        "calls_reserved": 2,
+        "error": "No remaining calls for a retry with all required checks",
+        "budget_charged": 0.0,
+        "deadline": 1797692476.0996337
+      },
+      "service": [
+        {
+          "id": 79,
+          "ts": 1797692366.1456351,
+          "kind": "service",
+          "call": "b4561ffac5854ca286b2f8e29b228910",
+          "operation": "solve",
+          "service_class": "solve",
+          "turn": "answer",
+          "elapsed_s": 10.03235462505836,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        },
+        {
+          "id": 84,
+          "ts": 1797692386.4720309,
+          "kind": "service",
+          "call": "8df3c7fb33c048faa2b085dffc0ce9eb",
+          "operation": "verify",
+          "service_class": "verify",
+          "turn": "answer",
+          "elapsed_s": 20.31432016706094,
+          "complete": true,
+          "slots": 1,
+          "profile": "fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a"
+        }
+      ],
+      "sole_model": true,
+      "all_returns_confirmed": true,
+      "cpu_server": {
+        "server_ready_s": 22.43204,
+        "operations": [
+          {
+            "task": 538,
+            "launched_s": 65.67272,
+            "prompt_ms": 2399.24,
+            "prompt_tokens": 151,
+            "generation_ms": 7621.72,
+            "generation_tokens": 174,
+            "released_s": 75.69372
+          },
+          {
+            "task": 715,
+            "launched_s": 75.71425,
+            "last_prompt_progress": {
+              "server_s": 80.96309,
+              "sample": "prompt processing, n_tokens =    375, progress = 0.99, t =   5.25 s / 71.44 tokens per second"
+            },
+            "prompt_ms": 5352.32,
+            "prompt_tokens": 379,
+            "generation_ms": 14953.52,
+            "generation_tokens": 357,
+            "released_s": 96.02013
+          }
+        ]
+      },
+      "event_counts": {
+        "allocation": 2,
+        "allowance": 2,
+        "assignment": 1,
+        "bypass": 1,
+        "context": 2,
+        "error": 1,
+        "limits": 1,
+        "receive": 2,
+        "requirements": 1,
+        "selected": 1,
+        "send": 2,
+        "service": 2
+      },
+      "first_stop": {
+        "status": "exception",
+        "type": "PromptError",
+        "message": "run-f3b4f380df (failed) — No remaining calls for a retry with all required checks"
+      }
+    }
+  ],
+  "frozen": {
+    "candidate-strict": {
+      "sha256": "97002dd8e0691322c17f3b0bda7d4d924d107f92156aff18cb9a03b842521619",
+      "order": [
+        "10-tram-client-fixed"
+      ],
+      "observers": {
+        "client_observe.py": "d05ba3701be209018c33f5a767cfe6055f5b4c28cfcab46ba20fb5fda311b47f",
+        "execute.py": "3595726ffaa063857e7d1c2e25c61b98e062cd7b4de7755ad0d13387a7b4d2d5",
+        "board_observe.py": "f553554590218990c60d2f9770cb28e45c3d1b21e2401d5f15a0f3eb7bee1617"
+      }
+    },
+    "timing-strict": {
+      "sha256": "9edc01f2a1a261d9758d5c423a2c07358f8ccde4e82f94382b95c7d6d5b9fa43",
+      "order": [
+        "11-clock-client-fixed",
+        "12-clock-client-fixed",
+        "13-clock-client-fixed",
+        "14-clock-client-fixed",
+        "15-clock-client-fixed"
+      ],
+      "observers": {
+        "timing.py": "e5fb4dd6d293f9191511c231f4a2a7b2f3604a5fac7eb208ee4560661658387e"
+      }
+    }
+  },
+  "preflight": {
+    "build": "f5a37a335a559c43cecb3d9edd219d9312f888e8",
+    "start": 1797692016.640491,
+    "sha256": {
+      "run.sh": "2b9b8667ddda7f59bd7ebfa42f07ce47a2d4fa7089b6507eeea4c75fda0823d5",
+      "dev/launch.sh": "9dd529a1ed3956b0d57a43bfa919638a515ab22a78280d3798fb47b2bc558aef",
+      "dev/timing.py": "e5fb4dd6d293f9191511c231f4a2a7b2f3604a5fac7eb208ee4560661658387e",
+      "timing.txt": "6e6afd55fe7264cf8f1296db1752719b9238ad7c3020c42b47d617c0d49561a9",
+      "protocol.txt": "0b6ed84dee251be4131ac6df0c983b226efc3a7ebbe6b7050f1848ab438528a4",
+      "dev/criteria.txt": "6d2e40af422ed4895fad9f88ea77e9daca6371d6d9207ada51923ce15d406c0a",
+      "client_observe.py": "e8392cd6bc12dcae489abd6ce936d2dd01075be7354eda1a38adc34764b02f4e",
+      "execute.py": "3595726ffaa063857e7d1c2e25c61b98e062cd7b4de7755ad0d13387a7b4d2d5",
+      "board_observe.py": "f553554590218990c60d2f9770cb28e45c3d1b21e2401d5f15a0f3eb7bee1617",
+      "../m1/setup/fixed.json": "14e71e1a410875254e2cadd21a4fbf8411470f6ea059b7c2d1cc69dc867061b2",
+      "../stage0/freeze.json": "4ffb257cd8563946f04aaaa9398be2921b04582facaa7945c8a5bbb9c1ab31e8",
+      "reports/post-counts.py": "94d7a72f1e0583d015fb6d4352dfbe39b097dce0eeeddb050c0e4146bcf4ae92",
+      "reports/post-counts.sh": "3f5ab572cceac0fad980ca4c026dc1ae07362db352ca0000a82d53f58e4b26c9"
+    }
+  }
+}

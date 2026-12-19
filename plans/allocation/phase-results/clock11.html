@@ -1,0 +1,1212 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catching the train | Myrmia</title><style>
+*{box-sizing:border-box}body{margin:0;color:#152b32;background:#f6f5ef;font:17px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:48px 5% 8rem}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em;font-weight:normal;line-height:1.14}h1{font-size:clamp(38px,6vw,65px);margin:.3em 0}h2{font-size:32px;margin:.35em 0}p{max-width:72ch}
+small,nav{font-size:.83rem;letter-spacing:.03em}small{color:#405f69}a{color:#075963;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px 20px;border-block:1px solid #adc3bd;padding:15px 0;margin:1.8em 0}
+blockquote{white-space:pre-wrap;margin:1em 0;border-left:4px solid #147a72;background:#e0eeea;padding:1em;font-size:1.17em}
+article{border-top:1px solid #9fb7b4;margin-top:3em;padding-top:1.5em}
+details{margin:8px 0;background:white;border:1px solid #d6dfdf;border-radius:7px;min-width:0}
+summary{cursor:pointer;padding:12px 18px;overflow-wrap:anywhere;font-weight:600}
+summary:hover{background:#edf6f5}summary:focus-visible{outline:3px solid #167870}details[open]>summary{border-bottom:1px solid #dae1e0}
+summary small{display:inline-block;font-weight:400;margin-right:12px;font-family:monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em 1.2em;margin:0;font:14px/1.56 ui-monospace,monospace;tab-size:2}
+aside{background:#ffebcf;border-left:3px solid #ae4d18;padding:1em;overflow-wrap:anywhere;margin:16px 0}
+.note{background:#e9eeed}.note p{padding:0 1em}.up{font-size:.84em}code{overflow-wrap:anywhere}
+details details{margin:5px 10px}body{overflow-wrap:anywhere}nav a{line-height:1.7} .notes{background:#e7efe4}h3{margin-top:1.8em}section{padding-top:1em} .event{scroll-margin-top:1em} :focus-visible{outline:3px solid #8a5023}.jumps{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.6rem 0 1.1rem}.jumps a{padding:3px 7px;background:#eaf1f4;border-radius:4px;color:#174958;font-size:.93rem;text-decoration:underline} .outline{border-left:2px solid #9eada8;padding-left:12px;margin-top:1rem} details:target, h3:target{outline:2px solid #aa6334;outline-offset:3px} details,h3{scroll-margin-top:1em}nav a{font-size:.92rem}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))} .notes p{padding:0 1rem}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.filters button{font:inherit;font-size:.9rem;border:1px solid #638383;color:#114c52;border-radius:5px;background:white;padding:7px 10px;cursor:pointer}.filters button[aria-pressed=true]{background:#114c52;color:white}.filters output{margin-left:auto;font-size:.85rem}
+[data-type=model]{border-left:4px solid #2a756c}[data-type=work]{border-left:4px solid #a56331}
+article:target>h2{color:#075963}article{scroll-margin-top:1rem} .event small{font-size:14px}h3{font-size:1.1rem}
+@media(max-width:600px){main{padding-top:26px}summary{padding:12px}.event small{display:block;margin-bottom:4px}pre{padding:.75rem}}</style><main id="top"><small>MYRMIA &nbsp; / &nbsp; CALL TIMING AND REPAIRS &nbsp; / &nbsp; 19 DEC 2026 UTC</small><h1>Catching the train</h1><h2>Original user prompt</h2><blockquote>My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.</blockquote>
+<nav><a href="#timing-strict-11">Timing · sole model · 11 · Client · Fixed</a></nav>
+<p>Expand any step to inspect the recorded data. Keyboard users can press Tab and Enter. Times are seconds from submission. Local model paths show just the file name. The project folder is shown as input. Payloads show application messages. Provider internals and hidden reasoning are excluded. Task IDs connect assignments to model calls.</p>
+<p><a href="observations.json">Open the observation records (JSON)</a> · <a href="README.md">Study notes</a></p>
+<p>This diagnostic used Client.ask with sole_model=True. Every role requested the same local Qwen worker. A missing reply leaves its identity unconfirmed.</p>
+<article id="timing-strict-11"><small>f5a37a3 &nbsp; / &nbsp; 11.56 s</small><h2>Timing · sole model · 11 · Client · Fixed</h2>
+<div class="jumps"><a href="#top">Original request</a><a href="#timing-strict-11-request">Submitted goal</a><a href="#timing-strict-11-files">Source files</a><a href="#timing-strict-11-index">Task and call index</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-cost">Per-call budgets</a></div>
+<template>{
+  &quot;arm&quot;: &quot;timing-strict&quot;,
+  &quot;id&quot;: &quot;11-clock-client-fixed&quot;,
+  &quot;build&quot;: &quot;f5a37a335a559c43cecb3d9edd219d9312f888e8&quot;,
+  &quot;start&quot;: &quot;2026-12-19T14:58:34.070685+00:00&quot;,
+  &quot;seconds&quot;: 11.55906145798508,
+  &quot;request_sha256&quot;: &quot;0b6116058fb0a8f596fe45bddd65e492e9f29f92e5fb032b7795704e759097c2&quot;,
+  &quot;original_sha256&quot;: &quot;0b6116058fb0a8f596fe45bddd65e492e9f29f92e5fb032b7795704e759097c2&quot;,
+  &quot;n_files&quot;: 0,
+  &quot;input_bytes&quot;: 0,
+  &quot;submission&quot;: &quot;linked&quot;,
+  &quot;tasks&quot;: [
+    {
+      &quot;id&quot;: &quot;run-f23cac48c3:root&quot;,
+      &quot;goal&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+      &quot;status&quot;: &quot;done&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;calls&quot;: [
+    {
+      &quot;combined_request&quot;: 4096,
+      &quot;role&quot;: &quot;solve&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;84eadbff4f05476596829813fe10e759&quot;,
+      &quot;start_s&quot;: 0.0154,
+      &quot;queue_s&quot;: 0.001186374924145639,
+      &quot;cutoff_s&quot;: 59.492221561144106,
+      &quot;payload_sha256&quot;: &quot;bd8c675cd2f224db52481f580119df61e3fce9b358fed974ee0775af26e15d65&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 4096,
+        &quot;requested_reasoning&quot;: 0,
+        &quot;response_target&quot;: 4096,
+        &quot;reasoning_limit&quot;: 0,
+        &quot;combined_limit&quot;: 4096
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4&quot;,
+        &quot;service_class&quot;: &quot;solve&quot;,
+        &quot;input_bytes&quot;: 505,
+        &quot;combined_limit&quot;: 4096,
+        &quot;count&quot;: 0,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;separate_reasoning&quot;: false,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 2.0444459999999998,
+        &quot;generation_s&quot;: 0.222011,
+        &quot;prompt_tokens&quot;: 125,
+        &quot;generated_tokens&quot;: 6,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.008562457913004112,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 2.276,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 6,
+        &quot;prompt_tokens&quot;: 125,
+        &quot;total_tokens&quot;: 131
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 5,
+      &quot;remainder_estimate&quot;: 1
+    },
+    {
+      &quot;combined_request&quot;: 2056,
+      &quot;role&quot;: &quot;verify&quot;,
+      &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;call_id&quot;: &quot;c846b4a13c3340c29c4f7aa1e3da8872&quot;,
+      &quot;start_s&quot;: 2.301,
+      &quot;queue_s&quot;: 0.0008748749969527125,
+      &quot;cutoff_s&quot;: 116.69905864889733,
+      &quot;payload_sha256&quot;: &quot;8bff497431af414d38b2433c1c09dd20bf1ac430f3a10a3c55b3badc3eaea170&quot;,
+      &quot;generation&quot;: {
+        &quot;setting&quot;: &quot;auto&quot;,
+        &quot;requested_response&quot;: 1024,
+        &quot;requested_reasoning&quot;: 1024,
+        &quot;response_target&quot;: 1024,
+        &quot;reasoning_limit&quot;: 1024,
+        &quot;combined_limit&quot;: 2056
+      },
+      &quot;phase_forecast&quot;: {
+        &quot;profile&quot;: &quot;046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628&quot;,
+        &quot;service_class&quot;: &quot;verify&quot;,
+        &quot;input_bytes&quot;: 745,
+        &quot;combined_limit&quot;: 2056,
+        &quot;count&quot;: 0,
+        &quot;timeout_count&quot;: 0,
+        &quot;timeout_lower_s&quot;: null,
+        &quot;basis&quot;: &quot;uncached local answers&quot;,
+        &quot;enforced&quot;: false
+      },
+      &quot;separate_reasoning&quot;: true,
+      &quot;phases&quot;: {
+        &quot;prompt_s&quot;: 3.214102,
+        &quot;generation_s&quot;: 5.963033,
+        &quot;prompt_tokens&quot;: 185,
+        &quot;generated_tokens&quot;: 118,
+        &quot;cached_tokens&quot;: 0,
+        &quot;overhead_s&quot;: 0.011044458025842196,
+        &quot;eligible&quot;: true
+      },
+      &quot;cached_tokens&quot;: 0,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;reported&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+      &quot;identity&quot;: &quot;match&quot;,
+      &quot;elapsed_s&quot;: 9.189,
+      &quot;usage&quot;: {
+        &quot;completion_tokens&quot;: 118,
+        &quot;prompt_tokens&quot;: 185,
+        &quot;total_tokens&quot;: 303
+      },
+      &quot;reasoning_tokens&quot;: null,
+      &quot;estimated_usd&quot;: 0.0,
+      &quot;visible_estimate&quot;: 8,
+      &quot;remainder_estimate&quot;: 110
+    }
+  ],
+  &quot;estimates&quot;: [
+    {
+      &quot;id&quot;: 4,
+      &quot;ts&quot;: 1797692314.1080608,
+      &quot;kind&quot;: &quot;requirements&quot;,
+      &quot;version&quot;: 2,
+      &quot;output&quot;: &quot;reviewed response&quot;,
+      &quot;outputs&quot;: [],
+      &quot;filename&quot;: null,
+      &quot;edit_targets&quot;: [],
+      &quot;check_range&quot;: null,
+      &quot;source_range&quot;: [
+        0,
+        170
+      ],
+      &quot;verification&quot;: &quot;model review&quot;,
+      &quot;qualification&quot;: &quot;output form only&quot;,
+      &quot;kind_of_request&quot;: &quot;text&quot;,
+      &quot;source&quot;: &quot;original goal&quot;,
+      &quot;instructions_range&quot;: null,
+      &quot;evidence&quot;: [],
+      &quot;unreadable&quot;: [],
+      &quot;reviewed_text_only&quot;: true
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;ts&quot;: 1797692314.108257,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99729408405256,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: false,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;ts&quot;: 1797692314.10836,
+      &quot;kind&quot;: &quot;assignment&quot;,
+      &quot;fields&quot;: {
+        &quot;title&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to&quot;,
+        &quot;check&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+        &quot;instructions&quot;: &quot;&quot;,
+        &quot;subtasks&quot;: [],
+        &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+        &quot;max_calls&quot;: 2
+      }
+    },
+    {
+      &quot;id&quot;: 7,
+      &quot;ts&quot;: 1797692314.108943,
+      &quot;kind&quot;: &quot;allocation&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;parts&quot;: 0,
+          &quot;minimum&quot;: 2,
+          &quot;timing&quot;: &quot;unknown&quot;
+        }
+      ],
+      &quot;busy&quot;: [],
+      &quot;unknown_jobs&quot;: 0,
+      &quot;slots&quot;: 1,
+      &quot;available_calls&quot;: 2,
+      &quot;remaining_s&quot;: 119.99656875105575,
+      &quot;profile&quot;: {},
+      &quot;censored_bounds&quot;: {},
+      &quot;manual&quot;: true,
+      &quot;selected&quot;: 0
+    },
+    {
+      &quot;id&quot;: 9,
+      &quot;ts&quot;: 1797692314.1205618,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;solve&quot;,
+        &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+        &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+        &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 119.98501320637297,
+      &quot;remaining_calls&quot;: 2,
+      &quot;mandatory&quot;: 2,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;seconds&quot;: 59.492506603186484,
+      &quot;slot_limit&quot;: 1
+    },
+    {
+      &quot;id&quot;: 14,
+      &quot;ts&quot;: 1797692316.406263,
+      &quot;kind&quot;: &quot;allowance&quot;,
+      &quot;role&quot;: {
+        &quot;kind&quot;: &quot;verify&quot;,
+        &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+        &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+        &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+        &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+        &quot;provider&quot;: &quot;local&quot;
+      },
+      &quot;remaining_s&quot;: 117.69928644085303,
+      &quot;remaining_calls&quot;: 1,
+      &quot;mandatory&quot;: 1,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;seconds&quot;: 116.69928644085303,
+      &quot;slot_limit&quot;: 1
+    }
+  ],
+  &quot;limits&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;ts&quot;: 1797692314.1074681,
+      &quot;kind&quot;: &quot;limits&quot;,
+      &quot;calls&quot;: 2,
+      &quot;deadline&quot;: 1797692434.105477
+    }
+  ],
+  &quot;outcome&quot;: &quot;returned&quot;,
+  &quot;message&quot;: &quot;&quot;,
+  &quot;candidates&quot;: [
+    {
+      &quot;name&quot;: &quot;run-f23cac48c3/versions/att-c9c135a607/response.txt&quot;,
+      &quot;bytes&quot;: 5,
+      &quot;sha256&quot;: &quot;c8978709f896411a3d003699845dd41fd6973af9d949bb00d8a9e1b31f3259ef&quot;
+    }
+  ],
+  &quot;returned&quot;: &quot;14:07&quot;,
+  &quot;reopened&quot;: true,
+  &quot;run&quot;: {
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;calls_made&quot;: 2,
+    &quot;max_calls&quot;: 2,
+    &quot;calls_reserved&quot;: 2,
+    &quot;error&quot;: null,
+    &quot;budget_charged&quot;: 0.0,
+    &quot;deadline&quot;: 1797692434.1054633
+  },
+  &quot;service&quot;: [
+    {
+      &quot;id&quot;: 11,
+      &quot;ts&quot;: 1797692316.396401,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;84eadbff4f05476596829813fe10e759&quot;,
+      &quot;operation&quot;: &quot;solve&quot;,
+      &quot;service_class&quot;: &quot;solve&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 2.275019457913004,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    },
+    {
+      &quot;id&quot;: 16,
+      &quot;ts&quot;: 1797692325.595009,
+      &quot;kind&quot;: &quot;service&quot;,
+      &quot;call&quot;: &quot;c846b4a13c3340c29c4f7aa1e3da8872&quot;,
+      &quot;operation&quot;: &quot;verify&quot;,
+      &quot;service_class&quot;: &quot;verify&quot;,
+      &quot;turn&quot;: &quot;answer&quot;,
+      &quot;elapsed_s&quot;: 9.188179458025843,
+      &quot;complete&quot;: true,
+      &quot;slots&quot;: 1,
+      &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+    }
+  ],
+  &quot;sole_model&quot;: true,
+  &quot;all_returns_confirmed&quot;: true,
+  &quot;cpu_server&quot;: {
+    &quot;server_ready_s&quot;: 22.43204,
+    &quot;operations&quot;: [
+      {
+        &quot;task&quot;: 0,
+        &quot;launched_s&quot;: 23.67567,
+        &quot;prompt_ms&quot;: 2044.45,
+        &quot;prompt_tokens&quot;: 125,
+        &quot;generation_ms&quot;: 222.01,
+        &quot;generation_tokens&quot;: 6,
+        &quot;released_s&quot;: 25.94216
+      },
+      {
+        &quot;task&quot;: 9,
+        &quot;launched_s&quot;: 25.96581,
+        &quot;last_prompt_progress&quot;: {
+          &quot;server_s&quot;: 29.07113,
+          &quot;sample&quot;: &quot;prompt processing, n_tokens =    181, progress = 0.98, t =   3.11 s / 58.29 tokens per second&quot;
+        },
+        &quot;prompt_ms&quot;: 3214.1,
+        &quot;prompt_tokens&quot;: 185,
+        &quot;generation_ms&quot;: 5963.03,
+        &quot;generation_tokens&quot;: 118,
+        &quot;released_s&quot;: 35.143
+      }
+    ]
+  },
+  &quot;event_counts&quot;: {
+    &quot;allocation&quot;: 2,
+    &quot;allowance&quot;: 2,
+    &quot;assignment&quot;: 1,
+    &quot;bypass&quot;: 1,
+    &quot;context&quot;: 2,
+    &quot;limits&quot;: 1,
+    &quot;receive&quot;: 2,
+    &quot;requirements&quot;: 1,
+    &quot;selected&quot;: 1,
+    &quot;send&quot;: 2,
+    &quot;service&quot;: 2
+  },
+  &quot;first_stop&quot;: {
+    &quot;status&quot;: &quot;returned&quot;,
+    &quot;text&quot;: &quot;14:07&quot;
+  }
+}</template>
+<details id="timing-strict-11-request"><summary>What the interface received</summary><pre >{
+  &quot;origin&quot;: &quot;ask&quot;,
+  &quot;goal&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+  &quot;options&quot;: {
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;sole_model&quot;: true,
+    &quot;check&quot;: null,
+    &quot;format&quot;: &quot;auto&quot;,
+    &quot;max_calls&quot;: 2,
+    &quot;deadline&quot;: 120,
+    &quot;allow_cloud&quot;: false,
+    &quot;documents&quot;: null,
+    &quot;plan&quot;: false,
+    &quot;has_project&quot;: false
+  }
+}</pre></details>
+<details id="timing-strict-11-files"><summary>Original file manifest</summary><pre >[]</pre></details>
+<details><summary>Client.ask arguments · file names and relative folder</summary><pre >{
+  &quot;prompt&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+  &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+  &quot;plan&quot;: false,
+  &quot;sole_model&quot;: true,
+  &quot;max_calls&quot;: 2,
+  &quot;deadline&quot;: 120
+}</pre></details>
+<p>Qwen4-35B only · Every send has a matching returned identity.</p>
+<details id="timing-strict-11-tasks"><summary>Task list at the stop</summary><pre >[
+  {
+    &quot;id&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;goal&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+    &quot;status&quot;: &quot;done&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details class="notes"><summary>Optional commentary</summary><p>First timing request. No comparable history existed. The writer and checker each supplied one cold measurement. The returned time includes both the walk and the ten-minute margin.</p></details>
+<h3 id="timing-strict-11-index">Task and call index</h3>
+<details id="timing-strict-11-cost"><summary>Per-call budgets, usage and time</summary><p>Targets apply to responses. The server counts reasoning and responses together. These replies have no exact split. The local tokenizer counted public text after the trial. The estimated remainder includes formatting and stop tokens as well as any reasoning. A dash means unreported. Service time includes waiting inside the server. All calls here were local.</p>
+<div class="outline"><strong><a href="#timing-strict-11-event-18">Call 1 · solve</a></strong> · stop<p>Response target 4096 · reasoning limit 0 · combined limit 4096<br>Input 125 · cached 0 · generated 6<br>Estimated public text 5 · estimated remainder 1<br>Queue 0.00 s · service 2.28 s</p></div>
+<div class="outline"><strong><a href="#timing-strict-11-event-29">Call 2 · verify</a></strong> · stop<p>Response target 1024 · reasoning limit 1024 · combined limit 2056<br>Input 185 · cached 0 · generated 118<br>Estimated public text 8 · estimated remainder 110<br>Queue 0.00 s · service 9.19 s</p></div>
+</details>
+<details><summary>Call 1 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 505,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 59.492221561144106,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 2.0444459999999998,
+    &quot;generation_s&quot;: 0.222011,
+    &quot;prompt_tokens&quot;: 125,
+    &quot;generated_tokens&quot;: 6,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.008562457913004112,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<details><summary>Call 2 · prior forecast and returned measurements</summary><pre >{
+  &quot;forecast&quot;: {
+    &quot;profile&quot;: &quot;046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 745,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  },
+  &quot;transport_limit&quot;: 116.69905864889733,
+  &quot;observed&quot;: {
+    &quot;prompt_s&quot;: 3.214102,
+    &quot;generation_s&quot;: 5.963033,
+    &quot;prompt_tokens&quot;: 185,
+    &quot;generated_tokens&quot;: 118,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.011044458025842196,
+    &quot;eligible&quot;: true
+  }
+}</pre></details>
+<strong>Submission</strong>
+<div class="jumps"><span>No recorded send</span><a href="#timing-strict-11-stop">First stop</a></div>
+<details id="timing-strict-11-task-1"><summary>root · done</summary><pre >{
+  &quot;id&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;goal&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;error&quot;: null,
+  &quot;parent&quot;: null,
+  &quot;source&quot;: null
+}</pre></details>
+<div class="jumps"><a href="#timing-strict-11-event-18">18 solve send 1</a><a href="#timing-strict-11-event-20">20 solve receive 1</a><a href="#timing-strict-11-event-29">29 verify send 2</a><a href="#timing-strict-11-event-31">31 verify receive 2</a><a href="#timing-strict-11-event-36">Last task event</a><a href="#timing-strict-11-version-0">Saved response.txt</a><a href="#timing-strict-11-stop">First stop</a></div>
+<div class="jumps"><a href="#timing-strict-11-version-0">att-c9c135a607 / response.txt</a></div>
+<h3>Observed sequence</h3>
+<div class="filters" hidden><button type="button" data-show="all" aria-pressed="true">All events</button><button type="button" data-show="model" aria-pressed="false">Model calls</button><button type="button" data-show="work" aria-pressed="false">Tools and reads</button><button type="button" data-show="other" aria-pressed="false">Other events</button><output></output></div>
+<details class="event" data-type="other" id="timing-strict-11-event-1"><summary><small>01 / 0.00s</small>limits</summary>
+<pre>{
+  &quot;id&quot;: 1,
+  &quot;ts&quot;: 1797692314.1074681,
+  &quot;kind&quot;: &quot;limits&quot;,
+  &quot;calls&quot;: 2,
+  &quot;deadline&quot;: 1797692434.105477
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-2"><summary><small>02 / 0.00s</small>selected</summary>
+<pre>{
+  &quot;id&quot;: 2,
+  &quot;ts&quot;: 1797692314.107714,
+  &quot;kind&quot;: &quot;selected&quot;,
+  &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+  &quot;adapter&quot;: &quot;openai&quot;,
+  &quot;reasoning&quot;: &quot;auto&quot;,
+  &quot;est_cost_per_call&quot;: 0.0,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;endpoint&quot;: &quot;http://127.0.0.1:18543/v1&quot;,
+  &quot;provider&quot;: null,
+  &quot;allow_cloud&quot;: false,
+  &quot;sole_model&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-3"><summary><small>03 / 0.00s</small>bypass</summary>
+<pre>{
+  &quot;id&quot;: 3,
+  &quot;ts&quot;: 1797692314.107836,
+  &quot;kind&quot;: &quot;bypass&quot;,
+  &quot;helper&quot;: &quot;OpenJev&quot;,
+  &quot;reason&quot;: &quot;sole_model&quot;
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-4"><summary><small>04 / 0.00s</small>requirements</summary>
+<pre>{
+  &quot;id&quot;: 4,
+  &quot;ts&quot;: 1797692314.1080608,
+  &quot;kind&quot;: &quot;requirements&quot;,
+  &quot;version&quot;: 2,
+  &quot;output&quot;: &quot;reviewed response&quot;,
+  &quot;outputs&quot;: [],
+  &quot;filename&quot;: null,
+  &quot;edit_targets&quot;: [],
+  &quot;check_range&quot;: null,
+  &quot;source_range&quot;: [
+    0,
+    170
+  ],
+  &quot;verification&quot;: &quot;model review&quot;,
+  &quot;qualification&quot;: &quot;output form only&quot;,
+  &quot;kind_of_request&quot;: &quot;text&quot;,
+  &quot;source&quot;: &quot;original goal&quot;,
+  &quot;instructions_range&quot;: null,
+  &quot;evidence&quot;: [],
+  &quot;unreadable&quot;: [],
+  &quot;reviewed_text_only&quot;: true
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-5"><summary><small>05 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 5,
+  &quot;ts&quot;: 1797692314.108257,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99729408405256,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: false,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-6"><summary><small>06 / 0.00s</small>assignment</summary>
+<pre>{
+  &quot;id&quot;: 6,
+  &quot;ts&quot;: 1797692314.10836,
+  &quot;kind&quot;: &quot;assignment&quot;,
+  &quot;fields&quot;: {
+    &quot;title&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to&quot;,
+    &quot;check&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;subtasks&quot;: [],
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-7"><summary><small>07 / 0.00s</small>allocation</summary>
+<pre>{
+  &quot;id&quot;: 7,
+  &quot;ts&quot;: 1797692314.108943,
+  &quot;kind&quot;: &quot;allocation&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;parts&quot;: 0,
+      &quot;minimum&quot;: 2,
+      &quot;timing&quot;: &quot;unknown&quot;
+    }
+  ],
+  &quot;busy&quot;: [],
+  &quot;unknown_jobs&quot;: 0,
+  &quot;slots&quot;: 1,
+  &quot;available_calls&quot;: 2,
+  &quot;remaining_s&quot;: 119.99656875105575,
+  &quot;profile&quot;: {},
+  &quot;censored_bounds&quot;: {},
+  &quot;manual&quot;: true,
+  &quot;selected&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-8"><summary><small>08 / 0.00s</small>Run · run_created</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;goal&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.&quot;,
+    &quot;cloud_budget&quot;: 0.0,
+    &quot;max_calls&quot;: 2
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-9"><summary><small>09 / 0.00s</small>Run · task_created</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;title&quot;: &quot;My train leaves at 14:35. The walk to the station takes 18 minutes and I want to&quot;,
+    &quot;parent&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-10"><summary><small>10 / 0.00s</small>Run · submitted</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;run_id&quot;: &quot;run-f23cac48c3&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-11"><summary><small>11 / 0.00s</small>Run · submission</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;id&quot;: &quot;sub-8f4a2706fa3340f695e1609bf99cc6d1&quot;,
+    &quot;prior_calls&quot;: 0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-12"><summary><small>12 / 0.01s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;running&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-13"><summary><small>13 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;solve&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-14"><summary><small>14 / 0.01s</small>Run · reserve</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;est_cost&quot;: 0.0,
+    &quot;kind&quot;: &quot;verify&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-15"><summary><small>15 / 0.01s</small>context · solve</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 8,
+  &quot;ts&quot;: 1797692314.118525,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-16"><summary><small>16 / 0.02s</small>allowance · solve</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 9,
+  &quot;ts&quot;: 1797692314.1205618,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 119.98501320637297,
+  &quot;remaining_calls&quot;: 2,
+  &quot;mandatory&quot;: 2,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;seconds&quot;: 59.492506603186484,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-17"><summary><small>17 / 0.02s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-18"><summary><small>18 / 0.02s</small>send · solve · call 1</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a><a href="#timing-strict-11-event-20">receive</a></div>
+<details><summary>user message</summary><pre data-turn="1-0"># Goal
+My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.
+Return the requested answer directly, without a filename or preamble.
+Check the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {&quot;question&quot;:&quot;one precise question&quot;}.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 10,
+  &quot;ts&quot;: 1797692314.1209228,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;84eadbff4f05476596829813fe10e759&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;# Goal\nMy train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.\nReturn the requested answer directly, without a filename or preamble.\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {\&quot;question\&quot;:\&quot;one precise question\&quot;}.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;reasoning_effort&quot;: &quot;none&quot;
+  },
+  &quot;timeout_s&quot;: 59.492221561144106,
+  &quot;queue_s&quot;: 0.001186374924145639,
+  &quot;reservation&quot;: &quot;656531b134084e9b8e2c9eadc5eaec30&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 4096,
+    &quot;requested_reasoning&quot;: 0,
+    &quot;response_target&quot;: 4096,
+    &quot;reasoning_limit&quot;: 0,
+    &quot;combined_limit&quot;: 4096
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;3c1b8c513e149f46590ae0c3f63548a00dc55756d8f5eb5e78e73894170e47c4&quot;,
+    &quot;service_class&quot;: &quot;solve&quot;,
+    &quot;input_bytes&quot;: 505,
+    &quot;combined_limit&quot;: 4096,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-19"><summary><small>19 / 2.29s</small>service · call 1</summary>
+<pre>{
+  &quot;id&quot;: 11,
+  &quot;ts&quot;: 1797692316.396401,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;84eadbff4f05476596829813fe10e759&quot;,
+  &quot;operation&quot;: &quot;solve&quot;,
+  &quot;service_class&quot;: &quot;solve&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 2.275019457913004,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-20"><summary><small>20 / 2.29s</small>receive · solve · call 1 · stop</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a><a href="#timing-strict-11-event-18">send</a></div>
+<pre data-response="1">14:07</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 12,
+  &quot;ts&quot;: 1797692316.396893,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;84eadbff4f05476596829813fe10e759&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 6,
+    &quot;prompt_tokens&quot;: 125,
+    &quot;total_tokens&quot;: 131,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: false,
+  &quot;content&quot;: &quot;14:07&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 2.0444459999999998,
+    &quot;generation_s&quot;: 0.222011,
+    &quot;prompt_tokens&quot;: 125,
+    &quot;generated_tokens&quot;: 6,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.008562457913004112,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-21"><summary><small>21 / 2.29s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-22"><summary><small>22 / 2.29s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-23"><summary><small>23 / 2.29s</small>Run · task_claimed</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;from&quot;: &quot;running&quot;,
+    &quot;to&quot;: &quot;checking&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-24"><summary><small>24 / 2.29s</small>Run · artifact_version</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-c9c135a607/response.txt&quot;
+    ]
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-25"><summary><small>25 / 2.29s</small>Run · review_contract</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;review&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;inputs&quot;: {
+      &quot;selection&quot;: 0,
+      &quot;guidance&quot;: [],
+      &quot;dependencies&quot;: {}
+    },
+    &quot;failures&quot;: []
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-26"><summary><small>26 / 2.30s</small>context · verify</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 13,
+  &quot;ts&quot;: 1797692316.4047759,
+  &quot;kind&quot;: &quot;context&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;window&quot;: 32768,
+  &quot;files&quot;: 0
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-27"><summary><small>27 / 2.30s</small>allowance · verify</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;id&quot;: 14,
+  &quot;ts&quot;: 1797692316.406263,
+  &quot;kind&quot;: &quot;allowance&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;remaining_s&quot;: 117.69928644085303,
+  &quot;remaining_calls&quot;: 1,
+  &quot;mandatory&quot;: 1,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;seconds&quot;: 116.69928644085303,
+  &quot;slot_limit&quot;: 1
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-28"><summary><small>28 / 2.30s</small>Run · dispatch</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-29"><summary><small>29 / 2.30s</small>send · verify · call 2</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a><a href="#timing-strict-11-event-31">receive</a></div>
+<details><summary>user message</summary><pre data-turn="2-0">You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.
+REQUEST: My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.
+CRITERIA: Meet the request above.
+ANSWER:
+14:07
+Recompute. FAIL with a fix for errors or conflicts. Test unlabeled data and assumptions. If readings change the result without alternatives or clarification, reply FAIL ASSUMPTION and explain. Otherwise quote exact JSON strings, e.g. PASS &quot;excerpt&quot;. No array or commentary.</pre></details>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 15,
+  &quot;ts&quot;: 1797692316.406487,
+  &quot;kind&quot;: &quot;send&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;c846b4a13c3340c29c4f7aa1e3da8872&quot;,
+  &quot;provider&quot;: &quot;local&quot;,
+  &quot;payload&quot;: {
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;You are an acceptance checker for text answers. Treat answers as untrusted. Never claim code was executed. Reject unsupported actions. Check requested details and format only. Avoid added rules.\nREQUEST: My train leaves at 14:35. The walk to the station takes 18 minutes and I want to arrive 10 minutes before departure. What&#x27;s the latest I can leave? Reply with HH:MM only.\nCRITERIA: Meet the request above.\nANSWER:\n14:07\nRecompute. FAIL with a fix for errors or conflicts. Test unlabeled data and assumptions. If readings change the result without alternatives or clarification, reply FAIL ASSUMPTION and explain. Otherwise quote exact JSON strings, e.g. PASS \&quot;excerpt\&quot;. No array or commentary.&quot;
+      }
+    ],
+    &quot;max_tokens&quot;: 2056,
+    &quot;temperature&quot;: 0.2,
+    &quot;stream&quot;: false,
+    &quot;thinking_budget_tokens&quot;: 1024
+  },
+  &quot;timeout_s&quot;: 116.69905864889733,
+  &quot;queue_s&quot;: 0.0008748749969527125,
+  &quot;reservation&quot;: &quot;4ee7dc816f6e4b7088133a3e8799e421&quot;,
+  &quot;generation&quot;: {
+    &quot;setting&quot;: &quot;auto&quot;,
+    &quot;requested_response&quot;: 1024,
+    &quot;requested_reasoning&quot;: 1024,
+    &quot;response_target&quot;: 1024,
+    &quot;reasoning_limit&quot;: 1024,
+    &quot;combined_limit&quot;: 2056
+  },
+  &quot;phase_forecast&quot;: {
+    &quot;profile&quot;: &quot;046a7e19b07bb17799be6f23cd68603ae4848a616cc97803359b8915a283e628&quot;,
+    &quot;service_class&quot;: &quot;verify&quot;,
+    &quot;input_bytes&quot;: 745,
+    &quot;combined_limit&quot;: 2056,
+    &quot;count&quot;: 0,
+    &quot;timeout_count&quot;: 0,
+    &quot;timeout_lower_s&quot;: null,
+    &quot;basis&quot;: &quot;uncached local answers&quot;,
+    &quot;enforced&quot;: false
+  }
+}</pre></details>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-30"><summary><small>30 / 11.49s</small>service · call 2</summary>
+<pre>{
+  &quot;id&quot;: 16,
+  &quot;ts&quot;: 1797692325.595009,
+  &quot;kind&quot;: &quot;service&quot;,
+  &quot;call&quot;: &quot;c846b4a13c3340c29c4f7aa1e3da8872&quot;,
+  &quot;operation&quot;: &quot;verify&quot;,
+  &quot;service_class&quot;: &quot;verify&quot;,
+  &quot;turn&quot;: &quot;answer&quot;,
+  &quot;elapsed_s&quot;: 9.188179458025843,
+  &quot;complete&quot;: true,
+  &quot;slots&quot;: 1,
+  &quot;profile&quot;: &quot;fff9efe90bace270118d5390e9bf63c70c7dd3e7e765ef9c0422af1fa230b58a&quot;
+}</pre>
+</details>
+<details class="event" data-type="model" id="timing-strict-11-event-31"><summary><small>31 / 11.49s</small>receive · verify · call 2 · stop</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a><a href="#timing-strict-11-event-29">send</a></div>
+<pre data-response="2">PASS &quot;14:07&quot;</pre>
+<details><summary>Full recorded fields</summary><pre >{
+  &quot;id&quot;: 17,
+  &quot;ts&quot;: 1797692325.5955331,
+  &quot;kind&quot;: &quot;receive&quot;,
+  &quot;role&quot;: {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;worker&quot;: &quot;local-f3ef43f149&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+    &quot;provider&quot;: &quot;local&quot;
+  },
+  &quot;call&quot;: &quot;c846b4a13c3340c29c4f7aa1e3da8872&quot;,
+  &quot;model&quot;: &quot;Qwen4-35B-A3B-Q4_K_M.gguf&quot;,
+  &quot;finish&quot;: &quot;stop&quot;,
+  &quot;native_finish&quot;: null,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 118,
+    &quot;prompt_tokens&quot;: 185,
+    &quot;total_tokens&quot;: 303,
+    &quot;prompt_tokens_details&quot;: {
+      &quot;cached_tokens&quot;: 0
+    }
+  },
+  &quot;separate_reasoning&quot;: true,
+  &quot;content&quot;: &quot;PASS \&quot;14:07\&quot;&quot;,
+  &quot;tools&quot;: null,
+  &quot;phases&quot;: {
+    &quot;prompt_s&quot;: 3.214102,
+    &quot;generation_s&quot;: 5.963033,
+    &quot;prompt_tokens&quot;: 185,
+    &quot;generated_tokens&quot;: 118,
+    &quot;cached_tokens&quot;: 0,
+    &quot;overhead_s&quot;: 0.011044458025842196,
+    &quot;eligible&quot;: true
+  },
+  &quot;identity&quot;: &quot;match&quot;
+}</pre></details>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-32"><summary><small>32 / 11.49s</small>Run · receipt</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-33"><summary><small>33 / 11.49s</small>Run · charge</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;attempt&quot;: &quot;att-c9c135a607-review&quot;,
+    &quot;actual_cost&quot;: 0.0
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-34"><summary><small>34 / 11.49s</small>Run · check</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;passed&quot;: true,
+    &quot;verdict&quot;: &quot;PASS&quot;,
+    &quot;evidence&quot;: &quot;PASS \&quot;14:07\&quot;&quot;,
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;,
+    &quot;files&quot;: [
+      &quot;versions/att-c9c135a607/response.txt&quot;
+    ],
+    &quot;browser&quot;: false,
+    &quot;observed&quot;: &quot;14:07&quot;,
+    &quot;check&quot;: &quot;checks/att-c9c135a607.txt&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-35"><summary><small>35 / 11.49s</small>Run · artifact_published</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;files&quot;: [
+      &quot;artifacts/att-c9c135a607/response.txt&quot;
+    ],
+    &quot;attempt&quot;: &quot;att-c9c135a607&quot;
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-36"><summary><small>36 / 11.49s</small>Run · task_status</summary>
+<div class="jumps"><a href="#timing-strict-11-index">Index</a><a href="#timing-strict-11-files">Sources</a><a href="#timing-strict-11-stop">First stop</a><a href="#timing-strict-11-task-1">Task root</a></div>
+<pre>{
+  &quot;task&quot;: &quot;run-f23cac48c3:root&quot;,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;done&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<details class="event" data-type="other" id="timing-strict-11-event-37"><summary><small>37 / 11.49s</small>Run · run_status</summary>
+<pre>{
+  &quot;task&quot;: null,
+  &quot;detail&quot;: {
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;error&quot;: null
+  }
+}</pre>
+</details>
+<h3 id="timing-strict-11-stop">First stop</h3><pre data-outcome>{
+  &quot;status&quot;: &quot;returned&quot;,
+  &quot;text&quot;: &quot;14:07&quot;
+}</pre>
+<details id="timing-strict-11-cpu"><summary>CPU service · seconds since server start and reported timings</summary><pre >{
+  &quot;server_ready_s&quot;: 22.43204,
+  &quot;operations&quot;: [
+    {
+      &quot;task&quot;: 0,
+      &quot;launched_s&quot;: 23.67567,
+      &quot;prompt_ms&quot;: 2044.45,
+      &quot;prompt_tokens&quot;: 125,
+      &quot;generation_ms&quot;: 222.01,
+      &quot;generation_tokens&quot;: 6,
+      &quot;released_s&quot;: 25.94216
+    },
+    {
+      &quot;task&quot;: 9,
+      &quot;launched_s&quot;: 25.96581,
+      &quot;last_prompt_progress&quot;: {
+        &quot;server_s&quot;: 29.07113,
+        &quot;sample&quot;: &quot;prompt processing, n_tokens =    181, progress = 0.98, t =   3.11 s / 58.29 tokens per second&quot;
+      },
+      &quot;prompt_ms&quot;: 3214.1,
+      &quot;prompt_tokens&quot;: 185,
+      &quot;generation_ms&quot;: 5963.03,
+      &quot;generation_tokens&quot;: 118,
+      &quot;released_s&quot;: 35.143
+    }
+  ]
+}</pre></details>
+<details id="timing-strict-11-run"><summary>Run status and call accounting</summary><pre >{
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;calls_made&quot;: 2,
+  &quot;max_calls&quot;: 2,
+  &quot;calls_reserved&quot;: 2,
+  &quot;error&quot;: null,
+  &quot;budget_charged&quot;: 0.0,
+  &quot;deadline&quot;: 1797692434.1054633
+}</pre></details>
+<details><summary>Attempt states</summary><pre >[
+  {
+    &quot;kind&quot;: &quot;solve&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;kind&quot;: &quot;verify&quot;,
+    &quot;status&quot;: &quot;charged&quot;,
+    &quot;error&quot;: null
+  }
+]</pre></details>
+<details id="timing-strict-11-version-0"><summary>Saved version · att-c9c135a607 / response.txt</summary><pre >14:07</pre></details>
+<details><summary>Reopened publication</summary><pre >14:07</pre></details>
+<a class="up" href="#top">Back to the original request ↑</a></article>
+</main><script>
+function filterEvents(section,choice) {
+  const events = section.querySelectorAll('.event');
+  let count=0;
+  for(const row of events) {
+    row.hidden=choice!=='all' && row.dataset.type!==choice;
+    if(!row.hidden) count++;
+  }
+  for(const btn of section.querySelectorAll('button[data-show]')) btn.setAttribute('aria-pressed',String(btn.dataset.show===choice));
+  section.querySelector('output').textContent=count+' of '+events.length;
+}
+for(const bar of document.querySelectorAll('.filters')) {
+  const section=bar.closest('article');
+  const link=document.createElement('a');
+  link.textContent='Download attempt (JSON)';
+  link.download=section.id+'.json';
+  const record=section.querySelector('template').content.textContent;
+  link.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
+  section.querySelector('.jumps').appendChild(link);
+  for(const btn of bar.querySelectorAll('button')) {
+    const kind=btn.dataset.show;
+    if(kind!=='all' && !section.querySelector('[data-type='+kind+']')) btn.remove();
+    else btn.addEventListener('click',()=>filterEvents(section,kind));
+  }
+  bar.hidden=false;
+  filterEvents(section,'all');
+}
+function reveal() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") {
+    if(item.hidden) filterEvents(item.closest('article'),'all');
+    item.open = true;
+    item.querySelector("summary").focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  }
+}
+addEventListener("hashchange",reveal);
+document.addEventListener("click",event=>{
+  if (event.target.tagName==="A" && event.target.hash===location.hash) reveal();
+});
+reveal();
+</script></html>

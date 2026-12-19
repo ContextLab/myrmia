@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [call timing and repair report](plans/allocation/phase-results/README.md) on `f5a37a3` records a blocked [tram repair](plans/allocation/phase-results/tram.html) and [five short timing requests](plans/allocation/phase-results/README.md#what-did-the-clock-predict). The checker received the earlier review but misquoted the revised answer and missed an unsupported assumption. Three calls had supported forecasts. One writer took 10.03 seconds against 2.05 predicted. Keep the [new clocks](docs/prompt.md#how-the-budget-works) observational and the delivery checkpoint open.
+
 The [time and verification diagnostics](plans/allocation/time-check/README.md) on `026ace0` delivered 0/3 first attempts. [Figure 8](plans/allocation/time-check/figure.html) kept lookup times separate from writing. [Research](plans/allocation/time-check/claim.html) finished three summaries and timed out on the fourth. The [separate tram follow-up](plans/allocation/time-check/tram.html#repeat-strict-10) on `3e12f07` reopened a repaired answer that still assumed the meaning of the first column. The delivery checkpoint stays open.
 
 The [reasoning and context comparison](plans/allocation/worker-fit/README.md) on `ea066af` found zero fully usable primary Client results in eight attempts. One answer reopened but the checker passed an unresolved ambiguity. The [paired reasoning walkthrough](plans/allocation/worker-fit/dial.html) shows the same response targets with thinking disabled and high. See [worker settings and token costs](docs/prompt.md#how-the-budget-works). The delivery checkpoint stays open.
