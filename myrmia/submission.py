@@ -734,7 +734,9 @@ class Submission:
                             req.meta["needs_source"], sample["id"], 0, len(sample["text"].encode())
                         )
         due = {} if planning else self.store.reads_due(rid)
-        if not planning and (tid in due or None in due or req.meta.get("needs_source")):
+        assigned = {key: item for key, item in due.items() if key and key.partition("/")[0] == tid}
+        req.meta["required_reads"] = len(assigned)
+        if not planning and (assigned or None in due or req.meta.get("needs_source")):
             context += '\nSome text is missing. Retrieve relevant evidence with MYRMIA {"read":0,"offset":0} (choose file id and byte offset) before answering. Report unresolved gaps.'
         if notes := self.current_source_events("note"):
             last = "\nRecent tentative note: " + project.compact(notes[-1]["data"])
@@ -787,7 +789,7 @@ class Submission:
                 if tid != owner
                 else overview
             )
-            specific = due.get(None)
+            specific = due.get(None, {}).get("files")
             parent_missing = project.unseen(
                 self.files, parent_view, "" if specific else "\n".join(filter(None, fields))
             )
@@ -799,8 +801,13 @@ class Submission:
                 and (not selected_files or i in selected_files)
             }
 
-            if tid in due:
-                missing = {i: visible[i] for i in due[tid] if i in visible}
+            if assigned:
+                missing = {
+                    i: visible[i]
+                    for item in assigned.values()
+                    for i in item["files"]
+                    if i in visible
+                }
             elif None not in due:
                 missing = {}
 
@@ -813,12 +820,20 @@ class Submission:
                     if req.meta.get("needs_source"):
                         req.meta["recipient_page"] = (file, page["start"], end)
                     if file in missing and end > missing[file]:
-                        req.meta["source_progress"] = dict(
-                            file=file,
-                            start=page["start"],
-                            end=end,
-                            assigned=tid if tid in due else None,
-                        )
+                        pending = self.store.reads_due(rid)
+                        for key, item in (assigned or {None: {}}).items():
+                            if key not in pending or (assigned and file not in item["files"]):
+                                continue
+                            offset = item.get("offset")
+                            if offset is not None and not page["start"] <= offset < end:
+                                continue
+                            req.meta["source_progress"] = dict(
+                                file=file,
+                                start=page["start"],
+                                end=end,
+                                assigned=key,
+                            )
+                            break
 
             req.meta["fitted_page"] = fitted_page
 

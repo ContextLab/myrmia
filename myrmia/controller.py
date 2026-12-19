@@ -987,7 +987,8 @@ class Controller:
                 # Unlike an advertised document lookup, a project operation
                 # competes on demand. next_round checks and charges atomically.
                 spare = self.store.document_spare_calls(attempt["run_id"])
-                req.meta["lookups"] = 3 if spare is None else min(3, spare)
+                limit = max(3, req.meta.get("required_reads", 0))
+                req.meta["lookups"] = limit if spare is None else min(limit, spare)
             if attempt:
                 req.meta["stopped"] = lambda: self._closed(attempt["run_id"], attempt["task_id"])
                 if "slot" not in req.meta:
@@ -1323,7 +1324,9 @@ class Controller:
                 self._finish_check(task, run, att["id"], paths, False, problem, repair=False)
                 return
         due = self.store.reads_due(rid)
-        if task["id"] in due or (not task["parent_id"] and due):
+        if any(k and k.partition("/")[0] == task["id"] for k in due) or (
+            not task["parent_id"] and due
+        ):
             self.store.release(att["id"] + "-review")
             self._finish_check(
                 task,

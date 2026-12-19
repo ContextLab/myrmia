@@ -181,34 +181,57 @@ def assigned_reads(session, parts, proposal=None, *, persisted=False):
     """Each explicitly scoped reader needs its own continuation for omitted text."""
     from . import project
 
-    if not session.request["options"].get("has_project") or not parts:
+    if not session.request["options"].get("has_project"):
         return {}
     selected = project.selection(session, proposal)
+    options = session.request["options"] if proposal is None else proposal
+    fields = [session.request["goal"], options.get("instructions")]
+    if options.get("mode") != "exact":
+        fields.append(options.get("check"))
+    text = "\n".join(filter(None, fields))
+    view = project.overview(session.root, session.files, 1800, selected)
+    unseen = project.unseen(session.files, view, "")
+    if session.source_version():
+        text = session.events("source_selection")[-1]["data"].get("instruction", "")
+    targets = project.read_targets(session.files, text, selected, unseen)
     result = {}
-    for index, part in enumerate(parts, 1):
+    delegated = set()
+    for index, part in enumerate(parts or (), 1):
         if not isinstance(part, dict):
-            continue  # board.submit validates the complete proposal
-        scoped = project.child_selection(session.files, None, part)
-        if not scoped:
             continue
-        project.child_selection(session.files, selected, part)
-        view = project.overview(session.root, session.files, 1800, scoped)
-        missing = scoped.intersection(project.unseen(session.files, view, ""))
-        if missing:
-            key = part["id"].split(":", 1)[1] if persisted else f"part-{index}"
-            result[key] = sorted(missing)
-    if result:
-        options = session.request["options"] if proposal is None else proposal
-        fields = [session.request["goal"], options.get("instructions")]
-        if options.get("mode") != "exact":
-            fields.append(options.get("check"))
-        view = project.overview(session.root, session.files, 1800, selected)
-        wanted = project.unseen(session.files, view, "\n".join(filter(None, fields)))
+        scoped = project.child_selection(session.files, None, part)
+        effective = project.child_selection(session.files, selected, part)
+        child_view = project.overview(session.root, session.files, 1800, effective)
+        missing = project.unseen(session.files, child_view, "")
+        task = "\n".join(
+            filter(None, (part.get("goal"), part.get("check") or part.get("check_spec")))
+        )
+        direct = project.read_targets(session.files, task, effective, missing)
+        key = part["id"].split(":", 1)[1] if persisted else f"part-{index}"
+        if not direct and scoped:
+            omitted = scoped.intersection(missing)
+            if len(omitted) == 1:
+                direct = {i: targets.get(i) for i in omitted}
+            elif omitted:
+                result[key] = dict(files=sorted(omitted))
+        for i, offset in direct.items():
+            if i in targets and (targets[i] is None or offset in (None, targets[i])):
+                delegated.add(i)
+                if offset is None:
+                    offset = targets[i]
+            result[f"{key}/file-{i}"] = dict(files=[i], offset=offset)
+    for i in targets.keys() - delegated:
+        result[f"root/file-{i}"] = dict(files=[i], offset=targets[i])
+    if result and not targets:
+        wanted = project.unseen(session.files, view, text)
         if selected:
             wanted = set(wanted) & selected
-        # A read from a different child scope cannot satisfy the root question.
-        if wanted and not any(set(files) <= set(wanted) for files in result.values()):
-            result["root"] = sorted(wanted)
+        if wanted and not any(set(item["files"]) <= set(wanted) for item in result.values()):
+            result["root"] = dict(files=sorted(wanted))
+    # The project adapter can make at most 15 continuations in one task.
+    owners = [key.partition("/")[0] for key in result]
+    if any(owners.count(owner) > 15 for owner in set(owners)):
+        raise ValueError("Required file reads exceed one assignment’s project page limit.")
     return result
 
 
@@ -494,12 +517,15 @@ def check_revision(session, text, task_id=None):
             for child in children:
                 project.child_selection(session.files, selected, child)
             session.event(
-                "source_selection", files=sorted(selected), changed=selected != prior_files
+                "source_selection",
+                files=sorted(selected),
+                changed=selected != prior_files,
+                instruction=text,
             )
-            if selected != prior_files and (
-                assignments := assigned_reads(session, children, persisted=True)
-            ):
-                session.event("assigned_reads", tasks=assignments)
+            if selected != prior_files:
+                session.event(
+                    "assigned_reads", tasks=assigned_reads(session, children, persisted=True)
+                )
             if supplied(session, readable_only=True):
                 session.event("source_supplied", files=sorted(selected))
                 return

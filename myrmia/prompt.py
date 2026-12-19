@@ -247,7 +247,7 @@ def _complete(
     need_read = allocation.discovery(session)
     readers += need_read
     if need_read:
-        minimum += 1
+        minimum += need_read
         session.event(
             "discovery", minimum=minimum, reason="source ranges absent from initial handoff"
         )

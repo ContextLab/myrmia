@@ -204,10 +204,13 @@ def require_inputs(entries, text, selected):
     action = r"read|consult|inspect|summari[sz]e|analy[sz]e"
     # Preserve a comma-separated list as one coordinated instruction.
     text = re.sub(r"""(?i),\s*(?:and\s+)?(?=['"`]?([\w.-]+/)*[\w.-]+\.[a-z])""", " and ", text)
-    available = {f["path"].casefold() for f in entries if not selected or f["id"] in selected}
+    available = {
+        f["path"].casefold(): f["id"] for f in entries if not selected or f["id"] in selected
+    }
+    required = set()
     for part in resources.instructions(text, shared=action):
         match = re.match(
-            rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:the\s+)?(?:attached\s+)?|use\s+(?:the\s+)?attached\s+)"
+            rf"(?i)^(?:first\s+)?(?:(?:{action})\s+(?:both\s+)?(?:the\s+)?(?:attached\s+)?(?:files?\s+)?|use\s+(?:the\s+)?attached\s+)"
             r"""['"`]?((?:[\w.-]+/)*[\w.-]+\.[a-z][\w-]*)(?=['"`\s,;:!?]|\.$|$)""",
             part,
         )
@@ -219,6 +222,26 @@ def require_inputs(entries, text, selected):
             raise ValueError(
                 f"Unavailable source selection: {match[1]}. Supply the file and include it in the selected sources."
             )
+        if match:
+            required.add(available[match[1].casefold()])
+    return required
+
+
+def read_targets(entries, text, selected, missing):
+    """Explicit files absent from the handoff, with any requested byte position."""
+    targets = {}
+    for sentence in re.split(r"[.!?;]+(?=\s|$)|\n", text):
+        files = require_inputs(entries, sentence, selected)
+        positions = re.findall(r"(?i)\bbyte offset\s+(\d+)\b", sentence)
+        offset = int(positions[0]) if len(positions) == 1 else None
+        if offset is not None and not files and selected and re.search(r"(?i)\bread\b", sentence):
+            files = selected
+        for i in files:
+            if offset is not None and offset >= entries[i]["size"]:
+                raise ValueError(f"Requested byte offset is outside {entries[i]['path']}.")
+            if i in missing and (offset is None or offset >= missing[i]):
+                targets[i] = offset if offset is not None else targets.get(i)
+    return targets
 
 
 def exclusive(entries, text):

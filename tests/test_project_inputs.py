@@ -1794,6 +1794,53 @@ with Client(sys.argv[1]) as client:
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual([f.name for f in run.artifacts()], ["main.py"])
 
+    def test_multiple_named_reads(self):
+        from myrmia import Job
+
+        folder = self.selection_folder()
+        for name, word in zip("ab", ("APPLE", "BANANA")):
+            (folder / f"{name}.txt").write_text("z" * 17000 + word)
+        goal = "Read a.txt and b.txt at byte offset 17000. List the last word of each file."
+        for split in (False, True):
+            parts = [dict(goal=goal, check="Both words")] if split else []
+            limit = 6 if split else 4
+
+            def job(calls):
+                return Job(
+                    goal, self.worker, "Both words", project=folder, subtasks=parts, max_calls=calls
+                )
+
+            self.assertEqual(self.client.preview(job(limit))["minimum"], limit)
+            with self.assertRaises(ValueError):
+                self.client.submit(job(limit - 1))
+            with self.assertRaises(ValueError):
+                self.client.submit_prompt(
+                    goal, project=folder, worker=self.worker, max_calls=3, plan=False
+                )
+            for offset in (None, 5000, 17000):
+                turns = ['MYRMIA {"read":0,"offset":17000}']
+                if offset:
+                    turns.append(f'MYRMIA {{"read":1,"offset":{offset}}}')
+                valid = offset == 17000
+                turns += ["APPLE and BANANA" if valid else "APPLE and ORANGE", "PASS"] * (1 + split)
+                self.post.side_effect = [reply(t) for t in turns]
+                run = (
+                    self.client.submit(job(limit))
+                    if split
+                    else self.client.submit_prompt(
+                        goal, project=folder, worker=self.worker, max_calls=4, plan=False
+                    )
+                ).wait(5)
+                self.assertEqual(bool(run.artifacts()), valid, run.snapshot()["run"])
+                reads = [
+                    e["data"]["file"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "source_read"
+                ]
+                self.assertEqual(reads, [0, 1] if valid else [0])
+                if valid:
+                    self.assertIn("BANANA", str(self.post.call_args.args[1]))
+
     def test_independent_child_discovery(self):
         from myrmia import Job
 

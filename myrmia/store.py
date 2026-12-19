@@ -638,12 +638,17 @@ class Store:
             data = json.loads(raw)
             if kind == "assigned_reads":
                 due = {
-                    (None if key == "root" else f"{rid}:{key}"): files
+                    (None if key == "root" else f"{rid}:{key}"): (
+                        files if isinstance(files, dict) else dict(files=files)
+                    )
                     for key, files in data["tasks"].items()
                 }
             elif kind == "discovery":
-                if not any(set(files or ()) & set(data.get("files", ())) for files in due.values()):
-                    due[None] = data.get("files")
+                if not any(
+                    set(item.get("files") or ()) & set(data.get("files", ()))
+                    for item in due.values()
+                ):
+                    due[None] = dict(files=data.get("files"))
             elif kind == "source_supplied":
                 due.pop(None, None)
             else:
@@ -713,8 +718,12 @@ class Store:
                 ops.append((tid + "/browser", "verify"))
             if not row["parent_id"] and ops and self.write_pending(rid):
                 ops.insert(1, (tid + "/write", "solve"))
-            if ops and (tid in due or (not row["parent_id"] and None in due)):
-                ops.insert(1, (tid + "/discovery", "read"))
+            if ops:
+                for key in sorted(due, key=str):
+                    if (key and key.partition("/")[0] == tid) or (
+                        not row["parent_id"] and key is None
+                    ):
+                        ops.insert(1, ((key or tid) + "/discovery", "read"))
             routes[tid] = ops
         graph = {}
         for tid, ops in routes.items():
