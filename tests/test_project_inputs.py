@@ -3512,6 +3512,65 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 s.finish("fixture")
             self.post.assert_not_called()
 
+    def test_future_parallel_phase(self):
+        import threading
+        from myrmia import Job, allocation
+        from myrmia.submission import intake
+
+        for shared in (True, False):
+            with (
+                tempfile.TemporaryDirectory() as d,
+                Client(d, max_workers=2, service_slots=2) as client,
+            ):
+                worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                second = (
+                    worker
+                    if shared
+                    else client.add_worker("mock", endpoint="http://127.0.0.1:18544/v1")
+                )
+                book = "x" * 9000
+                goal = "Summarize text"
+                for name, wid, cost in ((goal, worker, 0.4), ("Say Bravo", second, 2.4)):
+                    with intake(client._store, "fixture", name) as s:
+                        if name == goal:
+                            s.capture([("book.txt", book.encode())])
+                        for role in ("read", "solve", "verify"):
+                            for _ in range(3):
+                                allocation.timing(
+                                    s, client._store.get_worker(wid), role, cost, True
+                                )
+                entered = threading.Event()
+                release = threading.Event()
+
+                def send(url, payload, **options):
+                    entered.set()
+                    release.wait(5)
+                    return reply("PASS" if "acceptance checker" in str(payload) else "answer")
+
+                self.post.side_effect = send
+                a = client.submit(
+                    Job(
+                        goal,
+                        worker,
+                        "accurate",
+                        files={"book.txt": book},
+                        subtasks=[dict(goal=k, check="ok") for k in ("part A", "part B")],
+                        max_calls=7,
+                        deadline=6,
+                    )
+                )
+                b = client.submit_prompt(
+                    "Say Bravo", worker=second, plan=False, deadline=12, max_calls=2
+                )
+                try:
+                    client._controller.tick()
+                    self.assertTrue(entered.wait(2))
+                    self.assertEqual(client._store.list_attempts(b.id), [])
+                finally:
+                    release.set()
+                for run in (a, b):
+                    self.assertEqual(run.wait(6).status, "completed", run.snapshot()["run"])
+
     def test_parallel_review_deducts_elapsed_service(self):
         import time
         from myrmia import Job, allocation

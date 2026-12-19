@@ -844,6 +844,33 @@ def commitments(session, worker):
     return occupancy(worker), unknown
 
 
+def can_start(store, task, worker):
+    """Recheck the producer and synchronous checks before claiming a thread."""
+    from . import submission
+
+    rid = task["run_id"]
+    session = submission.load(store, rid)
+    if not session or not worker:
+        return True
+    busy, _ = commitments(session, worker)
+    if not busy:
+        return True
+    slots = store.service_slots
+    history = samples(store, identity(worker, slots, session))
+    graph = store.unfinished(rid)
+    tid = task["id"]
+    pending = [key for key in graph if key.startswith(tid + "/")]
+    if not pending:
+        return True
+    # An operation of unknown length cannot be assumed to fit into a
+    # temporary gap before a reserved parallel phase.
+    if any(graph[key][0] not in history for key in pending):
+        return len({lane for lane, _, _ in busy}) < slots
+    steps = _remaining_steps(store, graph, history)
+    plan = resources.schedule(steps, slots, busy=busy)
+    return plan.intervals[pending[0]][1] == 0
+
+
 def check_isolation(session, worker):
     """An isolated waiter cannot advance the queue whose time it would use."""
     if session and worker and earlier_work(session, timed_only=True):

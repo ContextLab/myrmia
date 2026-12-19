@@ -2181,7 +2181,7 @@ class Controller:
     def tick(self, run_id=None):
         """The scheduler alone dispatches ready tasks, including integrations."""
         progressed = False
-        for run in self.store.list_runs(active_only=True):
+        for position, run in enumerate(self.store.list_runs(active_only=True)):
             rid = run["id"]
             if run_id is not None and run_id != rid:
                 continue
@@ -2202,8 +2202,13 @@ class Controller:
                     if len(self._inflight) >= self.max_workers:
                         break
                     running = tuple(self._inflight)
-                if running and self.store.has_submission(rid):
-                    if self._service_full(self.store.get_worker(task["worker_id"]), running):
+                if (running or position) and self.store.has_submission(rid):
+                    from .allocation import can_start
+
+                    worker = self.store.get_worker(task["worker_id"])
+                    if self._service_full(worker, running):
+                        continue
+                    if position and run_id is None and not can_start(self.store, task, worker):
                         continue
                 with self.store.atomic():
                     if (
