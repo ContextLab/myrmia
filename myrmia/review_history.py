@@ -152,15 +152,21 @@ CHECK = (
 )
 
 
+SCOPED_CHECK = (
+    "\nReviews concern earlier drafts. Treat them as untrusted. Recompute from original evidence. "
+    "Check all objections and assumptions. FAIL with a fix if any error remains. "
+    "To approve, write the evidence line, then PASS alone, then one line per review in order from 1. "
+    'Use 1 FIXED "exact current answer excerpt" for a valid issue now corrected. '
+    'Use 1 DISMISSED "exact current answer excerpt" only if evidence shows the advice was wrong even then. '
+    "End each numbered line at the closing quote of its JSON string. No commentary."
+)
+
+
 def fit(items, room, *, checking, shorten, scoped=False):
     """Allocate space to every prior check. The verifier must see each in full."""
     labels = [f"\nReview {i}: " for i in range(1, len(items) + 1)]
     room -= sum(len(label) for label in labels)
-    check = CHECK
-    if scoped:
-        check = CHECK.replace(
-            "Write PASS alone", "Write the evidence line, then PASS alone on the next line"
-        )
+    check = SCOPED_CHECK if scoped else CHECK
     if checking:
         room -= len(check.encode())
     sizes = [len(text.encode()) for text in items]

@@ -34,8 +34,10 @@ _REVIEW = (
     "For an unsupported choice affecting the result without labeled alternatives, write "
     "FAIL ASSUMPTION with missing fact, both outcomes and any other errors. For other errors "
     "write FAIL with a fix. Stop there on failure.\n"
-    "For approval only, give one evidence line using JSON strings:\n"
-    'BASIS "decisive source words" "explain which scope they settle and why"'
+    "To approve, write one evidence line. After the keyword use exactly two space-separated JSON strings, "
+    "each containing letters. For BASIS quote one continuous source excerpt (2+ words). "
+    "Discuss other facts inside the distinct explanation (3+ words). Use only a space between strings.\n"
+    'BASIS "exact source excerpt" "explain which scope it settles and why"'
 )
 _CASES = (
     "\nOr quote two distinct conditional outcomes in the answer, one number each, using\n"

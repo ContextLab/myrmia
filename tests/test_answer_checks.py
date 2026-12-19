@@ -517,3 +517,57 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
             )
             rules = contract(s, dict(id="t", parent_id=None, run_id="r"))
             self.assertEqual("base_rate" in rules, guard)
+
+    def test_recorded_scoped_approvals(self):
+        """Replay public model outputs, then substitute only a conforming last verdict."""
+        from pathlib import Path
+
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "plans/allocation/independent-results/observations.json"
+        )
+        rows = json.loads(path.read_text(encoding="utf-8"))["records"]
+        for number, valid in [
+            (
+                "03",
+                'BASIS "all 5 tins in the shed are empty and usable" "Subtract five available tins from twelve required"\nPASS\n1 FIXED "7 more tins"',
+            ),
+            (
+                "04",
+                'BASIS "Finished mugs (individual pieces): 23" "The March batch has 23 mugs and 34 tiles, each paid at the stated piece rate"\nPASS "297"',
+            ),
+        ]:
+            (row,) = [
+                r
+                for r in rows
+                if r["arm"] == "candidate-strict" and r["id"].startswith(number + "-")
+            ]
+            replies = [c["public_reply"] for c in row["calls"]]
+            for replace in [False, True]:
+                with self.subTest(case=number, replace=replace):
+                    self.post.reset_mock()
+                    texts = replies[:-1] + [valid] if replace else replies
+                    self.post.side_effect = [reply(t) for t in texts]
+                    run = self.client.submit_prompt(
+                        row["prompt"],
+                        worker=self.worker,
+                        files=row["arguments"].get("files", {}),
+                        documents=DocumentOptions(context=32768),
+                        max_calls=16,
+                    ).wait(6)
+                    self.assertEqual(self.post.call_count, len(texts), run.snapshot()["run"])
+                    self.assertEqual(
+                        run.status, "completed" if replace else "failed", run.snapshot()["run"]
+                    )
+                    messages = self.post.call_args.args[1]["messages"]
+                    check = "\n".join(m["content"] for m in messages)
+                    self.assertIn("two space-separated JSON strings", check)
+                    self.assertIn("one continuous", check)
+                    self.assertNotIn("Tentative planner suggestions", check)
+                    if number == "03":
+                        self.assertIn("earlier drafts", check)
+                        self.assertIn("closing quote", check)
+                        self.assertIn(replies[2], check)
+                    else:
+                        self.assertIn(row["arguments"]["files"]["export.txt"], check)
+                        self.assertNotIn("CASES", check)

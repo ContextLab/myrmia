@@ -51,4 +51,4 @@ Both returned files matched their reopened artifacts byte for byte, including on
 
 The plan cleared two rounds. Three implementation rounds caught issues with mixed verdicts, ordinary quoted feedback, punctuation and date handling. Two fresh readers found no remaining material blockers before dispatch. Two independent graders then examined every send, reply, user outcome and opened artifact against the withheld key. They agreed on all eight classifications. These are Python client outcomes. The walkthroughs show the captured calls, without inferring how a different interface would present an exception.
 
-See the [separate follow-up plan](../independent-review.md#after-the-comparison) for the two approval failures. No later prompt changes are included in these runs.
+The [separate follow-up](../independent-review.md#after-the-comparison) clarifies how to cite multiple facts and mark a correction. Mocked replays of the original public replies still stop. Controls substituting only a conforming last reply pass. The live calls above predate that wording. Its effect on model behavior is unknown.
