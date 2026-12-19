@@ -32,6 +32,8 @@ Use `with Client(folder) as client` to manage jobs in one folder. When a Job fai
 | `max_calls`, `deadline` | Default 8 calls and 10 minutes. Set either to `None` to remove that limit. Use seconds or a duration like `1h30m`. |
 | `allow_cloud` | Required for remote jobs including SSH. Authorizes sharing and potential costs without a dollar cap. |
 
+For local Qwen4 GGUF workers, set a [reasoning allowance per worker](prompt.md#how-the-budget-works). Scripted acceptance checks should follow the [text verdict format](checks.md#exact-files-and-agent-review).
+
 Use `client.draft(goal, worker)` for suggested fields, then review them before constructing `Job(goal, worker, **fields)`. Call `client.preview(job)` for `sections`, `merges`, `levels` and `minimum`. Preview can inspect serving metadata. It makes no inference calls. The estimate includes linked draft calls and excludes future retries and tool rounds. For a project, pass the same `project` argument to both `client.draft` and `Job`. Use the same `files` on both calls for text attachments. The draft returns a `draft_id` and the original limits. The deadline continues during review.
 
 `client.submissions()` lists recent requests first. Pass an ID or linked Run ID to `client.trace(key)` to inspect the private record or `client.original(key, relative_path)` to retrieve an original as bytes. An intake exception can expose `submission_id` even when no Run exists. For a linked job use `run.submission_trace()`. The established `run.trace()` still returns document input links. Older and scripted runs without submission records keep their original snapshots.

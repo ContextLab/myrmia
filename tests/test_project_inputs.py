@@ -28,7 +28,7 @@ def nested_outputs(client, worker, folder, post):
         tools.append(
             dict(id=name, type="function", function=dict(name="write_file", arguments=args))
         )
-    post.side_effect = [reply(tools=tools), reply(None), reply("PASS")]
+    post.side_effect = [reply(tools=tools), reply(None), reply('PASS "FIRST" "SECOND"')]
     run = client.submit(
         Job(
             "Edit a/main.py and b/main.py. Change the former to FIRST and the latter to SECOND.",
@@ -542,6 +542,7 @@ class ProjectTests(unittest.TestCase):
         events = {e["kind"]: e["data"] for e in trace["events"]}
         self.assertEqual(events["receive"]["content"], "MYRMIA " + PLAN)
         self.assertIn("draft_prefix", events)
+        self.assertEqual(events["service"]["service_class"], "draft")
         self.assertNotIn("workspace", events)
         self.assertEqual(self.post.call_count, 1)
 
@@ -3426,7 +3427,7 @@ with Client(sys.argv[1]) as client:
         ]:
             with self.subTest(prompt=prompt, good=good):
                 self.post.reset_mock()
-                self.post.side_effect = [reply(tools=tools), reply(None), reply("PASS")]
+                self.post.side_effect = [reply(tools=tools), reply(None), reply('PASS "print(2)"')]
                 job = Job(
                     prompt, self.worker, "Make the requested change", files=files, max_calls=3
                 )
@@ -4769,7 +4770,7 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         self.assertFalse(run.artifacts())
         self.post.side_effect = [
             reply("--- a/main.py\n+++ b/main.py\n@@ -1 +1 @@\n-print(1)\n+print(2)\n"),
-            reply("PASS"),
+            reply('PASS "+print(2)"'),
         ]
         run = self.client.submit(job).wait()
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
@@ -5277,7 +5278,7 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 self.assertFalse(run.artifacts())
         self.post.side_effect = [
             reply("--- a/main.py\n+++ b/main.py\n@@ -1 +1 @@\n-print(1)\n+print(2)\n"),
-            reply("PASS"),
+            reply('PASS "+print(2)"'),
         ]
         run = self.client.submit(
             Job(

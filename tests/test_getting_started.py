@@ -66,7 +66,7 @@ class GettingStarted(unittest.TestCase):
                 inputs = [route, "chat", "y"]
                 if route == "hf-endpoint":
                     inputs.insert(1, DEPLOYMENT)
-                outputs = ("OK", "BA", "PASS correct")
+                outputs = ("OK", "BA", 'PASS "BA"')
                 if route == "anthropic":
                     self.post.side_effect = [
                         {"stop_reason": "end_turn", "content": [{"type": "text", "text": s}]}
@@ -95,7 +95,7 @@ class GettingStarted(unittest.TestCase):
     def test_password_login_uses_served_model_port(self):
         # Connect reports a different port for setup than the existing model service.
         inventory = {"port": 21434, "services": {"1234": ["chat"]}}
-        self.tunnel.side_effect = [reply("OK"), reply("BA"), reply("PASS correct")]
+        self.tunnel.side_effect = [reply("OK"), reply("BA"), reply('PASS "BA"')]
         with (
             patch.object(ssh, "matching_aliases", return_value=[]),
             patch.object(servers, "_remote", side_effect=[servers.LoginRequired(), inventory]),

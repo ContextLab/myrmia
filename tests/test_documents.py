@@ -32,7 +32,11 @@ class DocumentTests(unittest.TestCase):
                 self.assertNotIn("tools", payload)
                 return reply("section digest")
             if "acceptance checker" in prompt:
-                return reply("PASS. This is the digest.")
+                return reply(
+                    'PASS "chart result"'
+                    if "chart result" in prompt.split("OUTPUT:")[-1]
+                    else 'PASS "final"'
+                )
             self.assertIn("section digest", prompt)
             self.assertNotIn("SECRET-FULL-INPUT" * 10, prompt)
             if "Make a chart" in prompt:

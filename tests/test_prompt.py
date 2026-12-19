@@ -29,7 +29,7 @@ class PromptTests(unittest.TestCase):
         self.addCleanup(post.stop)
 
     def test_default_and_first_run(self):
-        self.post.side_effect = [reply(json.dumps(PLAN)), reply("BA"), reply("PASS correct")]
+        self.post.side_effect = [reply(json.dumps(PLAN)), reply("BA"), reply('PASS "BA"')]
         with (
             tempfile.TemporaryDirectory() as state,
             patch(

@@ -154,8 +154,18 @@ def allocate(seconds, floors, *, protected=0):
     return [floor + spare / len(floors) for floor in floors]
 
 
-def service_windows(seconds, estimates, *, protected, weights=None):
+def service_windows(seconds, estimates, *, protected, weights=None, lower=None):
     """Share spare time only among operations without a supported estimate."""
+    if lower is not None and any(lower):
+        if len(estimates) != len(lower) or any(
+            not isfinite(bound) or bound < 0 or (bound and estimate)
+            for bound, estimate in zip(lower, estimates)
+        ):
+            raise ValueError("Invalid service bounds")
+        windows = service_windows(
+            seconds, estimates, protected=protected + sum(lower), weights=weights
+        )
+        return [window + bound for window, bound in zip(windows, lower)]
     if all(estimates):
         return allocate(seconds, estimates, protected=protected)
     share = allocate(seconds, [0] * estimates.count(0), protected=protected + sum(estimates))[0]
@@ -203,9 +213,10 @@ def workload(
         steps.append(Step(label, profile["solve"], prior))
         steps.append(Step(label + "-check", profile["verify"], (label,), continuation=True))
     ready = tuple(f"part-{i}-check" for i in range(parts)) or prior
-    steps.append(Step("owner", profile["solve"], ready))
+    owner = profile["write" if write else "solve"]
+    steps.append(Step("owner", owner, ready))
     if write:
-        steps.append(Step("after-write", profile["solve"], ("owner",), continuation=True))
+        steps.append(Step("after-write", profile["ack"], ("owner",), continuation=True))
     if not exact:
         steps.append(Step("check", profile["verify"], (steps[-1].name,), continuation=True))
     if browser:
@@ -409,6 +420,9 @@ def _result(finish, placed, lanes, successors, ops, seconds, limit, lower):
     return Schedule(status, finish, latest, placed)
 
 
+SERVICE_MARGIN = 1.25
+
+
 def profile(samples):
     """Time bounds for independent role samples. Never treat censored data as fast."""
     result = {}
@@ -423,7 +437,7 @@ def profile(samples):
             expected=max(median(complete), median(elapsed)),
             # A cached response can be faster than recording admission and
             # starting the transport thread. Include a local dispatch floor.
-            conservative=max(0.1, max(elapsed) * 1.25),
+            conservative=max(0.1, max(elapsed) * SERVICE_MARGIN),
             count=len(complete),
             incomplete=len(elapsed) - len(complete),
             minimum=min(complete),

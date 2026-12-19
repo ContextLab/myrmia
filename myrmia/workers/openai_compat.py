@@ -33,10 +33,11 @@ def _generation(payload, key, target, room, level, role):
     """The server counts reasoning, text and delimiters in a single ceiling."""
     chosen = ("medium" if role == "verify" else "none") if level == "auto" else level
     visible = min(target, room)
-    thinking = min(REASONING[chosen], max(0, room - visible - 8))
+    requested = int(chosen) if chosen.isdecimal() else REASONING[chosen]
+    thinking = min(requested, max(0, room - visible - 8))
     if thinking:
         payload["thinking_budget_tokens"] = thinking
-        if level == "auto":
+        if level == "auto" or level.isdecimal():
             payload.pop("reasoning_effort", None)
         else:
             payload["reasoning_effort"] = level
@@ -47,6 +48,7 @@ def _generation(payload, key, target, room, level, role):
     return dict(
         setting=level,
         requested_response=target,
+        requested_reasoning=requested,
         response_target=visible,
         reasoning_limit=thinking,
         combined_limit=payload[key],
@@ -62,6 +64,55 @@ def local_qwen_gguf(endpoint, model, provider):
         )
         and re.fullmatch(r"qwen4[-_.][^/]+\.gguf", (model or "").rsplit("/", 1)[-1], re.I)
     )
+
+
+def _turn_kind(
+    data, provider=None, *, wrote_file=False, prefixed_draft=None, sole_model=None, tunable=False
+):
+    """Classify the observed reply, not the role that requested it."""
+    if (
+        not isinstance(data, dict)
+        or (sole_model and data.get("model") != sole_model)
+        or not isinstance(data.get("choices"), list)
+        or not data["choices"]
+    ):
+        return "incomplete"
+    choice = data["choices"][0]
+    if not isinstance(choice, dict) or not isinstance(choice.get("message"), dict):
+        return "incomplete"
+    msg = choice["message"]
+    if tunable and inline_thinking(msg.get("content")):
+        return "incomplete"
+    from ..usage import _tokens
+
+    counts = _tokens(provider, data.get("usage"))
+    total, cached = counts["input_tokens"], counts["cached_input"]
+    warm = total and cached and 2 * cached >= total
+    tool = "cached_tool" if warm else "tool"
+    if msg.get("tool_calls"):
+        if choice.get("finish_reason") not in ("stop", "tool_calls"):
+            return "incomplete"
+        calls = msg["tool_calls"]
+        if isinstance(calls, list) and any(
+            isinstance(c, dict)
+            and isinstance(c.get("function"), dict)
+            and c["function"].get("name") == "write_file"
+            for c in calls
+        ):
+            return "cached_write" if warm else "write"
+        return tool
+    content = msg.get("content") or ""
+    if choice.get("finish_reason") != "stop" or not isinstance(content, str):
+        return "incomplete"
+    if re.match(r"^(?:MYRMIA|LOOKUP)\s+", content.strip()) and not (
+        prefixed_draft and content.strip().startswith("MYRMIA") and prefixed_draft(content)
+    ):
+        return tool
+    if wrote_file:
+        return "cached_ack" if warm else "ack"
+    if not content.strip():
+        return "incomplete"
+    return "cached" if warm else "answer"
 
 
 def _request_bytes(messages, payload):
@@ -596,7 +647,7 @@ class OpenAICompatWorker(Worker):
                     calls += 1
                     rounds += 1
                     service = time.monotonic()
-                    complete = False
+                    turn = "incomplete"
                     active = request.meta.get("service")
                     if active:
                         active((service, cutoff))
@@ -619,30 +670,26 @@ class OpenAICompatWorker(Worker):
                         except NotSent as exc:
                             service = None
                             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
-                        complete = (
-                            bool(
-                                data.get("choices")
-                                and data["choices"][0].get("finish_reason") == "stop"
-                            )
-                            if isinstance(data, dict)
-                            and isinstance(data.get("choices"), list)
-                            and data["choices"]
-                            and isinstance(data["choices"][0], dict)
-                            else False
+                        except TimeoutError:
+                            turn = "timeout"
+                            raise
+                        turn = _turn_kind(
+                            data,
+                            self.provider,
+                            wrote_file=wrote_file,
+                            prefixed_draft=request.meta.get("prefixed_draft"),
+                            sole_model=request.meta.get("sole_model"),
+                            tunable=tunable,
                         )
-                        if complete and (hold := request.meta.get("hold_for_review")):
-                            response = data["choices"][0].get("message")
-                            if isinstance(response, dict) and not response.get("tool_calls"):
-                                content = response.get("content") or ""
-                                if isinstance(content, str) and not re.match(
-                                    r"^(?:MYRMIA|LOOKUP)\s+", content.strip()
-                                ):
-                                    hold()
+                        if turn in ("answer", "cached", "ack", "cached_ack") and (
+                            hold := request.meta.get("hold_for_review")
+                        ):
+                            hold()
                     finally:
                         if active:
                             active(None)
                         if service is not None and (timing := request.meta.get("timing")):
-                            timing(time.monotonic() - service, complete, cid)
+                            timing(time.monotonic() - service, turn, cid)
             except TimeoutError as exc:
                 if record:
                     record("transport_error", call=cid, error="TimeoutError")

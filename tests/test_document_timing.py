@@ -37,7 +37,9 @@ class DocumentTiming(unittest.TestCase):
         self.files["book.txt"] = "The region was formed in 1912. " * 1200
 
     def test_sizes_survive_intake_and_actual_sends(self):
-        self.post.return_value = reply("PASS summary")
+        self.post.side_effect = lambda url, payload, **kwargs: reply(
+            'PASS "summary"' if "acceptance checker" in str(payload) else "summary"
+        )
         run = self.client.submit_prompt(
             self.goal, files=self.files, worker=self.worker, deadline=600, max_calls=12
         ).wait(6)
@@ -182,7 +184,9 @@ class DocumentTiming(unittest.TestCase):
 
     def test_exact_brief_through_writer_and_check(self):
         goal = self.goal + "  \r\n"
-        self.post.return_value = reply("PASS summary")
+        self.post.side_effect = lambda url, payload, **kwargs: reply(
+            'PASS "summary"' if "acceptance checker" in str(payload) else "summary"
+        )
         run = self.client.submit_prompt(
             goal, files=self.files, worker=self.worker, deadline=600, max_calls=12
         ).wait(6)
@@ -201,7 +205,7 @@ class DocumentTiming(unittest.TestCase):
             if len(pair) < 2:
                 pair.append(payload["messages"][-1]["content"])
                 barrier.wait(4)
-            return reply("PASS summary")
+            return reply('PASS "summary"' if "acceptance checker" in str(payload) else "summary")
 
         self.post.side_effect = receive
         with Client(self.folder.parent / "offers", service_slots=2) as client:

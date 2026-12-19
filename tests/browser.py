@@ -499,9 +499,7 @@ def exercise_documents(page, url):
             and "acceptance checker" not in prompt
         ):
             return reply('LOOKUP {"kind":"source","node":"doc-000001"}')
-        return reply(
-            "PASS. Notes covered." if "acceptance checker" in prompt else "**Project** notes."
-        )
+        return reply('PASS "notes."' if "acceptance checker" in prompt else "**Project** notes.")
 
     with (
         patch("myrmia.documents.context", return_value=4096),

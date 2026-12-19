@@ -605,8 +605,15 @@ class Submission:
 
             meta = json.loads(self.store.get_task(tid)["document"])
             category, _ = document_service(meta)
-        req.meta["timing"] = lambda elapsed, ok, call: allocation.timing(
-            self, worker, "read" if req.meta.get("source_progress") else category, elapsed, ok, call
+        req.meta["timing"] = lambda elapsed, turn, call: allocation.timing(
+            self,
+            worker,
+            req.meta.get("booked_service", category) if turn == "timeout" else category,
+            elapsed,
+            turn not in ("timeout", "incomplete"),
+            call,
+            turn=turn,
+            booked="read" if req.meta.get("source_progress") else None,
         )
         if planning:
             req.meta["charge"] = self.charge

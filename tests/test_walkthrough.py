@@ -256,7 +256,7 @@ class BoardActions(unittest.TestCase):
         }
         replies = [
             {"choices": [{"message": message}]}
-            for message in [{"tool_calls": [write]}, {"content": "done"}, {"content": "PASS yes"}]
+            for message in [{"tool_calls": [write]}, {"content": "done"}, {"content": 'PASS "yes"'}]
         ]
         with (
             Scenario() as sc,
@@ -280,7 +280,7 @@ class BoardActions(unittest.TestCase):
 
         def work(request):
             if request.prompt.startswith("You are"):
-                return "PASS reviewed"
+                return 'PASS "candidate"'
             release.wait(2)
             return "candidate"
 
@@ -314,7 +314,7 @@ class BoardActions(unittest.TestCase):
             if request.prompt.startswith("You are"):
                 reviewing.set()
                 gate.wait(2)
-                return "PASS yes"
+                return 'PASS "candidate"'
             return "candidate"
 
         with Scenario(responder=work) as sc:
@@ -329,7 +329,9 @@ class BoardActions(unittest.TestCase):
 
     def test_verifier_receipt_is_never_published(self):
         def work(request):
-            return "PASS yes" if request.prompt.startswith("You are") else "worker output"
+            return (
+                'PASS "worker output"' if request.prompt.startswith("You are") else "worker output"
+            )
 
         with Scenario(responder=work) as sc:
             rid = sc.controller.submit("job", check_spec="criterion")

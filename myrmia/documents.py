@@ -641,23 +641,59 @@ def needs_quotes(task):
     )
 
 
-def quote_error(verdict, content, sources=""):
-    """Verify that supporting quotes are distinct and present in the submitted text."""
+def quote_error(verdict, content, sources="", *, minimum=2):
+    """Consume a positive verdict in full. Only quoted evidence may follow PASS."""
     quotes = set()
-    for match in re.finditer(r'["“]([^"”\n]+)["”]', verdict):
-        quote = match[1].strip()
-        # A reviewer may cite the original after quoting a passage from the report.
-        # Only separately attributed excerpts may come from outside the submitted file.
-        if re.search(r"\w", quote) and quote in content:
-            quotes.add(quote)
-            continue
-        prefix = verdict[max(0, match.start() - 256) : match.start()]
-        citation = re.search(r"([\w.-]+:\d+)[`:()\s]*$", prefix)
-        if citation and any(
-            line.startswith(citation[1] + " ") and quote in line for line in sources.splitlines()
+    pos = 4
+    decoder = json.JSONDecoder()
+    unclear = "Unclear approval. Expected only quoted output after PASS. Review: " + verdict
+    while pos < len(verdict):
+        if not verdict[pos].isspace():
+            return unclear
+        while pos < len(verdict) and verdict[pos].isspace():
+            pos += 1
+        if pos == len(verdict):
+            break
+        # Older document checks can attribute a quote to a specific source.
+        citation = None
+        close = False
+        if sources:
+            match = re.compile(r"(?:matches\s+)?(\()?([\w.-]+:\d+)(?(1)\))\s+(\()?").match(
+                verdict, pos
+            )
+            if match:
+                citation = match[2]
+                close = bool(match[3])
+                pos = match.end()
+        if verdict.startswith("“", pos):
+            end = verdict.find("”", pos + 1)
+            if end < 0:
+                return unclear
+            quote, pos = verdict[pos + 1 : end], end + 1
+        elif verdict.startswith('"', pos):
+            try:
+                quote, pos = decoder.raw_decode(verdict, pos)
+            except ValueError:
+                return unclear
+        else:
+            return unclear
+        if close:
+            if not verdict.startswith(")", pos):
+                return unclear
+            pos += 1
+        if not quote.strip():
+            return unclear
+        if citation and not any(
+            line.startswith(citation + " ") and quote in line for line in sources.splitlines()
         ):
-            continue
-        return "Review quoted text absent from the output. Inspect the candidate or continue with more guidance."
-    if len(quotes) < 2:
+            return "Review quoted text absent from the cited source."
+        if quote in content:
+            if minimum < 2 or re.search(r"\w", quote):
+                quotes.add(quote.strip())
+        elif not citation:
+            return "Review quoted text absent from the output. Inspect the candidate or continue with more guidance."
+    if len(quotes) < minimum:
+        if minimum == 1:
+            return "Review lacked supporting quotes for a multi-line answer."
         return "Review lacked two distinct supporting quotes from the output. Inspect the candidate or continue with more guidance."
     return None

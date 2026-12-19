@@ -6,6 +6,10 @@ Check individual steps and the final result. In [the CSV demo](tutorials.md#6-ca
 
 Exact checks compare one named UTF-8 file, normalizing line endings and ignoring one final newline. Small single-file jobs can use the model’s reply directly. **Agent review** uses a separate review prompt with the selected worker. That verdict can be wrong. Use an independent check for results that need to be reproducible.
 
+For text reviews, the checker should compare the result with the original evidence and reconcile intermediate steps, tables and conclusions. When plausible interpretations change the result, the answer needs alternatives or a precise question. The checker returns `FAIL` with a correction for repairable errors. An unclear verdict stops publication. The candidate remains available for inspection.
+
+An approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
+
 ## Check an interactive page
 
 Install the optional browser runtime in the same Python environment that starts the controller. From the checkout, run

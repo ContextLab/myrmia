@@ -777,7 +777,7 @@ def identity(worker, slots, session):
             [
                 fields,
                 slots,
-                3,
+                4,  # Earlier profiles mixed tool requests with completed answers.
                 platform.machine(),
                 platform.release(),
                 session.request["options"].get("documents"),
@@ -789,7 +789,7 @@ def identity(worker, slots, session):
     ).hexdigest()
 
 
-def samples(store, key):
+def samples(store, key, *, bounds=None):
     with store._lock:
         rows = store._conn.execute(
             "SELECT role,seconds,complete FROM service_samples WHERE profile=? ORDER BY id DESC LIMIT 96",
@@ -798,12 +798,34 @@ def samples(store, key):
     groups = {}
     for role, seconds, ok in rows:
         groups.setdefault(role, []).append((seconds, ok))
-    return resources.profile(groups)
+    supported = resources.profile(groups)
+    if bounds is not None:
+        # An interrupted passage, lookup or write supplies a lower bound
+        # only for its own class. Do not promote one stop to a supported profile.
+        for role, rows in groups.items():
+            if (
+                role.startswith("read:") or role in ("write", "ack", "tool")
+            ) and role not in supported:
+                censored = [elapsed for elapsed, ok in rows if not ok]
+                if censored:
+                    bounds[role] = max(censored)
+    return supported
 
 
-def timing(session, worker, role, seconds, complete, call=None):
+def timing(session, worker, role, seconds, complete, call=None, *, turn=None, booked=None):
     slots = session.store.service_slots
     role = "solve" if role == "integrate" else role
+    operation = booked or role.partition(":")[0]
+    if turn == "incomplete":
+        # A failed startup, malformed response or filter tells us nothing
+        # about how long this input would take to process successfully.
+        role = "failed:" + role
+    elif turn in ("tool", "ack", "write"):
+        role = turn
+    elif turn in ("cached_tool", "cached_write", "cached_ack"):
+        role = "cached:" + turn.removeprefix("cached_")
+    elif turn == "cached":
+        role = "cached:" + role
     key = identity(worker, slots, session)
     with session.store.atomic():
         session.store._conn.execute(
@@ -813,8 +835,9 @@ def timing(session, worker, role, seconds, complete, call=None):
         session.event(
             "service",
             call=call,
-            operation=role.partition(":")[0],
-            **({"service_class": role} if role.startswith("read:") else {}),
+            operation=operation,
+            service_class=role,
+            turn=turn,
             elapsed_s=seconds,
             complete=complete,
             slots=slots,
@@ -840,12 +863,31 @@ def _reader_roles(session, readers, history):
     if len(roles) > readers:
         return ["read"] * readers
     matched = [_read_class(role, history) for role in roles]
-    return matched + ["read"] * (readers - len(roles))
+    discovery = "tool" if session.request["options"].get("has_project") else "read"
+    return matched + [discovery] * (readers - len(roles))
 
 
-def _forecast_graph(store, rid, history, sizes=None):
+def _owner_roles(write):
+    return ["write", "ack"] if write else ["solve"]
+
+
+def _forecast_graph(store, rid, history, sizes=None, *, carrying=None):
     services = {}
-    graph = store.unfinished(rid, document_services=services)
+    graph = store.unfinished(rid, document_services=services, write_roles=_owner_roles(True))
+    if carrying in graph:
+        # This send already carries the page. Receipt satisfies the durable check.
+        _, prior = graph.pop(carrying)
+        graph = {
+            node: (op, prior if deps == (carrying,) else deps) for node, (op, deps) in graph.items()
+        }
+    # A mandatory lookup is requested first. Keep the live attempt ID
+    # on that send and price the continuation as the original producer.
+    for key, (op, deps) in graph.items():
+        if key.endswith("/discovery") and op == "read":
+            (producer,) = deps
+            original, prior = graph[producer]
+            graph[producer] = ("tool", prior)
+            graph[key] = (original, deps)
     for key, (role, size) in services.items():
         graph[key] = (_read_class(role, history), graph[key][1])
         if sizes is not None and size:
@@ -853,14 +895,14 @@ def _forecast_graph(store, rid, history, sizes=None):
     return graph
 
 
-def _remaining_steps(store, graph, profile):
+def _remaining_steps(store, graph, profile, bounds=None):
     # Deduct elapsed service only while a transport actually holds a slot.
     with store._lock:
         active = dict(store.active_sends)
     now = time.monotonic()
     steps = []
     for key, (op, deps) in graph.items():
-        duration = profile.get(op, {}).get("conservative", 0)
+        duration = profile.get(op, {}).get("conservative", (bounds or {}).get(op, 0))
         if key in active:
             start, end = active[key]
             duration = max(0, min(start + duration, end) - now)
@@ -895,13 +937,17 @@ def commitments(session, worker, *, running=()):
     bookings = []
     unknown = 0
     # A cold task holds a real thread even when its estimated duration is
-    # zero. During dispatch protect the measured horizon against these tasks.
+    # zero. Admission and cutoff can also observe live transports even
+    # without a controller-supplied list of dispatched attempts.
     live = {}
-    for aid in running:
+    with store._lock:
+        occupied = set(running).union(store.active_sends)
+    for aid in occupied:
         attempt = store.get_attempt(aid)
         if attempt:
             live.setdefault(attempt["run_id"], set()).add(attempt["task_id"])
     cold = []
+    horizon = 0
 
     def occupancy(row):
         return resources.occupancy(bookings, resources.endpoint(row), slots, store.executor_slots)
@@ -920,7 +966,8 @@ def commitments(session, worker, *, running=()):
             other = store.get_worker(root["worker_id"]) if root else None
             if not other:
                 continue
-            history = samples(store, identity(other, slots, prior))
+            bounds = {}
+            history = samples(store, identity(other, slots, prior), bounds=bounds)
             graph = _forecast_graph(store, rid, history)
             if not graph:
                 continue
@@ -939,16 +986,19 @@ def commitments(session, worker, *, running=()):
             cold.extend(resources.endpoint(other) for _ in held)
             if not all(op in history for op, _ in graph.values()):
                 unknown += 1
-            steps = _remaining_steps(store, graph, history)
+            steps = _remaining_steps(store, graph, history, bounds)
             schedule = resources.schedule(steps, slots, busy=occupancy(other))
+            # A timeout bound is not an upper bound. Keep a live unknown
+            # task on its lane through the forecast, even if it has already
+            # outlasted the sample. Include its own remaining bound once.
+            horizon = max(horizon, schedule.finish)
             bookings.extend(
                 (resources.endpoint(other), start, end)
                 for key, (_, start, end) in schedule.intervals.items()
                 if end > start and active.get(key, key.partition("/")[0]) not in held
             )
-    if bookings and running:
-        end = max(b for _, _, b in bookings)
-        bookings.extend((server, 0, end) for server in cold)
+    if horizon and cold:
+        bookings.extend((server, 0, horizon) for server in cold)
     return occupancy(worker), unknown
 
 
@@ -964,7 +1014,8 @@ def can_start(store, task, worker, running):
     if not busy:
         return True
     slots = store.service_slots
-    history = samples(store, identity(worker, slots, session))
+    bounds = {}
+    history = samples(store, identity(worker, slots, session), bounds=bounds)
     graph = _forecast_graph(store, rid, history)
     tid = task["id"]
     pending = [key for key in graph if key.startswith(tid + "/")]
@@ -977,7 +1028,7 @@ def can_start(store, task, worker, running):
             1 for aid in running if (attempt := store.get_attempt(aid)) and attempt["run_id"] == rid
         )
         return siblings + len({lane for lane, _, _ in busy}) < slots
-    steps = _remaining_steps(store, graph, history)
+    steps = _remaining_steps(store, graph, history, bounds)
     plan = resources.schedule(steps, slots, busy=busy)
     return plan.intervals[pending[0]][1] == 0
 
@@ -1009,7 +1060,8 @@ def decide(
         left = session.remaining()
         balance = None if session.limit is None else session.limit - session.used
     slots = session.store.service_slots
-    history = samples(session.store, identity(worker, slots, session))
+    bounds = {}
+    history = samples(session.store, identity(worker, slots, session), bounds=bounds)
     reader_roles = _reader_roles(session, readers, history)
     cash = resources.cash_calls(
         session.request["options"].get("cloud_budget"), worker.get("est_cost_per_call")
@@ -1020,7 +1072,9 @@ def decide(
         count = resources.minimum(
             parts=n, readers=readers, exact=exact, browser=browser, write=write
         )
-        roles = {"solve"}
+        roles = set(_owner_roles(write))
+        if n:
+            roles.add("solve")
         if not exact or n or browser:
             roles.add("verify")
         roles.update(reader_roles)
@@ -1032,9 +1086,9 @@ def decide(
         if not n and parts and (manual or not eligible):
             row["rejected"] = "required split or unqualified direct route"
         measured = roles <= history.keys()
-        if measured or busy or roles.intersection(history):
+        if measured or busy or roles.intersection(history) or roles.intersection(bounds):
             for mode in ("expected", "conservative") if measured else ("conservative",):
-                profile = {k: history[k][mode] if k in history else 0 for k in roles}
+                profile = {k: history[k][mode] if k in history else bounds.get(k, 0) for k in roles}
                 profile["save"] = resources.save_allowance(left)
                 steps = resources.workload(
                     parts=n,
@@ -1080,6 +1134,7 @@ def decide(
         available_calls=balance,
         remaining_s=left,
         profile=history,
+        censored_bounds=bounds,
         manual=manual,
         selected=chosen["parts"] if chosen else None,
     )
@@ -1122,16 +1177,19 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
         return True
     if remaining is None:
         return False
-    history = samples(session.store, identity(worker, session.store.service_slots, session))
+    bounds = {}
+    history = samples(
+        session.store, identity(worker, session.store.service_slots, session), bounds=bounds
+    )
     roles = (
         _reader_roles(session, readers, history) + ["solve", "verify"] + ["verify"] * int(browser)
     )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     missing = sorted(set(roles) - history.keys())
-    if missing and draft is None:
+    if missing and draft is None and not set(roles).intersection(bounds):
         return False
     execution = sum(
-        history[role]["conservative"] for role in roles if role in history
+        history.get(role, {}).get("conservative", bounds.get(role, 0)) for role in roles
     ) + resources.save_allowance(remaining)
     skip = draft is None or execution + draft >= remaining
     session.event(
@@ -1164,7 +1222,8 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     rid = session.row["run_id"]
     doc_sizes = {}
     weights = None
-    history = samples(store, identity(worker, store.service_slots, session))
+    bounds = {}
+    history = samples(store, identity(worker, store.service_slots, session), bounds=bounds)
     if planning:
         if not queued:
             # A board draft can wait for an active producer and review. It
@@ -1176,7 +1235,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             future = (
                 reader_roles
                 + ["solve", "verify"] * session.work["parts"]
-                + ["solve"] * (1 + int(session.work["write"]))
+                + _owner_roles(session.work["write"])
                 + ["verify"] * (int(not session.work["exact"]) + int(session.work["browser"]))
             )
         else:
@@ -1185,28 +1244,19 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     else:
         run = store.get_run(rid)
         seconds = store.remaining_time(rid)
-        graph = _forecast_graph(store, rid, history, doc_sizes)
-        if req.meta.get("source_progress"):
-            # This send carries the fitted page. Count it once in both queue
-            # and service estimates. Only receipt satisfies the durable check.
-            key = (
-                req.meta["source_progress"].get("assigned") or run["root_task_id"]
-            ) + "/discovery"
-            if role["attempt"] in graph:
-                graph[role["attempt"]] = ("read", graph[role["attempt"]][1])
-            if key in graph:
-                _, prior = graph.pop(key)
-                graph = {
-                    node: (op, prior if deps == (key,) else deps)
-                    for node, (op, deps) in graph.items()
-                }
+        progress = req.meta.get("source_progress")
+        carrying = None
+        if progress:
+            carrying = (progress.get("assigned") or run["root_task_id"]) + "/discovery"
+        graph = _forecast_graph(store, rid, history, doc_sizes, carrying=carrying)
         future = [op for key, (op, _) in graph.items() if key != role["attempt"]]
         balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_made"]
     count = 1 + len(future)
+    current = role["kind"] if planning else graph.get(role["attempt"], (role["kind"], ()))[0]
+    lower = [bounds.get(op, 0) for op in [current, *future]]
     if seconds is None:
         budget = None
     else:
-        current = role["kind"] if planning else graph.get(role["attempt"], (role["kind"], ()))[0]
         floors = [history.get(op, {}).get("conservative", 0) for op in [current, *future]]
         waiting = 0
         if queued and not planning:
@@ -1236,7 +1286,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             and all(floors)
             and role["attempt"] in graph
         ):
-            steps = _remaining_steps(store, graph, history)
+            steps = _remaining_steps(store, graph, history, bounds)
             estimate = resources.schedule(steps, store.service_slots, seconds - save, busy=busy)
             if estimate.status != "fits":
                 raise ValueError("Remaining parallel schedule: " + estimate.status)
@@ -1252,20 +1302,30 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 # instruction/summary allowance and protect the owner and reviewer.
                 keys = [role["attempt"], *(key for key in graph if key != role["attempt"])]
                 weights = [2048 + doc_sizes[key] if key in doc_sizes else 6144 for key in keys]
+                # Give a cold reader the same uncertainty margin as a measured
+                # operation. Renormalization preserves downstream shares and
+                # never draws from measured work, queuing or the save reserve.
+                if keys[0] in doc_sizes and not floors[0]:
+                    weights[0] *= resources.SERVICE_MARGIN
             windows = resources.service_windows(
-                seconds, floors, protected=save + delay, weights=weights
+                seconds, floors, protected=save + delay, weights=weights, lower=lower
             )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
         return budget
     if budget is not None and not math.isfinite(budget):
         raise ValueError("Invalid operation window")
+    # On timeout there is no reply to classify. Use the actual booking
+    # for this send, which may be a lookup before a required write.
+    req.meta["booked_service"] = current
     session.event(
         "allowance",
         role=role,
         remaining_s=seconds,
         remaining_calls=balance,
         mandatory=count,
+        service_class=current,
+        **({"censored_lower_s": lower} if any(lower) else {}),
         **(
             {"weights": weights, "floors": floors, "basis": "document bytes for unmeasured roles"}
             if weights

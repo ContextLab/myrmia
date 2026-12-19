@@ -216,7 +216,7 @@ class PagedReaderTests(unittest.TestCase):
         def respond(req):
             if "acceptance checker" in req.prompt:
                 self.assertIn("Refrigerated goods are exempt.", req.prompt)
-                return "PASS exemption is present."
+                return 'PASS "Exempt"'
             return "Exempt"
 
         worker = self.client.scripted("review-reader", respond)

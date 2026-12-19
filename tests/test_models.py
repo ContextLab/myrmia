@@ -119,7 +119,11 @@ class ModelActions(unittest.TestCase):
         def answer(url, payload, **kwargs):
             prompt = payload["messages"][0]["content"]
             if prompt.startswith("You are"):
-                return reply("PASS. Checked.")
+                return reply(
+                    'PASS "result"'
+                    if "combined" not in prompt.split("OUTPUT:")[-1]
+                    else 'PASS "combined"'
+                )
             if "Combine results" in prompt:
                 self.assertIn("alpha-result", prompt)
                 self.assertIn("beta-result", prompt)
@@ -179,7 +183,7 @@ class ModelActions(unittest.TestCase):
 
     def test_cloud_test_and_run(self):
         wid = self.remote()
-        self.post.side_effect = [reply("OK"), reply("Example"), reply("PASS. Good")]
+        self.post.side_effect = [reply("OK"), reply("Example"), reply('PASS "Example"')]
         test = change(self.controller, "/api/test", dict(id=wid, allow_cloud=True))
         self.assertTrue(test["ok"])
         self.assertIsNone(test["cost_usd"])
@@ -393,7 +397,7 @@ class ModelActions(unittest.TestCase):
                     stop_reason="tool_use",
                 ),
                 dict(content=[dict(type="text", text="Saved")], stop_reason="end_turn"),
-                dict(content=[dict(type="text", text="PASS. Correct")], stop_reason="end_turn"),
+                dict(content=[dict(type="text", text='PASS "Result"')], stop_reason="end_turn"),
             ]
             rid = submit(
                 self.controller,

@@ -794,7 +794,7 @@ class Client:
         provider: str | None = None,
         source: str = "env",
         tier: int = 3,
-        reasoning: str | None = None,
+        reasoning: str | int | None = None,
     ) -> str:
         """Register a model and return its worker ID. Local defaults to Ollama.
 
@@ -815,7 +815,7 @@ class Client:
         *,
         enabled: bool | None = None,
         tier: int | None = None,
-        reasoning: str | None = None,
+        reasoning: str | int | None = None,
     ) -> None:
         """Change enabled status, tier (1 to 99) or local Qwen4 GGUF submission reasoning."""
         if enabled is not None and type(enabled) is not bool:

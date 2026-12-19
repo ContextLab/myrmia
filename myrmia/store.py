@@ -5,6 +5,7 @@ per-store lock, so sibling tasks drawing from one run budget cannot overspend.
 """
 
 import json
+import re
 import math
 import os
 import sqlite3
@@ -698,7 +699,7 @@ class Store:
                 key for owner, key in self._read_claims.values() if owner == rid
             }
 
-    def unfinished(self, rid, *, reopen=(), document_services=None):
+    def unfinished(self, rid, *, reopen=(), document_services=None, write_roles=None):
         """Rebuild the live dependency graph, including reserved reviews and browser judgments."""
         with self._lock:
             rows = self._conn.execute(
@@ -721,7 +722,6 @@ class Store:
         routes = {}
         with self._lock:
             due = self.unclaimed_reads(rid)
-            reading = set(self._read_claims)
         for tid, rows in groups.items():
             row = rows[0]
             page = resources.html_output(row["reply_name"])
@@ -739,7 +739,7 @@ class Store:
                         (
                             aid,
                             "read"
-                            if aid in reading or (row["reader"] and kind != "verify")
+                            if row["reader"] and kind != "verify"
                             else "solve"
                             if kind == "integrate"
                             else kind,
@@ -756,8 +756,20 @@ class Store:
                 or any(a.endswith("-review") for a, k in active)
             ):
                 ops.append((tid + "/browser", "verify"))
-            if not row["parent_id"] and ops and self.write_pending(rid, reopen=tid in reopen):
-                ops.insert(1, (tid + "/write", "solve"))
+            if not row["parent_id"] and ops:
+                pending = self.write_pending(rid, reopen=tid in reopen)
+                if pending:
+                    if write_roles:
+                        ops[0] = (ops[0][0], write_roles[0])
+                    ops.insert(1, (tid + "/write", write_roles[1] if write_roles else "solve"))
+                elif (
+                    write_roles
+                    and ops[0][1] in ("solve", "repair")
+                    and self.write_pending(rid, reopen=True)
+                ):
+                    # A successful write consumes the extra turn. Only the
+                    # acknowledgement and any required review remain.
+                    ops[0] = (ops[0][0], write_roles[1])
             if ops:
                 for key in sorted(due, key=str):
                     if (key and key.partition("/")[0] == tid) or (
@@ -1493,8 +1505,15 @@ class Store:
                 or not local_qwen_gguf(endpoint(worker), worker["model"], worker["provider"])
             ):
                 raise ValueError("Reasoning levels require a local Qwen4 GGUF worker")
-            if not isinstance(level, str) or (level != "auto" and level not in REASONING):
-                raise ValueError("Choose auto, none, low, medium or high")
+            if isinstance(level, str) and re.fullmatch(r"[0-9]{1,10}", level):
+                level = int(level)
+            if type(level) is int and 0 <= level <= 2**31 - 1:
+                # The worker identity already includes the exact model and endpoint.
+                level = str(level) if level else "none"
+            elif not isinstance(level, str) or (level != "auto" and level not in REASONING):
+                raise ValueError(
+                    "Choose auto, none, low, medium, high or a nonnegative 32-bit token limit"
+                )
             self._conn.execute("UPDATE workers SET reasoning=? WHERE id=?", (level, wid))
             self.log_event(None, None, "worker_reasoning", dict(id=wid, reasoning=level))
 
