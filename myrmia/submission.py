@@ -379,6 +379,8 @@ class Submission:
         self.event(
             "selected",
             worker=worker["id"],
+            adapter=worker["kind"],
+            est_cost_per_call=worker["est_cost_per_call"],
             model=worker["model"],
             endpoint=worker["endpoint"],
             provider=worker["provider"],
@@ -435,16 +437,25 @@ class Submission:
     def last_planning_turn(self):
         return self.limit is not None and self.used + self.minimum + 1 >= self.limit
 
-    def attach(self, req, role, *, planning=False):
-        worker = self.store.get_worker(role["worker"])
+    def attach(self, req, role, *, planning=False, worker=None):
+        worker = worker or self.store.get_worker(role["worker"])
         selected = self.events("selected")
-        if selected and selected[-1]["data"].get("sole_model"):
+        if selected:
             expected = selected[-1]["data"]
-            if worker["id"] != expected["worker"] or any(
-                worker[k] != expected[k] for k in ("model", "endpoint", "provider")
+            if (
+                worker["id"] != expected["worker"]
+                or worker["kind"] != expected.get("adapter", "openai")
+                or any(
+                    worker[k] != expected[k]
+                    for k in ("model", "endpoint", "provider", "est_cost_per_call")
+                    if k in expected
+                )
             ):
-                raise ValueError("Sole-model request cannot switch workers")
-            req.meta["sole_model"] = expected["model"]
+                if expected["sole_model"]:
+                    raise ValueError("Sole-model request cannot switch workers")
+                raise ValueError("Selected worker changed. Check the worker settings.")
+            if expected["sole_model"]:
+                req.meta["sole_model"] = expected["model"]
         role = dict(role, model=worker["model"], provider=worker["provider"] or "local")
 
         def record(event, **data):
@@ -515,7 +526,7 @@ class Submission:
                 and actual["enabled"]
                 and all(
                     actual[k] == worker[k]
-                    for k in ("model", "provider", "endpoint", "est_cost_per_call")
+                    for k in ("kind", "model", "provider", "endpoint", "est_cost_per_call")
                 )
             )
 
@@ -810,7 +821,7 @@ class Submission:
         req.meta["exchange"] = exchange
 
 
-def prepare(req, store, attempt):
+def prepare(req, store, attempt, worker):
     session = load(store, attempt["run_id"])
     if session:
         session.attach(
@@ -821,4 +832,5 @@ def prepare(req, store, attempt):
                 attempt=attempt["id"],
                 worker=attempt["worker_id"],
             ),
+            worker=worker,
         )

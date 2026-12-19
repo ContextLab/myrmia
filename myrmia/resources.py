@@ -34,8 +34,12 @@ ADVICE = re.compile(
 )
 
 
+DEFAULT_ENDPOINT = "http://127.0.0.1:1234/v1"
+
+
 def endpoint(row):
-    return (row["endpoint"] or "").replace("://localhost:", "://127.0.0.1:").rstrip("/")
+    default = DEFAULT_ENDPOINT if row.get("kind") == "openai" else ""
+    return (row.get("endpoint") or default).replace("://localhost:", "://127.0.0.1:").rstrip("/")
 
 
 def html_output(name):

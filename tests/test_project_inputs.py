@@ -1055,6 +1055,98 @@ with Client(sys.argv[1]) as client:
                 )
         self.assertEqual(self.client._store.list_guidance(run.id), [])
 
+    def cli(self, *args):
+        from myrmia.cli import main
+        from contextlib import redirect_stdout
+        import io
+
+        with redirect_stdout(io.StringIO()) as out:
+            main(["--state-dir", str(self.state), *args])
+        return out.getvalue().strip()
+
+    def test_cli_default_service_slot(self):
+        import threading
+        import time
+
+        runs = []
+        for name, opts in (
+            ("implicit", []),
+            ("explicit", ["--endpoint", "http://127.0.0.1:1234/v1"]),
+        ):
+            self.cli("workers", "add", "--id", name, "--model", "mock", "--cost", "0", *opts)
+            rid = self.cli(
+                "submit", "Say A", "--worker", name, "--check", "Correct", "--max-calls", "2"
+            )
+            runs.append(self.client.run(rid))
+        busy = threading.Lock()
+        overlaps = []
+
+        def send(url, payload, *args, **kwargs):
+            if not busy.acquire(blocking=False):
+                overlaps.append(url)
+                busy.acquire()
+            try:
+                time.sleep(0.04)
+                return reply("PASS" if "acceptance checker" in str(payload) else "A")
+            finally:
+                busy.release()
+
+        self.post.side_effect = send
+        for run in runs:
+            self.assertEqual(run.wait(5).status, "completed")
+        self.assertEqual(overlaps, [])
+        self.assertEqual(self.post.call_count, 4)
+        self.post.side_effect = [reply("OK")]
+        self.cli("workers", "test", "--id", "implicit")
+
+    def test_queued_adapter_change(self):
+        from unittest.mock import Mock
+
+        substitute = Mock(
+            side_effect=lambda req: "PASS" if "acceptance checker" in req.prompt else "Other"
+        )
+        other = self.client.scripted("review", substitute)
+
+        def switch(*args, **kwargs):
+            self.cli(
+                "workers",
+                "add",
+                "--id",
+                worker,
+                "--kind",
+                "scripted",
+                "--model",
+                other,
+                "--cost",
+                "0",
+            )
+            return reply("A") | {"model": "mock"}
+
+        for preflight in (True, False):
+            worker = "local" + str(preflight)
+            self.cli(
+                "workers",
+                "add",
+                "--id",
+                worker,
+                "--model",
+                "mock",
+                "--cost",
+                "0",
+                "--endpoint",
+                "http://127.0.0.1:18543/v1",
+            )
+            run = self.client.submit_prompt(
+                "Say A", worker=worker, sole_model=True, max_calls=2, plan=False
+            )
+            self.post.side_effect = switch
+            if preflight:
+                switch()
+            run.wait(4)
+            substitute.assert_not_called()
+            self.assertNotEqual(run.status, "completed")
+            self.assertEqual(run.snapshot()["run"]["calls_made"], int(not preflight))
+
     def test_cli_preserves_cost(self):
         from myrmia.cli import main
         from contextlib import redirect_stdout

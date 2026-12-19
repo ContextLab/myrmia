@@ -7,6 +7,7 @@ Two families, kept distinct on purpose (see issue #1 design review):
   a scoped job and collects its output.
 """
 
+from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerRequest, WorkerResult
 from .cli_worker import CLIWorker, default_template
 from .openai_compat import OpenAICompatWorker, discover_models
@@ -72,7 +73,7 @@ def worker_from_row(row, scripted_responders=None):
         return OpenAICompatWorker(
             wid,
             name=name,
-            endpoint=row["endpoint"] or "http://127.0.0.1:1234/v1",
+            endpoint=row["endpoint"] or DEFAULT_ENDPOINT,
             model=row["model"] or "",
             api_key=key,
             provider=provider,

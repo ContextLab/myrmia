@@ -537,7 +537,7 @@ def output_problem(session, paths, root):
 
 def identity(worker, slots, session):
     # No source content or model output is stored in the service history.
-    fields = [worker[k] for k in ("endpoint", "model", "provider")]
+    fields = [resources.endpoint(worker), worker["model"], worker["provider"]]
     return hashlib.sha256(
         json.dumps(
             [

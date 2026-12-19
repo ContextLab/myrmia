@@ -407,7 +407,7 @@ def cmd_workers(args):
             from .admission import Capacity
             from functools import partial
 
-            result = worker.test(slot=partial(Capacity().lease, row["endpoint"]))
+            result = worker.test(slot=partial(Capacity().lease, worker.endpoint))
         else:
             result = worker.test()
         if row["provider"]:

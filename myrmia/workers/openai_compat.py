@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
+from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
 from . import anthropic
 
@@ -241,7 +242,7 @@ class OpenAICompatWorker(Worker):
         self,
         worker_id,
         name="",
-        endpoint="http://127.0.0.1:1234/v1",
+        endpoint=DEFAULT_ENDPOINT,
         model="",
         api_key=None,
         provider=None,

@@ -139,9 +139,7 @@ class Controller:
                 yield None
                 return
             remaining = timeout - (time.monotonic() - started)
-            with self.capacity.lease(
-                worker.get("endpoint") or "native", remaining, stopped
-            ) as token:
+            with self.capacity.lease(endpoint(worker) or "native", remaining, stopped) as token:
                 with self.local_pool.reserve():
                     yield token
 
@@ -768,7 +766,7 @@ class Controller:
                 self.store.release(attempt_id)
                 self._block(task, run, "Insufficient budget for both work and verification")
                 return None
-            deferred = worker_row["kind"] == "openai" and self.store.has_submission(run["id"])
+            deferred = self.store.has_submission(run["id"])
             if not deferred and not self.store.mark_dispatched(attempt_id):
                 self.store.release(attempt_id)
                 if review:
@@ -938,22 +936,21 @@ class Controller:
         return 300.0
 
     def _run_worker(self, worker_row, req, attempt_id):
+        from . import submission
         from .workers import worker_from_row
 
+        attempt = self.store.get_attempt(attempt_id)
         try:
+            if attempt:
+                submission.prepare(req, self.store, attempt, worker_row)
             worker = worker_from_row(worker_row, self.scripted_responders)
         except ValueError as exc:
             from .workers import WorkerResult
 
             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
         if worker_row["kind"] == "openai":
-            from . import submission
-
-            attempt = self.store.get_attempt(attempt_id)
-            if attempt:
-                if attempt["status"] == st.ATTEMPT_RESERVED:
-                    req.meta["dispatch"] = lambda: self.store.mark_dispatched(attempt_id)
-                submission.prepare(req, self.store, attempt)
+            if attempt and attempt["status"] == st.ATTEMPT_RESERVED:
+                req.meta["dispatch"] = lambda: self.store.mark_dispatched(attempt_id)
             if req.meta.get("budget"):
 
                 def record_usage(usage, evidence, rendered):
@@ -1931,7 +1928,7 @@ class Controller:
             timeout_s=120,
             meta=dict(review_meta, document_window=task["context_window"]),
         )
-        deferred = verifier["kind"] == "openai" and self.store.has_submission(run["id"])
+        deferred = self.store.has_submission(run["id"])
         if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
             return None, "verifier failed: Stopped before verification"

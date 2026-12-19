@@ -120,7 +120,9 @@ uncertainties and what the parent needs. Distinguish hypotheses from instruction
                 + page_name
                 + ". Preserve this name in the plan and checks."
             )
-        session.attach(request, dict(kind="draft", worker=worker["id"]), planning=True)
+        session.attach(
+            request, dict(kind="draft", worker=worker["id"]), planning=True, worker=worker
+        )
     result = worker_from_row(worker).run(request)
     if session:
         session.remaining()
