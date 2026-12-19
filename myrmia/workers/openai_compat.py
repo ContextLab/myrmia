@@ -689,7 +689,12 @@ class OpenAICompatWorker(Worker):
                         if active:
                             active(None)
                         if service is not None and (timing := request.meta.get("timing")):
-                            timing(time.monotonic() - service, turn, cid)
+                            elapsed = time.monotonic() - service
+                            timing(elapsed, turn, cid)
+                            if turn == "timeout" and (
+                                observer := request.meta.get("phase_observer")
+                            ):
+                                observer.save(timeout=elapsed)
             except TimeoutError as exc:
                 if record:
                     record("transport_error", call=cid, error="TimeoutError")
@@ -855,6 +860,11 @@ class OpenAICompatWorker(Worker):
                     ),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
+                    **(
+                        observer.finish(data, elapsed, turn)
+                        if (observer := request.meta.get("phase_observer"))
+                        else {}
+                    ),
                 )
 
             if inline:

@@ -21,7 +21,7 @@ class FeedbackFit(unittest.TestCase):
         self.addCleanup(self.client.close)
         self.worker = self.client.add_worker("offline", endpoint="http://127.0.0.1:18623/v1")
 
-    def submit(self, goal, window, responses):
+    def submit(self, goal, window, responses, *, blocked=False):
         with (
             patch.object(self.client._store, "transport_slot", return_value=nullcontext()),
             patch(
@@ -35,16 +35,27 @@ class FeedbackFit(unittest.TestCase):
             run = self.client.submit_prompt(
                 goal, worker=self.worker, project=self.folder, max_calls=len(responses), plan=False
             ).wait(6)
-        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        if blocked:
+            self.assertEqual(run.status, "failed")
+            self.assertIn("Complete review history cannot fit", run.snapshot()["run"]["error"])
+            self.assertFalse(run.artifacts())
+        else:
+            self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
         events = self.client.trace(self.client.submissions()[0]["id"])["events"]
         sends = [e["data"]["payload"] for e in events if e["kind"] == "send"]
-        self.assertEqual(len(sends), len(responses))
+        self.assertEqual(len(sends), len(responses) - int(blocked))
         return events, sends
 
     def repair(self, window):
         goal = "Explain the units in study.txt."
         (self.folder / "study.txt").write_text("Unit: mètres.")
-        verdict = "FAIL Fix length. " + ("Feedback example. " * 200) + "Check the final units."
+        verdict = (
+            "FAIL Fix length. "
+            + ("Feedback example. " * 100)
+            + "If these are yards the answer changes. "
+            + ("Feedback example. " * 100)
+            + "Check the final units."
+        )
         events, sends = self.submit(
             goal,
             window,
@@ -53,9 +64,12 @@ class FeedbackFit(unittest.TestCase):
                 reply("bad"),
                 reply(verdict),
                 reply("metres"),
-                reply("PASS"),
+                reply('PASS\n1 FIXED "metres"'),
             ],
+            blocked=window == 4096,
         )
+        if window > 4096:
+            self.assertIn(verdict, sends[-1]["messages"][-1]["content"])
         payload = sends[3]
         prompt = payload["messages"][-1]["content"]
         for item in (

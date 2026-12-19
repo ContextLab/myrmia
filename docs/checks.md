@@ -8,7 +8,23 @@ Exact checks compare one named UTF-8 file, normalizing line endings and ignoring
 
 For text reviews, the checker should compare the result with the original evidence and reconcile intermediate steps, tables and conclusions. When plausible interpretations change the result, the answer needs alternatives or a precise question. The checker returns `FAIL` with a correction for repairable errors. An unclear verdict stops publication. The candidate remains available for inspection.
 
-An approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
+An initial approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
+
+## Review a repaired answer
+
+For a linked chat answer in `response.txt` without a dedicated document window, the checker should flag a choice that changes the answer with `FAIL ASSUMPTION` and explain what is missing. Every failed rubric review counts, including an ordinary `FAIL`. After a repair Myrmia gives the checker all failed reviews for the same task and current inputs. The checker must compare each one with the request, sources and new answer. Old advice can be wrong.
+
+A positive recheck starts with a line containing only `PASS`. Give one numbered line per earlier failed review, in order. Use `FIXED` for a resolved review and `DISMISSED` for advice disproved by the evidence. Each line needs an exact excerpt of the current answer encoded as one JSON string. For example, after two failed reviews a checker might return
+
+```text
+PASS
+1 FIXED "The total is 42 metres."
+2 DISMISSED "The source reports metres, so no conversion is needed."
+```
+
+A plain approval or a missing item leaves the repair unpublished. A negative review still uses `FAIL` with a correction. Earlier objections remain attached across retries, restarts and budget extensions. New guidance, source selection or a new child result changes which reviews apply. The repair writer can receive shortened ordinary feedback. Explicit assumption findings must fit in full. If the checker cannot see the complete review history, Myrmia stops before approval. Inspect the `review_contract` and `check` run events, the submission's `review_history` events and the recorded messages.
+
+This checks that the reviewer gave a disposition and cited the candidate. A model can still overlook ambiguity or judge a quote incorrectly. Scripted workers and dedicated document, exact, command and browser checks retain their own rules.
 
 ## Check an interactive page
 

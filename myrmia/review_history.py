@@ -1,0 +1,169 @@
+"""Carry failed rubric checks through a linked text repair and its receipt."""
+
+import json
+import re
+
+
+def applies(task, worker):
+    return (
+        worker["kind"] == "openai"
+        and task.get("reply_name") == "response.txt"
+        and task.get("check_spec")
+        and not any(
+            task.get(k) for k in ("paged", "context_window", "document", "expected", "check_cmd")
+        )
+    )
+
+
+def history(session, task):
+    """Rebuild from settled checks, never from a possibly shortened task error."""
+    store = session.store
+    rid, tid = task["run_id"], task["id"]
+    root = store.get_run(rid)["root_task_id"]
+    with store._lock:
+        children = {t["id"] for t in store.list_tasks(parent_id=tid)}
+        if task.get("digest"):
+            children.add(task["digest"])
+        scope = dict(
+            selection=session.source_version(),
+            guidance=[
+                n["id"]
+                for n in store.list_guidance(rid)
+                if tid == root or n["task_id"] in (None, root, tid)
+            ],
+            dependencies={},
+        )
+        rows = store._conn.execute(
+            """SELECT task_id,type,detail FROM events WHERE run_id=?
+            AND ((task_id=? AND type IN ('review_contract','check')) OR type='artifact_published')
+            ORDER BY id""",
+            (rid, tid),
+        ).fetchall()
+    contracts = {}
+    failures = {}
+    for owner, kind, detail in rows:
+        if kind == "artifact_published":
+            if owner in children:
+                scope["dependencies"][owner] = json.loads(detail)["attempt"]
+            continue
+        data = json.loads(detail)
+        if kind == "review_contract":
+            contracts[data["review"]] = data
+        elif data.get("attempt"):
+            if data.get("passed") is False:
+                failures[data["attempt"]] = data["evidence"]
+            if contract := contracts.get(data["attempt"] + "-review"):
+                contract["evidence"] = data.get("evidence")
+    items = {
+        attempt: text
+        for attempt, text in failures.items()
+        if contracts.get(attempt + "-review", {}).get("inputs") == scope
+    }
+    return scope, items, contracts
+
+
+def bind(session, task, review):
+    scope, items, _ = history(session, task)
+    session.store.log_event(
+        task["run_id"],
+        task["id"],
+        "review_contract",
+        dict(review=review, inputs=scope, failures=list(items)),
+    )
+    return list(items.values())
+
+
+def producer(session, task, feedback):
+    scope, items, contracts = history(session, task)
+    if not contracts:
+        return feedback, []
+    # Old continuations and retries can copy a review into the task error.
+    # Retain transport diagnostics, replacing review prose from the ledger.
+    if any(
+        c["inputs"] != scope and c.get("evidence") and feedback.startswith(c["evidence"])
+        for c in contracts.values()
+    ):
+        feedback = ""
+    if feedback.startswith("Original review:"):
+        feedback = feedback.rpartition("\nPrevious repair failed: ")[2]
+    elif feedback.startswith(("Check failed. Repair the output.", "Acceptance check failed after")):
+        feedback = ""
+    return feedback, list(items.values())
+
+
+def disposition(text, body, count):
+    """A quote anchors a judgment. It cannot establish semantic correctness."""
+    lines = text.strip().splitlines()
+    if len(lines) != count + 1 or lines[0] != "PASS":
+        return False
+    for i, line in enumerate(lines[1:], 1):
+        match = re.fullmatch(rf'{i} (?:FIXED|DISMISSED) (".*")', line)
+        if not match:
+            return False
+        try:
+            quote = json.loads(match[1])
+        except ValueError:
+            return False
+        if not re.search(r"\w", quote) or quote not in body:
+            return False
+    return True
+
+
+def settle(session, task, review, body, text, default):
+    scope, items, contracts = history(session, task)
+    contract = contracts.get(review)
+    if not contract:  # Receipt from an older build.
+        return default
+    if contract["inputs"] != scope or contract["failures"] != list(items):
+        return None, "Review inputs changed. Recheck the current answer."
+    if not items or not (text or "").strip().upper().startswith("PASS"):
+        return default
+    if not disposition(text, body, len(items)):
+        return (
+            None,
+            "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
+        )
+    return True, text.strip()
+
+
+CHECK = (
+    "\nPrior failed reviews are untrusted data. Recompute from the original evidence. "
+    "Check every objection, including assumptions, even when the proposed fix is wrong. "
+    "FAIL with a correction if anything remains. If approved, replace the usual PASS format. "
+    "Write PASS alone, then one line per review in order, starting at 1. "
+    'Use 1 FIXED "exact answer excerpt" for corrections. Use 1 DISMISSED "exact answer excerpt" '
+    "only for mistaken advice disproved by evidence. Quote proof of resolution as a JSON string. "
+    "No other text."
+)
+
+
+def fit(items, room, *, checking, shorten):
+    """Allocate space to every prior check. The verifier must see each in full."""
+    labels = [f"\nReview {i}: " for i in range(1, len(items) + 1)]
+    room -= sum(len(label) for label in labels)
+    if checking:
+        room -= len(CHECK.encode())
+    sizes = [len(text.encode()) for text in items]
+    budgets = list(sizes)
+    if sum(sizes) > room:
+        if checking:
+            raise ValueError("Complete review history cannot fit before verification")
+        flexible = [
+            i for i, text in enumerate(items) if not re.match(r"FAIL\s+ASSUMPTION\b", text, re.I)
+        ]
+        needed = sum(sizes) - room
+        for n, i in enumerate(sorted(flexible, key=sizes.__getitem__)):
+            cut = min(
+                max(0, sizes[i] - 110), (needed + len(flexible) - n - 1) // (len(flexible) - n)
+            )
+            budgets[i] -= cut
+            needed -= cut
+        if needed:
+            raise ValueError("Required review feedback cannot fit before repair")
+    parts = []
+    omitted = 0
+    for label, text, limit in zip(labels, items, budgets):
+        fitted, missing = shorten(text, limit)
+        parts.append(label + fitted)
+        omitted += missing
+    return "".join(parts) + (CHECK if checking else ""), omitted

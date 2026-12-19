@@ -38,7 +38,12 @@ class WorkerFit(unittest.TestCase):
 
     def test_role_payload_and_repair(self):
         verdict = "FAIL " + ("Feedback example. " * 82) + "Check the units at the end."
-        self.post.side_effect = [reply("bad"), reply(verdict), reply("fixed"), reply("PASS")]
+        self.post.side_effect = [
+            reply("bad"),
+            reply(verdict),
+            reply("fixed"),
+            reply('PASS\n1 FIXED "fixed"'),
+        ]
         result = self.client.ask("Explain the units", worker=self.worker, plan=False)
         self.assertEqual(result, "fixed")
         payloads = [c.args[1] for c in self.post.call_args_list]

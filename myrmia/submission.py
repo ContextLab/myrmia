@@ -8,7 +8,7 @@ import time
 import shutil
 import uuid
 
-from . import project, allocation, source_views
+from . import project, allocation, source_views, review_history
 
 current = ContextVar("submission", default=None)
 
@@ -495,7 +495,15 @@ class Submission:
         excerpts = ""
         ranges = []
 
+        from . import phases
+
+        observer = phases.local(self, worker, req)
+        if observer:
+            req.meta["phase_observer"] = observer
+
         def record(event, **data):
+            if observer and event == "send":
+                observer.start(data)
             if (
                 event == "send"
                 and ranges
@@ -720,6 +728,11 @@ class Submission:
             tools = len(json.dumps(FILE_TOOLS).encode())
         room = size - len(req.prompt.encode()) - len(req.system.encode()) - tools - 1840
         feedback = req.meta.pop("repair_feedback", "")
+        reviews = req.meta.get("prior_reviews", [])
+        if not planning and role["kind"] in ("solve", "integrate", "repair"):
+            task = self.store.get_task(tid)
+            if review_history.applies(task, worker) and task["attempts_made"]:
+                feedback, reviews = review_history.producer(self, task, feedback)
         if self.files and (document or room < len(context.encode()) + 128):
             context = project.SHORT
         if not self.files and (
@@ -986,7 +999,7 @@ class Submission:
                 if fits:
                     req.prompt += hint
                 self.event("owner_context", role=role, included=fits)
-        if feedback:
+        if feedback or reviews:
             # Budget after fitting the brief, source evidence and scratchpad. Keep a
             # useful reply allowance and the same framing reserve as the adapter.
             from .workers.openai_compat import _request_bytes
@@ -1003,7 +1016,18 @@ class Submission:
                 req.meta["allow_scan"] = False
                 room = budget.output_room
                 reply_reserve = req.max_output_tokens
-            fitted_feedback, omitted = _fit_feedback(feedback, room - reply_reserve)
+            if reviews:
+                prefix = feedback + "\n" if feedback else ""
+                fitted_feedback, omitted = review_history.fit(
+                    reviews,
+                    room - reply_reserve - len(prefix.encode()),
+                    checking=role["kind"] == "verify",
+                    shorten=_fit_feedback,
+                )
+                fitted_feedback = prefix + fitted_feedback
+                self.event("review_history", role=role, count=len(reviews), omitted_bytes=omitted)
+            else:
+                fitted_feedback, omitted = _fit_feedback(feedback, room - reply_reserve)
             if omitted:
                 self.event("feedback_shortened", role=role, omitted_bytes=omitted)
             req.prompt += header + fitted_feedback

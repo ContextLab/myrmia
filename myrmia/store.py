@@ -18,6 +18,11 @@ from decimal import Decimal
 from . import pages, resources
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS phase_samples (
+    id INTEGER PRIMARY KEY, profile TEXT, bytes INTEGER, prompt REAL,
+    tokens INTEGER, generation REAL, overhead REAL, timeout REAL
+);
+CREATE INDEX IF NOT EXISTS recent_phase ON phase_samples(profile,id);
 CREATE TABLE IF NOT EXISTS service_samples (
     id INTEGER PRIMARY KEY, profile TEXT, role TEXT, seconds REAL, complete INTEGER
 );

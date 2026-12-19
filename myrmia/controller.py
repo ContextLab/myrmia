@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
-from . import store as st, visual, webplan
+from . import review_history, store as st, visual, webplan
 from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
@@ -1413,7 +1413,7 @@ class Controller:
                         bodies = "\n".join(
                             Path(root, name).read_text(errors="replace") for name in paths
                         )
-                        passed, evidence = self._rubric_verdict(task, bodies, verdict)
+                        passed, evidence = self._review_result(task, slot, bodies, verdict)
                         self._finish_check(task, run, att["id"], paths, passed, evidence)
                     return
             if page:
@@ -1954,12 +1954,22 @@ class Controller:
                 "Check each claim against the source evidence below before returning PASS or FAIL."
             )
         prompt += documents.evidence(task)
-        prompt += (
-            "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
-            "steps, tables and conclusions. If ambiguity changes the result, FAIL unless the "
-            "answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. "
-            'PASS "exact excerpt". No array or commentary.'
+        linked_text = review_history.applies(task, verifier) and self.store.has_submission(
+            run["id"]
         )
+        if linked_text:
+            prompt += (
+                "\nRecompute. FAIL with a fix for errors or conflicts. Test unlabeled data and assumptions. "
+                "If readings change the result without alternatives or clarification, reply FAIL ASSUMPTION and explain. "
+                'Otherwise quote exact JSON strings, e.g. PASS "excerpt". No array or commentary.'
+            )
+        else:
+            prompt += (
+                "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
+                "steps, tables and conclusions. If ambiguity changes the result, FAIL unless the "
+                "answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. "
+                'PASS "exact excerpt". No array or commentary.'
+            )
         if documents.needs_quotes(task):
             prompt += (
                 "\nVerify each point separately. Recompute conversions and comparisons. "
@@ -1993,6 +2003,12 @@ class Controller:
             meta=dict(review_meta, document_window=task["context_window"]),
         )
         deferred = self.store.has_submission(run["id"])
+        if linked_text:
+            from .submission import load
+
+            req.meta["prior_reviews"] = review_history.bind(
+                load(self.store, run["id"]), task, attempt_id
+            )
         if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
             return None, "verifier failed: Stopped before verification"
@@ -2015,7 +2031,20 @@ class Controller:
             if self._closed(run["id"], task["id"]):
                 self.store.mark_late(attempt_id)
             self.store.charge(attempt_id, result.cost_usd)
-        return self._rubric_verdict(task, bodies, result.content)
+        return self._review_result(task, attempt_id, bodies, result.content)
+
+    def _review_result(self, task, slot, bodies, text):
+        from .submission import load
+
+        default = self._rubric_verdict(task, bodies, text)
+        worker = self.store.get_worker(self.store.get_attempt(slot)["worker_id"])
+        if (
+            worker
+            and review_history.applies(task, worker)
+            and (session := load(self.store, task["run_id"]))
+        ):
+            return review_history.settle(session, task, slot, bodies, text, default)
+        return default
 
     @staticmethod
     def _rubric_verdict(task, bodies, content):

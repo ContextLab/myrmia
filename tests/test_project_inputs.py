@@ -609,7 +609,7 @@ with patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("bad"),r
             process = subprocess.run([sys.executable, "-c", code, str(state), stage], timeout=12)
             self.assertEqual(process.returncode, 47)
             self.post.reset_mock()
-            self.post.side_effect = [reply("A"), reply("PASS")]
+            self.post.side_effect = [reply("A"), reply('PASS\n1 FIXED "A"')]
             with Client(state, repair_limit=1) as client:
                 run = client.run(client.submissions()[0]["run_id"]).wait(5)
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
@@ -4702,7 +4702,7 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 "wrong",
                 "FAIL wrong final line",
                 "answer",
-                "PASS",
+                'PASS\n1 FIXED "answer"',
             )
         ]
         with Client(self.state.parent / "repair", repair_limit=1) as client:
