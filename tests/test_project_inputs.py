@@ -2104,6 +2104,14 @@ with Client(sys.argv[1]) as client:
             self.assertEqual(self.post.call_count, 3)
 
     def test_conflicting_draft(self):
+        self.check_conflicting_draft(self.worker)
+
+    def test_isolated_on_another_service(self):
+        self.check_conflicting_draft(
+            self.client.add_worker("mock", endpoint="http://127.0.0.1:18544/v1")
+        )
+
+    def check_conflicting_draft(self, second):
         from myrmia import allocation
         from myrmia.submission import intake
 
@@ -2112,21 +2120,29 @@ with Client(sys.argv[1]) as client:
             for role in ("solve", "verify", "draft"):
                 for _ in range(3):
                     allocation.timing(sample, worker, role, 0.3, True)
-        self.post.side_effect = [reply("Alpha"), reply("PASS"), reply("Bravo"), reply("PASS")]
+
+        def send(url, payload, **kw):
+            if "acceptance checker" in str(payload):
+                return reply("PASS")
+            return reply("Alpha" if "Alpha" in str(payload) else "Bravo")
+
+        self.post.side_effect = send
         a = self.client.submit_prompt(
             "Say Alpha", worker=self.worker, max_calls=2, plan=False, deadline=3
         )
         with self.assertRaisesRegex(ValueError, "earlier"):
-            self.client.ask("Say Bravo", worker=self.worker, plan=False, max_calls=2, deadline=6)
+            self.client.ask("Say Bravo", worker=second, plan=False, max_calls=2, deadline=6)
         with self.assertRaisesRegex(ValueError, "earlier"):
-            self.client.draft("Say Bravo", self.worker, max_calls=3, deadline=6)
-        b = self.client.submit_prompt("Say Bravo", worker=self.worker, max_calls=3, deadline=6)
+            self.client.draft("Say Bravo", second, max_calls=3, deadline=6)
+        b = self.client.submit_prompt("Say Bravo", worker=second, max_calls=3, deadline=6)
         with self.assertRaisesRegex(ValueError, "earlier"):
             b.wait(only=True)
         self.post.assert_not_called()
         for run in (a, b):
             self.assertEqual(run.wait(5).status, "completed")
-        self.assertIn("Alpha", str(self.post.call_args_list[0]))
+        if second == self.worker:
+            self.assertIn("Alpha", str(self.post.call_args_list[0]))
+        self.assertEqual([r.artifacts()[0].read_text() for r in (a, b)], ["Alpha", "Bravo"])
 
     def test_replace_selected_source(self):
         for pick in (1, 2):

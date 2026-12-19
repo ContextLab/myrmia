@@ -212,6 +212,10 @@ def require_inputs(entries, text, selected):
             part,
         )
         if match and match[1].casefold() not in available:
+            if any(not f["text"] and f["path"].casefold() == match[1].casefold() for f in entries):
+                raise ValueError(
+                    "Unmet requirement: reading a binary attachment. Supply readable text."
+                )
             raise ValueError(
                 f"Unavailable source selection: {match[1]}. Supply the file and include it in the selected sources."
             )

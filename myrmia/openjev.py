@@ -235,9 +235,9 @@ def _ready(install):
     session = current.get()
     if not session:
         return openjev_status(install=install) == "ready"
-    from .allocation import commitments
+    from .allocation import earlier_work
 
-    if any(commitments(session, {"endpoint": API.replace("/api/", "/v1")})):
+    if earlier_work(session):
         session.event("bypass", helper="OpenJev", reason="earlier queued work")
         return False
     # A prompt is never authorization for a multi-gigabyte helper install.

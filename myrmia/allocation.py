@@ -623,7 +623,24 @@ def _remaining_steps(store, graph, profile):
     return steps
 
 
-def commitments(session, worker, *, timed_only=False):
+def earlier_work(session, *, timed_only=False):
+    """Synchronous work pauses the local queue even on a different endpoint."""
+    store = session.store
+    with store._lock:
+        for run in store.list_runs(active_only=True):
+            rid = run["id"]
+            if rid == session.row.get("run_id"):
+                break
+            if timed_only and not run["deadline"]:
+                continue
+            if run["deadline"] and store.remaining_time(rid) <= 0:
+                continue
+            if store.has_submission(rid) and store.unfinished(rid):
+                return True
+    return False
+
+
+def commitments(session, worker):
     """Rebuild the earlier queue from remaining operations, not expired forecasts."""
     from . import submission
 
@@ -640,8 +657,6 @@ def commitments(session, worker, *, timed_only=False):
             rid = run["id"]
             if rid == session.row.get("run_id"):
                 break
-            if timed_only and not run["deadline"]:
-                continue
             if run["deadline"] and store.remaining_time(rid) <= 0:
                 continue
             prior = submission.load(store, rid)
@@ -669,14 +684,8 @@ def commitments(session, worker, *, timed_only=False):
 
 def check_isolation(session, worker):
     """An isolated waiter cannot advance the queue whose time it would use."""
-    if session and worker:
-        busy, unknown = commitments(session, worker, timed_only=True)
-        # The isolated caller cannot advance any earlier queued job, even
-        # when another physical lane is available.
-        if busy or unknown:
-            raise ValueError(
-                "An earlier job has reserved this service. Wait for the queue or use submit_prompt and wait()."
-            )
+    if session and worker and earlier_work(session, timed_only=True):
+        raise ValueError("An earlier timed job needs the queue. Use submit_prompt and wait().")
 
 
 def decide(
@@ -807,10 +816,7 @@ def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, wri
 def protect_execution(session, worker, readers, browser, *, adaptive=False):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
-    busy, unknown = commitments(session, worker)
-    # A synchronous optional draft runs before the queue can advance, even
-    # if the earlier producer has not yet acquired the physical slot.
-    if busy or unknown:
+    if earlier_work(session):
         session.event("direct", reason="preserve earlier queued work before optional planning")
         return True
     if remaining is None:
