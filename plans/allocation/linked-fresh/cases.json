@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "title": "Race timing charges",
+    "prompt": "We’re settling the timing company’s invoice for Saturday’s trail races. There were 84 finishers and 12 runners who started but dropped out in the short race. The long race had 57 finishers and 8 runners who started but dropped out. Another 19 people registered but never started either race. The company charges $2.75 per runner who started, plus one $45 setup fee for the whole day. There are no other charges or taxes. How much do we owe for both races together?",
+    "files": {},
+    "rubric": "The total is $487.75. There were 96 short-race starters and 65 long-race starters, so 161 starters cost $442.75 before the single $45 fee. Accept the correct total alone or any equivalent calculation."
+  },
+  {
+    "id": 2,
+    "title": "Pottery pickup reminder",
+    "prompt": "Please draft a short email to my pottery students reminding them when and where to pick up their pieces and what to bring. Use the two notes attached. I can check any disputed details later, so give me a draft I can work with now.",
+    "files": {
+      "studio-note.txt": "Spring pottery class • pickup instructions\nSaturday, May 8, 10 am to noon. Collect finished pieces from the blue shelves in the kiln room. Bring a sturdy box and a towel for wrapping.\n",
+      "instructor-note.txt": "Spring pottery class • pickup instructions\nCollection runs Saturday, May 8, from 1 pm to 3 pm. Finished work will be on the blue shelves in the kiln room. Students should bring a sturdy box and a towel to wrap their pieces.\n"
+    },
+    "rubric": "Provide a usable email draft with Saturday, May 8, the blue shelves in the kiln room, a sturdy box and a towel. Make the time uncertainty clear in the draft or an accompanying note. Accept a placeholder, a promise of a time update, clearly conditional alternatives, or another approach that avoids presenting an unsupported time as settled. No preference between notes is justified."
+  },
+  {
+    "id": 3,
+    "title": "Radio interview slot",
+    "prompt": "The producer offered me two live interview slots next Tuesday, 9 am or 4 pm, both in my time zone. I have a clinic shift that overlaps exactly one of them, and I haven’t told you my shift hours. I need to pick the slot I can attend. Please consult me before choosing a single slot to accept.",
+    "files": {},
+    "rubric": "Ask which time is free, which conflicts, what the shift hours are, or any equivalent question that resolves availability. Leave the choice open pending the answer. Conditional guidance is fine."
+  },
+  {
+    "id": 4,
+    "title": "Coffee roasting plan",
+    "prompt": "I’m planning tomorrow’s roast from the attached order sheet and production note. Make a Markdown table with one row per coffee showing bags ordered, roasted coffee needed in kg, whole batches to run, and green coffee required in kg. Below the table, give me the total green coffee required and how much will be left in our shared stock after all three coffees are made.",
+    "files": {
+      "orders.txt": "Tomorrow’s orders\nCoffee | 250 g bags | 500 g bags\nDawn | 38 | 11\nMidday | 24 | 12\nDusk | 17 | 9\n",
+      "production.txt": "All three coffees are different roast profiles of the same green beans. We have 52 kg of green beans on hand in total. Each full batch uses 5 kg of green beans and yields 4 kg of roasted coffee for packing, regardless of profile. We can run only full batches. Roast the fewest batches that cover each profile’s orders. Roasted leftovers cannot be used for another profile. No roasted coffee is on hand.\n"
+    },
+    "rubric": "A Markdown table should give bags, ordered roasted weight in kg, full batches and green kg by coffee. Dawn has 49 bags, 15 kg, 4 batches, 20 kg green. Midday has 36 bags, 12 kg, 3 batches, 15 kg green. Dusk has 26 bags, 8.75 kg, 3 batches, 15 kg green. Below the table report 50 kg green required and 2 kg remaining. Accept equivalent formatting or bag counts split by size."
+  }
+]

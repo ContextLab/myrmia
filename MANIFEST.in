@@ -30,3 +30,4 @@ recursive-include plans/allocation *.md *.json *.html
 include plans/allocation/twenty-results/protocol.txt
 include plans/allocation/verification-pilot/protocol.txt
 include plans/allocation/support-results/protocol.txt
+include plans/allocation/linked-repeat/protocol.txt plans/allocation/linked-fresh/protocol.txt

@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 STUDIES = {
     "verification-pilot": "fbbd0c5597452edbbf77f704ad07f075821dec43f3c9f73abd2f705c7bcf609b",
     "support-results": "b1535e7952415f1f3cc265a3f729622f4a4def9a1a0c886e8892e750249dc5a2",
+    "linked-repeat": "bbe5051fcdb2c25f59a92a970e6495f51c70559e47e82173be78141da6656bec",
+    "linked-fresh": "3d1b29ea4167ed2d98f90054492a26bd9f5d8dd350fc7abe5b8857afafee951e",
 }
 
 
@@ -23,9 +25,14 @@ def arguments(description):
 
 def page(data, out):
     template = (HERE / "pilot.html").read_text(encoding="utf-8")
-    if out.name == "support-results":
-        template = template.replace("VERIFICATION PILOT", "CONCLUSIONS AND QUOTATIONS").replace(
-            "Four verification trials", "Conclusions and quotations"
+    labels = {
+        "support-results": "Conclusions and quotations",
+        "linked-repeat": "Clarification and calculations · repeat",
+        "linked-fresh": "Clarification and calculations · fresh",
+    }
+    if label := labels.get(out.name):
+        template = template.replace("VERIFICATION PILOT", label.upper()).replace(
+            "Four verification trials", label
         )
     return template.replace("__RECORDS__", compact(data).replace("<", r"\u003c"))
 
@@ -62,6 +69,10 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
+    if out.name.startswith("linked-"):
+        assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
+        if out.name == "linked-repeat":
+            assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
     assert sha(freeze["builds"]["candidate"] + "\n") == hashes["candidate/revision"]
     inputs = read(out / "cases.json")
     requests = [{k: r[k] for k in ("id", "prompt", "files")} for r in inputs]

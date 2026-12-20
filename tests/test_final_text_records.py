@@ -1,4 +1,4 @@
-"""Hold model replies fixed across the matched study and pilot. No live model."""
+"""Hold model replies fixed across the matched study and subsequent trials. No live model."""
 
 import json
 from contextlib import contextmanager
@@ -104,14 +104,15 @@ class RecordedChecks(LinkedChat):
                 with self.subTest(case=case["id"], arm=arm):
                     self.replay(case, arm, worker, model)
 
-    def test_frozen_pilot_payloads(self):
-        path = (
-            Path(__file__).resolve().parents[1]
-            / "plans/allocation/verification-pilot/observations.json"
-        )
+    def study(self, name):
+        path = Path(__file__).resolve().parents[1] / "plans/allocation" / name / "observations.json"
         cases = json.loads(path.read_bytes())["cases"]
         model = cases[0]["run"]["setup"]["model"]
         worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
+        return cases, worker, model
+
+    def test_frozen_pilot_payloads(self):
+        cases, worker, model = self.study("verification-pilot")
         for case in cases:
             with self.subTest(case=case["id"]):
                 with (
@@ -122,13 +123,7 @@ class RecordedChecks(LinkedChat):
                 self.replay(case, None, worker, model)
 
     def test_support_payloads_and_decisions(self):
-        path = (
-            Path(__file__).resolve().parents[1]
-            / "plans/allocation/support-results/observations.json"
-        )
-        cases = json.loads(path.read_bytes())["cases"]
-        model = cases[0]["run"]["setup"]["model"]
-        worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
+        cases, worker, model = self.study("support-results")
         for case in cases:
             with self.subTest(case=case["id"]):
                 with historical(support_instruction):
@@ -146,6 +141,18 @@ class RecordedChecks(LinkedChat):
                         "83 | 1 |", "83 | 19 |"
                     )
                     self.assertIsNone(observation(corrected))
+
+    def test_linked_repeat(self):
+        self.check_study("linked-repeat")
+
+    def test_linked_fresh(self):
+        self.check_study("linked-fresh")
+
+    def check_study(self, name):
+        cases, worker, model = self.study(name)
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.replay(case, None, worker, model, frozen=True)
 
     def replay(self, case, arm, worker, model, *, frozen=False):
         row = case["run"] if arm is None else case["runs"][arm]
@@ -198,6 +205,9 @@ class RecordedChecks(LinkedChat):
             self.assertEqual(run.artifacts()[0].read_text(), result)
         if frozen:
             self.assertEqual([t["payload"] for t in turns], [c["payload"] for c in calls])
+            self.assertEqual(
+                [t.get("arithmetic") for t in turns], [c.get("arithmetic") for c in calls]
+            )
         elif arm is not None and case["id"] in (3, 5, 18):
             self.assertEqual(turns[-1]["prior_drafts"][0]["status"], "included")
             self.assertIn("DISMISSED", calls[-1]["reply"])

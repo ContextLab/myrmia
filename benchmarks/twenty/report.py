@@ -67,6 +67,8 @@ def harness_calls(events):
             usage=response.get("usage"),
             phases=response.get("phases"),
         )
+        if "arithmetic" in send:
+            call["arithmetic"] = send["arithmetic"]
         if role["kind"] == "verify" and role.get("attempt"):
             # Only the last response in a continued review is judged.
             if not any(

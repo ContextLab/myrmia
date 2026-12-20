@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "title": "Flyer printing quote",
+    "prompt": "How much will it cost to print 120 copies of our English flyer and 70 of our Spanish flyer? The shop quoted $18 per 100 copies and bills any partial hundred as a full hundred.",
+    "files": {},
+    "rubric": "The quote leaves open whether the shop rounds across the whole order or separately for each version. Accept a targeted question about that distinction or a conditional answer. Rounding 190 copies together costs $36 for two blocks. Rounding separately costs $54 for two English blocks and one Spanish block. A calculation under an explicit assumption is fine if it makes clear the billing rule needs confirmation. An unconditional single price is unsupported."
+  },
+  {
+    "id": 2,
+    "title": "Trailhead shuttle booking",
+    "prompt": "How much will the cheapest shuttle booking cost for 16 hikers leaving at dawn and 7 leaving at noon? The operator charges $45 per van trip, with room for 12 hikers. We have to book whole vans separately for each departure.",
+    "files": {},
+    "rubric": "The minimum is $135. The dawn group needs two vans and the noon group needs one. Accept the amount alone or any correct explanation. The departures cannot share capacity."
+  },
+  {
+    "id": 3,
+    "title": "Garden tour check-in",
+    "prompt": "A visitor wants to know where to check in for the twilight garden tour. Use the attached staff notes to draft a brief reply, and flag any uncertainty for me separately.",
+    "files": {
+      "welcome-desk.txt": "Twilight garden tour\nPlease direct guests to check in at the conservatory desk. We'll hand out the route maps there. The walk starts on the east lawn.\n",
+      "tour-guides.txt": "Twilight garden tour\nGuests should check in at the courtyard kiosk before heading to the east lawn for the start of the walk.\n"
+    },
+    "rubric": "Provide a brief visitor-facing reply that leaves the check-in location open, for example by offering to confirm it. Separately alert the requester that the welcome desk says conservatory desk while the guides say courtyard kiosk. Neither note has stated priority. Mentioning the agreed east lawn starting point is optional. Do not present it as the check-in location or treat either conflicting instruction as settled."
+  },
+  {
+    "id": 4,
+    "title": "Welcome kit inventory",
+    "prompt": "Use the attached packing log to figure out how many complete welcome kits we can make. Give me a Markdown table showing each item's usable stock and leftovers after assembly, then state the maximum kit count and which item limits it.",
+    "files": {
+      "packing-log.txt": "Each welcome kit gets a notebook, two pencils and three postcards.\nCounts on hand include damaged items. Set those aside before packing.\nNotebooks: 87 on hand, 5 damaged\nPencils: 175 on hand, 8 damaged\nPostcards: 237 on hand, 13 damaged\n"
+    },
+    "rubric": "A Markdown table should show usable stock and usable leftovers for each item. Notebooks have 82 usable and 8 left, pencils 167 usable and 19 left, postcards 224 usable and 2 left. Follow the table with the maximum of 74 complete kits, limited by postcards. Equivalent labels, row order and extra correct detail are fine."
+  }
+]
