@@ -1,0 +1,155 @@
+{
+  "utc": 1797736244.785392,
+  "order": [
+    {
+      "group": "1-direct",
+      "arm": "direct",
+      "ids": [
+        1,
+        4,
+        7,
+        11,
+        15,
+        17,
+        19
+      ]
+    },
+    {
+      "group": "1-reference",
+      "arm": "reference",
+      "ids": [
+        1,
+        4,
+        7,
+        11,
+        15,
+        17,
+        19
+      ]
+    },
+    {
+      "group": "1-candidate",
+      "arm": "candidate",
+      "ids": [
+        1,
+        4,
+        7,
+        11,
+        15,
+        17,
+        19
+      ]
+    },
+    {
+      "group": "2-reference",
+      "arm": "reference",
+      "ids": [
+        2,
+        5,
+        9,
+        12,
+        14,
+        16,
+        20
+      ]
+    },
+    {
+      "group": "2-candidate",
+      "arm": "candidate",
+      "ids": [
+        2,
+        5,
+        9,
+        12,
+        14,
+        16,
+        20
+      ]
+    },
+    {
+      "group": "2-direct",
+      "arm": "direct",
+      "ids": [
+        2,
+        5,
+        9,
+        12,
+        14,
+        16,
+        20
+      ]
+    },
+    {
+      "group": "3-candidate",
+      "arm": "candidate",
+      "ids": [
+        3,
+        6,
+        8,
+        10,
+        13,
+        18
+      ]
+    },
+    {
+      "group": "3-direct",
+      "arm": "direct",
+      "ids": [
+        3,
+        6,
+        8,
+        10,
+        13,
+        18
+      ]
+    },
+    {
+      "group": "3-reference",
+      "arm": "reference",
+      "ids": [
+        3,
+        6,
+        8,
+        10,
+        13,
+        18
+      ]
+    }
+  ],
+  "hashes": {
+    "cases.json": "c49da0212771e1ae48f131f70d867caa17111c4925ebdb784fba8e9dfe149b9a",
+    "requests.json": "1a57c9706a51f52ef43607ffe2871e5a4fe3ba07ea1fc93ab71a08c7b80d782e",
+    "protocol.md": "ae6e559aec6ca0f14de6ff8767a68284ed309b6a674552a051d70ae65c2db39f",
+    "observe.py": "c23b8b35024cc79c5df0e3c66ff5245cb70c2d2339cf42a8770cac0144be9ccd",
+    "launch.py": "8aa407d4c93b71d33dca3d3e72df8bcd35f176e0a63e5b3a6d376f237e46c935",
+    "reference/revision": "002d587a77152b5f114464863f54612bffe8df3a9919c432a5c196c4d3dc60f8",
+    "candidate/revision": "cf3cfa77bd21d681ecb86978dd1c865c5212e893a597142c2668424a7d659c0a"
+  },
+  "builds": {
+    "reference": "e9a8b75bca7ada8b738d92504c3498bca47e59b3",
+    "candidate": "ef3a3cbd1a969097082294f4777d2a82b166ac4d"
+  },
+  "options": [
+    "--no-cache-prompt",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18543",
+    "-c",
+    "32768",
+    "-t",
+    "8",
+    "-ngl",
+    "0",
+    "--device",
+    "none",
+    "--no-warmup",
+    "-np",
+    "1"
+  ],
+  "server": "b9163e4316b9710c6c428096a29be9ba4efbd6f0898b1a531020c4849b21dcaa",
+  "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+  "bytes": 36078191840,
+  "model_mtime": 1796535415739122432,
+  "python": "3.12.16"
+}

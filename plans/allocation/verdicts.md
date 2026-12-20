@@ -73,4 +73,8 @@ Each pair of mocked runs sent identical application messages, model identifiers 
 
 Run `python3 -m unittest tests.test_verdicts tests.test_rechecks tests.test_answer_checks tests.test_review_history` in a development environment. The [replay and controls](../../tests/test_verdicts.py) include invalid approvals, missing or extra records, mixed failures, unsupported sources, answer formatting and escaped strings. The earlier [seed and pottery approvals](independent-results/README.md) still stop when their original replies are replayed.
 
-See the [protocol guide](../../docs/checks.md#evidence-in-a-recheck). The checker still sees the same compact instructions. The harness reads complete lines and preserves every other check. A well-formed approval may still be wrong. These replays measure handling of known replies only. They provide no new estimate of model accuracy, end-to-end reliability, timing or performance relative to direct calls. The fresh evaluation remains open.
+See the [protocol guide](../../docs/checks.md#evidence-in-a-recheck). The checker still sees the same compact instructions. The harness reads complete lines and preserves every other check. A well-formed approval may still be wrong. These replays measure handling of known replies only. They provide no new estimate of model accuracy, end-to-end reliability, timing or performance relative to direct calls. See the [fresh evaluation](twenty-results/README.md) for separate evidence.
+
+## Step 2 results
+
+[All 60 starts](twenty-results/index.html#index) finished. Each Myrmia build delivered 13 correct solutions on 20 tasks, with different successes. Direct Qwen delivered 16. No live approval used spacing recovery. Fixed-reply replay showed no decision changes in the new sample. The [analysis](twenty-results/README.md) identifies eight lost correct drafts and five wrong deliveries across both builds. Keep allocation on hold.

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20 tasks · Myrmia verification study</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.48 system-ui,sans-serif;color:#203541;background:#f4f6f4;--green:#00685a;--line:#d4deda}
+body{margin:0}main,header>div{max-width:1120px;padding:0 24px;margin:auto}header{background:#132f38;color:white}
+header>div{display:flex;align-items:center;justify-content:space-between;padding-block:15px;gap:12px;flex-wrap:wrap}
+header a{color:#beecdd}small,.label{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+a{color:var(--green);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+nav,.links{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:16px 0}
+nav select{flex:1;max-width:100%;min-width:0}
+a.button,select{background:white;border:1px solid #a9bfba;border-radius:7px;font:inherit;font-size:.92rem;padding:9px 13px;color:#174440;text-decoration:none}
+:focus-visible{outline:3px solid #bd6508;outline-offset:3px}
+h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.1;letter-spacing:-.04em;margin:8px 0 20px}
+h2{font-size:1.22rem;margin:20px 0 8px;line-height:1.25}
+.subject{padding:24px 0 14px}.label,small{color:#516772}header small{color:#bee6d8}
+blockquote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.13rem;margin:0 0 16px;padding-left:18px;border-left:4px solid #289580}
+.arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.arms a{background:white;border:1px solid var(--line);padding:14px;border-radius:8px;text-decoration:none;color:inherit}
+.arms a[aria-current=true],a.button[aria-current=true]{color:white;background:var(--green);border-color:var(--green)}
+.arms b,.arms span{display:block}.arms span{font-size:.88rem;opacity:.9}.arms a:hover,.button:hover{box-shadow:0 0 0 2px #398e81}
+section{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 22px 20px;margin-bottom:18px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);margin:0}summary{cursor:pointer;font-weight:580;padding:12px 0}
+details[open]>summary{color:var(--green)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;font:14px/1.55 ui-monospace,monospace;background:#f0f4f5;border-radius:6px;padding:14px;color:#152d35;max-height:65vh;overflow:auto;margin:0 0 14px}
+p{margin:8px 0 14px}.note{border:0;background:#fff4d9;padding:0 15px;border-radius:6px;margin:10px 0}
+.note[open]{padding-bottom:4px}.note>summary{color:#775319}.note pre{background:#fff9ee}
+.timeline{max-height:60vh;overflow:auto;padding:0 8px}.timeline summary{font-size:.87rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px 6px;border-top:1px solid var(--line);text-align:left}
+td a{display:block}.wrap{overflow:auto}footer{font-size:.9rem;padding:10px 0 42px;color:#50616b}
+@media(max-width:650px){main,header>div{padding-inline:12px}.arms{grid-template-columns:1fr;gap:6px}.arms a{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px}.arms span{text-align:right;font-size:.8rem}section{padding:5px 12px 14px}nav select{flex-basis:100%}a.button{font-size:.86rem;padding:7px 11px}pre{font-size:.8rem}td,th{font-size:.8rem}}
+</style>
+<header><div><small>MYRMIA &nbsp; / &nbsp; VERIFICATION &nbsp; / &nbsp; 20 TASKS</small><a href="#index">Compare all starts</a></div></header>
+<main id="app"></main>
+<noscript>Enable JavaScript for the interactive viewer, or open <a href="observations.json">the full JSON records</a>.</noscript>
+<script id="records" type="application/json">__RECORDS__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector('#records').textContent);
+const arms=['direct','reference','candidate'];
+const names={direct:'Direct Qwen',reference:'Strict · v3',candidate:'Updated · v4'};
+const app=document.querySelector('#app');
+const fmt=x=>typeof x==='string'?x:JSON.stringify(x,null,2);
+const pad=n=>String(n).padStart(2,'0');
+let urls=[];
+function el(parent,tag,text,cls){
+ const x=document.createElement(tag);
+ if(text!==undefined)x.textContent=text;
+ if(cls)x.className=cls;
+ parent.appendChild(x);
+ return x;
+}
+function link(p,title,href,cls){const a=el(p,'a',title,cls);a.href=href;return a}
+function dump(p,val){const x=el(p,'pre',fmt(val));x.tabIndex=0;return x}
+function fold(p,title,val,cls){
+ const x=el(p,'details',undefined,cls);
+ el(x,'summary',title);
+ if(val!==undefined)dump(x,val);
+ return x;
+}
+function route(id,arm='candidate',n=1){return '#'+pad(id)+'/'+arm+'/'+n}
+function item(p,title,href,active){
+ const x=link(p,title,href,'button');
+ if(active)x.setAttribute('aria-current','true');
+ return x;
+}
+function footer(){
+ const f=el(app,'footer');
+ el(f,'p','All model text is shown as plain text. Local model paths are shortened to filenames. Messages are the application requests, excluding provider internals and hidden reasoning. Comments and grades were added after the runs.');
+ link(f,'Methods & results','README.md');el(f,'span',' · ');link(f,'All records (JSON)','observations.json');
+}
+function index(){
+ delete app.dataset.last;
+ const s=el(app,'div',undefined,'subject');
+ el(s,'h1','20 requests, three conditions');
+ el(s,'p','Select an outcome to open the original prompt, the model calls and what the caller received. Direct Qwen had one call. Each harness could use up to 16.');
+ const box=el(app,'section');
+ const table=el(el(box,'div',undefined,'wrap'),'table');
+ const row=el(table,'tr');
+ ['Request',...arms.map(a=>names[a])].forEach(t=>el(row,'th',t));
+ for(const c of data.cases){
+  const tr=el(table,'tr');
+  el(tr,'td',pad(c.id)+' · '+c.title);
+  for(const a of arms)link(el(tr,'td'),c.runs[a].grade,route(c.id,a));
+ }
+ footer();
+}
+function render(){
+ app.replaceChildren();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ if(location.hash==='#index'){index();window.scrollTo(0,0);return}
+ const [id,sel,num]=location.hash.slice(1).split('/');
+ const c=data.cases.find(x=>x.id===Number(id))||data.cases[0];
+ const a=arms.includes(sel)?sel:'candidate',r=c.runs[a];
+ const n=Math.max(1,Math.min(Number.isInteger(+num)?+num:1,r.calls.length));
+ const nav=el(app,'nav');
+ const select=el(nav,'select');select.setAttribute('aria-label','Select request');
+ for(const f of data.cases){const o=el(select,'option',pad(f.id)+' · '+f.title);o.value=f.id;o.selected=f.id===c.id}
+ select.onchange=()=>{location.hash=route(select.value,a)};
+ if(c.id>1)item(nav,'← Previous',route(c.id-1,a));if(c.id<data.cases.length)item(nav,'Next →',route(c.id+1,a));
+ const s=el(app,'div',undefined,'subject');
+ el(s,'div','Original user prompt · '+pad(c.id)+' / 20','label');
+ el(s,'h1',c.title);el(s,'blockquote',c.prompt);
+ for(const [file,body] of Object.entries(c.files))fold(s,'Attachment · '+file,body);
+ const modes=el(s,'div',undefined,'arms');
+ for(const k of arms){
+  const b=c.runs[k], x=link(modes,'',route(c.id,k));
+  if(a===k)x.setAttribute('aria-current','true');
+  el(x,'b',names[k]);el(x,'span',b.first.status+' · '+b.first.seconds.toFixed(1)+' s');
+ }
+ const box=el(app,'section');
+ el(box,'h2','First outcome · '+r.first.status);
+ dump(box,r.first.text??r.first.message??r.first.status).id='first';
+ const g=fold(box,'Optional commentary & grading',undefined,'note');
+ el(g,'p',r.note);el(g,'b','Withheld criteria');el(g,'p',c.rubric);
+ el(g,'b','Final assessment');
+ el(g,'p',r.grade+' · writer judgments: '+r.writers.join(', ')+(r.checks.length?' · checks: '+r.checks.join(', '):''));
+ if(r.adjudication)el(g,'p',r.adjudication);
+ fold(g,'Independent grades',r.grades);
+ const jump=el(box,'div',undefined,'links');
+ const url=URL.createObjectURL(new Blob([fmt({id:c.id,prompt:c.prompt,files:c.files,rubric:c.rubric,condition:a,run:r})],{type:'application/json'}));
+ urls.push(url);
+ link(jump,'Download attempt',url).download=pad(c.id)+'-'+a+'.json';
+ link(jump,'Compare all starts','#index');
+ fold(box,'Caller arguments',r.args);
+ fold(box,'Recorded first outcome',r.first);
+ if(r.artifacts.length)fold(box,'Reopened artifacts',r.artifacts);
+ const cb=el(app,'section');cb.id='calls';
+ el(cb,'h2','Calls in order · '+r.calls.length);
+ const tabs=el(cb,'div',undefined,'links');
+ r.calls.forEach((call,j)=>item(tabs,(j+1)+' · '+call.role,route(c.id,a,j+1),j+1===n));
+ if(r.calls.length){
+  const call=r.calls[n-1];
+  el(cb,'p','Call '+n+' of '+r.calls.length+' · '+call.role+' · '+(call.finish||'no recorded finish')+' · '+(call.elapsed==null?'time unavailable':call.elapsed.toFixed(2)+' s'),'label');
+  el(cb,'h2','What the model saw');
+  (call.payload.messages||[]).forEach((m,j)=>{
+   const d=fold(cb,(j+1)+' · '+m.role+' message',m.content);
+   d.open=true;d.querySelector('pre').dataset.turn=j;
+  });
+  el(cb,'h2','Public reply');
+  dump(cb,call.reply??'No public reply recorded').id='reply';
+  if(call.check)fold(cb,'Recorded decision · '+call.check.verdict,call.check);
+  if(call.prior)fold(cb,'Earlier drafts supplied or omitted',call.prior);
+  if(call.note)fold(cb,'Optional call commentary',call.note,'note');
+  fold(cb,'Call identity, settings & measurements',Object.fromEntries(Object.entries(call).filter(([k])=>!['payload','reply','note','check'].includes(k))));
+  fold(cb,'Entire request payload',call.payload);
+ }
+ const extra=el(app,'section');el(extra,'h2','Process record');
+ if(r.tasks.length)fold(extra,'Assignments and task states',r.tasks);
+ fold(extra,'Build, worker, limits and cost',r.setup);
+ const list=fold(extra,'Full event sequence · '+r.events.length);
+ const panel=el(list,'div',undefined,'timeline');
+ r.events.forEach((e,j)=>fold(panel,(j+1)+' · '+e.at.toFixed(3)+' s · '+e.kind,e.data));
+ footer();
+ const key=pad(c.id)+'/'+a;
+ if(app.dataset.last===key&&location.hash.includes('/')){
+  cb.scrollIntoView();
+  tabs.querySelector('[aria-current=true]')?.focus({preventScroll:true});
+ }
+ else window.scrollTo(0,0);
+ app.dataset.last=key;
+}
+addEventListener('hashchange',render);
+render();
+</script>
+</html>
