@@ -230,6 +230,33 @@ class RecordedChecks(LinkedChat):
     def test_current_evidence_new(self):
         self.check_current("evidence-new")
 
+    def test_format_repeat(self):
+        self.check_verdict_study("format-repeat")
+
+    def test_workshop_evidence_locations(self):
+        # Check the recorded links against original bytes, independent of replay.
+        cases, _, _ = self.study("format-repeat")
+        case = cases[3]
+        run = case["run"]
+        (event,) = [e["data"] for e in run["events"] if e["kind"] == "review_links"]
+        review = run["calls"][-1]
+        self.assertEqual(event["review"], review["attempt"])
+        quotes, _ = json.JSONDecoder().raw_decode(review["reply"].removeprefix("PASS EXCEPTION "))
+        self.assertEqual([x["row"] for x in event["links"]], [1, 2])
+        for loc, quote in zip(event["links"], quotes, strict=True):
+            (file,) = [f for f in run["setup"]["files"] if f"file-{f['id']}" == loc["source"]]
+            raw = case["files"][file["path"]].encode()
+            self.assertEqual(raw[loc["start"] : loc["end"]].decode(), quote)
+            self.assertTrue(
+                any(
+                    fid == file["id"] and a <= loc["start"] < loc["end"] <= b
+                    for fid, a, b in review["basis"]["files"]
+                )
+            )
+
+    def test_format_new(self):
+        self.check_verdict_study("format-new")
+
     def test_current_repeat(self):
         self.check_current("result-repeat")
 
@@ -278,6 +305,18 @@ class RecordedChecks(LinkedChat):
                     self.assertIsNone(self.client.submissions()[0]["run_id"])
                     continue
                 run = self.client.run(self.client.submissions()[0]["run_id"])
+                self.assertEqual(
+                    [
+                        e["detail"].get("approval_format")
+                        for e in run.events()
+                        if e["type"] == "review_contract"
+                    ],
+                    [
+                        e["data"].get("approval_format")
+                        for e in case["run"]["events"]
+                        if e["kind"] == "run / review_contract"
+                    ],
+                )
                 self.assertEqual(
                     [
                         e["detail"].get("resolution")

@@ -21,11 +21,15 @@ STUDIES = {
     "result-new": "7fb71274f712e780895be2a750673d94d345858282b3d6607fd30ebad0b72d07",
     "evidence-repeat": "643d4d71d19821a6b3f4f39093d0e3a9de6f4f3edb5f8a2ae709afd7285290fa",
     "evidence-new": "1e65c2494cd518e1ce91a46ed37e290d73e0ee6e245b229ffc0e28fbbe40343c",
+    "format-repeat": "6c4a266484869472bc7582ad589bb5683f5df4d382f47abb64a8eb6db47f777a",
+    "format-new": "e65d7d254ac1594f34318792c5c837d7d98fca45e5f810fc38168fd6f7a62874",
 }
 
 
 # Pin each missing reply to a specific observed transport event.
 TIMEOUTS = {
+    ("format-repeat", 2): ("35626bc5578b4cf5a0e17ee1a32f2904",),
+    ("format-repeat", 1): ("dc78a37828314c1a8ff0a3b291bf11dd",),
     ("evidence-repeat", 4): ("62adeac06efb40dd896bbfbc17de4106",),
     ("result-followup", 2): ("3c4af0ecf09d4f26bf15c6a26d10ebb9",),
     ("result-repeat", 1): ("bfa42758b4714345b6acf0b463659f8c",),
@@ -52,18 +56,31 @@ def page(data, out):
         "result-new": "Checking the requested result · new requests",
         "evidence-repeat": "Tracing table evidence · repeated requests",
         "evidence-new": "Tracing table evidence · new requests",
+        "format-repeat": "One approval format · repeated requests",
+        "format-new": "One approval format · new requests",
     }
     if label := labels.get(out.name):
         template = template.replace("VERIFICATION PILOT", label.upper()).replace(
             "Four verification trials", label
         )
-    if out.name.startswith("evidence-"):
+    if out.name.startswith(("evidence-", "format-")):
         marker = " if(call.prior)"
         template = template.replace(
             marker,
             """ if(call.check){
   const evidence=r.events.find(e=>e.kind==='review_links' && e.data.review===call.attempt);
   if(evidence)fold(panel,'Recorded evidence locations',evidence.data);
+ }
+"""
+            + marker,
+        )
+    if out.name.startswith("format-"):
+        marker = " if(call.prior)"
+        template = template.replace(
+            marker,
+            """ if(call.role==='verify'){
+  const rule=r.events.find(e=>e.kind==='run / review_contract' && e.data.review===call.attempt);
+  if(rule?.data.approval_format)fold(panel,'Recommended format · see sent prompt above',rule.data.approval_format);
  }
 """
             + marker,
@@ -107,7 +124,7 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
-    if out.name.startswith(("linked-", "verdict-", "result-", "evidence-")):
+    if out.name.startswith(("linked-", "verdict-", "result-", "evidence-", "format-")):
         assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
         if out.name == "evidence-repeat":
             original = [
@@ -118,11 +135,18 @@ def audit(out):
             assert read(out / "cases.json") == [
                 dict(case, id=i) for i, case in enumerate(original, 1)
             ]
+        elif out.name == "format-repeat":
+            repeats = read(out.parent / "evidence-repeat/cases.json")[:3] + [
+                read(out.parent / "evidence-new/cases.json")[1]
+            ]
+            assert read(out / "cases.json") == [
+                dict(case, id=i) for i, case in enumerate(repeats, 1)
+            ]
         elif out.name.endswith("-repeat"):
             assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
         if out.name == "result-followup":
             assert digest(out.parent / "verdict-fresh/cases.json") == hashes["cases.json"]
-    if out.name.startswith(("result-", "evidence-")):
+    if out.name.startswith(("result-", "evidence-", "format-")):
         earliest = read(out.parent / (out.name.partition("-")[0] + "-repeat") / "freeze.json")
         assert freeze["builds"] == earliest["builds"]
         assert freeze["installed_sources"] == earliest["installed_sources"]
