@@ -29,11 +29,13 @@ _SCOPE = (
     "authorized assumptions. Do not reopen alternatives they rule out. A base rate alone "
     "cannot settle a separate adjustment."
 )
-_REVIEW = (
+_LEGACY_REVIEW = (
     "\nCheck the whole answer, even caveats after a correct total. Choose one verdict. "
     "For an unsupported choice affecting the result without labeled alternatives, write "
     "FAIL ASSUMPTION with missing fact, both outcomes and any other errors. For other errors "
     "write FAIL with a fix. Stop there on failure.\n"
+)
+_APPROVAL = (
     "To approve, use no blank lines. Line 1 is a keyword and exactly two space-separated JSON strings, "
     "each containing letters. For BASIS quote one continuous source excerpt (2+ words). "
     "Put all other facts inside the distinct explanation (3+ words). Cite only one passage. "
@@ -173,7 +175,11 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
-            prompt += _REVIEW
+            if policy:
+                prompt += "\nBASIS needs the deciding source rule, never the answer. "
+            else:
+                prompt += _LEGACY_REVIEW
+            prompt += _APPROVAL
             if shape not in ("number", "integer"):
                 prompt += _CASES
             if not repair:

@@ -2,10 +2,39 @@
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from myrmia import DocumentOptions, PromptError
 from tests.test_answer_checks import LinkedChat
 from tests.test_models import reply
+
+
+def pilot_instruction(policy, *, checking, scoped, repair):
+    """Freeze the original pilot wording separately from today's decision replay."""
+    assert not scoped and "max_words" not in policy
+    if not checking:
+        return (
+            "\nReconcile headline and calculation. Check each alternative and constraint. Separate facts from inferences. "
+            "For missing rules give labeled alternatives or ask unless authorized to assume."
+        )
+    text = (
+        "\nReject headline, step or conclusion conflicts. Check each alternative and constraint."
+        " For PASS quote a short contiguous CURRENT ANSWER span as a JSON string, never a source. Keep Markdown."
+    )
+    if repair:
+        text += " Compare objections to earlier drafts if present. Corrected errors are FIXED."
+    text += (
+        "\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact "
+        "changes required result? Unless alternatives, clarification or permission "
+        "to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. "
+    )
+    if not repair:
+        text += 'Only FAIL with fix or PASS "exact excerpt" (JSON string). No wrappers, objects or commentary.'
+    return text
+
+
+def pilot_sections(sources, body):
+    return "\nANSWER:\n" + body + sources
 
 
 class RecordedChecks(LinkedChat):
@@ -32,9 +61,14 @@ class RecordedChecks(LinkedChat):
         worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
         for case in cases:
             with self.subTest(case=case["id"]):
+                with (
+                    patch("myrmia.final_text.instruction", pilot_instruction),
+                    patch("myrmia.final_text.sections", pilot_sections),
+                ):
+                    self.replay(case, None, worker, model, frozen=True)
                 self.replay(case, None, worker, model)
 
-    def replay(self, case, arm, worker, model):
+    def replay(self, case, arm, worker, model, *, frozen=False):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
         self.post.reset_mock()
@@ -77,8 +111,8 @@ class RecordedChecks(LinkedChat):
             self.assertFalse(run.artifacts())
         else:
             self.assertEqual(run.artifacts()[0].read_text(), result)
-        if arm is None:
+        if frozen:
             self.assertEqual([t["payload"] for t in turns], [c["payload"] for c in calls])
-        elif case["id"] in (3, 5, 18):
+        elif arm is not None and case["id"] in (3, 5, 18):
             self.assertEqual(turns[-1]["prior_drafts"][0]["status"], "included")
             self.assertIn("DISMISSED", calls[-1]["reply"])

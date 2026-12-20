@@ -45,21 +45,33 @@ def policy(sources, *, version=2):
     return result
 
 
+def sections(sources, body):
+    """Place the checked text next to its quote instructions without parsing user data."""
+    return f"{sources}\nCURRENT ANSWER:\n{body}\nEND ANSWER"
+
+
 def instruction(policy, *, checking, scoped, repair):
-    text = ""
     if checking:
-        text += (
-            "\nReject headline, step or conclusion conflicts. Check each alternative and constraint."
-            " For PASS quote a short contiguous CURRENT ANSWER span as a JSON string, never a source. Keep Markdown."
+        text = (
+            "\nRecompute. Check headline vs steps and conclusion, constraints and each alternative. "
+            "Could a rival reading change the required result? No default guesses. "
+            + ("" if scoped else "Respect explicit rules and permission to assume. ")
+            + "Only allow viable readings. Custom cannot settle missing terms. "
+            "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes "
+            "and other errors. Use FAIL with a fix for other errors. Stop on failure."
         )
-        if scoped:
-            text += " BASIS needs the deciding source clause."
-        elif repair:
-            text += " Compare objections to earlier drafts if present. Corrected errors are FIXED."
-    else:
+        if repair and not scoped:
+            text += " Compare earlier drafts if present. Mark corrections FIXED."
         text += (
-            "\nReconcile headline and calculation. Check each alternative and constraint. Separate facts from inferences. "
-            "For missing rules give labeled alternatives or ask unless authorized to assume."
+            "\nCopy each answer quote as one continuous short excerpt from CURRENT ANSWER only. "
+            "Keep Markdown."
+        )
+        if not scoped and not repair:
+            text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
+    else:
+        text = (
+            "\nAlign headline, steps and conclusion. Check each alternative and constraint. Label assumptions. "
+            "Follow rules. If unresolved, give cases without favoring one by custom or guesswork, or ask."
         )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
@@ -69,15 +81,15 @@ def instruction(policy, *, checking, scoped, repair):
 def compact_review(policy, repair):
     """Keep the mandatory rules when a full review would crowd out evidence."""
     text = (
-        "\nRecompute. Check headline vs steps, units, each alternative and constraint. No default guesses. "
-        "Missing key rule? Unless alternatives, clarification or permission, FAIL ASSUMPTION with fact, outcomes and errors. "
+        "\nRecheck headline vs steps, units, constraints and each alternative against rules and permissions. "
+        "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes and errors. "
     )
     if repair:
-        text += "Compare earlier drafts. Quote current proof exactly, keeping Markdown."
+        text += "Compare earlier drafts. Quote current proof exactly. Keep Markdown."
     else:
         text += (
-            'FAIL with fix or PASS "exact excerpt" (JSON string) from the current answer only. '
-            "Keep Markdown. No wrappers, objects or commentary."
+            'FAIL with fix or PASS "exact excerpt" (JSON string) from CURRENT ANSWER only. '
+            "Keep Markdown. Stop at closing quote. No commentary."
         )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
