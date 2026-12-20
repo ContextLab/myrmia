@@ -14,6 +14,8 @@ STUDIES = {
     "support-results": "b1535e7952415f1f3cc265a3f729622f4a4def9a1a0c886e8892e750249dc5a2",
     "linked-repeat": "bbe5051fcdb2c25f59a92a970e6495f51c70559e47e82173be78141da6656bec",
     "linked-fresh": "3d1b29ea4167ed2d98f90054492a26bd9f5d8dd350fc7abe5b8857afafee951e",
+    "verdict-repeat": "c17d3b202c90983ad93235e9b3be79c78a989577d2c079db58a283f8affa7329",
+    "verdict-fresh": "6e1949ca16bb112406f1831d25fced085a8a410f01e3afe9c68112030e856cc1",
 }
 
 
@@ -29,6 +31,8 @@ def page(data, out):
         "support-results": "Conclusions and quotations",
         "linked-repeat": "Clarification and calculations · repeat",
         "linked-fresh": "Clarification and calculations · fresh",
+        "verdict-repeat": "Table checks and verdicts · repeat",
+        "verdict-fresh": "Table checks and verdicts · fresh",
     }
     if label := labels.get(out.name):
         template = template.replace("VERIFICATION PILOT", label.upper()).replace(
@@ -69,9 +73,9 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
-    if out.name.startswith("linked-"):
+    if out.name.startswith(("linked-", "verdict-")):
         assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
-        if out.name == "linked-repeat":
+        if out.name in ("linked-repeat", "verdict-repeat"):
             assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
     assert sha(freeze["builds"]["candidate"] + "\n") == hashes["candidate/revision"]
     inputs = read(out / "cases.json")

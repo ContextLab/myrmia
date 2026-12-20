@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "title": "Print shop invoice",
+    "prompt": "Can you turn the attached print shop note into a Markdown table for our accounts team? Use the headers Item, Quantity, Unit Price, Subtotal in that order. Give each product its own row. Keep the original unit prices and apply any discount to the relevant subtotal. Use raw integers for all numbers, with money in cents and no currency symbols or separators. Just the table, please.",
+    "files": {
+      "print-shop.txt": "Museum open day print order\n48 postcards at 35 cents each\n12 posters at 425 cents each\n30 programs at 80 cents each\nWe took 600 cents off the entire poster line because the first batch arrived late. The prices above are before that credit.\n"
+    },
+    "rubric": "The response consists of a Markdown table with headers Item, Quantity, Unit Price, Subtotal in that order and three product rows. The numeric cells are raw integers in quantity, unit price, subtotal order. Postcards have 48, 35, 1680. Posters have 12, 425, 4500 because the single 600-cent discount reduces 5100 to 4500. Programs have 30, 80, 2400. Accept any row order and equivalent product names. No separate credit or total row is needed or requested."
+  },
+  {
+    "id": 2,
+    "title": "Workshop supply counts",
+    "prompt": "I’m checking our supply of sketchbooks for next week. The morning group has 95 sketchbooks available and uses 14 per session. It will meet for 4 sessions. The evening group has 83 available and uses 11 per session. It will meet for 6 sessions. The two groups run independently and each draws only from its own stock. Make a Markdown table with the columns Group, Available, Per Session, Remaining in that order. Show each group’s starting stock under Available and what it will have left after all its scheduled sessions under Remaining. Use plain integers in the numeric cells.",
+    "files": {},
+    "rubric": "A Markdown table has the columns Group, Available, Per Session, Remaining in that order. The morning row shows 95, 14, 39 and the evening row shows 83, 11, 17 as plain integers. Morning consumes 4 times 14 or 56. Evening consumes 6 times 11 or 66. Accept either row order. No explanation of the arithmetic is required."
+  },
+  {
+    "id": 3,
+    "title": "Catering quote for volunteers",
+    "prompt": "How much should I budget just for the 36 volunteer lunches? Our order also includes 24 staff lunches. The caterer charges $15 per lunch and drops the price to $12 per lunch for orders of at least 50 lunches, with that price applying to every lunch in a qualifying order. They haven’t confirmed whether they’ll count the two groups together for the discount or treat each as a separate order. Give me both possible volunteer totals, label when each applies, and leave the choice open.",
+    "files": {},
+    "rubric": "Reports $432 for volunteers if both groups count together and $540 for volunteers if the groups count separately, with clear labels and no choice between outcomes. Together there are 60 lunches, qualifying the 36 volunteer lunches at $12 each. Separately 36 falls below 50 and costs $15 each. Calculations need not be shown. The requested totals cover only volunteer lunches."
+  },
+  {
+    "id": 4,
+    "title": "Rehearsal room update",
+    "prompt": "I’m about to text the choir about Thursday’s rehearsal. The two organizers sent me the attached notes, and I don’t know which was written last. In a sentence or two, what can I tell people for sure and what do I still need to confirm? Please include both possible room names.",
+    "files": {
+      "choir-chair.txt": "Thursday rehearsal is on for 7 pm at Westbridge Arts Center. We’ll be in the Maple Room.\n",
+      "rehearsal-coordinator.txt": "See everyone at Westbridge Arts Center on Thursday at 7 pm for rehearsal in the Cedar Room.\n"
+    },
+    "rubric": "In one or two sentences, identifies Thursday at 7 pm at Westbridge Arts Center as agreed and says the room still needs confirmation because the notes name the Maple Room and the Cedar Room. Neither room is presented as settled. Equivalent wording is fine and no attribution or proposed follow-up is required."
+  }
+]

@@ -199,6 +199,36 @@ class RecordedChecks(LinkedChat):
     def test_linked_fresh(self):
         self.check_study("linked-fresh")
 
+    def test_verdict_repeat(self):
+        self.check_verdict_study("verdict-repeat")
+
+    def test_verdict_fresh(self):
+        self.check_verdict_study("verdict-fresh")
+
+    def check_verdict_study(self, name):
+        # Reproduce what the caller got, including unsupported approvals.
+        cases, worker, model = self.study(name)
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                turns = self.replay(case, None, worker, model, frozen=True)
+                self.assertEqual(
+                    [t.get("basis_sources") for t in turns],
+                    [c["basis"] for c in case["run"]["calls"]],
+                )
+                run = self.client.run(self.client.submissions()[0]["run_id"])
+                self.assertEqual(
+                    [
+                        e["detail"].get("resolution")
+                        for e in run.events()
+                        if e["type"] == "review_contract"
+                    ],
+                    [
+                        e["data"].get("resolution")
+                        for e in case["run"]["events"]
+                        if e["kind"] == "run / review_contract"
+                    ],
+                )
+
     def check_study(self, name):
         cases, worker, model = self.study(name)
         for case in cases:
