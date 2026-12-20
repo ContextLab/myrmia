@@ -9,17 +9,29 @@ from observe import digest, read
 from report import ROOT, capture, compact
 
 HERE = Path(__file__).resolve().parent
-OUT = ROOT.parent / "verification-pilot"
-FREEZE = "fbbd0c5597452edbbf77f704ad07f075821dec43f3c9f73abd2f705c7bcf609b"
+STUDIES = {
+    "verification-pilot": "fbbd0c5597452edbbf77f704ad07f075821dec43f3c9f73abd2f705c7bcf609b",
+    "support-results": "b1535e7952415f1f3cc265a3f729622f4a4def9a1a0c886e8892e750249dc5a2",
+}
 
 
-def page(data):
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--study", choices=STUDIES, default="verification-pilot")
+    return parser
+
+
+def page(data, out):
     template = (HERE / "pilot.html").read_text(encoding="utf-8")
+    if out.name == "support-results":
+        template = template.replace("VERIFICATION PILOT", "CONCLUSIONS AND QUOTATIONS").replace(
+            "Four verification trials", "Conclusions and quotations"
+        )
     return template.replace("__RECORDS__", compact(data).replace("<", r"\u003c"))
 
 
-def build():
-    assert digest("freeze.json") == FREEZE
+def build(out):
+    assert digest("freeze.json") == STUDIES[out.name]
     freeze = read("freeze.json")
     assert all(digest(k) == v for k, v in freeze["hashes"].items())
     cases = read("cases.json")
@@ -34,24 +46,24 @@ def build():
             call["note"] = note
         c["run"] = row
     data = dict(freeze=freeze, cases=cases)
-    (OUT / "observations.json").write_text(compact(data) + "\n", encoding="utf-8")
-    (OUT / "index.html").write_text(page(data), encoding="utf-8")
+    (out / "observations.json").write_text(compact(data) + "\n", encoding="utf-8")
+    (out / "index.html").write_text(page(data, out), encoding="utf-8")
 
 
-def audit():
+def audit(out):
     import json
 
-    data = read(OUT / "observations.json")
-    freeze = read(OUT / "freeze.json")
-    assert digest(OUT / "freeze.json") == FREEZE and data["freeze"] == freeze
-    assert (OUT / "index.html").read_text(encoding="utf-8") == page(data)
+    data = read(out / "observations.json")
+    freeze = read(out / "freeze.json")
+    assert digest(out / "freeze.json") == STUDIES[out.name] and data["freeze"] == freeze
+    assert (out / "index.html").read_text(encoding="utf-8") == page(data, out)
     hashes = freeze["hashes"]
     for f in ("pilot.py", "launch.py", "observe.py"):
         assert digest(HERE / f) == hashes[f]
-    assert digest(OUT / "protocol.txt") == hashes["protocol.md"]
-    assert digest(OUT / "cases.json") == hashes["cases.json"]
+    assert digest(out / "protocol.txt") == hashes["protocol.md"]
+    assert digest(out / "cases.json") == hashes["cases.json"]
     assert sha(freeze["builds"]["candidate"] + "\n") == hashes["candidate/revision"]
-    inputs = read(OUT / "cases.json")
+    inputs = read(out / "cases.json")
     requests = [{k: r[k] for k in ("id", "prompt", "files")} for r in inputs]
     assert sha(json.dumps(requests, ensure_ascii=False, indent=2)) == hashes["requests.json"]
     (block,) = freeze["order"]
@@ -84,8 +96,10 @@ def audit():
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = arguments(__doc__)
     parser.add_argument("--build", action="store_true")
-    if parser.parse_args().build:
-        build()
-    audit()
+    args = parser.parse_args()
+    folder = ROOT.parent / args.study
+    if args.build:
+        build(folder)
+    audit(folder)

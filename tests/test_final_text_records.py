@@ -68,6 +68,18 @@ class RecordedChecks(LinkedChat):
                     self.replay(case, None, worker, model, frozen=True)
                 self.replay(case, None, worker, model)
 
+    def test_support_payloads_and_decisions(self):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "plans/allocation/support-results/observations.json"
+        )
+        cases = json.loads(path.read_bytes())["cases"]
+        model = cases[0]["run"]["setup"]["model"]
+        worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.replay(case, None, worker, model, frozen=True)
+
     def replay(self, case, arm, worker, model, *, frozen=False):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
@@ -86,7 +98,13 @@ class RecordedChecks(LinkedChat):
                 documents=DocumentOptions(context=32768),
                 max_calls=3 if cap else 16,
             )
-        except PromptError:
+        except PromptError as exc:
+            if row["grade"] == "Question":
+                marker = "Decision required: "
+                self.assertIn(marker, str(exc))
+                self.assertEqual(
+                    str(exc).split(marker)[-1], row["first"]["message"].split(marker)[-1]
+                )
             result = None
         run = self.client.run(self.client.submissions()[0]["run_id"])
         events = run.submission_trace()["events"]

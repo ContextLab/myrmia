@@ -4,9 +4,10 @@ import json
 
 from playwright.sync_api import sync_playwright
 
-from pilot_report import OUT
+from pilot_report import ROOT, arguments
 from observe import read
 
+OUT = ROOT.parent / arguments(__doc__).parse_args().study
 cases = read(OUT / "observations.json")["cases"]
 with sync_playwright() as tools:
     browser = tools.chromium.launch(args=["--single-process"])
