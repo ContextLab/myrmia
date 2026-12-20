@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from . import answer_checks, final_text, table_checks
+from . import answer_checks, final_text, review_records, table_checks
 
 
 def applies(task, worker):
@@ -99,7 +99,12 @@ def bind(session, task, review, rules, body):
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
     if "delivery" in rules and (
-        requirement := table_checks.requirement(body, scoped=rules["scope"], repair=bool(items))
+        requirement := table_checks.requirement(
+            body,
+            scoped=rules["scope"],
+            repair=bool(items),
+            modern=rules["delivery"]["version"] == 3,
+        )
     ):
         binding["resolution"], context["arithmetic"] = requirement
     session.store.log_event(task["run_id"], task["id"], "review_contract", binding)
@@ -209,7 +214,7 @@ def settle(session, task, review, body, text, verdict):
         if (
             not isinstance(policy, dict)
             or type(policy.get("version")) is not int
-            or policy["version"] not in (1, 2)
+            or policy["version"] not in (1, 2, 3)
         ):
             return None, "Unknown delivery rule. Review again."
         if policy != final_text.policy(
@@ -231,13 +236,27 @@ def settle(session, task, review, body, text, verdict):
         return True, reply.strip()
 
     approval = text
+    current = rules.get("delivery", {}).get("version") == 3
+    if current:
+        expected = table_checks.finding(body, modern=True)
+        if contract.get("resolution") != (expected[1] if expected else None):
+            return None, "Unknown resolution rule or changed discrepancy. Review again."
+        if not items:
+            approval, problem = review_records.approval(
+                text,
+                scoped=rules["scope"],
+                disputed=bool(expected),
+                cases=rules.get("shape") not in ("number", "integer"),
+            )
+            if problem:
+                return None, problem
     if "resolution" in contract:
         approval, problem = answer_checks.resolution(
             contract["resolution"],
             session,
             task,
             review,
-            text,
+            approval,
             ordinary_answer=body if not items and not rules.get("scope") else None,
         )
         if problem:
@@ -245,7 +264,7 @@ def settle(session, task, review, body, text, verdict):
     result = answer_checks.judge(
         rules, session, task, review, body, approval, validate, repair=bool(items)
     )
-    if result[0] is True and "resolution" in contract:
+    if result[0] is True and (current or "resolution" in contract):
         return True, text.strip()
     return result
 

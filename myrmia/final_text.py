@@ -33,10 +33,48 @@ _MULTIPLE = re.compile(
 )
 
 
-def policy(sources, *, version=2):
+CURRENT = 3
+_TABLE_END = re.compile(
+    r"(?:^|[.!?]\s+)(?:please )?(?:(?:give|return|provide|output) )?"
+    r"(?:just|only) (?:the|a) (?:markdown )?table(?:,? please)?[.!]?$",
+    re.I,
+)
+_TABLE_CONFLICT = re.compile(
+    r"""["“”\x60]|\b(?:if|unless|except|example|instead|also|then|separately|ignore|quoted?|translate|"""
+    r"section|part|summary|explain\w*|explanation|paragraph|sentences?|append|footnote|chart|graph|tables|followed by|(?:and|include|add|write) (?:a |one )?(?:brief |short )?notes?)\b",
+    re.I,
+)
+
+
+def _table_only(goal):
+    return bool(
+        re.search(r"\bmarkdown table\b", goal, re.I)
+        and _TABLE_END.search(goal)
+        and not _TABLE_CONFLICT.search(goal)
+    )
+
+
+def _outside_table(body):
+    """Find unambiguous extra lines around a single pipe table."""
+    rows = body.strip().splitlines()
+    pipes = [i for i, row in enumerate(rows) if "|" in row]
+    if len(pipes) < 3 or pipes[-1] - pipes[0] + 1 != len(pipes):
+        return False
+    start = pipes[0]
+    divider = rows[start + 1].strip().strip("|").split("|")
+    if not all(re.fullmatch(r"\s*:?-+:?\s*", cell) for cell in divider):
+        return False
+    return start > 0 or pipes[-1] < len(rows) - 1
+
+
+def policy(sources, *, version=None):
     """Store what was recognized at dispatch. Never infer a cap from a plan."""
+    if version is None:
+        version = CURRENT
     result = {"version": version}
     if len(sources) == 1 and sources[0][0] == "goal":
+        if version == 3 and _table_only(sources[0][1].strip()):
+            result["table_only"] = True
         match = _CAP.fullmatch(sources[0][1].strip())
         if match:
             details = match["details"] or ""
@@ -73,6 +111,12 @@ def instruction(policy, *, checking, scoped, repair):
             "Only if asked to consult the user or a missing decision blocks a compliant answer, "
             'reply only MYRMIA {"question":"one precise question"}.'
         )
+    if policy.get("table_only"):
+        text += (
+            "\nRequire a Markdown table only. Reject surrounding prose."
+            if checking
+            else "\nMarkdown table only. No prose before or after it."
+        )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
     return text
@@ -91,12 +135,16 @@ def compact_review(policy, repair):
             'FAIL with fix or PASS "exact excerpt" (JSON string) from CURRENT ANSWER only. '
             "Keep Markdown. One line per record. End at quote."
         )
+    if policy.get("table_only"):
+        text += "\nRequire a Markdown table only. Reject surrounding prose."
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
     return text
 
 
 def enforce(policy, body, result):
+    if result[0] is True and policy.get("table_only") and _outside_table(body):
+        return False, "FAIL Give the Markdown table only. Remove text outside the table."
     if result[0] is True and (limit := policy.get("max_words")):
         count = len(body.split())
         if count > limit:

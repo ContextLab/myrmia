@@ -149,7 +149,10 @@ class Resolution(LinkedChat):
                 contract.pop("resolution", None)
             return state
 
-        with patch.object(review_history, "history", historical):
+        with (
+            patch("myrmia.final_text.CURRENT", 2),
+            patch.object(review_history, "history", historical),
+        ):
             run = self.job(GOAL, TABLE, 'PASS "Team"')
         self.assertEqual(run.artifacts()[0].read_text(), TABLE)
 
@@ -221,9 +224,9 @@ c._controller._finish_check=lambda *args,**kwargs: os._exit(43)
 with patch.object(c._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply(TABLE),reply(sys.argv[2])]):
     c.submit_prompt(GOAL,worker=wid,plan=False,max_calls=2).wait(6)
 """
-        for prefix in (EXCEPTION, ""):
+        for prefix in (EXCEPTION, "PASS " + EXCEPTION.strip(), ""):
             with tempfile.TemporaryDirectory() as d:
-                raw = prefix + 'PASS "Team"'
+                raw = prefix + (' "Team"' if prefix.startswith("PASS") else 'PASS "Team"')
                 result = subprocess.run([sys.executable, "-c", script, d, raw], timeout=18)
                 self.assertEqual(result.returncode, 43)
                 with Client(d) as client:

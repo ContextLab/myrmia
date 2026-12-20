@@ -195,7 +195,17 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
-            if policy:
+            if policy and policy["version"] == 3 and not repair:
+                prompt += (
+                    "\nChoose ONE approval line, no blank lines. Use two space-separated JSON strings with letters then an exact answer quote. BASIS cites source, never the answer. Never cut numbers."
+                    '\nPASS BASIS "deciding source clause (2+ words)" "why it applies (3+ words)" "answer excerpt"'
+                )
+                if shape not in ("number", "integer"):
+                    prompt += (
+                        "\nOR for open alternatives quote two disjoint labeled results verbatim from the answer, exactly one value each."
+                        '\nPASS CASES "first result" "second result" "answer excerpt"'
+                    )
+            elif policy:
                 prompt += _approval_format(shape, repair)
             else:
                 prompt += _LEGACY_REVIEW + _APPROVAL
@@ -276,17 +286,19 @@ def _numeric_text(body):
 
 def substantive(quote, body, *, pattern=_VALUE):
     """At least one letter or digit, with neither edge inside a number."""
-    if not any(ch.isalnum() for ch in quote):
-        return False
+    return any(ch.isalnum() for ch in quote) and any(_whole_positions(quote, body, pattern))
+
+
+def _whole_positions(quote, body, pattern):
+    """Return individual matches so numeric and contextual checks use the same occurrence."""
     interior = {
         i for m in pattern.finditer(_numeric_text(body)) for i in range(m.start() + 1, m.end())
     }
     start = body.find(quote)
     while start != -1:
         if start not in interior and start + len(quote) not in interior:
-            return True
+            yield start, start + len(quote)
         start = body.find(quote, start + 1)
-    return False
 
 
 def _outcome(text, body, numbers):
@@ -373,7 +385,7 @@ def delivered(request, payload):
     return dict(files=[r for r in ranges if r], instructions=request.meta["basis_inputs"])
 
 
-def sources(session, task, review):
+def sources(session, task, review, *, whole_sentences=False):
     entries = dict(inputs(session, task))
     seen = set()
     selected = project.selection(session, task=task["id"])
@@ -392,7 +404,15 @@ def sources(session, task, review):
             if entry.get("derived") or not entry["text"]:
                 continue
             raw = project.read(session.root, entry)
-            yield f"file-{i}[{start}:{end}]", raw[start:end].decode()
+            passage = raw[start:end].decode()
+            if whole_sentences:
+                # Omitted context cannot establish whether an apparent rule
+                # was negated. Exclude clipped sentences at either boundary.
+                if start:
+                    passage = re.sub(r"^[^.!?]*(?:[.!?]|$)", "", passage)
+                if end < len(raw):
+                    passage = re.sub(r"[^.!?]*$", "", passage)
+            yield f"file-{i}[{start}:{end}]", passage
 
 
 # Only the discrepancy protocol recognizes these additional signs and
@@ -409,6 +429,46 @@ def _resolution_numbers(reason):
         after = reason[match.end() : match.end() + 1]
         if not re.search(r"\w", before + after):
             yield match[0]
+
+
+_SEPARATE_USE = re.compile(
+    r"\b(?:(?:separate|independent|distinct)\s+(?:schedules?|counts?|groups?|teams?|runs?|batches?)|"
+    r"(?:run|runs|work|works|operate|operates|scheduled|use|uses|draw|draws|meet|meets)"
+    r"(?:\s+\w+){0,4}\s+(?:independently|separately)|"
+    r"(?:teams|groups|schedules|counts)\s+are\s+(?:independent|separate))\b",
+    re.I,
+)
+_NEGATED = re.compile(
+    r"\b(?:no|not|never|neither|nor|without|unless|cannot|prohibited|forbidden)\b|n['’]t\b", re.I
+)
+_CAPACITY = re.compile(
+    r"\b(?:available|possible|capacity|maxima?|maximum|up to|at most|could|can|limit)\b", re.I
+)
+
+
+def _supports_exception(quote, source, unit, numbers):
+    """Reject stock-only citations for separate maxima. Relevance remains a model decision."""
+    if not unit:
+        return substantive(quote, source, pattern=_RESOLUTION_VALUE)
+    explicit = _SEPARATE_USE.search(quote)
+    if not explicit:
+        units = re.compile(rf"\s+{re.escape(unit)}s?\b", re.I)
+        stated = {
+            m[0]
+            for m in _RESOLUTION_VALUE.finditer(quote)
+            if units.match(quote, m.end()) and (not m.start() or not quote[m.start() - 1].isalnum())
+        }
+        if not stated.issuperset(numbers):
+            return False
+    for start, end in _whole_positions(quote, source, _RESOLUTION_VALUE):
+        if (start and re.match(r"\w", source[start - 1])) or re.match(r"\w", source[end : end + 1]):
+            continue
+        left = max(source.rfind(c, 0, start) for c in ".!?")
+        right = re.search(r"[.!?]", source[end - 1 :])
+        context = source[left + 1 : end + right.start() if right else None]
+        if not _NEGATED.search(context) and (explicit or not _CAPACITY.search(context)):
+            return True
+    return False
 
 
 def resolution(rule, session, task, review, text, *, ordinary_answer):
@@ -462,9 +522,10 @@ def resolution(rule, session, task, review, text, *, ordinary_answer):
         if not substantive(excerpt, ordinary_answer, pattern=_RESOLUTION_VALUE):
             return None, "Unclear approval. Quote the answer without cutting numbers."
     _, quote, reason = pair
+    unit = rule.get("separate_maxima")
     if len(quote.split()) < 2 or not any(
-        quote in source and substantive(quote, source, pattern=_RESOLUTION_VALUE)
-        for _, source in sources(session, task, review)
+        quote in source and _supports_exception(quote, source, unit, numbers)
+        for _, source in sources(session, task, review, whole_sentences=bool(unit))
     ):
         return None, "Unresolved discrepancy. Quote a deciding original source clause."
     values = set(_resolution_numbers(reason))
@@ -509,6 +570,12 @@ def _verdict_problem(reply, rules, goal):
                 "Invalid approval spacing. Use consecutive lines for evidence, PASS and any "
                 "numbered dispositions with no blank lines."
             )
+        if (
+            rules.get("delivery", {}).get("version") == 3
+            and len(lines) > 1
+            and lines[1].startswith(("BASIS ", "CASES "))
+        ):
+            return "Multiple evidence records. Give one verdict with either BASIS or CASES."
         if len(lines) < 2 or not lines[1].startswith("PASS"):
             return (
                 "Missing approval verdict. Give one evidence line then PASS, or FAIL with feedback."

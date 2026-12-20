@@ -1,4 +1,4 @@
-"""Optional consistency questions about a candidate, never evidence or a verdict."""
+"""Bounded checks on integer tables. Calculated values never supply source evidence."""
 
 import re
 
@@ -47,7 +47,7 @@ def _table(body):
         return headers, rows[2:]
 
 
-def finding(body):
+def finding(body, *, modern=False):
     """Return at most one conditional check, with no arbitrary text from cells."""
     if not (table := _table(body)):
         return None
@@ -59,6 +59,7 @@ def finding(body):
     columns = balance or price
     positions = ", ".join(str(i + 1) for i in columns)
     prefix = f"\nCheck table columns {positions} against sources. "
+    balances = []
     first = None
     discrepancy = None
     for number, row in enumerate(rows, 1):
@@ -70,10 +71,12 @@ def finding(body):
             if not b or a < c or (a - c) % b:
                 return None
             count = (a - c) // b
+            balances.append((a, b, c, count))
             equation = f"row {number}: ({a}-{c})/{b}={count}"
             if first is None:
                 first = count, equation
             elif first[0] != count and not discrepancy:
+                equation_of_difference = equation
                 values_to_check = [str(first[0]), str(count)]
                 discrepancy = (
                     f"Do rows share one count? {first[1]}, {equation}. "
@@ -85,7 +88,23 @@ def finding(body):
                 f"Does quantity times unit price govern row {number}? {a}*{b}={a * b} vs {c}. "
                 "Check for authorized adjustments."
             )
-    return (prefix + discrepancy, values_to_check) if discrepancy else None
+    if not discrepancy:
+        return None
+    rule = dict(version=1, numbers=values_to_check)
+    if modern and balances and all(c < b for a, b, c, count in balances):
+        # Every row independently used as many units as it could.
+        shared = min(row[3] for row in balances)
+        unit = headers[balance[1]].split()[-1]
+        rule["separate_maxima"] = unit
+        for i, (a, b, c, count) in enumerate(balances, 1):
+            if count != shared:
+                discrepancy = (
+                    f"{first[1]}, {equation_of_difference}. Separate maxima. "
+                    f"If one common maximum ({shared}), row {i} needs {a}-{shared}*{b}={a - shared * b} left, not {c}. "
+                    "Check actual use. Separate counts need an explicit independent schedule or both counts with units."
+                )
+                break
+    return prefix + discrepancy, rule
 
 
 def observation(body):
@@ -93,10 +112,22 @@ def observation(body):
         return result[0]
 
 
-def requirement(body, *, scoped, repair):
-    if not (result := finding(body)):
+def requirement(body, *, scoped, repair, modern=False):
+    if not (result := finding(body, modern=modern)):
         return None
-    hint, numbers = result
+    hint, rule = result
+    numbers = rule["numbers"]
+    if modern and not repair:
+        after = "before BASIS or CASES" if scoped else "before the answer quote"
+        hint += (
+            f"\nIf wrong FAIL with fix. If justified insert EXCEPTION {after}. One line starting with:\n"
+            f'PASS EXCEPTION "exact deciding source (2+ words)" "justify {numbers[0]} and {numbers[1]} (include both, 3+ words)"'
+        )
+        if not scoped:
+            hint += ' "answer excerpt"'
+        else:
+            hint += " then the scope keyword and all three strings."
+        return rule, hint
     order = "BASIS or CASES, " if scoped else ""
     order += "PASS alone, numbered dispositions" if repair else 'PASS "answer excerpt"'
     hint += (
@@ -104,7 +135,7 @@ def requirement(body, *, scoped, repair):
         f'EXCEPTION "exact original source (2+ words)" "justify {numbers[0]} and {numbers[1]} (include both integers, 3+ words)"'
         f"\nThen {order}."
     )
-    return dict(version=1, numbers=numbers), hint
+    return rule, hint
 
 
 def attach(payload, hint, room):

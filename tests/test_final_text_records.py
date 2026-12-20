@@ -164,6 +164,7 @@ class RecordedChecks(LinkedChat):
         for case in cases:
             with self.subTest(case=case["id"]):
                 with (
+                    patch("myrmia.final_text.CURRENT", 2),
                     historical(pilot_instruction),
                     patch("myrmia.final_text.sections", pilot_sections),
                 ):
@@ -175,6 +176,7 @@ class RecordedChecks(LinkedChat):
         for case in cases:
             with self.subTest(case=case["id"]):
                 with (
+                    patch("myrmia.final_text.CURRENT", 2),
                     historical(support_instruction),
                     patch("myrmia.answer_checks._approval_format", linked_approval),
                 ):
@@ -200,10 +202,24 @@ class RecordedChecks(LinkedChat):
         self.check_study("linked-fresh")
 
     def test_verdict_repeat(self):
-        self.check_verdict_study("verdict-repeat")
+        self.check_previous("verdict-repeat")
 
     def test_verdict_fresh(self):
-        self.check_verdict_study("verdict-fresh")
+        self.check_previous("verdict-fresh")
+
+    def check_previous(self, name):
+        with patch("myrmia.final_text.CURRENT", 2):
+            cases, worker, model = self.check_verdict_study(name)
+        for case in cases:
+            with self.subTest(case=case["id"], current=True):
+                self.replay(
+                    case,
+                    None,
+                    worker,
+                    model,
+                    disputed=name == "verdict-repeat" and case["id"] == 4,
+                    table_only=name == "verdict-fresh" and case["id"] == 1,
+                )
 
     def check_verdict_study(self, name):
         # Reproduce what the caller got, including unsupported approvals.
@@ -229,11 +245,14 @@ class RecordedChecks(LinkedChat):
                     ],
                 )
 
+        return cases, worker, model
+
     def check_study(self, name):
         cases, worker, model = self.study(name)
         for case in cases:
             with self.subTest(case=case["id"]):
                 with (
+                    patch("myrmia.final_text.CURRENT", 2),
                     patch("myrmia.final_text.instruction", linked_instruction),
                     patch("myrmia.answer_checks._approval_format", linked_approval),
                     patch("myrmia.review_history.bind", linked_advisory),
@@ -243,7 +262,7 @@ class RecordedChecks(LinkedChat):
                     case, None, worker, model, disputed=name == "linked-repeat" and case["id"] == 4
                 )
 
-    def replay(self, case, arm, worker, model, *, frozen=False, disputed=False):
+    def replay(self, case, arm, worker, model, *, frozen=False, disputed=False, table_only=False):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
         self.post.reset_mock()
@@ -259,7 +278,7 @@ class RecordedChecks(LinkedChat):
                 worker=worker,
                 sole_model=True,
                 documents=DocumentOptions(context=32768),
-                max_calls=3 if cap else 16,
+                max_calls=3 if cap or table_only else 16,
             )
         except PromptError as exc:
             if row["grade"] == "Question":
@@ -283,6 +302,9 @@ class RecordedChecks(LinkedChat):
             self.assertIn("Unresolved discrepancy", checks[-1]["evidence"])
             self.assertIsNone(checks[-1]["passed"])
             self.assertEqual(turns[-1]["arithmetic"], "included")
+        elif table_only:
+            self.assertIn("table only", checks[-1]["evidence"])
+            self.assertIs(checks[-1]["passed"], False)
         elif cap:
             self.assertIn("75 whitespace", checks[-1]["evidence"])
             self.assertIs(checks[-1]["passed"], False)
@@ -291,7 +313,9 @@ class RecordedChecks(LinkedChat):
                 [c["verdict"] for c in checks],
                 [e["data"]["verdict"] for e in row["events"] if e["kind"] == "run / check"],
             )
-        self.assertEqual(result, None if cap or disputed else row["first"].get("text"))
+        self.assertEqual(
+            result, None if cap or disputed or table_only else row["first"].get("text")
+        )
         if result is None:
             self.assertFalse(run.artifacts())
         else:
