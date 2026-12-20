@@ -189,3 +189,55 @@ class Rechecks(LinkedChat):
                 verdict = support + ("PASS\n1 FIXED " if repair else "PASS ") + json.dumps(quote)
                 run = self.job(goal, *history, body, verdict)
                 self.assertEqual(bool(run.artifacts()), ok, (body, quote, repair))
+
+    def test_spacing_diagnostic(self):
+        from myrmia.answer_checks import _verdict_problem
+
+        rules = dict(version=3)
+        for evidence in (BASIS.rstrip(), 'CASES "east 32" "west 64"'):
+            for approval in ('PASS "32"', 'PASS\n1 FIXED "32"\n2 DISMISSED "32"'):
+                lines = [evidence, *approval.splitlines()]
+                for gap in range(1, len(lines)):
+                    text = "\n".join(lines[:gap] + [" \t"] + lines[gap:])
+                    self.assertIn("blank", _verdict_problem(text, rules, CLEAR))
+                self.assertIsNone(_verdict_problem("\n" + "\n".join(lines) + "\n  ", rules, CLEAR))
+        self.assertIsNone(_verdict_problem("FAIL check units\n\nthen add", rules, CLEAR))
+        self.assertIn(
+            "Missing approval verdict",
+            _verdict_problem(BASIS + '\nPASS "32"', dict(version=2), CLEAR),
+        )
+
+    def test_recorded_recheck_spacing(self):
+        """Offline controls change only blank lines in the last public reply."""
+        from pathlib import Path
+
+        from tests.test_models import reply
+
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "plans/allocation/recheck-results/observations.json"
+        )
+        records = json.loads(path.read_text(encoding="utf-8"))["records"]
+        cases = [r for r in records if "Missing approval verdict" in r["message"]]
+        self.assertEqual(len(cases), 3)
+        for case in cases:
+            original = [c["public_reply"] for c in case["calls"]]
+            control = original[:-1] + [original[-1].replace("\n\n", "\n")]
+            for replies, passed in ((original, False), (control, True)):
+                with self.subTest(arm=case["arm"], case=case["id"], control=passed):
+                    self.post.reset_mock()
+                    self.post.side_effect = [reply(t) for t in replies]
+                    run = self.client.submit_prompt(
+                        case["prompt"], worker=self.worker, documents=DocumentOptions(context=32768)
+                    ).wait(6)
+                    self.assertEqual(
+                        run.status, "completed" if passed else "failed", run.snapshot()["run"]
+                    )
+                    self.assertEqual(bool(run.artifacts()), passed)
+                    self.assertEqual(self.post.call_count, len(replies))
+                    if not passed:
+                        self.assertIn("blank", run.snapshot()["run"]["error"])
+                    checks = [e for e in sends(run) if e["role"]["kind"] == "verify"]
+                    self.assertEqual(len(checks), 2)
+                    for e in checks:
+                        self.assertIn("no blank lines", str(e["payload"]["messages"]))

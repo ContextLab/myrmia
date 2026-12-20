@@ -34,7 +34,7 @@ _REVIEW = (
     "For an unsupported choice affecting the result without labeled alternatives, write "
     "FAIL ASSUMPTION with missing fact, both outcomes and any other errors. For other errors "
     "write FAIL with a fix. Stop there on failure.\n"
-    "To approve, write one evidence line with a keyword and exactly two space-separated JSON strings, "
+    "To approve, use no blank lines. Line 1 is a keyword and exactly two space-separated JSON strings, "
     "each containing letters. For BASIS quote one continuous source excerpt (2+ words). "
     "Put all other facts inside the distinct explanation (3+ words). Cite only one passage. "
     "Answer quotes must contain letters or digits. Never cut through a number.\n"
@@ -385,6 +385,11 @@ def _verdict_problem(reply, rules, goal):
         ):
             return "Mixed verdict. Give a failure or an approval, never both."
     if lines[0].startswith(("BASIS ", "CASES ")):
+        if rules.get("version") == 3 and any(not line.strip() for line in lines):
+            return (
+                "Invalid approval spacing. Use consecutive lines for evidence, PASS and any "
+                "numbered dispositions with no blank lines."
+            )
         if len(lines) < 2 or not lines[1].startswith("PASS"):
             return (
                 "Missing approval verdict. Give one evidence line then PASS, or FAIL with feedback."

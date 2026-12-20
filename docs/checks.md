@@ -27,7 +27,7 @@ BASIS "once for the full order" "The packing charge applies once to all items to
 PASS "Total 42"
 ```
 
-Use exactly two space-separated JSON strings after `BASIS`. The first must quote one continuous passage of at least two words from an applicable user instruction, user reply or delivered original plain-text source. Discuss other facts inside the second string, a distinct explanation of at least three words. Both strings must include letters. Joining separate quotes with a slash breaks this format. The send event records the source references under `basis_sources`. A scratch note, previous answer or tool suggestion cannot independently supply the premise. Omitted material or transformed views cannot supply a plain-text citation. For scoped reviews under version 2, a bare rate like “$40 per person” cannot justify a separate monetary adjustment. The narrow check covers two prices with the same $, £ or € symbol, a first rate written with “per” and a second price in a later sentence without its own rate marker. Quote the words that settle the adjustment. The check can miss irrelevant longer quotes or reject an excerpt if the second price is incidental.
+Use exactly two space-separated JSON strings after `BASIS`. The first must quote one continuous passage of at least two words from an applicable user instruction, user reply or delivered original plain-text source. Discuss other facts inside the second string, a distinct explanation of at least three words. Both strings must include letters. Joining separate quotes with a slash breaks this format. The send event records the source references under `basis_sources`. A scratch note, previous answer or tool suggestion cannot independently supply the premise. Omitted material or transformed views cannot supply a plain-text citation. For scoped reviews under versions 2 and 3, a bare rate like “$40 per person” cannot justify a separate monetary adjustment. The narrow check covers two prices with the same $, £ or € symbol, a first rate written with “per” and a second price in a later sentence without its own rate marker. Quote the words that settle the adjustment. The check can miss irrelevant longer quotes or reject an excerpt if the second price is incidental.
 
 When the answer can include alternatives, the checker can instead quote two distinct conditional outcomes from the answer, each with one number and a label.
 
@@ -36,9 +36,19 @@ CASES "42 if shared" "48 if separate"
 PASS "42 if shared"
 ```
 
-If the result is wrong, send `FAIL` and a fix. An unresolved assumption that changes the result calls for `FAIL ASSUMPTION` with the missing fact, differing outcomes and other errors. If the request already resolves the choice, an unsupported alternative is itself a reason to reject the answer. Empty failures and failures mixed with approval lines in version 2 stop without a verdict or automatic repair. The original reply remains in the submission trace.
+If the result is wrong, send `FAIL` and a fix. An unresolved assumption that changes the result calls for `FAIL ASSUMPTION` with the missing fact, differing outcomes and other errors. If the request already resolves the choice, an unsupported alternative is itself a reason to reject the answer. Empty failures and failures mixed with approval lines in versions 2 and 3 stop without a verdict or automatic repair. The original reply remains in the submission trace.
 
-On a repair, keep the evidence line and use the numbered PASS form below in place of the single PASS line. The objections refer to earlier drafts. A valid objection that is now resolved is `FIXED`. Use `DISMISSED` only if the advice was mistaken at the time. End each numbered line at the closing quote. Extra commentary invalidates the approval. The ordinary FAIL rules still apply. Missing or malformed approval evidence stops publication. Older receipts use their recorded rules. These checks establish that words were supplied and outcomes differ numerically. **They cannot establish that a source resolves the right issue or that the calculation is correct.** An exact but irrelevant quote may pass. Specialized reviews and scripted responders retain their existing protocols.
+Use consecutive lines with no blank lines between them. In version 3, an internal blank line in a `BASIS` or `CASES` approval gives an “Invalid approval spacing” error. The answer remains unpublished.
+
+On a scoped repair, keep the evidence line and use the numbered PASS form below in place of the single PASS line. For example
+
+```text
+BASIS "once for the full order" "The packing charge applies once to all items together."
+PASS
+1 FIXED "Total 42"
+```
+
+The objections refer to earlier drafts. A valid objection that is now resolved is `FIXED`. Use `DISMISSED` only if the advice was mistaken at the time. End each numbered line at the closing quote. Extra commentary invalidates the approval. The ordinary FAIL rules still apply. Missing or malformed approval evidence stops publication. Older receipts use their recorded rules. These checks establish that words were supplied and outcomes differ numerically. **They cannot establish that a source resolves the right issue or that the calculation is correct.** An exact but irrelevant quote may pass. Specialized reviews and scripted responders retain their existing protocols.
 
 ### Evidence in a recheck
 
@@ -52,7 +62,7 @@ For version 3 scoped approvals and numbered dispositions, quote a current answer
 
 For a linked chat answer in `response.txt` without a dedicated document window, the checker is asked to try another plausible interpretation of labels, units or scope. When a missing fact changes a required result and the user has not authorized assumptions, the answer should show alternatives or ask for clarification. Even an explicit guess can be wrong. The checker should return `FAIL ASSUMPTION` with the missing fact, both outcomes and any other errors. This instruction cannot ensure the model notices ambiguity. An approval can still quote an unsupported answer exactly. Every failed rubric review counts, including an ordinary `FAIL`. After a repair Myrmia gives the checker all failed reviews for the same task and current inputs. The checker must compare each one with the request, sources and new answer. Old advice can be wrong.
 
-A positive recheck starts with a line containing only `PASS`. Give one numbered line per earlier failed review, in order. Use `FIXED` for a resolved review and `DISMISSED` for advice disproved by the evidence. Each line needs an exact excerpt of the current answer encoded as one JSON string. For example, after two failed reviews a checker might return
+For an unscoped recheck, an approval starts with a line containing only `PASS`. A scoped approval requires a `BASIS` or `CASES` line immediately before that `PASS` line. Give one numbered line per earlier failed review, in order. Use `FIXED` for a resolved review and `DISMISSED` for advice disproved by the evidence. Each line needs an exact excerpt of the current answer encoded as one JSON string. For example, after two failed reviews an unscoped checker might return
 
 ```text
 PASS

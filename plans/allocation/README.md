@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+The [recheck study](recheck-results/README.md) tests [giving the checker the earlier draft](rechecks.md). Both candidate rechecks saw the mistake and recognized the correction. Both failed on blank lines. Compare the [same purchase on two builds](recheck-results/clock02.html).
+
 The [independent checker study](independent-results/README.md) tested [withholding optional planner suggestions](independent-review.md) from scoped final reviews. The candidate lost two correct drafts to malformed approvals. See the [full repair sequence](independent-results/clock03.html).
 
 The [whole-answer study](answer-results/README.md) compares two builds on four matched requests under the [reviewed plan](answer-checks.md). Each delivered one fully supported answer. Follow the [file example](answer-results/clock04.html) from user prompt to correct draft and failed verification.
