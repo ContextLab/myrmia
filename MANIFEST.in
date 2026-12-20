@@ -32,3 +32,4 @@ include plans/allocation/verification-pilot/protocol.txt
 include plans/allocation/support-results/protocol.txt
 include plans/allocation/linked-repeat/protocol.txt plans/allocation/linked-fresh/protocol.txt
 include plans/allocation/verdict-repeat/protocol.txt plans/allocation/verdict-fresh/protocol.txt
+include plans/allocation/result-repeat/protocol.txt plans/allocation/result-followup/protocol.txt plans/allocation/result-new/protocol.txt

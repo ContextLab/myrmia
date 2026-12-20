@@ -4,7 +4,7 @@ import json
 
 from playwright.sync_api import sync_playwright
 
-from pilot_report import ROOT, arguments
+from pilot_report import ROOT, arguments, NO_REPLY
 from observe import read
 
 OUT = ROOT.parent / arguments(__doc__).parse_args().study
@@ -47,7 +47,9 @@ with sync_playwright() as tools:
                 assert page.locator(".turn pre").all_text_contents() == [
                     m["content"] for m in call["payload"]["messages"]
                 ]
-                assert page.locator("#reply").text_content() == call["reply"]
+                assert page.locator("#reply").text_content() == (
+                    NO_REPLY if call["reply"] is None else call["reply"]
+                )
                 if call.get("check"):
                     d = page.locator("section details").filter(has_text="Recorded decision ·").first
                     assert json.loads(d.locator("pre").text_content()) == call["check"]

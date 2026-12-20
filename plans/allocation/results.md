@@ -2,6 +2,24 @@
 
 **Quick review.** Check what the user actually wants computed. For example, maximum possible production for each material does not tell us what remains after a common run. Show the reviewer the alternative calculation, require evidence for separate consumption and check explicit table-only requests. Let a reviewer give one complete approval in one line. Keep every evidence requirement. Test both incorrect approvals and correct work lost before delivery. Keep resource allocation on hold.
 
+## Results after implementation
+
+**Four of eight repeats succeeded, previously one. Two of four new requests succeeded.** Across 12 requests there were six correct returns, one question and five other errors. No incorrect final answer was returned under the frozen grading keys. One accepted answer included a visible self-correction. The numbers are descriptive. The tasks are few, drafts changed between runs and planning timeouts affected the comparison.
+
+| Study | Prior correct | Current correct | Inspect |
+| --- | ---: | ---: | --- |
+| [First repeats](result-repeat/README.md) | 0/4 | 2/4 | [Repaired inventory](result-repeat/index.html#4/3) |
+| [Second repeats](result-followup/README.md) | 1/4 | 2/4 | [Approved discount](result-followup/index.html#1/3) |
+| [New requests](result-new/README.md) | Unpaired | 2/4 | [Lost independent-use table](result-new/index.html#2/3) |
+
+The two old inventory errors were corrected during one live repair. The revised invoice needed no repair. Three correct drafts were withheld across all groups. Two tables separated the source label from the requested total with another number, and one checker cited only one group's schedule. The next verification problem is preserving the relationship between labels, quantities and sources when they appear in separate places.
+
+Two of the 39 sends timed out at planning. One request continued, one stopped. The records show why in the [workshop comparison](result-followup/README.md#where-delivery-succeeded-and-failed). For the 37 replies with recorded usage there were 25,452 input and 13,455 generated tokens. Total usage is unknown. First outcomes took about 31.4 minutes plus 3.6 minutes of server startup. No inference fees. The same local file was used throughout. See the [method](result-repeat/README.md#shared-method) for the model identity caveat.
+
+Offline review after the live runs found that a decimal point could split a denial and a hyphenated negative could be missed. A follow-up fix checks both in the source text. The twelve saved sequences replayed with the same outcomes. The live pages describe the earlier frozen build.
+
+The [frozen plan](result-repeat/protocol.txt) preserves the original evaluation design before these results were added.
+
 ## Evidence and scope
 
 On the [eight recent requests](verdict-repeat/README.md), the [inventory review](verdict-repeat/index.html#4/3) cited a stock count to justify unrelated capacities. The [invoice reviewer](verdict-fresh/index.html#1/3) reconciled prices correctly but approved extra prose. The reviewers of the [shuttle](verdict-repeat/index.html#2/3), [workshop](verdict-fresh/index.html#2/3) and [lunches](verdict-fresh/index.html#3/3) lost correct drafts through missing or extra evidence records. The last error reported a missing verdict when PASS actually appeared later. A [conflict](verdict-repeat/index.html#3/3) triggered valid criticism but left the user to supply a decision. All calls ended normally. These failures need distinct checks.

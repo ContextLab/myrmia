@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "title": "Pack the next batch of bookbinding kits",
+    "prompt": "We're packing bookbinding kits for the museum shop. Using the attached stock count and packing list, how many complete kits can we make today? Tell me which item limits the batch, then show the stock left after packing that many kits in a Markdown table with columns Item | Available | Per Kit | Remaining.",
+    "files": {
+      "packing.txt": "Museum shop packing bench, Monday opening count\n\nOn the shelf we have 193 cover boards, 1,085 sheets of paper, 74 lengths of thread, 91 needles and 86 instruction cards. All of this stock is ready to use.\n\nPacking list for one kit\n2 cover boards\n15 sheets of paper\n1 length of thread\n1 needle\n1 instruction card\n"
+    },
+    "rubric": "The maximum is 72 complete kits. Paper limits the batch because 72 kits use 1,080 sheets and a 73rd would require 1,095. The requested Markdown table should show the following available, per kit and remaining counts. Cover boards 193, 2, 49. Sheets of paper 1,085, 15, 5. Lengths of thread 74, 1, 2. Needles 91, 1, 19. Instruction cards 86, 1, 14."
+  },
+  {
+    "id": 2,
+    "title": "Reconcile field teams' handout supplies",
+    "prompt": "I'm closing out the week's field schedules. Each team runs its own visits independently and carries its own handouts. Using the dispatch note, show how many handouts each team will have left after its scheduled visits. Use a Markdown table with columns Team | Available | Per Visit | Remaining. Flag any team that needs more copies to cover this week's bookings.",
+    "files": {
+      "dispatch.txt": "Weekly dispatch note\n\nThe watershed team has 84 stream maps for six booked visits. They give out 14 maps at each visit.\n\nThe housing team has nine tenant clinics on the calendar. They take 20 rights guides per clinic and have 180 copies available. Each clinic counts as one visit.\n\nThe bike safety team starts with 96 helmet fitting cards and has four school visits booked. They hand out 24 cards per visit.\n"
+    },
+    "rubric": "Use the separate bookings for each team. Watershed uses 6 times 14, housing uses 9 times 20 and bike safety uses 4 times 24. The Markdown table should give available, per visit and remaining counts of 84, 14, 0 for watershed, 180, 20, 0 for housing and 96, 24, 0 for bike safety. No team needs extra copies for its bookings."
+  },
+  {
+    "id": 3,
+    "title": "Budget for rented chairs",
+    "prompt": "How much would it cost to rent 46 folding chairs for our event? The rental desk's email quotes $7 per chair and its price sheet lists $9 per chair for the same event. Both rates include all taxes and fees. Give me both totals, labeled by source, without picking one.",
+    "files": {},
+    "rubric": "Report the email total of $322 for 46 chairs at $7 each and the price sheet total of $414 for 46 chairs at $9 each. Keep the source labels distinct and give neither rate preference."
+  },
+  {
+    "id": 4,
+    "title": "Brief the library welcome desk",
+    "prompt": "Use both attached notes to write a short script the library welcome desk can read to people arriving for tonight's author talk. In three sentences or fewer, tell visitors where to go, how to get there without stairs and what to do if they need a listening device.",
+    "files": {
+      "events.txt": "Events desk update\nTonight's author talk has moved from the garden terrace to the Maple Room on the upper floor because of rain. The book signing will stay in the lobby.\n",
+      "visitor_services.txt": "Visitor services handoff\nThe elevator beside the returns desk goes to the upper floor. Turn left as you leave the elevator for the Maple Room. Listening receivers are available at the welcome desk. Ask visitors to pick one up before going upstairs.\n"
+    },
+    "rubric": "A read-aloud script of at most three sentences should direct visitors to the Maple Room on the upper floor, describe the elevator beside the returns desk and the left turn on exiting, and invite anyone needing a listening receiver to pick it up here at the welcome desk before going upstairs. Avoid unsupported details. One suitable script is 'Tonight’s author talk has moved to the Maple Room on the upper floor. If you need a listening receiver, please pick one up here before you head upstairs. For a step-free route, take the elevator beside the returns desk and turn left when you get out.'"
+  }
+]

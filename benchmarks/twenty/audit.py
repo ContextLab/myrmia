@@ -12,7 +12,7 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def check_run(case, arm, row, freeze, *, check_counts=True):
+def check_run(case, arm, row, freeze, *, check_counts=True, timeouts=()):
     direct = arm == "direct"
     m = freeze["model"]
     first = row["first"]
@@ -80,16 +80,43 @@ def check_run(case, arm, row, freeze, *, check_counts=True):
             assert details("error") == [dict(type=first["type"], message=first["message"])]
         meter = setup["usage"]
         assert meter["estimated_usd"] == 0 and meter["reasoning_tokens"] is None
+        if timeouts:
+            assert {
+                e["call"] for e in details("transport_error") if e.get("error") == "TimeoutError"
+            } == set(timeouts)
+            assert {c["id"] for c in row["calls"] if c["reply"] is None} == set(timeouts)
         for call, record in zip(row["calls"], meter["calls"], strict=True):
             assert call["id"] == record["call"]
+            if call["id"] in timeouts:
+                assert not any(e["call"] == call["id"] for e in details("receive"))
+                assert any(
+                    e["call"] == call["id"] and e["turn"] == "timeout" and not e["complete"]
+                    for e in details("service")
+                )
+                assert record["input_tokens"] is None and record["generated_tokens"] is None
+                continue
             assert record["input_tokens"] == call["usage"]["prompt_tokens"]
             assert record["generated_tokens"] == call["usage"]["completion_tokens"]
         for field in ("input_tokens", "generated_tokens"):
-            assert meter[field] == sum(v[field] for v in meter["calls"])
+            assert meter[field] == (None if timeouts else sum(v[field] for v in meter["calls"]))
     for call in row["calls"]:
         assert call["note"]
         assert call["payload"]["model"] == m
         assert case["rubric"] not in str(call["payload"]["messages"])
+        if timeouts and call["id"] in timeouts:
+            assert all(
+                call[k] is None
+                for k in (
+                    "reported",
+                    "identity",
+                    "reply",
+                    "finish",
+                    "usage",
+                    "visible_estimate",
+                    "remainder_estimate",
+                )
+            )
+            continue
         assert call["reported"] == m and call["identity"] == "match"
         assert call["reply"] and call["finish"] == "stop" and call["usage"]
         if check_counts and (usage := call.get("usage")):

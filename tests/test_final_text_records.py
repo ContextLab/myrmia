@@ -207,6 +207,15 @@ class RecordedChecks(LinkedChat):
     def test_verdict_fresh(self):
         self.check_previous("verdict-fresh")
 
+    def test_result_repeat(self):
+        self.check_verdict_study("result-repeat")
+
+    def test_result_followup(self):
+        self.check_verdict_study("result-followup")
+
+    def test_result_new(self):
+        self.check_verdict_study("result-new")
+
     def check_previous(self, name):
         with patch("myrmia.final_text.CURRENT", 2):
             cases, worker, model = self.check_verdict_study(name)
@@ -231,6 +240,9 @@ class RecordedChecks(LinkedChat):
                     [t.get("basis_sources") for t in turns],
                     [c["basis"] for c in case["run"]["calls"]],
                 )
+                if case["run"]["setup"]["run"] is None:
+                    self.assertIsNone(self.client.submissions()[0]["run_id"])
+                    continue
                 run = self.client.run(self.client.submissions()[0]["run_id"])
                 self.assertEqual(
                     [
@@ -267,7 +279,10 @@ class RecordedChecks(LinkedChat):
         calls = row["calls"]
         self.post.reset_mock()
         self.post.side_effect = [
-            dict(reply(c["reply"], finish=c["finish"]), model=model) for c in calls
+            TimeoutError("Operation stopped before the protected remainder")
+            if c["reply"] is None
+            else dict(reply(c["reply"], finish=c["finish"]), model=model)
+            for c in calls
         ]
         # End at the recorded approval. No model response exists for a new repair.
         cap = case["id"] == 19
@@ -288,15 +303,34 @@ class RecordedChecks(LinkedChat):
                     str(exc).split(marker)[-1], row["first"]["message"].split(marker)[-1]
                 )
             result = None
-        run = self.client.run(self.client.submissions()[0]["run_id"])
-        events = run.submission_trace()["events"]
+        except ValueError as exc:
+            self.assertEqual(row["first"]["type"], "ValueError")
+            self.assertEqual(str(exc), row["first"]["message"])
+            result = None
+        sub = self.client.submissions()[0]
+        run = self.client.run(sub["run_id"]) if sub["run_id"] else None
+        events = self.client.trace(sub["id"])["events"]
         turns = [e["data"] for e in events if e["kind"] == "send"]
         self.assertEqual([t["role"]["kind"] for t in turns], [c["role"] for c in calls])
         self.assertEqual(self.post.call_count, len(calls))
         self.assertEqual(
             [e["data"]["content"] for e in events if e["kind"] == "receive"],
-            [c["reply"] for c in calls],
+            [c["reply"] for c in calls if c["reply"] is not None],
         )
+        self.assertEqual(
+            [
+                e["data"]["call"]
+                for e in events
+                if e["kind"] == "transport_error" and e["data"].get("error") == "TimeoutError"
+            ],
+            [t["call"] for t, c in zip(turns, calls, strict=True) if c["reply"] is None],
+        )
+        if run is None:
+            self.assertIsNone(row["setup"]["run"])
+            self.assertIsNone(result)
+            self.assertEqual([t["payload"] for t in turns], [c["payload"] for c in calls])
+            self.assertEqual(self.client.trace(sub["id"])["status"], row["setup"]["status"])
+            return turns
         checks = [e["detail"] for e in run.events() if e["type"] == "check"]
         if disputed:
             self.assertIn("Unresolved discrepancy", checks[-1]["evidence"])

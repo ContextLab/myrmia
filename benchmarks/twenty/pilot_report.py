@@ -16,7 +16,18 @@ STUDIES = {
     "linked-fresh": "3d1b29ea4167ed2d98f90054492a26bd9f5d8dd350fc7abe5b8857afafee951e",
     "verdict-repeat": "c17d3b202c90983ad93235e9b3be79c78a989577d2c079db58a283f8affa7329",
     "verdict-fresh": "6e1949ca16bb112406f1831d25fced085a8a410f01e3afe9c68112030e856cc1",
+    "result-repeat": "4973f315c02710fcab7a72eda06412ff034a2bce8ad0162da07c0c23bf47b7b9",
+    "result-followup": "53d0100a1ba486b3f3b0830eaf2fe4e50f2266a4b2e91461f21609d35a348059",
+    "result-new": "7fb71274f712e780895be2a750673d94d345858282b3d6607fd30ebad0b72d07",
 }
+
+
+# Pin each missing reply to a specific observed transport event.
+TIMEOUTS = {
+    ("result-followup", 2): ("3c4af0ecf09d4f26bf15c6a26d10ebb9",),
+    ("result-repeat", 1): ("bfa42758b4714345b6acf0b463659f8c",),
+}
+NO_REPLY = "No public reply. The call timed out."
 
 
 def arguments(description):
@@ -33,10 +44,17 @@ def page(data, out):
         "linked-fresh": "Clarification and calculations · fresh",
         "verdict-repeat": "Table checks and verdicts · repeat",
         "verdict-fresh": "Table checks and verdicts · fresh",
+        "result-repeat": "Checking the requested result · first repeat",
+        "result-followup": "Checking the requested result · second repeat",
+        "result-new": "Checking the requested result · new requests",
     }
     if label := labels.get(out.name):
         template = template.replace("VERIFICATION PILOT", label.upper()).replace(
             "Four verification trials", label
+        )
+    if any(name == out.name for name, _ in TIMEOUTS):
+        template = template.replace("+call.finish);", "+(call.finish??'timeout'));").replace(
+            "show(panel,call.reply)", f"show(panel,call.reply??'{NO_REPLY}')"
         )
     return template.replace("__RECORDS__", compact(data).replace("<", r"\u003c"))
 
@@ -73,10 +91,19 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
-    if out.name.startswith(("linked-", "verdict-")):
+    if out.name.startswith(("linked-", "verdict-", "result-")):
         assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
-        if out.name in ("linked-repeat", "verdict-repeat"):
+        if out.name.endswith("-repeat"):
             assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
+        if out.name == "result-followup":
+            assert digest(out.parent / "verdict-fresh/cases.json") == hashes["cases.json"]
+    if out.name.startswith("result-"):
+        earliest = read(out.parent / "result-repeat/freeze.json")
+        assert freeze["builds"] == earliest["builds"]
+        assert freeze["installed_sources"] == earliest["installed_sources"]
+        assert hashes["protocol.md"] == earliest["hashes"]["protocol.md"]
+        assert freeze["options"] == earliest["options"]
+        assert freeze["model"] == earliest["model"]
     assert sha(freeze["builds"]["candidate"] + "\n") == hashes["candidate/revision"]
     inputs = read(out / "cases.json")
     requests = [{k: r[k] for k in ("id", "prompt", "files")} for r in inputs]
@@ -91,12 +118,14 @@ def audit(out):
         setup = row["setup"]
         assert setup["group"] == block["group"] and setup["started"] >= previous
         previous = setup["started"] + row["first"]["seconds"]
-        check_run(c, "candidate", row, freeze)
+        check_run(c, "candidate", row, freeze, timeouts=TIMEOUTS.get((out.name, c["id"]), ()))
         calls = row["calls"]
         for call in calls:
+            totals.update(sends=1, messages=len(call["payload"]["messages"]))
+            if call["usage"] is None:
+                totals.update(timeouts=1)
+                continue
             totals.update(
-                sends=1,
-                messages=len(call["payload"]["messages"]),
                 generated=call["usage"]["completion_tokens"],
                 inputs=call["usage"]["prompt_tokens"],
                 public_estimate=call["visible_estimate"],
