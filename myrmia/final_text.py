@@ -33,7 +33,7 @@ _MULTIPLE = re.compile(
 )
 
 
-CURRENT = 3
+CURRENT = 4
 _TABLE_END = re.compile(
     r"(?:^|[.!?]\s+)(?:please )?(?:(?:give|return|provide|output) )?"
     r"(?:just|only) (?:the|a) (?:markdown )?table(?:,? please)?[.!]?$",
@@ -73,7 +73,7 @@ def policy(sources, *, version=None):
         version = CURRENT
     result = {"version": version}
     if len(sources) == 1 and sources[0][0] == "goal":
-        if version == 3 and _table_only(sources[0][1].strip()):
+        if version in (3, 4) and _table_only(sources[0][1].strip()):
             result["table_only"] = True
         match = _CAP.fullmatch(sources[0][1].strip())
         if match:

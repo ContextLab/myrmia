@@ -47,7 +47,7 @@ def _table(body):
         return headers, rows[2:]
 
 
-def finding(body, *, modern=False):
+def finding(body, *, modern=False, links=False):
     """Return at most one conditional check, with no arbitrary text from cells."""
     if not (table := _table(body)):
         return None
@@ -101,8 +101,9 @@ def finding(body, *, modern=False):
                 discrepancy = (
                     f"{first[1]}, {equation_of_difference}. Separate maxima. "
                     f"If one common maximum ({shared}), row {i} needs {a}-{shared}*{b}={a - shared * b} left, not {c}. "
-                    "Check actual use. Separate counts need an explicit independent schedule or both counts with units."
                 )
+                if not links:
+                    discrepancy += "Check actual use. Separate counts need an explicit independent schedule or both counts with units."
                 break
     return prefix + discrepancy, rule
 
@@ -112,11 +113,24 @@ def observation(body):
         return result[0]
 
 
-def requirement(body, *, scoped, repair, modern=False):
-    if not (result := finding(body, modern=modern)):
+def requirement(body, *, scoped, repair, modern=False, links=False):
+    if not (result := finding(body, modern=modern, links=links)):
         return None
     hint, rule = result
     numbers = rule["numbers"]
+    if links and "separate_maxima" in rule:
+        order = (
+            ("BASIS or CASES, " if scoped else "") + "PASS, dispositions"
+            if repair
+            else ("BASIS or CASES plus answer quote" if scoped else '"answer excerpt"')
+        )
+        start = "" if repair else "PASS "
+        return rule, hint + (
+            'Cite explicit independence or use ["booking","booking"] as source. Quote both full sentences in row order (named team is booked or scheduled for N units).'
+            f'\nIf wrong FAIL. Else {start}EXCEPTION "source (2+ words)" "justify both {numbers[0]} and {numbers[1]} (3+ words)"'
+            + ("\nThen " if repair else " ")
+            + order
+        )
     if modern and not repair:
         after = "before BASIS or CASES" if scoped else "before the answer quote"
         hint += (

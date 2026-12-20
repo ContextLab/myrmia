@@ -208,13 +208,33 @@ class RecordedChecks(LinkedChat):
         self.check_previous("verdict-fresh")
 
     def test_result_repeat(self):
-        self.check_verdict_study("result-repeat")
+        self.check_result_study("result-repeat")
 
     def test_result_followup(self):
-        self.check_verdict_study("result-followup")
+        self.check_result_study("result-followup")
 
     def test_result_new(self):
-        self.check_verdict_study("result-new")
+        self.check_result_study("result-new")
+
+    def test_current_repeat(self):
+        self.check_current("result-repeat")
+
+    def test_current_followup(self):
+        self.check_current("result-followup")
+
+    def test_current_new(self):
+        self.check_current("result-new")
+
+    def check_result_study(self, name):
+        with patch("myrmia.final_text.CURRENT", 3):
+            self.check_verdict_study(name)
+
+    def check_current(self, name):
+        # Keep planner service history separate from the historical replays.
+        cases, worker, model = self.study(name)
+        for case in cases:
+            with self.subTest(case=case["id"], current=True):
+                self.replay(case, None, worker, model)
 
     def check_previous(self, name):
         with patch("myrmia.final_text.CURRENT", 2):

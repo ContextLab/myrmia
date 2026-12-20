@@ -218,13 +218,18 @@ import sys,os
 from myrmia import Client
 from tests.test_models import reply
 from tests.test_resolution import GOAL, TABLE
+from tests.test_evidence_links import PAIR,ARTS,BOOKS,STOCK
+if sys.argv[2].startswith("PASS EXCEPTION ["):
+    GOAL, TABLE=ARTS+" "+BOOKS,STOCK
 c=Client(sys.argv[1])
 wid=c.add_worker("local",endpoint="http://127.0.0.1:18623/v1")
 c._controller._finish_check=lambda *args,**kwargs: os._exit(43)
 with patch.object(c._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply(TABLE),reply(sys.argv[2])]):
     c.submit_prompt(GOAL,worker=wid,plan=False,max_calls=2).wait(6)
 """
-        for prefix in (EXCEPTION, "PASS " + EXCEPTION.strip(), ""):
+        from tests.test_evidence_links import PAIR, links
+
+        for prefix in (EXCEPTION, "PASS " + EXCEPTION.strip(), "", "PASS " + PAIR):
             with tempfile.TemporaryDirectory() as d:
                 raw = prefix + (' "Team"' if prefix.startswith("PASS") else 'PASS "Team"')
                 result = subprocess.run([sys.executable, "-c", script, d, raw], timeout=18)
@@ -237,6 +242,7 @@ with patch.object(c._store,"transport_slot",return_value=nullcontext()),patch("m
                     self.assertEqual(sends(run)[-1]["arithmetic"], "included")
                     checks = [e["detail"] for e in run.events() if e["type"] == "check"]
                     self.assertEqual(len(checks), 1)
+                    self.assertEqual(len(links(run)), int(prefix == "PASS " + PAIR))
                     if prefix:
                         self.assertEqual(checks[0]["evidence"], raw)
                     else:

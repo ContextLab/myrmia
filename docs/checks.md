@@ -24,7 +24,7 @@ This helper looks for one pipe-delimited table with matching English headings an
 
 ### When a discrepancy needs an explanation
 
-If every row uses its own maximum and those counts differ, Myrmia also shows the reviewer a conditional calculation. It takes the smallest capacity and recomputes a remaining balance at that common count. The requested count may be different. For example, a user may have specified separate schedules. Under delivery version 3 the reviewer must then quote a source indicating separate use or both counts with their activity units. A bare stock figure cannot excuse inconsistent production counts. This English text check can miss valid paraphrases or accept irrelevant matches. It excludes clipped sentences from partial file reads for this check.
+If every row uses its own maximum and those counts differ, Myrmia also shows the reviewer a conditional calculation. It takes the smallest capacity and recomputes a remaining balance at that common count. The requested count may be different. For example, a user may have specified separate schedules. Under delivery versions 3 and 4 the reviewer must then quote a source indicating separate use or both counts with their activity units. A bare stock figure cannot excuse inconsistent production counts. This English text check can miss valid paraphrases or accept irrelevant matches. It excludes clipped sentences from partial file reads for this check.
 
 New flagged reviews record a versioned `resolution` in the review contract. If a row is wrong or unsupported, respond with `FAIL` and a correction. When the source justifies the apparent mismatch, include `EXCEPTION` and both evidence fields. For example, suppose a table lists a subtotal of 40 for three items at 20 each. The source explicitly says “apply a credit of twenty” and the answer includes the exact text “3 | 20 | 40”.
 
@@ -34,7 +34,15 @@ PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." "3 | 20
 
 Use two JSON strings immediately after EXCEPTION. Quote a continuous passage of at least two words from an applicable original instruction, user clarification or delivered plain text source. Then explain the difference in at least three words, including both flagged integers exactly as shown. Use plain digits for each complete value. Both strings must contain letters. Keep each record on one physical line. Escape any embedded newline as `\n`. A short exact excerpt is usually simpler.
 
-Delivery version 3 accepts this one-line form for initial approvals. If the quantity scope rule also applies, insert BASIS or CASES and its two evidence fields after the explanation and before the final answer quote. For example, `PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." BASIS "once per order" "One credit covers the order." "3 | 20 | 40"` requires both source excerpts.
+Delivery versions 3 and 4 accept this one-line form for initial approvals. If the quantity scope rule also applies, insert BASIS or CASES and its two evidence fields after the explanation and before the final answer quote. For example, `PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." BASIS "once per order" "One credit covers the order." "3 | 20 | 40"` requires both source excerpts.
+
+For separate maxima, version 4 also accepts two booking sentences in place of the source string. Prefer an explicit rule establishing independence when available. Otherwise give a JSON array of two exact quotes in the order of the flagged rows. The first and second differing counts can come from rows 1 and 3, for example. The quotes can come from separate files.
+
+```text
+PASS EXCEPTION ["The Arts team is booked for 4 sessions.","The Books team is scheduled for 8 sessions."] "Bookings justify 4 and 8 sessions." "Team"
+```
+
+This form requires distinct simple English labels under Team or Group in the first column and explicit bookings with the corresponding counts and units. It can miss other wording, pronouns and numbers written as words. Only original instructions and delivered original text qualify. The reviewer must still check relevance, conflicting sources and every other row.
 
 The earlier format remains supported. It begins with the EXCEPTION line and its two fields. Keep this format on rechecks.
 
@@ -49,7 +57,7 @@ A missing resolution or a warning that did not fit the final review send prevent
 
 ## Whole answers and quantity scope
 
-A goal asking for a Markdown table and ending with a stand-alone instruction such as “Just the table, please.” can set `table_only` in delivery version 3. If a recognizable single pipe table has prose before or after it, Myrmia requests a correction even after a positive review. This check covers a narrow set of English instructions. Other instructions, examples, guidance and ambiguous boundaries can disable it. It does not validate cell contents or establish that the output is a table.
+A goal asking for a Markdown table and ending with a stand-alone instruction such as “Just the table, please.” can set `table_only` in delivery versions 3 and 4. If a recognizable single pipe table has prose before or after it, Myrmia requests a correction even after a positive review. This check covers a narrow set of English instructions. Other instructions, examples, guidance and ambiguous boundaries can disable it. It does not validate cell contents or establish that the output is a table.
 
 For ordinary linked chat reviews of a final `response.txt`, Myrmia can check the complete saved text after the checker responds. A positive verdict or numbered repair disposition cannot override a recognized format error. For instance, if you ask “Give just the number.”, the digits in `**12**` match a quote, but the Markdown still fails. The candidate remains available. A failed format check can trigger a repair only within the run's existing limits.
 
@@ -59,13 +67,23 @@ A narrower check applies to quantitative prompts with multiple digit quantities,
 
 On the automatic text route Myrmia now keeps optional planner instructions and proposed checks out of the final chat writer, repair and checker prompts. An omitted block is recorded in `owner_context` as `independent_text` or `scoped_review`. The original brief, user requirements, guidance and source evidence still apply. Shared notes and child results can carry assumptions, and an independent prompt can still reach the wrong conclusion.
 
-For initial quantity approvals under delivery version 3, use one complete line. Give one evidence type with its two fields and a final exact answer quote. For example
+For initial quantity approvals under delivery versions 3 and 4, use one complete line. Give one evidence type with its two fields and a final exact answer quote. For example
 
 ```text
 PASS BASIS "once for the full order" "The packing charge applies once to all items together." "Total 42"
 ```
 
-For two open alternatives use a line like `PASS CASES "42 if shared" "48 if separate" "42 if shared"`. Each labeled outcome must be one continuous answer excerpt with a single value. Some valid calculations lack suitable excerpts. The checker cannot invent labels or omit fields. A malformed approval stops publication. The trace preserves the original reply.
+For two open alternatives use a line like `PASS CASES "42 if shared" "48 if separate" "42 if shared"`. In prose, each labeled outcome must be one continuous answer excerpt with a single value. Some valid calculations lack suitable excerpts. The checker cannot invent labels or omit fields. A malformed approval stops publication. The trace preserves the original reply.
+
+In delivery version 4 a checker can quote both entire data rows from one simple Markdown table. For example
+
+```text
+PASS CASES "| Email | $7 | **$322** |" "| Flyer | $9 | **$414** |" "Email"
+```
+
+The table must have two data rows with distinct labels first and different comparable results last. It can include other quantities in between. Use explicit headers such as Source, Rate, Total and preserve pipes and emphasis. A label and rate alone cannot stand in for the row. This checks attribution and format. The reviewer still decides whether those totals are correct and supported.
+
+After a successful judgment using either new form, the submission trace includes a `review_links` event. It identifies answer lines (counting from one) or compared data rows and original UTF-8 byte ranges (from zero, end excluded). Check the separate publication event to see whether the user received an artifact.
 
 The older format also works. Prepend a separate EXCEPTION line when required above.
 

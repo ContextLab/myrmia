@@ -4,7 +4,7 @@ import json
 import re
 
 
-def approval(text, *, scoped, disputed, cases):
+def approval(text, *, scoped, disputed, cases, schedules=False):
     """Only change the framing. All fields still go through the normal checks."""
     raw = (text or "").strip()
     if not re.match(r"^PASS (?:BASIS|CASES|EXCEPTION)\b", raw):
@@ -18,9 +18,9 @@ def approval(text, *, scoped, disputed, cases):
     rest = raw[5:]
     lines = []
 
-    def quoted():
+    def quoted(array=False):
         nonlocal rest
-        if not rest.startswith('"'):
+        if not rest.startswith('"') and not (array and rest.startswith("[")):
             raise ValueError
         _, end = decoder.raw_decode(rest)
         value = rest[:end]
@@ -38,7 +38,7 @@ def approval(text, *, scoped, disputed, cases):
         name, _, rest = rest.partition(" ")
         if name not in allowed:
             raise ValueError
-        first = quoted()
+        first = quoted(schedules and name == "EXCEPTION")
         space()
         second = quoted()
         space()
@@ -50,7 +50,7 @@ def approval(text, *, scoped, disputed, cases):
         if scoped:
             pair({"BASIS", "CASES"} if cases else {"BASIS"})
         lines.append("PASS " + quoted())
-    except ValueError:
+    except (ValueError, RecursionError):
         return None, problem
     if rest:
         return None, problem

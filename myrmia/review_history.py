@@ -103,7 +103,8 @@ def bind(session, task, review, rules, body):
             body,
             scoped=rules["scope"],
             repair=bool(items),
-            modern=rules["delivery"]["version"] == 3,
+            modern=rules["delivery"]["version"] in (3, 4),
+            links=rules["delivery"]["version"] == 4,
         )
     ):
         binding["resolution"], context["arithmetic"] = requirement
@@ -214,7 +215,7 @@ def settle(session, task, review, body, text, verdict):
         if (
             not isinstance(policy, dict)
             or type(policy.get("version")) is not int
-            or policy["version"] not in (1, 2, 3)
+            or policy["version"] not in (1, 2, 3, 4)
         ):
             return None, "Unknown delivery rule. Review again."
         if policy != final_text.policy(
@@ -236,7 +237,9 @@ def settle(session, task, review, body, text, verdict):
         return True, reply.strip()
 
     approval = text
-    current = rules.get("delivery", {}).get("version") == 3
+    version = rules.get("delivery", {}).get("version")
+    current = version in (3, 4)
+    links = [] if version == 4 else None
     if current:
         expected = table_checks.finding(body, modern=True)
         if contract.get("resolution") != (expected[1] if expected else None):
@@ -247,6 +250,7 @@ def settle(session, task, review, body, text, verdict):
                 scoped=rules["scope"],
                 disputed=bool(expected),
                 cases=rules.get("shape") not in ("number", "integer"),
+                schedules=version == 4 and bool(expected and "separate_maxima" in expected[1]),
             )
             if problem:
                 return None, problem
@@ -257,14 +261,20 @@ def settle(session, task, review, body, text, verdict):
             task,
             review,
             approval,
+            links=links,
+            body=body,
             ordinary_answer=body if not items and not rules.get("scope") else None,
         )
         if problem:
             return None, problem
     result = answer_checks.judge(
-        rules, session, task, review, body, approval, validate, repair=bool(items)
+        rules, session, task, review, body, approval, validate, repair=bool(items), links=links
     )
     if result[0] is True and (current or "resolution" in contract):
+        if links:
+            with session.store.atomic():
+                if not any(e["data"]["review"] == review for e in session.events("review_links")):
+                    session.event("review_links", review=review, links=links)
         return True, text.strip()
     return result
 

@@ -6,7 +6,7 @@ import re
 import string
 from decimal import Decimal, InvalidOperation
 
-from . import final_text, project
+from . import final_text, project, review_links
 
 # A complete final instruction is intentionally narrower than finding keywords
 # anywhere in examples, source text or an assignment to a child.
@@ -196,7 +196,17 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
-            if policy and policy["version"] == 3 and not repair:
+            if policy and policy["version"] == 4 and shape not in ("number", "integer"):
+                start = "" if repair else "PASS "
+                end = "" if repair else ' "answer excerpt"'
+                suffix = "" if repair else ", then an exact answer quote"
+                prompt += (
+                    f"\nUse two space-separated JSON strings with letters{suffix}, no blank lines. Never cut numbers. BASIS cites source, never the answer."
+                    f'\n{start}BASIS "deciding clause (2+ words)" "why it applies (3+ words)"{end}'
+                    "\nOR copy both labeled alternatives exactly. One value each OR entire |...| rows (label first, total last)."
+                    f'\n{start}CASES "first result" "second result"{end}'
+                )
+            elif policy and policy["version"] in (3, 4) and not repair:
                 prompt += (
                     "\nChoose ONE approval line, no blank lines. Use two space-separated JSON strings with letters then an exact answer quote. BASIS cites source, never the answer. Never cut numbers."
                     '\nPASS BASIS "deciding source clause (2+ words)" "why it applies (3+ words)" "answer excerpt"'
@@ -324,7 +334,7 @@ def _outcome(text, body, numbers):
     return None
 
 
-def _pair(line):
+def _pair(line, *, schedules=False):
     kind, _, data = line.partition(" ")
     decoder = json.JSONDecoder()
     try:
@@ -334,12 +344,15 @@ def _pair(line):
         second = json.loads(data[end:].lstrip())
     except (ValueError, RecursionError):
         return None
-    if not all(isinstance(s, str) and re.search(r"[^\W\d_]", s) for s in (first, second)):
+    fields = (first, second)
+    if schedules and kind == "EXCEPTION" and isinstance(first, list) and len(first) == 2:
+        fields = (*first, second)
+    if not all(isinstance(s, str) and re.search(r"[^\W\d_]", s) for s in fields):
         return None
     return kind, first, second
 
 
-def evidence(line, body, sources, *, strict=False):
+def evidence(line, body, sources, *, strict=False, links=None):
     """Check attribution, not the truth or relevance of a quoted premise."""
     if not (pair := _pair(line)):
         return None
@@ -347,6 +360,14 @@ def evidence(line, body, sources, *, strict=False):
     if kind == "BASIS" and len(first.split()) >= 2 and len(second.split()) >= 3 and first != second:
         return next((name for name, source in sources if first in source), None)
     if kind == "CASES" and first in body and second in body:
+        if links is not None and "|" in body:
+            if "|" in first or "|" in second:
+                if not (rows := review_links.rows(body, (first, second))):
+                    return None
+                links.extend(rows)
+                return "answer"
+            # Do not accept partial cells under the one-value prose grammar.
+            body = review_links.prose(body)
         if strict and not all(
             any(ch.isalpha() for ch in _VALUE.sub("", excerpt)) for excerpt in (first, second)
         ):
@@ -391,7 +412,7 @@ def _boundaries(passage):
     return [m.end() for m in re.finditer(r"[.!?](?=\s)", passage)]
 
 
-def sources(session, task, review, *, whole_sentences=False):
+def sources(session, task, review, *, whole_sentences=False, offsets=False):
     entries = dict(inputs(session, task))
     seen = set()
     selected = project.selection(session, task=task["id"])
@@ -401,7 +422,7 @@ def sources(session, task, review, *, whole_sentences=False):
             continue
         for name in visible["instructions"]:
             if name in entries:
-                yield name, entries[name].strip()
+                yield (name, 0, entries[name]) if offsets else (name, entries[name].strip())
         for i, start, end in visible["files"]:
             if (i, start, end) in seen or (selected and i not in selected):
                 continue
@@ -411,14 +432,19 @@ def sources(session, task, review, *, whole_sentences=False):
                 continue
             raw = project.read(session.root, entry)
             passage = raw[start:end].decode()
+            left = 0
             if whole_sentences:
                 # Omitted context cannot establish whether an apparent rule
                 # was negated. Exclude clipped sentences at either boundary.
                 bounds = _boundaries(passage)
                 left = 0 if not start else (bounds[0] if bounds else len(passage))
                 right = len(passage) if end == len(raw) else (bounds[-1] if bounds else 0)
+                if offsets:
+                    start += len(passage[:left].encode())
                 passage = passage[left:right]
-            yield f"file-{i}[{start}:{end}]", passage
+            yield (
+                (f"file-{i}", start, passage) if offsets else (f"file-{i}[{start}:{end}]", passage)
+            )
 
 
 # Only the discrepancy protocol recognizes these additional signs and
@@ -479,7 +505,7 @@ def _supports_exception(quote, source, unit, numbers):
     return False
 
 
-def resolution(rule, session, task, review, text, *, ordinary_answer):
+def resolution(rule, session, task, review, text, *, ordinary_answer, links=None, body=None):
     """Validate a required exception before applying all normal approval checks."""
     if not isinstance(rule, dict) or type(rule.get("version")) is not int or rule["version"] != 1:
         return None, "Unknown resolution rule. Review again."
@@ -494,6 +520,8 @@ def resolution(rule, session, task, review, text, *, ordinary_answer):
     raw = (text or "").strip()
     if re.match(r"(?i)FAIL", raw):
         feedback = raw[4:].lstrip(": \t")
+        if links is not None and re.search(r"(?i)\bEXCEPTION\s*(?::\s*)?\[", feedback):
+            return None, "Mixed verdict. Do not combine FAIL and EXCEPTION."
         if re.search(r'\bEXCEPTION\s*(?::\s*)?"', feedback) or any(
             re.match(r"^EXCEPTION\b", line.strip())
             or re.match(r'(?i)^EXCEPTION\s*(?:$|:|")', line.strip())
@@ -509,7 +537,9 @@ def resolution(rule, session, task, review, text, *, ordinary_answer):
     if not sent or sent[-1].get("arithmetic") != "included":
         return None, "Unresolved discrepancy. The warning did not fit the final review."
     line, separator, approval = raw.partition("\n")
-    pair = _pair(line.removesuffix("\r"))
+    pair = _pair(
+        line.removesuffix("\r"), schedules=links is not None and bool(rule.get("separate_maxima"))
+    )
     if not (
         separator
         and pair
@@ -531,13 +561,24 @@ def resolution(rule, session, task, review, text, *, ordinary_answer):
             return None, "Unclear approval. Quote the answer without cutting numbers."
     _, quote, reason = pair
     unit = rule.get("separate_maxima")
-    if len(quote.split()) < 2 or not any(
+    if isinstance(quote, list):
+        passages = sources(session, task, review, whole_sentences=True, offsets=True)
+        if not (support := review_links.schedules(body, rule, quote, passages)):
+            return None, "Unresolved discrepancy. Cite both named schedules in flagged row order."
+        if review_links.copied(reason, quote):
+            return None, "Unresolved discrepancy. Explain the counts in your own words."
+        links.extend(support)
+    elif len(quote.split()) < 2 or not any(
         quote in source and _supports_exception(quote, source, unit, numbers)
         for _, source in sources(session, task, review, whole_sentences=bool(unit))
     ):
         return None, "Unresolved discrepancy. Quote a deciding original source clause."
     values = set(_resolution_numbers(reason))
-    if len(reason.split()) < 3 or reason.strip() == quote.strip() or not values.issuperset(numbers):
+    if (
+        len(reason.split()) < 3
+        or (isinstance(quote, str) and reason.strip() == quote.strip())
+        or not values.issuperset(numbers)
+    ):
         return None, "Unresolved discrepancy. Explain why both flagged values are justified."
     return approval, None
 
@@ -579,7 +620,7 @@ def _verdict_problem(reply, rules, goal):
                 "numbered dispositions with no blank lines."
             )
         if (
-            rules.get("delivery", {}).get("version") == 3
+            rules.get("delivery", {}).get("version") in (3, 4)
             and len(lines) > 1
             and lines[1].startswith(("BASIS ", "CASES "))
         ):
@@ -612,19 +653,21 @@ def _approval_lines(reply):
     return "\n".join(records), len(lines) - len(records)
 
 
-def judge(rules, session, task, review, body, text, verdict, *, repair):
+def judge(rules, session, task, review, body, text, verdict, *, repair, links=None):
     """Keep the recorded verdict intact even when parsing a spaced approval."""
-    result = _parse(rules, session, task, review, body, text, verdict, repair=repair)
+    result = _parse(rules, session, task, review, body, text, verdict, repair=repair, links=links)
     return final_text.enforce((rules or {}).get("delivery") or {}, body, result)
 
 
-def _parse(rules, session, task, review, body, text, verdict, *, repair):
+def _parse(rules, session, task, review, body, text, verdict, *, repair, links=None):
     if not rules or rules.get("version") != 4 or not rules.get("scope"):
-        return _judge(rules, session, task, review, body, text, verdict, repair=repair)
+        return _judge(rules, session, task, review, body, text, verdict, repair=repair, links=links)
     records, gaps = _approval_lines(text or "")
     if records is None:
         return None, "Invalid approval. Use LF or CRLF between records."
-    passed, reason = _judge(rules, session, task, review, body, records, verdict, repair=repair)
+    passed, reason = _judge(
+        rules, session, task, review, body, records, verdict, repair=repair, links=links
+    )
     if gaps:
         # A crash after judgment can replay the same charged receipt before
         # the controller commits its check. Record this parsing step once.
@@ -636,7 +679,7 @@ def _parse(rules, session, task, review, body, text, verdict, *, repair):
     return passed, text.strip() if passed else reason
 
 
-def _judge(rules, session, task, review, body, text, verdict, *, repair):
+def _judge(rules, session, task, review, body, text, verdict, *, repair, links=None):
     """Run after checking input versions. Never rescue an unclear verdict."""
     if not rules:
         return verdict(text)
@@ -650,7 +693,13 @@ def _judge(rules, session, task, review, body, text, verdict, *, repair):
     remainder = text
     if rules["scope"] and (text or "").strip().startswith(("BASIS ", "CASES ")):
         line, _, remainder = text.strip().partition("\n")
-        origin = evidence(line, body, sources(session, task, review), strict=strict)
+        if (
+            links is not None
+            and rules.get("shape") in ("integer", "number")
+            and line.startswith("CASES ")
+        ):
+            return None, "Unclear approval. Use BASIS for a single number."
+        origin = evidence(line, body, sources(session, task, review), strict=strict, links=links)
         if not repair and (len(remainder.splitlines()) != 1 or not remainder.startswith('PASS "')):
             return (
                 None,
