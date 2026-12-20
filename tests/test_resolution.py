@@ -54,6 +54,11 @@ class Resolution(LinkedChat):
             valid.replace("40", "40e3"),
             valid.replace("40", "400"),
             valid.replace("60", "-60"),
+            valid.replace("60", "−60"),
+            valid.replace("60", "60\u202f000"),
+            valid.replace("60", "60\u2009000"),
+            valid.replace("60", "60 000"),
+            valid.replace("60", "60’000"),
             valid.replace("Product", "absent"),
             CREDIT + valid,
             CREDIT + "FAIL fix the subtotal",
@@ -88,6 +93,14 @@ class Resolution(LinkedChat):
     def test_partial_price(self):
         run = self.job(
             "Apply a discount of 200.", PRICE, CREDIT.replace("twenty", "20") + 'PASS "Product"'
+        )
+        self.assertFalse(run.artifacts())
+
+    def test_partial_group_in_source(self):
+        run = self.job(
+            "Apply a discount of 20\u202f000.",
+            PRICE,
+            CREDIT.replace("twenty", "20") + 'PASS "Product"',
         )
         self.assertFalse(run.artifacts())
 

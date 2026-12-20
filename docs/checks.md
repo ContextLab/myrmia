@@ -31,7 +31,7 @@ EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40."
 PASS "3 | 20 | 40"
 ```
 
-Use two JSON strings on the first line. Quote a continuous passage of at least two words from an applicable original instruction, user clarification or delivered plain text source. Then explain the difference in at least three words, including both flagged integers. Both strings must contain letters. Keep each record on one physical line. Escape any embedded newline as `\n`. A short exact excerpt is usually simpler.
+Use two JSON strings on the first line. Quote a continuous passage of at least two words from an applicable original instruction, user clarification or delivered plain text source. Then explain the difference in at least three words, including both flagged integers exactly as shown. Use plain digits for each complete value. Both strings must contain letters. Keep each record on one physical line. Escape any embedded newline as `\n`. A short exact excerpt is usually simpler.
 
 | Flagged approval | After EXCEPTION |
 | --- | --- |

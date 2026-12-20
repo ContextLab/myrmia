@@ -274,12 +274,12 @@ def _numeric_text(body):
     return body
 
 
-def substantive(quote, body):
+def substantive(quote, body, *, pattern=_VALUE):
     """At least one letter or digit, with neither edge inside a number."""
     if not any(ch.isalnum() for ch in quote):
         return False
     interior = {
-        i for m in _VALUE.finditer(_numeric_text(body)) for i in range(m.start() + 1, m.end())
+        i for m in pattern.finditer(_numeric_text(body)) for i in range(m.start() + 1, m.end())
     }
     start = body.find(quote)
     while start != -1:
@@ -395,6 +395,22 @@ def sources(session, task, review):
             yield f"file-{i}[{start}:{end}]", raw[start:end].decode()
 
 
+# Only the discrepancy protocol recognizes these additional signs and
+# grouping separators. Match the original text so quote offsets stay exact.
+_RESOLUTION_VALUE = re.compile(
+    r"[+\-−﹣－﹢＋]?(?:[0-9]+(?:[, '’\u00a0\u2007\u2009\u202f][0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:[eE][+\-−﹣－﹢＋]?[0-9]+)?"
+)
+
+
+def _resolution_numbers(reason):
+    for match in _RESOLUTION_VALUE.finditer(reason):
+        before = reason[match.start() - 1] if match.start() else ""
+        after = reason[match.end() : match.end() + 1]
+        if not re.search(r"\w", before + after):
+            yield match[0]
+
+
 def resolution(rule, session, task, review, text, *, ordinary_answer):
     """Validate a required exception before applying all normal approval checks."""
     if not isinstance(rule, dict) or type(rule.get("version")) is not int or rule["version"] != 1:
@@ -443,20 +459,15 @@ def resolution(rule, session, task, review, text, *, ordinary_answer):
             excerpt = json.loads(approval[5:])
         except ValueError:
             return None, "Unclear approval. Supply one JSON answer quote on the PASS line."
-        if not substantive(excerpt, ordinary_answer):
+        if not substantive(excerpt, ordinary_answer, pattern=_RESOLUTION_VALUE):
             return None, "Unclear approval. Quote the answer without cutting numbers."
     _, quote, reason = pair
     if len(quote.split()) < 2 or not any(
-        quote in source and substantive(quote, source)
+        quote in source and substantive(quote, source, pattern=_RESOLUTION_VALUE)
         for _, source in sources(session, task, review)
     ):
         return None, "Unresolved discrepancy. Quote a deciding original source clause."
-    values = {
-        m[0]
-        for m in _VALUE.finditer(reason)
-        if not re.search(r"\w$", reason[max(0, m.start() - 1) : m.start()])
-        and not re.match(r"\w", reason[m.end() : m.end() + 1])
-    }
+    values = set(_resolution_numbers(reason))
     if len(reason.split()) < 3 or reason.strip() == quote.strip() or not values.issuperset(numbers):
         return None, "Unresolved discrepancy. Explain why both flagged values are justified."
     return approval, None
