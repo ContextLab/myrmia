@@ -22,9 +22,20 @@ For some simple Markdown tables Myrmia adds one conditional arithmetic check to 
 
 This helper looks for one pipe-delimited table with matching English headings and unsigned integer values in the relevant cells. It skips many valid layouts, including tables with currency symbols or decimals in those cells. It reports at most one discrepancy and never approves or rejects an answer. On a review send, `arithmetic` is `included` if the observation fits after higher priority evidence, earlier drafts and generation space, or `no_room` if it does not. Without a detected discrepancy the field is absent. An absent warning gives no assurance of correctness. These observations are derived from the candidate and cannot supply the original source for a scope check.
 
+### Which approval example does the reviewer see?
+
+For linked text answers, delivery version 5 combines the applicable requirements into one example. The checker still has to reject errors and unsupported choices. It must supply the actual quotes and explanations. Only the instructions changed. Earlier valid evidence forms remain valid even when the example shows a different form.
+
+* Without a discrepancy or scope check, the first example is a plain approval with one answer quote.
+* For quantity scope the example uses BASIS unless the answer offers a recognizable pair of alternatives. CASES examples request either complete table rows or distinct labeled excerpts in prose. A single number always needs BASIS when scope applies.
+* A flagged review puts EXCEPTION first in the evidence. For separate maxima, explicit independence takes priority. If the original request or eligible inline sources instead show two matching bookings, the example shows two slots in row order. Other cases get one source slot. A source found later through a page read can still support a verdict. The example stays fixed during that review.
+* On a recheck the example shows the required evidence lines, a separate PASS line and how to number the responses to all prior objections. A new draft can change the required evidence.
+
+Inspect `approval_format` in the review contract for the recommended scope evidence, discrepancy evidence and prior review count. Compare the actual send and reply. A null value for an evidence type means that requirement is absent. A disputed approval example travels with the arithmetic warning. When space runs out, both are omitted and the review cannot approve. The format selector can miss usable excerpts or recommend a form for which the model cannot supply sufficient evidence. A recorded recommendation alone establishes neither source support nor compliance.
+
 ### When a discrepancy needs an explanation
 
-If every row uses its own maximum and those counts differ, Myrmia also shows the reviewer a conditional calculation. It takes the smallest capacity and recomputes a remaining balance at that common count. The requested count may be different. For example, a user may have specified separate schedules. Under delivery versions 3 and 4 the reviewer must then quote a source indicating separate use or both counts with their activity units. A bare stock figure cannot excuse inconsistent production counts. This English text check can miss valid paraphrases or accept irrelevant matches. It excludes clipped sentences from partial file reads for this check.
+If every row uses its own maximum and those counts differ, Myrmia also shows the reviewer a conditional calculation. It takes the smallest capacity and recomputes a remaining balance at that common count. The requested count may be different. For example, a user may have specified separate schedules. Under delivery versions 3 through 5 the reviewer must then quote a source indicating separate use or both counts with their activity units. A bare stock figure cannot excuse inconsistent production counts. This English text check can miss valid paraphrases or accept irrelevant matches. It excludes clipped sentences from partial file reads for this check.
 
 New flagged reviews record a versioned `resolution` in the review contract. If a row is wrong or unsupported, respond with `FAIL` and a correction. When the source justifies the apparent mismatch, include `EXCEPTION` and both evidence fields. For example, suppose a table lists a subtotal of 40 for three items at 20 each. The source explicitly says “apply a credit of twenty” and the answer includes the exact text “3 | 20 | 40”.
 
@@ -34,9 +45,9 @@ PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." "3 | 20
 
 Use two JSON strings immediately after EXCEPTION. Quote a continuous passage of at least two words from an applicable original instruction, user clarification or delivered plain text source. Then explain the difference in at least three words, including both flagged integers exactly as shown. Use plain digits for each complete value. Both strings must contain letters. Keep each record on one physical line. Escape any embedded newline as `\n`. A short exact excerpt is usually simpler.
 
-Delivery versions 3 and 4 accept this one-line form for initial approvals. If the quantity scope rule also applies, insert BASIS or CASES and its two evidence fields after the explanation and before the final answer quote. For example, `PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." BASIS "once per order" "One credit covers the order." "3 | 20 | 40"` requires both source excerpts.
+Delivery versions 3 through 5 accept this one-line form for initial approvals. If the quantity scope rule also applies, insert BASIS or CASES and its two evidence fields after the explanation and before the final answer quote. For example, `PASS EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40." BASIS "once per order" "One credit covers the order." "3 | 20 | 40"` requires both source excerpts.
 
-For separate maxima, version 4 also accepts two booking sentences in place of the source string. Prefer an explicit rule establishing independence when available. Otherwise give a JSON array of two exact quotes in the order of the flagged rows. The first and second differing counts can come from rows 1 and 3, for example. The quotes can come from separate files.
+For separate maxima, versions 4 and 5 also accept two booking sentences in place of the source string. Prefer an explicit rule establishing independence when available. Otherwise give a JSON array of two exact quotes in the order of the flagged rows. The first and second differing counts can come from rows 1 and 3, for example. The quotes can come from separate files.
 
 ```text
 PASS EXCEPTION ["The Arts team is booked for 4 sessions.","The Books team is scheduled for 8 sessions."] "Bookings justify 4 and 8 sessions." "Team"
@@ -57,7 +68,7 @@ A missing resolution or a warning that did not fit the final review send prevent
 
 ## Whole answers and quantity scope
 
-A goal asking for a Markdown table and ending with a stand-alone instruction such as “Just the table, please.” can set `table_only` in delivery versions 3 and 4. If a recognizable single pipe table has prose before or after it, Myrmia requests a correction even after a positive review. This check covers a narrow set of English instructions. Other instructions, examples, guidance and ambiguous boundaries can disable it. It does not validate cell contents or establish that the output is a table.
+A goal asking for a Markdown table and ending with a stand-alone instruction such as “Just the table, please.” can set `table_only` in delivery versions 3 through 5. If a recognizable single pipe table has prose before or after it, Myrmia requests a correction even after a positive review. This check covers a narrow set of English instructions. Other instructions, examples, guidance and ambiguous boundaries can disable it. It does not validate cell contents or establish that the output is a table.
 
 For ordinary linked chat reviews of a final `response.txt`, Myrmia can check the complete saved text after the checker responds. A positive verdict or numbered repair disposition cannot override a recognized format error. For instance, if you ask “Give just the number.”, the digits in `**12**` match a quote, but the Markdown still fails. The candidate remains available. A failed format check can trigger a repair only within the run's existing limits.
 
@@ -67,7 +78,7 @@ A narrower check applies to quantitative prompts with multiple digit quantities,
 
 On the automatic text route Myrmia now keeps optional planner instructions and proposed checks out of the final chat writer, repair and checker prompts. An omitted block is recorded in `owner_context` as `independent_text` or `scoped_review`. The original brief, user requirements, guidance and source evidence still apply. Shared notes and child results can carry assumptions, and an independent prompt can still reach the wrong conclusion.
 
-For initial quantity approvals under delivery versions 3 and 4, use one complete line. Give one evidence type with its two fields and a final exact answer quote. For example
+For initial quantity approvals under delivery versions 3 through 5, use one complete line. Give one evidence type with its two fields and a final exact answer quote. For example
 
 ```text
 PASS BASIS "once for the full order" "The packing charge applies once to all items together." "Total 42"
@@ -75,7 +86,7 @@ PASS BASIS "once for the full order" "The packing charge applies once to all ite
 
 For two open alternatives use a line like `PASS CASES "42 if shared" "48 if separate" "42 if shared"`. In prose, each labeled outcome must be one continuous answer excerpt with a single value. Some valid calculations lack suitable excerpts. The checker cannot invent labels or omit fields. A malformed approval stops publication. The trace preserves the original reply.
 
-In delivery version 4 a checker can quote both entire data rows from one simple Markdown table. For example
+In delivery versions 4 and 5 a checker can quote both entire data rows from one simple Markdown table. For example
 
 ```text
 PASS CASES "| Email | $7 | **$322** |" "| Flyer | $9 | **$414** |" "Email"

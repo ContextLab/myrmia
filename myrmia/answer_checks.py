@@ -196,6 +196,8 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
+            if policy and policy["version"] == 5:
+                return prompt  # One combined example is fitted with the review contract.
             if policy and policy["version"] == 4 and shape not in ("number", "integer"):
                 start = "" if repair else "PASS "
                 end = "" if repair else ' "answer excerpt"'
@@ -620,7 +622,7 @@ def _verdict_problem(reply, rules, goal):
                 "numbered dispositions with no blank lines."
             )
         if (
-            rules.get("delivery", {}).get("version") in (3, 4)
+            rules.get("delivery", {}).get("version") in (3, 4, 5)
             and len(lines) > 1
             and lines[1].startswith(("BASIS ", "CASES "))
         ):

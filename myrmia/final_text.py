@@ -33,7 +33,7 @@ _MULTIPLE = re.compile(
 )
 
 
-CURRENT = 4
+CURRENT = 5
 _TABLE_END = re.compile(
     r"(?:^|[.!?]\s+)(?:please )?(?:(?:give|return|provide|output) )?"
     r"(?:just|only) (?:the|a) (?:markdown )?table(?:,? please)?[.!]?$",
@@ -73,7 +73,7 @@ def policy(sources, *, version=None):
         version = CURRENT
     result = {"version": version}
     if len(sources) == 1 and sources[0][0] == "goal":
-        if version in (3, 4) and _table_only(sources[0][1].strip()):
+        if version in (3, 4, 5) and _table_only(sources[0][1].strip()):
             result["table_only"] = True
         match = _CAP.fullmatch(sources[0][1].strip())
         if match:
@@ -101,7 +101,7 @@ def instruction(policy, *, checking, scoped, repair):
         if repair and not scoped:
             text += " Compare earlier drafts if present. Mark corrections FIXED."
         text += "\nFor answer quotes copy one continuous short excerpt from CURRENT ANSWER only. Keep Markdown. One line per record. Escape newlines as \\n in JSON."
-        if not scoped and not repair:
+        if not scoped and not repair and policy.get("version") != 5:
             text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
     else:
         text = (
@@ -122,7 +122,7 @@ def instruction(policy, *, checking, scoped, repair):
     return text
 
 
-def compact_review(policy, repair):
+def compact_review(policy, repair, *, disputed=False):
     """Keep the mandatory rules when a full review would crowd out evidence."""
     text = (
         "\nCheck headline, steps, units, constraints and each alternative. Check dependent values against shared totals per group. Respect rules and permissions. "
@@ -130,6 +130,8 @@ def compact_review(policy, repair):
     )
     if repair:
         text += "Compare earlier drafts. Keep Markdown. Exact quotes. One line per record."
+    elif disputed:
+        text += "FAIL with fix for errors. Keep Markdown. One line per record."
     else:
         text += (
             'FAIL with fix or PASS "exact excerpt" (JSON string) from CURRENT ANSWER only. '

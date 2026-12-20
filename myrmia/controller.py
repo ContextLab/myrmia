@@ -1984,7 +1984,11 @@ class Controller:
             if "delivery" not in rules:
                 prompt += "\nANSWER:\n" + bodies
         inline_files = []
+        originals = []
         if submitted:
+            goal = original.request["goal"].strip()
+            if task["goal"] == goal or task["goal"].startswith(goal + "\n\n"):
+                originals.append(("goal", 0, original.request["goal"]))
             sources = []
             if not task.get("context_window") and not original.request["options"].get(
                 "has_project"
@@ -1996,6 +2000,8 @@ class Controller:
                     if entry["text"] and entry["size"] < 8192:
                         text = project.read(original.root, entry).decode()
                         inline_files.append((entry["id"], 0, entry["size"]))
+                        if not entry.get("derived"):
+                            originals.append((f"file-{entry['id']}", 0, text))
                         sources.append(f"## {entry['path']}\n{text}")
             for path in sorted(Path(task["workspace"]).glob("child-*.txt")):
                 if path.is_file() and not path.is_symlink():
@@ -2015,13 +2021,28 @@ class Controller:
             )
         prompt += documents.evidence(task)
         short_review = None
+        bound = None
         if rules.get("scope") or "delivery" in rules:
-            recheck = bool(review_history.history(original, task)[1])
-            tail = answer_checks.instruction(rules, checking=True, repair=recheck)
+            example = ""
+            if rules.get("delivery", {}).get("version") == 5:
+                bound = review_history.bind(
+                    original, task, attempt_id, rules, bodies, originals=originals
+                )
+                recheck = bool(bound["prior_reviews"])
+                example = bound.pop("approval_tail")
+            else:
+                recheck = bool(review_history.history(original, task)[1])
+            tail = answer_checks.instruction(rules, checking=True, repair=recheck) + example
             prompt += tail
             if not rules["scope"]:
                 shape = answer_checks.instruction({"shape": rules["shape"]}, checking=True)
-                short_review = (tail, shape + final_text.compact_review(rules["delivery"], recheck))
+                short_review = (
+                    tail,
+                    shape
+                    + final_text.compact_review(
+                        rules["delivery"], recheck, disputed=bool(bound and "arithmetic" in bound)
+                    ),
+                )
         elif linked_text:
             prompt += answer_checks.instruction(rules, checking=True)
             prompt += (
@@ -2071,7 +2092,11 @@ class Controller:
         )
         deferred = self.store.has_submission(run["id"])
         if linked_text:
-            req.meta.update(review_history.bind(original, task, attempt_id, rules, bodies))
+            req.meta.update(
+                bound
+                if bound is not None
+                else review_history.bind(original, task, attempt_id, rules, bodies)
+            )
             req.meta["independent_text"] = "delivery" in rules
             if short_review:
                 req.meta["short_review"] = short_review

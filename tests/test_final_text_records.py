@@ -217,10 +217,18 @@ class RecordedChecks(LinkedChat):
         self.check_result_study("result-new")
 
     def test_evidence_repeat(self):
-        self.check_verdict_study("evidence-repeat")
+        with patch("myrmia.final_text.CURRENT", 4):
+            self.check_verdict_study("evidence-repeat")
 
     def test_evidence_new(self):
-        self.check_verdict_study("evidence-new")
+        with patch("myrmia.final_text.CURRENT", 4):
+            self.check_verdict_study("evidence-new")
+
+    def test_current_evidence_repeat(self):
+        self.check_current("evidence-repeat")
+
+    def test_current_evidence_new(self):
+        self.check_current("evidence-new")
 
     def test_current_repeat(self):
         self.check_current("result-repeat")

@@ -1060,6 +1060,7 @@ class Submission:
                     shorten=_fit_feedback,
                     scoped=req.meta.get("scoped_review", False),
                     disputed=bool(req.meta.get("arithmetic")),
+                    guide=req.meta.get("review_guide"),
                 )
                 fitted_feedback = prefix + fitted_feedback
                 self.event("review_history", role=role, count=len(reviews), omitted_bytes=omitted)

@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from . import answer_checks, final_text, review_records, table_checks
+from . import answer_checks, final_text, review_format, review_records, table_checks
 
 
 def applies(task, worker):
@@ -90,7 +90,7 @@ def _earlier(session, items, contracts):
             yield dict(entry, draft=draft)
 
 
-def bind(session, task, review, rules, body):
+def bind(session, task, review, rules, body, *, originals=()):
     scope, items, contracts = history(session, task)
     binding = dict(review=review, inputs=scope, failures=list(items), answer_checks=rules)
     context = dict(prior_reviews=list(items.values()))
@@ -98,7 +98,9 @@ def bind(session, task, review, rules, body):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
-    if "delivery" in rules and (
+    if rules.get("delivery", {}).get("version") == 5:
+        review_format.prepare(binding, context, body, originals)
+    elif "delivery" in rules and (
         requirement := table_checks.requirement(
             body,
             scoped=rules["scope"],
@@ -215,7 +217,7 @@ def settle(session, task, review, body, text, verdict):
         if (
             not isinstance(policy, dict)
             or type(policy.get("version")) is not int
-            or policy["version"] not in (1, 2, 3, 4)
+            or policy["version"] not in (1, 2, 3, 4, 5)
         ):
             return None, "Unknown delivery rule. Review again."
         if policy != final_text.policy(
@@ -238,8 +240,8 @@ def settle(session, task, review, body, text, verdict):
 
     approval = text
     version = rules.get("delivery", {}).get("version")
-    current = version in (3, 4)
-    links = [] if version == 4 else None
+    current = version in (3, 4, 5)
+    links = [] if version in (4, 5) else None
     if current:
         expected = table_checks.finding(body, modern=True)
         if contract.get("resolution") != (expected[1] if expected else None):
@@ -250,7 +252,7 @@ def settle(session, task, review, body, text, verdict):
                 scoped=rules["scope"],
                 disputed=bool(expected),
                 cases=rules.get("shape") not in ("number", "integer"),
-                schedules=version == 4 and bool(expected and "separate_maxima" in expected[1]),
+                schedules=version in (4, 5) and bool(expected and "separate_maxima" in expected[1]),
             )
             if problem:
                 return None, problem
@@ -301,7 +303,7 @@ SCOPED_CHECK = (
 )
 
 
-def fit(items, room, *, checking, shorten, scoped=False, disputed=False):
+def fit(items, room, *, checking, shorten, scoped=False, disputed=False, guide=None):
     """Allocate space to every prior check. The verifier must see each in full."""
     labels = [f"\nReview {i}: " for i in range(1, len(items) + 1)]
     room -= sum(len(label) for label in labels)
@@ -314,6 +316,8 @@ def fit(items, room, *, checking, shorten, scoped=False, disputed=False):
             'Use 1 FIXED "exact current answer excerpt" for corrections or 1 DISMISSED "exact current answer excerpt" '
             "only for advice wrong even then. End at each closing quote. No commentary."
         )
+    if guide is not None:
+        check = guide
     if checking:
         room -= len(check.encode())
     sizes = [len(text.encode()) for text in items]

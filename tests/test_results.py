@@ -27,7 +27,12 @@ class Results(LinkedChat):
                 run = self.job(goal, answer, text)
                 self.assertEqual(run.status, "completed", run.snapshot()["run"])
                 self.assertEqual(run.artifacts()[0].read_text(), answer)
-                self.assertIn("PASS BASIS", prompt(sends(run)[1]))
+                expected = (
+                    "PASS CASES"
+                    if text == CASES
+                    else ("PASS EXCEPTION" if text.startswith("PASS EXCEPTION") else "PASS BASIS")
+                )
+                self.assertIn(expected, prompt(sends(run)[1]))
                 self.assertEqual(
                     [e["detail"]["evidence"] for e in run.events() if e["type"] == "check"], [text]
                 )
