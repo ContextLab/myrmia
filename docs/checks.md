@@ -14,6 +14,14 @@ For answer evidence, copy a short continuous excerpt inside that section. If the
 
 For a review without the quantity scope check below, begin with the plain word `PASS` or `FAIL`. Markdown wrappers and JSON objects can make a verdict unreadable to Myrmia. An initial approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
 
+## Checking related quantities
+
+A correct headline can hide errors in the rows below it. Myrmia asks the final chat writer and reviewer to reconcile dependent values with the shared result. If a table describes one trip, for example, all supplies consumed on that trip should reflect the actual passenger count. Independent trips can have different counts.
+
+For some simple Markdown tables Myrmia adds one conditional arithmetic check to the review prompt. It compares quantity times unit price with a subtotal, or computes the count implied by each row's available quantity, usage per unit and remaining quantity. For example, using 12 of 16 units at 3 per person implies 4 people. A second row implying 6 people raises a question about whether the same group is involved. The reviewer still needs to check the source, units, grouping and any adjustments.
+
+This helper looks for one pipe-delimited table with matching English headings and unsigned integer values in the relevant cells. It skips many valid layouts, including tables with currency symbols or decimals in those cells. It reports at most one discrepancy and never approves or rejects an answer. On a review send, `arithmetic` is `included` if the observation fits after higher priority evidence, earlier drafts and generation space, or `no_room` if it does not. Without a detected discrepancy the field is absent. An absent warning gives no assurance of correctness. These observations are derived from the candidate and cannot supply the original source for a scope check.
+
 ## Whole answers and quantity scope
 
 For ordinary linked chat reviews of a final `response.txt`, Myrmia can check the complete saved text after the checker responds. A positive verdict or numbered repair disposition cannot override a recognized format error. For instance, if you ask “Give just the number.”, the digits in `**12**` match a quote, but the Markdown still fails. The candidate remains available. A failed format check can trigger a repair only within the run's existing limits.

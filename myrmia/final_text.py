@@ -53,25 +53,25 @@ def sections(sources, body):
 def instruction(policy, *, checking, scoped, repair):
     if checking:
         text = (
-            "\nRecompute. Check headline vs steps and conclusion, constraints and each alternative. "
-            "Could a rival reading change the required result? No default guesses. "
+            "\nRecompute headline, steps, constraints and each alternative. Check dependent values against shared totals per group using source units. "
+            "Can rival readings change the required result? No default guesses. "
             + ("" if scoped else "Respect explicit rules and permission to assume. ")
-            + "Only allow viable readings. Custom cannot settle missing terms. "
+            + "Only allow viable readings. Custom is no proof. "
             "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes "
-            "and other errors. Use FAIL with a fix for other errors. Stop on failure."
+            "and other errors. Other faults? FAIL with fix. Stop on failure."
         )
         if repair and not scoped:
             text += " Compare earlier drafts if present. Mark corrections FIXED."
-        text += (
-            "\nCopy each answer quote as one continuous short excerpt from CURRENT ANSWER only. "
-            "Keep Markdown."
-        )
+        text += "\nFor answer quotes copy one continuous excerpt from CURRENT ANSWER only. Keep Markdown."
         if not scoped and not repair:
             text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
     else:
         text = (
-            "\nAlign headline, steps and conclusion. Check each alternative and constraint. Label assumptions. "
-            "Follow rules. If unresolved, give cases without favoring one by custom or guesswork, or ask."
+            "\nUse supplied rules and files first. Never invent exceptions. Label assumptions. "
+            "Check each alternative and constraint. Align headline and steps. Recompute dependent values from shared totals per group using source units. "
+            "When allowed, flag uncertainty in a draft or give labeled cases without favoring one. "
+            "Only if asked to consult the user or a missing decision blocks a compliant answer, "
+            'reply only MYRMIA {"question":"one precise question"}.'
         )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
@@ -81,7 +81,7 @@ def instruction(policy, *, checking, scoped, repair):
 def compact_review(policy, repair):
     """Keep the mandatory rules when a full review would crowd out evidence."""
     text = (
-        "\nRecheck headline vs steps, units, constraints and each alternative against rules and permissions. "
+        "\nCheck headline, steps, units, constraints and each alternative. Check dependent values against shared totals per group. Respect rules and permissions. "
         "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes and errors. "
     )
     if repair:

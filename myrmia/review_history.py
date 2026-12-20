@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from . import answer_checks, final_text
+from . import answer_checks, final_text, table_checks
 
 
 def applies(task, worker):
@@ -98,6 +98,8 @@ def bind(session, task, review, rules, body):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
+    if "delivery" in rules and (hint := table_checks.observation(body)):
+        context["arithmetic"] = hint
     session.store.log_event(task["run_id"], task["id"], "review_contract", binding)
     return context
 

@@ -1,0 +1,97 @@
+"""Optional consistency questions about a candidate, never evidence or a verdict."""
+
+import re
+
+# Match whole column headings. Only simple, single-table, integer cases are
+# interpretable here. Even a clean match cannot establish the intended units.
+_BALANCE = (
+    r"available|usable|initial|starting|(?:available|usable|initial|starting) (?:stock|quantity|units)",
+    r"per [a-z]+|units per [a-z]+",
+    r"remaining|left|leftovers?|remainder|(?:stock|units) (?:remaining|left)",
+)
+_PRICE = (r"qty|quantity|count", r"unit price|price per unit", r"subtotal|line total")
+
+
+def _columns(headers, patterns):
+    indices = []
+    for pattern in patterns:
+        matches = [i for i, label in enumerate(headers) if re.fullmatch(pattern, label)]
+        if len(matches) != 1:
+            return None
+        indices.append(matches[0])
+    return indices
+
+
+def _table(body):
+    if len(body) > 32000 or "```" in body or "~~~" in body:
+        return
+    lines = body.splitlines()
+    indices = [i for i, line in enumerate(lines) if "|" in line]
+    if not 3 <= len(indices) <= 66 or indices[-1] - indices[0] + 1 != len(indices):
+        return
+    rows = []
+    for i in indices:
+        line = lines[i]
+        if not (line.startswith("|") and line.rstrip().endswith("|")) or "\\" in line:
+            return
+        cells = [v.strip() for v in line.strip()[1:-1].split("|")]
+        if not 3 <= len(cells) <= 20 or not all(cells):
+            return
+        if rows and len(cells) != len(rows[0]):
+            return
+        rows.append(cells)
+    if not all(re.fullmatch(r":?-{3,}:?", v) for v in rows[1]):
+        return
+    headers = [s.lower() for s in rows[0]]
+    if len(set(headers)) == len(headers):
+        return headers, rows[2:]
+
+
+def observation(body):
+    """Return at most one conditional check, with no arbitrary text from cells."""
+    if not (table := _table(body)):
+        return None
+    headers, rows = table
+    balance = _columns(headers, _BALANCE)
+    price = _columns(headers, _PRICE)
+    if bool(balance) == bool(price):
+        return None
+    columns = balance or price
+    positions = ", ".join(str(i + 1) for i in columns)
+    prefix = f"\nCheck table columns {positions} against sources. "
+    first = None
+    discrepancy = None
+    for number, row in enumerate(rows, 1):
+        values = [row[i] for i in columns]
+        if not all(re.fullmatch("[0-9]{1,12}", v) for v in values):
+            return None
+        a, b, c = map(int, values)
+        if balance:
+            if not b or a < c or (a - c) % b:
+                return None
+            count = (a - c) // b
+            equation = f"row {number}: ({a}-{c})/{b}={count}"
+            if first is None:
+                first = count, equation
+            elif first[0] != count and not discrepancy:
+                discrepancy = (
+                    f"Do rows share one count? {first[1]}, {equation}. "
+                    "If shared, check every remainder at the actual count. Counts may be independent."
+                )
+        elif a * b != c and not discrepancy:
+            discrepancy = (
+                f"Does quantity times unit price govern row {number}? {a}*{b}={a * b} vs {c}. "
+                "Check for authorized adjustments."
+            )
+    return prefix + discrepancy if discrepancy else None
+
+
+def attach(payload, hint, room):
+    """Append only in surplus space. Never mutate the next turn's messages."""
+    if len(hint.encode()) <= room:
+        messages = list(payload["messages"])
+        for i, message in enumerate(messages):
+            if message["role"] == "user" and isinstance(message.get("content"), str):
+                messages[i] = dict(message, content=message["content"] + hint)
+                return dict(payload, messages=messages), "included"
+    return payload, "no_room"

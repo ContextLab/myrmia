@@ -24,6 +24,7 @@ _LABEL = {
     "object": "one JSON object with unique keys",
     "array": "one JSON array with unique object keys",
 }
+LEGACY_QUESTION = '\nTest competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
 _SCOPE = (
     "\nRecompute. Check the scope of each quantity. Which repeats? Follow explicit units, supplied rules and "
     "authorized assumptions. Do not reopen alternatives they rule out. A base rate alone "
@@ -168,6 +169,8 @@ def instruction(rules, *, checking=False, repair=False):
         prompt += final_text.instruction(
             policy, checking=checking, scoped=rules["scope"], repair=repair
         )
+    elif rules and not checking:
+        prompt += LEGACY_QUESTION
     if shape := rules.get("shape"):
         prompt += "\nThe whole answer must be " + _LABEL[shape] + "."
         if shape != "line":
@@ -184,7 +187,7 @@ def instruction(rules, *, checking=False, repair=False):
                 prompt += _CASES
             if not repair:
                 prompt += '\nLine 2 only (end at closing quote):\nPASS "exact answer excerpt"'
-        else:
+        elif not policy:
             prompt += (
                 "\nOnly if still unresolved, give both labeled outcomes. If the requested format "
                 'prevents that, reply only MYRMIA {"question":"one precise question"}.'

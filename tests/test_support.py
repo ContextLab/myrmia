@@ -52,6 +52,7 @@ class Support(LinkedChat):
                 self.assertIn("Only allow viable readings", text)
                 if evidence:
                     self.assertIn("never the answer", text)
+                    self.assertIn("For answer quotes", text)
             self.assertIn("1 FIXED", recheck)
             self.assertNotIn('PASS "exact', recheck)
             self.assertIn("Typically 36", recheck)

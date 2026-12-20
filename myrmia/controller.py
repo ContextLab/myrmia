@@ -900,7 +900,9 @@ class Controller:
             and not prepared
         ):
             if review_history.applies(task, worker_row):
-                prompt += '\nTest competing readings against the sources. If results differ, give alternatives unless told to assume. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
+                # Root chat gets a single decision rule with its delivery instructions.
+                if task["parent_id"]:
+                    prompt += answer_checks.LEGACY_QUESTION
             else:
                 prompt += '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
         window = doc["window"] if doc else task.get("context_window")

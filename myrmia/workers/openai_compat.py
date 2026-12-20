@@ -554,6 +554,14 @@ class OpenAICompatWorker(Worker):
                     remaining_output - payload[output_key] if project_window and not budget else 0
                 )
                 outgoing, extra["prior_drafts"] = with_drafts(payload, drafts, spare)
+            if hint := request.meta.get("arithmetic"):
+                from .. import table_checks
+
+                room = 0
+                if project_window and not budget:
+                    used = _request_bytes(outgoing["messages"], outgoing)
+                    room = project_window - used - 144 - outgoing[output_key]
+                outgoing, extra["arithmetic"] = table_checks.attach(outgoing, hint, room)
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)

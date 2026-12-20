@@ -1,10 +1,11 @@
 """Hold model replies fixed across the matched study and pilot. No live model."""
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from myrmia import DocumentOptions, PromptError
+from myrmia import DocumentOptions, PromptError, answer_checks
 from tests.test_answer_checks import LinkedChat
 from tests.test_models import reply
 
@@ -37,6 +38,58 @@ def pilot_sections(sources, body):
     return "\nANSWER:\n" + body + sources
 
 
+def support_instruction(policy, *, checking, scoped, repair):
+    if checking:
+        text = (
+            "\nRecompute. Check headline vs steps and conclusion, constraints and each alternative. "
+            "Could a rival reading change the required result? No default guesses. "
+            + ("" if scoped else "Respect explicit rules and permission to assume. ")
+            + "Only allow viable readings. Custom cannot settle missing terms. "
+            "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes "
+            "and other errors. Use FAIL with a fix for other errors. Stop on failure."
+        )
+        if repair and not scoped:
+            text += " Compare earlier drafts if present. Mark corrections FIXED."
+        text += (
+            "\nCopy each answer quote as one continuous short excerpt from CURRENT ANSWER only. "
+            "Keep Markdown."
+        )
+        if not scoped and not repair:
+            text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
+    else:
+        text = (
+            "\nAlign headline, steps and conclusion. Check each alternative and constraint. Label assumptions. "
+            "Follow rules. If unresolved, give cases without favoring one by custom or guesswork, or ask."
+        )
+    if cap := policy.get("max_words"):
+        text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
+    return text
+
+
+@contextmanager
+def historical(instruction):
+    """Restore both separate question prompts for archived payload comparisons."""
+    current = answer_checks.instruction
+
+    def old(rules, *, checking=False, repair=False):
+        text = current(rules, checking=checking, repair=repair)
+        if "delivery" in rules and not checking:
+            text = answer_checks.LEGACY_QUESTION + text
+            if rules["scope"]:
+                text += (
+                    "\nOnly if still unresolved, give both labeled outcomes. If the requested format "
+                    'prevents that, reply only MYRMIA {"question":"one precise question"}.'
+                )
+        return text
+
+    with (
+        patch("myrmia.final_text.instruction", instruction),
+        patch("myrmia.answer_checks.instruction", old),
+        patch("myrmia.table_checks.observation", return_value=None),
+    ):
+        yield
+
+
 class RecordedChecks(LinkedChat):
     def test_revised_rules(self):
         path = (
@@ -62,7 +115,7 @@ class RecordedChecks(LinkedChat):
         for case in cases:
             with self.subTest(case=case["id"]):
                 with (
-                    patch("myrmia.final_text.instruction", pilot_instruction),
+                    historical(pilot_instruction),
                     patch("myrmia.final_text.sections", pilot_sections),
                 ):
                     self.replay(case, None, worker, model, frozen=True)
@@ -78,7 +131,21 @@ class RecordedChecks(LinkedChat):
         worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
         for case in cases:
             with self.subTest(case=case["id"]):
-                self.replay(case, None, worker, model, frozen=True)
+                with historical(support_instruction):
+                    self.replay(case, None, worker, model, frozen=True)
+                turns = self.replay(case, None, worker, model)
+                if case["id"] == 4:
+                    review = turns[-1]
+                    self.assertEqual(review["arithmetic"], "included")
+                    self.assertIn("(82-0)/1=82", str(review["payload"]))
+                    self.assertIn("(167-1)/2=83", str(review["payload"]))
+                    from myrmia.table_checks import observation
+
+                    table = case["run"]["first"]["text"]
+                    corrected = table.replace("82 | 0 |", "82 | 8 |").replace(
+                        "83 | 1 |", "83 | 19 |"
+                    )
+                    self.assertIsNone(observation(corrected))
 
     def replay(self, case, arm, worker, model, *, frozen=False):
         row = case["run"] if arm is None else case["runs"][arm]
@@ -134,3 +201,4 @@ class RecordedChecks(LinkedChat):
         elif arm is not None and case["id"] in (3, 5, 18):
             self.assertEqual(turns[-1]["prior_drafts"][0]["status"], "included")
             self.assertIn("DISMISSED", calls[-1]["reply"])
+        return turns
