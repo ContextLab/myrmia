@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import sys
 from unittest.mock import patch
-from contextlib import nullcontext
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from myrmia import DocumentOptions, PromptError, answer_checks
+from myrmia import DocumentOptions, PromptError, answer_checks, planning
 from tests.test_answer_checks import LinkedChat, v3_contract
 from tests.test_models import reply
 from observe import read
@@ -23,12 +23,19 @@ def trial(case, row, version):
         fixture.post.side_effect = [
             dict(reply(c["reply"], finish=c["finish"]), model=model) for c in calls
         ]
-        context = (
-            patch.object(answer_checks, "contract", v3_contract(answer_checks.contract))
-            if version == 3
-            else nullcontext()
-        )
-        with context:
+        # Recreate the study's prompts, before independent final writing.
+        original = answer_checks.contract
+        historical = v3_contract(original) if version == 3 else original
+
+        def contract(*args):
+            rules = historical(*args)
+            rules.pop("delivery", None)
+            return rules
+
+        with (
+            patch.object(answer_checks, "contract", contract),
+            patch.object(planning, "TEXT_GUIDANCE", ""),
+        ):
             try:
                 text = fixture.client.ask(
                     case["prompt"],

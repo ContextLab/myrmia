@@ -462,7 +462,7 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
             body = str(call.args[1]["messages"])
             self.assertIn(CLEAR, body)
             for part in ("Tentative hint ABC", "Suggestion XYZ"):
-                self.assertEqual(part in body, i % 2 == 0)
+                self.assertNotIn(part, body)
             if i % 2:
                 self.assertNotIn("CASES", body)
                 self.assertIn("BASIS", body)
@@ -471,8 +471,8 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
         events = [
             e["data"] for e in run.submission_trace()["events"] if e["kind"] == "owner_context"
         ]
-        self.assertEqual([e["included"] for e in events], [True, False, True, False])
-        self.assertEqual(events[1]["reason"], "scoped_review")
+        self.assertEqual([e["included"] for e in events], [False, False, False, False])
+        self.assertEqual([e["reason"] for e in events], ["independent_text", "scoped_review"] * 2)
 
     def test_mixed_reviews_stop_without_repair(self):
         for objection in (

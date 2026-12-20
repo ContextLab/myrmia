@@ -346,7 +346,12 @@ def _complete(
     elif plan and (max_calls is None or max_calls >= minimum + 1):
         qualified = kind == "text" and (bool(readers - need_read) or allocation.supplied(session))
         try:
-            draft = planning.draft(selected, prompt, text_only=True)
+            draft = planning.draft(
+                selected,
+                prompt,
+                text_only=True,
+                independent=readers == need_read and selected["kind"] == "openai",
+            )
         except ValueError as exc:
             session.remaining()
             recoverable = any(

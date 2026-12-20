@@ -1705,6 +1705,17 @@ class Controller:
                 self.store.set_task_status(tid, st.TASK_NEEDS_TEST)
                 self.store.set_run_status(rid, st.RUN_NEEDS_TEST)
                 return
+            checked_bytes = None
+            if passed:
+                try:
+                    checked_bytes = review_history.publication_bytes(
+                        self.store, task, attempt, root, paths
+                    )
+                except (ValueError, OSError):
+                    passed, evidence = (
+                        None,
+                        "Reviewed answer changed or unavailable before publication.",
+                    )
             check = Path(root, "checks", attempt + ".txt")
             check.parent.mkdir(exist_ok=True)
             checked = bool(
@@ -1744,7 +1755,11 @@ class Controller:
             )
             if passed:
                 published = artifacts.publish(
-                    root, attempt, paths, stopped=lambda: self._closed(rid, tid)
+                    root,
+                    attempt,
+                    paths,
+                    stopped=lambda: self._closed(rid, tid),
+                    checked_bytes=checked_bytes,
                 )
                 if task.get("paged") and task.get("document"):
                     text = self.store.get_receipt(attempt)
@@ -1997,14 +2012,20 @@ class Controller:
                 rules, checking=True, repair=bool(review_history.history(original, task)[1])
             )
         elif linked_text:
-            prompt += answer_checks.instruction(rules, checking=True)
+            recheck = "delivery" in rules and bool(review_history.history(original, task)[1])
+            prompt += answer_checks.instruction(rules, checking=True, repair=recheck)
             prompt += (
                 "\nRecompute. Try rival readings of labels, units or scope. No default guesses. Missing fact "
                 "changes required result? Unless alternatives, clarification or permission "
                 "to assume, FAIL ASSUMPTION with fact, both outcomes and other errors. "
-                'Only FAIL with fix or PASS "exact excerpt" (JSON string). '
-                "No Markdown, objects or commentary."
             )
+            if not recheck:
+                prompt += 'Only FAIL with fix or PASS "exact excerpt" (JSON string). '
+                prompt += (
+                    "No wrappers, objects or commentary."
+                    if "delivery" in rules
+                    else "No Markdown, objects or commentary."
+                )
         else:
             prompt += (
                 "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
@@ -2047,6 +2068,7 @@ class Controller:
         deferred = self.store.has_submission(run["id"])
         if linked_text:
             req.meta.update(review_history.bind(original, task, attempt_id, rules, bodies))
+            req.meta["independent_text"] = "delivery" in rules
             if rules.get("scope"):
                 req.meta["inline_files"] = inline_files
                 req.meta["basis_inputs"] = [

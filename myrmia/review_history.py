@@ -3,8 +3,9 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 
-from . import answer_checks
+from . import answer_checks, final_text
 
 
 def applies(task, worker):
@@ -93,12 +94,33 @@ def bind(session, task, review, rules, body):
     scope, items, contracts = history(session, task)
     binding = dict(review=review, inputs=scope, failures=list(items), answer_checks=rules)
     context = dict(prior_reviews=list(items.values()))
-    if rules.get("version") in (3, 4):
+    if rules.get("version") in (3, 4) or "delivery" in rules:
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
     session.store.log_event(task["run_id"], task["id"], "review_contract", binding)
     return context
+
+
+def publication_bytes(store, task, attempt, root, paths):
+    """Use one snapshot for the final digest check and the staged artifact."""
+    if task["parent_id"] or task.get("reply_name") != "response.txt":
+        return None
+    from .submission import load
+
+    session = load(store, task["run_id"])
+    if not session:
+        return None
+    contract = history(session, task)[2].get(attempt + "-review", {})
+    if "delivery" not in (contract.get("answer_checks") or {}):
+        return None
+    if len(paths) != 1:
+        raise ValueError("Reviewed answer changed before publication.")
+    raw = Path(root, paths[0]).read_bytes()
+    body = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+    if fingerprint(body) != contract.get("answer_sha256"):
+        raise ValueError("Reviewed answer changed before publication.")
+    return raw
 
 
 def with_drafts(payload, entries, room):
@@ -177,8 +199,15 @@ def settle(session, task, review, body, text, verdict):
     if contract["inputs"] != scope or contract["failures"] != list(items):
         return None, "Review inputs changed. Recheck the current answer."
 
-    strict = (contract.get("answer_checks") or {}).get("version") in (3, 4)
-    if strict and contract.get("answer_sha256") != fingerprint(body):
+    rules = contract.get("answer_checks") or {}
+    if "delivery" in rules:
+        policy = rules["delivery"]
+        if not isinstance(policy, dict) or policy.get("version") != 1:
+            return None, "Unknown delivery rule. Review again."
+        if policy != final_text.policy(list(answer_checks.inputs(session, task))):
+            return None, "Delivery rules changed. Review again."
+    strict = rules.get("version") in (3, 4)
+    if (strict or "delivery" in rules) and contract.get("answer_sha256") != fingerprint(body):
         return None, "Reviewed answer changed or was not bound. Recheck it."
 
     def validate(reply):

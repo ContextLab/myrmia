@@ -158,7 +158,7 @@ class WorkerFit(unittest.TestCase):
             resources.service_windows(61, [0, 20, 0], protected=1, weights=[3, 2, 1]), [30, 20, 10]
         )
 
-    def test_tentative_owner_instructions(self):
+    def test_owner_keeps_shared_note_without_plan(self):
         (self.folder / "study.txt").write_text("The event starts at 22 seconds.")
         plan = dict(
             title="Read",
@@ -180,9 +180,9 @@ class WorkerFit(unittest.TestCase):
             text = call.args[1]["messages"][-1]["content"]
             self.assertIn(goal, text)
             self.assertIn("Source 0 looks relevant.", text)
-            self.assertIn("Tentative planner suggestions", text)
-            self.assertIn(plan["instructions"], text)
-            self.assertIn(plan["check"], text)
+            self.assertNotIn("Tentative planner suggestions", text)
+            self.assertNotIn(plan["instructions"], text)
+            self.assertNotIn(plan["check"], text)
         assignment = next(
             e["data"]["fields"]
             for e in run.submission_trace()["events"]

@@ -5,7 +5,7 @@ import re
 import string
 from decimal import Decimal, InvalidOperation
 
-from . import project
+from . import final_text, project
 
 # A complete final instruction is intentionally narrower than finding keywords
 # anywhere in examples, source text or an assignment to a child.
@@ -153,6 +153,8 @@ def contract(session, task):
     kinds = set(found.values())
     kind = next(iter(kinds)) if len(kinds) == 1 and not conflict else None
     rules = dict(version=4 if scope else 1, shape=kind, origins=found, scope=scope)
+    if session.request["options"].get("mode") != "exact":
+        rules["delivery"] = final_text.policy(sources)
     if scope and (span := _bare_rate(goal)):
         rules["base_rate"] = span
     return rules
@@ -160,6 +162,10 @@ def contract(session, task):
 
 def instruction(rules, *, checking=False, repair=False):
     prompt = ""
+    if policy := rules.get("delivery"):
+        prompt += final_text.instruction(
+            policy, checking=checking, scoped=rules["scope"], repair=repair
+        )
     if shape := rules.get("shape"):
         prompt += "\nThe whole answer must be " + _LABEL[shape] + "."
         if shape != "line":
@@ -430,6 +436,11 @@ def _approval_lines(reply):
 
 def judge(rules, session, task, review, body, text, verdict, *, repair):
     """Keep the recorded verdict intact even when parsing a spaced approval."""
+    result = _parse(rules, session, task, review, body, text, verdict, repair=repair)
+    return final_text.enforce((rules or {}).get("delivery") or {}, body, result)
+
+
+def _parse(rules, session, task, review, body, text, verdict, *, repair):
     if not rules or rules.get("version") != 4 or not rules.get("scope"):
         return _judge(rules, session, task, review, body, text, verdict, repair=repair)
     records, gaps = _approval_lines(text or "")

@@ -69,7 +69,13 @@ def _prefixed_draft(content):
     return text
 
 
-def draft(worker, goal, *, text_only=False, page_name=None):
+TEXT_GUIDANCE = (
+    "\nPlan the method and evidence needed. Leave missing rules unresolved. Do not give "
+    "expected answers, pick an unstated policy or assert conclusions in instructions or checks."
+)
+
+
+def draft(worker, goal, *, text_only=False, page_name=None, independent=False):
     if not isinstance(goal, str) or not 0 < len(goal.strip()) <= 16000:
         raise ValueError("Enter a goal of up to 16,000 characters to draft a run.")
     request = WorkerRequest(
@@ -115,6 +121,8 @@ Use [] when one writer can read and answer directly. Only split genuinely indepe
 with usable intermediate results. Give each part goal and check strings, naming source ranges,
 uncertainties and what the parent needs. Distinguish hypotheses from instructions."""
             )
+        if independent:
+            request.system += TEXT_GUIDANCE
         if resources.html_output(page_name):
             request.system = request.system.replace("index.html", page_name)
             request.prompt += (

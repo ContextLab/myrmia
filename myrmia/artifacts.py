@@ -192,7 +192,7 @@ def result_path(version):
     return Path(*Path(version).parts[2:])
 
 
-def publish(root, attempt, paths, *, stopped=lambda: False):
+def publish(root, attempt, paths, *, stopped=lambda: False, checked_bytes=None):
     """A directory rename makes the checked file set visible in one operation."""
     published = []
     base = Path(root, "artifacts")
@@ -207,7 +207,12 @@ def publish(root, attempt, paths, *, stopped=lambda: False):
             rel = result_path(path)
             target = work / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(Path(root, path), target)
+            if checked_bytes is None:
+                shutil.copyfile(Path(root, path), target)
+            else:
+                if len(paths) != 1:
+                    raise ValueError("Expected one reviewed text answer.")
+                target.write_bytes(checked_bytes)
             published.append(str((dest / rel).relative_to(root)))
         if stopped():
             raise ValueError("Stopped before publishing the checked files")
