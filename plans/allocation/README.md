@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Version 4 verification](verdicts.md#step-1-results) reads complete scoped approval lines separated by blank lines. Replaying eight saved reply sequences returned six correct solutions and two clarification exceptions. The strict control returned three solutions. The [original live runs](recheck-results/README.md) remain unchanged. The [20-task evaluation](verdicts.md#step-2-matched-evaluation) is the next measurement. Keep resource allocation on hold.
+
 The [recheck study](recheck-results/README.md) tests [giving the checker the earlier draft](rechecks.md). Both candidate rechecks saw the mistake and recognized the correction. Both failed on blank lines. Compare the [same purchase on two builds](recheck-results/clock02.html).
 
 The [independent checker study](independent-results/README.md) tested [withholding optional planner suggestions](independent-review.md) from scoped final reviews. The candidate lost two correct drafts to malformed approvals. See the [full repair sequence](independent-results/clock03.html).

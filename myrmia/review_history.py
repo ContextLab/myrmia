@@ -93,7 +93,7 @@ def bind(session, task, review, rules, body):
     scope, items, contracts = history(session, task)
     binding = dict(review=review, inputs=scope, failures=list(items), answer_checks=rules)
     context = dict(prior_reviews=list(items.values()))
-    if rules.get("version") == 3:
+    if rules.get("version") in (3, 4):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
@@ -177,7 +177,7 @@ def settle(session, task, review, body, text, verdict):
     if contract["inputs"] != scope or contract["failures"] != list(items):
         return None, "Review inputs changed. Recheck the current answer."
 
-    strict = (contract.get("answer_checks") or {}).get("version") == 3
+    strict = (contract.get("answer_checks") or {}).get("version") in (3, 4)
     if strict and contract.get("answer_sha256") != fingerprint(body):
         return None, "Reviewed answer changed or was not bound. Recheck it."
 

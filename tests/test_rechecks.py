@@ -211,8 +211,13 @@ class Rechecks(LinkedChat):
         """Offline controls change only blank lines in the last public reply."""
         from pathlib import Path
 
+        from myrmia import answer_checks
         from tests.test_models import reply
+        from tests.test_answer_checks import v3_contract
 
+        old = patch.object(answer_checks, "contract", v3_contract(answer_checks.contract))
+        old.start()
+        self.addCleanup(old.stop)
         path = (
             Path(__file__).resolve().parents[1]
             / "plans/allocation/recheck-results/observations.json"

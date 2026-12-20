@@ -15,6 +15,14 @@ BASIS = 'BASIS "once for the entire order" "The extras apply to all groups toget
 NUMBER = "Return just the number."
 
 
+def v3_contract(original):
+    def pinned(*args):
+        rules = original(*args)
+        return dict(rules, version=3) if rules.get("scope") else rules
+
+    return pinned
+
+
 class LinkedChat(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -221,10 +229,12 @@ from tests.test_answer_checks import CLEAR, NUMBER, BASIS
 client=Client(sys.argv[1])
 wid=client.add_worker("local",endpoint="http://127.0.0.1:18623/v1")
 from myrmia import answer_checks
-if sys.argv[4]=="legacy":
+if sys.argv[4] in ("legacy","v2","v3"):
     original=answer_checks.contract
     def old_contract(*args):
         rules=original(*args)
+        if sys.argv[4]!="legacy":
+            return dict(rules,version=int(sys.argv[4][1:]))
         rules.pop("base_rate",None)
         return dict(rules,version=1)
     answer_checks.contract=old_contract
@@ -235,10 +245,11 @@ def interrupt(*args,**kwargs):
     return finish(*args,**kwargs)
 client._controller._finish_check=interrupt
 with patch.object(client._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply("36"),reply("FAIL total"),reply(sys.argv[2]),reply(sys.argv[3])]):
-    goal=CLEAR if sys.argv[4]=="standard" else "Pay $10 per person. Add $2 to the whole order for 3 people. How much in total?"
+    goal=CLEAR if sys.argv[4] in ("standard","v2","v3") else "Pay $10 per person. Add $2 to the whole order for 3 people. How much in total?"
     client.submit_prompt(goal+" "+NUMBER,worker=wid,plan=False,max_calls=4).wait(6)
 """
         approval = 'PASS\n1 FIXED "32"'
+        spaced = BASIS + '\nPASS\n\n1 FIXED "32"'
         bare = 'BASIS "$10 per person" "The extra fee is shared"\n' + approval
         for answer, verdict, success, mode in [
             ("**32**", BASIS + approval, False, "standard"),
@@ -247,6 +258,9 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
             ("**32**", 'PASS "32"', False, "standard"),
             ("32", bare, False, "current"),
             ("32", bare, True, "legacy"),
+            ("32", spaced, False, "v2"),
+            ("32", spaced, False, "v3"),
+            ("32", spaced, True, "standard"),
         ]:
             with tempfile.TemporaryDirectory() as d:
                 result = subprocess.run(
@@ -265,6 +279,33 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
                     run = client.run(client.submissions()[0]["run_id"]).wait(6)
                     self.assertEqual(bool(run.artifacts()), success, run.snapshot()["run"])
                     self.assertEqual(run.snapshot()["run"]["calls_made"], 4)
+                    charges = [
+                        e["detail"]["attempt"] for e in run.events() if e["type"] == "charge"
+                    ]
+                    self.assertEqual(len(charges), 4)
+                    self.assertEqual(len(set(charges)), 4)
+                    checks = [e["detail"] for e in run.events() if e["type"] == "check"]
+                    self.assertEqual(len(checks), 2)
+                    events = [
+                        e["data"]
+                        for e in run.submission_trace()["events"]
+                        if e["kind"] == "review_spacing"
+                    ]
+                    if verdict == spaced and success:
+                        self.assertEqual(
+                            events,
+                            [
+                                dict(
+                                    version=4,
+                                    blank_lines=2,
+                                    review=checks[-1]["attempt"] + "-review",
+                                    passed=True,
+                                )
+                            ],
+                        )
+                        self.assertEqual(checks[-1]["evidence"], spaced)
+                    else:
+                        self.assertEqual(events, [])
         self.post.assert_not_called()
 
     def test_scope_syntax_and_question_authority(self):

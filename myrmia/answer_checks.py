@@ -152,7 +152,7 @@ def contract(session, task):
             found[origin] = next(x.lower() for x in match.groups() if x)
     kinds = set(found.values())
     kind = next(iter(kinds)) if len(kinds) == 1 and not conflict else None
-    rules = dict(version=3 if scope else 1, shape=kind, origins=found, scope=scope)
+    rules = dict(version=4 if scope else 1, shape=kind, origins=found, scope=scope)
     if scope and (span := _bare_rate(goal)):
         rules["base_rate"] = span
     return rules
@@ -378,6 +378,16 @@ def _verdict_problem(reply, rules, goal):
         # Lowercase words inside prose (such as 'show both cases "..."')
         # are different from a directive at the start of a feedback line.
         feedback = failure[1]
+        if rules.get("version") == 4:
+            for line in feedback.splitlines():
+                record = line.strip()
+                if re.match(r"(?i)^FAIL(?=[:\s]|$)", record):
+                    return "Duplicate verdict. Give one failure with all corrections."
+                # Do not mistake ordinary prose like "1 fixed fee is missing" for a directive.
+                if re.match(r"^[0-9]+\s+(?:FIXED|DISMISSED)\b", record) or re.match(
+                    r'(?i)^[0-9]+\s+(?:FIXED|DISMISSED)\s*(?:$|:|")', record
+                ):
+                    return "Mixed verdict. Give a failure without approval dispositions."
         if re.search(r'\b(?:BASIS|CASES|PASS)\s*(?::\s*)?"', feedback) or any(
             re.match(r"^(?:BASIS|CASES|PASS)\b", line.strip())
             or re.match(r'(?i)^(?:BASIS|CASES|PASS)\s*(?:$|:|")', line.strip())
@@ -406,12 +416,43 @@ def _verdict_problem(reply, rules, goal):
     return None
 
 
+def _approval_lines(reply):
+    """Read whole records only. Never splice fragments or strip content from a record."""
+    stripped = reply.strip()
+    if not stripped.startswith(("BASIS ", "CASES ")):
+        return reply, 0
+    lines = stripped.replace("\r\n", "\n").split("\n")
+    if any(re.search(r"[\r\v\f\x1c-\x1e\x85\u2028\u2029]", line) for line in lines):
+        return None, 0
+    records = [line for line in lines if line.strip(" \t")]
+    return "\n".join(records), len(lines) - len(records)
+
+
 def judge(rules, session, task, review, body, text, verdict, *, repair):
+    """Keep the recorded verdict intact even when parsing a spaced approval."""
+    if not rules or rules.get("version") != 4 or not rules.get("scope"):
+        return _judge(rules, session, task, review, body, text, verdict, repair=repair)
+    records, gaps = _approval_lines(text or "")
+    if records is None:
+        return None, "Invalid approval. Use LF or CRLF between records."
+    passed, reason = _judge(rules, session, task, review, body, records, verdict, repair=repair)
+    if gaps:
+        # A crash after judgment can replay the same charged receipt before
+        # the controller commits its check. Record this parsing step once.
+        with session.store.atomic():
+            if not any(e["data"]["review"] == review for e in session.events("review_spacing")):
+                session.event(
+                    "review_spacing", review=review, version=4, blank_lines=gaps, passed=passed
+                )
+    return passed, text.strip() if passed else reason
+
+
+def _judge(rules, session, task, review, body, text, verdict, *, repair):
     """Run after checking input versions. Never rescue an unclear verdict."""
     if not rules:
         return verdict(text)
-    strict = rules.get("version") == 3
-    if rules.get("version") in (2, 3) and rules.get("scope"):
+    strict = rules.get("version") in (3, 4)
+    if rules.get("version") in (2, 3, 4) and rules.get("scope"):
         if problem := _verdict_problem(text or "", rules, session.request["goal"]):
             return None, problem
     elif rules.get("version") != 1:

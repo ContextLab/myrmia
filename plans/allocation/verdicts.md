@@ -51,3 +51,26 @@ Resume resource work under the [existing stage order](../planning-and-resources.
 ## Review before implementation
 
 The first reviewers added the historical replay boundary, duplicate directive and restart controls, blind grading and direct workflow distinction above. Two fresh readers found no remaining material blockers before implementation.
+
+## Step 1 results
+
+**Three previously blocked deliveries passed in offline replay.** We supplied the same 30 saved public replies in each condition. Each ran through the public Python Client with mocked transport. The strict reader returned three solutions across the eight recorded sequences. Version 4 returned six. Both surfaced the two genuine clarification questions through exceptions.
+
+| Original saved sequence | Strict v3 replay | v4 replay | Blank lines skipped |
+| --- | --- | --- | ---: |
+| [Crates, reference](recheck-results/clock01.html#reference-strict-01) | Spacing error | 9 more crates | 2 |
+| [Crates, candidate](recheck-results/clock01.html#candidate-strict-01) | Spacing error | 9 more crates | 2 |
+| [Clips, reference](recheck-results/clock02.html#reference-strict-02) | $104 | $104 | 0 |
+| [Clips, candidate](recheck-results/clock02.html#candidate-strict-02) | Spacing error | $104 | 1 |
+| [Picnic, reference](recheck-results/clock03.html#reference-strict-03) | Clarification | Same question | 0 |
+| [Picnic, candidate](recheck-results/clock03.html#candidate-strict-03) | Clarification | Same question | 0 |
+| [Editing, reference](recheck-results/clock04.html#reference-strict-04) | 332 | 332 | 0 |
+| [Editing, candidate](recheck-results/clock04.html#candidate-strict-04) | 332 | 332 | 0 |
+
+The links show the **original live outcomes**. Each row reuses the same user prompt, any attachment, and each planner, writer and checker response in order. The replay registers the recorded model filename as a local mock with a 32,768 context. It forces only the scoped rule version for the strict control. The original v2 reference and v3 candidate records are unchanged. Call identities, budgets and times in the linked walkthroughs describe those earlier runs. Replays used no live inference.
+
+Each pair of mocked runs sent identical application messages, model identifiers and generation limits. Each condition accounted for eight planning calls and 22 charged run attempts. Every returned file reopened byte for byte as the final writer reply. The independently graded [original criteria and judgments](recheck-results/README.md#where-the-answer-went) identify the correct revisions. The stored reviewer replies match the captured text including blank lines. Recovery after interrupting a charged recheck recorded one spacing event and no duplicate charge. The same spaced approval stayed blocked under stored v2 and v3 rules.
+
+Run `python3 -m unittest tests.test_verdicts tests.test_rechecks tests.test_answer_checks tests.test_review_history` in a development environment. The [replay and controls](../../tests/test_verdicts.py) include invalid approvals, missing or extra records, mixed failures, unsupported sources, answer formatting and escaped strings. The earlier [seed and pottery approvals](independent-results/README.md) still stop when their original replies are replayed.
+
+See the [protocol guide](../../docs/checks.md#evidence-in-a-recheck). The checker still sees the same compact instructions. The harness reads complete lines and preserves every other check. A well-formed approval may still be wrong. These replays measure handling of known replies only. They provide no new estimate of model accuracy, end-to-end reliability, timing or performance relative to direct calls. The fresh evaluation remains open.
