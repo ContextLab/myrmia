@@ -544,6 +544,16 @@ class OpenAICompatWorker(Worker):
                         payload.pop("stop", None)
                     else:
                         payload["stop"] = ["\n\n"]
+            # Page selection, framing and generation have priority over old answers.
+            outgoing = payload
+            extra = {}
+            if drafts := request.meta.get("prior_drafts"):
+                from ..review_history import with_drafts
+
+                spare = (
+                    remaining_output - payload[output_key] if project_window and not budget else 0
+                )
+                outgoing, extra["prior_drafts"] = with_drafts(payload, drafts, spare)
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)
@@ -629,11 +639,11 @@ class OpenAICompatWorker(Worker):
                             if left is not None:
                                 remaining = min(remaining, left)
                         if record:
-                            visible = payload
-                            if image or (self.api_key and self.api_key in json.dumps(payload)):
+                            visible = outgoing
+                            if image or (self.api_key and self.api_key in json.dumps(outgoing)):
                                 visible = {"model": self.model, "omitted": "image or credential"}
                             elif self.provider == "anthropic":
-                                visible = anthropic.request(payload)
+                                visible = anthropic.request(outgoing)
                             record(
                                 "send",
                                 call=cid,
@@ -642,6 +652,7 @@ class OpenAICompatWorker(Worker):
                                 timeout_s=remaining,
                                 queue_s=time.monotonic() - queued,
                                 reservation=token,
+                                **extra,
                                 **({"generation": generation} if generation else {}),
                             )
                     calls += 1
@@ -660,7 +671,7 @@ class OpenAICompatWorker(Worker):
 
                         try:
                             data = transmit(
-                                lambda available: self._transport(payload, available),
+                                lambda available: self._transport(outgoing, available),
                                 cutoff,
                                 time_left,
                                 stopped,

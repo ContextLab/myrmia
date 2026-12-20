@@ -15,7 +15,7 @@ BASIS = 'BASIS "once for the entire order" "The extras apply to all groups toget
 NUMBER = "Return just the number."
 
 
-class AnswerChecks(unittest.TestCase):
+class LinkedChat(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -37,6 +37,8 @@ class AnswerChecks(unittest.TestCase):
             goal, worker=self.worker, plan=False, max_calls=calls or len(answers), **kwargs
         ).wait(6)
 
+
+class AnswerChecks(LinkedChat):
     def test_substring_cannot_pass(self):
         for goal, body, verdict in (
             ("Add 5 and 7. Give just the number.", "**12**", 'PASS "12"'),

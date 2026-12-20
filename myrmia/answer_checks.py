@@ -34,9 +34,10 @@ _REVIEW = (
     "For an unsupported choice affecting the result without labeled alternatives, write "
     "FAIL ASSUMPTION with missing fact, both outcomes and any other errors. For other errors "
     "write FAIL with a fix. Stop there on failure.\n"
-    "To approve, write one evidence line. After the keyword use exactly two space-separated JSON strings, "
+    "To approve, write one evidence line with a keyword and exactly two space-separated JSON strings, "
     "each containing letters. For BASIS quote one continuous source excerpt (2+ words). "
-    "Discuss other facts inside the distinct explanation (3+ words). Use only a space between strings.\n"
+    "Put all other facts inside the distinct explanation (3+ words). Cite only one passage. "
+    "Answer quotes must contain letters or digits. Never cut through a number.\n"
     'BASIS "exact source excerpt" "explain which scope it settles and why"'
 )
 _CASES = (
@@ -151,7 +152,7 @@ def contract(session, task):
             found[origin] = next(x.lower() for x in match.groups() if x)
     kinds = set(found.values())
     kind = next(iter(kinds)) if len(kinds) == 1 and not conflict else None
-    rules = dict(version=2 if scope else 1, shape=kind, origins=found, scope=scope)
+    rules = dict(version=3 if scope else 1, shape=kind, origins=found, scope=scope)
     if scope and (span := _bare_rate(goal)):
         rules["base_rate"] = span
     return rules
@@ -170,7 +171,7 @@ def instruction(rules, *, checking=False, repair=False):
             if shape not in ("number", "integer"):
                 prompt += _CASES
             if not repair:
-                prompt += '\nThen on line 2 write PASS "exact answer excerpt". No extra text.'
+                prompt += '\nLine 2 only (end at closing quote):\nPASS "exact answer excerpt"'
         else:
             prompt += (
                 "\nOnly if still unresolved, give both labeled outcomes. If the requested format "
@@ -233,6 +234,30 @@ def conforms(shape, body):
 _VALUE = re.compile(r"[+-]?(?:[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
+def _numeric_text(body):
+    # Preserve offsets and grouping inside strings, but don't join adjacent
+    # JSON array elements such as [100,200] into a single numeric token.
+    shape = {"[": "array", "{": "object"}.get(body.lstrip()[:1])
+    if shape and "," in body and conforms(shape, body):
+        return re.sub(r'"(?:[^"\\]|\\.)*"|,', lambda m: " " if m[0] == "," else m[0], body)
+    return body
+
+
+def substantive(quote, body):
+    """At least one letter or digit, with neither edge inside a number."""
+    if not any(ch.isalnum() for ch in quote):
+        return False
+    interior = {
+        i for m in _VALUE.finditer(_numeric_text(body)) for i in range(m.start() + 1, m.end())
+    }
+    start = body.find(quote)
+    while start != -1:
+        if start not in interior and start + len(quote) not in interior:
+            return True
+        start = body.find(quote, start + 1)
+    return False
+
+
 def _outcome(text, body, numbers):
     # Compare the complete number in the answer, never a substring of it.
     label = re.match(r"(?i)^\s*(?:case|option|scenario)\s+\d+\b", text)
@@ -270,7 +295,7 @@ def _pair(line):
     return kind, first, second
 
 
-def evidence(line, body, sources):
+def evidence(line, body, sources, *, strict=False):
     """Check attribution, not the truth or relevance of a quoted premise."""
     if not (pair := _pair(line)):
         return None
@@ -278,7 +303,11 @@ def evidence(line, body, sources):
     if kind == "BASIS" and len(first.split()) >= 2 and len(second.split()) >= 3 and first != second:
         return next((name for name, source in sources if first in source), None)
     if kind == "CASES" and first in body and second in body:
-        numbers = {m.span() for m in _VALUE.finditer(body)}
+        if strict and not all(
+            any(ch.isalpha() for ch in _VALUE.sub("", excerpt)) for excerpt in (first, second)
+        ):
+            return None
+        numbers = {m.span() for m in _VALUE.finditer(_numeric_text(body) if strict else body)}
         a, b = _outcome(first, body, numbers), _outcome(second, body, numbers)
         if a and b and a[0] != b[0] and (a[1] <= b[2] or b[1] <= a[2]):
             return "answer"
@@ -376,7 +405,8 @@ def judge(rules, session, task, review, body, text, verdict, *, repair):
     """Run after checking input versions. Never rescue an unclear verdict."""
     if not rules:
         return verdict(text)
-    if rules.get("version") == 2 and rules.get("scope"):
+    strict = rules.get("version") == 3
+    if rules.get("version") in (2, 3) and rules.get("scope"):
         if problem := _verdict_problem(text or "", rules, session.request["goal"]):
             return None, problem
     elif rules.get("version") != 1:
@@ -385,7 +415,7 @@ def judge(rules, session, task, review, body, text, verdict, *, repair):
     remainder = text
     if rules["scope"] and (text or "").strip().startswith(("BASIS ", "CASES ")):
         line, _, remainder = text.strip().partition("\n")
-        origin = evidence(line, body, sources(session, task, review))
+        origin = evidence(line, body, sources(session, task, review), strict=strict)
         if not repair and (len(remainder.splitlines()) != 1 or not remainder.startswith('PASS "')):
             return (
                 None,
@@ -396,7 +426,12 @@ def judge(rules, session, task, review, body, text, verdict, *, repair):
                 quote = json.loads(remainder[5:])
             except ValueError:
                 return None, "Unclear approval. Supply one JSON string after PASS."
-            if not isinstance(quote, str) or not quote.strip() or quote not in body:
+            if (
+                not isinstance(quote, str)
+                or not quote.strip()
+                or quote not in body
+                or (strict and not substantive(quote, body))
+            ):
                 return None, "Unclear approval. Quote exact text of the answer."
         if not origin or not remainder.startswith("PASS"):
             return (

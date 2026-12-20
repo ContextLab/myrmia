@@ -2046,7 +2046,7 @@ class Controller:
         )
         deferred = self.store.has_submission(run["id"])
         if linked_text:
-            req.meta["prior_reviews"] = review_history.bind(original, task, attempt_id, rules)
+            req.meta.update(review_history.bind(original, task, attempt_id, rules, bodies))
             if rules.get("scope"):
                 req.meta["inline_files"] = inline_files
                 req.meta["basis_inputs"] = [
