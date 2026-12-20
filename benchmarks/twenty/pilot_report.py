@@ -19,11 +19,14 @@ STUDIES = {
     "result-repeat": "4973f315c02710fcab7a72eda06412ff034a2bce8ad0162da07c0c23bf47b7b9",
     "result-followup": "53d0100a1ba486b3f3b0830eaf2fe4e50f2266a4b2e91461f21609d35a348059",
     "result-new": "7fb71274f712e780895be2a750673d94d345858282b3d6607fd30ebad0b72d07",
+    "evidence-repeat": "643d4d71d19821a6b3f4f39093d0e3a9de6f4f3edb5f8a2ae709afd7285290fa",
+    "evidence-new": "1e65c2494cd518e1ce91a46ed37e290d73e0ee6e245b229ffc0e28fbbe40343c",
 }
 
 
 # Pin each missing reply to a specific observed transport event.
 TIMEOUTS = {
+    ("evidence-repeat", 4): ("62adeac06efb40dd896bbfbc17de4106",),
     ("result-followup", 2): ("3c4af0ecf09d4f26bf15c6a26d10ebb9",),
     ("result-repeat", 1): ("bfa42758b4714345b6acf0b463659f8c",),
 }
@@ -47,10 +50,23 @@ def page(data, out):
         "result-repeat": "Checking the requested result · first repeat",
         "result-followup": "Checking the requested result · second repeat",
         "result-new": "Checking the requested result · new requests",
+        "evidence-repeat": "Tracing table evidence · repeated requests",
+        "evidence-new": "Tracing table evidence · new requests",
     }
     if label := labels.get(out.name):
         template = template.replace("VERIFICATION PILOT", label.upper()).replace(
             "Four verification trials", label
+        )
+    if out.name.startswith("evidence-"):
+        marker = " if(call.prior)"
+        template = template.replace(
+            marker,
+            """ if(call.check){
+  const evidence=r.events.find(e=>e.kind==='review_links' && e.data.review===call.attempt);
+  if(evidence)fold(panel,'Recorded evidence locations',evidence.data);
+ }
+"""
+            + marker,
         )
     if any(name == out.name for name, _ in TIMEOUTS):
         template = template.replace("+call.finish);", "+(call.finish??'timeout'));").replace(
@@ -91,14 +107,23 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
-    if out.name.startswith(("linked-", "verdict-", "result-")):
+    if out.name.startswith(("linked-", "verdict-", "result-", "evidence-")):
         assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
-        if out.name.endswith("-repeat"):
+        if out.name == "evidence-repeat":
+            original = [
+                case
+                for study in ("result-followup", "result-new")
+                for case in read(out.parent / study / "cases.json")[1:3]
+            ]
+            assert read(out / "cases.json") == [
+                dict(case, id=i) for i, case in enumerate(original, 1)
+            ]
+        elif out.name.endswith("-repeat"):
             assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
         if out.name == "result-followup":
             assert digest(out.parent / "verdict-fresh/cases.json") == hashes["cases.json"]
-    if out.name.startswith("result-"):
-        earliest = read(out.parent / "result-repeat/freeze.json")
+    if out.name.startswith(("result-", "evidence-")):
+        earliest = read(out.parent / (out.name.partition("-")[0] + "-repeat") / "freeze.json")
         assert freeze["builds"] == earliest["builds"]
         assert freeze["installed_sources"] == earliest["installed_sources"]
         assert hashes["protocol.md"] == earliest["hashes"]["protocol.md"]

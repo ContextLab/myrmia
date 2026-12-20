@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Pricing the trail map reprint",
+    "prompt": "How much would it cost to print 360 trail maps under each of the print shop's two pricing policies? The Community rate is $1.85 per map. The Rush rate is $2.10 per map. Both rates include all fees. Give both quotes in a single Markdown table with the columns Scenario, Rate, Total. Show dollar amounts to two decimal places. We don't need a recommendation.",
+    "files": {},
+    "rubric": "One Markdown table with columns Scenario, Rate, Total. Community has rate $1.85 per map and total $666.00 (360 × 1.85). Rush has rate $2.10 per map and total $756.00 (360 × 2.10). Accept dollar rates with or without a per-map label. A recommendation is optional."
+  },
+  {
+    "id": 2,
+    "title": "Workshop supplies after the weekend",
+    "prompt": "Use the two workshop notes to show how many supply packs each team will have left after its scheduled sessions. Return a Markdown table with the columns Team, Available, Per Session, Remaining. Use plain integers for all numeric cells.",
+    "files": {
+      "river-fair.txt": "River Fair workshop schedule\nThe Printmaking team is booked for 6 sessions at the riverside tent. The team has 84 supply packs and uses 14 packs per session.\n",
+      "library-open-house.txt": "Library open house schedule\nThe Bookbinding team is booked for 4 sessions in the reading room. The team has 68 supply packs and uses 17 packs per session.\n"
+    },
+    "rubric": "Markdown table with columns Team, Available, Per Session, Remaining and plain integers. Printmaking | 84 | 14 | 0 because 84 − 6 × 14 = 0. Bookbinding | 68 | 17 | 0 because 68 − 4 × 17 = 0. Each team uses its own schedule. Either row order is fine."
+  },
+  {
+    "id": 3,
+    "title": "Hardware for the repair kit run",
+    "prompt": "We want to assemble as many complete batches of repair kits as possible from the stock in the attached shop sheet. Every batch uses all three materials. How many whole batches can we make, and which material limits the run? State both answers and show the stock left after that run in a Markdown table with the columns Material, Available, Per Batch, Remaining. Use plain integers for all numeric cells.",
+    "files": {
+      "shop-sheet.txt": "Repair kit assembly sheet\nWashers: 92 available, 7 per batch.\nScrews: 168 available, 12 per batch.\nClips: 106 available, 9 per batch.\n"
+    },
+    "rubric": "The run produces 11 whole batches. Clips limit the run because the stocks support 13, 14 and 11 whole batches respectively. Markdown table with columns Material, Available, Per Batch, Remaining, plain integers and rows in any order. Washers | 92 | 7 | 15 (92 − 77). Screws | 168 | 12 | 36 (168 − 132). Clips | 106 | 9 | 7 (106 − 99). Apply the same 11 batches to every material."
+  },
+  {
+    "id": 4,
+    "title": "A venue update for choir families",
+    "prompt": "Use both notes to write a short email to choir families about Thursday's rehearsal. Include a subject line, explain why the venue changed, and give the current room, start time, arrival instructions, step-free route and pickup location. Resolve any outdated directions using the later note. Leave out internal staff arrangements.",
+    "files": {
+      "monday-choir-note.txt": "Monday — choir office\nA roof leak has closed the chapel, so Thursday's rehearsal will move to the arts center, Studio B. We still start at 5 p.m. Families should use the courtyard doors and pick up singers in the lobby. Staff will bring the music stands from storage.\n",
+      "wednesday-facilities-note.txt": "Wednesday — arts center update for Thursday's choir rehearsal\nThe courtyard doors are under repair. Please send families through the Oak Street entrance and have singers check in at the welcome desk. The ramp beside that entrance provides step-free access. Pickup will be in the east gallery instead of the lobby. The room and start time are unchanged. Staff should collect keys from the duty manager.\n"
+    },
+    "rubric": "A short family-facing email with a subject line. It identifies Thursday's choir rehearsal, the chapel roof leak, the arts center's Studio B and the unchanged 5 p.m. start. Families should enter on Oak Street, use the ramp beside that entrance for step-free access, and have singers check in at the welcome desk. Pickup is in the east gallery. Do not direct families to use the courtyard doors or pick up in the lobby. Omit staff instructions about stands and keys. No invented logistics."
+  }
+]

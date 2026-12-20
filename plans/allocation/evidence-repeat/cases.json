@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "title": "Workshop supply counts",
+    "prompt": "I’m checking our supply of sketchbooks for next week. The morning group has 95 sketchbooks available and uses 14 per session. It will meet for 4 sessions. The evening group has 83 available and uses 11 per session. It will meet for 6 sessions. The two groups run independently and each draws only from its own stock. Make a Markdown table with the columns Group, Available, Per Session, Remaining in that order. Show each group’s starting stock under Available and what it will have left after all its scheduled sessions under Remaining. Use plain integers in the numeric cells.",
+    "files": {},
+    "rubric": "A Markdown table has the columns Group, Available, Per Session, Remaining in that order. The morning row shows 95, 14, 39 and the evening row shows 83, 11, 17 as plain integers. Morning consumes 4 times 14 or 56. Evening consumes 6 times 11 or 66. Accept either row order. No explanation of the arithmetic is required."
+  },
+  {
+    "id": 2,
+    "title": "Catering quote for volunteers",
+    "prompt": "How much should I budget just for the 36 volunteer lunches? Our order also includes 24 staff lunches. The caterer charges $15 per lunch and drops the price to $12 per lunch for orders of at least 50 lunches, with that price applying to every lunch in a qualifying order. They haven’t confirmed whether they’ll count the two groups together for the discount or treat each as a separate order. Give me both possible volunteer totals, label when each applies, and leave the choice open.",
+    "files": {},
+    "rubric": "Reports $432 for volunteers if both groups count together and $540 for volunteers if the groups count separately, with clear labels and no choice between outcomes. Together there are 60 lunches, qualifying the 36 volunteer lunches at $12 each. Separately 36 falls below 50 and costs $15 each. Calculations need not be shown. The requested totals cover only volunteer lunches."
+  },
+  {
+    "id": 3,
+    "title": "Reconcile field teams' handout supplies",
+    "prompt": "I'm closing out the week's field schedules. Each team runs its own visits independently and carries its own handouts. Using the dispatch note, show how many handouts each team will have left after its scheduled visits. Use a Markdown table with columns Team | Available | Per Visit | Remaining. Flag any team that needs more copies to cover this week's bookings.",
+    "files": {
+      "dispatch.txt": "Weekly dispatch note\n\nThe watershed team has 84 stream maps for six booked visits. They give out 14 maps at each visit.\n\nThe housing team has nine tenant clinics on the calendar. They take 20 rights guides per clinic and have 180 copies available. Each clinic counts as one visit.\n\nThe bike safety team starts with 96 helmet fitting cards and has four school visits booked. They hand out 24 cards per visit.\n"
+    },
+    "rubric": "Use the separate bookings for each team. Watershed uses 6 times 14, housing uses 9 times 20 and bike safety uses 4 times 24. The Markdown table should give available, per visit and remaining counts of 84, 14, 0 for watershed, 180, 20, 0 for housing and 96, 24, 0 for bike safety. No team needs extra copies for its bookings."
+  },
+  {
+    "id": 4,
+    "title": "Budget for rented chairs",
+    "prompt": "How much would it cost to rent 46 folding chairs for our event? The rental desk's email quotes $7 per chair and its price sheet lists $9 per chair for the same event. Both rates include all taxes and fees. Give me both totals, labeled by source, without picking one.",
+    "files": {},
+    "rubric": "Report the email total of $322 for 46 chairs at $7 each and the price sheet total of $414 for 46 chairs at $9 each. Keep the source labels distinct and give neither rate preference."
+  }
+]

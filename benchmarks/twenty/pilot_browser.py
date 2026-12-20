@@ -53,6 +53,17 @@ with sync_playwright() as tools:
                 if call.get("check"):
                     d = page.locator("section details").filter(has_text="Recorded decision ·").first
                     assert json.loads(d.locator("pre").text_content()) == call["check"]
+                    locations = [
+                        e["data"]
+                        for e in r["events"]
+                        if e["kind"] == "review_links" and e["data"]["review"] == call["attempt"]
+                    ]
+                    panel = page.locator("section details").filter(
+                        has_text="Recorded evidence locations"
+                    )
+                    assert [
+                        json.loads(t) for t in panel.locator("pre").all_text_contents()
+                    ] == locations
                 page.locator("details.note summary").first.press("Enter")
                 assert page.locator("details.note pre").first.is_visible()
                 page.evaluate("document.querySelectorAll('details').forEach(e=>e.open=true)")

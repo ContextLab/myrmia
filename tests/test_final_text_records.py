@@ -216,6 +216,12 @@ class RecordedChecks(LinkedChat):
     def test_result_new(self):
         self.check_result_study("result-new")
 
+    def test_evidence_repeat(self):
+        self.check_verdict_study("evidence-repeat")
+
+    def test_evidence_new(self):
+        self.check_verdict_study("evidence-new")
+
     def test_current_repeat(self):
         self.check_current("result-repeat")
 
@@ -375,6 +381,10 @@ class RecordedChecks(LinkedChat):
         else:
             self.assertEqual(run.artifacts()[0].read_text(), result)
         if frozen:
+            self.assertEqual(
+                [e["data"]["links"] for e in events if e["kind"] == "review_links"],
+                [e["data"]["links"] for e in row["events"] if e["kind"] == "review_links"],
+            )
             self.assertEqual([t["payload"] for t in turns], [c["payload"] for c in calls])
             self.assertEqual(
                 [t.get("arithmetic") for t in turns], [c.get("arithmetic") for c in calls]
