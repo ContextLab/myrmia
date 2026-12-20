@@ -56,7 +56,9 @@ The objections refer to earlier drafts. A valid objection that is now resolved i
 
 A new linked final text review records a versioned `delivery` rule under `answer_checks`. Look for `max_words` to see whether Myrmia recognized a maximum. For example, “Write a short summary in 50 words or fewer.” and “Write a paragraph in at most 30 words.” are supported. The check counts the entire saved response, including headings and Markdown, by splitting on whitespace. If the reviewer approves an overlong answer, Myrmia records a failed check with the measured count. Repair uses the existing budget. The original text is never shortened automatically.
 
-Recognition covers a narrow set of opening English prose requests, sometimes with a short topic or a sentence describing the contents. A separate user criterion, instructions or later guidance disables this mechanical limit. Section limits, exemptions, exact-file checks and document summaries need their own checks. Natural language recognition can miss a cap or misread an unusual instruction. If `max_words` is absent, the model still sees the request. A valid count says nothing about factual support.
+Recognition covers a narrow set of opening English prose requests, sometimes with a short topic or a sentence describing the contents. Delivery rule 2 skips additional multi-output cues such as separate versions or translations. Older receipts retain their own recognition rules. A separate user criterion, instructions or later guidance disables this mechanical limit. Section limits, exemptions, exact-file checks and document summaries need their own checks. Natural language recognition can miss a cap or misread an unusual instruction. If `max_words` is absent, the model still sees the request. A valid count says nothing about factual support.
+
+When a full ordinary review would crowd out the context allowance, Myrmia can shorten its own instructions. Look for `compact_review` in the trace. This keeps the candidate, word limit if present and complete applicable objections in the review request.
 
 ### Evidence in a recheck
 

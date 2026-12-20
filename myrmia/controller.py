@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
-from . import answer_checks, review_history, store as st, visual, webplan
+from . import answer_checks, final_text, review_history, store as st, visual, webplan
 from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
@@ -1706,16 +1706,21 @@ class Controller:
                 self.store.set_run_status(rid, st.RUN_NEEDS_TEST)
                 return
             checked_bytes = None
+            observed = evidence if page else None
             if passed:
                 try:
                     checked_bytes = review_history.publication_bytes(
                         self.store, task, attempt, root, paths
                     )
+                    if checked_bytes is not None:
+                        preview = checked_bytes.decode().strip()
+                        observed = preview if len(preview) <= 256 else preview[:255] + "…"
                 except (ValueError, OSError):
                     passed, evidence = (
                         None,
                         "Reviewed answer changed or unavailable before publication.",
                     )
+                    observed = evidence
             check = Path(root, "checks", attempt + ".txt")
             check.parent.mkdir(exist_ok=True)
             checked = bool(
@@ -1749,7 +1754,7 @@ class Controller:
                         if page
                         else {}
                     ),
-                    observed=evidence if page else artifacts.describe(root, paths),
+                    observed=observed if observed is not None else artifacts.describe(root, paths),
                     check=str(check.relative_to(root)),
                 ),
             )
@@ -2006,12 +2011,14 @@ class Controller:
                 "Check each claim against the source evidence below before returning PASS or FAIL."
             )
         prompt += documents.evidence(task)
+        short_review = None
         rules = answer_checks.contract(original, task) if linked_text else {}
         if rules.get("scope"):
             prompt += answer_checks.instruction(
                 rules, checking=True, repair=bool(review_history.history(original, task)[1])
             )
         elif linked_text:
+            start = len(prompt)
             recheck = "delivery" in rules and bool(review_history.history(original, task)[1])
             prompt += answer_checks.instruction(rules, checking=True, repair=recheck)
             prompt += (
@@ -2026,6 +2033,9 @@ class Controller:
                     if "delivery" in rules
                     else "No Markdown, objects or commentary."
                 )
+            if policy := rules.get("delivery"):
+                shape = answer_checks.instruction({"shape": rules["shape"]}, checking=True)
+                short_review = (prompt[start:], shape + final_text.compact_review(policy, recheck))
         else:
             prompt += (
                 "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
@@ -2069,6 +2079,8 @@ class Controller:
         if linked_text:
             req.meta.update(review_history.bind(original, task, attempt_id, rules, bodies))
             req.meta["independent_text"] = "delivery" in rules
+            if short_review:
+                req.meta["short_review"] = short_review
             if rules.get("scope"):
                 req.meta["inline_files"] = inline_files
                 req.meta["basis_inputs"] = [

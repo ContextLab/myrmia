@@ -28,3 +28,4 @@ include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
 
 recursive-include plans/allocation *.md *.json *.html
 include plans/allocation/twenty-results/protocol.txt
+include plans/allocation/verification-pilot/protocol.txt

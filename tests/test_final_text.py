@@ -80,13 +80,21 @@ class FinalText(LinkedChat):
                 "response.txt",
             )
             self.assertEqual(version.read_text(), "Original")
-            version.write_text("Different")
+            if missing:
+                version.unlink()
+            else:
+                version.write_text("Different")
             return check(task, run, files, attempt)
 
-        with patch.object(controller, "_run_rubric_check", side_effect=during):
-            run = self.job("Supply an example.", "Original", 'PASS "Original"')
-        self.assertFalse(run.artifacts())
-        self.assertIn("changed", run.snapshot()["run"]["error"].lower())
+        for missing in (False, True):
+            with patch.object(controller, "_run_rubric_check", side_effect=during):
+                run = self.job("Supply an example.", "Original", 'PASS "Original"')
+            self.assertFalse(run.artifacts())
+            self.assertIn("changed", run.snapshot()["run"]["error"].lower())
+            (event,) = [e["detail"] for e in run.events() if e["type"] == "check"]
+            self.assertEqual(event["verdict"], "NO VERDICT")
+            self.assertIn("unavailable", event["observed"])
+            self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
 
     def test_cap_scope(self):
         from myrmia import final_text
@@ -126,6 +134,19 @@ class FinalText(LinkedChat):
             self.assertNotIn(
                 "max_words", final_text.policy([("goal", CAP), (extra, "Length unrestricted")])
             )
+
+    def test_multi_output_limits(self):
+        from myrmia import final_text
+
+        for tail in (
+            "an English summary and a French summary, 25 each.",
+            "a table in addition to the summary.",
+            "translations into three languages.",
+            "two variations, 25 apiece.",
+        ):
+            source = [("goal", "Write a summary in 25 words or fewer. Include " + tail)]
+            self.assertEqual(final_text.policy(source, version=1), dict(version=1, max_words=25))
+            self.assertEqual(final_text.policy(source), dict(version=2))
 
     def test_cap_preserves_rejection_or_no_verdict(self):
         for verdict, expected in [

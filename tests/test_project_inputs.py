@@ -4695,6 +4695,12 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         ).wait()
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
         self.assertEqual(self.post.call_count, 2)
+        prompt = self.post.call_args.args[1]["messages"][-1]["content"]
+        self.assertIn("Unless alternatives, clarification or permission", prompt)
+        self.assertIn("FAIL ASSUMPTION", prompt)
+        self.assertTrue(
+            any(e["kind"] == "compact_review" for e in run.submission_trace()["events"])
+        )
 
     def test_small_folder_source_fits_final_turns(self):
         from myrmia import Job

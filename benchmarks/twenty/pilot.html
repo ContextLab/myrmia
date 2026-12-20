@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four verification trials · Myrmia</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f4;color:#19333d;margin:0;font:16px/1.5 system-ui,sans-serif}
+header{background:#15353c;color:#d9f5e9;letter-spacing:.09em;font-size:.83rem;font-weight:bold}
+main,header div{max-width:996px;margin:auto;padding:20px 24px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.1;margin:12px 0 16px}
+h2{font-size:1.17rem;margin:16px 0 10px}
+section{background:white;border:1px solid #ceded9;border-radius:12px;padding:4px 22px 18px;margin:16px 0;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}
+a{color:#005f50;text-underline-offset:3px}
+nav a{padding:9px 13px;font-size:.92rem;text-decoration:none;background:white;border:1px solid #b1c4c4;border-radius:8px}
+nav a:hover{border-color:#006957}
+nav a[aria-current]{color:white;background:#006957}
+:focus-visible{outline:3px solid #cd7423;outline-offset:3px}
+small{font:600 .8rem/1.4 ui-monospace,monospace;color:#4f6972}
+blockquote{font-size:1.16rem;border-left:4px solid #248367;padding:0 0 0 16px;margin:20px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{padding:10px 0;cursor:pointer;font-weight:600}
+details{border-top:1px solid #dbe4e2}
+details.note{color:#704c10;background:#fff4d9;border:none;padding:0 12px;border-radius:7px;margin:10px 0}
+.note[open]{padding-bottom:8px}
+pre{margin:0 0 14px;background:#f1f5f6;color:#183543;border-radius:6px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;font:14px/1.5 ui-monospace,monospace}
+footer{color:#485e65;font-size:.92rem}
+@media(max-width:600px){section{padding:2px 12px 14px}main,header div{padding:14px 12px}pre{font-size:13px}nav a{font-size:.83rem;padding:7px 9px}}
+</style>
+<header><div>MYRMIA &nbsp; / &nbsp; VERIFICATION PILOT</div></header>
+<main>
+<nav id="tasks" aria-label="Requests"></nav>
+<div id="view"></div>
+<footer>
+<p>Application messages and public model replies are shown as plain text. Local model paths are shortened to filenames. Commentary and grading were added after capture. No hidden reasoning is included.</p>
+<p><a href="README.md">Results and methods</a> · <a href="observations.json">All records</a></p>
+</footer>
+</main>
+<script id="records" type="application/json">__RECORDS__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector('#records').textContent);
+const view=document.querySelector('#view'),tasks=document.querySelector('#tasks');
+let download,last;
+function add(parent,tag,text){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ parent.append(node);
+ return node;
+}
+function link(parent,text,href,current){
+ const a=add(parent,'a',text);
+ a.href=href;
+ if(current)a.setAttribute('aria-current','step');
+ return a;
+}
+function show(parent,data){
+ const node=add(parent,'pre',typeof data==='string'?data:JSON.stringify(data,null,2));
+ node.tabIndex=0;
+ return node;
+}
+function fold(parent,title,body,note=false){
+ const d=add(parent,'details');
+ add(d,'summary',title);
+ if(note)d.className='note';
+ if(body!==undefined)show(d,body);
+ return d;
+}
+function render(){
+ const [id,n]=location.hash.slice(1).split('/').map(Number);
+ const c=data.cases.find(x=>x.id===id)||data.cases[0],r=c.run;
+ const i=Number.isInteger(n)&&n>0&&n<=r.calls.length?n-1:0;
+ tasks.replaceChildren();
+ view.replaceChildren();
+ for(const task of data.cases)link(tasks,task.id+' · '+task.title,'#'+task.id+'/1',task===c);
+ add(view,'small','ORIGINAL USER PROMPT · '+c.id+' / '+data.cases.length);
+ add(view,'h1',c.title);
+ add(view,'blockquote',c.prompt);
+ for(const [name,text] of Object.entries(c.files))fold(view,'Attachment · '+name,text);
+ fold(view,'Caller arguments',r.args);
+ const panel=add(view,'section');
+ add(panel,'h2','Calls in order');
+ const nav=add(panel,'nav');
+ nav.setAttribute('aria-label','Model calls');
+ r.calls.forEach((call,j)=>link(nav,(j+1)+' · '+call.role,'#'+c.id+'/'+(j+1),i===j));
+ const call=r.calls[i];
+ add(panel,'small','CALL '+(i+1)+' OF '+r.calls.length+' · '+call.elapsed.toFixed(2)+' s · '+call.finish);
+ add(panel,'h2','What the model saw');
+ for(const message of call.payload.messages){
+  const box=fold(panel,message.role+' message',message.content);
+  box.open=true;
+  box.className='turn';
+ }
+ add(panel,'h2','Public reply');
+ show(panel,call.reply).id='reply';
+ if(call.check)fold(panel,'Recorded decision · '+call.check.verdict,call.check);
+ if(call.prior)fold(panel,'Earlier drafts supplied or omitted',call.prior);
+ fold(panel,'Optional call commentary',call.note,true);
+ fold(panel,'Entire request payload',call.payload);
+ fold(panel,'Identity, settings and measurements',Object.fromEntries(Object.entries(call).filter(([k])=>!['payload','note','reply','check'].includes(k))));
+ const outcome=add(view,'section');
+ add(outcome,'h2','First outcome · '+r.first.status+' · '+r.first.seconds.toFixed(1)+' s');
+ show(outcome,r.first.text??r.first.message).id='first';
+ fold(outcome,'Recorded outcome',r.first);
+ if(r.artifacts.length)fold(outcome,'Reopened artifacts',r.artifacts);
+ const g=fold(outcome,'Optional commentary and grades',undefined,true);
+ add(g,'p',r.note);
+ add(g,'b',r.grade);
+ add(g,'p',c.rubric);
+ if(r.adjudication)add(g,'p',r.adjudication);
+ fold(g,'Independent grades',r.grades);
+ const record=add(view,'section');
+ add(record,'h2','Process record');
+ fold(record,'Build, worker, usage and limits',r.setup);
+ fold(record,'Assignments and task states',r.tasks);
+ const events=fold(record,'Full event sequence · '+r.events.length);
+ for(const e of r.events)fold(events,e.at.toFixed(3)+' s · '+e.kind,e);
+ if(download)URL.revokeObjectURL(download);
+ download=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));
+ link(record,'Download attempt',download).download='pilot-'+c.id+'.json';
+ if(last===c.id){
+   panel.scrollIntoView();
+   nav.querySelector('[aria-current]').focus({preventScroll:true});
+ }else window.scrollTo(0,0);
+ last=c.id;
+}
+addEventListener('hashchange',render);
+render();
+</script>
+</html>

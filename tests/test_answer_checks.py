@@ -233,6 +233,7 @@ if sys.argv[4] in ("legacy","v2","v3"):
     original=answer_checks.contract
     def old_contract(*args):
         rules=original(*args)
+        rules.pop("delivery",None)
         if sys.argv[4]!="legacy":
             return dict(rules,version=int(sys.argv[4][1:]))
         rules.pop("base_rate",None)

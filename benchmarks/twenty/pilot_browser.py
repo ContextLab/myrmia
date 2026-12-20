@@ -1,0 +1,60 @@
+"""Compare interactive pilot pages to records with local Chromium and Playwright."""
+
+import json
+
+from playwright.sync_api import sync_playwright
+
+from pilot_report import OUT
+from observe import read
+
+cases = read(OUT / "observations.json")["cases"]
+with sync_playwright() as tools:
+    browser = tools.chromium.launch(args=["--single-process"])
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    for width in (390, 1120):
+        page.set_viewport_size(dict(width=width, height=840))
+        page.goto((OUT / "index.html").as_uri())
+        total = 0
+        for index, c in enumerate(cases):
+            if index:
+                page.locator("#tasks a").nth(index).press("Enter")
+                page.wait_for_function(
+                    "id=>document.querySelector('#tasks [aria-current]').hash==='#'+id+'/1'",
+                    arg=c["id"],
+                )
+            r = c["run"]
+            assert page.locator("blockquote").text_content() == c["prompt"]
+            assert page.locator("#view > details pre").all_text_contents()[:-1] == list(
+                c["files"].values()
+            )
+            assert page.locator("#first").text_content() == r["first"].get(
+                "text", r["first"].get("message")
+            )
+            assert page.locator(".note[open]").count() == 0
+            with page.expect_download() as downloaded:
+                page.locator("a[download]").click()
+            assert read(downloaded.value.path()) == c
+            for k, call in enumerate(r["calls"]):
+                if k:
+                    page.locator("section nav a").nth(k).press("Enter")
+                    page.wait_for_function(
+                        "n=>document.querySelector('section nav [aria-current]').hash.endsWith('/'+n)",
+                        arg=k + 1,
+                    )
+                assert page.locator(".turn pre").all_text_contents() == [
+                    m["content"] for m in call["payload"]["messages"]
+                ]
+                assert page.locator("#reply").text_content() == call["reply"]
+                if call.get("check"):
+                    d = page.locator("section details").filter(has_text="Recorded decision ·").first
+                    assert json.loads(d.locator("pre").text_content()) == call["check"]
+                page.locator("details.note summary").first.press("Enter")
+                assert page.locator("details.note pre").first.is_visible()
+                page.evaluate("document.querySelectorAll('details').forEach(e=>e.open=true)")
+                assert page.evaluate("document.documentElement.scrollWidth") <= width
+                total += 1
+        assert not errors, errors
+        print(width, len(cases), "downloads,", total, "calls")
+    browser.close()

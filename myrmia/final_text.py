@@ -23,13 +23,25 @@ _AMBIGUOUS = re.compile(
 )
 
 
-def policy(sources):
+# A second deliverable can have a separate allowance. Version 1 shipped in
+# the pilot archive, so continue reading it with its original grammar.
+_MULTIPLE = re.compile(
+    r"\b(?:disregard|waive|waiver|each|apiece|both|in addition|as well|one for|translations?|translate|"
+    r"summar(?:y|ies)|updates?|notices?|abstracts?|briefs?|announcements?|messages?|"
+    r"reports?|tables?|lists?|charts?|diagrams?|files?|attachments?|appendices)\b",
+    re.I,
+)
+
+
+def policy(sources, *, version=2):
     """Store what was recognized at dispatch. Never infer a cap from a plan."""
-    result = {"version": 1}
+    result = {"version": version}
     if len(sources) == 1 and sources[0][0] == "goal":
         match = _CAP.fullmatch(sources[0][1].strip())
-        if match and not _AMBIGUOUS.search(match["details"] or ""):
-            result["max_words"] = int(match["max"] or match["count"])
+        if match:
+            details = match["details"] or ""
+            if not _AMBIGUOUS.search(details) and (version == 1 or not _MULTIPLE.search(details)):
+                result["max_words"] = int(match["max"] or match["count"])
     return result
 
 
@@ -48,6 +60,24 @@ def instruction(policy, *, checking, scoped, repair):
         text += (
             "\nReconcile headline and calculation. Check each alternative and constraint. Separate facts from inferences. "
             "For missing rules give labeled alternatives or ask unless authorized to assume."
+        )
+    if cap := policy.get("max_words"):
+        text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
+    return text
+
+
+def compact_review(policy, repair):
+    """Keep the mandatory rules when a full review would crowd out evidence."""
+    text = (
+        "\nRecompute. Check headline vs steps, units, each alternative and constraint. No default guesses. "
+        "Missing key rule? Unless alternatives, clarification or permission, FAIL ASSUMPTION with fact, outcomes and errors. "
+    )
+    if repair:
+        text += "Compare earlier drafts. Quote current proof exactly, keeping Markdown."
+    else:
+        text += (
+            'FAIL with fix or PASS "exact excerpt" (JSON string) from the current answer only. '
+            "Keep Markdown. No wrappers, objects or commentary."
         )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."

@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [verification follow-up](plans/allocation/verification-followup.md) separates optional plan suggestions from ordinary final answers, supplies earlier drafts on rechecks and checks selected whole-response word caps. In the [four-task pilot](plans/allocation/verification-pilot/README.md) two answers met their frozen keys, and one additional answer satisfied the visible request. [Watch a repair](plans/allocation/verification-pilot/index.html#2/2) or [inspect an unsupported recommendation](plans/allocation/verification-pilot/index.html#1/2). The new controls leave semantic review and exact quotation failures open. Keep resource allocation on hold.
+
 The [20-task live comparison](plans/allocation/twenty-results/README.md) is complete. Both Myrmia builds delivered 13 correct solutions. Direct Qwen delivered 16 with one call per task. Eight correct drafts ended in exceptions across the two builds. No live approval used the new spacing rule. [Explore the prompts and calls](plans/allocation/twenty-results/index.html). Investigate lost drafts and unsupported approvals before resource allocation.
 
 [Version 4 verification](plans/allocation/verdicts.md#step-1-results) reads complete scoped approval lines separated by blank lines. Replaying eight saved reply sequences returned six correct solutions and two clarification exceptions. The strict control returned three solutions. The [original live runs](plans/allocation/recheck-results/README.md) remain unchanged. The [frozen study plan](plans/allocation/verdicts.md#step-2-matched-evaluation) describes the comparison.

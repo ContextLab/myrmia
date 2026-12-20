@@ -202,9 +202,15 @@ def settle(session, task, review, body, text, verdict):
     rules = contract.get("answer_checks") or {}
     if "delivery" in rules:
         policy = rules["delivery"]
-        if not isinstance(policy, dict) or policy.get("version") != 1:
+        if (
+            not isinstance(policy, dict)
+            or type(policy.get("version")) is not int
+            or policy["version"] not in (1, 2)
+        ):
             return None, "Unknown delivery rule. Review again."
-        if policy != final_text.policy(list(answer_checks.inputs(session, task))):
+        if policy != final_text.policy(
+            list(answer_checks.inputs(session, task)), version=policy["version"]
+        ):
             return None, "Delivery rules changed. Review again."
     strict = rules.get("version") in (3, 4)
     if (strict or "delivery" in rules) and contract.get("answer_sha256") != fingerprint(body):

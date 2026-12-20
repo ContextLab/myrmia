@@ -738,6 +738,13 @@ class Submission:
 
             tools = len(json.dumps(FILE_TOOLS).encode())
         room = size - len(req.prompt.encode()) - len(req.system.encode()) - tools - 1840
+        if room < len(context.encode()) + 128 and (short := req.meta.pop("short_review", None)):
+            full, concise = short
+            # Only replace the generated tail, never matching text in an input.
+            if req.prompt.endswith(full):
+                req.prompt = req.prompt.removesuffix(full) + concise
+                room += len(full.encode()) - len(concise.encode())
+                self.event("compact_review", role=role)
         feedback = req.meta.pop("repair_feedback", "")
         reviews = req.meta.get("prior_reviews", [])
         if not planning and role["kind"] in ("solve", "integrate", "repair"):

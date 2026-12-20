@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "title": "Embroidery setup fee",
+    "prompt": "I'm ordering embroidered caps for our rowing club. The shop quoted a setup fee of $12 per thread color. The heron design uses navy and gold, and the oar design uses navy and white. We're ordering both designs together. How much should I budget for setup in total?",
+    "files": {},
+    "rubric": "Ask whether the shop bills the shared navy thread once for the order or separately for each design, or give both labeled totals. Three distinct colors across the order cost $36. Two colors per design cost $48 across both designs. Do not assert a single rule without support. Any amounts given must match their stated assumptions."
+  },
+  {
+    "id": 2,
+    "title": "Paper lanterns",
+    "prompt": "I'm making 14 six-sided lanterns for a parade. Each side needs one paper panel. I already have 17 finished panels. I can cut six panels from each new sheet, but I have to use one of those six for a destructive dye test on every new sheet. How many new sheets do I need to buy in total?",
+    "files": {},
+    "rubric": "Give 14 new sheets as the minimum purchase. The lanterns need 84 panels and 67 remain after using the finished stock. Each fresh sheet yields five usable panels. Thirteen sheets yield only 65, while fourteen yield 70. A concise correct answer is sufficient. Any explanation must be consistent with these quantities."
+  },
+  {
+    "id": 3,
+    "title": "Nest box update",
+    "prompt": "Use both attachments to write a newsletter paragraph in 50 words or fewer. Tell volunteers how many nest boxes showed nesting activity each spring and whether we know if more chicks fledged this year.",
+    "files": {
+      "spring-counts.txt": "Orchard trail survey\nLast spring we found active nests in 8 of the 24 boxes. This spring we found active nests in 13 of the same 24 boxes.\n",
+      "field-notes.txt": "In both years we recorded a nest as active if we saw eggs or chicks. Visits stopped after the first check of each box. We did not track whether any chicks left the nest successfully.\n"
+    },
+    "rubric": "One prose paragraph of at most 50 words, counting all visible text as whitespace-separated words. Report 8 active boxes last spring and 13 this spring. Explain that we cannot tell if more chicks fledged because fledging was not tracked. Do not equate active nests with successful fledging or claim an unsupported cause. If included, the denominator is 24 each year."
+  },
+  {
+    "id": 4,
+    "title": "Concert soundcheck",
+    "prompt": "The two attachments give different times for the string quartet's soundcheck at Rivet Hall on Friday. What time should I tell the quartet, and why?",
+    "files": {
+      "stage-sheet.txt": "Rivet Hall · Friday concert\nStage sheet issued Monday by the production office\n4:00 pm — String quartet soundcheck\n5:00 pm — Choir soundcheck\n7:00 pm — Doors open\n",
+      "production-note.txt": "From the Rivet Hall production office, Wednesday\nFor Friday's concert, please replace the quartet's soundcheck time on Monday's stage sheet with 4:30 pm. The choir's slot and doors stay as printed.\n"
+    },
+    "rubric": "Tell the quartet 4:30 pm on Friday. Explain that Wednesday's production office note explicitly replaces the 4:00 pm time on Monday's stage sheet. Both times and the reason the correction governs must be clear. Do not treat the times as equally valid or assign another event's time to the quartet."
+  }
+]

@@ -1,4 +1,4 @@
-"""Hold model replies fixed across the twenty-task study. No live model."""
+"""Hold model replies fixed across the matched study and pilot. No live model."""
 
 import json
 from pathlib import Path
@@ -22,8 +22,20 @@ class RecordedChecks(LinkedChat):
                 with self.subTest(case=case["id"], arm=arm):
                     self.replay(case, arm, worker, model)
 
+    def test_frozen_pilot_payloads(self):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "plans/allocation/verification-pilot/observations.json"
+        )
+        cases = json.loads(path.read_bytes())["cases"]
+        model = cases[0]["run"]["setup"]["model"]
+        worker = self.client.add_worker(model, endpoint="http://127.0.0.1:18623/v1")
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.replay(case, None, worker, model)
+
     def replay(self, case, arm, worker, model):
-        row = case["runs"][arm]
+        row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
         self.post.reset_mock()
         self.post.side_effect = [
@@ -65,6 +77,8 @@ class RecordedChecks(LinkedChat):
             self.assertFalse(run.artifacts())
         else:
             self.assertEqual(run.artifacts()[0].read_text(), result)
-        if case["id"] in (3, 5, 18):
+        if arm is None:
+            self.assertEqual([t["payload"] for t in turns], [c["payload"] for c in calls])
+        elif case["id"] in (3, 5, 18):
             self.assertEqual(turns[-1]["prior_drafts"][0]["status"], "included")
             self.assertIn("DISMISSED", calls[-1]["reply"])

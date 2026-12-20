@@ -42,7 +42,8 @@ class HistoryTests(unittest.TestCase):
                 self.assertFalse(run.artifacts())
                 prompt = self.post.call_args.args[1]["messages"][-1]["content"]
                 self.assertIn('PASS "exact excerpt" (JSON string)', prompt)
-                self.assertIn("No Markdown, objects or commentary", prompt)
+                self.assertIn("No wrappers, objects or commentary", prompt)
+                self.assertIn("Keep Markdown", prompt)
                 self.assertIn("No default guesses", prompt)
 
     def test_permitted_estimate(self):
