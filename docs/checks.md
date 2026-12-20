@@ -12,7 +12,7 @@ In ordinary and quantity-based final chat reviews, the checker sees inline sourc
 
 For answer evidence, copy a short continuous excerpt inside that section. If the text says `**Total:** 42`, then `PASS "**Total:** 42"` preserves the formatting. Removing the asterisks breaks the match. A quotation found only in a source, shared note or earlier draft cannot prove what the current answer says. The section labels guide the model. Myrmia checks against the actual answer, even when the same labels occur in an attachment.
 
-For a review without the quantity scope check below, begin with the plain word `PASS` or `FAIL`. Markdown wrappers and JSON objects can make a verdict unreadable to Myrmia. An initial approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
+For a review without a table discrepancy or the quantity scope check below, begin with the plain word `PASS` or `FAIL`. Markdown wrappers and JSON objects can make a verdict unreadable to Myrmia. An initial approval consists of `PASS` followed by exact excerpts from the output, each encoded as a JSON string. For example, `PASS "Total 42" "April 2026"` requires both excerpts to appear in the candidate. Multi-line outputs require evidence. Multi-part document reviews with source excerpts require two distinct supporting quotes. For compatibility, a single-line answer can still receive an unqualified `PASS` unless the document rule applies. Commentary after a positive verdict, including a caveat, prevents approval. Use the same format for scripted reviewers. A matching excerpt establishes what the candidate said. The model can still misjudge its truth.
 
 ## Checking related quantities
 
@@ -21,6 +21,26 @@ A correct headline can hide errors in the rows below it. Myrmia asks the final c
 For some simple Markdown tables Myrmia adds one conditional arithmetic check to the review prompt. It compares quantity times unit price with a subtotal, or computes the count implied by each row's available quantity, usage per unit and remaining quantity. For example, using 12 of 16 units at 3 per person implies 4 people. A second row implying 6 people raises a question about whether the same group is involved. The reviewer still needs to check the source, units, grouping and any adjustments.
 
 This helper looks for one pipe-delimited table with matching English headings and unsigned integer values in the relevant cells. It skips many valid layouts, including tables with currency symbols or decimals in those cells. It reports at most one discrepancy and never approves or rejects an answer. On a review send, `arithmetic` is `included` if the observation fits after higher priority evidence, earlier drafts and generation space, or `no_room` if it does not. Without a detected discrepancy the field is absent. An absent warning gives no assurance of correctness. These observations are derived from the candidate and cannot supply the original source for a scope check.
+
+### When a discrepancy needs an explanation
+
+New flagged reviews record a versioned `resolution` in the review contract. If a row is wrong or unsupported, respond with `FAIL` and a correction. When the source justifies the apparent mismatch, put an `EXCEPTION` line **before** the usual complete approval. For example, suppose a table lists a subtotal of 40 for three items at 20 each. The source explicitly says “apply a credit of twenty” and the answer includes the exact text “3 | 20 | 40”.
+
+```text
+EXCEPTION "apply a credit of twenty" "The credit reduces 60 to 40."
+PASS "3 | 20 | 40"
+```
+
+Use two JSON strings on the first line. Quote a continuous passage of at least two words from an applicable original instruction, user clarification or delivered plain text source. Then explain the difference in at least three words, including both flagged integers. Both strings must contain letters. Keep each record on one physical line. Escape any embedded newline as `\n`. A short exact excerpt is usually simpler.
+
+| Flagged approval | After EXCEPTION |
+| --- | --- |
+| Ordinary | PASS with an answer quote |
+| Quantity scope | BASIS or CASES, then PASS with an answer quote |
+| Ordinary recheck | PASS alone, then every numbered disposition |
+| Quantity scope recheck | BASIS or CASES, then PASS alone, then every numbered disposition |
+
+A missing resolution or a warning that did not fit the final review send prevents approval. An unclear reply stops publication without starting an automatic repair. A valid failure can still request a correction. Myrmia checks the source match and the two integers. The model must judge whether that source actually explains the difference. The new rule does not retroactively apply to earlier reviews that recorded only an advisory.
 
 ## Whole answers and quantity scope
 
@@ -32,7 +52,7 @@ A narrower check applies to quantitative prompts with multiple digit quantities,
 
 On the automatic text route Myrmia now keeps optional planner instructions and proposed checks out of the final chat writer, repair and checker prompts. An omitted block is recorded in `owner_context` as `independent_text` or `scoped_review`. The original brief, user requirements, guidance and source evidence still apply. Shared notes and child results can carry assumptions, and an independent prompt can still reach the wrong conclusion.
 
-A checker approving the answer must give an evidence line followed by a single PASS line with a quoted answer excerpt. For example
+For an initial quantity approval, give an evidence line followed by a single PASS line with a quoted answer excerpt. Prepend EXCEPTION when required above. For example
 
 ```text
 BASIS "once for the full order" "The packing charge applies once to all items together."

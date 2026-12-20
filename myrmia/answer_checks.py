@@ -163,6 +163,23 @@ def contract(session, task):
     return rules
 
 
+def _approval_format(shape, repair):
+    text = (
+        "\nEvidence THEN PASS, no blank lines. Never cut numbers. "
+        "BASIS needs the deciding source rule, never the answer. Use two space-separated JSON strings with letters.\n"
+        'BASIS "one continuous source clause (2+ words)" "explain its scope (3+ words)"'
+    )
+    if shape not in ("number", "integer"):
+        text += (
+            "\nOr for open alternatives copy two distinct labeled outcomes verbatim from the answer. "
+            "One complete numeric value per excerpt.\n"
+            'CASES "first labeled result" "second labeled result"'
+        )
+    if not repair:
+        text += '\nRequired next line (end at closing quote):\nPASS "exact answer excerpt"'
+    return text
+
+
 def instruction(rules, *, checking=False, repair=False):
     prompt = ""
     if policy := rules.get("delivery"):
@@ -179,14 +196,13 @@ def instruction(rules, *, checking=False, repair=False):
         prompt += _SCOPE
         if checking:
             if policy:
-                prompt += "\nBASIS needs the deciding source rule, never the answer. "
+                prompt += _approval_format(shape, repair)
             else:
-                prompt += _LEGACY_REVIEW
-            prompt += _APPROVAL
-            if shape not in ("number", "integer"):
-                prompt += _CASES
-            if not repair:
-                prompt += '\nLine 2 only (end at closing quote):\nPASS "exact answer excerpt"'
+                prompt += _LEGACY_REVIEW + _APPROVAL
+                if shape not in ("number", "integer"):
+                    prompt += _CASES
+                if not repair:
+                    prompt += '\nLine 2 only (end at closing quote):\nPASS "exact answer excerpt"'
         elif not policy:
             prompt += (
                 "\nOnly if still unresolved, give both labeled outcomes. If the requested format "
@@ -377,6 +393,73 @@ def sources(session, task, review):
                 continue
             raw = project.read(session.root, entry)
             yield f"file-{i}[{start}:{end}]", raw[start:end].decode()
+
+
+def resolution(rule, session, task, review, text, *, ordinary_answer):
+    """Validate a required exception before applying all normal approval checks."""
+    if not isinstance(rule, dict) or type(rule.get("version")) is not int or rule["version"] != 1:
+        return None, "Unknown resolution rule. Review again."
+    numbers = rule.get("numbers")
+    if (
+        not isinstance(numbers, list)
+        or len(numbers) != 2
+        or not all(isinstance(x, str) and re.fullmatch("[0-9]+", x) for x in numbers)
+        or numbers[0] == numbers[1]
+    ):
+        return None, "Invalid discrepancy. Review again."
+    raw = (text or "").strip()
+    if re.match(r"(?i)FAIL", raw):
+        feedback = raw[4:].lstrip(": \t")
+        if re.search(r'\bEXCEPTION\s*(?::\s*)?"', feedback) or any(
+            re.match(r"^EXCEPTION\b", line.strip())
+            or re.match(r'(?i)^EXCEPTION\s*(?:$|:|")', line.strip())
+            for line in feedback.splitlines()
+        ):
+            return None, "Mixed verdict. Do not combine FAIL and EXCEPTION."
+        return raw, _verdict_problem(raw, {"version": 4}, "")
+    sent = [
+        e["data"]
+        for e in session.current_source_events("send")
+        if e["data"]["role"].get("attempt") == review
+    ]
+    if not sent or sent[-1].get("arithmetic") != "included":
+        return None, "Unresolved discrepancy. The warning did not fit the final review."
+    line, separator, approval = raw.partition("\n")
+    pair = _pair(line.removesuffix("\r"))
+    if not (
+        separator
+        and pair
+        and pair[0] == "EXCEPTION"
+        and approval.startswith(("PASS ", "PASS\n", "PASS\r\n", "BASIS ", "CASES "))
+    ):
+        return (
+            None,
+            "Unresolved discrepancy. Give EXCEPTION with source and explanation before approval.",
+        )
+    if ordinary_answer is not None and not re.fullmatch(r'PASS "[^\r\n]*"', approval):
+        return None, "Unclear approval. Supply one JSON answer quote on the PASS line."
+    if ordinary_answer is not None:
+        try:
+            excerpt = json.loads(approval[5:])
+        except ValueError:
+            return None, "Unclear approval. Supply one JSON answer quote on the PASS line."
+        if not substantive(excerpt, ordinary_answer):
+            return None, "Unclear approval. Quote the answer without cutting numbers."
+    _, quote, reason = pair
+    if len(quote.split()) < 2 or not any(
+        quote in source and substantive(quote, source)
+        for _, source in sources(session, task, review)
+    ):
+        return None, "Unresolved discrepancy. Quote a deciding original source clause."
+    values = {
+        m[0]
+        for m in _VALUE.finditer(reason)
+        if not re.search(r"\w$", reason[max(0, m.start() - 1) : m.start()])
+        and not re.match(r"\w", reason[m.end() : m.end() + 1])
+    }
+    if len(reason.split()) < 3 or reason.strip() == quote.strip() or not values.issuperset(numbers):
+        return None, "Unresolved discrepancy. Explain why both flagged values are justified."
+    return approval, None
 
 
 def _verdict_problem(reply, rules, goal):

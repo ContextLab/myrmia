@@ -2075,7 +2075,8 @@ class Controller:
             req.meta["independent_text"] = "delivery" in rules
             if short_review:
                 req.meta["short_review"] = short_review
-            if rules.get("scope"):
+            req.meta["scoped_review"] = bool(rules.get("scope"))
+            if rules.get("scope") or req.meta.get("arithmetic"):
                 req.meta["inline_files"] = inline_files
                 req.meta["basis_inputs"] = [
                     key

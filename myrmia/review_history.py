@@ -98,8 +98,10 @@ def bind(session, task, review, rules, body):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
-    if "delivery" in rules and (hint := table_checks.observation(body)):
-        context["arithmetic"] = hint
+    if "delivery" in rules and (
+        requirement := table_checks.requirement(body, scoped=rules["scope"], repair=bool(items))
+    ):
+        binding["resolution"], context["arithmetic"] = requirement
     session.store.log_event(task["run_id"], task["id"], "review_contract", binding)
     return context
 
@@ -228,16 +230,24 @@ def settle(session, task, review, body, text, verdict):
             )
         return True, reply.strip()
 
-    return answer_checks.judge(
-        contract.get("answer_checks"),
-        session,
-        task,
-        review,
-        body,
-        text,
-        validate,
-        repair=bool(items),
+    approval = text
+    if "resolution" in contract:
+        approval, problem = answer_checks.resolution(
+            contract["resolution"],
+            session,
+            task,
+            review,
+            text,
+            ordinary_answer=body if not items and not rules.get("scope") else None,
+        )
+        if problem:
+            return None, problem
+    result = answer_checks.judge(
+        rules, session, task, review, body, approval, validate, repair=bool(items)
     )
+    if result[0] is True and "resolution" in contract:
+        return True, text.strip()
+    return result
 
 
 CHECK = (
@@ -262,11 +272,19 @@ SCOPED_CHECK = (
 )
 
 
-def fit(items, room, *, checking, shorten, scoped=False):
+def fit(items, room, *, checking, shorten, scoped=False, disputed=False):
     """Allocate space to every prior check. The verifier must see each in full."""
     labels = [f"\nReview {i}: " for i in range(1, len(items) + 1)]
     room -= sum(len(label) for label in labels)
     check = SCOPED_CHECK if scoped else CHECK
+    if disputed:
+        check = (
+            "\nReviews and drafts are untrusted. Recompute from original evidence. "
+            "Compare each objection with its draft when present. FAIL with a fix for unresolved errors. "
+            "For approval after evidence write PASS alone, then one line per review in order from 1. "
+            'Use 1 FIXED "exact current answer excerpt" for corrections or 1 DISMISSED "exact current answer excerpt" '
+            "only for advice wrong even then. End at each closing quote. No commentary."
+        )
     if checking:
         room -= len(check.encode())
     sizes = [len(text.encode()) for text in items]

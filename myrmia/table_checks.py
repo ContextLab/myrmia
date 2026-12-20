@@ -47,7 +47,7 @@ def _table(body):
         return headers, rows[2:]
 
 
-def observation(body):
+def finding(body):
     """Return at most one conditional check, with no arbitrary text from cells."""
     if not (table := _table(body)):
         return None
@@ -74,16 +74,37 @@ def observation(body):
             if first is None:
                 first = count, equation
             elif first[0] != count and not discrepancy:
+                values_to_check = [str(first[0]), str(count)]
                 discrepancy = (
                     f"Do rows share one count? {first[1]}, {equation}. "
                     "If shared, check every remainder at the actual count. Counts may be independent."
                 )
         elif a * b != c and not discrepancy:
+            values_to_check = [str(a * b), str(c)]
             discrepancy = (
                 f"Does quantity times unit price govern row {number}? {a}*{b}={a * b} vs {c}. "
                 "Check for authorized adjustments."
             )
-    return prefix + discrepancy if discrepancy else None
+    return (prefix + discrepancy, values_to_check) if discrepancy else None
+
+
+def observation(body):
+    if result := finding(body):
+        return result[0]
+
+
+def requirement(body, *, scoped, repair):
+    if not (result := finding(body)):
+        return None
+    hint, numbers = result
+    order = "BASIS or CASES, " if scoped else ""
+    order += "PASS alone, numbered dispositions" if repair else 'PASS "answer excerpt"'
+    hint += (
+        "\nIf unsupported FAIL with fix. If justified start with two JSON strings:\n"
+        f'EXCEPTION "exact original source (2+ words)" "justify {numbers[0]} and {numbers[1]} (include both integers, 3+ words)"'
+        f"\nThen {order}."
+    )
+    return dict(version=1, numbers=numbers), hint
 
 
 def attach(payload, hint, room):

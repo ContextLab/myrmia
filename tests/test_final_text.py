@@ -188,6 +188,12 @@ class FinalText(LinkedChat):
             self.assertIsNone(settle()[0])
 
     def test_compact_recheck_keeps_constraints(self):
+        # Cross the point where the old draft fits without giving up the page.
+        for window, initial in ((4900, "no_room"), (5000, "included")):
+            with self.subTest(window=window):
+                self.check_compact_recheck(window, initial)
+
+    def check_compact_recheck(self, window, initial):
         import tempfile
         from myrmia import DocumentOptions, project
 
@@ -202,13 +208,16 @@ class FinalText(LinkedChat):
                 'MYRMIA {"read":0,"offset":9500}',
                 'PASS\n1 FIXED "now fixed"',
                 project=d,
-                documents=DocumentOptions(context=5000),
+                documents=DocumentOptions(context=window),
                 calls=9,
             )
             self.assertEqual(run.status, "completed")
             before, after = sends(run)[-2:]
+            page = after["payload"]["messages"][-1]["content"]
+            self.assertIn("Header. " * 125, page)
+            self.assertIn('"next":10524', page)
             for send, header, status in (
-                (before, project.HELP, "no_room"),
+                (before, project.HELP, initial),
                 (after, project.SHORT, "included"),
             ):
                 prompt = send["payload"]["messages"][0]["content"]

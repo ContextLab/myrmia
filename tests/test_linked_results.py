@@ -52,16 +52,16 @@ class LinkedResults(LinkedChat):
         self.assertEqual(run.artifacts()[0].read_text(), GOOD)
         self.assertEqual(run.snapshot()["run"]["calls_made"], 4)
 
-    def test_conditional_only(self):
+    def test_unresolved_approvals_stop(self):
         run = self.job("Compare independent teams.", TABLE, 'PASS "Team"')
-        self.assertEqual(run.artifacts()[0].read_text(), TABLE)
+        self.assertFalse(run.artifacts())
         self.assertIn("independent", prompt(sends(run)[1]))
         run = self.job(CLEAR, PRICE, BASIS + 'PASS "Product"')
         writer, check = sends(run)
         self.assertNotIn("3*20=60", prompt(writer))
         self.assertIn("3*20=60", prompt(check))
         self.assertIn("dependent", prompt(check))
-        self.assertEqual(run.artifacts()[0].read_text(), PRICE)
+        self.assertFalse(run.artifacts())
         run = self.job(
             CLEAR, PRICE, 'BASIS "3*20=60 vs 40" "This settles the price"\nPASS "Product"'
         )
@@ -70,7 +70,8 @@ class LinkedResults(LinkedChat):
     def test_small_context_omits_hint(self):
         body = "Extra " * 345 + "\n" + TABLE
         run = self.job(REQUEST, body, 'PASS "Team"', documents=DocumentOptions(context=4096))
-        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertFalse(run.artifacts())
+        self.assertIn("did not fit", run.snapshot()["run"]["error"])
         review = sends(run)[-1]
         self.assertEqual(review["arithmetic"], "no_room")
         self.assertNotIn("(16-0)/2=8", prompt(review))
@@ -93,20 +94,24 @@ class LinkedResults(LinkedChat):
         self.assertIn("First answer", prompt(review))
         self.assertIn("FAIL include table", prompt(review))
         self.assertEqual(review["payload"]["max_tokens"], 1024)
-        self.assertEqual(run.artifacts()[0].read_text(), body)
+        self.assertFalse(run.artifacts())
 
     def test_scope_page_does_not_lose_evidence(self):
         import tempfile
         from pathlib import Path
 
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "note.txt").write_text("Header. " * 2000 + "End of note.")
+            Path(d, "note.txt").write_text(
+                "Header. " * 2000 + "Apply a discount of twenty. End of note."
+            )
             run = self.job(
                 CLEAR,
                 'MYRMIA {"read":0,"offset":5000}',
                 PRICE,
-                'MYRMIA {"read":0,"offset":15000}',
-                BASIS + 'PASS "Product"',
+                'MYRMIA {"read":0,"offset":15032}',
+                'EXCEPTION "discount of twenty" "The discount cuts 60 to 40."\n'
+                + BASIS
+                + 'PASS "Product"',
                 project=d,
                 documents=DocumentOptions(context=9600),
                 calls=6,

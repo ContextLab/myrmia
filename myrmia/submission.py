@@ -698,8 +698,6 @@ class Submission:
             req.meta["project_window"] = limit
             self.event("context", role=role, window=limit, image_estimate=FRAME_ALLOWANCE)
             return
-        if "basis_inputs" in req.meta:
-            req.meta["basis_prefix"] = req.prompt
         if not planning and tid == owner and role["kind"] in ("solve", "integrate", "repair"):
             task = self.store.get_task(tid)
             if review_history.applies(task, worker):
@@ -745,6 +743,8 @@ class Submission:
                 req.prompt = req.prompt.removesuffix(full) + concise
                 room += len(full.encode()) - len(concise.encode())
                 self.event("compact_review", role=role)
+        if "basis_inputs" in req.meta:
+            req.meta["basis_prefix"] = req.prompt
         feedback = req.meta.pop("repair_feedback", "")
         reviews = req.meta.get("prior_reviews", [])
         if not planning and role["kind"] in ("solve", "integrate", "repair"):
@@ -1020,7 +1020,7 @@ class Submission:
             and not budget
         ):
             suggestions = self.current_source_events("owner_suggestion")
-            if suggestions and "basis_inputs" in req.meta:
+            if suggestions and req.meta.get("scoped_review"):
                 self.event("owner_context", role=role, included=False, reason="scoped_review")
             elif suggestions and req.meta.get("independent_text"):
                 self.event("owner_context", role=role, included=False, reason="independent_text")
@@ -1058,7 +1058,8 @@ class Submission:
                     room - reply_reserve - len(prefix.encode()),
                     checking=role["kind"] == "verify",
                     shorten=_fit_feedback,
-                    scoped="basis_inputs" in req.meta,
+                    scoped=req.meta.get("scoped_review", False),
+                    disputed=bool(req.meta.get("arithmetic")),
                 )
                 fitted_feedback = prefix + fitted_feedback
                 self.event("review_history", role=role, count=len(reviews), omitted_bytes=omitted)

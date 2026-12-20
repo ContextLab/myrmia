@@ -56,13 +56,13 @@ def instruction(policy, *, checking, scoped, repair):
             "\nRecompute headline, steps, constraints and each alternative. Check dependent values against shared totals per group using source units. "
             "Can rival readings change the required result? No default guesses. "
             + ("" if scoped else "Respect explicit rules and permission to assume. ")
-            + "Only allow viable readings. Custom is no proof. "
+            + "Only allow viable readings. Neither custom nor silence settles a choice. Conflicting sources do not authorize both. "
             "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes "
             "and other errors. Other faults? FAIL with fix. Stop on failure."
         )
         if repair and not scoped:
             text += " Compare earlier drafts if present. Mark corrections FIXED."
-        text += "\nFor answer quotes copy one continuous excerpt from CURRENT ANSWER only. Keep Markdown."
+        text += "\nFor answer quotes copy one continuous short excerpt from CURRENT ANSWER only. Keep Markdown. One line per record. Escape newlines as \\n in JSON."
         if not scoped and not repair:
             text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
     else:
@@ -85,11 +85,11 @@ def compact_review(policy, repair):
         "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes and errors. "
     )
     if repair:
-        text += "Compare earlier drafts. Quote current proof exactly. Keep Markdown."
+        text += "Compare earlier drafts. Keep Markdown. Exact quotes. One line per record."
     else:
         text += (
             'FAIL with fix or PASS "exact excerpt" (JSON string) from CURRENT ANSWER only. '
-            "Keep Markdown. Stop at closing quote. No commentary."
+            "Keep Markdown. One line per record. End at quote."
         )
     if cap := policy.get("max_words"):
         text += f"\nWhole response limit: {cap} whitespace-separated words including headings."

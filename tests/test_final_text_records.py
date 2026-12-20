@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from myrmia import DocumentOptions, PromptError, answer_checks
+from myrmia.review_history import bind as bind_review
 from tests.test_answer_checks import LinkedChat
 from tests.test_models import reply
 
@@ -85,9 +86,56 @@ def historical(instruction):
     with (
         patch("myrmia.final_text.instruction", instruction),
         patch("myrmia.answer_checks.instruction", old),
-        patch("myrmia.table_checks.observation", return_value=None),
+        patch("myrmia.table_checks.requirement", return_value=None),
     ):
         yield
+
+
+def linked_instruction(policy, *, checking, scoped, repair):
+    if checking:
+        text = (
+            "\nRecompute headline, steps, constraints and each alternative. Check dependent values against shared totals per group using source units. "
+            "Can rival readings change the required result? No default guesses. "
+            + ("" if scoped else "Respect explicit rules and permission to assume. ")
+            + "Only allow viable readings. Custom is no proof. "
+            "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes "
+            "and other errors. Other faults? FAIL with fix. Stop on failure."
+        )
+        if repair and not scoped:
+            text += " Compare earlier drafts if present. Mark corrections FIXED."
+        text += "\nFor answer quotes copy one continuous excerpt from CURRENT ANSWER only. Keep Markdown."
+        if not scoped and not repair:
+            text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
+    else:
+        text = (
+            "\nUse supplied rules and files first. Never invent exceptions. Label assumptions. "
+            "Check each alternative and constraint. Align headline and steps. Recompute dependent values from shared totals per group using source units. "
+            "When allowed, flag uncertainty in a draft or give labeled cases without favoring one. "
+            "Only if asked to consult the user or a missing decision blocks a compliant answer, "
+            'reply only MYRMIA {"question":"one precise question"}.'
+        )
+    if cap := policy.get("max_words"):
+        text += f"\nWhole response limit: {cap} whitespace-separated words including headings."
+    return text
+
+
+def linked_approval(shape, repair):
+    prompt = "\nBASIS needs the deciding source rule, never the answer. " + answer_checks._APPROVAL
+    if shape not in ("number", "integer"):
+        prompt += answer_checks._CASES
+    if not repair:
+        prompt += '\nLine 2 only (end at closing quote):\nPASS "exact answer excerpt"'
+    return prompt
+
+
+def linked_advisory(session, task, review, rules, body):
+    from myrmia.table_checks import observation
+
+    with patch("myrmia.table_checks.requirement", return_value=None):
+        context = bind_review(session, task, review, rules, body)
+    if "delivery" in rules and (hint := observation(body)):
+        context["arithmetic"] = hint
+    return context
 
 
 class RecordedChecks(LinkedChat):
@@ -126,9 +174,12 @@ class RecordedChecks(LinkedChat):
         cases, worker, model = self.study("support-results")
         for case in cases:
             with self.subTest(case=case["id"]):
-                with historical(support_instruction):
+                with (
+                    historical(support_instruction),
+                    patch("myrmia.answer_checks._approval_format", linked_approval),
+                ):
                     self.replay(case, None, worker, model, frozen=True)
-                turns = self.replay(case, None, worker, model)
+                turns = self.replay(case, None, worker, model, disputed=case["id"] == 4)
                 if case["id"] == 4:
                     review = turns[-1]
                     self.assertEqual(review["arithmetic"], "included")
@@ -152,9 +203,17 @@ class RecordedChecks(LinkedChat):
         cases, worker, model = self.study(name)
         for case in cases:
             with self.subTest(case=case["id"]):
-                self.replay(case, None, worker, model, frozen=True)
+                with (
+                    patch("myrmia.final_text.instruction", linked_instruction),
+                    patch("myrmia.answer_checks._approval_format", linked_approval),
+                    patch("myrmia.review_history.bind", linked_advisory),
+                ):
+                    self.replay(case, None, worker, model, frozen=True)
+                self.replay(
+                    case, None, worker, model, disputed=name == "linked-repeat" and case["id"] == 4
+                )
 
-    def replay(self, case, arm, worker, model, *, frozen=False):
+    def replay(self, case, arm, worker, model, *, frozen=False, disputed=False):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
         self.post.reset_mock()
@@ -190,7 +249,11 @@ class RecordedChecks(LinkedChat):
             [c["reply"] for c in calls],
         )
         checks = [e["detail"] for e in run.events() if e["type"] == "check"]
-        if cap:
+        if disputed:
+            self.assertIn("Unresolved discrepancy", checks[-1]["evidence"])
+            self.assertIsNone(checks[-1]["passed"])
+            self.assertEqual(turns[-1]["arithmetic"], "included")
+        elif cap:
             self.assertIn("75 whitespace", checks[-1]["evidence"])
             self.assertIs(checks[-1]["passed"], False)
         else:
@@ -198,7 +261,7 @@ class RecordedChecks(LinkedChat):
                 [c["verdict"] for c in checks],
                 [e["data"]["verdict"] for e in row["events"] if e["kind"] == "run / check"],
             )
-        self.assertEqual(result, None if cap else row["first"].get("text"))
+        self.assertEqual(result, None if cap or disputed else row["first"].get("text"))
         if result is None:
             self.assertFalse(run.artifacts())
         else:
