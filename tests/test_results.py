@@ -63,6 +63,17 @@ class Results(LinkedChat):
         for source, quote, ok in [
             (GOAL, "independent schedules", True),
             ("The teams have 4 sessions and 8 sessions.", "4 sessions and 8 sessions", True),
+            ("Teams have non-independent schedules.", "independent schedules", False),
+            (
+                "They do not use the suggested 4.0 hours or independent schedules.",
+                "independent schedules",
+                False,
+            ),
+            (
+                "An average of 4.0 hours. Teams have independent schedules.",
+                "independent schedules",
+                True,
+            ),
             ("These are not independent schedules.", "independent schedules", False),
             ("These are not\nindependent schedules.", "independent schedules", False),
             ("Keep separate inventory records.", "separate inventory records", False),
@@ -139,13 +150,16 @@ class Results(LinkedChat):
 
     def test_paged_denial(self):
         with tempfile.TemporaryDirectory() as d:
-            for negative in (True, False):
-                clause = "These are not " if negative else "These are "
+            for clause, trim, ok in (
+                ("These are not ", 0, False),
+                ("They do not use 4.0 hours or ", 13, False),
+                ("These are ", 12, True),
+            ):
                 prefix = "Filler. " * 1800 + clause
                 Path(d, "schedule.txt").write_text(
                     prefix + "independent schedules. " + "Text. " * 3000
                 )
-                offset = len(prefix) if negative else len(prefix) - len(clause) - 2
+                offset = len(prefix) - trim
                 run = self.job(
                     "Show remaining stock.",
                     'MYRMIA {"read":0,"offset":18000}',
@@ -157,7 +171,7 @@ class Results(LinkedChat):
                     calls=6,
                 )
                 self.assertIn("independent schedules", str(sends(run)[-1]["payload"]))
-                self.assertEqual(bool(run.artifacts()), not negative, run.snapshot()["run"])
+                self.assertEqual(bool(run.artifacts()), ok, run.snapshot()["run"])
 
     def test_quote_escapes(self):
         text = BASIS.removesuffix('"32"') + json.dumps('Total "32"')

@@ -1,5 +1,6 @@
 """Versioned checks for the final linked chat answer, separate from model judgment."""
 
+from bisect import bisect_right, bisect_left
 import json
 import re
 import string
@@ -385,6 +386,11 @@ def delivered(request, payload):
     return dict(files=[r for r in ranges if r], instructions=request.meta["basis_inputs"])
 
 
+def _boundaries(passage):
+    # A wrapped line or the dot inside a decimal cannot end a denial.
+    return [m.end() for m in re.finditer(r"[.!?](?=\s)", passage)]
+
+
 def sources(session, task, review, *, whole_sentences=False):
     entries = dict(inputs(session, task))
     seen = set()
@@ -408,10 +414,10 @@ def sources(session, task, review, *, whole_sentences=False):
             if whole_sentences:
                 # Omitted context cannot establish whether an apparent rule
                 # was negated. Exclude clipped sentences at either boundary.
-                if start:
-                    passage = re.sub(r"^[^.!?]*(?:[.!?]|$)", "", passage)
-                if end < len(raw):
-                    passage = re.sub(r"[^.!?]*$", "", passage)
+                bounds = _boundaries(passage)
+                left = 0 if not start else (bounds[0] if bounds else len(passage))
+                right = len(passage) if end == len(raw) else (bounds[-1] if bounds else 0)
+                passage = passage[left:right]
             yield f"file-{i}[{start}:{end}]", passage
 
 
@@ -439,7 +445,8 @@ _SEPARATE_USE = re.compile(
     re.I,
 )
 _NEGATED = re.compile(
-    r"\b(?:no|not|never|neither|nor|without|unless|cannot|prohibited|forbidden)\b|n['’]t\b", re.I
+    r"\b(?:no|non|not|never|neither|nor|without|unless|cannot|prohibited|forbidden)\b|n['’]t\b",
+    re.I,
 )
 _CAPACITY = re.compile(
     r"\b(?:available|possible|capacity|maxima?|maximum|up to|at most|could|can|limit)\b", re.I
@@ -460,12 +467,13 @@ def _supports_exception(quote, source, unit, numbers):
         }
         if not stated.issuperset(numbers):
             return False
+    boundaries = [0, *_boundaries(source), len(source)]
     for start, end in _whole_positions(quote, source, _RESOLUTION_VALUE):
         if (start and re.match(r"\w", source[start - 1])) or re.match(r"\w", source[end : end + 1]):
             continue
-        left = max(source.rfind(c, 0, start) for c in ".!?")
-        right = re.search(r"[.!?]", source[end - 1 :])
-        context = source[left + 1 : end + right.start() if right else None]
+        left = boundaries[bisect_right(boundaries, start) - 1]
+        right = boundaries[bisect_left(boundaries, end)]
+        context = source[left:right]
         if not _NEGATED.search(context) and (explicit or not _CAPACITY.search(context)):
             return True
     return False
