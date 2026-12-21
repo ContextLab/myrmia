@@ -17,8 +17,10 @@ _CONFLICT = re.compile(
 )
 
 
-def requested(goal):
+def requested(goal, *, labels=False):
     goal = goal.strip().replace("’", "'")
+    if labels:
+        goal = re.sub(r'([.!?])(["”])(?=\s+)', r"\2\1", goal)
     match = _END.search(goal)
     if not match:
         return False

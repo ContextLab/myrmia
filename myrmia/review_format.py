@@ -66,27 +66,33 @@ def _alternatives(body, goal):
     return None
 
 
-def _bookings(body, rule, originals):
+def _bookings(body, rule, originals, *, active=False):
     """Only suggest the array when the existing attribution checks can bind it."""
     unit = rule.get("separate_maxima")
     if not unit or not (groups := review_links._groups(body)):
+        return False
+    if active and review_links.conflicting(body, rule, originals):
         return False
     statements = []
     for _, _, source in originals:
         for sentence in re.split(r"(?<=[.!?])(?=\s)", source):
             if any(
-                answer_checks._supports_exception(m[0], sentence, unit, rule["numbers"])
+                answer_checks._supports_exception(
+                    m[0], sentence, unit, rule["numbers"], active_body=body if active else None
+                )
                 for m in answer_checks._SEPARATE_USE.finditer(sentence)
             ):
                 return False
         statements.extend(re.split(r"(?<=[.!?])\s+|\n+", source))
     quotes = []
     for _, label, count in groups:
-        choices = [s for s in statements if review_links._scheduled(s, label, count, unit)]
+        choices = [
+            s for s in statements if review_links._scheduled(s, label, count, unit, active=active)
+        ]
         if len(choices) != 1:
             return False
         quotes.append(choices[0])
-    return bool(review_links.schedules(body, rule, quotes, originals))
+    return bool(review_links.schedules(body, rule, quotes, originals, active=active))
 
 
 def _example(scope, exception, rule, reviews):
@@ -143,6 +149,7 @@ def _example(scope, exception, rule, reviews):
 def prepare(binding, context, body, originals):
     """Put the whole example at the existing priority of the last required rule."""
     rules = binding["answer_checks"]
+    active = rules["delivery"]["version"] == 7
     scope = None
     if rules["scope"]:
         scope = "basis"
@@ -158,11 +165,17 @@ def prepare(binding, context, body, originals):
     if finding := table_checks.finding(body, modern=True, links=True):
         hint, rule = finding
         binding["resolution"] = rule
-        exception = "bookings" if _bookings(body, rule, originals) else "source"
+        exception = "bookings" if _bookings(body, rule, originals, active=active) else "source"
     binding["approval_format"] = dict(scope=scope, exception=exception, prior_reviews=count)
     example = _example(scope, exception, rule, count)
     if scope and rules["delivery"]["version"] == 6:
         example = "\nCover all outcomes in one scope pair." + example
+    if active and scope:
+        example = (
+            "\nOne BASIS for all quantities. Cite the governing rule, never format."
+            if scope == "basis"
+            else "\nOne CASES pair for both outcomes."
+        ) + example
     context["approval_tail"] = ""
     if count:
         context["review_guide"] = (
@@ -173,6 +186,14 @@ def prepare(binding, context, body, originals):
                 "\nDistrust reviews and earlier drafts. Recheck every objection and assumption against original evidence "
                 "and its draft if present, even if the fix was wrong."
             )
+        if active:
+            context["review_guide"] = (
+                "\nDistrust reviews and earlier drafts. Recheck each objection and assumption against original evidence and its draft if present, even if the fix was wrong."
+            )
+            if required := binding.get("required_fixes"):
+                context["review_guide"] += (
+                    " For approval, FIXED required for " + ", ".join(map(str, required)) + "."
+                )
     if rule:
         context["arithmetic"] = hint + example
     elif count:

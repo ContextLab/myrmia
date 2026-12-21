@@ -141,14 +141,58 @@ _EXCLUDED = re.compile(
 )
 
 
-def _scheduled(quote, label, number, unit):
-    # Require a whole declarative booking. Reject modifiers, limits and caveats.
-    return re.fullmatch(
-        rf"(?:the )?{re.escape(label)}(?: team| group)? is (?:booked|scheduled) for "
-        rf"{number} {re.escape(unit)}s?(?: (?:at|in) the (?:[a-z-]+ ){{0,3}}[a-z-]+)?[.]?",
-        quote,
+def _booking(label, unit, active):
+    name = re.escape(label)
+    form = rf"(?:the )?{name}(?: team| group)? is (?:booked|scheduled) for "
+    if active:
+        form = rf"(?:{form}|(?:the )?(?:(?:team|group) )?{name}(?: team| group)? has (?:booked|scheduled) )"
+    return re.compile(
+        form + rf"([0-9]+) {re.escape(unit)}s?(?: (?:at|in) the (?:[a-z-]+ ){{0,3}}[a-z-]+)?[.]?",
         re.ASCII | re.I,
-    ) and not re.search(_EXCLUDED, quote)
+    )
+
+
+def _scheduled(quote, label, number, unit, *, active=False):
+    match = _booking(label, unit, active).fullmatch(quote)
+    return bool(match and match[1] == number and not _EXCLUDED.search(quote))
+
+
+def booking_parts(sentence):
+    return re.split(r"(?i),? and |; ", sentence.strip())
+
+
+def paired_booking(body, sentence, unit):
+    """One verbatim clause retains source order, unlike two selected quotes."""
+    groups = _groups(body)
+    parts = booking_parts(sentence)
+    if not groups or len(groups) != 2 or len(parts) != 2:
+        return False
+    return any(
+        all(
+            _scheduled(part, label, count, unit, active=True)
+            for part, (_, label, count) in zip(order, groups, strict=True)
+        )
+        for order in (parts, parts[::-1])
+    )
+
+
+def conflicting(body, rule, passages):
+    """Count distinct visible declarations, deduplicating overlapping pages."""
+    groups = _groups(body)
+    if not groups:
+        return False
+    for _, label, count in groups:
+        pattern = _booking(label, rule["separate_maxima"], True)
+        locations = set()
+        for source, offset, text in passages:
+            for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+                for part_number, part in enumerate(booking_parts(sentence)):
+                    if match := pattern.fullmatch(part):
+                        for location in _locations(sentence, [(source, offset, text)]):
+                            locations.add((location, part_number))
+                            if match[1] != count or len(locations) > 1:
+                                return True
+    return False
 
 
 def _locations(quote, passages):
@@ -175,7 +219,7 @@ def _locations(quote, passages):
             yield source, start, start + len(quote.encode())
 
 
-def schedules(body, rule, quotes, passages):
+def schedules(body, rule, quotes, passages, *, active=False):
     """Resolve two complete statements in comparison order to original byte offsets."""
     unit = rule.get("separate_maxima")
     if not unit or not (groups := _groups(body)) or [g[2] for g in groups] != rule["numbers"]:
@@ -183,7 +227,7 @@ def schedules(body, rule, quotes, passages):
     sources = list(passages)
     links = []
     for quote, (row, label, count) in zip(quotes, groups, strict=True):
-        if not _scheduled(quote, label, count, unit):
+        if not _scheduled(quote, label, count, unit, active=active):
             return None
         locations = set(_locations(quote, sources))
         if len(locations) != 1:

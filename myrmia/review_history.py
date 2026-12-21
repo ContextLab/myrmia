@@ -98,7 +98,20 @@ def bind(session, task, review, rules, body, *, originals=()):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
-    if rules.get("delivery", {}).get("version") in (5, 6):
+    if rules.get("delivery", {}).get("version") == 7 and items:
+        required = []
+        for entry in context["prior_drafts"]:
+            old = contracts[entry["attempt"] + "-review"].get("answer_checks") or {}
+            shape = old.get("shape")
+            if (
+                shape
+                and shape == rules["shape"]
+                and "draft" in entry
+                and not answer_checks.conforms(shape, entry["draft"])
+            ):
+                required.append(entry["number"])
+        binding["required_fixes"] = required
+    if rules.get("delivery", {}).get("version") in (5, 6, 7):
         review_format.prepare(binding, context, body, originals)
     elif "delivery" in rules and (
         requirement := table_checks.requirement(
@@ -217,7 +230,7 @@ def settle(session, task, review, body, text, verdict):
         if (
             not isinstance(policy, dict)
             or type(policy.get("version")) is not int
-            or policy["version"] not in (1, 2, 3, 4, 5, 6)
+            or policy["version"] not in (1, 2, 3, 4, 5, 6, 7)
         ):
             return None, "Unknown delivery rule. Review again."
         if policy != final_text.policy(
@@ -236,18 +249,26 @@ def settle(session, task, review, body, text, verdict):
                 None,
                 "Unclear approval. Each prior review needs a numbered disposition and an exact answer quote.",
             )
+        if rules.get("delivery", {}).get("version") == 7:
+            lines = reply.strip().splitlines()
+            for i in contract.get("required_fixes", []):
+                if not lines[i].startswith(f"{i} FIXED "):
+                    return (
+                        None,
+                        "Unclear approval. A confirmed format correction must be marked FIXED.",
+                    )
         return True, reply.strip()
 
     approval = text
     version = rules.get("delivery", {}).get("version")
-    current = version in (3, 4, 5, 6)
-    links = [] if version in (4, 5, 6) else None
+    current = version in (3, 4, 5, 6, 7)
+    links = [] if version in (4, 5, 6, 7) else None
     if current:
         expected = table_checks.finding(body, modern=True)
         if contract.get("resolution") != (expected[1] if expected else None):
             return None, "Unknown resolution rule or changed discrepancy. Review again."
         # Validate one failure once, before any of the legacy approval paths.
-        if version == 6 and re.match(r"(?i)^FAIL", (text or "").strip()):
+        if version in (6, 7) and re.match(r"(?i)^FAIL", (text or "").strip()):
             if problem := answer_checks.failure_problem(text):
                 return None, problem
             return answer_checks.check_shape(rules, body, verdict(text))
@@ -257,7 +278,7 @@ def settle(session, task, review, body, text, verdict):
                 scoped=rules["scope"],
                 disputed=bool(expected),
                 cases=rules.get("shape") not in ("number", "integer"),
-                schedules=version in (4, 5, 6)
+                schedules=version in (4, 5, 6, 7)
                 and bool(expected and "separate_maxima" in expected[1]),
             )
             if problem:
@@ -271,6 +292,7 @@ def settle(session, task, review, body, text, verdict):
             approval,
             links=links,
             body=body,
+            active=version == 7,
             ordinary_answer=body if not items and not rules.get("scope") else None,
         )
         if problem:

@@ -196,7 +196,7 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
-            if policy and policy["version"] in (5, 6):
+            if policy and policy["version"] in (5, 6, 7):
                 return prompt  # One combined example is fitted with the review contract.
             if policy and policy["version"] == 4 and shape not in ("number", "integer"):
                 start = "" if repair else "PASS "
@@ -481,7 +481,7 @@ _CAPACITY = re.compile(
 )
 
 
-def _supports_exception(quote, source, unit, numbers):
+def _supports_exception(quote, source, unit, numbers, *, active_body=None):
     """Reject stock-only citations for separate maxima. Relevance remains a model decision."""
     if not unit:
         return substantive(quote, source, pattern=_RESOLUTION_VALUE)
@@ -502,12 +502,27 @@ def _supports_exception(quote, source, unit, numbers):
         left = boundaries[bisect_right(boundaries, start) - 1]
         right = boundaries[bisect_left(boundaries, end)]
         context = source[left:right]
+        if active_body is not None:
+            if re.search(
+                r"(?i)\b(?:if|conditional|proposed|tentative|hypothetical|obsolete|cancell?ed)\b",
+                context,
+            ):
+                continue
+            if not explicit:
+                # A single count citation cannot concatenate unrelated declarations.
+                if re.search(r"[.!?]\s+", context.strip()):
+                    continue
+                if re.search(r"(?i)\b(?:booked|scheduled)\b", context):
+                    if not review_links.paired_booking(active_body, context, unit):
+                        continue
         if not _NEGATED.search(context) and (explicit or not _CAPACITY.search(context)):
             return True
     return False
 
 
-def resolution(rule, session, task, review, text, *, ordinary_answer, links=None, body=None):
+def resolution(
+    rule, session, task, review, text, *, ordinary_answer, links=None, body=None, active=False
+):
     """Validate a required exception before applying all normal approval checks."""
     if not isinstance(rule, dict) or type(rule.get("version")) is not int or rule["version"] != 1:
         return None, "Unknown resolution rule. Review again."
@@ -563,15 +578,20 @@ def resolution(rule, session, task, review, text, *, ordinary_answer, links=None
             return None, "Unclear approval. Quote the answer without cutting numbers."
     _, quote, reason = pair
     unit = rule.get("separate_maxima")
+    passages = []
+    if unit and (active or isinstance(quote, list)):
+        passages = list(sources(session, task, review, whole_sentences=True, offsets=True))
+        if active and review_links.conflicting(body, rule, passages):
+            return None, "Unresolved discrepancy. Check conflicting or duplicate bookings."
     if isinstance(quote, list):
-        passages = sources(session, task, review, whole_sentences=True, offsets=True)
-        if not (support := review_links.schedules(body, rule, quote, passages)):
+        if not (support := review_links.schedules(body, rule, quote, passages, active=active)):
             return None, "Unresolved discrepancy. Cite both named schedules in flagged row order."
         if review_links.copied(reason, quote):
             return None, "Unresolved discrepancy. Explain the counts in your own words."
         links.extend(support)
     elif len(quote.split()) < 2 or not any(
-        quote in source and _supports_exception(quote, source, unit, numbers)
+        quote in source
+        and _supports_exception(quote, source, unit, numbers, active_body=body if active else None)
         for _, source in sources(session, task, review, whole_sentences=bool(unit))
     ):
         return None, "Unresolved discrepancy. Quote a deciding original source clause."
@@ -642,7 +662,7 @@ def _verdict_problem(reply, rules, goal):
                 "numbered dispositions with no blank lines."
             )
         if (
-            rules.get("delivery", {}).get("version") in (3, 4, 5, 6)
+            rules.get("delivery", {}).get("version") in (3, 4, 5, 6, 7)
             and len(lines) > 1
             and lines[1].startswith(("BASIS ", "CASES "))
         ):
