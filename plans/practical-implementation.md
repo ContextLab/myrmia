@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+**[Next phase proposal](allocation/next-phase.md)** · Audit resource commitments now and test whether saving a planning call helps under a tight budget. Diagnose verification separately. The last four batches delivered 8 correct answers on 16 fresh requests. None of the 32 starts exercised child tasks. Stage 1 stays open.
+
 The [component evaluation](allocation/phase-results/README.md) measured three live forecasts and kept earlier critiques visible during review. Generation length and ambiguity detection remain unresolved.
 
 The [time and verification diagnostics](allocation/time-check/README.md) separated lookup and writing times and required whole verdicts. No initial result was delivered. A follow-up reopened a partial answer.

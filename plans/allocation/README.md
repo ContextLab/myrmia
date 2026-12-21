@@ -1,5 +1,9 @@
 # Did Myrmia finish more work?
 
+**[Next phase proposal](next-phase.md)** · Audit resource commitments now and test whether saving a planning call helps under a tight budget. Diagnose verification separately. The last four batches delivered 8 correct answers on 16 fresh requests. None of the 32 starts exercised child tasks. Stage 1 stays open. This proposal supersedes the allocation holds in the historical notes below.
+
+## Earlier findings
+
 [Verification reliability](reliability.md) yielded [three correct returns on four previous failures](reliability-repeat/README.md) and [two on four independent requests](reliability-new/README.md). [Clay](reliability-repeat/index.html#1/3) cited both bookings but approved forbidden prose. [Paper](reliability-new/index.html#3/3) approved a wrong balance. [Framing](reliability-new/index.html#2/3) caught both errors but mixed rejection and approval syntax. Keep verification open and resource allocation on hold. Investigate how to preserve valid negative feedback and check every requested result before approval.
 
 [Whole-answer verification](whole.md) returned [two correct answers on four previous failures](whole-repeat/README.md) and [two on four fresh requests](whole-new/README.md). The [recipe repair](whole-new/index.html#3/3) fixed two errors at once. The [sitter approval](whole-new/index.html#2/3) missed a forbidden ending. Three correct drafts never reached the user because of review failures. Keep verification open and resource allocation on hold. Investigate how to express one supported decision, including independent bookings and repair history, and how to check exclusions beyond the quoted passage.
