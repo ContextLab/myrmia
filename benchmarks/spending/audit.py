@@ -98,7 +98,7 @@ def assignments(root):
         if (p / "blocked.json").exists():
             assert (p / "start.json").exists() and (p / "end.json").exists()
             assert not (p / "ask.json").exists() and not (p / "setup.json").exists()
-            assert not (p / "server.log").stat().st_size
+            assert not (p / "server.log").exists() or not (p / "server.log").stat().st_size
             assert read(p / "start.json")["freeze"] == digest(root / "freeze.json")
             status = "launch failed"
             error = read(p / "blocked.json")

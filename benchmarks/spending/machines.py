@@ -39,6 +39,16 @@ def service(p, model):
 
     if shutil.disk_usage(p).free <= 20_000_000_000:
         raise RuntimeError("Insufficient free space for a new server")
+    frozen = read(ROOT / "hardware.json")
+    key = "big" if model == BIG else "small"
+    if model not in (BIG, SMALL):
+        raise ValueError("Unregistered model")
+    # These reads are outside the measured Client window. Keep the receipt
+    # even if an unrelated update replaced the executable between windows.
+    pinned = {key: identity(model), "server": identity(SERVER)}
+    dump(p / "identity.json", pinned)
+    if any(pinned[k] != frozen[k] for k in pinned):
+        raise RuntimeError("Model or server identity changed before launch")
     with socket.socket() as s:
         assert s.connect_ex(("127.0.0.1", 18543)) != 0
     with (p / "server.log").open("xb") as log:
