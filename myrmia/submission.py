@@ -691,9 +691,9 @@ class Submission:
                         error=type(exc).__name__,
                         reason=str(exc)[:500],
                     )
-                    if isinstance(exc, ValueError):
-                        raise
-                    raise ValueError(f"{type(exc).__name__}: {exc}") from exc
+                    from .admission import QueueStop
+
+                    raise QueueStop(f"{type(exc).__name__}: {exc}") from exc
 
             req.meta["slot"] = slot
         req.meta["queue"] = lambda: allocation.cutoff(

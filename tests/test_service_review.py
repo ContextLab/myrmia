@@ -101,6 +101,34 @@ class ServiceReview(unittest.TestCase):
         self.assertEqual([w["service_class"] for w in windows], ["tool", "solve", "verify"])
         self.assertGreaterEqual(windows[0]["seconds"], 12.5)
 
+    def test_queue_stop_after_tool_does_not_restart_producer(self):
+        source = self.root / "project"
+        source.mkdir()
+        (source / "b.txt").write_text("x" * 6000 + "AMBER")
+        for failure in (TimeoutError("no slot"), ValueError("service busy")):
+            self.post.reset_mock()
+            read = reply('MYRMIA {"read":0,"offset":5500}')
+            self.post.side_effect = [read, read, reply("AMBER"), reply("PASS")]
+            slots = [nullcontext(), failure, nullcontext(), nullcontext(), nullcontext()]
+            with patch.object(self.store, "transport_slot", side_effect=slots):
+                run = self.client.submit_prompt(
+                    "What is the last word of b.txt?",
+                    project=source,
+                    worker=self.wid,
+                    plan=False,
+                    max_calls=8,
+                    deadline=90,
+                ).wait(5)
+            self.assertEqual(run.status, "failed")
+            self.assertEqual(self.post.call_count, 1)
+            trace = run.submission_trace()
+            kinds = [e["kind"] for e in trace["events"]]
+            self.assertEqual(kinds.count("queue_stop"), 1)
+            self.assertNotIn("transport_error", kinds)
+            self.assertEqual(trace["balance"]["dispatched"], 1)
+            self.assertEqual(trace["balance"]["held"], 0)
+            self.assertEqual(trace["balance"]["discrepancies"], [])
+
     def test_required_lookup_timeout_keeps_its_booking(self):
         source = self.root / "project"
         source.mkdir()

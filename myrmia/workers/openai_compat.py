@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
+from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
 from . import anthropic
@@ -742,6 +743,16 @@ class OpenAICompatWorker(Worker):
                                 observer := request.meta.get("phase_observer")
                             ):
                                 observer.save(timeout=elapsed)
+            except QueueStop as exc:
+                return WorkerResult(
+                    ok=False,
+                    error=str(exc),
+                    meta={
+                        "retryable": False,
+                        "local_timeout": not self.provider
+                        and isinstance(exc.__cause__, TimeoutError),
+                    },
+                )
             except TimeoutError as exc:
                 if record:
                     record("transport_error", call=cid, error="TimeoutError")

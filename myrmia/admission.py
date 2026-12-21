@@ -92,6 +92,10 @@ class Pool:
                     self.fd = None
 
 
+class QueueStop(ValueError):
+    """No slot was acquired. Never retry a preceding turn as a crashed producer."""
+
+
 class OccupancyError(ValueError):
     """A failed lease can report observations, never continuous activity."""
 
