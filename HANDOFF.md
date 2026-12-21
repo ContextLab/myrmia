@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Document admission](plans/allocation/tree-results/README.md)** · The [reviewed plan](plans/allocation/tree-time.md) preserves default planning and review. The two-slot unit schedule now matches the oracle. The four earlier serial reader deadlines remain unchanged on replay. See the new results for delivery evidence and open work.
+
 **[Allocation experiment](plans/allocation/spending/README.md)** · The [protocol](plans/allocation/next-phase.md) tests whether skipping an optional plan preserves a repair and recheck. The experimental setting is off by default. Stage 1 remains open. This work supersedes the earlier holds on allocation.
 
 ## Earlier findings

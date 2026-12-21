@@ -12,7 +12,7 @@ Use the [predeclared protocol](../../plans/allocation/next-phase.md) and [result
 From the checkout with Python 3.12 and the original local captures, run the following. Report generation reads the captures and refreshes only the derived HTML. Use the project's browser environment for the last command.
 
 ```sh
-export PYTHONPATH="$PWD"
+export PYTHONPATH="$PWD/.benchmarks/spending/candidate:$PWD"
 cd .benchmarks/spending
 python3.12 ../../benchmarks/spending/audit.py
 python3.12 ../../benchmarks/spending/summarize.py > /tmp/myrmia-observations.json
@@ -27,3 +27,8 @@ python3.12 ../../benchmarks/spending/browser.py
 For a separately budgeted run, copy the scripts, rules and direct prompt into a new private working directory. Archive the baseline under `base/` with `myrmia` and `benchmarks/twenty`, and the tested product under `candidate/myrmia`. Keep the repository root on the module search path after the baseline for replay tests. Provide the approved plan as `next-phase.md`, the two independent manifests as `text.json` and `project.json`, and the verified v0.3 archive as `qasper.tgz`. Extract the two source files locally. Check the evaluator commit, license and script hashes against the sample manifest before loading any downloaded code. Preserve that revision's GitHub commit response as `evaluator-version.json` and the license as `eval-license`.
 
 The launcher targets the recorded local Ollama installation and LM Studio GGUF file. Verify local paths, identities, actual free space and the available time before starting. Run `python3.12 machines.py`, `python3.12 study.py freeze`, then `python3.12 study.py baseline`. Check the first windows and receipt coverage. Only after the implementation gates and a per-window identity check against the original hashes, use `python3.12 study.py paired`. Run checker and access diagnostics separately with `python3.12 checkers.py` and `python3.12 controls.py`. Never run two servers together. Keep unmatched, blocked or invalidated runs in the record. A frozen sample can be used for regression only.
+
+
+## Later document schedule
+
+Keep the archived product first on the path above when reproducing the original pressure results. To evaluate the current scheduler separately from the repository root, use `PYTHONPATH="$PWD" python3.12 benchmarks/spending/tree_time.py`. It reads the four frozen first-reader traces, checks measured allowances using the original remaining time, reconstructs dependencies from the tasks and compares schedules with exhaustive unit-duration results. No inference. The [follow-up](../../plans/allocation/tree-results/README.md) describes the new diagnostic.

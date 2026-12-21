@@ -92,6 +92,15 @@ class Pool:
                     self.fd = None
 
 
+class OccupancyError(ValueError):
+    """A failed lease can report observations, never continuous activity."""
+
+    def __init__(self, message, busy_observations, unknown=False):
+        super().__init__(message)
+        self.busy_observations = busy_observations
+        self.unknown = unknown
+
+
 class Capacity:
     """Serialize local sends, even across state directories using the same account.
 
@@ -158,7 +167,7 @@ class Capacity:
             endpoint.replace("://localhost:", "://127.0.0.1:").rstrip("/").encode()
         ).hexdigest()
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        busy = False
+        busy = 0
         while time.monotonic() < until and not stopped():
             for lane in range(self.slots):
                 pending = getattr(self._review, "pending", None)
@@ -179,11 +188,13 @@ class Capacity:
                     if os.fstat(fd).st_size:
                         idle = self._idle(endpoint, max(0.001, min(1, until - time.monotonic())))
                         if idle is False:
-                            busy = True
+                            busy += 1
                             continue
                         if idle is None:
-                            raise ValueError(
-                                "Previous inference may still be active. Reconcile server occupancy before retrying."
+                            raise OccupancyError(
+                                "Previous inference may still be active. Reconcile server occupancy before retrying.",
+                                busy,
+                                unknown=True,
                             )
                     if time.monotonic() >= until or stopped():
                         raise ValueError("Stopped while queued for inference")
@@ -211,7 +222,9 @@ class Capacity:
                     os.close(fd)
             time.sleep(min(0.2 if busy else 0.025, max(0, until - time.monotonic())))
         if busy and not stopped():
-            raise ValueError("Previous inference still active at the queue deadline")
+            raise OccupancyError(
+                "Previous inference observed active. No slot acquired by the queue deadline.", busy
+            )
         raise ValueError("Stopped while queued for inference")
 
 

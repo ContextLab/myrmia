@@ -665,9 +665,37 @@ class Submission:
 
             req.meta["service"] = service
         if hasattr(self.store, "transport_slot"):
-            req.meta["slot"] = lambda timeout, stopped: self.store.transport_slot(
-                dict(worker, _planning=True) if planning else worker, timeout, stopped
-            )
+
+            @contextmanager
+            def slot(timeout, stopped):
+                acquired = False
+                started = time.monotonic()
+                try:
+                    with self.store.transport_slot(
+                        dict(worker, _planning=True) if planning else worker, timeout, stopped
+                    ) as token:
+                        acquired = True
+                        yield token
+                except (ValueError, OSError) as exc:
+                    if acquired:
+                        raise
+                    # No turn was sent. Do not attach a transport error to
+                    # a nonexistent call or count this as service history.
+                    record(
+                        "queue_stop",
+                        wait_limit_s=timeout,
+                        waited_s=time.monotonic() - started,
+                        busy_observations=getattr(exc, "busy_observations", None),
+                        unknown_occupancy=getattr(exc, "unknown", None),
+                        service_class=req.meta.get("queued_service", role["kind"]),
+                        error=type(exc).__name__,
+                        reason=str(exc)[:500],
+                    )
+                    if isinstance(exc, ValueError):
+                        raise
+                    raise ValueError(f"{type(exc).__name__}: {exc}") from exc
+
+            req.meta["slot"] = slot
         req.meta["queue"] = lambda: allocation.cutoff(
             self, req, role, worker, planning, queued=True
         )

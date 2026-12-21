@@ -1,0 +1,98 @@
+[
+  {
+    "name": "09-16-base",
+    "required": 15,
+    "sends": 1,
+    "decision": "protect mandatory document tree and review",
+    "recorded_s": 60.790381714761,
+    "recomputed_s": 60.790381714761,
+    "transport_limit_s": 60.789832923794165,
+    "interrupted_after_s": 60.79577074991539,
+    "assumed_unit_cost": [
+      {
+        "slots": 1,
+        "optimum": 16,
+        "finish": 16,
+        "status": "fits"
+      },
+      {
+        "slots": 2,
+        "optimum": 10,
+        "finish": 10,
+        "status": "fits"
+      }
+    ]
+  },
+  {
+    "name": "10-16-base",
+    "required": 15,
+    "sends": 1,
+    "decision": "protect mandatory document tree and review",
+    "recorded_s": 60.82504342790073,
+    "recomputed_s": 60.82504342790073,
+    "transport_limit_s": 60.824588428018615,
+    "interrupted_after_s": 60.82604941702448,
+    "assumed_unit_cost": [
+      {
+        "slots": 1,
+        "optimum": 16,
+        "finish": 16,
+        "status": "fits"
+      },
+      {
+        "slots": 2,
+        "optimum": 10,
+        "finish": 10,
+        "status": "fits"
+      }
+    ]
+  },
+  {
+    "name": "09-16-A",
+    "required": 15,
+    "sends": 1,
+    "decision": "protect mandatory document tree and review",
+    "recorded_s": 60.791199360250204,
+    "recomputed_s": 60.791199360250204,
+    "transport_limit_s": 60.790849027223885,
+    "interrupted_after_s": 60.792567832861096,
+    "assumed_unit_cost": [
+      {
+        "slots": 1,
+        "optimum": 16,
+        "finish": 16,
+        "status": "fits"
+      },
+      {
+        "slots": 2,
+        "optimum": 10,
+        "finish": 10,
+        "status": "fits"
+      }
+    ]
+  },
+  {
+    "name": "09-16-B",
+    "required": 15,
+    "sends": 1,
+    "decision": "protect mandatory document tree and review",
+    "recorded_s": 60.7913656185718,
+    "recomputed_s": 60.7913656185718,
+    "transport_limit_s": 60.79096761858091,
+    "interrupted_after_s": 60.79124620789662,
+    "assumed_unit_cost": [
+      {
+        "slots": 1,
+        "optimum": 16,
+        "finish": 16,
+        "status": "fits"
+      },
+      {
+        "slots": 2,
+        "optimum": 10,
+        "finish": 10,
+        "status": "fits"
+      }
+    ]
+  }
+]

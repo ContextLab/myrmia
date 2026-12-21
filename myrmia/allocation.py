@@ -1158,6 +1158,17 @@ def decide(
         options=options,
         busy=busy,
         unknown_jobs=unknown,
+        **(
+            {
+                "prior_planning_timeout": any(
+                    e["data"].get("operation") in ("draft", "plan")
+                    and e["data"].get("turn") == "timeout"
+                    for e in session.events("service")
+                )
+            }
+            if session.document_roles and not rid
+            else {}
+        ),
         slots=slots,
         available_calls=balance,
         remaining_s=left,
@@ -1377,6 +1388,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
+        req.meta["queued_service"] = current
         return budget
     if budget is not None and not math.isfinite(budget):
         raise ValueError("Invalid operation window")

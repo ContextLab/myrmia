@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from myrmia import Client, allocation, document_time, resources
+from myrmia.admission import OccupancyError
 from myrmia.workers import OpenAICompatWorker, WorkerRequest
 from tests.test_models import reply
 
@@ -189,6 +190,41 @@ class DocumentClient(unittest.TestCase):
             'PASS "1922"' if "acceptance checker" in str(payload) else "1922"
         )
 
+    def test_unsent_reader_records_queue_stop_only(self):
+        for error in (OccupancyError("No slot acquired", 3), TimeoutError("Stopped while queued")):
+
+            @contextmanager
+            def unavailable(worker, timeout, stopped):
+                time.sleep(0.01)
+                if isinstance(error, OccupancyError):
+                    raise OccupancyError(str(error), 3)
+                raise TimeoutError(str(error))
+                yield
+
+            with patch.object(self.client._store, "transport_slot", side_effect=unavailable):
+                run = self.client.submit_prompt(self.goal, **self.kwargs).wait(10)
+            trace = run.submission_trace()
+            events = trace["events"]
+            stops = [e["data"] for e in events if e["kind"] == "queue_stop"]
+            self.assertTrue(stops)
+            self.assertTrue(
+                all(s["role"]["task"] and s["service_class"].startswith("read:") for s in stops)
+            )
+            for stop in stops:
+                self.assertGreaterEqual(stop["waited_s"], 0.01)
+                self.assertGreater(stop["wait_limit_s"], stop["waited_s"])
+                self.assertEqual(stop["reason"], str(error))
+                self.assertEqual(
+                    stop["busy_observations"], getattr(error, "busy_observations", None)
+                )
+            self.assertFalse(
+                any(e["kind"] in {"send", "transport_error", "service"} for e in events)
+            )
+            self.assertEqual(trace["run"]["calls_made"], 0)
+            self.assertEqual(trace["balance"]["discrepancies"], [])
+            self.assertEqual(trace["balance"]["held"], 0)
+            self.post.assert_not_called()
+
     def test_parallel_admission_and_receipts(self):
         with patch.object(
             allocation, "samples", return_value=measured(read=10, solve=10, verify=10)
@@ -237,6 +273,17 @@ class DocumentClient(unittest.TestCase):
         self.assertGreater(first["seconds"], 5)
         self.assertLess(first["seconds"], 15)
         self.assertEqual(run.status, "completed", run.snapshot()["run"])
+
+    def test_discarded_timeout_marks_uncertain_capacity(self):
+        self.post.side_effect = (
+            [TimeoutError("planning")] + [reply("1922")] * 14 + [reply('PASS "1922"')]
+        )
+        run = self.client.submit_prompt(self.goal, **dict(self.kwargs, plan=True)).wait(12)
+        decisions = [
+            e["data"] for e in run.submission_trace()["events"] if e["kind"] == "allocation"
+        ]
+        self.assertTrue(decisions)
+        self.assertTrue(all(d["prior_planning_timeout"] and not d["busy"] for d in decisions))
 
     def test_late_optional_draft_does_not_abort_qualified_tree(self):
         with patch(

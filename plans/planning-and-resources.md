@@ -1,5 +1,7 @@
 # Can Myrmia finish the work it starts?
 
+**[Document timing](allocation/tree-results/README.md)** · The [plan](allocation/tree-time.md) covers the whole document tree, protected checks and remaining worker time. Stage 1 remains open.
+
 **[Allocation experiment](allocation/spending/README.md)** · The [protocol](allocation/next-phase.md) tests whether skipping an optional plan preserves a repair and recheck. The experimental setting is off by default. Stage 1 remains open. This work supersedes the earlier holds on allocation.
 
 The [forecast and review results](allocation/phase-results/README.md) include separate live measurements of prompt and generation time and a failed approval on a repaired answer.
