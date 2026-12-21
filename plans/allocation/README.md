@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**[GPU delivery trials](gpu-results/README.md)** · One of three fresh requests succeeded. The [protocol](gpu-delivery.md) preserved each first outcome. Both errors involved nonliteral review quotes. The larger task also lost titles and misapplied a correction. No timeout occurred.
+
 **[Prompt timing and recovery](cold-results/README.md)** · The [plan](cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
 
 **[Document timing](tree-results/README.md)** · The [plan](tree-time.md) covers the whole document tree, protected checks and remaining worker time. Stage 1 remains open.

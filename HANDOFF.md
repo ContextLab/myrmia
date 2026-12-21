@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[GPU delivery trials](plans/allocation/gpu-results/README.md)** · One of three fresh requests succeeded. The [protocol](plans/allocation/gpu-delivery.md) preserved each first outcome. Both errors involved nonliteral review quotes. The larger task also lost titles and misapplied a correction. No timeout occurred.
+
 **[Prompt timing and recovery](plans/allocation/cold-results/README.md)** · The [plan](plans/allocation/cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
 
 **[Document admission](plans/allocation/tree-results/README.md)** · The [reviewed plan](plans/allocation/tree-time.md) preserves default planning and review. The two-slot unit schedule now matches the oracle. The four earlier serial reader deadlines remain unchanged on replay. See the new results for delivery evidence and open work.

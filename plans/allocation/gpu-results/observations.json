@@ -1,0 +1,390 @@
+{
+  "revision": "84dfa3f87fd74d645ea2c2211686a2771fc556dc",
+  "protocol_sha256": "366004991e1cbe6d9dd96d3541746da9c42473501d61042b10e9532e90e74757",
+  "freeze_sha256": "9a12d600f56706f3b4618ce837b17df160ab00d6fb116e7baea476092a8e4a86",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "version": {
+    "version": "0.40.25"
+  },
+  "trials": [
+    {
+      "case": "code",
+      "source_sha256": "5ccf7dde611540f6f6f72cb52da85906f36b341e4576a108ea585af03c3d6fe9",
+      "key_sha256": "e69c09605bf4e1984733c89307b9ba2eece2dc518d4072f7562d0453de80b3f7",
+      "first_sha256": "0660d38c620cc1be5a2c98b28ea4fecb9a7f51e63b812cab82ef9ffe82406a9b",
+      "trace_sha256": "16ff587f5a0263eb4c17c5f658f0cb0429d22fd9386ca378ec6f807a41c71c61",
+      "file_bytes": 452,
+      "status": "returned",
+      "error": null,
+      "seconds": 16.470392790999995,
+      "input_tokens": 3745,
+      "generated_tokens": 1056,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.0026980420002473693,
+      "remaining_calls": 13,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "service": "draft",
+          "turn": "answer",
+          "timeout_s": 199.65957390266658,
+          "elapsed_s": 8.75269120799976,
+          "max_tokens": 1800,
+          "generated": 580,
+          "finish": "stop"
+        },
+        {
+          "number": 2,
+          "role": "solve",
+          "service": "solve",
+          "turn": "answer",
+          "timeout_s": 295.0998093373105,
+          "elapsed_s": 5.313524707999932,
+          "max_tokens": 4096,
+          "generated": 459,
+          "finish": "stop"
+        },
+        {
+          "number": 3,
+          "role": "verify",
+          "service": "verify",
+          "turn": "answer",
+          "timeout_s": 584.872446584679,
+          "elapsed_s": 2.326995750000151,
+          "max_tokens": 1024,
+          "generated": 17,
+          "finish": "stop"
+        }
+      ],
+      "exact_quote_check": null
+    },
+    {
+      "case": "research",
+      "source_sha256": "6524948d465554e07c8497f6513daf03e5f9e40bd307fdde74b65b91ac37856d",
+      "key_sha256": "d08e9fd93d5575bb30a71c01678d296fc9a16cb026d7630cbccf8aded6c7e748",
+      "first_sha256": "945f9a572abc6db4f1e8e480d4bc4bcff6605a63df97e3f26bd38336e8d735e5",
+      "trace_sha256": "d5ff649daffc89dd131bb153b8bcbdde0a25747b1b545f44d68ab35c44a720a1",
+      "file_bytes": 4428,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 14.088333207999767,
+      "input_tokens": 5379,
+      "generated_tokens": 292,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.00274424999997791,
+      "remaining_calls": 13,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "service": "draft",
+          "turn": "answer",
+          "timeout_s": 199.66177393099997,
+          "elapsed_s": 1.987858750000214,
+          "max_tokens": 1800,
+          "generated": 8,
+          "finish": "stop"
+        },
+        {
+          "number": 2,
+          "role": "solve",
+          "service": "solve",
+          "turn": "answer",
+          "timeout_s": 298.4886312596859,
+          "elapsed_s": 7.64376083399975,
+          "max_tokens": 4096,
+          "generated": 247,
+          "finish": "stop"
+        },
+        {
+          "number": 3,
+          "role": "verify",
+          "service": "verify",
+          "turn": "answer",
+          "timeout_s": 589.3176055926133,
+          "elapsed_s": 4.369408417000159,
+          "max_tokens": 1024,
+          "generated": 37,
+          "finish": "stop"
+        }
+      ],
+      "exact_quote_check": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "offline_strip_bold_quote_check": null
+    },
+    {
+      "case": "records",
+      "source_sha256": "26e869581d643a27ce612e266a71d44f720fe38ae12e73a6505960cc559148b5",
+      "key_sha256": "84ed2b799974ebc8e6b4512eea6f74302a3b763ab574d4a2423dc8a2df6d68d4",
+      "first_sha256": "afc5674975e525e1b1328dc6cae438cb0d6e9aa40e2cb35f1ad3fdca5818d759",
+      "trace_sha256": "a261f71662960b40e02dea035b97332d5d9ab1a768c63d120304d0a42cc738ea",
+      "file_bytes": 39262,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 88.73291237500007,
+      "input_tokens": 39815,
+      "generated_tokens": 3736,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.04206695799939553,
+      "remaining_calls": 0,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "service": "tool",
+          "turn": "tool",
+          "timeout_s": 49.91504502441694,
+          "elapsed_s": 2.397525875000156,
+          "max_tokens": 1800,
+          "generated": 12,
+          "finish": "stop"
+        },
+        {
+          "number": 2,
+          "role": "draft",
+          "service": "cached:draft",
+          "turn": "cached",
+          "timeout_s": 49.714592263348095,
+          "elapsed_s": 5.0765975420004,
+          "max_tokens": 1800,
+          "generated": 329,
+          "finish": "stop"
+        },
+        {
+          "number": 3,
+          "role": "solve",
+          "service": "tool",
+          "turn": "tool",
+          "timeout_s": 34.94282955687822,
+          "elapsed_s": 1.2319686249998085,
+          "max_tokens": 512,
+          "generated": 8,
+          "finish": "stop"
+        },
+        {
+          "number": 4,
+          "role": "solve",
+          "service": "cached:read:section:11",
+          "turn": "cached",
+          "timeout_s": 34.869355344647374,
+          "elapsed_s": 3.6604386249996423,
+          "max_tokens": 512,
+          "generated": 239,
+          "finish": "stop"
+        },
+        {
+          "number": 5,
+          "role": "solve",
+          "service": "tool",
+          "turn": "tool",
+          "timeout_s": 128.79810515019608,
+          "elapsed_s": 6.0549657920000755,
+          "max_tokens": 512,
+          "generated": 8,
+          "finish": "stop"
+        },
+        {
+          "number": 6,
+          "role": "solve",
+          "service": "cached:read:section:14",
+          "turn": "cached",
+          "timeout_s": 127.46647387869552,
+          "elapsed_s": 4.568244874999891,
+          "max_tokens": 512,
+          "generated": 340,
+          "finish": "stop"
+        },
+        {
+          "number": 7,
+          "role": "repair",
+          "service": "read:section:14",
+          "turn": "answer",
+          "timeout_s": 126.45946108679163,
+          "elapsed_s": 7.451841417000196,
+          "max_tokens": 512,
+          "generated": 161,
+          "finish": "stop"
+        },
+        {
+          "number": 8,
+          "role": "solve",
+          "service": "read:section:12",
+          "turn": "answer",
+          "timeout_s": 50.14716800103997,
+          "elapsed_s": 2.908394292000139,
+          "max_tokens": 512,
+          "generated": 149,
+          "finish": "stop"
+        },
+        {
+          "number": 9,
+          "role": "integrate",
+          "service": "read:merge:12",
+          "turn": "answer",
+          "timeout_s": 52.17158124746538,
+          "elapsed_s": 1.9954460000003564,
+          "max_tokens": 512,
+          "generated": 124,
+          "finish": "stop"
+        },
+        {
+          "number": 10,
+          "role": "solve",
+          "service": "read:section:14",
+          "turn": "answer",
+          "timeout_s": 157.0870920295515,
+          "elapsed_s": 13.488093957999808,
+          "max_tokens": 512,
+          "generated": 278,
+          "finish": "stop"
+        },
+        {
+          "number": 11,
+          "role": "solve",
+          "service": "read:section:14",
+          "turn": "answer",
+          "timeout_s": 216.84260612358412,
+          "elapsed_s": 9.68711279199988,
+          "max_tokens": 512,
+          "generated": 215,
+          "finish": "stop"
+        },
+        {
+          "number": 12,
+          "role": "solve",
+          "service": "read:section:11",
+          "turn": "answer",
+          "timeout_s": 87.043477666748,
+          "elapsed_s": 4.244362417000048,
+          "max_tokens": 512,
+          "generated": 326,
+          "finish": "stop"
+        },
+        {
+          "number": 13,
+          "role": "integrate",
+          "service": "read:merge:12",
+          "turn": "answer",
+          "timeout_s": 119.56145859269873,
+          "elapsed_s": 2.713895459000014,
+          "max_tokens": 512,
+          "generated": 213,
+          "finish": "stop"
+        },
+        {
+          "number": 14,
+          "role": "integrate",
+          "service": "read:merge:13",
+          "turn": "answer",
+          "timeout_s": 215.2577697791421,
+          "elapsed_s": 4.261065333000261,
+          "max_tokens": 512,
+          "generated": 300,
+          "finish": "stop"
+        },
+        {
+          "number": 15,
+          "role": "integrate",
+          "service": "solve",
+          "turn": "answer",
+          "timeout_s": 264.44387754707714,
+          "elapsed_s": 14.048314584000309,
+          "max_tokens": 4096,
+          "generated": 977,
+          "finish": "stop"
+        },
+        {
+          "number": 16,
+          "role": "verify",
+          "service": "verify",
+          "turn": "answer",
+          "timeout_s": 514.8239805903781,
+          "elapsed_s": 4.513965541000289,
+          "max_tokens": 512,
+          "generated": 57,
+          "finish": "stop"
+        }
+      ],
+      "section_ranges_zero_based_end_exclusive": [
+        [
+          3,
+          "production.txt",
+          0,
+          1789
+        ],
+        [
+          5,
+          "catalog.tsv",
+          0,
+          11988
+        ],
+        [
+          8,
+          "catalog.tsv",
+          11476,
+          13908
+        ],
+        [
+          10,
+          "deliveries.tsv",
+          0,
+          10594
+        ],
+        [
+          11,
+          "permissions.tsv",
+          0,
+          11951
+        ],
+        [
+          12,
+          "permissions.tsv",
+          11439,
+          12971
+        ]
+      ],
+      "titles_in_messages": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "titles_in_responses": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "exact_quote_check": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "offline_strip_bold_quote_check": null
+    }
+  ]
+}
