@@ -161,7 +161,10 @@ def _complete(
     router=None,
     page_data=None,
     queue_only=False,
+    preserve_recheck=False,
 ):
+    if type(preserve_recheck) is not bool:
+        raise ValueError("Use a boolean preserve_recheck setting")
     encoded = None
     if page_data is not None and project is None and not files:
         encoded = webplan.encode_data(page_data)
@@ -330,6 +333,18 @@ def _complete(
                 max_calls -= 1
             plan = not openjev.direct(label, score)
             assessment = dict(label=label, score=score, planning_allowed=plan)
+    if plan and not page and (max_calls is None or max_calls >= minimum + 1):
+        if allocation.draft_choice(
+            session,
+            selected,
+            enabled=preserve_recheck,
+            direct=kind == "text"
+            and not readers
+            and router is None
+            and allocation.supplied(session),
+            readers=readers,
+        ):
+            plan = False
     adaptive = bool(
         page
         and plan
@@ -521,6 +536,7 @@ def ask(
     allow_cloud: bool = False,
     documents: DocumentOptions | None = None,
     plan: bool = True,
+    preserve_recheck: bool = False,
     router: Router | None = None,
     page_data: dict[str, object] | None = None,
 ) -> str:
@@ -543,6 +559,7 @@ def ask(
             allow_cloud=allow_cloud,
             documents=documents,
             plan=plan,
+            preserve_recheck=preserve_recheck,
             router=router,
             page_data=page_data,
         )

@@ -129,6 +129,22 @@ Pass `page_data` when the browser needs a complete dataset and the model only ne
 
 Use up to 16 JavaScript identifiers and 8 MB of serialized JSON. Avoid browser globals and names starting with `_` or `on`. Use this option without `files`. The client records the data in local state and embeds it in every HTML version. Planning, generation and repair prompts receive the variable names. **Review can expose values** to the selected worker through page text, browser observations and download previews. Share a page only if you can share all of its inputs.
 
+## Read the call balance
+
+After a submission, inspect `client.trace(submission_id)["balance"]`. This includes earlier linked drafts. `dispatched` counts each admitted call once, including uncertain sends. `held` counts reserved calls awaiting dispatch. Add these to `uncommitted` to recover the active call ceiling. An unlimited ceiling and its uncommitted balance are both `None`. A continuation can change the ceiling. The first limit remains in `initial_ceiling`.
+
+For example, planning once and then writing and reviewing once under a four-call ceiling leaves one call. A repair followed by another review needs two. A held review already counts against the limit. Avoid adding the Run's raw `calls_reserved` to `calls_made`, since the first includes the second.
+
+Open each `send` in the trace to see the reservation, role, source version, messages, effective timeout and balance at dispatch. Before Run creation this balance covers planning and the protected minimum. After creation it covers the Run's remaining allocation, with earlier drafting deducted. `required` counts mandatory work still needing funding. `optional` shows remaining call room beyond that work. The authority to spend still depends on the current inputs, deadline, capacity and other limits. A detailed trace may contain private source material.
+
+Compare `recorded`, `without_reply`, `cancelled` and `discrepancies` with the transport history. A stopped or interrupted job can lack a complete capture. Keep uncertain costs outstanding. For token totals and bill estimates use `client.usage`. The Run ledger tracks registered prices. It cannot certify a provider's invoice or enforce a rate the provider has not bounded.
+
+### Experimental planning choice
+
+The default keeps the existing planning policy. In a local experiment, set `preserve_recheck=True` on `Client.ask` or `Client.submit_prompt` to let Myrmia skip an optional planning call when that call alone would consume room for a possible repair and recheck. This covers ordinary fully supplied text with a measured context and a supported reviewed direct route. Explicit project work, required reading, browser checks and earlier planning bypasses keep their existing behavior. `plan=False` still disables planning.
+
+Look for `draft_choice` if a request reached that decision. Compare `proposed_skip` with `skip`. The screen allows for repeated sources, prompt formatting and generation. Myrmia checks the rendered input again before sending it. An unknown repair duration means two calls might fit the count and still exceed the available time. No repair is forced and a missing verdict still stops publication.
+
 ## How the budget works
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.

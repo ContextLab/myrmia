@@ -236,6 +236,10 @@ class Submission:
         ]
 
     def trace(self):
+        with self.store._lock:
+            return self._snapshot()
+
+    def _snapshot(self):
         lineage = [self]
         previous = self
         while links := previous.events("prior"):
@@ -245,7 +249,9 @@ class Submission:
             (dict(event, submission=item.id) for item in lineage for event in item.events()),
             key=lambda event: event["id"],
         )
-        return dict(
+        from .balances import reconcile
+
+        trace = dict(
             prior=[item.id for item in lineage[1:]],
             requests=[
                 dict(id=item.id, created=item.row["created"], request=item.request)
@@ -281,6 +287,9 @@ class Submission:
             else [],
             run=self.store.get_run(self.row["run_id"]) if self.row["run_id"] else None,
         )
+
+        trace["balance"] = reconcile(trace)
+        return trace
 
     def cli_files(self, paths):
         """Read local CLI inputs after allocating the submission and its clock."""
@@ -462,8 +471,11 @@ class Submission:
             raise
 
     def unspent(self, call, role):
-        self.used -= 1
-        self.event("not_sent", call=call, role=role, planning=True)
+        with self.admission():
+            if any(e["data"].get("call") == call for e in self.events("not_sent")):
+                return
+            self.used -= 1
+            self.event("not_sent", call=call, role=role, planning=True)
 
     def last_planning_turn(self):
         return self.limit is not None and self.used + self.minimum + 1 >= self.limit
@@ -502,6 +514,32 @@ class Submission:
             req.meta["phase_observer"] = observer
 
         def record(event, **data):
+            if event == "send":
+                from .balances import balance
+
+                if planning:
+                    data["balance"] = dict(
+                        ceiling=self.limit,
+                        dispatched=self.used,
+                        required=self.minimum,
+                        uncommitted=None if self.limit is None else self.limit - self.used,
+                    )
+                else:
+                    rid = self.row["run_id"]
+                    data["turn"] = self.store.bind_turn(role["attempt"], data["call"])
+                    graph = self.store.unfinished(rid)
+                    data["work"] = graph
+                    data["balance"] = dict(
+                        balance(self.store.get_run(rid)),
+                        required=self.store.remaining_calls(rid, graph),
+                    )
+                costs = data["balance"]
+                if costs["uncommitted"] is not None:
+                    slack = costs["uncommitted"] - costs["required"]
+                    costs.update(optional=max(0, slack), shortfall=max(0, -slack))
+                data["source_version"] = self.source_version()
+            if event in ("receive", "transport_error") and not planning and data.get("call"):
+                self.store.close_turn(role["attempt"], data["call"])
             if event == "send" and "basis_prefix" in req.meta:
                 data["basis_sources"] = answer_checks.delivered(req, data["payload"])
             if observer and event == "send":
@@ -571,8 +609,10 @@ class Submission:
                 self.unspent(call, role)
             else:
                 with self.store.atomic():
-                    self.store.cancel_unsent(role["attempt"], worker["est_cost_per_call"], first)
-                    record("not_sent", call=call, planning=False)
+                    if self.store.cancel_unsent(
+                        role["attempt"], worker["est_cost_per_call"], first, call=call
+                    ):
+                        record("not_sent", call=call, planning=False)
 
         req.meta["cancelled"] = cancelled
 

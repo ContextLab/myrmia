@@ -18,6 +18,14 @@ from decimal import Decimal
 from . import pages, resources
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS transport_turns (
+    call TEXT PRIMARY KEY,
+    attempt TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    price REAL NOT NULL,
+    state TEXT NOT NULL,
+    UNIQUE (attempt, ordinal)
+);
 CREATE TABLE IF NOT EXISTS phase_samples (
     id INTEGER PRIMARY KEY, profile TEXT, bytes INTEGER, prompt REAL,
     tokens INTEGER, generation REAL, overhead REAL, timeout REAL
@@ -236,6 +244,11 @@ class Store:
             migrated = self._migrate_nullable_limits()
             self._conn.executescript(SCHEMA)
             self._conn.executescript(pages.SCHEMA)
+            self._ensure_column("runs", "unpriced", "INTEGER NOT NULL DEFAULT 0")
+            self._ensure_column("attempts", "turn", "INTEGER NOT NULL DEFAULT 0")
+            self._ensure_column("attempts", "turn_price", "REAL NOT NULL DEFAULT 0")
+            self._ensure_column("attempts", "unpriced", "INTEGER NOT NULL DEFAULT 0")
+            self._ensure_column("attempts", "needs_call", "INTEGER NOT NULL DEFAULT 1")
             self._ensure_column("time_checkpoints", "monotonic", "REAL")
             self._ensure_column("tasks", "paged", "TEXT")
             self._ensure_column("workers", "est_cost_per_call", "REAL")
@@ -819,9 +832,16 @@ class Store:
     def unfunded_calls(self, rid, *, reopen=()):
         """An invalidation frees its unsent holds, never a dispatched call."""
         graph = self.unfinished(rid, reopen=reopen)
+        return self.remaining_calls(rid, graph)
+
+    def remaining_calls(self, rid, graph):
+        """Apply holds to a single snapshot without rebuilding its task graph."""
         funded = sum(
-            att["status"] == ATTEMPT_RESERVED
-            or (att["status"] == ATTEMPT_DISPATCHED and att["id"] in graph)
+            att["needs_call"]
+            and (
+                att["status"] == ATTEMPT_RESERVED
+                or (att["status"] == ATTEMPT_DISPATCHED and att["id"] in graph)
+            )
             for att in self.list_attempts(run_id=rid)
         )
         return max(0, len(graph) - funded)
@@ -978,7 +998,10 @@ class Store:
         call limit, or halt state forbids it. All mutations happen in one
         IMMEDIATE transaction so concurrent siblings cannot overspend.
         """
-        est_cost = float(est_cost or 0)
+        if type(needs_call) is not bool:
+            raise ValueError("Expected a boolean call requirement")
+        unpriced = est_cost is None
+        est_cost = 0.0 if unpriced else float(est_cost)
         if not math.isfinite(est_cost) or est_cost < 0:
             raise ValueError("Invalid cost")
         with self.atomic():
@@ -1006,7 +1029,7 @@ class Store:
                     {"attempt": attempt_id, "reason": "max_calls"},
                 )
                 return False
-            if _exceeds_budget(run, est_cost):
+            if (unpriced and run["cloud_budget"] is not None) or _exceeds_budget(run, est_cost):
                 self.log_event(
                     run_id,
                     task_id,
@@ -1017,14 +1040,14 @@ class Store:
             now = time.time()
             self._conn.execute(
                 "INSERT INTO attempts (id, run_id, task_id, worker_id, kind,"
-                " status, est_cost, created_at) VALUES (?,?,?,?,?, 'reserved', ?, ?)",
-                (attempt_id, run_id, task_id, worker_id, kind, est_cost, now),
+                " status, est_cost, created_at, needs_call, unpriced) VALUES (?,?,?,?,?, 'reserved', ?, ?, ?, ?)",
+                (attempt_id, run_id, task_id, worker_id, kind, est_cost, now, needs_call, unpriced),
             )
             self._conn.execute(
                 "UPDATE runs SET budget_reserved = add_cost(budget_reserved, ?),"
-                " calls_reserved = calls_reserved + ?, updated_at=?"
+                " calls_reserved = calls_reserved + ?, unpriced=unpriced+?, updated_at=?"
                 " WHERE id=?",
-                (est_cost, 1 if needs_call else 0, now, run_id),
+                (est_cost, 1 if needs_call else 0, unpriced, now, run_id),
             )
             self._conn.execute(
                 "UPDATE tasks SET attempts_made = attempts_made + 1, updated_at=? WHERE id=?",
@@ -1034,7 +1057,13 @@ class Store:
                 run_id,
                 task_id,
                 "reserve",
-                {"attempt": attempt_id, "est_cost": est_cost, "kind": kind},
+                {
+                    "attempt": attempt_id,
+                    "est_cost": est_cost,
+                    "kind": kind,
+                    "needs_call": needs_call,
+                    "unpriced": unpriced,
+                },
             )
         return True
 
@@ -1043,6 +1072,10 @@ class Store:
         with self.atomic():
             attempt = self.get_attempt(attempt_id)
             run = self.get_run(attempt["run_id"])
+            if cost is None and attempt["unpriced"] and run["cloud_budget"] is None:
+                cost = 0.0
+            if cost is None or not math.isfinite(cost) or cost < 0:
+                raise ValueError("Invalid continuation cost")
             task = self.get_task(attempt["task_id"])
             if (
                 attempt["status"] != ATTEMPT_DISPATCHED
@@ -1063,15 +1096,16 @@ class Store:
                     claim = (run["id"], discovery["assigned"])
                 if spare is not None and (spare == 0 or (not claim and spare <= len(unclaimed))):
                     return False
+            if exceeds_calls(run) or _exceeds_budget(run, cost):
+                return False
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))
                 if not offered or self.document_spare_calls(rid) == 0:
                     return False
                 self._lookup_offers[attempt_id] = (rid, offered - 1)
-            if exceeds_calls(run) or _exceeds_budget(run, cost):
-                return False
             self._conn.execute(
-                "UPDATE attempts SET est_cost=add_cost(est_cost, ?) WHERE id=?", (cost, attempt_id)
+                "UPDATE attempts SET turn=turn+1, turn_price=?, est_cost=add_cost(est_cost, ?) WHERE id=?",
+                (cost, cost, attempt_id),
             )
             self._conn.execute(
                 "UPDATE runs SET calls_reserved=calls_reserved+1, calls_made=calls_made+1,"
@@ -1080,7 +1114,9 @@ class Store:
             )
             if claim:
                 self._read_claims[attempt_id] = claim
-            self.log_event(run["id"], task["id"], "tool_round", {"attempt": attempt_id})
+            self.log_event(
+                run["id"], task["id"], "tool_round", {"attempt": attempt_id, "cost": cost}
+            )
             return True
 
     def has_submission(self, run_id):
@@ -1090,17 +1126,52 @@ class Store:
                 is not None
             )
 
-    def cancel_unsent(self, attempt_id, cost, first):
-        """Reconcile a provably unsent HTTP turn without releasing earlier work."""
+    def bind_turn(self, attempt_id, call):
+        """Link the authorized transport intent to its one physical call."""
+        with self.atomic():
+            att = self.get_attempt(attempt_id)
+            if not call or att["status"] != ATTEMPT_DISPATCHED:
+                raise ValueError("No live dispatch")
+            ordinal = att["turn"]
+            self._conn.execute(
+                "INSERT INTO transport_turns VALUES(?,?,?,?,'pending')",
+                (call, attempt_id, ordinal, att["turn_price"]),
+            )
+            return ordinal
+
+    def close_turn(self, attempt_id, call):
+        """Even a lost reply rules out giving this send back."""
+        with self.atomic():
+            self._conn.execute(
+                "UPDATE transport_turns SET state='spent' "
+                "WHERE attempt=? AND call=? AND state='pending'",
+                (attempt_id, call),
+            )
+
+    def cancel_unsent(self, attempt_id, cost, first, *, call):
+        """Reconcile only the current, provably unsent HTTP turn once."""
         with self.atomic():
             att = self.get_attempt(attempt_id)
             if (
                 not att
                 or att["status"] not in (ATTEMPT_DISPATCHED, ATTEMPT_LATE)
                 or att["actual_cost"] is not None
+                or first != (att["turn"] == 1)
             ):
-                return
+                return False
             rid = att["run_id"]
+            if cost is None and att["unpriced"]:
+                cost = 0.0
+            if cost != att["turn_price"]:
+                return False
+            cancelled = self._conn.execute(
+                "UPDATE transport_turns SET state='cancelled' "
+                "WHERE attempt=? AND call=? AND ordinal=? AND state='pending'",
+                (attempt_id, call, att["turn"]),
+            )
+            if not cancelled.rowcount:
+                return False
+            cost = att["turn_price"]
             self._conn.execute("UPDATE runs SET calls_made=calls_made-1 WHERE id=?", (rid,))
             if first:
                 self._conn.execute(
@@ -1118,14 +1189,18 @@ class Store:
                     (cost, rid),
                 )
             self.log_event(
-                rid, att["task_id"], "dispatch_cancelled", dict(attempt=attempt_id, first=first)
+                rid,
+                att["task_id"],
+                "dispatch_cancelled",
+                dict(attempt=attempt_id, first=first, call=call),
             )
+            return True
 
     def mark_dispatched(self, attempt_id):
         with self.atomic():
             row = self._conn.execute(
                 "SELECT a.status,a.run_id,r.deadline FROM attempts a JOIN tasks t ON t.id=a.task_id "
-                "JOIN runs r ON r.id=a.run_id WHERE a.id=? AND r.status='running' "
+                "JOIN runs r ON r.id=a.run_id WHERE a.id=? AND r.status='running' AND a.needs_call=1 "
                 "AND t.status!='halted' AND (r.deadline IS NULL OR r.deadline>?)",
                 (attempt_id, time.time()),
             ).fetchone()
@@ -1136,7 +1211,7 @@ class Store:
             ):
                 return False
             self._conn.execute(
-                "UPDATE attempts SET status='dispatched', started_at=? WHERE id=?",
+                "UPDATE attempts SET status='dispatched', turn=1, turn_price=est_cost, started_at=? WHERE id=?",
                 (time.time(), attempt_id),
             )
             att = self._conn.execute(
@@ -1146,9 +1221,9 @@ class Store:
                 "UPDATE runs SET calls_made = calls_made + 1, updated_at=? WHERE id=?",
                 (time.time(), att["run_id"]),
             )
-        att = self.get_attempt(attempt_id)
-        if att:
-            self.log_event(att["run_id"], att["task_id"], "dispatch", {"attempt": attempt_id})
+            att = self.get_attempt(attempt_id)
+            if att:
+                self.log_event(att["run_id"], att["task_id"], "dispatch", {"attempt": attempt_id})
         return True
 
     @staticmethod
@@ -1167,9 +1242,6 @@ class Store:
         once — its spend is real — but keeps its 'late' status so the result
         is never merged into the run.
         """
-        actual_cost = float(actual_cost or 0)
-        if not math.isfinite(actual_cost) or actual_cost < 0:
-            raise ValueError("Invalid charge")
         with self.atomic():
             att = self._conn.execute(
                 "SELECT status, run_id, task_id, est_cost, actual_cost FROM attempts WHERE id=?",
@@ -1177,6 +1249,10 @@ class Store:
             ).fetchone()
             if att is None or not self._is_chargeable(att):
                 return False
+            inferred = actual_cost is None
+            actual_cost = att["est_cost"] if inferred else float(actual_cost)
+            if not math.isfinite(actual_cost) or actual_cost < 0:
+                raise ValueError("Invalid charge")
             status = att["status"] if att["status"] == ATTEMPT_LATE else ATTEMPT_CHARGED
             self._conn.execute(
                 "UPDATE attempts SET status=?, actual_cost=?, finished_at=? WHERE id=?",
@@ -1188,19 +1264,20 @@ class Store:
                 " WHERE id=?",
                 (att["est_cost"], actual_cost, time.time(), att["run_id"]),
             )
-        self.log_event(
-            att["run_id"],
-            att["task_id"],
-            "charge",
-            {"attempt": attempt_id, "actual_cost": actual_cost},
-        )
+            self.log_event(
+                att["run_id"],
+                att["task_id"],
+                "charge",
+                {"attempt": attempt_id, "actual_cost": actual_cost, "assumed_maximum": inferred},
+            )
         return True
 
     def release(self, attempt_id):
         """Release a reservation that never dispatched (cancelled/halted/budget)."""
         with self.atomic():
             att = self._conn.execute(
-                "SELECT status, run_id, task_id, est_cost FROM attempts WHERE id=?", (attempt_id,)
+                "SELECT status, run_id, task_id, est_cost, needs_call, unpriced FROM attempts WHERE id=?",
+                (attempt_id,),
             ).fetchone()
             if att is None or att["status"] != ATTEMPT_RESERVED:
                 return False
@@ -1210,11 +1287,11 @@ class Store:
             )
             self._conn.execute(
                 "UPDATE runs SET budget_reserved = MAX(0, add_cost(budget_reserved, -?)),"
-                " calls_reserved = MAX(0, calls_reserved - 1), updated_at=?"
+                " calls_reserved = calls_reserved - ?, unpriced=unpriced-?, updated_at=?"
                 " WHERE id=?",
-                (att["est_cost"], time.time(), att["run_id"]),
+                (att["est_cost"], att["needs_call"], att["unpriced"], time.time(), att["run_id"]),
             )
-        self.log_event(att["run_id"], att["task_id"], "release", {"attempt": attempt_id})
+            self.log_event(att["run_id"], att["task_id"], "release", {"attempt": attempt_id})
         return True
 
     def mark_attempt_failed(self, attempt_id, error):
@@ -1333,6 +1410,19 @@ class Store:
             "ts": time.time(),
         }
         with self.atomic():
+            if type_ in {
+                "reserve",
+                "dispatch",
+                "tool_round",
+                "release",
+                "charge",
+                "dispatch_cancelled",
+                "limits_updated",
+                "budget_rejected",
+            } and isinstance(detail, dict):
+                from .balances import balance
+
+                ev["detail"] = json.dumps(dict(detail, balance=balance(self.get_run(run_id))))
             cur = self._conn.execute(
                 "INSERT INTO events (run_id, task_id, type, detail, ts) VALUES (?,?,?,?,?)",
                 (run_id, task_id, type_, ev["detail"], ev["ts"]),

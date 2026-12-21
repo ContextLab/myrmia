@@ -744,7 +744,7 @@ class Controller:
         elif layout.get("functions"):
             prompt += webplan.instructions(layout)
             modules = webplan.sources(self.store, task, layout)
-        est = worker_row["est_cost_per_call"] or 0.0
+        est = worker_row["est_cost_per_call"]
         attempt_id = st.new_id("att")
         review = (
             not planning and task["check_spec"] and not task["check_cmd"] and not task["expected"]
@@ -1015,7 +1015,7 @@ class Controller:
                 req.meta["record_usage"] = record_usage
             req.meta["next_round"] = lambda: self.store.next_round(
                 attempt_id,
-                worker.est_cost_per_call,
+                worker_row["est_cost_per_call"],
                 lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
                 discovery=req.meta.get("source_progress"),
             )

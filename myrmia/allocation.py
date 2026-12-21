@@ -1335,3 +1335,77 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         slot_limit=store.service_slots,
     )
     return budget
+
+
+def draft_choice(session, worker, *, enabled, direct, readers):
+    """Observe an optional spending choice. No new hold or change to verification."""
+    remaining = None if session.limit is None else session.limit - session.used
+    minimum = session.minimum
+    pair = resources.minimum()
+    available = session.remaining()
+    eligible = (
+        direct
+        and not readers
+        and minimum == resources.minimum()
+        and not session.request["options"].get("has_project")
+        and session.request["origin"] == "ask"
+        and worker["kind"] == "openai"
+        and not worker["provider"]
+        and worker["est_cost_per_call"] == 0
+    )
+    reason = "ineligible route"
+    change = False
+    known = window = required = None
+    missing = []
+    if eligible and remaining == minimum + pair:
+        from . import documents
+
+        # Screen the inline envelope before claiming the direct route. Allow for
+        # repeated input, chat framing, tool help, checker evidence and generation.
+        # Dispatch still fits actual messages including any subsequent feedback.
+        probe = dict(worker, _remaining=session.remaining)
+        documents.context(probe)
+        window = probe.get("_verified")
+        options = session.request["options"]
+        if window and options.get("context"):
+            window = min(window, options["context"])
+        total = len(session.request["goal"].encode()) + len((options.get("check") or "").encode())
+        total += sum(f["size"] + len(f["path"].encode()) + 64 for f in session.files)
+        required = 4 * total + 12288
+        if not window or window < required:
+            eligible = False
+            reason = "unverified or insufficient space for reviewed direct text"
+    if eligible:
+        reason = "draft does not change repair headroom"
+        if remaining == minimum + pair:
+            estimates = samples(
+                session.store, identity(worker, session.store.service_slots, session)
+            )
+            roles = ["solve", "verify", "repair", "verify"]
+            missing = sorted(set(roles) - estimates.keys())
+            known = sum(estimates.get(role, {}).get("conservative", 0) for role in roles)
+            known += resources.save_allowance(available)
+            if available is not None and known >= available:
+                reason = "known service times exceed remaining window"
+            else:
+                change = True
+                reason = "only a direct start leaves two sends after the first check"
+    session.event(
+        "draft_choice",
+        eligible=eligible,
+        enabled=enabled,
+        proposed_skip=change,
+        skip=enabled and change,
+        reason=reason,
+        remaining=remaining,
+        mandatory=minimum,
+        repair_pair=pair,
+        after_direct=None if remaining is None else remaining - minimum,
+        after_one_draft=None if remaining is None else remaining - minimum - 1,
+        remaining_s=available,
+        known_service_s=known,
+        unknown_roles=missing,
+        context_window=window,
+        screen_bytes=required,
+    )
+    return enabled and change

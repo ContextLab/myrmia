@@ -520,6 +520,7 @@ class Client:
         allow_cloud: bool = False,
         documents: DocumentOptions | None = None,
         plan: bool = True,
+        preserve_recheck: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> str:
@@ -532,6 +533,9 @@ class Client:
         An optional check replaces the suggested review criteria. Use format="html"
         for a browser-tested page or "text" for a plain response. Auto recognizes
         requests for a single HTML page or file. Set plan=False to skip decomposition.
+        With preserve_recheck=True, a supported local text route can omit a
+        discretionary draft to leave two calls for a possible repair and check.
+        The time available for that pair is not guaranteed.
         With no document files and at least 12 calls, HTML planning can delegate
         up to three JavaScript functions. Supply page_data as a mapping of global
         variable names to JSON values for HTML without files. All values are
@@ -555,6 +559,7 @@ class Client:
             allow_cloud=allow_cloud,
             documents=documents,
             plan=plan,
+            preserve_recheck=preserve_recheck,
             router=router,
             page_data=page_data,
         )
@@ -574,6 +579,7 @@ class Client:
         allow_cloud: bool = False,
         documents: DocumentOptions | None = None,
         plan: bool = True,
+        preserve_recheck: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> Run:
@@ -600,6 +606,7 @@ class Client:
             allow_cloud=allow_cloud,
             documents=documents,
             plan=plan,
+            preserve_recheck=preserve_recheck,
             router=router,
             page_data=page_data,
         )
