@@ -3,6 +3,9 @@
 import json
 from decimal import Decimal
 
+# Even suppressed or unusable responses prove the attempt reached transport.
+TERMINAL = ("receive", "transport_error", "malformed", "omitted")
+
 
 def balance(run):
     """Never subtract calls_made twice. Cost holds persist through outstanding sends."""
@@ -86,6 +89,7 @@ def reconcile(trace):
     sends = {}
     cancelled = set()
     replies = set()
+    terminal = set()
     problems = []
     prices = {}
     for event in events:
@@ -106,10 +110,14 @@ def reconcile(trace):
             if key not in cancelled and data.get("planning"):
                 planning -= 1
             cancelled.add(key)
-        elif kind == "receive":
-            if key in replies:
+        elif kind in TERMINAL and (kind == "receive" or key in sends):
+            if key in terminal:
                 problems.append("duplicate receipt")
-            replies.add(key)
+            terminal.add(key)
+            if kind == "receive":
+                replies.add(key)
+            if kind in {"receive", "omitted", "malformed"} and key in cancelled:
+                problems.append("cancelled dispatch received a response")
     if cancelled - sends.keys() or replies - sends.keys() or cancelled & replies:
         problems.append("unmatched or conflicting transport events")
     active = sends.keys() - cancelled
@@ -136,7 +144,7 @@ def reconcile(trace):
         # original selection is the evidence available across upgrades.
         current.update(charged=None, committed=None, remaining=None, price_unknown=True)
     if "transport_turns" in trace:
-        current.update(_links(trace, sends, cancelled, replies, problems))
+        current.update(_links(trace, sends, cancelled, terminal - cancelled, problems))
     if current["dispatched"] != len(active):
         problems.append("dispatch count differs from transport record")
     if any(

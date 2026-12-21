@@ -843,6 +843,8 @@ class OpenAICompatWorker(Worker):
                 # Never persist a reflected screenshot in a receipt, failed tool call or log.
                 response = json.dumps(data)
                 if image[:80] in response or re.search(r"data:image/|iVBORw0KGgo", response, re.I):
+                    if record:
+                        record("omitted", call=cid, reason="reflected image")
                     return WorkerResult(
                         ok=False,
                         error="Local reviewer echoed image data. Request a text response.",

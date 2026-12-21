@@ -8,6 +8,7 @@ import time
 import shutil
 import uuid
 
+from .balances import TERMINAL
 from . import project, allocation, source_views, review_history, answer_checks
 
 current = ContextVar("submission", default=None)
@@ -485,7 +486,7 @@ class Submission:
                 return
             if any(
                 e["data"].get("call") == call
-                for kind in ("not_sent", "receive", "transport_error")
+                for kind in ("not_sent", *TERMINAL)
                 for e in self.events(kind)
             ):
                 return
@@ -553,7 +554,7 @@ class Submission:
                     slack = costs["uncommitted"] - costs["required"]
                     costs.update(optional=max(0, slack), shortfall=max(0, -slack))
                 data["source_version"] = self.source_version()
-            if event in ("receive", "transport_error") and not planning and data.get("call"):
+            if event in TERMINAL and not planning and data.get("call"):
                 self.store.close_turn(role["attempt"], data["call"])
             if event == "send" and "basis_prefix" in req.meta:
                 data["basis_sources"] = answer_checks.delivered(req, data["payload"])

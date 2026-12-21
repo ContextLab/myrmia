@@ -255,6 +255,11 @@ class Store:
             # when legacy no-call holds cannot be distinguished. Mark inferred
             # turns in the same transaction so a later open cannot spend twice.
             self._conn.execute("BEGIN IMMEDIATE")
+            # A legacy cancellation could subtract a non-call reservation.
+            # Dispatched calls remain spent even when that lost a hold.
+            self._conn.execute(
+                "UPDATE runs SET calls_reserved=calls_made WHERE calls_reserved<calls_made"
+            )
             self._conn.execute("""
                 WITH charges AS (
                     SELECT run_id, COUNT(*) settled FROM attempts
@@ -1268,6 +1273,7 @@ class Store:
             row = self._conn.execute(
                 "SELECT a.status,a.run_id,r.deadline FROM attempts a JOIN tasks t ON t.id=a.task_id "
                 "JOIN runs r ON r.id=a.run_id WHERE a.id=? AND r.status='running' AND a.needs_call=1 "
+                "AND r.calls_made<r.calls_reserved AND (r.max_calls IS NULL OR r.calls_made<r.max_calls) "
                 "AND t.status!='halted' AND (r.deadline IS NULL OR r.deadline>?)",
                 (attempt_id, time.time()),
             ).fetchone()

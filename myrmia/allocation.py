@@ -1340,10 +1340,13 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
 # An output form does not establish that the user permits a one-writer answer.
 # Keep the incumbent route when the request names a workflow or outside input.
 _WORKFLOW = re.compile(
-    r"(?ix)\b(?:plan(?:s|ning|ned)?|decompos\w*|subtasks?|split|parallel|independent(?:ly)?|"
+    r"(?ix)\b(?:plan\w*|decompos\w*|subtasks?|split|parallel|independent(?:ly)?|"
     r"delegat\w*|assign\w*|agents?|workers?|models?|nodes?|tools?|browser|browse|web|"
     r"search\w*|look\s+up|research|internet|online|fetch|external|latest|current(?:ly)?|"
     r"today['’]?s?|live|citations?|sources?\s+outside|run|execut\w*|download|upload|"
+    r"myrmia|draft\w*|work[- ]?orders?|workflows?|scratch[- ]?pads?|shared[- ]?notes?|"
+    r"orchestrat\w*|rout(?:e|ing)|handoffs?|branches|stages?|phases?|sub[- ]?jobs?|"
+    r"propos(?:e|als?)|outline|break\s+(?:it|this|that|the\s+task)\s+(?:down|up)|"
     r"ask|reviewers?|assistants?|experts?|specialists?|evaluators?|collaborat\w*|"
     r"first\s+(?:have|get|obtain|check|prepare|draft)|cross[- ]?check|multi[- ]?step|"
     r"children|child|sub[- ]?agents?|teammates?|separately|other\s+people|team\s+members?|"

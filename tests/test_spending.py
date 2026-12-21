@@ -152,6 +152,26 @@ class CallAccounting(unittest.TestCase):
                 finally:
                     s.close()
 
+    def test_upgrade_restores_legacy_deficit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = store.Store(tmp)
+            rid = s.create_run("Job", max_calls=1)
+            tid = s.create_task(rid, "task", "goal")
+            s.reserve(rid, tid, "work", "worker", "solve", 0)
+            self.assertTrue(s.mark_dispatched("work"))
+            s.charge("work", 0)
+            # d10cf16 subtracted one call on release of a non-call reservation.
+            with s.atomic():
+                s._conn.execute("UPDATE runs SET calls_reserved=0")
+            s.close()
+            for _ in range(2):
+                s = store.Store(tmp)
+                try:
+                    self.assertEqual(s.get_run(rid)["calls_reserved"], 1)
+                    self.assertFalse(s.reserve(rid, tid, "extra", "worker", "solve", 0))
+                finally:
+                    s.close()
+
     def test_old_call_holds(self):
         with tempfile.TemporaryDirectory() as tmp:
             s = store.Store(tmp)
@@ -395,6 +415,9 @@ class Spending(LinkedChat):
         for prompt, check in [
             ("First make a plan and delegate to two workers. What is 5 plus 7?", None),
             ("Use web search to check today's price.", None),
+            ("Use Myrmia's planner before answering. What is 5 plus 7?", None),
+            ("What is 5 plus 7? Use the scratchpad to record your result first.", None),
+            ("What is 5 plus 7?", "Produce a work order first."),
             (
                 "Ask two reviewers to each draft a response, then combine their findings. What is 5 plus 7?",
                 None,
@@ -451,3 +474,30 @@ class Spending(LinkedChat):
         choice = next(e["data"] for e in t["events"] if e["kind"] == "draft_choice")
         self.assertIn("per-call", choice["reason"])
         self.assertFalse(choice["skip"])
+
+    def test_malformed_response_consumes_its_call(self):
+        from myrmia.submission import load
+        from myrmia.prompt import PromptError
+
+        for plan in (False, True):
+            self.post.side_effect = [
+                {"model": "local", "choices": []},
+                dict(reply("12"), model="local"),
+                dict(reply('PASS "12"'), model="local"),
+            ]
+            try:
+                self.client.ask(
+                    "What is 5 plus 7?", plan=plan, worker=self.worker, sole_model=True, max_calls=4
+                )
+            except (ValueError, PromptError):
+                pass
+            sub = load(self.client._store, self.client.submissions()[0]["id"])
+            first = sub.events("send")[0]["data"]
+            self.assertEqual(sub.events("malformed")[0]["data"]["call"], first["call"])
+            sub.unspent(first["call"], first["role"])
+            t = sub.trace()
+            self.assertFalse(t["balance"]["discrepancies"])
+            if plan:
+                self.assertEqual(t["balance"]["planning"], 1)
+            else:
+                self.assertEqual(t["transport_turns"][0]["state"], "spent")
