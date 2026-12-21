@@ -140,6 +140,10 @@ def minimum(*, readers=0, parts=0, exact=False, browser=False, write=False):
     return readers + int(write) + 2 * parts + (1 if exact else 2) + int(bool(browser))
 
 
+def worker_limit(deadline):
+    return 600.0 if deadline else 300.0
+
+
 def save_allowance(seconds):
     return 1 if seconds is None else min(1, max(0, seconds) * 0.02)
 

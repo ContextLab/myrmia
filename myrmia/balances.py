@@ -1,5 +1,6 @@
 """Read-only submission reconciliation. Run.calls_reserved includes dispatched turns."""
 
+import json
 from decimal import Decimal
 
 
@@ -26,6 +27,50 @@ def balance(run):
             - Decimal(str(run["budget_charged"]))
         ),
     )
+
+
+def _links(trace, sends, cancelled, replies, problems):
+    """Compare the observer, durable transport rows and the attempt ledger."""
+    attempts = {a["id"]: a for a in trace["attempts"]}
+    rows = trace["transport_turns"]
+    durable = {row["call"]: row for row in rows}
+    if len(durable) != len(rows):
+        problems.append("duplicate transport row")
+    charges = {}
+    for event in trace["run_events"]:
+        if event["type"] == "charge":
+            info = json.loads(event["detail"])
+            charges.setdefault(info["attempt"], []).append(info["actual_cost"])
+    linked = set()
+    legacy = 0
+    seen = set()
+    for key, send in sends.items():
+        aid = send.get("role", {}).get("attempt")
+        if not aid and "turn" not in send:
+            continue
+        if "turn" not in send:
+            legacy += 1
+            continue
+        turn = durable.get(key[1])
+        attempt = attempts.get(aid)
+        if not turn or not attempt or turn["attempt"] != aid or turn["ordinal"] != send["turn"]:
+            problems.append("invalid transport link")
+            continue
+        linked.add(key[1])
+        if (turn["state"] == "cancelled") != (key in cancelled) or (
+            key in replies and turn["state"] != "spent"
+        ):
+            problems.append("inconsistent transport state")
+        if (
+            aid not in seen
+            and attempt["actual_cost"] is not None
+            and charges.get(aid) != [attempt["actual_cost"]]
+        ):
+            problems.append("missing or inconsistent settlement")
+        seen.add(aid)
+    if linked != durable.keys():
+        problems.append("unmatched durable turn")
+    return dict(linked_turns=len(linked), legacy_unlinked=legacy)
 
 
 def reconcile(trace):
@@ -62,6 +107,8 @@ def reconcile(trace):
                 planning -= 1
             cancelled.add(key)
         elif kind == "receive":
+            if key in replies:
+                problems.append("duplicate receipt")
             replies.add(key)
     if cancelled - sends.keys() or replies - sends.keys() or cancelled & replies:
         problems.append("unmatched or conflicting transport events")
@@ -84,6 +131,12 @@ def reconcile(trace):
         for key in active
     ):
         current.update(charged=None, committed=None, planning_price_unknown=True)
+    if any(prices.get(key[0]) is None for key in active):
+        # Old runs sometimes stored zero for an unpriced execution. The
+        # original selection is the evidence available across upgrades.
+        current.update(charged=None, committed=None, remaining=None, price_unknown=True)
+    if "transport_turns" in trace:
+        current.update(_links(trace, sends, cancelled, replies, problems))
     if current["dispatched"] != len(active):
         problems.append("dispatch count differs from transport record")
     if any(

@@ -1337,18 +1337,44 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     return budget
 
 
+# An output form does not establish that the user permits a one-writer answer.
+# Keep the incumbent route when the request names a workflow or outside input.
+_WORKFLOW = re.compile(
+    r"(?ix)\b(?:plan(?:s|ning|ned)?|decompos\w*|subtasks?|split|parallel|independent(?:ly)?|"
+    r"delegat\w*|assign\w*|agents?|workers?|models?|nodes?|tools?|browser|browse|web|"
+    r"search\w*|look\s+up|research|internet|online|fetch|external|latest|current(?:ly)?|"
+    r"today['’]?s?|live|citations?|sources?\s+outside|run|execut\w*|download|upload|"
+    r"ask|reviewers?|assistants?|experts?|specialists?|evaluators?|collaborat\w*|"
+    r"first\s+(?:have|get|obtain|check|prepare|draft)|cross[- ]?check|multi[- ]?step|"
+    r"children|child|sub[- ]?agents?|teammates?|separately|other\s+people|team\s+members?|"
+    r"consult|check\s+(?:with|against)|refer\s+to|according\s+to|wikipedia|google|bing|"
+    r"calculator|interpreter|program|database|query|plugin|command|service|checkpoints?|"
+    r"scripts?|terminal|shell|python|api|https?|www)\b"
+)
+
+
 def draft_choice(session, worker, *, enabled, direct, readers):
     """Observe an optional spending choice. No new hold or change to verification."""
     remaining = None if session.limit is None else session.limit - session.used
     minimum = session.minimum
     pair = resources.minimum()
-    available = session.remaining()
+    options = session.request["options"]
     eligible = (
         direct
         and not readers
         and minimum == resources.minimum()
-        and not session.request["options"].get("has_project")
+        and not options.get("has_project")
+        and not options.get("accounting")
         and session.request["origin"] == "ask"
+        and (
+            bool(session.files)
+            or not re.search(
+                r"(?i)\b(?:attached|attachments?|upload\w*|files?|links?|sources?|documents?|datasets?)\b",
+                session.request["goal"] + " " + (options.get("check") or ""),
+            )
+        )
+        and not _WORKFLOW.search(session.request["goal"])
+        and not _WORKFLOW.search(options.get("check") or "")
         and worker["kind"] == "openai"
         and not worker["provider"]
         and worker["est_cost_per_call"] == 0
@@ -1364,9 +1390,11 @@ def draft_choice(session, worker, *, enabled, direct, readers):
         # repeated input, chat framing, tool help, checker evidence and generation.
         # Dispatch still fits actual messages including any subsequent feedback.
         probe = dict(worker, _remaining=session.remaining)
-        documents.context(probe)
+        size = documents.context(probe)
         window = probe.get("_verified")
-        options = session.request["options"]
+        # Reuse this one measurement when constructing the immediate draft.
+        # Dispatch still rechecks the active window independently.
+        session.draft_window = (size, window)
         if window and options.get("context"):
             window = min(window, options["context"])
         total = len(session.request["goal"].encode()) + len((options.get("check") or "").encode())
@@ -1375,6 +1403,7 @@ def draft_choice(session, worker, *, enabled, direct, readers):
         if not window or window < required:
             eligible = False
             reason = "unverified or insufficient space for reviewed direct text"
+    available = session.remaining()
     if eligible:
         reason = "draft does not change repair headroom"
         if remaining == minimum + pair:
@@ -1383,9 +1412,12 @@ def draft_choice(session, worker, *, enabled, direct, readers):
             )
             roles = ["solve", "verify", "repair", "verify"]
             missing = sorted(set(roles) - estimates.keys())
-            known = sum(estimates.get(role, {}).get("conservative", 0) for role in roles)
-            known += resources.save_allowance(available)
-            if available is not None and known >= available:
+            times = [estimates.get(role, {}).get("conservative", 0) for role in roles]
+            available = session.remaining()
+            known = sum(times) + resources.save_allowance(available)
+            if max(times) >= resources.worker_limit(session.deadline):
+                reason = "known service time reaches the per-call limit"
+            elif available is not None and known >= available:
                 reason = "known service times exceed remaining window"
             else:
                 change = True

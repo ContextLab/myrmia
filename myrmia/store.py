@@ -235,6 +235,7 @@ class Store:
         self._subscribers = []
         self._lookup_offers = {}
         self._read_claims = {}
+        self._lookup_prior = {}
         self.service_slots = 1
         self.executor_slots = 1
         self._countdowns = {}
@@ -249,6 +250,36 @@ class Store:
             self._ensure_column("attempts", "turn_price", "REAL NOT NULL DEFAULT 0")
             self._ensure_column("attempts", "unpriced", "INTEGER NOT NULL DEFAULT 0")
             self._ensure_column("attempts", "needs_call", "INTEGER NOT NULL DEFAULT 1")
+            # Before this schema an old client could settle directly without
+            # recording a dispatch. Preserve the possible spend first, even
+            # when legacy no-call holds cannot be distinguished. Mark inferred
+            # turns in the same transaction so a later open cannot spend twice.
+            self._conn.execute("BEGIN IMMEDIATE")
+            self._conn.execute("""
+                WITH charges AS (
+                    SELECT run_id, COUNT(*) settled FROM attempts
+                    WHERE status='charged' AND started_at IS NULL AND needs_call=1 AND turn=0
+                    GROUP BY run_id
+                )
+                UPDATE runs SET calls_made = calls_made + (
+                    SELECT MIN(settled, calls_reserved-calls_made) FROM charges WHERE run_id=runs.id
+                ) WHERE id IN (SELECT run_id FROM charges) AND calls_reserved>calls_made
+                """)
+            self._conn.execute("""
+                UPDATE attempts SET turn=1
+                WHERE status='charged' AND started_at IS NULL AND needs_call=1 AND turn=0
+                """)
+            # Old schemas kept only the aggregate. Never infer which of
+            # several outstanding reservations owned a missing hold.
+            self._conn.execute("""
+                UPDATE attempts SET needs_call=(
+                    SELECT CASE WHEN calls_reserved=calls_made THEN 0 ELSE -1 END
+                    FROM runs WHERE runs.id=attempts.run_id
+                ) WHERE status='reserved' AND needs_call!=0 AND run_id IN (
+                    SELECT runs.id FROM runs JOIN attempts a ON runs.id=a.run_id
+                    WHERE a.status='reserved' AND a.needs_call!=0 GROUP BY runs.id
+                    HAVING COUNT(*) > calls_reserved-calls_made
+                )""")
             self._ensure_column("time_checkpoints", "monotonic", "REAL")
             self._ensure_column("tasks", "paged", "TEXT")
             self._ensure_column("workers", "est_cost_per_call", "REAL")
@@ -324,13 +355,23 @@ class Store:
             if self._pending is not None:
                 yield
                 return
-            with self._conn:
-                self._conn.execute("BEGIN IMMEDIATE")
-                pending = self._pending = []
-                try:
+            # Lookup offers are in-memory admission state under the same lock.
+            # Restore them even when SQLite fails during the outer commit.
+            snapshots = (
+                self._lookup_offers.copy(),
+                self._read_claims.copy(),
+                self._lookup_prior.copy(),
+            )
+            try:
+                with self._conn:
+                    self._conn.execute("BEGIN IMMEDIATE")
+                    pending = self._pending = []
                     yield
-                finally:
-                    self._pending = None
+            except BaseException:
+                self._lookup_offers, self._read_claims, self._lookup_prior = snapshots
+                raise
+            finally:
+                self._pending = None
         for event in pending:
             self._publish(event)
 
@@ -837,7 +878,7 @@ class Store:
     def remaining_calls(self, rid, graph):
         """Apply holds to a single snapshot without rebuilding its task graph."""
         funded = sum(
-            att["needs_call"]
+            att["needs_call"] == 1
             and (
                 att["status"] == ATTEMPT_RESERVED
                 or (att["status"] == ATTEMPT_DISPATCHED and att["id"] in graph)
@@ -874,6 +915,7 @@ class Store:
         with self._lock:
             self._lookup_offers.pop(attempt, None)
             self._read_claims.pop(attempt, None)
+            self._lookup_prior.pop(attempt, None)
 
     def document_spare_calls(self, rid, task=None):
         """Do not offer optional lookups at the expense of unstarted tree nodes."""
@@ -1098,6 +1140,11 @@ class Store:
                     return False
             if exceeds_calls(run) or _exceeds_budget(run, cost):
                 return False
+            previous = (
+                attempt["turn"] + 1,
+                self._lookup_offers.get(attempt_id),
+                self._read_claims.get(attempt_id),
+            )
             if lookup:
                 rid, offered = self._lookup_offers.get(attempt_id, (None, 0))
                 if not offered or self.document_spare_calls(rid) == 0:
@@ -1112,6 +1159,8 @@ class Store:
                 " budget_reserved=add_cost(budget_reserved, ?) WHERE id=?",
                 (cost, run["id"]),
             )
+            if lookup or claim:
+                self._lookup_prior[attempt_id] = previous
             if claim:
                 self._read_claims[attempt_id] = claim
             self.log_event(
@@ -1125,6 +1174,17 @@ class Store:
                 self._conn.execute("SELECT 1 FROM submissions WHERE run_id=?", (run_id,)).fetchone()
                 is not None
             )
+
+    def transport_turns(self, rid):
+        with self._lock:
+            return [
+                dict(row)
+                for row in self._conn.execute(
+                    "SELECT t.* FROM transport_turns t JOIN attempts a ON a.id=t.attempt "
+                    "WHERE a.run_id=? ORDER BY t.rowid",
+                    (rid,),
+                )
+            ]
 
     def bind_turn(self, attempt_id, call):
         """Link the authorized transport intent to its one physical call."""
@@ -1171,6 +1231,13 @@ class Store:
             )
             if not cancelled.rowcount:
                 return False
+            prior = self._lookup_prior.pop(attempt_id, None)
+            if prior and prior[0] == att["turn"]:
+                for mapping, value in zip((self._lookup_offers, self._read_claims), prior[1:]):
+                    if value is None:
+                        mapping.pop(attempt_id, None)
+                    else:
+                        mapping[attempt_id] = value
             cost = att["turn_price"]
             self._conn.execute("UPDATE runs SET calls_made=calls_made-1 WHERE id=?", (rid,))
             if first:
@@ -1244,7 +1311,7 @@ class Store:
         """
         with self.atomic():
             att = self._conn.execute(
-                "SELECT status, run_id, task_id, est_cost, actual_cost FROM attempts WHERE id=?",
+                "SELECT status, run_id, task_id, est_cost, actual_cost, needs_call FROM attempts WHERE id=?",
                 (attempt_id,),
             ).fetchone()
             if att is None or not self._is_chargeable(att):
@@ -1253,9 +1320,24 @@ class Store:
             actual_cost = att["est_cost"] if inferred else float(actual_cost)
             if not math.isfinite(actual_cost) or actual_cost < 0:
                 raise ValueError("Invalid charge")
+            # A low-level settlement can arrive without a dispatch callback.
+            # Consume the hold exactly once, never leave a phantom reservation.
+            if att["status"] == ATTEMPT_RESERVED and att["needs_call"]:
+                if att["needs_call"] < 0:
+                    raise ValueError("Release ambiguous legacy reservations before dispatch")
+                self._conn.execute(
+                    "UPDATE runs SET calls_made=calls_made+1 WHERE id=?", (att["run_id"],)
+                )
+                self.log_event(
+                    att["run_id"],
+                    att["task_id"],
+                    "dispatch",
+                    dict(attempt=attempt_id, inferred=True),
+                )
             status = att["status"] if att["status"] == ATTEMPT_LATE else ATTEMPT_CHARGED
             self._conn.execute(
-                "UPDATE attempts SET status=?, actual_cost=?, finished_at=? WHERE id=?",
+                "UPDATE attempts SET status=?, actual_cost=?, finished_at=?, "
+                "turn=CASE WHEN needs_call=1 THEN MAX(turn,1) ELSE turn END WHERE id=?",
                 (status, actual_cost, time.time(), attempt_id),
             )
             self._conn.execute(
@@ -1285,11 +1367,20 @@ class Store:
                 "UPDATE attempts SET status='cancelled', finished_at=? WHERE id=?",
                 (time.time(), attempt_id),
             )
+            release = att["needs_call"]
+            if release < 0:
+                # Release only excess holds after removing this legacy row.
+                run = self.get_run(att["run_id"])
+                remaining = self._conn.execute(
+                    "SELECT COUNT(*) FROM attempts WHERE run_id=? AND status='reserved' AND needs_call!=0",
+                    (att["run_id"],),
+                ).fetchone()[0]
+                release = int(run["calls_reserved"] - run["calls_made"] > remaining)
             self._conn.execute(
                 "UPDATE runs SET budget_reserved = MAX(0, add_cost(budget_reserved, -?)),"
-                " calls_reserved = calls_reserved - ?, unpriced=unpriced-?, updated_at=?"
+                " calls_reserved = MAX(calls_made,calls_reserved - ?), unpriced=unpriced-?, updated_at=?"
                 " WHERE id=?",
-                (att["est_cost"], att["needs_call"], att["unpriced"], time.time(), att["run_id"]),
+                (att["est_cost"], release, att["unpriced"], time.time(), att["run_id"]),
             )
             self.log_event(att["run_id"], att["task_id"], "release", {"attempt": attempt_id})
         return True

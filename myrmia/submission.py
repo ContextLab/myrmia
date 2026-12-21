@@ -136,6 +136,7 @@ class Submission:
         self._until = None
         self.limit = None
         self.minimum = 2
+        self.draft_window = None
         self.work = None
         self.document_roles = []
         self.deferred = []
@@ -279,6 +280,9 @@ class Submission:
                 }
                 for task in self.store.list_tasks(run_id=self.row["run_id"])
             ]
+            if self.row["run_id"]
+            else [],
+            transport_turns=self.store.transport_turns(self.row["run_id"])
             if self.row["run_id"]
             else [],
             attempts=self.store.list_attempts(self.row["run_id"]) if self.row["run_id"] else [],
@@ -472,7 +476,18 @@ class Submission:
 
     def unspent(self, call, role):
         with self.admission():
-            if any(e["data"].get("call") == call for e in self.events("not_sent")):
+            if not call or self.used <= 0 or role.get("attempt"):
+                return
+            if not any(
+                e["data"].get("call") == call and e["data"]["role"] == role
+                for e in self.events("send")
+            ):
+                return
+            if any(
+                e["data"].get("call") == call
+                for kind in ("not_sent", "receive", "transport_error")
+                for e in self.events(kind)
+            ):
                 return
             self.used -= 1
             self.event("not_sent", call=call, role=role, planning=True)
@@ -759,7 +774,13 @@ class Submission:
                 evidence_fraction=1,
             )
             size = paged.Budget(worker, paged.configuration(worker, bounds)).window
-        size = active_window(worker, size or int(options.get("context") or 0))
+        cap = size or int(options.get("context") or 0)
+        if planning and self.draft_window is not None:
+            measured, verified = self.draft_window
+            self.draft_window = None
+            size = min(measured, cap) if cap and verified else cap or measured
+        else:
+            size = active_window(worker, cap)
         if budget and budget.window > size:
             raise ValueError("Active window is smaller than the paged document budget")
         req.meta["project_window"] = size

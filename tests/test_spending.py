@@ -82,6 +82,114 @@ class CallAccounting(unittest.TestCase):
         self.s.release("other")
         self.assertEqual(self.s.get_run(self.rid)["calls_reserved"], 1)
 
+    def test_transaction_rolls_back_offers(self):
+        self.s.offer_lookups("work", self.rid, 2)
+        original = self.s._lookup_offers.copy()
+        self.assertGreater(original["work"][1], 0)
+        with self.assertRaises(RuntimeError):
+            with self.s.atomic():
+                self.assertTrue(self.s.next_round("work", 1, lookup=True))
+                raise RuntimeError("rollback")
+        self.assertEqual(self.s._lookup_offers, original)
+        self.assertTrue(self.s.next_round("work", 1, lookup=True))
+        self.s.bind_turn("work", "turn-two")
+        self.assertTrue(self.s.cancel_unsent("work", 1, False, call="turn-two"))
+        self.assertEqual(self.s._lookup_offers, original)
+
+    def test_reserved_charge_consumes_hold_once(self):
+        self.s.reserve(self.rid, self.tid, "another", "worker", "solve", 1)
+        self.assertTrue(self.s.charge("another", 1))
+        self.assertFalse(self.s.charge("another", 1))
+        run = self.s.get_run(self.rid)
+        self.assertEqual((run["calls_reserved"], run["calls_made"]), (2, 2))
+
+    def test_invalid_nested_charge_cannot_dispatch(self):
+        self.s.reserve(self.rid, self.tid, "other", "worker", "solve", 0)
+        with self.s.atomic():
+            with self.assertRaises(ValueError):
+                self.s.charge("other", float("nan"))
+        self.assertEqual(self.s.get_run(self.rid)["calls_made"], 1)
+        self.assertTrue(self.s.mark_dispatched("other"))
+        self.assertEqual(self.s.get_run(self.rid)["calls_made"], 2)
+
+    def test_cancelled_classifier(self):
+        from myrmia import admission, openjev, submission
+        from contextlib import nullcontext
+
+        def stop(operation, cutoff, remaining, stopped, cancel):
+            cancel()
+            raise admission.NotSent("cancelled")
+
+        with submission.intake(self.s, "ask", "question") as session:
+            session.limits(4, 600)
+            with (
+                patch.object(self.s, "transport_slot", create=True, return_value=nullcontext()),
+                patch.object(admission, "transmit", stop),
+            ):
+                with self.assertRaises(admission.NotSent):
+                    openjev._score("Question", ["a", "b"])
+            self.assertEqual(session.used, 0)
+            self.assertEqual(session.trace()["balance"]["cancelled"], 1)
+
+    def test_old_settled_without_dispatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = store.Store(tmp)
+            rid = s.create_run("Job", max_calls=2)
+            tid = s.create_task(rid, "task", "goal")
+            s.reserve(rid, tid, "old", "worker", "solve", 0)
+            with s.atomic():
+                s._conn.execute("UPDATE attempts SET status='charged',actual_cost=0")
+            s.reserve(rid, tid, "legacy-tool", "worker", "tool", 0, needs_call=False)
+            with s.atomic():
+                s._conn.execute("ALTER TABLE attempts DROP COLUMN needs_call")
+            s.close()
+            for _ in range(2):
+                s = store.Store(tmp)
+                try:
+                    s.release("legacy-tool")
+                    self.assertEqual(s.get_run(rid)["calls_reserved"], 1)
+                    self.assertEqual(s.get_run(rid)["calls_made"], 1)
+                finally:
+                    s.close()
+
+    def test_old_call_holds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = store.Store(tmp)
+            rid = s.create_run("Job", max_calls=2)
+            tid = s.create_task(rid, "task", "goal")
+            for name, needs in (("call", True), ("tool", False)):
+                s.reserve(rid, tid, name, "worker", "solve", 0, needs_call=needs)
+            with s.atomic():
+                s._conn.execute("ALTER TABLE attempts DROP COLUMN needs_call")
+            s.close()
+            s = store.Store(tmp)
+            try:
+                self.assertFalse(s.mark_dispatched("tool"))
+                self.assertTrue(s.release("tool"))
+                self.assertEqual(s.get_run(rid)["calls_reserved"], 1)
+                self.assertTrue(s.release("call"))
+                self.assertEqual(s.get_run(rid)["calls_reserved"], 0)
+            finally:
+                s.close()
+
+    def test_unpriced_historical_send(self):
+        from myrmia.balances import reconcile
+
+        def event(kind, **kw):
+            return dict(submission="s", kind=kind, data=kw)
+
+        trace = dict(
+            events=[
+                event("selected", est_cost_per_call=None),
+                event("send", call="first", role=dict(attempt="work")),
+            ],
+            run=self.s.get_run(self.rid),
+        )
+        b = reconcile(trace)
+        self.assertTrue(b["price_unknown"])
+        self.assertIsNone(b["charged"])
+        self.assertIsNone(b["remaining"])
+
 
 class Schedules(unittest.TestCase):
     def test_tiny_oracle(self):
@@ -126,6 +234,23 @@ class Spending(LinkedChat):
         t = self.client.trace(self.client.submissions()[0]["id"])
         self.assertEqual(t["balance"]["discrepancies"], [])
         self.assertEqual(t["balance"]["uncommitted"], 0)
+        self.assertEqual(t["balance"]["linked_turns"], 4)
+        from copy import deepcopy
+        from myrmia.balances import reconcile
+
+        for fault in ("attempt", "ordinal", "receipt", "settlement"):
+            copy = deepcopy(t)
+            send = next(e["data"] for e in copy["events"] if e["kind"] == "send")
+            if fault == "attempt":
+                send["role"]["attempt"] = "missing"
+            elif fault == "ordinal":
+                send["turn"] = 99
+            elif fault == "receipt":
+                copy["events"].append(next(e for e in copy["events"] if e["kind"] == "receive"))
+            else:
+                copy["run_events"] = [e for e in copy["run_events"] if e["type"] != "charge"]
+            self.assertTrue(reconcile(copy)["discrepancies"], fault)
+
         self.assertEqual(
             [e["data"]["role"]["kind"] for e in t["events"] if e["kind"] == "send"],
             ["solve", "verify", "repair", "verify"],
@@ -199,8 +324,12 @@ class Spending(LinkedChat):
     def test_observation_matches_original(self):
         self.window()
         payloads = []
+        probes = []
+        from myrmia import documents
+
         for observer in (False, True):
             self.post.reset_mock()
+            documents._get_json.reset_mock()
             self.post.side_effect = [
                 dict(reply(x), model="local")
                 for x in ['{"title":"Desk","subtasks":[]}', "Oak", 'PASS "Oak"']
@@ -216,7 +345,9 @@ class Spending(LinkedChat):
                     max_calls=4,
                 )
             self.assertEqual(answer, "Oak")
+            probes.append(documents._get_json.call_count)
             payloads.append([c.args[1] for c in self.post.call_args_list])
+        self.assertEqual(probes[0], probes[1])
         self.assertEqual(payloads[0], payloads[1])
 
     def test_existing_bypass(self):
@@ -256,3 +387,67 @@ class Spending(LinkedChat):
         choice = next(e["data"] for e in trace["events"] if e["kind"] == "draft_choice")
         self.assertFalse(choice["skip"])
         self.assertGreater(choice["known_service_s"], choice["remaining_s"])
+
+    def test_explicit_workflow_and_refunds(self):
+        from myrmia.submission import load
+
+        self.window()
+        for prompt, check in [
+            ("First make a plan and delegate to two workers. What is 5 plus 7?", None),
+            ("Use web search to check today's price.", None),
+            (
+                "Ask two reviewers to each draft a response, then combine their findings. What is 5 plus 7?",
+                None,
+            ),
+            ("Have two children each solve this separately. What is 5 plus 7?", None),
+            ("Consult Wikipedia before you answer. What is the capital of France?", None),
+            ("Use a calculator to double-check. What is 5 plus 7?", None),
+            ("What is five plus seven?", "Use a separate tool for the check."),
+        ]:
+            self.post.side_effect = [
+                dict(reply(x), model="local")
+                for x in ['{"title":"Task","subtasks":[]}', "12", 'PASS "12"']
+            ]
+            try:
+                self.client.ask(
+                    prompt,
+                    check=check,
+                    worker=self.worker,
+                    sole_model=True,
+                    max_calls=4,
+                    preserve_recheck=True,
+                )
+            except ValueError:
+                pass
+            sub = load(self.client._store, self.client.submissions()[0]["id"])
+            self.assertFalse(sub.events("draft_choice")[0]["data"]["eligible"])
+            first = sub.events("send")[0]["data"]
+            self.assertEqual(first["role"]["kind"], "draft")
+            sub.unspent(first["call"], first["role"])
+            sub.unspent("invented", first["role"])
+            self.assertEqual(sub.used, 1)
+            self.assertEqual(sub.events("not_sent"), [])
+
+    def test_adapter_bound_with_room_on_clock(self):
+        self.window()
+        profile = {
+            op: dict(conservative=seconds, expected=seconds)
+            for op, seconds in [("draft", 1), ("solve", 2), ("verify", 2), ("repair", 620)]
+        }
+        self.post.side_effect = [
+            dict(reply(x), model="local")
+            for x in ['{"title":"Desk","subtasks":[]}', "Oak", 'PASS "Oak"']
+        ]
+        with patch("myrmia.allocation.samples", return_value=profile):
+            self.client.ask(
+                "The desk is oak. What is it made of?",
+                worker=self.worker,
+                sole_model=True,
+                deadline="20m",
+                max_calls=4,
+                preserve_recheck=True,
+            )
+        t = self.client.trace(self.client.submissions()[0]["id"])
+        choice = next(e["data"] for e in t["events"] if e["kind"] == "draft_choice")
+        self.assertIn("per-call", choice["reason"])
+        self.assertFalse(choice["skip"])

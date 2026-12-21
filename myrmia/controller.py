@@ -967,10 +967,13 @@ class Controller:
             self._inflight.pop(aid, None)
 
     def _worker_timeout(self, run):
+        from .resources import worker_limit
+
+        limit = worker_limit(run["deadline"])
         if run["deadline"]:
             remaining = run["deadline"] - time.time()
-            return max(0.01, min(remaining, 600.0))
-        return 300.0
+            return max(0.01, min(remaining, limit))
+        return limit
 
     def _run_worker(self, worker_row, req, attempt_id):
         from . import submission
@@ -1512,7 +1515,8 @@ class Controller:
                 or not current["enabled"]
                 or current["endpoint"] != worker["endpoint"]
                 or current["model"] != worker["model"]
-                or (current["est_cost_per_call"] or 0) != first["est_cost"]
+                or current["est_cost_per_call"]
+                != (None if first["unpriced"] else first["est_cost"])
             ):
                 raise ValueError("Review worker changed. Check the worker settings.")
             aid = slot
@@ -1523,7 +1527,7 @@ class Controller:
                     if planning and not self.store.can_fund(rid, 2):
                         raise ValueError("Browser plan retry would consume the evaluation call.")
                     if not self.store.reserve(
-                        rid, tid, aid, worker["id"], "verify", first["est_cost"]
+                        rid, tid, aid, worker["id"], "verify", current["est_cost_per_call"]
                     ):
                         raise ValueError("No call available for browser evaluation.")
             if not self.store.has_submission(rid) and not self.store.mark_dispatched(aid):

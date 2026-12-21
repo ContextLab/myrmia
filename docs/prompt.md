@@ -143,7 +143,7 @@ Compare `recorded`, `without_reply`, `cancelled` and `discrepancies` with the tr
 
 The default keeps the existing planning policy. In a local experiment, set `preserve_recheck=True` on `Client.ask` or `Client.submit_prompt` to let Myrmia skip an optional planning call when that call alone would consume room for a possible repair and recheck. This covers ordinary fully supplied text with a measured context and a supported reviewed direct route. Explicit project work, required reading, browser checks and earlier planning bypasses keep their existing behavior. `plan=False` still disables planning.
 
-Look for `draft_choice` if a request reached that decision. Compare `proposed_skip` with `skip`. The screen allows for repeated sources, prompt formatting and generation. Myrmia checks the rendered input again before sending it. An unknown repair duration means two calls might fit the count and still exceed the available time. No repair is forced and a missing verdict still stops publication.
+Look for `draft_choice` if a request reached that decision. Compare `proposed_skip` with `skip`. The screen allows for repeated sources, prompt formatting and generation. Myrmia checks the rendered input again before sending it. An unknown repair duration means two calls might fit the count and still exceed the available time. No repair is forced and a missing verdict still stops publication. The workflow screen uses English cues and may miss requirements. Leave this experimental setting off for normal work. The development trial did not meet the threshold for advancing it.
 
 ## How the budget works
 

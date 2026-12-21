@@ -178,11 +178,12 @@ def _score(prompt, labels):
                 remaining = until - time.monotonic()
                 if remaining <= 0:
                     raise ValueError("Helper queue deadline expired")
+                role = {"kind": "classifier", "model": MODEL}
                 with session.admission():
                     session.charge()
                     session.event(
                         "send",
-                        role={"kind": "classifier", "model": MODEL},
+                        role=role,
                         provider="local",
                         queue_s=time.monotonic() - queued,
                         call="classifier",
@@ -197,7 +198,7 @@ def _score(prompt, labels):
                         until,
                         session.remaining,
                         lambda: False,
-                        lambda: session.unspent("classifier", {"kind": "classifier"}),
+                        lambda: session.unspent("classifier", role),
                     )
                 except NotSent:
                     started = None
