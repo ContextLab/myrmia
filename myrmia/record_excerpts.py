@@ -77,14 +77,14 @@ def blocks(lines, sep):
         yield start, len(lines), True
 
 
-def select(paths, query, budget):
+def select(paths, wanted, budget):
     """Keep corrections first, then rotate through requested keys and files."""
-    wanted = identifiers(query)
     protected = defaultdict(set)
     if not wanted:
-        return [], protected
+        return [], protected, ()
     related = near_match(wanted)
     groups = defaultdict(list)
+    headers = {}
     missing = False
     found = set()
     for path in paths:
@@ -95,11 +95,15 @@ def select(paths, query, budget):
         update_table = False
         for start, end, valid in blocks(lines, sep):
             raw = "\n".join(lines[start:end])
+            if sep and end - start > 1:
+                # A physical line inside a quoted cell is not a complete fact.
+                protected[p].update(range(start, end))
             if sep and header == ():
                 header = (
                     (f"{p.name}:{start + 1} {raw}",) if valid and len(raw.encode()) <= 420 else None
                 )
                 if header:
+                    headers[header[0]] = raw
                     update_table = bool(UPDATE.search(raw))
                     continue
             keys = identifiers(raw) & wanted
@@ -134,7 +138,7 @@ def select(paths, query, budget):
             groups[not amended, min(keys), p].append(header + body)
 
     if not found:
-        return [], protected
+        return [], protected, ()
     # Round-robin by occurrence in each file. A frequently repeated key
     # should not take the entire allowance before other keys are seen.
     ordered = sorted(
@@ -157,13 +161,13 @@ def select(paths, query, budget):
         return list(selected), skipped
 
     if budget <= len(LABEL) + 10:
-        return (["Partial"] if budget > 7 else []), protected
+        return (["Partial"] if budget > 7 else []), protected, ()
     budget -= len(LABEL) + 1
     rows, skipped = fit(budget)
     if missing or skipped or found != wanted:
         warning = PARTIAL if budget > len(PARTIAL) else "Partial"
         if budget <= len(warning):
-            return [], protected
+            return [], protected, ()
         rows, _ = fit(budget - len(warning) - 1)
         rows.insert(0, warning)
-    return [LABEL, *rows], protected
+    return [LABEL, *rows], protected, tuple(headers[r] for r in rows if r in headers)

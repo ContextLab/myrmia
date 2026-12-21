@@ -160,7 +160,7 @@ class Review(unittest.TestCase):
         files = {
             "list.tsv": "height\tID\twidth\tlabel\n15\tBX-40\t20\tBlue vase\n10\tBX-51\t25\tAmber tray\n"
             + ("14\tZ-9\t34\tAnother piece\n" * 530),
-            "change.txt": "Late update\nBX-40 correction. Width is now 30, replacing 20.",
+            "change.txt": "Width excludes the outer frame.\n\nLate update\nBX-40 correction. Width is now 30, replacing 20.",
         }
         answer = "Blue vase 30\nAmber tray 25"
 
@@ -194,6 +194,7 @@ class Review(unittest.TestCase):
                 "15\tBX-40\t20\tBlue vase",
                 "10\tBX-51\t25\tAmber tray",
                 "Width is now 30",
+                "Width excludes the outer frame.",
                 "Apply explicit corrections",
             ]:
                 self.assertIn(part, msg)
@@ -434,6 +435,32 @@ class SelectionSafety(unittest.TestCase):
             )
             self.assertIn("minimum quantity is 10", result)
             self.assertIn("A-07\t9", result)
+
+    def test_unmatched_multiline_cell_does_not_lose_qualification(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "goods.csv"
+            p.write_text(
+                'ID,Status\nG-24,ready\nG-38,"Declared mass is final\nonly when certified."'
+            )
+            result = documents.excerpts([p], "Find G-24 and declared mass", 800)
+            self.assertIn("G-24,ready", result)
+            self.assertNotIn("Declared mass is final", result)
+            long_cell = 'G-38,"Declared mass is final. Only when certified by ' + "a" * 150 + '."'
+            p.write_text("ID,Status\nG-24,ready\n" + long_cell)
+            result = documents.excerpts([p], "Find G-24 and declared mass", 800)
+            self.assertIn(long_cell, result)
+            absent = documents.excerpts([p], "Find G-23 and declared mass", 800)
+            self.assertIn(long_cell, absent)
+            self.assertNotIn("G-24,ready", absent)
+
+    def test_hash_field_is_not_a_heading_for_another_record(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "goods.csv"
+            p.write_text("ID,Status\nG-24,ready\n#G-58,Provisional mass\nG-59,Uncertified mass")
+            for key in ("G-24", "G-23"):
+                result = documents.excerpts([p], f"Declared mass {key}", 800)
+                self.assertIn("goods.csv:4 G-59,Uncertified mass", result.splitlines())
+                self.assertIn("goods.csv:3 #G-58,Provisional mass", result.splitlines())
 
     def test_longer_neighbor_is_not_the_requested_key(self):
         with tempfile.TemporaryDirectory() as d:

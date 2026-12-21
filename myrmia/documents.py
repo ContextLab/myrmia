@@ -462,19 +462,22 @@ def excerpts(paths, query, budget=960):
         # Keep command tokens intact, but also match their individual words.
         return words | {part for word in words for part in word.split("-") if len(part) >= 3}
 
-    terms = tokens(query) - set(
+    stop = set(
         "the and for with this that from how run are write file use one all each including give specific work names txt report mentions both include".split()
     )
+    terms = tokens(query) - stop
     exact = EXACT_COMMANDS.search(query)
     quantities = bool(
         terms & {"time", "units", "measurements", "values", "numbers", "quantities", "amounts"}
     )
     paths = list(paths)
-    selected, protected = ([], {}) if exact else record_excerpts.select(paths, query, budget)
-    if not exact:
-        # Do not reward generic fragments for an ID prefix (e.g. A-07.1).
-        for key in record_excerpts.identifiers(query):
-            terms.difference_update(tokens(key))
+    keys = set() if exact else record_excerpts.identifiers(query)
+    selected, protected, headers = record_excerpts.select(paths, keys, budget)
+    # Do not reward generic fragments for an ID prefix (e.g. A-07.1).
+    for key in keys:
+        terms.difference_update(tokens(key))
+    # A calculation rule may mention only the input columns.
+    prose_terms = terms | (tokens(" ".join(headers)) - stop)
     budget -= sum(len(row.encode()) + 1 for row in selected)
     candidates, frequency = [], Counter()
     seen = set()
@@ -482,9 +485,24 @@ def excerpts(paths, query, budget=960):
         lines = Path(path).read_text().splitlines()
         heading = ""
         blocked = protected.get(Path(path), set())
+        table = Path(path).suffix.lower() in (".tsv", ".csv")
+        relevance = terms if table else prose_terms
         for i, line in enumerate(lines):
             if i in blocked:
                 heading = ""
+                continue
+            if keys and table:
+                # Rank intact, independent records only. Never interpret a CSV
+                # field as a heading, continuation, command or prose fragment.
+                if len(line.encode()) <= 420 and line not in seen:
+                    words = tokens(line)
+                    hits = words & terms
+                    if hits:
+                        frequency.update(hits)
+                        candidates.append(
+                            (f"{Path(path).name}:{i + 1} {line}", hits, len(words), False)
+                        )
+                        seen.add(line)
                 continue
             # A heading can disambiguate nearby matches in long API references.
             match = re.match(r"^ {0,5}(?:\|  )?(?:class |def )?([\w.-]+)\(", line)
@@ -503,7 +521,8 @@ def excerpts(paths, query, budget=960):
             seen.add(line)
             snippet = line
             command = len(line) <= 420 and command_line(line)
-            if not exact and not command:
+            expand = not exact and not command
+            if expand:
                 if (
                     i >= 2
                     and not blocked.intersection((i - 2, i - 1))
@@ -527,14 +546,14 @@ def excerpts(paths, query, budget=960):
             # A long paragraph can crowd out other criteria. Rank sentences
             # individually and keep related numeric comparisons together.
             fragments = [snippet]
-            if not exact and len(snippet.encode()) > 180 and not command:
+            if expand and len(snippet.encode()) > 180:
                 fragments = re.split(r"(?<=[.!?])\s+", snippet)
             heading_words = tokens(heading) & terms
             for index, fragment in enumerate(fragments):
                 if len(fragment.encode()) > 420:
                     continue
                 words = tokens(fragment)
-                hits = words & terms
+                hits = words & relevance
                 if (
                     not exact
                     and quantities
