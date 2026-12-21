@@ -107,6 +107,60 @@ def forecast(samples, size, limit, allowance):
     )
 
 
+def input_forecast(samples, size, allowance, first):
+    """Break-even input rate and a prompt-only scenario, even for truncated text."""
+    result = dict(
+        first_send=first,
+        count=len(samples),
+        minimum_bytes_per_s=size / allowance if allowance > 0 else None,
+        supported=len(samples) >= 3,
+    )
+    if result["supported"]:
+        rates = [prompt / n for n, prompt in samples]
+        sizes = [n for n, _ in samples]
+        slow = size * max(rates) * resources.SERVICE_MARGIN
+        result.update(
+            median_s=size * median(rates),
+            slow_s=slow,
+            slow_exceeds=slow > allowance,
+            bytes_range=[min(sizes), max(sizes)],
+            seconds_per_byte_range=[min(rates), max(rates)],
+        )
+    return result
+
+
+def _input_turn(data, turn):
+    """Accept measured text input even when generation stopped at its cap."""
+    from .workers.openai_compat import inline_thinking
+
+    choice = data["choices"][0]
+    message = choice["message"]
+    content = message.get("content")
+    if message.get("role", "assistant") != "assistant" or any(
+        message.get(key) is not None and not isinstance(message[key], str)
+        for key in ("reasoning_content", "reasoning")
+    ):
+        return False
+    if message.get("tool_calls") or message.get("function_call"):
+        return False
+    if content is not None and not isinstance(content, str):
+        return False
+    text = (content or "").strip()
+    if inline_thinking(text):
+        return False
+    if turn == "answer":
+        # The adapter already distinguishes valid prefixed drafts from commands.
+        return bool(text) and choice.get("finish_reason") == "stop"
+    if text and text.split(maxsplit=1)[0] in ("MYRMIA", "LOOKUP"):
+        return False
+    reasoning = message.get("reasoning_content") or message.get("reasoning")
+    return (
+        turn == "incomplete"
+        and choice.get("finish_reason") == "length"
+        and bool(text or (isinstance(reasoning, str) and reasoning.strip()))
+    )
+
+
 class Observer:
     """Per request. Each continuation takes a fresh snapshot before its send."""
 
@@ -144,6 +198,20 @@ class Observer:
         ]
         self.key = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
         with store._lock:
+            # Serialized by admission, before this send is inserted. First
+            # in this submission does not imply a freshly loaded server.
+            first = (
+                store._conn.execute(
+                    "SELECT 1 FROM submission_events WHERE submission=? AND kind='send' LIMIT 1",
+                    (self.session.id,),
+                ).fetchone()
+                is None
+            )
+            self.input_key = f"input-v1:{int(first)}:{self.key}"
+            inputs = store._conn.execute(
+                "SELECT bytes,prompt FROM phase_samples WHERE profile=? ORDER BY id DESC LIMIT 96",
+                (self.input_key,),
+            ).fetchall()
             rows = store._conn.execute(
                 "SELECT bytes,prompt,tokens,generation,overhead,timeout FROM phase_samples WHERE profile=? ORDER BY id DESC LIMIT 96",
                 (self.key,),
@@ -160,6 +228,7 @@ class Observer:
             timeout_lower_s=max(bounds, default=None),
             basis="uncached local answers",
             enforced=False,
+            input_processing=input_forecast(inputs, self.size, send["timeout_s"], first),
         )
         if estimate := forecast(samples, self.size, self.limit, send["timeout_s"]):
             info.update(estimate)
@@ -170,7 +239,7 @@ class Observer:
             )
         send["phase_forecast"] = info
 
-    def save(self, sample=None, *, timeout=None):
+    def save(self, sample=None, *, timeout=None, input_only=False):
         if not self.key:
             return
         store = self.session.store
@@ -184,14 +253,17 @@ class Observer:
             if sample
             else (None,) * 4
         )
+        key = self.input_key if input_only else self.key
+        if input_only:
+            values = (sample["prompt_s"], None, None, None)
         with store.atomic():
             store._conn.execute(
                 "INSERT INTO phase_samples(profile,bytes,prompt,tokens,generation,overhead,timeout) VALUES(?,?,?,?,?,?,?)",
-                (self.key, self.size, *values, timeout),
+                (key, self.size, *values, timeout),
             )
             store._conn.execute(
                 "DELETE FROM phase_samples WHERE profile=? AND id <= (SELECT id FROM phase_samples WHERE profile=? ORDER BY id DESC LIMIT 1 OFFSET 96)",
-                (self.key, self.key),
+                (key, key),
             )
 
     def finish(self, data, elapsed, turn):
@@ -200,15 +272,20 @@ class Observer:
         sample = measure(data, elapsed)
         if not sample or sample["generated_tokens"] > self.limit:
             return {}
-        eligible = (
-            turn == "answer"
-            and self.operation not in ("tool", "write", "ack")
+        current = (
+            self.operation not in ("tool", "write", "ack")
             and not sample["cached_tokens"]
             and self.request.meta.get("current_inputs", lambda: True)()
         )
-        if eligible:
-            self.save(sample)
-        return dict(phases=dict(sample, eligible=eligible))
+        eligible = current and turn == "answer"
+        input_eligible = current and _input_turn(data, turn)
+        if eligible or input_eligible:
+            with self.session.store.atomic():
+                if eligible:
+                    self.save(sample)
+                if input_eligible:
+                    self.save(sample, input_only=True)
+        return dict(phases=dict(sample, eligible=eligible, input_eligible=input_eligible))
 
 
 def local(session, worker, request):

@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+**[Prompt timing and recovery](allocation/cold-results/README.md)** · The [plan](allocation/cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
+
 **[Document timing](allocation/tree-results/README.md)** · The [plan](allocation/tree-time.md) covers the whole document tree, protected checks and remaining worker time. Stage 1 remains open.
 
 **[Allocation experiment](allocation/spending/README.md)** · The [protocol](allocation/next-phase.md) tests whether skipping an optional plan preserves a repair and recheck. The experimental setting is off by default. Stage 1 remains open. This work supersedes the earlier holds on allocation.

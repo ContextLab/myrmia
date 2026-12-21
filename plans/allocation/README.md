@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**[Prompt timing and recovery](cold-results/README.md)** · The [plan](cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
+
 **[Document timing](tree-results/README.md)** · The [plan](tree-time.md) covers the whole document tree, protected checks and remaining worker time. Stage 1 remains open.
 
 **[Allocation experiment](spending/README.md)** · The [protocol](next-phase.md) tests whether skipping an optional plan preserves a repair and recheck. The experimental setting is off by default. Stage 1 remains open. This work supersedes the earlier holds on allocation.

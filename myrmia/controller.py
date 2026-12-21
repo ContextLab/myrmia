@@ -122,7 +122,7 @@ class Controller:
 
     @contextmanager
     def transport_slot(self, worker, timeout, stopped):
-        from .admission import acquire
+        from .admission import OccupancyError, acquire, occupancy_observation
 
         started = time.monotonic()
         local = os.name == "posix" and not worker.get("provider")
@@ -145,9 +145,18 @@ class Controller:
             else nullcontext()
         )
         with lane as token:
-            with acquire(self.inference_slots, timeout - (time.monotonic() - started), stopped):
-                with self.local_pool.reserve() if local else nullcontext():
-                    yield token
+            acquired = False
+            try:
+                with acquire(self.inference_slots, timeout - (time.monotonic() - started), stopped):
+                    with self.local_pool.reserve() if local else nullcontext():
+                        acquired = True
+                        yield token
+            except (ValueError, OSError) as exc:
+                # Preserve slot checks if a later permit or pool reservation
+                # fails before dispatch. Never reclassify a transport error.
+                if local and not acquired and (observed := occupancy_observation()):
+                    raise OccupancyError(str(exc), **observed) from exc
+                raise
 
     def _acquire_lock(self):
         import fcntl

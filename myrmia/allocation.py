@@ -1277,10 +1277,47 @@ def share(remaining, operations):
     )[0]
 
 
+def _recovering_draft(session, run, worker, attempt):
+    """Only a fresh, unsent local document run following its own draft timeout."""
+    from urllib.parse import urlsplit
+
+    store = session.store
+    if (
+        run["calls_made"]
+        or session.request["origin"] != "ask"
+        or worker["kind"] != "openai"
+        or worker["provider"]
+        or urlsplit(resources.endpoint(worker)).hostname not in ("localhost", "127.0.0.1")
+        or not session.events("discarded_plan")
+    ):
+        return False
+    rid = run["id"]
+    with store._lock:
+        if store._conn.execute(
+            "SELECT 1 FROM events WHERE run_id=? AND type='continued' LIMIT 1", (rid,)
+        ).fetchone() or any(a["id"] != attempt for a in store.list_attempts(rid)):
+            return False
+    services = session.events("service")
+    errors = session.events("transport_error")
+    if not services or not errors:
+        return False
+    service, error = services[-1]["data"], errors[-1]["data"]
+    return (
+        service.get("operation") == "draft"
+        and service.get("turn") == "timeout"
+        and service.get("profile") == identity(worker, store.service_slots, session)
+        and error.get("call") == service.get("call")
+        and error.get("role", {}).get("worker") == worker["id"]
+        and not earlier_work(session)
+    )
+
+
 def cutoff(session, req, role, worker, planning, *, queued=False):
     """Called after queueing. The current operation is included exactly once."""
     store = session.store
     rid = session.row["run_id"]
+    if queued:
+        req.meta.pop("recovery", None)
     doc_sizes = {}
     weights = None
     bounds = {}
@@ -1338,8 +1375,24 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 for a in store.list_attempts(rid)
             )
         save = resources.save_allowance(seconds)
-        busy, _ = commitments(session, worker)
+        busy, unknown = commitments(session, worker)
         delay = resources.first_free(store.service_slots, busy)
+        recovering = (
+            queued
+            and not planning
+            and store.service_slots == 1
+            and role["attempt"] in doc_sizes
+            and not waiting
+            and not busy
+            and not unknown
+            and _recovering_draft(session, run, worker, role["attempt"])
+        )
+        if recovering and seconds <= save + sum(floors) + sum(lower):
+            # No acquisition is possible. Preserve an unsent trace even
+            # when service_windows cannot assign the previous queue share.
+            req.meta["queued_service"] = current
+            req.meta["recovery"] = document_time.recovery_window(seconds, save, floors, lower, None)
+            return 0
         if delay + save >= seconds:
             raise ValueError("Earlier work occupies remaining deadline: forecast_miss")
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
@@ -1388,6 +1441,10 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
+        if seconds is not None and recovering:
+            recovery = document_time.recovery_window(seconds, save, floors, lower, budget)
+            req.meta["recovery"] = recovery
+            budget = recovery["recovery_s"]
         req.meta["queued_service"] = current
         return budget
     if budget is not None and not math.isfinite(budget):

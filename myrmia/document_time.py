@@ -83,3 +83,26 @@ def request_cost(graph, attempt, history):
         due.append(graph[following][0])
         attempt = following
     return sum(history[op]["conservative"] for op in due if op in history)
+
+
+def recovery_window(seconds, save, floors, lower, previous):
+    """Queue a recovery separately from service. Preserve every measured reserve."""
+    count = len(floors)
+    reserved = sum(floors) + sum(lower)
+    spare = max(0, seconds - save - reserved)
+    share = spare / (count + 1)
+    # Leave at least one share for unmeasured work, then reprice the
+    # entire remaining graph on acquisition, even after a quick release.
+    if previous is None:
+        wait = 0
+    else:
+        wait = min(spare, previous) if all(floors) else min(spare - share, max(previous, share))
+    return dict(
+        previous_s=previous,
+        recovery_s=wait,
+        mandatory=count,
+        save_s=save,
+        reserved_s=reserved,
+        spare_s=spare,
+        current_s=floors[0] + lower[0],
+    )

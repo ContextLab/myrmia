@@ -577,7 +577,27 @@ class OpenAICompatWorker(Worker):
                 queue_window = queue()
                 if queue_window is not None:
                     wait = min(wait, queue_window)
-            if wait <= 0 or stopped():
+            if recovery := request.meta.get("recovery"):
+                # Both clocks started before computing the queue allocation.
+                elapsed = time.monotonic() - queued
+                wait = max(0, min(wait, overall_wait - recovery["current_s"]) - elapsed)
+                recovery.update(pricing_s=elapsed, wait_limit_s=wait)
+                if wait <= 0 or stopped():
+                    if record:
+                        record(
+                            "queue_stop",
+                            recovery=recovery,
+                            wait_limit_s=wait,
+                            waited_s=0,
+                            service_class=request.meta["queued_service"],
+                            reason="Stopped before recovery acquisition",
+                        )
+                    return WorkerResult(
+                        ok=False,
+                        error="Stopped before recovery acquisition",
+                        meta={"retryable": False},
+                    )
+            elif wait <= 0 or stopped():
                 return WorkerResult(
                     ok=False, error="Stopped before transport", meta={"retryable": False}
                 )

@@ -92,6 +92,11 @@ class Pool:
                     self.fd = None
 
 
+def occupancy_observation():
+    """The local lease can be fresh or follow a check of an interrupted request."""
+    return getattr(_transport, "observation", None)
+
+
 class QueueStop(ValueError):
     """No slot was acquired. Never retry a preceding turn as a crashed producer."""
 
@@ -99,10 +104,11 @@ class QueueStop(ValueError):
 class OccupancyError(ValueError):
     """A failed lease can report observations, never continuous activity."""
 
-    def __init__(self, message, busy_observations, unknown=False):
+    def __init__(self, message, busy_observations, unknown=False, *, idle_confirmed=False):
         super().__init__(message)
         self.busy_observations = busy_observations
         self.unknown = unknown
+        self.idle_confirmed = idle_confirmed
 
 
 class Capacity:
@@ -189,7 +195,8 @@ class Capacity:
                         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                     except BlockingIOError:
                         continue
-                    if os.fstat(fd).st_size:
+                    checked = bool(os.fstat(fd).st_size)
+                    if checked:
                         idle = self._idle(endpoint, max(0.001, min(1, until - time.monotonic())))
                         if idle is False:
                             busy += 1
@@ -201,7 +208,9 @@ class Capacity:
                                 unknown=True,
                             )
                     if time.monotonic() >= until or stopped():
-                        raise ValueError("Stopped while queued for inference")
+                        raise OccupancyError(
+                            "Stopped while queued for inference", busy, idle_confirmed=checked
+                        )
                     token = uuid.uuid4().hex
                     os.ftruncate(fd, 0)
                     os.lseek(fd, 0, os.SEEK_SET)
@@ -209,10 +218,15 @@ class Capacity:
                     os.fsync(fd)
                     try:
                         previous = getattr(_transport, "lease", None)
+                        prior = occupancy_observation()
+                        _transport.observation = dict(
+                            busy_observations=busy, idle_confirmed=checked
+                        )
                         _transport.lease = fd
                         try:
                             yield token
                         finally:
+                            _transport.observation = prior
                             _transport.lease = previous
                     except Exception as exc:
                         if interrupted(exc):
@@ -225,7 +239,9 @@ class Capacity:
                 finally:
                     os.close(fd)
             time.sleep(min(0.2 if busy else 0.025, max(0, until - time.monotonic())))
-        if busy and not stopped():
+        if busy and stopped():
+            raise OccupancyError("Stopped while queued for inference", busy)
+        if busy:
             raise OccupancyError(
                 "Previous inference observed active. No slot acquired by the queue deadline.", busy
             )

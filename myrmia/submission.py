@@ -675,6 +675,16 @@ class Submission:
                         dict(worker, _planning=True) if planning else worker, timeout, stopped
                     ) as token:
                         acquired = True
+                        if recovery := req.meta.get("recovery"):
+                            from .admission import occupancy_observation
+
+                            record(
+                                "recovery_acquired",
+                                recovery=recovery,
+                                service_class=req.meta["queued_service"],
+                                waited_s=time.monotonic() - started,
+                                occupancy=occupancy_observation(),
+                            )
                         yield token
                 except (ValueError, OSError) as exc:
                     if acquired:
@@ -683,10 +693,12 @@ class Submission:
                     # a nonexistent call or count this as service history.
                     record(
                         "queue_stop",
+                        **({"recovery": req.meta["recovery"]} if req.meta.get("recovery") else {}),
                         wait_limit_s=timeout,
                         waited_s=time.monotonic() - started,
                         busy_observations=getattr(exc, "busy_observations", None),
                         unknown_occupancy=getattr(exc, "unknown", None),
+                        idle_confirmed=getattr(exc, "idle_confirmed", None),
                         service_class=req.meta.get("queued_service", role["kind"]),
                         error=type(exc).__name__,
                         reason=str(exc)[:500],
