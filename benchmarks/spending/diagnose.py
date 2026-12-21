@@ -69,7 +69,9 @@ def rows(root):
         size = "big" if name == read(root / "hardware.json")["big"]["name"] else "small"
         p = directory / f"{size}-{i}-{variant}"
         if not (p / "result.json").exists():
-            continue
+            raise ValueError(
+                f"Missing frozen checker result for {p.name}. Cannot score the complete batch."
+            )
         packet = spec["packets"][i]
         payload = deepcopy(packet["payload"])
         setup = read(p / "setup.json")

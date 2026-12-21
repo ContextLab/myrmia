@@ -148,12 +148,22 @@ def build(root):
         Path(__file__).with_name("run.html").read_text().split("<style>")[1].split("</style>")[0]
     )
     extra = diagnostics(root, out, style)
+    stops = []
+    for slot in slots.values():
+        if slot["status"] in ("observed", "unstarted"):
+            continue
+        entry = dict(slot)
+        if "first_hash" in slot:
+            name = slot["name"]
+            folder = "baseline" if name.endswith("-base") else "paired"
+            entry["partial_first"] = read(root / folder / name / "first.json")
+        stops.append(entry)
     (out / "index.html").write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Myrmia allocation trials</title><style>{style}</style>
 <main><small>MYRMIA / RESOURCE ALLOCATION</small><h1>Was a planning call worth it?</h1>
 <p>{len(records)} ordinary submissions from 52 assignments. Select any result to see its original request, messages, decisions and outcome. Returned means the Client answered. Correctness requires separate grading.</p>
-<p>The baseline used the unchanged build. A recorded the proposal. B could act on it. The larger projects had no four-call condition. A dash means the condition was outside the design. One server launch failed before submission. Later assignments stayed unstarted when the executable changed.</p>
-<details><summary>Launch failure before submission</summary><pre>{escape(json.dumps([a for a in slots.values() if a["error"]], indent=2))}</pre></details>
+<p>The baseline used the unchanged build. A recorded the proposal. B could act on it. The larger projects had no four-call condition. A dash means the condition was outside the design. Unstarted assignments have no model result. Inspect any failed or partial captures below.</p>
+<details><summary>Failed or partial captures</summary><pre>{escape(json.dumps(stops, indent=2))}</pre></details>
 {extra}<section><table><thead><tr><th>Request</th><th>Baseline · 16</th><th>A · 4</th><th>B · 4</th><th>A · 16</th><th>B · 16</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></section></main></html>""")
 

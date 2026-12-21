@@ -95,17 +95,32 @@ def assignments(root):
         p = root / ("baseline" if arm == "base" else "paired") / name
         status = "unstarted"
         error = None
-        if (p / "blocked.json").exists():
-            assert (p / "start.json").exists() and (p / "end.json").exists()
-            assert not (p / "ask.json").exists() and not (p / "setup.json").exists()
-            assert not (p / "server.log").exists() or not (p / "server.log").stat().st_size
+        if (p / "start.json").exists():
             assert read(p / "start.json")["freeze"] == digest(root / "freeze.json")
+        if (p / "blocked.json").exists():
             status = "launch failed"
+            if (p / "setup.json").exists() or (
+                (p / "server.log").exists() and (p / "server.log").stat().st_size
+            ):
+                status = "setup failed"
+            if (p / "ask.json").exists():
+                status = "incomplete after intake"
             error = read(p / "blocked.json")
-        elif (p / "end.json").exists():
-            status = "observed"
         elif p.exists():
-            status = "incomplete"
+            required = ("start", "end", "setup", "ask", "first", "trace", "usage", "submissions")
+            status = (
+                "observed"
+                if all((p / (key + ".json")).is_file() for key in required)
+                else "incomplete"
+            )
+        if status != "observed" and (p / "first.json").exists():
+            yield dict(
+                name=name,
+                status="incomplete capture",
+                error=error,
+                first_hash=digest(p / "first.json"),
+            )
+            continue
         yield dict(name=name, status=status, error=error)
 
 
