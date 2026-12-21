@@ -151,6 +151,10 @@ class RecordedChecks(LinkedChat):
             for arm in ("reference", "candidate"):
                 with self.subTest(case=case["id"], arm=arm):
                     self.replay(case, arm, worker, model)
+                    if "Review quoted text absent from the output" in case["runs"][arm][
+                        "first"
+                    ].get("message", ""):
+                        self.replay(case, arm, worker, model, retry_timeout=True)
 
     def study(self, name):
         path = Path(__file__).resolve().parents[1] / "plans/allocation" / name / "observations.json"
@@ -394,6 +398,7 @@ class RecordedChecks(LinkedChat):
         table_only=False,
         neutral=False,
         excluded=False,
+        retry_timeout=False,
     ):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
@@ -404,7 +409,15 @@ class RecordedChecks(LinkedChat):
             else dict(reply(c["reply"], finish=c["finish"]), model=model)
             for c in calls
         ]
-        # End at the recorded approval. No model response exists for a new repair.
+        # First replay the exact recorded prefix with no budget for a new
+        # verdict. Independently exercise the newly funded turn with an
+        # explicit transport failure. Never invent an approval for it.
+        stop_at_quote = arm is not None and "Review quoted text absent from the output" in row[
+            "first"
+        ].get("message", "")
+        if retry_timeout:
+            self.post.side_effect = [*self.post.side_effect, TimeoutError("No historical recheck")]
+        limit = len(calls) if stop_at_quote and not retry_timeout else 16
         cap = case["id"] == 19
         try:
             result = self.client.ask(
@@ -413,7 +426,7 @@ class RecordedChecks(LinkedChat):
                 worker=worker,
                 sole_model=True,
                 documents=DocumentOptions(context=32768),
-                max_calls=3 if cap or table_only or neutral or excluded else 16,
+                max_calls=3 if cap or table_only or neutral or excluded else limit,
             )
         except PromptError as exc:
             if row["grade"] == "Question":
@@ -431,6 +444,23 @@ class RecordedChecks(LinkedChat):
         run = self.client.run(sub["run_id"]) if sub["run_id"] else None
         events = self.client.trace(sub["id"])["events"]
         turns = [e["data"] for e in events if e["kind"] == "send"]
+        if retry_timeout:
+            self.assertIsNone(result)
+            self.assertFalse(run.artifacts())
+            self.assertEqual(turns[-1]["review_of"], turns[-2]["call"])
+            self.assertEqual(turns[-1]["role"], turns[-2]["role"])
+            self.assertEqual([t["role"]["kind"] for t in turns[:-1]], [c["role"] for c in calls])
+            self.assertEqual(self.post.call_count, len(calls) + 1)
+            self.assertEqual(
+                [e["data"]["content"] for e in events if e["kind"] == "receive"],
+                [c["reply"] for c in calls],
+            )
+            self.assertEqual(
+                [e["data"]["error"] for e in events if e["kind"] == "transport_error"],
+                ["TimeoutError"],
+            )
+            self.assertEqual(run.submission_trace()["balance"]["discrepancies"], [])
+            return turns
         self.assertEqual([t["role"]["kind"] for t in turns], [c["role"] for c in calls])
         self.assertEqual(self.post.call_count, len(calls))
         self.assertEqual(

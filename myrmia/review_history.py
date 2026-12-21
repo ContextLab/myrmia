@@ -138,7 +138,11 @@ def publication_bytes(store, task, attempt, root, paths):
         return None
     contract = history(session, task)[2].get(attempt + "-review", {})
     if "delivery" not in (contract.get("answer_checks") or {}):
-        return None
+        from .review_retry import binding
+
+        contract = binding(store, task, attempt + "-review")
+        if not contract:
+            return None
     if len(paths) != 1:
         raise ValueError("Reviewed answer changed before publication.")
     raw = Path(root, paths[0]).read_bytes()

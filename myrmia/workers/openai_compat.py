@@ -500,6 +500,7 @@ class OpenAICompatWorker(Worker):
         wrote_file = False
         rounds = 0
         calls = 0
+        retry_limit = None
         last_error = ""
         while True:
             if project_window and not budget:
@@ -563,6 +564,12 @@ class OpenAICompatWorker(Worker):
                     used = _request_bytes(outgoing["messages"], outgoing)
                     room = project_window - used - 144 - outgoing[output_key]
                 outgoing, extra["arithmetic"] = table_checks.attach(outgoing, hint, room)
+            if retry_limit is not None:
+                if outgoing[output_key] != retry_limit:
+                    return WorkerResult(
+                        ok=False, error="Review output allowance changed", meta={"retryable": False}
+                    )
+                extra["review_of"] = request.meta["review_round"]["previous_call"]
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)
@@ -984,6 +991,20 @@ class OpenAICompatWorker(Worker):
                     ok=False, error=f"Incomplete model turn ({finish})", meta={"retryable": False}
                 )
 
+            valid_review = (
+                data.get("model") == self.model
+                and msg.get("role", "assistant") == "assistant"
+                and isinstance(msg.get("content"), str)
+                and not msg.get("tool_calls")
+                and not msg.get("function_call")
+            )
+            if retry_limit is not None and (
+                not valid_review or re.match(r"^(?:MYRMIA|LOOKUP)\b", msg["content"].strip())
+            ):
+                return WorkerResult(
+                    ok=False, error="Invalid review continuation", meta={"retryable": False}
+                )
+
             def operation_stopped():
                 left = time_left() if time_left else None
                 return (
@@ -1155,6 +1176,40 @@ class OpenAICompatWorker(Worker):
                         error="The model returned no text or files. Check the model’s output limit and reasoning settings.",
                         meta={"retryable": False, "finish_reason": "empty"},
                     )
+                if (
+                    calls == 1
+                    and (offer := request.meta.get("review_offer"))
+                    and valid_review
+                    and not use_tools
+                    and not budget
+                    and project_window
+                    and rounds < max_rounds
+                    and not operation_stopped()
+                ):
+                    from ..review_retry import INSTRUCTION
+
+                    binding = offer(content, cid)
+                    if binding is not None:
+                        updated = [
+                            *messages[:-1],
+                            dict(messages[-1], content=messages[-1]["content"] + INSTRUCTION),
+                        ]
+                        room = project_window - _request_bytes(updated, payload) - 144
+                        reason = (
+                            "no spare call"
+                            if not binding
+                            else (
+                                "insufficient context" if room < outgoing[output_key] else "recheck"
+                            )
+                        )
+                        if record:
+                            record("review_decision", previous_call=cid, reason=reason)
+                        if reason == "recheck":
+                            request.meta["review_round"] = binding
+                            retry_limit = outgoing[output_key]
+                            messages = updated
+                            payload = dict(payload, messages=messages)
+                            continue
                 usage = data.get("usage") or {}
                 return WorkerResult(
                     ok=True,

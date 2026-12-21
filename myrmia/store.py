@@ -1116,7 +1116,7 @@ class Store:
             )
         return True
 
-    def next_round(self, attempt_id, cost, *, lookup=False, discovery=None):
+    def next_round(self, attempt_id, cost, *, lookup=False, discovery=None, review=None):
         """Account for another HTTP completion in the same tool loop."""
         with self.atomic():
             attempt = self.get_attempt(attempt_id)
@@ -1134,6 +1134,12 @@ class Store:
                     and not (task["status"] == TASK_CHECKING and attempt["kind"] == "verify")
                 )
                 or (run["deadline"] and self.remaining_time(run["id"]) <= 0)
+            ):
+                return False
+            if review is not None and (
+                attempt["kind"] != "verify"
+                or attempt["turn"] != 1
+                or not self.can_fund(run["id"], self.unfunded_calls(run["id"]) + 1)
             ):
                 return False
             # A tool fallback is optional even if it isn't a document lookup.
@@ -1171,7 +1177,10 @@ class Store:
             if claim:
                 self._read_claims[attempt_id] = claim
             self.log_event(
-                run["id"], task["id"], "tool_round", {"attempt": attempt_id, "cost": cost}
+                run["id"],
+                task["id"],
+                "review_round" if review else "tool_round",
+                dict(review or {}, attempt=attempt_id, cost=cost),
             )
             return True
 
@@ -1513,6 +1522,7 @@ class Store:
                 "reserve",
                 "dispatch",
                 "tool_round",
+                "review_round",
                 "release",
                 "charge",
                 "dispatch_cancelled",

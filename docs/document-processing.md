@@ -25,6 +25,12 @@ A supplied context size sets a ceiling. When a matching service reports a smalle
 
 ## Merge from the sections up
 
+When space allows, merge prompts ask workers to retain matches from every child. A later passage with no match cannot establish that an earlier record is missing. Merges can still lose details. Inspect the actual messages in the submission trace when accuracy matters.
+
+If your question names record IDs such as `AB-123`, Myrmia also looks for matching original rows across attachments. It can include short CSV or TSV records with column headers, prose updates and the rows they amend in the writer and checker prompts. The surrounding instructions ask both workers to resolve explicit corrections and flag conflicts. This selection uses the existing excerpt budget, at most 3,200 UTF-8 bytes. Under pressure it favors corrections and can omit other records. A partial coverage warning means some requested evidence could not be included.
+
+This is a heuristic for short identifiers with letters and digits. It cannot infer every reference, read an entire spreadsheet from a few rows or verify that a correction is true. Exact-command requests, inline attachments and the paged reader keep their own handling.
+
 Without overrides, Myrmia plans for up to 12,000 bytes per section, 1,152 bytes per summary and six children per merge. A smaller context can lower all three. The [book tutorial](tutorials.md#9-trace-a-relationship-across-the-oz-novels) uses tighter bounds. Pass this configuration as `Job(documents=options, ...)`.
 
 ```python

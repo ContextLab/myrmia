@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import artifacts, browser, documents, library, paged, pages, review as browser_review
-from . import answer_checks, final_text, review_history, store as st, visual, webplan
+from . import answer_checks, final_text, review_history, review_retry, store as st, visual, webplan
 from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
 
@@ -1030,6 +1030,7 @@ class Controller:
                 worker_row["est_cost_per_call"],
                 lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
                 discovery=req.meta.get("source_progress"),
+                review=req.meta.get("review_round"),
             )
             if not (req.lookup or req.scan) and req.meta.get("exchange"):
                 # Unlike an advertised document lookup, a project operation
@@ -2134,6 +2135,10 @@ class Controller:
                         == original.request["goal"].strip() + "\n\n" + value.strip()
                     )
                 ]
+        if submitted:
+            review_retry.prepare(
+                original, task, verifier, attempt_id, bodies, rules, req.meta, self._review_result
+            )
         if not deferred and not self.store.mark_dispatched(attempt_id):
             self.store.release(attempt_id)
             return None, "verifier failed: Stopped before verification"
@@ -2169,6 +2174,9 @@ class Controller:
         if task.get("reply_name") == "response.txt" and (
             session := load(self.store, task["run_id"])
         ):
+            if entry := review_retry.binding(self.store, task, slot):
+                if problem := review_retry.validate(session, task, entry, bodies, text):
+                    return None, problem
             return review_history.settle(session, task, slot, bodies, text, verdict)
         return verdict(text)
 

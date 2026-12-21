@@ -1035,7 +1035,8 @@ export function detail(run, t, tasks) {
   );
   const calls =
     t.attempts.filter((a) => a.started_at).length +
-    t.events.filter((e) => e.type === "tool_round").length;
+    t.events.filter((e) => e.type === "tool_round" || e.type === "review_round").length -
+    t.events.filter((e) => e.type === "dispatch_cancelled" && e.first === false).length;
   const total = (key, filter) =>
     money(t.attempts.filter(filter).reduce((s, a) => s + (a[key] || 0), 0));
   const controls =
