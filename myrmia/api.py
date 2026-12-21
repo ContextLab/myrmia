@@ -521,6 +521,7 @@ class Client:
         documents: DocumentOptions | None = None,
         plan: bool = True,
         preserve_recheck: bool = False,
+        protect_tree_recheck: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> str:
@@ -535,6 +536,8 @@ class Client:
         requests for a single HTML page or file. Set plan=False to skip decomposition.
         With preserve_recheck=True, a supported local text route can omit a
         discretionary draft to leave two calls for a possible repair and check.
+        With protect_tree_recheck=True, a local document tree can limit optional
+        planning to leave room for the same pair. Readers can use the spare calls.
         The time available for that pair is not guaranteed.
         With no document files and at least 12 calls, HTML planning can delegate
         up to three JavaScript functions. Supply page_data as a mapping of global
@@ -560,6 +563,7 @@ class Client:
             documents=documents,
             plan=plan,
             preserve_recheck=preserve_recheck,
+            protect_tree_recheck=protect_tree_recheck,
             router=router,
             page_data=page_data,
         )
@@ -580,6 +584,7 @@ class Client:
         documents: DocumentOptions | None = None,
         plan: bool = True,
         preserve_recheck: bool = False,
+        protect_tree_recheck: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> Run:
@@ -607,6 +612,7 @@ class Client:
             documents=documents,
             plan=plan,
             preserve_recheck=preserve_recheck,
+            protect_tree_recheck=protect_tree_recheck,
             router=router,
             page_data=page_data,
         )

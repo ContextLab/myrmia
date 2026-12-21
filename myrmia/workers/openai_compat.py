@@ -1049,6 +1049,14 @@ class OpenAICompatWorker(Worker):
                             meta={"retryable": False, "question": obj["question"], "call": cid},
                         )
                 if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
+                    if request.meta.get("planning_exhausted", lambda: False)():
+                        if record:
+                            record("planning_stop", call=cid, reason="no follow-up draft call")
+                        return WorkerResult(
+                            ok=False,
+                            error="No planning calls left after reserving execution and review",
+                            meta={"retryable": False},
+                        )
                     if rounds >= page_limit:
                         return WorkerResult(
                             ok=False,

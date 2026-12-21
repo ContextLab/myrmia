@@ -15,6 +15,7 @@ from . import (
     board,
     openjev,
     planning,
+    tree_planning,
     webplan,
     submission,
 )
@@ -162,7 +163,10 @@ def _complete(
     page_data=None,
     queue_only=False,
     preserve_recheck=False,
+    protect_tree_recheck=False,
 ):
+    if type(protect_tree_recheck) is not bool:
+        raise ValueError("Use a boolean protect_tree_recheck setting")
     if type(preserve_recheck) is not bool:
         raise ValueError("Use a boolean preserve_recheck setting")
     encoded = None
@@ -345,6 +349,15 @@ def _complete(
             readers=readers,
         ):
             plan = False
+    if protect_tree_recheck and tree_planning.configure(
+        session,
+        selected,
+        planning=plan,
+        text=kind == "text" and not page,
+        routed=router is not None,
+        discovery=need_read,
+    ):
+        plan = False
     adaptive = bool(
         page
         and plan
@@ -397,18 +410,19 @@ def _complete(
                 subtasks=draft["subtasks"],
                 instructions="Use the independent analyses as notes. Return the answer in the user's requested format.",
             )
+            original_roles = session.document_roles, session.document_dependencies
             try:
                 revised = board.submit(
                     client._controller, proposed, True, options=job.documents, reply_name=name
                 )
                 session.event("proposal_tree", estimate=revised)
+                discovery = allocation.discovery(session, parts=draft["subtasks"])
+                tree_planning.check_split(session, revised, discovery)
                 selected_parts = allocation.decide(
                     session,
                     selected,
                     parts=len(draft["subtasks"]),
-                    readers=revised["sections"]
-                    + revised["merges"]
-                    + allocation.discovery(session, parts=draft["subtasks"]),
+                    readers=revised["sections"] + revised["merges"] + discovery,
                     eligible=qualified,
                 )
             except ValueError as exc:
@@ -418,6 +432,8 @@ def _complete(
                 session.event("discarded_plan", reason=str(exc))
             if selected_parts:
                 body = proposed
+            elif session.planning_margin:
+                session.document_roles, session.document_dependencies = original_roles
         if draft.get("instructions") and (not draft["subtasks"] or body.get("subtasks")):
             # The text route cannot adopt a new artifact request from a planner.
             suggestions = dict(instructions=draft["instructions"], check=draft.get("check", ""))
@@ -479,6 +495,8 @@ def _complete(
         rid = board.submit(client._controller, body, options=job.documents, reply_name=name)[
             "run_id"
         ]
+        if session.planning_margin:
+            tree_planning.handoff(session, rid)
         session.finish("linked", rid)
         if assessment:
             client._store.log_event(
@@ -538,6 +556,7 @@ def ask(
     documents: DocumentOptions | None = None,
     plan: bool = True,
     preserve_recheck: bool = False,
+    protect_tree_recheck: bool = False,
     router: Router | None = None,
     page_data: dict[str, object] | None = None,
 ) -> str:
@@ -561,6 +580,7 @@ def ask(
             documents=documents,
             plan=plan,
             preserve_recheck=preserve_recheck,
+            protect_tree_recheck=protect_tree_recheck,
             router=router,
             page_data=page_data,
         )

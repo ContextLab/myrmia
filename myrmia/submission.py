@@ -137,6 +137,7 @@ class Submission:
         self._until = None
         self.limit = None
         self.minimum = 2
+        self.planning_margin = 0
         self.draft_window = None
         self.work = None
         self.document_roles = []
@@ -467,9 +468,12 @@ class Submission:
             )
         return amounts
 
+    def can_plan(self):
+        return self.limit is None or self.used + self.minimum + self.planning_margin < self.limit
+
     def charge(self):
         self.remaining()
-        if self.limit is not None and self.limit - self.used <= self.minimum:
+        if not self.can_plan():
             raise ValueError("No planning calls left after reserving execution and review")
         with self.store.atomic():
             self.used += 1
@@ -506,7 +510,10 @@ class Submission:
             self.event("not_sent", call=call, role=role, planning=True)
 
     def last_planning_turn(self):
-        return self.limit is not None and self.used + self.minimum + 1 >= self.limit
+        return (
+            self.limit is not None
+            and self.used + self.minimum + self.planning_margin + 1 >= self.limit
+        )
 
     def attach(self, req, role, *, planning=False, worker=None):
         worker = worker or self.store.get_worker(role["worker"])
@@ -731,9 +738,9 @@ class Submission:
         if planning:
             req.meta["charge"] = self.charge
             req.meta["final_turn"] = self.last_planning_turn
-            req.meta["next_round"] = lambda: (
-                self.limit is None or self.used + self.minimum < self.limit
-            )
+            req.meta["next_round"] = self.can_plan
+            if self.planning_margin:
+                req.meta["planning_exhausted"] = lambda: not self.can_plan()
             req.meta["remaining"] = self.remaining
         if (
             not planning

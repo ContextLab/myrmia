@@ -149,6 +149,15 @@ The default keeps the existing planning policy. In a local experiment, set `pres
 
 Look for `draft_choice` if a request reached that decision. Compare `proposed_skip` with `skip`. The screen allows for repeated sources, prompt formatting and generation. Myrmia checks the rendered input again before sending it. An unknown repair duration means two calls might fit the count and still exceed the available time. No repair is forced and a missing verdict still stops publication. The workflow screen uses English cues and may miss requirements. Leave this experimental setting off for normal work. The development trial did not meet the threshold for advancing it.
 
+### Leave room for a repair when reading large attachments
+
+With `protect_tree_recheck=True`, a local text request can limit optional planning calls. For example, if six sections, three merges, a writer and a checker require eleven of sixteen calls, the planner gets up to three. It can read attachments and share notes before its final turn. Myrmia declines tool requests on the last planning turn and optional splits that would use the remaining two calls. The original attachments and question still go through the normal document process. The setting is off by default and is separate from `preserve_recheck`.
+
+Try this only on ordinary text attachments with a measured document hierarchy, a finite deadline and call limit, and a single local unpriced OpenAI-compatible service slot. Project, router, paged, HTML and earlier planning bypasses keep their existing behavior. The English workflow check can miss explicit requirements. If a plan needs more inspection, leave the experiment off.
+
+Inspect `tree_planning` for eligibility, the preview minimum and draft limit. An active `tree_handoff` records actual remaining and required calls. A changed document tree may leave fewer than two spare. The margin applies only during planning. Readers can use it, and it does not guarantee enough time for a second answer and review. An incorrect approval may leave both calls unused.
+
+
 ## How the budget works
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.
