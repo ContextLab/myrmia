@@ -219,6 +219,10 @@ def _score(prompt, labels):
         if session:
             session.event("transport_error", call="classifier", error=type(exc).__name__)
         raise
+    if not isinstance(data, dict):
+        if session:
+            session.event("malformed", call="classifier")
+        raise ValueError("Invalid classifier response")
     if session:
         session.event(
             "receive",

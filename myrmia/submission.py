@@ -497,7 +497,7 @@ class Submission:
                 return
             if any(
                 e["data"].get("call") == call
-                for kind in ("not_sent", *TERMINAL)
+                for kind in ("not_sent", "service", *TERMINAL)
                 for e in self.events(kind)
             ):
                 return

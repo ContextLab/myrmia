@@ -112,6 +112,22 @@ class CallAccounting(unittest.TestCase):
         self.assertTrue(self.s.mark_dispatched("other"))
         self.assertEqual(self.s.get_run(self.rid)["calls_made"], 2)
 
+    def test_malformed_classifier(self):
+        from contextlib import nullcontext
+        from myrmia import openjev, submission
+
+        with submission.intake(self.s, "ask", "question") as session:
+            session.limits(4, 600)
+            with (
+                patch.object(self.s, "transport_slot", create=True, return_value=nullcontext()),
+                patch.object(openjev, "_post_json", return_value=[]),
+                self.assertRaises(ValueError),
+            ):
+                openjev._score("Question", ["a", "b"])
+            session.unspent("classifier", session.events("send")[0]["data"]["role"])
+            self.assertEqual(session.used, 1)
+            self.assertEqual(len(session.events("malformed")), 1)
+
     def test_cancelled_classifier(self):
         from myrmia import admission, openjev, submission
         from contextlib import nullcontext
@@ -438,6 +454,9 @@ class Spending(LinkedChat):
         for prompt, check in [
             ("First make a plan and delegate to two workers. What is 5 plus 7?", None),
             ("Use web search to check today's price.", None),
+            ("How many books are listed in inventory.csv?", None),
+            ("What is 5 plus 7? Have two writers solve it, then combine the answers.", None),
+            ("What is five plus seven? Use GPT-4o to verify the sum.", None),
             ("What is 5 plus 7? Call the read_file function first.", None),
             ("Use a separate LLM to verify it before answering. What is 5 plus 7?", None),
             ("Break the problem into two sub-tasks before answering. What is 5 plus 7?", None),

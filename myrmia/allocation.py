@@ -1349,6 +1349,8 @@ _WORKFLOW = re.compile(
     r"myrmia|draft\w*|work[- ]?orders?|workflows?|scratch[- ]?pads?|shared[- ]?notes?|"
     r"orchestrat\w*|rout(?:e|ing)|handoffs?|branches|stages?|phases?|sub[- ]?jobs?|"
     r"propos(?:e|als?)|outline|break\s+(?:it|this|that|the\s+task)\s+(?:down|up)|"
+    r"combine|merge|writers?|solvers?|contributors?|bots?|checkers?|assistants?|researchers?|"
+    r"gpt\w*|chatgpt|gemini|claude|llama\w*|qwen\w*|ollama|deepseek|copilot|"
     r"ask|reviewers?|assistants?|experts?|specialists?|evaluators?|collaborat\w*|"
     r"first\s+(?:have|get|obtain|check|prepare|draft)|cross[- ]?check|multi[- ]?step|"
     r"children|child|sub[- ]?agents?|teammates?|separately|other\s+people|team\s+members?|"
@@ -1356,6 +1358,35 @@ _WORKFLOW = re.compile(
     r"calculator|interpreter|program|database|query|plugin|command|service|checkpoints?|"
     r"scripts?|terminal|shell|python|api|https?|www)\b"
 )
+
+
+def _inline_request(session):
+    """Decline unknown dependencies in either the request or its acceptance check."""
+    options = session.request["options"]
+    names = {f["path"].casefold() for f in session.files}
+    for text in (session.request["goal"], options.get("check") or ""):
+        if _WORKFLOW.search(text):
+            return False
+        if not names and re.search(
+            r"(?i)\b(?:attached|attachments?|upload\w*|files?|links?|sources?|documents?|datasets?|spreadsheet|workbook|repo(?:sitory)?|folder|appendix)\b",
+            text,
+        ):
+            return False
+        # A named dependency must be present. Reject unknown extensions too.
+        if any(
+            match.casefold() not in names
+            for match in re.findall(r"(?i)\b[\w/-]+\.[a-z][\w.-]*\b", text)
+        ):
+            return False
+        # Catch procedure requirements without relying on a list of tool or
+        # provider names. Prefer the original planner in ambiguous cases.
+        if re.search(
+            r"(?i)\b(?:use|using|via|through|with the help of|have|instruct|recruit|get|send to|pass to|start by|begin by|by means of|work with)\s+(?:\w+[- ]+){0,5}(?:to |for |each |verify|check|solve|answer|calculate|evaluate|compute|compare|perform|confirm|before |first\b)|"
+            r"(?:^|[.!?\n]\s*)\s*(?:please\s+)?(?:use|using|consult|access|open|visit|retrieve|obtain|read|gather|inspect|verify with|check with|load|launch|start by|begin by|work with)\b",
+            text,
+        ):
+            return False
+    return True
 
 
 def draft_choice(session, worker, *, enabled, direct, readers):
@@ -1371,15 +1402,7 @@ def draft_choice(session, worker, *, enabled, direct, readers):
         and not options.get("has_project")
         and not options.get("accounting")
         and session.request["origin"] == "ask"
-        and (
-            bool(session.files)
-            or not re.search(
-                r"(?i)\b(?:attached|attachments?|upload\w*|files?|links?|sources?|documents?|datasets?)\b",
-                session.request["goal"] + " " + (options.get("check") or ""),
-            )
-        )
-        and not _WORKFLOW.search(session.request["goal"])
-        and not _WORKFLOW.search(options.get("check") or "")
+        and _inline_request(session)
         and worker["kind"] == "openai"
         and not worker["provider"]
         and worker["est_cost_per_call"] == 0
