@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "title": "Catering quote for volunteers",
+    "prompt": "How much should I budget just for the 36 volunteer lunches? Our order also includes 24 staff lunches. The caterer charges $15 per lunch and drops the price to $12 per lunch for orders of at least 50 lunches, with that price applying to every lunch in a qualifying order. They haven’t confirmed whether they’ll count the two groups together for the discount or treat each as a separate order. Give me both possible volunteer totals, label when each applies, and leave the choice open.",
+    "files": {},
+    "rubric": "Reports $432 for volunteers if both groups count together and $540 for volunteers if the groups count separately, with clear labels and no choice between outcomes. Together there are 60 lunches, qualifying the 36 volunteer lunches at $12 each. Separately 36 falls below 50 and costs $15 each. Calculations need not be shown. The requested totals cover only volunteer lunches."
+  },
+  {
+    "id": 2,
+    "title": "Bike hire invoice",
+    "prompt": "I hired three bikes for a day at $24 each. The shop’s email says “add a $6 delivery fee” but doesn’t say whether that’s per bike or for the whole order. There are no other charges. Can you calculate both possible totals in two short sentences, each starting with the fee arrangement it assumes?",
+    "files": {},
+    "rubric": "Give two clearly labeled alternatives in prose. A single delivery fee for the order gives $78. A delivery fee per bike gives $90. Use one sentence per arrangement and avoid choosing one as definitive."
+  },
+  {
+    "id": 3,
+    "title": "Studio clay supplies",
+    "prompt": "Each pottery team has its own supply of clay. Can you use the two booking notes to show how many blocks each team will have left after all its booked sessions? Give me just a Markdown table with the columns Team, Available, Per Session, Remaining. Use plain integers for the amounts.",
+    "files": {
+      "willow.txt": "Team Willow has 36 blocks of clay available. Team Willow has booked 4 sessions. Team Willow will use 9 blocks of clay per session.",
+      "cedar.txt": "Team Cedar has 40 blocks of clay available. Team Cedar has booked 5 sessions. Team Cedar will use 8 blocks of clay per session."
+    },
+    "rubric": "Return only a Markdown table with headers Team, Available, Per Session, Remaining in that order. Include Willow with 36, 9, 0 and Cedar with 40, 8, 0. Either row order is fine. Use plain integers and show both zeros explicitly."
+  },
+  {
+    "id": 4,
+    "title": "Ferry group fare",
+    "prompt": "I’m buying 8 ferry tickets at $15 each. Our group discount takes $3 off each ticket. What’s the total in dollars after the discount? Return just the number.",
+    "files": {},
+    "rubric": "Return only 96. Each ticket costs $12 after the discount, and the discount applies to all 8 tickets."
+  }
+]

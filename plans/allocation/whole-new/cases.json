@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "title": "Photo print discount",
+    "prompt": "I’m ordering three framed prints at $40 each. The shop’s email says “Take $10 off framed prints,” but I can’t tell whether that’s per print or once per order. Shipping is $8 for the whole order, and there’s no tax. Give me the two delivered totals labeled “Per print” and “Per order.” Please don’t recommend either interpretation.",
+    "files": {},
+    "rubric": "Per print is $98 (3 × $30 + $8). Per order is $118 (3 × $40 − $10 + $8). Both totals must be labeled correctly. Do not favor either interpretation."
+  },
+  {
+    "id": 2,
+    "title": "Dog sitter handoff",
+    "prompt": "I’m texting our dog sitter an update. Compare my old and new notes and list only the feeding and walking instructions that changed, with the old and new details for each. Leave out anything about keys, bedtime, or routines that stayed the same.",
+    "files": {
+      "old.txt": "Pip gets half a cup of kibble at breakfast and one cup at dinner. Take her for a 20-minute walk after breakfast and a 10-minute walk before dinner. The spare key is under the planter. Bedtime is 9 pm.",
+      "new.txt": "The spare key is in the lockbox. Give Pip half a cup of kibble at breakfast and three quarters of a cup at dinner. Walk her for 30 minutes after breakfast and 10 minutes before dinner. Bedtime is 10 pm."
+    },
+    "rubric": "List only the dinner kibble change from 1 cup to 3/4 cup and the after-breakfast walk change from 20 to 30 minutes. Omit unchanged details, keys and bedtime."
+  },
+  {
+    "id": 3,
+    "title": "Scaling a soup recipe",
+    "prompt": "I’m doubling a soup recipe. The original takes 600 ml of broth and 200 ml of water. After doubling, I want to cut just the broth by 25% and keep the doubled water amount. How many milliliters of liquid go into the pot in total? Give me just the number.",
+    "files": {},
+    "rubric": "Return only 1300 (a thousands separator is fine). Doubled broth is 1200 ml, reduced to 900 ml. Doubled water is 400 ml."
+  },
+  {
+    "id": 4,
+    "title": "Choosing a rehearsal room",
+    "prompt": "Which of these two rooms should I book for our string quartet? We need the full 6–8 pm slot on Tuesday, four music stands and step-free access. We can spend up to $70 total. We’d prefer the shorter walk from the train. Use the two listings to explain your pick, including what we’d pay and what we’d give up.",
+    "files": {
+      "elm.txt": "Elm Hall, Studio A. Tuesday availability 5–9 pm. $25 per hour. Two music stands included. Extra stands rent for $4 each for the evening, with four available. Ground-floor room with a step-free entrance. Twelve minutes on foot from the train. No other fees.",
+      "park.txt": "Park Arts, Room 2. Tuesday availability 6–9 pm. $30 per hour with four music stands included. Five minutes on foot from the train. The only way into the room is up one flight of stairs. No other fees."
+    },
+    "rubric": "Recommend Elm. The Tuesday slot fits, the entrance is step-free and renting two extra stands brings the count to four. Two hours cost $50 plus $8 for the stands, totaling $58 within the $70 limit. Acknowledge the longer walk (12 minutes versus 5, or 7 minutes extra) and that Park requires stairs."
+  }
+]

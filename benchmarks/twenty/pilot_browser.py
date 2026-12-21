@@ -50,7 +50,7 @@ with sync_playwright() as tools:
                 assert page.locator("#reply").text_content() == (
                     NO_REPLY if call["reply"] is None else call["reply"]
                 )
-                if OUT.name.startswith("format-") and call["role"] == "verify":
+                if OUT.name.startswith(("format-", "whole-")) and call["role"] == "verify":
                     rec = [
                         e["data"]["approval_format"]
                         for e in r["events"]
@@ -59,6 +59,18 @@ with sync_playwright() as tools:
                     ]
                     panel = page.locator("section details").filter(has_text="Recommended format ·")
                     assert [json.loads(t) for t in panel.locator("pre").all_text_contents()] == rec
+                    if OUT.name.startswith("whole-"):
+                        panel = page.locator("section details").filter(
+                            has_text="Whole answer rules"
+                        )
+                        assert [
+                            json.loads(t) for t in panel.locator("pre").all_text_contents()
+                        ] == [
+                            e["data"]["answer_checks"]
+                            for e in r["events"]
+                            if e["kind"] == "run / review_contract"
+                            and e["data"]["review"] == call["attempt"]
+                        ]
                 if call.get("check"):
                     d = page.locator("section details").filter(has_text="Recorded decision ·").first
                     assert json.loads(d.locator("pre").text_content()) == call["check"]

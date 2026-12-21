@@ -35,3 +35,4 @@ include plans/allocation/verdict-repeat/protocol.txt plans/allocation/verdict-fr
 include plans/allocation/result-repeat/protocol.txt plans/allocation/result-followup/protocol.txt plans/allocation/result-new/protocol.txt
 include plans/allocation/evidence-repeat/protocol.txt plans/allocation/evidence-new/protocol.txt
 include plans/allocation/format-repeat/protocol.txt plans/allocation/format-new/protocol.txt
+include plans/allocation/whole-repeat/protocol.txt plans/allocation/whole-new/protocol.txt
