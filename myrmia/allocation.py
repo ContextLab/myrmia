@@ -7,7 +7,7 @@ import platform
 import re
 import time
 
-from . import resources
+from . import document_time, resources
 
 
 # Use the same action vocabulary for a standalone instruction and one
@@ -846,7 +846,8 @@ def timing(session, worker, role, seconds, complete, call=None, *, turn=None, bo
 
 
 def document_roles(session, nodes):
-    """Remember only the service classes, never the text of the previewed tree."""
+    """Retain service classes and dependency indices without source text."""
+    session.document_dependencies = document_time.dependencies(nodes)
     session.document_roles = [
         resources.document_service(node["document"])[0] for node in nodes if node.get("document")
     ]
@@ -1067,6 +1068,7 @@ def decide(
         session.request["options"].get("cloud_budget"), worker.get("est_cost_per_call")
     )
     busy, unknown = commitments(session, worker)
+    dependencies = document_time.tree(session, readers)
     options = []
     for n in dict.fromkeys((parts, 0)):
         count = resources.minimum(
@@ -1086,7 +1088,21 @@ def decide(
         if not n and parts and (manual or not eligible):
             row["rejected"] = "required split or unqualified direct route"
         measured = roles <= history.keys()
-        if measured or busy or roles.intersection(history) or roles.intersection(bounds):
+        document = bool(session.document_roles and readers)
+        if document:
+            limit = resources.worker_limit(left is not None)
+            excess = document_time.over_limit(roles, history, write, limit)
+            row.update(reader_schedule="tree" if dependencies else "serial", worker_limit_s=limit)
+            if excess:
+                row["over_limit_s"] = excess
+                row.setdefault("rejected", "worker limit: forecast_miss")
+        if (
+            document
+            or measured
+            or busy
+            or roles.intersection(history)
+            or roles.intersection(bounds)
+        ):
             for mode in ("expected", "conservative") if measured else ("conservative",):
                 profile = {k: history[k][mode] if k in history else bounds.get(k, 0) for k in roles}
                 profile["save"] = resources.save_allowance(left)
@@ -1094,11 +1110,23 @@ def decide(
                     parts=n,
                     readers=readers,
                     reader_roles=reader_roles,
+                    reader_dependencies=dependencies,
                     profile=profile,
                     exact=exact,
                     browser=browser,
                     write=write,
                 )
+                if document and mode == "conservative":
+                    classes = (
+                        reader_roles
+                        + ["solve", "verify"] * n
+                        + _owner_roles(write)
+                        + ["verify"] * (int(not exact) + int(browser))
+                    )
+                    row["pace"] = document_time.pace(
+                        classes, history, bounds, left, resources.first_free(slots, busy)
+                    )
+                    row["timing_basis"] = "schedule" if measured else "serial reserve"
                 if not measured:
                     # The dispatch cutoff budgets partially known service
                     # serially. Do not rely on speculative overlap at intake.
@@ -1106,7 +1134,7 @@ def decide(
                         s.seconds for s in steps
                     )
                     if left is not None and row["known_seconds"] >= left:
-                        row["rejected"] = "forecast_miss"
+                        row.setdefault("rejected", "forecast_miss")
                     continue
                 estimate = resources.schedule(steps, slots, left, busy=busy)
                 row[mode] = estimate.finish
@@ -1115,7 +1143,7 @@ def decide(
                         timing=estimate.status, intervals=estimate.intervals, latest=estimate.latest
                     )
                     if estimate.status != "fits":
-                        row["rejected"] = estimate.status
+                        row.setdefault("rejected", estimate.status)
         options.append(row)
     valid = [o for o in options if not o.get("rejected")]
     chosen = valid[0] if valid else None
@@ -1175,7 +1203,7 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
     if earlier_work(session):
         session.event("direct", reason="preserve earlier queued work before optional planning")
         return True
-    if remaining is None:
+    if remaining is None and not session.document_roles:
         return False
     bounds = {}
     history = samples(
@@ -1185,12 +1213,34 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
         _reader_roles(session, readers, history) + ["solve", "verify"] + ["verify"] * int(browser)
     )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
+    if session.document_roles:
+        excess = document_time.over_limit(
+            roles, history, False, resources.worker_limit(remaining is not None)
+        )
+        if draft is not None and draft >= resources.ATTACHED_DRAFT_LIMIT:
+            excess["draft"] = draft
+        if excess:
+            session.event("direct", reason="worker limit: forecast_miss", over_limit_s=excess)
+            return True
+    if remaining is None:
+        return False
     missing = sorted(set(roles) - history.keys())
     if missing and draft is None and not set(roles).intersection(bounds):
         return False
     execution = sum(
         history.get(role, {}).get("conservative", bounds.get(role, 0)) for role in roles
     ) + resources.save_allowance(remaining)
+    dependencies = document_time.tree(session, readers)
+    if dependencies and not missing:
+        profile = {k: v["conservative"] for k, v in history.items()}
+        steps = resources.workload(
+            readers=readers,
+            reader_roles=roles[:readers],
+            reader_dependencies=dependencies,
+            browser=browser,
+            profile=dict(profile, save=resources.save_allowance(remaining)),
+        )
+        execution = resources.schedule(steps, session.store.service_slots).finish
     skip = draft is None or execution + draft >= remaining
     session.event(
         "preflight",
@@ -1254,6 +1304,18 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     count = 1 + len(future)
     current = role["kind"] if planning else graph.get(role["attempt"], (role["kind"], ()))[0]
     lower = [bounds.get(op, 0) for op in [current, *future]]
+    if planning:
+        document = bool(session.document_roles)
+    else:
+        # Finished readers are absent from the live graph. Keep protecting
+        # the writer and its review even after the final digest is ready.
+        with store._lock:
+            document = bool(doc_sizes) or bool(
+                store._conn.execute(
+                    "SELECT 1 FROM tasks WHERE run_id=? AND document IS NOT NULL LIMIT 1", (rid,)
+                ).fetchone()
+            )
+    delay = 0
     if seconds is None:
         budget = None
     else:
@@ -1272,7 +1334,10 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
             steps = resources.workload(
-                **session.work, reader_roles=reader_roles, profile=dict(profile, save=0)
+                **session.work,
+                reader_roles=reader_roles,
+                reader_dependencies=document_time.tree(session, session.work["readers"]),
+                profile=dict(profile, save=0),
             )
             hold = resources.schedule(steps, store.service_slots, busy=busy).finish
             budget = resources.service_windows(seconds, [floors[0], hold], protected=save)[0]
@@ -1318,12 +1383,26 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     # On timeout there is no reply to classify. Use the actual booking
     # for this send, which may be a lookup before a required write.
     req.meta["booked_service"] = current
+    details = {}
+    if document:
+        required = history.get(current, {}).get("conservative", 0)
+        if not planning and role["attempt"] in graph:
+            required = document_time.request_cost(graph, role["attempt"], history)
+        req.meta["request_floor_s"] = required
+        req.meta["continuation_s"] = max(
+            0, required - history.get(current, {}).get("conservative", 0)
+        )
+        details.update(
+            pace=document_time.pace([current, *future], history, bounds, seconds, delay),
+            request_floor_s=required,
+        )
     session.event(
         "allowance",
         role=role,
         remaining_s=seconds,
         remaining_calls=balance,
         mandatory=count,
+        **details,
         service_class=current,
         **({"censored_lower_s": lower} if any(lower) else {}),
         **(

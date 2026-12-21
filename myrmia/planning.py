@@ -100,7 +100,7 @@ def draft(worker, goal, *, text_only=False, page_name=None, independent=False):
             )
         if session.files:
             request.meta["prefixed_draft"] = _prefixed_draft
-            request.timeout_s = 300
+            request.timeout_s = resources.ATTACHED_DRAFT_LIMIT
             operation = (
                 "No further planning calls. Return only this JSON structure:"
                 if session.last_planning_turn()

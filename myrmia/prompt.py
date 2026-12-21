@@ -379,6 +379,7 @@ def _complete(
                     "Tool loop stopped",
                     "page limit",
                     "Mandatory work cannot fit",
+                    "Remaining worker window: forecast_miss",
                 )
             )
             if not qualified or session.identity_failure or not recoverable:

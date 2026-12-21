@@ -597,12 +597,15 @@ class OpenAICompatWorker(Worker):
                             )
                     # The queue share limits acquisition. Recalculate service
                     # after queueing, then charge any wait for admission against it.
-                    cutoff = min(queued + overall_wait, started + request.timeout_s)
+                    request_end = min(queued + overall_wait, started + request.timeout_s)
+                    cutoff = request_end
                     if allowance := request.meta.get("allowance"):
                         assigned_at = time.monotonic()
                         share = allowance()
                         if share is not None:
                             cutoff = min(cutoff, assigned_at + share)
+                    tail = request.meta.get("continuation_s", 0)
+                    cutoff = min(cutoff, request_end - tail)
                     with request.meta.get("admission", nullcontext)():
                         if not request.meta.get("current_inputs", lambda: True)():
                             if record:
@@ -619,6 +622,31 @@ class OpenAICompatWorker(Worker):
                                 meta={"retryable": False},
                             )
                         remaining = cutoff - time.monotonic()
+                        # Every tool round shares the request clock. A fresh
+                        # allowance cannot recover queue or admission time.
+                        floor = request.meta.get("request_floor_s", 0)
+                        available = request_end - time.monotonic()
+                        # Mixed forecasts can assign exactly the current floor.
+                        # Allow small accounting jitter in the comparison only.
+                        current = max(0, floor - tail)
+                        jitter = 0.05
+                        if available > 0 and (
+                            floor > available or (current and current > remaining + jitter)
+                        ):
+                            if record:
+                                record(
+                                    "forecast_stop",
+                                    call=cid,
+                                    request_s=available,
+                                    send_s=remaining,
+                                    required_s=floor,
+                                    current_s=current,
+                                )
+                            return WorkerResult(
+                                ok=False,
+                                error="Remaining worker window: forecast_miss",
+                                meta={"retryable": False},
+                            )
                         if (
                             remaining <= 0
                             or stopped()

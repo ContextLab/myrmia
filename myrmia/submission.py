@@ -140,6 +140,7 @@ class Submission:
         self.draft_window = None
         self.work = None
         self.document_roles = []
+        self.document_dependencies = None
         self.deferred = []
         self.identity_failure = False
         self.route = None

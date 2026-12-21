@@ -2418,7 +2418,10 @@ class Controller:
 
                     worker = self.store.get_worker(task["worker_id"])
                     if self._service_full(worker, running):
-                        continue
+                        # Linked submissions pin one worker. If a reader
+                        # finishes mid-scan, do not let a later sibling jump
+                        # ahead of the first one waiting for this slot.
+                        break
                     if (
                         position
                         and run_id is None

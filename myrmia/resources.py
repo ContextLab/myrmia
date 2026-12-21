@@ -140,6 +140,9 @@ def minimum(*, readers=0, parts=0, exact=False, browser=False, write=False):
     return readers + int(write) + 2 * parts + (1 if exact else 2) + int(bool(browser))
 
 
+ATTACHED_DRAFT_LIMIT = 300
+
+
 def worker_limit(deadline):
     return 600.0 if deadline else 300.0
 
@@ -202,14 +205,24 @@ def document_service(document):
 
 
 def workload(
-    *, parts=0, readers=0, profile, exact=False, browser=False, write=False, reader_roles=None
+    *,
+    parts=0,
+    readers=0,
+    profile,
+    exact=False,
+    browser=False,
+    write=False,
+    reader_roles=None,
+    reader_dependencies=None,
 ):
-    """Price one reviewed answer, including a conservative serial reader chain."""
+    """Use the assigned digest dependencies or fall back to a serial reader chain."""
     steps = []
     prior = ()
     for index in range(readers):
         label = f"read-{index}"
         role = reader_roles[index] if reader_roles else "read"
+        if reader_dependencies:
+            prior = tuple(f"read-{child}" for child in reader_dependencies[index])
         steps.append(Step(label, profile[role], prior))
         prior = (label,)
     for index in range(parts):
@@ -333,20 +346,36 @@ def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
     limit = float("inf") if seconds is None else seconds
     reserved = sum(max(0, min(limit, b) - a) for _, a, b in busy)
     lower = max(max(tail.values()), (sum(s.seconds for s in steps) + reserved) / slots)
-    if len(order) > 32 and not busy:
-        # Linear in graph size for a long reader chain. No speculative
-        # backtracking on a large graph, even after a greedy miss.
+    if len(order) > 32:
+        # Append only. Do not revisit all previous reader placements on
+        # every step of a wide tree, even with an earlier job on the service.
         placed = {}
         lanes = [[] for _ in calendar]
+        cursor = [0] * slots
+
+        def opening(i, release, duration):
+            line = lanes[i]
+            t = max(release, line[-1][1] if line else 0)
+            j = cursor[i]
+            while j < len(calendar[i]):
+                start, end, _ = calendar[i][j]
+                if t + duration <= start:
+                    break
+                t = max(t, end)
+                j += 1
+            return t, i, j
+
         for name in order:
             step = ops[name]
             release = max((placed[d][2] for d in step.after), default=0)
-            start, lane = min(
-                (max(release, line[-1][1] if line else 0), i) for i, line in enumerate(lanes)
-            )
+            start, lane, j = min(opening(i, release, step.seconds) for i in range(slots))
             end = start + step.seconds
             placed[name] = (lane, start, end)
+            lanes[lane].extend(calendar[lane][cursor[lane] : j])
+            cursor[lane] = j
             lanes[lane].append((start, end, name))
+        for i in range(slots):
+            lanes[i].extend(calendar[i][cursor[i] :])
         return _result(
             max(x[2] for x in placed.values()),
             placed,
@@ -357,13 +386,18 @@ def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
             limit,
             lower,
         )
-    # Long document chains use the serial bound instead of factorial search.
-    if slots == 1 or len(order) > 32:
+    if slots == 1:
         search = 1
     best = None
     pending = [()]
+    # On trees the release-based order can run a merge ahead of leaves
+    # still needed for a parallel merge. Try a work-conserving placement
+    # as one candidate, using the same search budget and calendar.
+    try_early = search > 1 and any(len(step.after) > 1 for step in steps)
     while pending and search:
-        choices = pending.pop()
+        early = try_early
+        try_early = False
+        choices = () if early else pending.pop()
         search -= 1
         lanes = [line.copy() for line in calendar]
         placed = {}
@@ -381,13 +415,16 @@ def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
                             break
                         t = max(t, end)
                     options.append((-(release + tail[k]), release, k, t, lane))
-            options.sort()
+            if early:
+                options.sort(key=lambda x: (x[3], -tail[x[2]], x[2], x[4]))
+            else:
+                options.sort()
             idx = len(placed)
             if idx < len(choices):
                 pick = choices[idx]
             else:
                 pick = 0
-                if search:
+                if search and not early:
                     for i in reversed(range(1, min(len(options), search + 1))):
                         pending.append(path + (i,))
             path += (pick,)
@@ -400,7 +437,7 @@ def schedule(steps, slots=1, seconds=None, *, busy=(), search=64):
         finish = max(x[2] for x in placed.values())
         if best is None or finish < best[0]:
             best = finish, placed, lanes
-        if finish <= limit or lower > limit:
+        if not early and (best[0] <= limit or lower > limit):
             break
     return _result(*best, successors, ops, seconds, limit, lower)
 
