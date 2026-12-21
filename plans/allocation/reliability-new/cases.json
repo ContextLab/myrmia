@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "title": "Library app changelog",
+    "prompt": "Turn these two release notes into a short changelog for library patrons. Use one bullet per change. Leave out staff logins and receipt printing.",
+    "files": {
+      "catalog.txt": "Readers can now filter search results by pickup branch.\nStaff logins now support security keys.\nFixed a bug that hid the last page of saved titles.\n",
+      "checkout.txt": "Receipt printing now uses larger type.\nThe loans screen now shows the exact time an e-book is due.\n"
+    },
+    "rubric": "Require three distinct bullets in any order. Cover filtering search results by pickup branch, the fix that makes the last page of saved titles visible, and the exact due time for e-books on the loans screen. Allow paraphrases and an optional heading. Fail for any mention of staff logins, security keys, receipts or printing, or any unsupported change."
+  },
+  {
+    "id": 2,
+    "title": "Framing bill",
+    "prompt": "I'm ordering 7 oak frames at $24 each and 5 metal frames at $18 each. The shop charges an extra $3 hanging fee for every frame, then takes $20 off the whole order. What's my total in dollars before tax? Reply with just the plain number.",
+    "files": {},
+    "rubric": "After trimming surrounding whitespace, require 274. Accept the same plain number with trailing decimal zeros, such as 274.00. Reject currency symbols, units, explanations or formatting. Frames cost 7 × 24 + 5 × 18 = 258. Fees add 12 × 3 = 36. Subtract 20 once to get 274."
+  },
+  {
+    "id": 3,
+    "title": "Print studio paper balance",
+    "prompt": "How many sheets will each team have left after all its booked sessions? Each team uses its own paper. Use the supply list and the studio calendar to make a Markdown table with columns Team, Available, Per Session, Remaining. Give one row per team and use sheet counts in the numeric columns.",
+    "files": {
+      "supplies.csv": "team,available_sheets,sheets_per_session\nCedar,145,18\nWillow,118,21\n",
+      "bookings.csv": "day,start,team\nTuesday,09:00,Cedar\nTuesday,13:00,Willow\nWednesday,10:00,Cedar\nThursday,11:00,Willow\nFriday,14:00,Cedar\n"
+    },
+    "rubric": "Require a Markdown table with a header, separator, and exactly two data rows. Columns must be Team, Available, Per Session, Remaining in that order. Accept either row order. Cedar must show 145, 18, 91 because 145 − 3 × 18 = 91. Willow must show 118, 21, 76 because 118 − 2 × 21 = 76. Reject contradictory totals or session counts."
+  },
+  {
+    "id": 4,
+    "title": "Volunteer handoff at the seed swap",
+    "prompt": "Write a quick handoff for the volunteer taking over the seed swap. Use three short lines labeled Pickup, Setup, and Return. The folding signs are behind the coat rack in the parish hall. Put one at the garden gate and the other beside the ramp. After the swap, bring both signs to Jo at the welcome desk.",
+    "files": {},
+    "rubric": "Require three short nonempty lines labeled Pickup, Setup and Return in that order. Pickup must locate the folding signs behind the coat rack in the parish hall. Setup must place one at the garden gate and the other beside the ramp. Return must direct both signs to Jo at the welcome desk after the swap. Accept equivalent wording, punctuation and label styling. Reject added tasks or altered locations."
+  }
+]

@@ -7,6 +7,14 @@ from playwright.sync_api import sync_playwright
 from pilot_report import ROOT, arguments, NO_REPLY
 from observe import read
 
+
+def panel_for(page, heading):
+    # A message or annotation can also mention a panel by name.
+    return page.locator("section details").filter(
+        has=page.locator("summary").filter(has_text=heading)
+    )
+
+
 OUT = ROOT.parent / arguments(__doc__).parse_args().study
 cases = read(OUT / "observations.json")["cases"]
 with sync_playwright() as tools:
@@ -50,19 +58,20 @@ with sync_playwright() as tools:
                 assert page.locator("#reply").text_content() == (
                     NO_REPLY if call["reply"] is None else call["reply"]
                 )
-                if OUT.name.startswith(("format-", "whole-")) and call["role"] == "verify":
+                if (
+                    OUT.name.startswith(("format-", "whole-", "reliability-"))
+                    and call["role"] == "verify"
+                ):
                     rec = [
                         e["data"]["approval_format"]
                         for e in r["events"]
                         if e["kind"] == "run / review_contract"
                         and e["data"]["review"] == call["attempt"]
                     ]
-                    panel = page.locator("section details").filter(has_text="Recommended format ·")
+                    panel = panel_for(page, "Recommended format ·")
                     assert [json.loads(t) for t in panel.locator("pre").all_text_contents()] == rec
-                    if OUT.name.startswith("whole-"):
-                        panel = page.locator("section details").filter(
-                            has_text="Whole answer rules"
-                        )
+                    if OUT.name.startswith(("whole-", "reliability-")):
+                        panel = panel_for(page, "Whole answer rules")
                         assert [
                             json.loads(t) for t in panel.locator("pre").all_text_contents()
                         ] == [
@@ -71,17 +80,26 @@ with sync_playwright() as tools:
                             if e["kind"] == "run / review_contract"
                             and e["data"]["review"] == call["attempt"]
                         ]
+                    if OUT.name.startswith("reliability-"):
+                        panel = panel_for(page, "Required format corrections by review number")
+                        assert [
+                            json.loads(t) for t in panel.locator("pre").all_text_contents()
+                        ] == [
+                            e["data"]["required_fixes"]
+                            for e in r["events"]
+                            if e["kind"] == "run / review_contract"
+                            and e["data"]["review"] == call["attempt"]
+                            and "required_fixes" in e["data"]
+                        ]
                 if call.get("check"):
-                    d = page.locator("section details").filter(has_text="Recorded decision ·").first
+                    d = panel_for(page, "Recorded decision ·").first
                     assert json.loads(d.locator("pre").text_content()) == call["check"]
                     locations = [
                         e["data"]
                         for e in r["events"]
                         if e["kind"] == "review_links" and e["data"]["review"] == call["attempt"]
                     ]
-                    panel = page.locator("section details").filter(
-                        has_text="Recorded evidence locations"
-                    )
+                    panel = panel_for(page, "Recorded evidence locations")
                     assert [
                         json.loads(t) for t in panel.locator("pre").all_text_contents()
                     ] == locations

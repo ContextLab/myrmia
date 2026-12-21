@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "title": "Studio clay supplies",
+    "prompt": "Each pottery team has its own supply of clay. Can you use the two booking notes to show how many blocks each team will have left after all its booked sessions? Give me just a Markdown table with the columns Team, Available, Per Session, Remaining. Use plain integers for the amounts.",
+    "files": {
+      "willow.txt": "Team Willow has 36 blocks of clay available. Team Willow has booked 4 sessions. Team Willow will use 9 blocks of clay per session.",
+      "cedar.txt": "Team Cedar has 40 blocks of clay available. Team Cedar has booked 5 sessions. Team Cedar will use 8 blocks of clay per session."
+    },
+    "rubric": "Return only a Markdown table with headers Team, Available, Per Session, Remaining in that order. Include Willow with 36, 9, 0 and Cedar with 40, 8, 0. Either row order is fine. Use plain integers and show both zeros explicitly."
+  },
+  {
+    "id": 2,
+    "title": "Ferry group fare",
+    "prompt": "I’m buying 8 ferry tickets at $15 each. Our group discount takes $3 off each ticket. What’s the total in dollars after the discount? Return just the number.",
+    "files": {},
+    "rubric": "Return only 96. Each ticket costs $12 after the discount, and the discount applies to all 8 tickets."
+  },
+  {
+    "id": 3,
+    "title": "Photo print discount",
+    "prompt": "I’m ordering three framed prints at $40 each. The shop’s email says “Take $10 off framed prints,” but I can’t tell whether that’s per print or once per order. Shipping is $8 for the whole order, and there’s no tax. Give me the two delivered totals labeled “Per print” and “Per order.” Please don’t recommend either interpretation.",
+    "files": {},
+    "rubric": "Per print is $98 (3 × $30 + $8). Per order is $118 (3 × $40 − $10 + $8). Both totals must be labeled correctly. Do not favor either interpretation."
+  },
+  {
+    "id": 4,
+    "title": "Dog sitter handoff",
+    "prompt": "I’m texting our dog sitter an update. Compare my old and new notes and list only the feeding and walking instructions that changed, with the old and new details for each. Leave out anything about keys, bedtime, or routines that stayed the same.",
+    "files": {
+      "old.txt": "Pip gets half a cup of kibble at breakfast and one cup at dinner. Take her for a 20-minute walk after breakfast and a 10-minute walk before dinner. The spare key is under the planter. Bedtime is 9 pm.",
+      "new.txt": "The spare key is in the lockbox. Give Pip half a cup of kibble at breakfast and three quarters of a cup at dinner. Walk her for 30 minutes after breakfast and 10 minutes before dinner. Bedtime is 10 pm."
+    },
+    "rubric": "List only the dinner kibble change from 1 cup to 3/4 cup and the after-breakfast walk change from 20 to 30 minutes. Omit unchanged details, keys and bedtime."
+  }
+]

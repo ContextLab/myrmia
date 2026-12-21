@@ -36,3 +36,4 @@ include plans/allocation/result-repeat/protocol.txt plans/allocation/result-foll
 include plans/allocation/evidence-repeat/protocol.txt plans/allocation/evidence-new/protocol.txt
 include plans/allocation/format-repeat/protocol.txt plans/allocation/format-new/protocol.txt
 include plans/allocation/whole-repeat/protocol.txt plans/allocation/whole-new/protocol.txt
+include plans/allocation/reliability-repeat/protocol.txt plans/allocation/reliability-new/protocol.txt

@@ -230,6 +230,12 @@ class RecordedChecks(LinkedChat):
     def test_current_evidence_new(self):
         self.check_current("evidence-new")
 
+    def test_reliability_repeat(self):
+        self.check_verdict_study("reliability-repeat")
+
+    def test_reliability_new(self):
+        self.check_verdict_study("reliability-new")
+
     def test_whole_repeat(self):
         with patch("myrmia.final_text.CURRENT", 6):
             self.check_verdict_study("whole-repeat")

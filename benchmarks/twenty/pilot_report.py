@@ -25,6 +25,8 @@ STUDIES = {
     "format-new": "e65d7d254ac1594f34318792c5c837d7d98fca45e5f810fc38168fd6f7a62874",
     "whole-repeat": "bf03f9996ccf0786b2d01478c572c21ea98d38d6ae1cdbe05d0e534ee0c098e1",
     "whole-new": "96ea86ae8353ef8d883032e52effd0003549facf701e2a851e72270244ac7521",
+    "reliability-repeat": "52a4eaaa132657c93809f0e44685a344ba02ac67abcb41fedfe39cfe4b368907",
+    "reliability-new": "065791b45a1032081cd08c1ccdd1a6ec56c6f9b07064327a69582d6e8046776e",
 }
 
 
@@ -62,12 +64,14 @@ def page(data, out):
         "format-new": "One approval format · new requests",
         "whole-repeat": "Whole-answer review · repeated requests",
         "whole-new": "Whole-answer review · new requests",
+        "reliability-repeat": "Verification reliability · repeated requests",
+        "reliability-new": "Verification reliability · new requests",
     }
     if label := labels.get(out.name):
         template = template.replace("VERIFICATION PILOT", label.upper()).replace(
             "Four verification trials", label
         )
-    if out.name.startswith(("evidence-", "format-", "whole-")):
+    if out.name.startswith(("evidence-", "format-", "whole-", "reliability-")):
         marker = " if(call.prior)"
         template = template.replace(
             marker,
@@ -78,7 +82,7 @@ def page(data, out):
 """
             + marker,
         )
-    if out.name.startswith(("format-", "whole-")):
+    if out.name.startswith(("format-", "whole-", "reliability-")):
         marker = " if(call.prior)"
         template = template.replace(
             marker,
@@ -89,11 +93,18 @@ def page(data, out):
 """
             + marker,
         )
-    if out.name.startswith("whole-"):
+    if out.name.startswith(("whole-", "reliability-")):
         marker = "  if(rule?.data.approval_format)"
         template = template.replace(
             marker,
             "  if(rule?.data.answer_checks)fold(panel,'Whole answer rules',rule.data.answer_checks);\n"
+            + marker,
+        )
+    if out.name.startswith("reliability-"):
+        marker = "  if(rule?.data.approval_format)"
+        template = template.replace(
+            marker,
+            "  if(rule?.data.required_fixes)fold(panel,'Required format corrections by review number',rule.data.required_fixes);\n"
             + marker,
         )
     if any(name == out.name for name, _ in TIMEOUTS):
@@ -135,7 +146,9 @@ def audit(out):
         assert digest(HERE / f) == hashes[f]
     assert digest(out / "protocol.txt") == hashes["protocol.md"]
     assert digest(out / "cases.json") == hashes["cases.json"]
-    if out.name.startswith(("linked-", "verdict-", "result-", "evidence-", "format-", "whole-")):
+    if out.name.startswith(
+        ("linked-", "verdict-", "result-", "evidence-", "format-", "whole-", "reliability-")
+    ):
         assert hashes["cases.json"] in (out / "protocol.txt").read_text(encoding="utf-8")
         if out.name == "evidence-repeat":
             original = [
@@ -161,11 +174,19 @@ def audit(out):
             assert read(out / "cases.json") == [
                 dict(case, id=i) for i, case in enumerate(repeats, 1)
             ]
+        elif out.name == "reliability-repeat":
+            repeats = (
+                read(out.parent / "whole-repeat/cases.json")[2:]
+                + read(out.parent / "whole-new/cases.json")[:2]
+            )
+            assert read(out / "cases.json") == [
+                dict(case, id=i) for i, case in enumerate(repeats, 1)
+            ]
         elif out.name.endswith("-repeat"):
             assert digest(out.parent / "support-results/cases.json") == hashes["cases.json"]
         if out.name == "result-followup":
             assert digest(out.parent / "verdict-fresh/cases.json") == hashes["cases.json"]
-    if out.name.startswith(("result-", "evidence-", "format-", "whole-")):
+    if out.name.startswith(("result-", "evidence-", "format-", "whole-", "reliability-")):
         earliest = read(out.parent / (out.name.partition("-")[0] + "-repeat") / "freeze.json")
         assert freeze["builds"] == earliest["builds"]
         assert freeze["installed_sources"] == earliest["installed_sources"]
