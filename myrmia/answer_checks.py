@@ -196,7 +196,7 @@ def instruction(rules, *, checking=False, repair=False):
     if rules.get("scope"):
         prompt += _SCOPE
         if checking:
-            if policy and policy["version"] == 5:
+            if policy and policy["version"] in (5, 6):
                 return prompt  # One combined example is fitted with the review contract.
             if policy and policy["version"] == 4 and shape not in ("number", "integer"):
                 start = "" if repair else "PASS "
@@ -585,6 +585,26 @@ def resolution(rule, session, task, review, text, *, ordinary_answer, links=None
     return approval, None
 
 
+def failure_problem(text):
+    """Check directives outside quoted feedback. Keep quote markers for records."""
+    raw = re.sub(
+        r'"(?:[^"\\]|\\.)*"|“[^”]*”|‘[^’]*’|\x60[^\x60]*\x60' r"|(?<!\w)'[^'\n]+'(?!\w)",
+        '"excerpt"',
+        text.strip(),
+    )
+    if problem := _verdict_problem(raw, {"version": 4}, ""):
+        return problem
+    feedback = re.sub(r"(?i)^FAIL[:\s]*", "", raw)
+    if re.search(
+        r'\bEXCEPTION\s*(?::\s*)?["\[]|(?im:^\s*EXCEPTION\s*(?:$|:|"|\[))'
+        r'|(?i:\bPASS\s+(?:EXCEPTION|BASIS|CASES)\b|\bpass\s*(?::\s*)?"|\bFAIL:)'
+        r"|\b(?:PASS|FAIL)\b",
+        feedback,
+    ):
+        return "Mixed verdict. Give a failure or an approval, never both."
+    return None
+
+
 def _verdict_problem(reply, rules, goal):
     """Catch protocol conflicts before the legacy permissive FAIL parser."""
     lines = reply.strip().splitlines()
@@ -622,7 +642,7 @@ def _verdict_problem(reply, rules, goal):
                 "numbered dispositions with no blank lines."
             )
         if (
-            rules.get("delivery", {}).get("version") in (3, 4, 5)
+            rules.get("delivery", {}).get("version") in (3, 4, 5, 6)
             and len(lines) > 1
             and lines[1].startswith(("BASIS ", "CASES "))
         ):
@@ -729,9 +749,14 @@ def _judge(rules, session, task, review, body, text, verdict, *, repair, links=N
         return None, "Unclear approval. Quote the answer after PASS."
     if passed is True and rules["scope"] and origin is None:
         return None, "Unclear approval. Missing evidence for quantity scope."
+    if passed and origin:
+        reason = text.strip()
+    return check_shape(rules, body, (passed, reason))
+
+
+def check_shape(rules, body, result):
+    passed, reason = result
     if passed is not None and (shape := rules["shape"]) and not conforms(shape, body):
         fix = f"The whole answer must be {_LABEL[shape]}. Check all text and formatting."
         return False, (f"{reason}\n{fix}" if not passed else "FAIL " + fix)
-    if passed and origin:
-        return True, text.strip()
     return passed, reason

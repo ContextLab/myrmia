@@ -2024,7 +2024,7 @@ class Controller:
         bound = None
         if rules.get("scope") or "delivery" in rules:
             example = ""
-            if rules.get("delivery", {}).get("version") == 5:
+            if rules.get("delivery", {}).get("version") in (5, 6):
                 bound = review_history.bind(
                     original, task, attempt_id, rules, bodies, originals=originals
                 )

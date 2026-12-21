@@ -147,7 +147,8 @@ class FinalText(LinkedChat):
             source = [("goal", "Write a summary in 25 words or fewer. Include " + tail)]
             self.assertEqual(final_text.policy(source, version=1), dict(version=1, max_words=25))
             self.assertEqual(final_text.policy(source, version=2), dict(version=2))
-            self.assertEqual(final_text.policy(source), dict(version=5))
+            self.assertEqual(final_text.policy(source), dict(version=6))
+            self.assertEqual(final_text.policy(source, version=5), dict(version=5))
             self.assertEqual(final_text.policy(source, version=4), dict(version=4))
             self.assertEqual(final_text.policy(source, version=3), dict(version=3))
 
@@ -205,7 +206,7 @@ class FinalText(LinkedChat):
             run = self.job(
                 CAP,
                 'MYRMIA {"read":0,"offset":6800}',
-                "prior draft",
+                "prior draft " * 5,
                 "FAIL clarify the number",
                 "now fixed",
                 'MYRMIA {"read":0,"offset":9500}',

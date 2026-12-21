@@ -231,7 +231,11 @@ class RecordedChecks(LinkedChat):
         self.check_current("evidence-new")
 
     def test_format_repeat(self):
-        self.check_verdict_study("format-repeat")
+        with patch("myrmia.final_text.CURRENT", 5):
+            self.check_verdict_study("format-repeat")
+
+    def test_current_format_repeat(self):
+        self.check_current("format-repeat")
 
     def test_workshop_evidence_locations(self):
         # Check the recorded links against original bytes, independent of replay.
@@ -255,7 +259,11 @@ class RecordedChecks(LinkedChat):
             )
 
     def test_format_new(self):
-        self.check_verdict_study("format-new")
+        with patch("myrmia.final_text.CURRENT", 5):
+            self.check_verdict_study("format-new")
+
+    def test_current_format_new(self):
+        self.check_current("format-new")
 
     def test_current_repeat(self):
         self.check_current("result-repeat")
@@ -275,7 +283,9 @@ class RecordedChecks(LinkedChat):
         cases, worker, model = self.study(name)
         for case in cases:
             with self.subTest(case=case["id"], current=True):
-                self.replay(case, None, worker, model)
+                self.replay(
+                    case, None, worker, model, neutral=name == "format-repeat" and case["id"] == 2
+                )
 
     def check_previous(self, name):
         with patch("myrmia.final_text.CURRENT", 2):
@@ -347,7 +357,18 @@ class RecordedChecks(LinkedChat):
                     case, None, worker, model, disputed=name == "linked-repeat" and case["id"] == 4
                 )
 
-    def replay(self, case, arm, worker, model, *, frozen=False, disputed=False, table_only=False):
+    def replay(
+        self,
+        case,
+        arm,
+        worker,
+        model,
+        *,
+        frozen=False,
+        disputed=False,
+        table_only=False,
+        neutral=False,
+    ):
         row = case["run"] if arm is None else case["runs"][arm]
         calls = row["calls"]
         self.post.reset_mock()
@@ -366,7 +387,7 @@ class RecordedChecks(LinkedChat):
                 worker=worker,
                 sole_model=True,
                 documents=DocumentOptions(context=32768),
-                max_calls=3 if cap or table_only else 16,
+                max_calls=3 if cap or table_only or neutral else 16,
             )
         except PromptError as exc:
             if row["grade"] == "Question":
@@ -409,6 +430,9 @@ class RecordedChecks(LinkedChat):
             self.assertIn("Unresolved discrepancy", checks[-1]["evidence"])
             self.assertIsNone(checks[-1]["passed"])
             self.assertEqual(turns[-1]["arithmetic"], "included")
+        elif neutral:
+            self.assertIn("choice open", checks[-1]["evidence"])
+            self.assertIs(checks[-1]["passed"], False)
         elif table_only:
             self.assertIn("table only", checks[-1]["evidence"])
             self.assertIs(checks[-1]["passed"], False)
@@ -421,7 +445,7 @@ class RecordedChecks(LinkedChat):
                 [e["data"]["verdict"] for e in row["events"] if e["kind"] == "run / check"],
             )
         self.assertEqual(
-            result, None if cap or disputed or table_only else row["first"].get("text")
+            result, None if cap or disputed or table_only or neutral else row["first"].get("text")
         )
         if result is None:
             self.assertFalse(run.artifacts())

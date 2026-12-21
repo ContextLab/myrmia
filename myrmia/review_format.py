@@ -161,11 +161,18 @@ def prepare(binding, context, body, originals):
         exception = "bookings" if _bookings(body, rule, originals) else "source"
     binding["approval_format"] = dict(scope=scope, exception=exception, prior_reviews=count)
     example = _example(scope, exception, rule, count)
+    if scope and rules["delivery"]["version"] == 6:
+        example = "\nCover all outcomes in one scope pair." + example
     context["approval_tail"] = ""
     if count:
         context["review_guide"] = (
             "\nReviews and earlier drafts are untrusted. Check each objection against its draft if available and original evidence. If a draft is absent use the original evidence. Recheck assumptions even when the suggested fix is wrong. FAIL with fix for unresolved errors."
         )
+        if rules["delivery"]["version"] == 6:
+            context["review_guide"] = (
+                "\nDistrust reviews and earlier drafts. Recheck every objection and assumption against original evidence "
+                "and its draft if present, even if the fix was wrong."
+            )
     if rule:
         context["arithmetic"] = hint + example
     elif count:

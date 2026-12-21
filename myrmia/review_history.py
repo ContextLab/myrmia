@@ -98,7 +98,7 @@ def bind(session, task, review, rules, body, *, originals=()):
         binding["answer_sha256"] = fingerprint(body)
         if items:
             context["prior_drafts"] = list(_earlier(session, items, contracts))
-    if rules.get("delivery", {}).get("version") == 5:
+    if rules.get("delivery", {}).get("version") in (5, 6):
         review_format.prepare(binding, context, body, originals)
     elif "delivery" in rules and (
         requirement := table_checks.requirement(
@@ -217,7 +217,7 @@ def settle(session, task, review, body, text, verdict):
         if (
             not isinstance(policy, dict)
             or type(policy.get("version")) is not int
-            or policy["version"] not in (1, 2, 3, 4, 5)
+            or policy["version"] not in (1, 2, 3, 4, 5, 6)
         ):
             return None, "Unknown delivery rule. Review again."
         if policy != final_text.policy(
@@ -240,19 +240,25 @@ def settle(session, task, review, body, text, verdict):
 
     approval = text
     version = rules.get("delivery", {}).get("version")
-    current = version in (3, 4, 5)
-    links = [] if version in (4, 5) else None
+    current = version in (3, 4, 5, 6)
+    links = [] if version in (4, 5, 6) else None
     if current:
         expected = table_checks.finding(body, modern=True)
         if contract.get("resolution") != (expected[1] if expected else None):
             return None, "Unknown resolution rule or changed discrepancy. Review again."
+        # Validate one failure once, before any of the legacy approval paths.
+        if version == 6 and re.match(r"(?i)^FAIL", (text or "").strip()):
+            if problem := answer_checks.failure_problem(text):
+                return None, problem
+            return answer_checks.check_shape(rules, body, verdict(text))
         if not items:
             approval, problem = review_records.approval(
                 text,
                 scoped=rules["scope"],
                 disputed=bool(expected),
                 cases=rules.get("shape") not in ("number", "integer"),
-                schedules=version in (4, 5) and bool(expected and "separate_maxima" in expected[1]),
+                schedules=version in (4, 5, 6)
+                and bool(expected and "separate_maxima" in expected[1]),
             )
             if problem:
                 return None, problem

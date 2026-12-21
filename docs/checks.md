@@ -24,7 +24,9 @@ This helper looks for one pipe-delimited table with matching English headings an
 
 ### Which approval example does the reviewer see?
 
-For linked text answers, delivery version 5 combines the applicable requirements into one example. The checker still has to reject errors and unsupported choices. It must supply the actual quotes and explanations. Only the instructions changed. Earlier valid evidence forms remain valid even when the example shows a different form.
+For linked text answers, delivery version 6 asks for one verdict on the entire answer. The checker should compare every requirement, including exclusions, formatting and advice in the last sentence, with what you actually asked for. It should report all problems in one failure or approve once. A repair approval must still address every earlier objection. A mixed or duplicate verdict can stop the run without a repair. The example combines the applicable evidence requirements as in version 5. The checker supplies its own quotes and explanations. Earlier valid evidence forms remain valid.
+
+If you end your request with “Leave the choice open.” or “Do not recommend either option.”, look for `neutral` under `answer_checks.delivery` in the review contract. After an approval, Myrmia checks the full answer for a few direct recommendations like “Choose option A.” or “Budget for the higher figure.” A match can trigger a repair even if the reviewer quoted a correct passage elsewhere. The recorded model reply stays intact. The `check` event explains the decision. Extra guidance, ambiguous instructions and many phrasings leave this judgment to the reviewer. The model can miss an omission, implicit preference or unsupported claim.
 
 * Without a discrepancy or scope check, the first example is a plain approval with one answer quote.
 * For quantity scope the example uses BASIS unless the answer offers a recognizable pair of alternatives. CASES examples request either complete table rows or distinct labeled excerpts in prose. A single number always needs BASIS when scope applies.

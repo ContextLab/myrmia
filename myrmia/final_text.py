@@ -2,6 +2,8 @@
 
 import re
 
+from . import neutrality
+
 # A small positive grammar for a whole response. A cap on a section, a quoted
 # example or a second deliverable is for the model to interpret.
 _CAP = re.compile(
@@ -33,7 +35,7 @@ _MULTIPLE = re.compile(
 )
 
 
-CURRENT = 5
+CURRENT = 6
 _TABLE_END = re.compile(
     r"(?:^|[.!?]\s+)(?:please )?(?:(?:give|return|provide|output) )?"
     r"(?:just|only) (?:the|a) (?:markdown )?table(?:,? please)?[.!]?$",
@@ -73,8 +75,10 @@ def policy(sources, *, version=None):
         version = CURRENT
     result = {"version": version}
     if len(sources) == 1 and sources[0][0] == "goal":
-        if version in (3, 4, 5) and _table_only(sources[0][1].strip()):
+        if version in (3, 4, 5, 6) and _table_only(sources[0][1].strip()):
             result["table_only"] = True
+        if version == 6 and neutrality.requested(sources[0][1]):
+            result["neutral"] = True
         match = _CAP.fullmatch(sources[0][1].strip())
         if match:
             details = match["details"] or ""
@@ -88,8 +92,34 @@ def sections(sources, body):
     return f"{sources}\nCURRENT ANSWER:\n{body}\nEND ANSWER"
 
 
+def _whole(policy, repair, *, compact=False):
+    approval = "one block" if repair else "one line"
+    rule = "Do not favor either option, even implicitly. " if policy.get("neutral") else ""
+    if compact:
+        return (
+            "\nOne verdict. Check all requests, prohibitions, choices, format, final advice, "
+            "each alternative, units and shared totals per group. Respect permissions. "
+            + rule
+            + "Unsupported choice even with alternatives? FAIL ASSUMPTION with rule, outcomes, errors. "
+            f"Else FAIL all fixes or approve in {approval}. Keep Markdown. "
+        )
+    return (
+        "\nOne verdict for the whole answer, never per part. Check every request, prohibition, format, heading and final advice. "
+        "Require choices and reasons only as requested. "
+        + rule
+        + "Recompute each alternative and dependent steps vs shared totals per group using source units. "
+        "Can rival readings change the required result? Respect permission to assume. Only allow viable readings. "
+        "No default guesses. Conflicts do not authorize both. "
+        "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes and other errors. "
+        f"Any error or omission anywhere? FAIL with all fixes. Otherwise approve in {approval}. "
+        "\nFor answer quotes copy one continuous excerpt from CURRENT ANSWER only. Keep Markdown. One line per record."
+    )
+
+
 def instruction(policy, *, checking, scoped, repair):
-    if checking:
+    if checking and policy.get("version") == 6:
+        text = _whole(policy, repair)
+    elif checking:
         text = (
             "\nRecompute headline, steps, constraints and each alternative. Check dependent values against shared totals per group using source units. "
             "Can rival readings change the required result? No default guesses. "
@@ -101,7 +131,7 @@ def instruction(policy, *, checking, scoped, repair):
         if repair and not scoped:
             text += " Compare earlier drafts if present. Mark corrections FIXED."
         text += "\nFor answer quotes copy one continuous short excerpt from CURRENT ANSWER only. Keep Markdown. One line per record. Escape newlines as \\n in JSON."
-        if not scoped and not repair and policy.get("version") != 5:
+        if not scoped and not repair and policy.get("version") not in (5, 6):
             text += ' PASS "exact excerpt" (JSON string). Stop at closing quote. No wrappers, objects or commentary.'
     else:
         text = (
@@ -128,7 +158,15 @@ def compact_review(policy, repair, *, disputed=False):
         "\nCheck headline, steps, units, constraints and each alternative. Check dependent values against shared totals per group. Respect rules and permissions. "
         "Unsupported choice even with alternatives? FAIL ASSUMPTION with missing rule, outcomes and errors. "
     )
-    if repair:
+    if policy.get("version") == 6:
+        text = _whole(policy, repair, compact=True)
+        if repair:
+            text += "Keep checking all constraints even when earlier objections are fixed. "
+        if repair or disputed:
+            text += "Quote CURRENT ANSWER exactly. One line per record."
+        else:
+            text += 'PASS "exact excerpt" (JSON string) from CURRENT ANSWER only.'
+    elif repair:
         text += "Compare earlier drafts. Keep Markdown. Exact quotes. One line per record."
     elif disputed:
         text += "FAIL with fix for errors. Keep Markdown. One line per record."
@@ -145,6 +183,11 @@ def compact_review(policy, repair, *, disputed=False):
 
 
 def enforce(policy, body, result):
+    if result[0] is True and policy.get("neutral") and neutrality.favors_choice(body):
+        return (
+            False,
+            "FAIL Remove advice favoring one option. Leave the choice open.",
+        )
     if result[0] is True and policy.get("table_only") and _outside_table(body):
         return False, "FAIL Give the Markdown table only. Remove text outside the table."
     if result[0] is True and (limit := policy.get("max_words")):
