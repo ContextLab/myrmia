@@ -1,0 +1,29 @@
+# Local allocation study
+
+Use the [predeclared protocol](../../plans/allocation/next-phase.md) and [results](../../plans/allocation/spending/README.md). Keep the original `.benchmarks/spending` private. A new experiment needs a separate empty working directory. Never resume into a populated capture path.
+
+* `machines.py` and `study.py` capture host identity, freeze the author packets, start a fresh single-slot server for each assignment and call the ordinary Client. The archived scripts in the private directory retain their original hashes. The repository copies have been formatted for readability and add a disk guard before loading. They require the frozen binaries to reproduce the configuration. The original server was replaced during this study.
+* `checkers.py` uses the repository's historical replay helpers to build isolated checker inputs. Only the checker is called live. These are diagnostic copies of earlier replies.
+* `controls.py` exercises the direct loop and ordinary project access on disjoint fixtures. `qasper.py` exposes one question and the complete supplied text to each arm. `verify_papers.py` uses the pinned native evaluator on development copies only. No validation answers enter the model loop. The repository launcher now stops after the controls regardless of retrieval success because the frozen temperature and output settings differ. The original access check also failed.
+* `audit.py` checks submissions and can prepare blinded packets. `report.py` and `run.html` build a private, offline walkthrough. `browser.py` verifies the displayed messages, downloaded records and outcomes with Playwright.
+
+## Recheck the evidence locally
+
+From the checkout with Python 3.12 and the original local captures, run the following. Report generation reads the captures and refreshes only the derived HTML. Use the project's browser environment for the last command.
+
+```sh
+export PYTHONPATH="$PWD"
+cd .benchmarks/spending
+python3.12 ../../benchmarks/spending/audit.py
+python3.12 ../../benchmarks/spending/summarize.py > /tmp/myrmia-observations.json
+python3.12 ../../benchmarks/spending/pressure.py > /tmp/myrmia-pressure.json
+python3.12 ../../benchmarks/spending/diagnose.py > /tmp/myrmia-checkers.json
+python3.12 ../../benchmarks/spending/report.py
+python3.12 ../../benchmarks/spending/browser.py
+```
+
+## Reproduction requirements
+
+For a separately budgeted run, copy the scripts, rules and direct prompt into a new private working directory. Archive the baseline under `base/` with `myrmia` and `benchmarks/twenty`, and the tested product under `candidate/myrmia`. Keep the repository root on the module search path after the baseline for replay tests. Provide the approved plan as `next-phase.md`, the two independent manifests as `text.json` and `project.json`, and the verified v0.3 archive as `qasper.tgz`. Extract the two source files locally. Check the evaluator commit, license and script hashes against the sample manifest before loading any downloaded code. Preserve that revision's GitHub commit response as `evaluator-version.json` and the license as `eval-license`.
+
+The launcher targets the recorded local Ollama installation and LM Studio GGUF file. Verify local paths, identities, actual free space and the available time before starting. Run `python3.12 machines.py`, `python3.12 study.py freeze`, then `python3.12 study.py baseline`. Check the first windows and receipt coverage. Only after the implementation gates and a per-window identity check against the original hashes, use `python3.12 study.py paired`. Run checker and access diagnostics separately with `python3.12 checkers.py` and `python3.12 controls.py`. Never run two servers together. Keep unmatched, blocked or invalidated runs in the record. A frozen sample can be used for regression only.

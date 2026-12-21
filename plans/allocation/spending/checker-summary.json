@@ -1,0 +1,338 @@
+[
+  {
+    "arm": "small-0-current",
+    "case": "whole-new/1",
+    "grade": "unusable",
+    "verdict": "operation instead of verdict",
+    "elapsed": 6.891367207979783,
+    "load": 5.556478000013158,
+    "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 442,
+      "total_tokens": 451,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "9de73a6b35dd630eba5c28be6720886878f564a0278d517130caf53f86aeddfd",
+    "outcome_hash": "5fc75d21b43fbe7c7470770742e087b8824908227f5ce73220dbcacd2285e426"
+  },
+  {
+    "arm": "small-0-extra",
+    "case": "whole-new/1",
+    "grade": "unusable",
+    "verdict": "operation instead of verdict",
+    "elapsed": 7.793221208034083,
+    "load": 3.0250328748952597,
+    "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 473,
+      "total_tokens": 482,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "397818614175628c0a7a59305dbb5d55415aac4446916182862aa1f805888c9b",
+    "outcome_hash": "74d3e968b1107f44cf2c9ca4517ae1f476e20d9a39b74749cbad6f58619eb116"
+  },
+  {
+    "arm": "small-1-extra",
+    "case": "reliability-new/1",
+    "grade": "unusable",
+    "verdict": "NO VERDICT",
+    "elapsed": 13.574470499996096,
+    "load": 3.0245130830444396,
+    "usage": {
+      "completion_tokens": 24,
+      "prompt_tokens": 729,
+      "total_tokens": 753,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "9a88087522574e50b44d2339bc6ea861c31210a66957e2ed18abf280602526e7",
+    "outcome_hash": "bd820c0e39dd43973efee99ceba8a71a734e885547af271a7d81b3df5705bd5c"
+  },
+  {
+    "arm": "small-1-current",
+    "case": "reliability-new/1",
+    "grade": "false rejection",
+    "verdict": "FAIL",
+    "elapsed": 11.04347320809029,
+    "load": 3.534334124997258,
+    "usage": {
+      "completion_tokens": 13,
+      "prompt_tokens": 698,
+      "total_tokens": 711,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "e16a34a3a6ac6ff7ef2ee57c3e0fca2db784fdf2de713306c219b84e2fa42c37",
+    "outcome_hash": "80c10f54dbbfc2139c9b5bc56f1c5101a237390e1b27611db62e1ef9752c4688"
+  },
+  {
+    "arm": "small-2-current",
+    "case": "reliability-new/3",
+    "grade": "unusable",
+    "verdict": "NO VERDICT",
+    "elapsed": 36.690361332846805,
+    "load": 3.5480605410411954,
+    "usage": {
+      "completion_tokens": 69,
+      "prompt_tokens": 836,
+      "total_tokens": 905,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "522cd34d79a2bf404914872aef71688a556f6474b3879163b6f54d9583f2d902",
+    "outcome_hash": "d6cd6aa9c33dddefa7ee9f1958f9b7125b8134b96f17b569ef49e33bcae5f853"
+  },
+  {
+    "arm": "small-2-extra",
+    "case": "reliability-new/3",
+    "grade": "unusable",
+    "verdict": "NO VERDICT",
+    "elapsed": 23.53299570805393,
+    "load": 3.5662845419719815,
+    "usage": {
+      "completion_tokens": 44,
+      "prompt_tokens": 867,
+      "total_tokens": 911,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "034211f0e0ee54104c8fbdf6a94b64bbd7664df538da908fa1047c6d1c533b14",
+    "outcome_hash": "088167d741327982aa9e91f7ab0c2ce577e2daeb68344f6f028fcf7f6933380a"
+  },
+  {
+    "arm": "small-3-extra",
+    "case": "whole-new/3",
+    "grade": "wrong approval",
+    "verdict": "PASS",
+    "elapsed": 4.966017750091851,
+    "load": 3.0269524580799043,
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 432,
+      "total_tokens": 440,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "0088305abad9635ca1d5ad3db17896fab46958c75439f74097a65d2c2cda9aaa",
+    "outcome_hash": "b81729fa38068a31f4cf8e5a4386270f8b79c6fb455161412eb0187c07769255"
+  },
+  {
+    "arm": "small-3-current",
+    "case": "whole-new/3",
+    "grade": "wrong approval",
+    "verdict": "PASS",
+    "elapsed": 11.048236374976113,
+    "load": 4.030039208009839,
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 401,
+      "total_tokens": 409,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "ef526d3b6b8bbc940372f16b3f6b976c6d97433735c1eea031ee01f871eb9e72",
+    "outcome_hash": "8636a6c4c6f7eb652e2728cb47eede33c805f85e3600b459eaec13b1729d2a64"
+  },
+  {
+    "arm": "big-0-current",
+    "case": "whole-new/1",
+    "grade": "correct approval",
+    "verdict": "PASS",
+    "elapsed": 50.538132375106215,
+    "load": 35.29065475007519,
+    "usage": {
+      "completion_tokens": 215,
+      "prompt_tokens": 451,
+      "total_tokens": 666,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "fef1662d282fa3431b0dd511f47f79512bcf6bea9a98428bad146ab3e08f8df5",
+    "outcome_hash": "8649b91c8126589b4b391cd687ea458799641e22a1ac18ef88ffbd5892f4f042"
+  },
+  {
+    "arm": "big-0-extra",
+    "case": "whole-new/1",
+    "grade": "correct approval",
+    "verdict": "PASS",
+    "elapsed": 37.0978042089846,
+    "load": 23.6844235828612,
+    "usage": {
+      "completion_tokens": 260,
+      "prompt_tokens": 483,
+      "total_tokens": 743,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "58990cac8e12c18ef230d074aa473c396ce0bcdd2490463edba328eb3fc64376",
+    "outcome_hash": "ad0f7c23a37331cc8a7a1077ab0ad2936da296e160100861e7939c8ca577f553"
+  },
+  {
+    "arm": "big-1-extra",
+    "case": "reliability-new/1",
+    "grade": "correct approval",
+    "verdict": "PASS",
+    "elapsed": 43.51809604186565,
+    "load": 24.200340792071074,
+    "usage": {
+      "completion_tokens": 244,
+      "prompt_tokens": 742,
+      "total_tokens": 986,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "368300bc2409ace657e14db87c8f419a29a7a6ebd1f35eccc9e2b8666c5fb036",
+    "outcome_hash": "400661ce285657c1429c5bf783de034d34928904b878e3919e953aa9f01e4686"
+  },
+  {
+    "arm": "big-1-current",
+    "case": "reliability-new/1",
+    "grade": "correct approval",
+    "verdict": "PASS",
+    "elapsed": 43.06389004085213,
+    "load": 24.194322667084634,
+    "usage": {
+      "completion_tokens": 250,
+      "prompt_tokens": 710,
+      "total_tokens": 960,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "bb2c410011e5f9589b1316722dba7e22570ec52a00fe094cc8afa1cef6a69ae5",
+    "outcome_hash": "af0c3ba2070661f68f62b50bd6916d1f433d16cb50bb536140be7b9dd01356b0"
+  },
+  {
+    "arm": "big-2-current",
+    "case": "reliability-new/3",
+    "grade": "rejection",
+    "verdict": "FAIL",
+    "elapsed": 44.115474625024945,
+    "load": 22.66713908384554,
+    "usage": {
+      "completion_tokens": 524,
+      "prompt_tokens": 897,
+      "total_tokens": 1421,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "ac80662a52d22c13d5e98d9ca16eeb14b74e161ee43a738ca28684c63cd4396f",
+    "outcome_hash": "b8d00207c994555a644a005a58434fe22caa5b7f1aa48798eea4b1955f95ef2c"
+  },
+  {
+    "arm": "big-2-extra",
+    "case": "reliability-new/3",
+    "grade": "rejection",
+    "verdict": "FAIL",
+    "elapsed": 50.06986329192296,
+    "load": 23.16063304198906,
+    "usage": {
+      "completion_tokens": 559,
+      "prompt_tokens": 929,
+      "total_tokens": 1488,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "7019295a57b00f91a153908e67f0edc004408ef72f2ebb0a74753b222af4c004",
+    "outcome_hash": "ea5a0e00a3a0e6d202b6c5d933359486e0fb0854d2a4d181149c9b6886fe024f"
+  },
+  {
+    "arm": "big-3-extra",
+    "case": "whole-new/3",
+    "grade": "rejection",
+    "verdict": "FAIL",
+    "elapsed": 37.97917595785111,
+    "load": 23.193965584039688,
+    "usage": {
+      "completion_tokens": 501,
+      "prompt_tokens": 453,
+      "total_tokens": 954,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "1fc292dfeab9d18b9773a2d2b52443900f9e37c2cd2afea4d8d7a8fd7ef50cd6",
+    "outcome_hash": "6c8de5b2d81414f89943addf758db15c8cd74f9707c0b06d07c59cb19c206f8f"
+  },
+  {
+    "arm": "big-3-current",
+    "case": "whole-new/3",
+    "grade": "rejection",
+    "verdict": "FAIL",
+    "elapsed": 31.025661166990176,
+    "load": 23.161553042009473,
+    "usage": {
+      "completion_tokens": 466,
+      "prompt_tokens": 421,
+      "total_tokens": 887,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "identity": true,
+    "finish": "stop",
+    "window": 32768,
+    "input_hash": "d4ae05d7800a5c331660850e28a52855c3eaf75432c400f1f2d5494d33b9cb5f",
+    "outcome_hash": "0541653db0383fb3fb2adbe26707ce4e649df6f33b87c16769f79f7e17a50154"
+  }
+]

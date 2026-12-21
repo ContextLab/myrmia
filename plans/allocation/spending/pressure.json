@@ -1,0 +1,363 @@
+{
+  "historical": {
+    "id": "10-tram-client-fixed",
+    "arm": "candidate-strict",
+    "roles": [
+      "solve",
+      "verify"
+    ],
+    "simulation": [
+      {
+        "event": 9,
+        "phase": "proposed route, serial reader bound",
+        "minimum": 2,
+        "slots": 1,
+        "deadline_units": 2,
+        "finish": 3,
+        "status": "forecast_miss",
+        "affordable": {
+          "1": false,
+          "2": true,
+          "3": true
+        }
+      },
+      {
+        "event": 9,
+        "phase": "proposed route, serial reader bound",
+        "minimum": 2,
+        "slots": 1,
+        "deadline_units": 4,
+        "finish": 3,
+        "status": "fits",
+        "affordable": {
+          "1": false,
+          "2": true,
+          "3": true
+        }
+      },
+      {
+        "event": 9,
+        "phase": "proposed route, serial reader bound",
+        "minimum": 2,
+        "slots": 2,
+        "deadline_units": 2,
+        "finish": 3,
+        "status": "forecast_miss",
+        "affordable": {
+          "1": false,
+          "2": true,
+          "3": true
+        }
+      },
+      {
+        "event": 9,
+        "phase": "proposed route, serial reader bound",
+        "minimum": 2,
+        "slots": 2,
+        "deadline_units": 4,
+        "finish": 3,
+        "status": "fits",
+        "affordable": {
+          "1": false,
+          "2": true,
+          "3": true
+        }
+      }
+    ]
+  },
+  "assumed_tram_seconds": {
+    "solve": 75,
+    "verify": 50,
+    "save": 10
+  },
+  "tram": [
+    {
+      "slots": 1,
+      "parts": 0,
+      "status": "fits",
+      "finish": 135,
+      "latest": {
+        "owner": 329,
+        "check": 404,
+        "save": 454
+      },
+      "intervals": {
+        "owner": [
+          0,
+          0,
+          75
+        ],
+        "check": [
+          0,
+          75,
+          125
+        ],
+        "save": [
+          0,
+          125,
+          135
+        ]
+      }
+    },
+    {
+      "slots": 1,
+      "parts": 3,
+      "status": "forecast_miss",
+      "finish": 510,
+      "latest": {
+        "part-0": -46,
+        "part-0-check": 29,
+        "part-1": 79,
+        "part-1-check": 154,
+        "part-2": 204,
+        "part-2-check": 279,
+        "owner": 329,
+        "check": 404,
+        "save": 454
+      },
+      "intervals": {
+        "part-0": [
+          0,
+          0,
+          75
+        ],
+        "part-0-check": [
+          0,
+          75,
+          125
+        ],
+        "part-1": [
+          0,
+          125,
+          200
+        ],
+        "part-1-check": [
+          0,
+          200,
+          250
+        ],
+        "part-2": [
+          0,
+          250,
+          325
+        ],
+        "part-2-check": [
+          0,
+          325,
+          375
+        ],
+        "owner": [
+          0,
+          375,
+          450
+        ],
+        "check": [
+          0,
+          450,
+          500
+        ],
+        "save": [
+          0,
+          500,
+          510
+        ]
+      }
+    },
+    {
+      "slots": 2,
+      "parts": 0,
+      "status": "fits",
+      "finish": 135,
+      "latest": {
+        "owner": 329,
+        "check": 404,
+        "save": 454
+      },
+      "intervals": {
+        "owner": [
+          0,
+          0,
+          75
+        ],
+        "check": [
+          0,
+          75,
+          125
+        ],
+        "save": [
+          0,
+          125,
+          135
+        ]
+      }
+    },
+    {
+      "slots": 2,
+      "parts": 3,
+      "status": "fits",
+      "finish": 385,
+      "latest": {
+        "part-0": 79,
+        "part-0-check": 154,
+        "part-1": 204,
+        "part-1-check": 279,
+        "part-2": 204,
+        "part-2-check": 279,
+        "owner": 329,
+        "check": 404,
+        "save": 454
+      },
+      "intervals": {
+        "part-0": [
+          0,
+          0,
+          75
+        ],
+        "part-0-check": [
+          0,
+          75,
+          125
+        ],
+        "part-1": [
+          1,
+          0,
+          75
+        ],
+        "part-1-check": [
+          1,
+          75,
+          125
+        ],
+        "part-2": [
+          0,
+          125,
+          200
+        ],
+        "part-2-check": [
+          0,
+          200,
+          250
+        ],
+        "owner": [
+          0,
+          250,
+          325
+        ],
+        "check": [
+          0,
+          325,
+          375
+        ],
+        "save": [
+          0,
+          375,
+          385
+        ]
+      }
+    }
+  ],
+  "windows": [
+    [
+      40.0,
+      80.0,
+      120.0
+    ],
+    [
+      50.0,
+      100.0,
+      120.0
+    ]
+  ],
+  "trees": [
+    {
+      "name": "09-16-base",
+      "slots": 1,
+      "minimum": 15,
+      "optimal": 16,
+      "scheduled": 16,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "09-16-base",
+      "slots": 2,
+      "minimum": 15,
+      "optimal": 10,
+      "scheduled": 11,
+      "status": "search_exhausted",
+      "gap": 1
+    },
+    {
+      "name": "10-16-base",
+      "slots": 1,
+      "minimum": 15,
+      "optimal": 16,
+      "scheduled": 16,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "10-16-base",
+      "slots": 2,
+      "minimum": 15,
+      "optimal": 10,
+      "scheduled": 11,
+      "status": "search_exhausted",
+      "gap": 1
+    },
+    {
+      "name": "12-16-base",
+      "slots": 1,
+      "minimum": 2,
+      "optimal": 3,
+      "scheduled": 3,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "12-16-base",
+      "slots": 2,
+      "minimum": 2,
+      "optimal": 3,
+      "scheduled": 3,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "09-16-A",
+      "slots": 1,
+      "minimum": 15,
+      "optimal": 16,
+      "scheduled": 16,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "09-16-A",
+      "slots": 2,
+      "minimum": 15,
+      "optimal": 10,
+      "scheduled": 11,
+      "status": "search_exhausted",
+      "gap": 1
+    },
+    {
+      "name": "09-16-B",
+      "slots": 1,
+      "minimum": 15,
+      "optimal": 16,
+      "scheduled": 16,
+      "status": "fits",
+      "gap": 0
+    },
+    {
+      "name": "09-16-B",
+      "slots": 2,
+      "minimum": 15,
+      "optimal": 10,
+      "scheduled": 11,
+      "status": "search_exhausted",
+      "gap": 1
+    }
+  ]
+}

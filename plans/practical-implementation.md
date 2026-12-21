@@ -4,7 +4,7 @@
 
 ## One-minute decision
 
-**[Next phase proposal](allocation/next-phase.md)** · Audit resource commitments now and test whether saving a planning call helps under a tight budget. Diagnose verification separately. The last four batches delivered 8 correct answers on 16 fresh requests. None of the 32 starts exercised child tasks. Stage 1 stays open.
+**[Allocation experiment](allocation/spending/README.md)** · The [protocol](allocation/next-phase.md) tests whether skipping an optional plan preserves a repair and recheck. The experimental setting is off by default. Stage 1 remains open. This work supersedes the earlier holds on allocation.
 
 The [component evaluation](allocation/phase-results/README.md) measured three live forecasts and kept earlier critiques visible during review. Generation length and ambiguity detection remain unresolved.
 

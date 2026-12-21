@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Myrmia</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#172f38;font:17px/1.5 system-ui;margin:0}
+main{max-width:72rem;margin:auto;padding:3vw}h1{font:clamp(2rem,4vw,3.5rem)/1.1 Georgia;margin:1rem 0}
+h2,h3{font-size:1.1rem;margin:1.5rem 0 .4rem}small,summary,a{color:#065e58;font-weight:650}
+a:focus-visible,summary:focus-visible{outline:3px solid #be5507}summary{cursor:pointer;padding:.6rem 0}
+pre,blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:.5rem 0;background:white;padding:1rem;border-left:4px solid #adbeba}
+pre{font:14px/1.55 ui-monospace,monospace}blockquote{border-color:#107369}nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+nav a{background:#e2e8e2;padding:.6rem;text-decoration:none;border-radius:5px}nav a[aria-current]{background:#005951;color:white}
+section{overflow:auto}th,td{text-align:left;padding:.8rem;border-bottom:1px solid #b9cfca}table{border-collapse:collapse;width:100%}td{font-size:.9rem;white-space:nowrap}
+</style>
+<main><a href="index.html">← All requests</a> · <a download="attempt.json" id="save">Download private record</a>
+<h1>{{title}}</h1><small id="trial"></small>
+<h2>Original request</h2><blockquote id="prompt"></blockquote><div id="files"></div>
+<nav aria-label="Steps"></nav><article aria-live="polite"></article>
+</main>
+<script>
+const record=/*RUN*/;
+const $=s=>document.querySelector(s);
+$('#save').href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
+function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function save(parent,filename,content,label){
+ let a=add(parent,'a',label);a.download=filename;
+ a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));return a
+}
+function panel(parent,title,body){let d=add(parent,'details','');add(d,'summary',title);add(d,'pre',typeof body==='string'?body:JSON.stringify(body,null,2))}
+$('#prompt').textContent=record.request.prompt;
+$('#trial').textContent=record.assignment+' · '+(record.request.max_calls??16)+' calls allowed · '+(record.trace.run?.id??'Stopped before run creation');
+for(const [name,body] of Object.entries(record.request.files||{})){panel($('#files'),name,body);save($('#files'),name,body,'Download '+name)}
+const events=record.trace.events, calls=events.filter(e=>e.kind==='send');
+const names=['Intake',...calls.map((e,i)=>(i+1)+' · '+e.data.role.kind),'Outcome','Full trace'];
+const buttons=names.map((name,i)=>{let a=add($('nav'),'a',name);a.href='#'+i;return a});
+function render(){
+ let step=Number(location.hash.slice(1));if(!buttons[step])step=0;
+ buttons.forEach((a,i)=>i===step?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+ let root=$('article');root.querySelectorAll('a[download]').forEach(a=>URL.revokeObjectURL(a.href));root.replaceChildren();add(root,'h2',names[step]);
+ const boundary=i=>i>=calls.length?events.length:events.indexOf(calls[i]);
+ if(!step){
+ add(root,'p','One ordinary Client request. No manual changes, reruns or replies. This page shows captured messages and outcomes. Hidden reasoning is unavailable. Assessments and schedule simulations were added afterward.');
+ panel(root,'Client arguments',record.request);panel(root,'Model and serving configuration',record.setup);panel(root,'Hardware and binary identities',record.hardware);panel(root,'Before the first send',events.slice(0,boundary(0)))}
+ else if(step<=calls.length){
+ let e=calls[step-1].data, receipt=events.find(r=>['receive','not_sent','transport_error'].includes(r.kind)&&r.data.call===e.call);
+ add(root,'small',e.role.task||'Before run creation');
+ const prior=events.slice(0,boundary(step-1)).reverse(), allowance=prior.find(x=>x.kind==='allowance')?.data;
+ if(allowance)add(root,'p',allowance.remaining_calls+' sends left before this call · '+allowance.mandatory+' required including this one · '+e.timeout_s.toFixed(1)+' seconds allowed');
+ panel(root,'Allowance before dispatch',allowance??null);
+ if(step===1){const choice=prior.find(x=>x.kind==='draft_choice');if(choice)panel(root,'Planning decision',choice.data)}
+
+ for(const m of e.payload.messages||[]){add(root,'h3',m.role);add(root,'pre',typeof m.content==='string'?m.content:JSON.stringify(m,null,2))}
+ panel(root,'Full request, settings and reservation',e);
+ add(root,'h3',receipt?.kind||'No receipt');add(root,'pre',receipt?.data.content??JSON.stringify(receipt?.data??null,null,2));
+ let timing=record.usage.calls.find(r=>r.call===e.call)??null;
+ panel(root,'Timing and tokens',timing);
+ for(const event of events.slice(boundary(step-1),boundary(step)))if(['workspace','note'].includes(event.kind))panel(root,'Tool or scratchpad · '+event.kind,event.data);
+ panel(root,'Events through the next dispatch',events.slice(boundary(step-1),boundary(step)));
+ }else if(step===calls.length+1){
+ add(root,'strong',record.first.status==='returned'?'Returned by Myrmia':'Exception · No delivery. Any quoted work below is part of the error.').id='status';
+ add(root,'pre',record.first.text??record.first.message);panel(root,'First response',record.first);panel(root,'Submission balance',record.balance);panel(root,'Artifacts',record.trace.results);
+ for(const [name,body] of Object.entries(record.artifacts))save(root,record.assignment+'-response.txt',body,'Download saved output');
+ if(record.grade){
+ add(root,'h3','Assessment after the run · '+record.grade.grade);
+ add(root,'p',record.grade.reason);
+ panel(root,'Both independent grades',record.grade);
+ }
+ if(record.user_review)panel(root,'User review and remaining work',record.user_review);
+ if(record.process_review)panel(root,'Process review',record.process_review);
+ if(record.fixtures.length)panel(root,'Offline schedule fixtures in arbitrary units',record.fixtures)
+ }else{panel(root,'Submission events',events);panel(root,'Task history',record.trace.run_events);panel(root,'Recorded state',record.trace);panel(root,'Usage',record.usage)}
+}
+window.addEventListener('hashchange',render);render();
+</script></html>
