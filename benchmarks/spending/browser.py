@@ -24,6 +24,61 @@ def main(root):
                 for folder in ("baseline", "paired")
                 for f in (root / folder).glob("??-*/first.json")
             }
+            if (root / "controls/stop.json").exists():
+                page.get_by_role("link", name="Explore 3B").click()
+                page.locator("#entry option").first.wait_for(state="attached")
+                assert page.locator("#entry option").count() == 19
+                for href in page.locator("nav a").evaluate_all(
+                    "links=>links.map(a=>a.getAttribute('href'))"
+                ):
+                    assert (directory / href).is_file()
+                order = read(root / "checker/spec.json")["order"]
+                controls = read(root / "controls/freeze.json")["controls"]
+                for i in range(19):
+                    page.select_option("#entry", value=str(i))
+                    page.wait_for_function(
+                        "i=>Number(location.hash.slice(1))===i && document.querySelector('#result')",
+                        arg=i,
+                    )
+                    page.wait_for_function(
+                        "i=>document.querySelector('article details:last-child pre') && JSON.parse(document.querySelector('article details:last-child pre').textContent).title===document.querySelector('#entry').options[i].textContent",
+                        arg=i,
+                    )
+                    messages = []
+                    if i >= 3:
+                        model, num, variant = order[i - 3]
+                        size = (
+                            "big"
+                            if model == read(root / "hardware.json")["big"]["name"]
+                            else "small"
+                        )
+                        folder = root / "checker" / f"{size}-{num}-{variant}"
+                        messages = read(folder / "payload.json")["messages"]
+                        outcome = read(folder / "result.json")
+                    elif i == 2:
+                        outcome = read(root / "controls/edit-blocked.json")
+                    else:
+                        folder = root / "controls" / ("read-D" if i == 0 else "read-M")
+                        if i == 0:
+                            messages = read(folder / "ask-0.json")["messages"]
+                        else:
+                            messages = [
+                                m
+                                for e in read(folder / "trace.json")["events"]
+                                if e["kind"] == "send"
+                                for m in e["data"]["payload"]["messages"]
+                            ]
+                        outcome = read(folder / "first.json")
+                    if i < 3:
+                        item = controls[int(i == 2)]
+                        assert page.locator("blockquote").text_content() == item[1]
+                        assert page.locator("article details pre").first.text_content() == item[3]
+                    assert page.locator(".message").all_text_contents() == [
+                        m["content"] for m in messages
+                    ]
+                    assert json.loads(page.locator("#result").text_content()) == outcome
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                print(width, "diagnostics", 19, flush=True)
             count = 0
             for url in paths:
                 page.goto(url)

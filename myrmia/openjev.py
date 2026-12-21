@@ -184,6 +184,8 @@ def _score(prompt, labels):
                     session.event(
                         "send",
                         role=role,
+                        balance=session.planning_balance(),
+                        source_version=session.source_version(),
                         provider="local",
                         queue_s=time.monotonic() - queued,
                         call="classifier",

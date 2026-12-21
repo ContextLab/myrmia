@@ -36,6 +36,88 @@ def page(root, path, case, grade):
     return shell.replace("{{title}}", escape(case["title"])).replace("/*RUN*/", compact(data))
 
 
+def diagnostics(root, out, style):
+    """Keep the isolated calls separate from ordinary Client deliveries."""
+    controls = root / "controls"
+    checker = root / "checker"
+    if not (controls / "stop.json").exists() or not (checker / "spec.json").exists():
+        return ""
+    entries = []
+    freeze = read(controls / "freeze.json")
+    for name, prompt, filename, body in freeze["controls"]:
+        record = dict(prompt=prompt, files={filename: body})
+        if name == "edit":
+            entries.append(
+                dict(
+                    **record,
+                    title="Edit and run · both blocked",
+                    turns=[],
+                    outcome=read(controls / "edit-blocked.json"),
+                    note="Neither workflow sent a model request. No shared execution path was available.",
+                )
+            )
+            continue
+        for arm, label in [("D", "Direct"), ("M", "Myrmia")]:
+            p = controls / (name + "-" + arm)
+            trace = None
+            turns = []
+            if arm == "D":
+                for i in range(len(list(p.glob("ask-*.json")))):
+                    turns.append(
+                        dict(request=read(p / f"ask-{i}.json"), reply=read(p / f"reply-{i}.json"))
+                    )
+            else:
+                trace = read(p / "trace.json")
+                for event in trace["events"]:
+                    if event["kind"] != "send":
+                        continue
+                    sent = event["data"]
+                    response = next(
+                        e["data"]
+                        for e in trace["events"]
+                        if e["kind"] in ("transport_error", "receive")
+                        and e["data"]["call"] == sent["call"]
+                    )
+                    turns.append(dict(request=sent["payload"], reply=response))
+            entries.append(
+                dict(
+                    **record,
+                    title="Bay log · " + label,
+                    turns=turns,
+                    outcome=read(p / "first.json"),
+                    setup=read(p / "setup.json"),
+                    trace=trace,
+                    note="Neither worker retrieved the July 19 correction to 42. The workflows used different generation settings. The paper pilot stopped before any question was sent.",
+                )
+            )
+    spec = read(checker / "spec.json")
+    archive = Path(__file__).resolve().parents[2] / "plans/allocation"
+    for name, i, variant in spec["order"]:
+        packet = spec["packets"][i]
+        case = read(archive / packet["study"] / "observations.json")["cases"][packet["index"] - 1]
+        size = "big" if name == read(root / "hardware.json")["big"]["name"] else "small"
+        folder = checker / f"{size}-{i}-{variant}"
+        entry = read(folder / "result.json")
+        entries.append(
+            dict(
+                title=f"{case['title']} · {'Qwen' if size == 'big' else '3B'} · {variant}",
+                prompt=case["prompt"],
+                files=case["files"],
+                candidate=case["run"]["calls"][1]["reply"],
+                historical_check=case["run"]["calls"][2],
+                setup=read(folder / "setup.json"),
+                turns=[dict(request=read(folder / "payload.json"), reply=entry)],
+                outcome=entry,
+                note="Isolated verifier only. The original request and writer answer above are archived. No repair, follow-up tool or delivery ran.",
+            )
+        )
+    shell = Path(__file__).with_name("diagnostics.html").read_text()
+    (out / "diagnostics.html").write_text(
+        shell.replace("/*STYLE*/", style).replace("/*ENTRIES*/", compact(entries))
+    )
+    return '<p><a href="diagnostics.html">Explore 3B access controls and 16 isolated checker calls</a></p>'
+
+
 def build(root):
     out = root / "report"
     out.mkdir(exist_ok=True)
@@ -65,13 +147,14 @@ def build(root):
     style = (
         Path(__file__).with_name("run.html").read_text().split("<style>")[1].split("</style>")[0]
     )
+    extra = diagnostics(root, out, style)
     (out / "index.html").write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Myrmia allocation trials</title><style>{style}</style>
 <main><small>MYRMIA / RESOURCE ALLOCATION</small><h1>Was a planning call worth it?</h1>
 <p>{len(records)} ordinary submissions from 52 assignments. Select any result to see its original request, messages, decisions and outcome. Returned means the Client answered. Correctness requires separate grading.</p>
 <p>The baseline used the unchanged build. A recorded the proposal. B could act on it. The larger projects had no four-call condition. A dash means the condition was outside the design. One server launch failed before submission. Later assignments stayed unstarted when the executable changed.</p>
 <details><summary>Launch failure before submission</summary><pre>{escape(json.dumps([a for a in slots.values() if a["error"]], indent=2))}</pre></details>
-<section><table><thead><tr><th>Request</th><th>Baseline · 16</th><th>A · 4</th><th>B · 4</th><th>A · 16</th><th>B · 16</th></tr></thead>
+{extra}<section><table><thead><tr><th>Request</th><th>Baseline · 16</th><th>A · 4</th><th>B · 4</th><th>A · 16</th><th>B · 16</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></section></main></html>""")
 
 

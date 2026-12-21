@@ -60,12 +60,12 @@ function render(){
  add(root,'pre',record.first.text??record.first.message);panel(root,'First response',record.first);panel(root,'Submission balance',record.balance);panel(root,'Artifacts',record.trace.results);
  for(const [name,body] of Object.entries(record.artifacts))save(root,record.assignment+'-response.txt',body,'Download saved output');
  if(record.grade){
- add(root,'h3','Assessment after the run · '+record.grade.grade);
- add(root,'p',record.grade.reason);
+ add(root,'h3','Final assessment · '+record.grade.grade);
+ add(root,'p',record.grade.reason);add(root,'p','The final assessment covers the entire answer. Initial reviewers sometimes credited the main result despite unsupported claims.');
  panel(root,'Both independent grades',record.grade);
  }
- if(record.user_review)panel(root,'User review and remaining work',record.user_review);
- if(record.process_review)panel(root,'Process review',record.process_review);
+ if(record.user_review)panel(root,'Initial user review and remaining work',record.user_review);
+ if(record.process_review)panel(root,'Initial process review',record.process_review);
  if(record.fixtures.length)panel(root,'Offline schedule fixtures in arbitrary units',record.fixtures)
  }else{panel(root,'Submission events',events);panel(root,'Task history',record.trace.run_events);panel(root,'Recorded state',record.trace);panel(root,'Usage',record.usage)}
 }

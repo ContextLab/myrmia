@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Access and checker controls · Myrmia</title>
+<style>/*STYLE*/select{width:100%;font:inherit;padding:.6rem;background:white;color:inherit}</style>
+<main><a href="index.html">← All requests</a>
+<h1>Separate diagnostics</h1>
+<label for="entry">Choose a control or an isolated verifier call</label>
+<select id="entry"></select>
+<details><summary>Original local control records</summary>
+<nav><a href="../controls/freeze.json">Frozen fixtures</a>
+<a href="../controls/scripted.json">Scripted access</a>
+<a href="../controls/edit-blocked.json">Edit block</a>
+<a href="../controls/stop.json">Paper stop</a>
+<a href="../checker/spec.json">Checker inputs and order</a></nav></details>
+<article aria-live="polite"></article></main>
+<script>
+const entries=/*ENTRIES*/;
+const menu=document.querySelector('#entry'),root=document.querySelector('article');
+function add(tag,text,parent=root){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function panel(title,body){const d=add('details','');add('summary',title,d);add('pre',typeof body==='string'?body:JSON.stringify(body,null,2),d)}
+entries.forEach((x,i)=>add('option',x.title,menu).value=i);
+function show(){
+ const id=Number(location.hash.slice(1)),i=entries[id]?id:0;
+ const data=entries[i];menu.value=i;root.replaceChildren();
+ add('h2','Original user request');add('blockquote',data.prompt);
+ for(const [name,text] of Object.entries(data.files||{}))panel(name,text);
+ if(data.candidate){add('h2','Archived writer answer');add('pre',data.candidate);panel('Original historical check',data.historical_check)}
+ add('p',data.note);
+ for(const [idx,turn] of data.turns.entries()){
+  add('h2','Model call '+(idx+1));
+  for(const m of turn.request.messages){add('h3',m.role);add('pre',m.content).className='message'}
+  panel('Exact request and settings',turn.request);
+  add('h3','Recorded reply');add('pre',turn.reply.content??turn.reply.text??turn.reply.reply??JSON.stringify(turn.reply,null,2)).className='reply';
+  panel('Reply details',turn.reply)
+ }
+ add('h2',data.candidate?'Isolated check result':'First outcome');
+ add('pre',JSON.stringify(data.outcome,null,2)).id='result';
+ panel('Complete diagnostic record',data)
+}
+menu.onchange=()=>location.hash=menu.value;window.addEventListener('hashchange',show);show()
+</script></html>

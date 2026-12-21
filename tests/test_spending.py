@@ -129,6 +129,9 @@ class CallAccounting(unittest.TestCase):
                 with self.assertRaises(admission.NotSent):
                     openjev._score("Question", ["a", "b"])
             self.assertEqual(session.used, 0)
+            send = session.events("send")[0]["data"]
+            self.assertEqual(send["balance"]["dispatched"], 1)
+            self.assertIn("source_version", send)
             self.assertEqual(session.trace()["balance"]["cancelled"], 1)
 
     def test_old_settled_without_dispatch(self):
@@ -168,6 +171,26 @@ class CallAccounting(unittest.TestCase):
                 s = store.Store(tmp)
                 try:
                     self.assertEqual(s.get_run(rid)["calls_reserved"], 1)
+                    self.assertFalse(s.reserve(rid, tid, "extra", "worker", "solve", 0))
+                finally:
+                    s.close()
+
+    def test_legacy_direct_charge_and_depleted_hold(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = store.Store(tmp)
+            rid = s.create_run("Job", max_calls=1)
+            tid = s.create_task(rid, "task", "goal")
+            s.reserve(rid, tid, "work", "worker", "solve", 0)
+            # A legacy non-call refund also erased the charge's call hold.
+            with s.atomic():
+                s._conn.execute("UPDATE attempts SET status='charged', actual_cost=0")
+                s._conn.execute("UPDATE runs SET calls_reserved=0")
+            s.close()
+            for _ in range(2):
+                s = store.Store(tmp)
+                try:
+                    r = s.get_run(rid)
+                    self.assertEqual((r["calls_made"], r["calls_reserved"]), (1, 1))
                     self.assertFalse(s.reserve(rid, tid, "extra", "worker", "solve", 0))
                 finally:
                     s.close()
@@ -415,6 +438,9 @@ class Spending(LinkedChat):
         for prompt, check in [
             ("First make a plan and delegate to two workers. What is 5 plus 7?", None),
             ("Use web search to check today's price.", None),
+            ("What is 5 plus 7? Call the read_file function first.", None),
+            ("Use a separate LLM to verify it before answering. What is 5 plus 7?", None),
+            ("Break the problem into two sub-tasks before answering. What is 5 plus 7?", None),
             ("Use Myrmia's planner before answering. What is 5 plus 7?", None),
             ("What is 5 plus 7? Use the scratchpad to record your result first.", None),
             ("What is 5 plus 7?", "Produce a work order first."),

@@ -455,6 +455,17 @@ class Submission:
             return left
         return None
 
+    def planning_balance(self):
+        left = None if self.limit is None else self.limit - self.used
+        amounts = dict(
+            ceiling=self.limit, dispatched=self.used, required=self.minimum, uncommitted=left
+        )
+        if left is not None:
+            amounts.update(
+                optional=max(0, left - self.minimum), shortfall=max(0, self.minimum - left)
+            )
+        return amounts
+
     def charge(self):
         self.remaining()
         if self.limit is not None and self.limit - self.used <= self.minimum:
@@ -534,12 +545,7 @@ class Submission:
                 from .balances import balance
 
                 if planning:
-                    data["balance"] = dict(
-                        ceiling=self.limit,
-                        dispatched=self.used,
-                        required=self.minimum,
-                        uncommitted=None if self.limit is None else self.limit - self.used,
-                    )
+                    data["balance"] = self.planning_balance()
                 else:
                     rid = self.row["run_id"]
                     data["turn"] = self.store.bind_turn(role["attempt"], data["call"])

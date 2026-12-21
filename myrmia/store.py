@@ -266,9 +266,11 @@ class Store:
                     WHERE status='charged' AND started_at IS NULL AND needs_call=1 AND turn=0
                     GROUP BY run_id
                 )
-                UPDATE runs SET calls_made = calls_made + (
-                    SELECT MIN(settled, calls_reserved-calls_made) FROM charges WHERE run_id=runs.id
-                ) WHERE id IN (SELECT run_id FROM charges) AND calls_reserved>calls_made
+                UPDATE runs SET
+                    calls_made = calls_made + (SELECT settled FROM charges WHERE run_id=runs.id),
+                    calls_reserved = MAX(calls_reserved, calls_made +
+                        (SELECT settled FROM charges WHERE run_id=runs.id))
+                WHERE id IN (SELECT run_id FROM charges)
                 """)
             self._conn.execute("""
                 UPDATE attempts SET turn=1
