@@ -1,5 +1,7 @@
 # Ordinary named delivery after the verifier experiment
 
+[Six ordinary attempts](results.md) recovered both missing-input errors, but delivered 0/4 requested files. Both shopping drafts passed independent content grading. Both were withheld after invalid review evidence with 13 calls left. Stage 1C remains open.
+
 ## Question
 
 Can two operators recover the same correct requested file after restart, with no prompt rewritten or extra decision supplied? Can each find a deliberate missing-input failure? Apply the [first-use protocol](../recovery.md) to three new independent assignments. The original first-use, later 24 attempts and [84 controlled checks](../verifier/results.md) stay closed. The production checker has not changed. There is no claim of improvement based on a changed task set.

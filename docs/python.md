@@ -46,6 +46,8 @@ Save the return value or public exception first if you need to compare what the 
 
 `run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait()` drives the queue. Without a background board, `run.wait(only=True)` steps just this run and can stop if an earlier timed job still needs the queue, even on another endpoint. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.
 
+A returned Run can have `run.status == "failed"` even when Python raises no exception. Check `run.result_manifest()` for a current publication. For a queued prompt, inspect `client.trace(run.id)` and read the run’s error, pending decisions and check events. A reviewer may write PASS while the controller records NO VERDICT if the required evidence is missing or malformed. A saved candidate is still a draft.
+
 ### Save one text file
 
 Use `submit_prompt` with automatic format for a named text result. Keep the input directory separate from the state directory. Use `project="inputs"` for source material. A flat `files=` mapping is for document answers and can prevent delivery under a new name. This example assumes a local chat worker registered as `local` in `state`, as in the [CLI example](cli.md#save-one-text-file).

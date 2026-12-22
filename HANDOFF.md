@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Six ordinary attempts](plans/allocation/ordinary-return/results.md) recovered both missing-input errors, but delivered 0/4 requested files. Both shopping drafts passed independent content grading. Both were withheld after invalid review evidence with 13 calls left. Stage 1C remains open.
+
 [Two original Client calls](plans/stage-1/sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
 
 **Paired delivery** · Across [24 attempts](plans/allocation/paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](plans/allocation/paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](plans/allocation/confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.

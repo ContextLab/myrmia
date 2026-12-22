@@ -513,7 +513,7 @@
           const a = link(draft, "step " + number + " version", evidence("output/" + id));
           a.className = "draft";
           a.title = path;
-          add(draft, "small", "Text matches the saved response.txt.");
+          add(draft, "small", "Text matches the saved " + path.split("/").at(-1) + ".");
         }
         const tools = div(box, "item");
         add(tools, "strong", "Tools offered · ");
@@ -546,6 +546,30 @@
           const d = more(record, "Inspect saved records");
           for (const [path, i] of s.paths) link(add(d, "p"), path, evidence("output/" + i));
         }
+        if (s.proposal) {
+          const d = more(record, "Compare proposal and assignment");
+          const grid = div(d, "grid");
+          for (const [name, val] of [
+            ["Planner", s.proposal],
+            ["Assignment", s.assignment],
+          ]) {
+            const pane = div(grid);
+            add(pane, "strong", name);
+            add(
+              pane,
+              "pre",
+              JSON.stringify(val, null, 2),
+              name === "Planner" ? "proposal" : "assignment",
+            );
+          }
+        }
+        if (s.normalized)
+          add(
+            more(record, "Myrmia’s parsed plan with default call and time limits"),
+            "pre",
+            JSON.stringify(s.normalized, null, 2),
+            "normalized",
+          );
         const b = s.balance;
         row(
           box,
@@ -599,14 +623,42 @@
         if (n === 0) {
           const ask = panel(main, "Original user prompt");
           add(ask, "pre", c.prompt, "request");
-          if (c.files.length) files(ask);
-          else add(ask, "small", "No files attached.");
+          if (c.files.length) {
+            files(ask);
+            if (c.commands)
+              for (const file of c.files)
+                add(
+                  more(ask, "Supplied text · " + file.path),
+                  "pre",
+                  c.originals[file.path],
+                  "original",
+                );
+          } else add(ask, "small", "No files attached.");
+          if (c.commands) {
+            const entry = panel(main, "Original invocation");
+            for (const cmd of c.commands) {
+              add(entry, "pre", JSON.stringify(cmd.args), "args");
+              if (cmd.script) add(more(entry, "Exact caller script"), "pre", cmd.script, "script");
+              if (cmd.scope) add(entry, "small", cmd.scope);
+              add(entry, "small", "Exit · " + cmd.exit);
+            }
+            add(
+              entry,
+              "small",
+              c.outcome.timing +
+                " · " +
+                c.outcome.elapsed.toFixed(3) +
+                " s elapsed · $0 · No operator replies or retries.",
+            );
+            link(entry, "Setup and subsequent inspection", evidence("record"));
+          }
           const box = panel(main, "What Myrmia did first");
           add(box, "p", c.route);
           add(box, "small", "Controller · " + c.steps.length + " calls in this recording.");
           if (!c.steps.length) add(box, "p", "No model was called. No model prompt or reply.");
           historyLinks(box, c.setup);
           const end = more(box, "What the caller received");
+          if (c.commands) end.open = true;
           add(end, "strong", c.outcome.type || "Returned text");
           add(end, "pre", c.outcome.text ?? c.outcome.message);
         } else if (n === last) {
@@ -621,10 +673,16 @@
               " s elapsed · " +
               c.balance.dispatched +
               " calls · " +
-              c.balance.uncommitted +
-              " remaining · $" +
-              c.balance.charged,
+              (c.balance.uncommitted == null ? "no allocation" : c.balance.uncommitted + " remaining") +
+              " · $" +
+              (c.balance.charged ?? 0),
           );
+          if (c.commands) {
+            add(result, "small", o.timing);
+            add(result, "strong", "Recorded stop · subsequent inspection");
+            add(result, "pre", c.error, "stop");
+            add(result, "small", "No current file was published.");
+          }
           link(result, "Inspect final records and files", evidence("result"));
         } else {
           const who = div(main, "who");
@@ -650,7 +708,7 @@
           "Full evidence",
           evidence(n === 0 ? "request" : n === last ? "result" : "call/" + (n - 1)),
         );
-        if (!n) link(nav, "Earlier observation", evidence("before"));
+        if (!n && !c.commands) link(nav, "Earlier observation", evidence("before"));
         previous.textContent = n ? "← Back" : "";
         previous.hidden = !n;
         if (n) previous.href = target(n - 1);

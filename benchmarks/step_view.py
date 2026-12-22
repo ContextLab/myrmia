@@ -1,4 +1,4 @@
-"""Read-only presentation of the two verified first stops. No model calls."""
+"""Read-only presentation of verified first stops. No model calls."""
 
 import base64
 import json
@@ -48,7 +48,13 @@ def operations(messages):
         return "No spare calls. Answer now or report missing evidence."
     if 'Reply only MYRMIA {"list":0}' in end:
         return "List files, read a page, read or write shared notes."
-    first = messages[0]["content"]
+    first = "\n".join(m["content"] for m in messages[:2])
+    if 'MYRMIA {"notes":0}' in first and 'MYRMIA {"outline":0}' not in first:
+        return "Read or write shared notes" + (
+            ", ask for clarification, consent or a change."
+            if first.startswith("If a user decision")
+            else "."
+        )
     require('MYRMIA {"outline":0}' in first and 'MYRMIA {"notes":0}' in first, "Tool instructions")
     question = first.startswith("If a user decision is needed")
     return "List, read, find, outline, read or write shared notes" + (
@@ -57,7 +63,7 @@ def operations(messages):
 
 
 def changes(cell, call, span):
-    """Describe observed writes for these two single-root runs, rejecting new shapes."""
+    """Describe observed writes for observed single-root runs, rejecting new shapes."""
     role = call["sent"]["role"]
     records = {}
     for event in span:
@@ -85,6 +91,38 @@ def changes(cell, call, span):
             action=f"Read {result['path']} · source bytes {start:,}–{stop - 1:,}.",
             tool=result,
         )
+    if "ordinary" in cell:
+        if role["kind"] == "draft":
+            [plan] = records["draft"]
+            [assignment] = records["assignment"]
+            [discarded] = records["discarded_suggestion"]
+            require(plan["fields"]["title"] == assignment["fields"]["title"], "Plan title")
+            return dict(
+                title="Plan the work",
+                record="Saved the proposal and assigned one root task.",
+                action="Kept the title. The assigned instructions were empty. Recorded reason for discarding a suggestion · "
+                + discarded["reason"]
+                + ".",
+                proposal=json.loads(call["receipt"]["content"]),
+                normalized=plan["fields"],
+                assignment=assignment["fields"],
+            )
+        if "question" in records:
+            [question] = records["question"]
+            return dict(
+                title="Ask for " + question["decision_kind"],
+                record="Recorded a pending decision and blocker. No reminder saved.",
+                paths=list(cell["outputs"]),
+                action="Stopped for a user decision. No review ran and no answer was submitted.",
+            )
+        if role["kind"] == "solve":
+            [version] = records["artifact_version"]
+            return dict(
+                title="Write the shopping note",
+                record="Saved shopping.txt as an unpublished draft.",
+                paths=version["files"],
+                action="Myrmia sent the draft for verification.",
+            )
     if role["kind"] == "draft":
         require(
             records["draft"] == [{"fields": None}] and "task_created" in records, "Plan changed"
@@ -119,7 +157,9 @@ def changes(cell, call, span):
         paths.extend(p for p in cell["outputs"] if p.startswith("blockers/"))
         action = "Blocked publication. " + blocked["reason"]
     return dict(
-        title="Check the revision" if "blocked" in records else "Check the draft",
+        title="Check the revision"
+        if "blocked" in records and "ordinary" not in cell
+        else "Check the draft",
         record=f"Myrmia recorded {verdict}."
         + (" Saved a blocker." if "blocked" in records else ""),
         paths=paths,
@@ -133,8 +173,9 @@ def guide(key, cell):
         len(calls) == trace["balance"]["dispatched"] and not trace["balance"]["without_reply"],
         "Incomplete fixed pair",
     )
-    [root] = trace["tasks"]
-    require(root["parent_id"] is None, "Single root only")
+    if calls:
+        [root] = trace["tasks"]
+        require(root["parent_id"] is None, "Single root only")
     setup, *spans = intervals(cell["events"])
     steps = []
     paths = list(cell["outputs"])
@@ -157,7 +198,9 @@ def guide(key, cell):
                     for message in msgs:
                         content = message["content"]
                         if header + raw in content:
-                            label = "Workspace draft"
+                            label = (
+                                "Submitted draft" if role["kind"] == "verify" else "Workspace draft"
+                            )
                         elif "CURRENT ANSWER:\n" + raw in content:
                             label = "Current answer"
                         elif any(
@@ -226,6 +269,28 @@ def guide(key, cell):
             )
             steps[i + 1]["incoming"] = f"Incoming page · notebook source bytes {a:,}–{b - 1:,}."
             step["action"] += " This page appears in the next prompt."
+    if "ordinary" in cell:
+        meta = cell["ordinary"]
+        return dict(
+            title=meta["title"],
+            prompt=cell["entry"]["prompt"],
+            files=trace["files"],
+            route=(
+                "Planner selected. The shortcut was disabled. " + "No child tasks."
+                if calls
+                else "Stopped at intake. The supplied path menu.txt was missing. No budget was allocated."
+            ),
+            steps=steps,
+            setup=setup,
+            outcome=cell["outcome"],
+            balance=trace["balance"],
+            commands=meta["commands"],
+            originals={
+                f["path"]: base64.b64decode(cell["inputs"][f["id"]]["data"]).decode()
+                for f in trace["files"]
+            },
+            error=trace["run"]["error"] if calls else trace["events"][-1]["data"]["message"],
+        )
     [route] = [e for e in trace["events"] if e["kind"] in ("direct", "discovery")]
     return dict(
         title={"tram": "Four tram rides", "figure": "Reproduce Figure 8"}[key],

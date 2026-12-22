@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Six ordinary attempts](ordinary-return/results.md) recovered both missing-input errors, but delivered 0/4 requested files. Both shopping drafts passed independent content grading. Both were withheld after invalid review evidence with 13 calls left. Stage 1C remains open.
+
 [Paired recovery](paired-return/README.md) freezes six new first-use requests. Score ordinary entry and a single caller decision separately.
 
 ## Current decision

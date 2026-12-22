@@ -64,6 +64,8 @@ myrmia --state-dir state trace RUN_ID
 
 In the results listing look for an item with the exact requested `target` and status `published`. Its `path` is the full storage reference for that version. Open the bytes in [Python](python.md#save-one-text-file) or use [the board](board.md#find-the-delivered-files). If intake failed, use the submission ID with `trace` and `results` and skip `wait`. If you lost the ID, `myrmia --state-dir state trace` lists submissions. A rejected attachment can leave a saved error without a run or any model calls.
 
+If the board shows zero runs, open **Runs** and then **Inspect submissions and drafts** to find an intake error. A missing file can stop a request before Myrmia assigns a call limit. In that case there is no remaining count. Keep the submission ID to inspect the original error.
+
 ## Confirm delivery before planning
 
 For the [optional delivery question](prompt.md#confirm-the-destinations-before-planning), use the same saved worker and state as above.

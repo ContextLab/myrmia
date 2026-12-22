@@ -440,6 +440,77 @@
         a.target = "_blank";
         a.rel = "noopener";
       }
+      function firstUse(view) {
+        const o = c.ordinary;
+        header(o.title, "First caller experience");
+        pre(c.entry.prompt, "prompt");
+        t.files.forEach((f) => {
+          source(f.id);
+          pre(text(c.inputs[f.id]));
+        });
+        for (const command of o.commands) {
+          h(command.scope ? "Script argv" : "Invocation");
+          if (command.scope) p(command.scope);
+          pre(command.args);
+          if (command.script) raw("Exact Python wrapper", command.script);
+          p("Exit · " + command.exit);
+          p(command.scope ? "stdout excerpt" : "stdout");
+          pre(command.stdout, "stdout");
+          p("stderr");
+          pre(command.stderr, "stderr");
+        }
+        p(secs(c.outcome.elapsed) + " elapsed · $0 · no user response or retry");
+        p(
+          o.number === 2 && o.operator === "independent"
+            ? "Only the two Python caller lines are shown above. The wrapper also printed setup and later inspection. See the full transcript below."
+            : "Each process stream is shown separately. CLI capture followed process exit.",
+        );
+        h("Subsequent inspection");
+        p("No current publication. No answer file to download.");
+        pre(t.run?.error ?? t.events.at(-1).data.message, "stop");
+        note(o.note);
+        steps(["error", "question", "check", "blocked", "discarded_suggestion", "assignment"]);
+        Object.keys(c.outputs).forEach((path) => row(() => output(path)));
+        raw("Public result manifest", t.result_manifest);
+        raw("Decisions", t.pending);
+        if (view !== "record") {
+          link("Evidence, timing and recovery", "record");
+          return;
+        }
+        h("Evidence and cost");
+        raw("Build and frozen materials", config);
+        raw("Service before and after", o.service);
+        raw("Recorded application request", t.request);
+        raw(
+          o.operator === "independent"
+            ? "Usage derived from first trace"
+            : "Usage reconciled with first public read",
+          c.usage,
+        );
+        raw("Balance", t.balance);
+        raw("Segments", t.segments);
+        raw("Caller timing and arguments", o.commands);
+        p("The server’s chat formatting, free context and separate reasoning counts were unavailable.");
+        h("Operator records");
+        if (o.observations) pre(o.observations);
+        if (o.journal) raw("Operator journal · environment omitted", o.journal);
+        for (const [path, content] of Object.entries(o.setup)) raw(path, content);
+        h("Restart and trace downloads");
+        p(
+          "All listed snapshots match the first JSON record. SHA-256 identifies the actual bytes of each copy.",
+        );
+        p(
+          o.operator === "independent"
+            ? "Fresh servers and browser sessions at both widths. One trace download per width. No separate forced in-session disconnect recorded."
+            : "Two trace downloads per width, across a deliberate stream interruption and reconnect.",
+        );
+        for (const [path, data] of Object.entries(o.recovery)) {
+          row(() => {
+            file(data, path.split("/").pop(), path);
+            el("small", data.sha256);
+          });
+        }
+      }
       function result() {
         const o = c.outcome;
         p("Caller · " + secs(o.elapsed) + " after Client.ask began", "kicker");
@@ -734,6 +805,10 @@
         blocked: "Recorded why the task stopped.",
       };
       function annotation(e) {
+        if (c.ordinary) {
+          if (["question", "check", "error"].includes(eventKind(e))) note(c.ordinary.note);
+          return;
+        }
         const kind = eventKind(e),
           d = dataOf(e);
         if (kind === "direct")
@@ -832,7 +907,11 @@
           kind,
         );
         pagers(n, c.events.length, "step");
-        h(descriptions[kind] || "Recorded event");
+        h(
+          c.ordinary && kind === "draft"
+            ? "Recorded the planner proposal."
+            : descriptions[kind] || "Recorded event",
+        );
         p(d.reason || d.error || d.evidence || "No separate reason recorded here.");
         annotation(e);
         const calls = eventCalls(e);
@@ -892,6 +971,17 @@
         }, "item");
       }
       function calls() {
+        if (c.ordinary) {
+          header(c.ordinary.title, "Model calls");
+          p(
+            c.calls.length
+              ? "Local worker · all recorded identities matched."
+              : "Stopped before model selection.",
+          );
+          steps(["error", "draft_choice", "draft", "discarded_suggestion", "assignment", "allocation"]);
+          c.calls.forEach(cardCall);
+          return;
+        }
         header(c.calls.length + " exchanges · all identities match", "Model calls");
         p(
           k === "tram"
@@ -909,7 +999,11 @@
             }),
           );
         if (!x.ranges.length)
-          p("No source content matched. The planner saw the count and instructions for access.");
+          p(
+            c.ordinary
+              ? "No files supplied."
+              : "No source content matched. The planner saw the count and instructions for access.",
+          );
         else
           detail("Source ranges · " + x.ranges.length + " matches", () => {
             p(
@@ -1045,7 +1139,7 @@
             });
           });
         }
-        if (s.role.kind === "draft")
+        if (s.role.kind === "draft" && !c.ordinary)
           note(
             "The five-token reply was missing the MYRMIA prefix. No matching list result followed. The next payload is the solver’s assignment.",
           );
@@ -1060,6 +1154,13 @@
               link("Controller · " + dataOf(e).verdict, "step/" + idx(e));
               annotation(e);
             });
+        if (c.ordinary) {
+          if (s.role.kind === "draft") steps(["discarded_suggestion", "assignment"]);
+          if (s.role.kind === "solve" && t.pending.length) {
+            steps(["question", "blocked"]);
+            note(c.ordinary.note);
+          }
+        }
         h("Connected records");
         row(() =>
           c.events
@@ -1148,6 +1249,11 @@
         pagers(n, c.calls.length, "call");
       }
       function tasks() {
+        if (!t.tasks.length) {
+          header("Intake", "No task created");
+          steps(["error"]);
+          return;
+        }
         header("After · one root and no children", "Task tree");
         p("A model call, tool turn or reviewer is not a child task.");
         steps(["draft_choice", "draft", "direct", "allocation", "assignment"]);
@@ -1192,7 +1298,9 @@
       function objects() {
         header("After · source version 1", "Files and versions");
         p(
-          "The original question and supplied files are byte-identical to the earlier fixtures. Figure’s earlier attempt stopped before submission. Open each file for byte ranges actually sent.",
+          c.ordinary
+            ? "Inputs and saved records at the first stop. The two shopping drafts were never published."
+            : "The original question and supplied files are byte-identical to the earlier fixtures. Figure’s earlier attempt stopped before submission. Open each file for byte ranges actually sent.",
         );
         row(() => {
           file(c.request, "request.txt");
@@ -1307,7 +1415,14 @@
       }
       function show(hash = location.hash) {
         const parts = hash.slice(1).split("/");
-        k = parts[0] === "figure" ? "figure" : "tram";
+        const ordinary = !!config.archives;
+        k = ordinary
+          ? Object.hasOwn(cells, parts[0])
+            ? parts[0]
+            : Object.keys(cells)[0]
+          : parts[0] === "figure"
+            ? "figure"
+            : "tram";
         c = cells[k];
         t = c.trace;
         const view = parts[1] || "request",
@@ -1336,6 +1451,11 @@
         ])
           document.getElementById(id).href = "#" + k + "/" + name;
         row(() => {
+          if (ordinary) {
+            for (const [id, cell] of Object.entries(cells))
+              badge(cell.ordinary.title, "request", k === id, id);
+            return;
+          }
           badge("10 · Tram", "request", k === "tram", "tram");
           badge("02 · Figure 8", "request", k === "figure", "figure");
           badge("Before", "before", view === "before");
@@ -1367,11 +1487,22 @@
           step: [eventView, c.events.length],
           call: [call, c.calls.length],
         };
-        if (Object.hasOwn(pages, view)) pages[view]();
+        if (
+          ordinary &&
+          !["timeline", "calls", "tasks", "objects"].includes(view) &&
+          !Object.hasOwn(items, view)
+        )
+          firstUse(view);
+        else if (Object.hasOwn(pages, view)) pages[view]();
         else if (Object.hasOwn(items, view) && Number.isInteger(n) && n >= 0 && n < items[view][1])
           items[view][0](n);
+        else if (ordinary) firstUse("request");
         else overview();
-        document.title = (k === "tram" ? "Tram" : "Figure 8") + " · " + view + " | Myrmia";
+        document.title =
+          (ordinary ? c.ordinary.title : k === "tram" ? "Tram" : "Figure 8") +
+          " · " +
+          view +
+          " | Myrmia";
         if (hash) main.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
