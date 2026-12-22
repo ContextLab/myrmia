@@ -4,9 +4,9 @@
 
 ## Current decision
 
-[Concurrent reader charges](reader-charge.md) fixes a reproducible double count while a sibling asks for a lookup. The seven-call test now finishes with both lookups.
+[Matched review](verifier/results.md) raised correct approvals from 4/14 to 12/14 with a requested schema, while wrong approvals rose from zero to five. Keep the deployed checker. [Inspect all 84 calls](verifier/walkthrough.html). Return to unassisted delivery.
 
-[First-call verification](verifier/README.md) holds each of 28 drafts fixed across three protocols. This is a planned component experiment.
+[Concurrent reader charges](reader-charge.md) fixes a reproducible double count while a sibling asks for a lookup. The seven-call test now finishes with both lookups.
 
 [Time expressions and recovery](clock-names.md) covers a false stop at intake and clipped identifiers. The 24 published study attempts are unchanged.
 

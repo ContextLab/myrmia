@@ -2,6 +2,8 @@
 
 ## Current decision
 
+[Matched review](allocation/verifier/results.md) raised correct approvals from 4/14 to 12/14 with a requested schema, while wrong approvals rose from zero to five. Keep the deployed checker. [Inspect all 84 calls](allocation/verifier/walkthrough.html). Return to unassisted delivery.
+
 **Paired delivery** · Across [24 attempts](allocation/paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](allocation/paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](allocation/confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.
 
 **Independent result** · [Qwen matched 31/40 new requests](allocation/name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](allocation/name-independent/walkthrough.html). Keep the classifier disabled. The paired study above tested actual delivery and restart.
