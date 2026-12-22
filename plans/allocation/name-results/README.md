@@ -1,6 +1,8 @@
 # Did Qwen identify the files users wanted?
 
-**Yes on 92 of 94 public requests when we requested a structured response.** Current intake got 51 right. The new method identified all 38 requests that authorized no new output and proposed no extra paths. It missed a file on two other requests. It qualifies for a [fresh independent test](../name-holdout.md). No change to normal submissions. This measures file selection alone. No writer ran.
+**Independent result** · [Qwen matched 31/40 new requests](../name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](../name-independent/walkthrough.html). Keep the classifier disabled. Next, test explicit caller decisions and actual delivery and restart.
+
+**Yes on 92 of 94 public requests when we requested a structured response.** Current intake got 51 right. The new method identified all 38 requests that authorized no new output and proposed no extra paths. It missed a file on two other requests. It qualified for a [fresh independent test](../name-holdout.md). No change to normal submissions. This measures file selection alone. No writer ran.
 
 [Explore every request, decision and error](walkthrough.html) · [Protocol](../names-by-role.md) · [Code](../../../benchmarks/name_roles.py) · [Earlier classifier](../intent/README.md)
 

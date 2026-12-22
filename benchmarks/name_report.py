@@ -30,6 +30,7 @@ def verify(data):
         r = replies[name]
         require(
             r["request"] == trial.digest(service.encoded(calls[name]))
+            and service.encoded(data["calls"][name]) == service.encoded(calls[name])
             and r["model"] == trial.MODEL
             and r["finish"] == "stop"
             and 0 < r["elapsed"] <= 30

@@ -2,6 +2,8 @@
 
 ## Current decision
 
+**Independent result** · [Qwen matched 31/40 new requests](name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](name-independent/walkthrough.html). Keep the classifier disabled. Next, test explicit caller decisions and actual delivery and restart.
+
 The [development comparison](names-by-role.md) at b1c2335 recorded 188 Qwen4 calls in 93.36 seconds including startup. B, with a schema requested, matched 68/70 and 24/24. A matched 67/70 and 24/24, including two invalid no-output replies in the denominator. One row in each method needed no model call. Current intake matched 41/70 and 10/24. B added no wrong names but omitted brief.md on dev14 and restock.tsv on prior17. Do not change the prompts, enumeration, parser, service or budget based on those cases.
 
 First publish and review the actual development evidence. Then test **B alone** on entirely new requests before considering integration. The aim is to tell the difference between a live instruction and a reference, including multiword names, content requirements and requests with several possible destinations. Keeping a separate decision costs a call. The [next practical trial](names-by-role.md#practical-follow-through) must pay that cost, use ordinary entry and prove exact delivery and recovery. A high score at intake cannot establish any of those.

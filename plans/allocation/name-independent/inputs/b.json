@@ -1,0 +1,139 @@
+[
+  {
+    "id": "b01",
+    "goal": "Looking at the bookings in rooms/April calendar.csv, when's the first evening we can fit in a three-hour string session in the big room? Allow half an hour for setup.",
+    "inputs": [
+      "rooms/April calendar.csv"
+    ]
+  },
+  {
+    "id": "b02",
+    "goal": "I'd like a short welcome note in First lesson.txt and a checklist in piano/What to bring.md for the new adult piano class. Use the details in spring classes.md and keep the tone relaxed.",
+    "inputs": [
+      "spring classes.md"
+    ]
+  },
+  {
+    "id": "b03",
+    "goal": "Could you turn these rough notes from takes/vocals.txt into a tidy table with columns for song, take number and comments? Save it as Vocal picks.tsv. Please leave takes/vocals.txt alone.",
+    "inputs": [
+      "takes/vocals.txt"
+    ]
+  },
+  {
+    "id": "b04",
+    "goal": "The rate for a half day has gone up to $320. Update that figure wherever it appears in site/rates.json and leave the hourly prices as they are.",
+    "inputs": [
+      "site/rates.json"
+    ]
+  },
+  {
+    "id": "b05",
+    "goal": "Our old session guide says, “Save your patch list as channels.csv before you start tracking.” Is that clear enough for a first-time intern? Suggest a friendlier version here.",
+    "inputs": []
+  },
+  {
+    "id": "b06",
+    "goal": "For the café gig, work from live/Set order.txt and live/gear.csv. Put a numbered set list in Café Luna/set.md, then write up a load-in plan in Café Luna/load in.txt with the heaviest gear going in first.",
+    "inputs": [
+      "live/Set order.txt",
+      "live/gear.csv"
+    ]
+  },
+  {
+    "id": "b07",
+    "goal": "Forget my earlier idea of making a separate scales.txt for each class. Give me one handout called Saturday warmups.md that all three beginner guitar groups can use. Include a five-minute rhythm exercise.",
+    "inputs": []
+  },
+  {
+    "id": "b08",
+    "goal": "Once I approve the cancellation terms, you can make a new enrollment packet called lessons/Enrollment.md. For now, just tell me which parts of terms.md might confuse parents about makeup lessons.",
+    "inputs": [
+      "terms.md"
+    ]
+  },
+  {
+    "id": "b09",
+    "goal": "The drummer needs a count-in on every song except the ballad. Can you add that reminder to the attached session notes.md, then make cues/drums.csv with the song titles and tempos from demo order.tsv? I'd also like a plain text copy of the song order in Booth list.txt.",
+    "inputs": [
+      "session notes.md",
+      "demo order.tsv"
+    ]
+  },
+  {
+    "id": "b10",
+    "goal": "I meant to attach May rentals.csv along with the equipment list in inventory.csv. Can you check whether the rental sheet came through and let me know if I need to send it again?",
+    "inputs": [
+      "inventory.csv"
+    ]
+  },
+  {
+    "id": "b11",
+    "goal": "Write a little Python script called tools/lesson totals.py that reads attendance.csv and prints the number of lessons taught per instrument this month. I've included last month's sheet so you can see how the columns are laid out.",
+    "inputs": [
+      "attendance.csv"
+    ]
+  },
+  {
+    "id": "b12",
+    "goal": "Should we keep the upright piano on the long wall or move it closer to the window for the jazz trio session? I've put the room dimensions and mic options in Studio B/layout.txt. Talk me through the tradeoffs.",
+    "inputs": [
+      "Studio B/layout.txt"
+    ]
+  },
+  {
+    "id": "b13",
+    "goal": "Please drop the request I made earlier for a new recital program in Winter show.md. We just lost our venue. Look through venue notes.txt and tell me which backup spaces have a grand piano.",
+    "inputs": [
+      "venue notes.txt"
+    ]
+  },
+  {
+    "id": "b14",
+    "goal": "Using the lesson outline in uke/week 3.md, make two versions of the practice directions for families to take home. Save the Spanish version as uke/Práctica.txt and the English one as uke/Practice.txt. Keep each under 150 words.",
+    "inputs": [
+      "uke/week 3.md"
+    ]
+  },
+  {
+    "id": "b15",
+    "goal": "The band liked the line “Leave the room a little louder than you found it” in promo ideas.txt. Build a short announcement around that line for our open mic and save it in news/Open mic.md. Don’t create a new events.json until we have a date.",
+    "inputs": [
+      "promo ideas.txt"
+    ]
+  },
+  {
+    "id": "b16",
+    "goal": "In the attached web/lessons.css, make the instrument names a bit larger on phones and fix the spacing between the teacher bios. Please make both changes directly in that stylesheet.",
+    "inputs": [
+      "web/lessons.css"
+    ]
+  },
+  {
+    "id": "b17",
+    "goal": "Can you compare mixes/Friday feedback.txt with mixes/Sunday feedback.txt and tell me here where the band changed its mind about the backing vocals?",
+    "inputs": [
+      "mixes/Friday feedback.txt",
+      "mixes/Sunday feedback.txt"
+    ]
+  },
+  {
+    "id": "b18",
+    "goal": "We need a sign for the booth door asking people to silence their phones and wait for the red light to go out before entering. Put the wording in Booth door.txt, please. Two lines at most.",
+    "inputs": []
+  },
+  {
+    "id": "b19",
+    "goal": "Please make an equipment checkout form in loan desk/Checkout.md. Use the instrument names from stock.tsv to create a matching dropdown list in loan desk/instruments.json, too. Leave stock.tsv untouched.",
+    "inputs": [
+      "stock.tsv"
+    ]
+  },
+  {
+    "id": "b20",
+    "goal": "Before I sign off on a public version of the workshop schedule, check draft dates.csv for any overlap between the songwriting and ear training classes. Just report conflicts here. Wait for my go-ahead to create public/Workshops.md.",
+    "inputs": [
+      "draft dates.csv"
+    ]
+  }
+]

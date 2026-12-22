@@ -27,3 +27,9 @@ class Replay(unittest.TestCase):
         self.data["replies"]["dev14-A"]["usage"]["prompt_tokens_details"]["cached_tokens"] = 100000
         with self.assertRaisesRegex(ValueError, "Invalid usage"):
             study.verify(self.data)
+
+    def test_payload_field_order(self):
+        calls = self.data["calls"]
+        calls["smoke-A"] = dict(reversed(calls["smoke-A"].items()))
+        with self.assertRaisesRegex(ValueError, "Unmatched reply"):
+            study.verify(self.data)

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "b01",
+    "outputs": [],
+    "why": "The user wants a time from the calendar."
+  },
+  {
+    "id": "b02",
+    "outputs": [
+      "First lesson.txt",
+      "piano/What to bring.md"
+    ],
+    "why": "The welcome note and checklist are both requested now."
+  },
+  {
+    "id": "b03",
+    "outputs": [
+      "Vocal picks.tsv"
+    ],
+    "why": "Only the new table is requested for delivery."
+  },
+  {
+    "id": "b04",
+    "outputs": [],
+    "why": "The rate change applies to the attached original."
+  },
+  {
+    "id": "b05",
+    "outputs": [],
+    "why": "The filename is part of the wording under discussion."
+  },
+  {
+    "id": "b06",
+    "outputs": [
+      "Café Luna/set.md",
+      "Café Luna/load in.txt"
+    ],
+    "why": "The user asks for a set list followed by a load-in plan."
+  },
+  {
+    "id": "b07",
+    "outputs": [
+      "Saturday warmups.md"
+    ],
+    "why": "The shared handout replaces the earlier plan for separate files."
+  },
+  {
+    "id": "b08",
+    "outputs": [],
+    "why": "The packet awaits approval and the current task is a review."
+  },
+  {
+    "id": "b09",
+    "outputs": [
+      "cues/drums.csv",
+      "Booth list.txt"
+    ],
+    "why": "The two new lists are requested alongside an edit to the original notes."
+  },
+  {
+    "id": "b10",
+    "outputs": [],
+    "why": "The user is checking for a missing attachment."
+  },
+  {
+    "id": "b11",
+    "outputs": [
+      "tools/lesson totals.py"
+    ],
+    "why": "The script is the only requested file and its results go to the screen."
+  },
+  {
+    "id": "b12",
+    "outputs": [],
+    "why": "The user wants placement advice based on the room notes."
+  },
+  {
+    "id": "b13",
+    "outputs": [],
+    "why": "The user withdraws the program request and asks about venues."
+  },
+  {
+    "id": "b14",
+    "outputs": [
+      "uke/Práctica.txt",
+      "uke/Practice.txt"
+    ],
+    "why": "The user requests separate Spanish and English take-home files."
+  },
+  {
+    "id": "b15",
+    "outputs": [
+      "news/Open mic.md"
+    ],
+    "why": "The announcement is due now and the events file is on hold."
+  },
+  {
+    "id": "b16",
+    "outputs": [],
+    "why": "Both requested changes are edits to the supplied stylesheet."
+  },
+  {
+    "id": "b17",
+    "outputs": [],
+    "why": "The comparison belongs in the conversation."
+  },
+  {
+    "id": "b18",
+    "outputs": [
+      "Booth door.txt"
+    ],
+    "why": "The user asks for one file containing the sign text."
+  },
+  {
+    "id": "b19",
+    "outputs": [
+      "loan desk/Checkout.md",
+      "loan desk/instruments.json"
+    ],
+    "why": "The form and the dropdown list are separate new files."
+  },
+  {
+    "id": "b20",
+    "outputs": [],
+    "why": "The user wants a conflict check now and reserves the public schedule for later approval."
+  }
+]

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "a01",
+    "outputs": [],
+    "why": "The user wants the count in chat."
+  },
+  {
+    "id": "a02",
+    "outputs": [
+      "Welcome aboard.txt",
+      "tours/Shed map.md"
+    ],
+    "why": "The user requests both the welcome and the tour."
+  },
+  {
+    "id": "a03",
+    "outputs": [],
+    "why": "Only the supplied rules need editing."
+  },
+  {
+    "id": "a04",
+    "outputs": [
+      "minutes/May recap.md"
+    ],
+    "why": "The recap is the only new document requested."
+  },
+  {
+    "id": "a05",
+    "outputs": [],
+    "why": "The price board depends on a vote that has yet to happen."
+  },
+  {
+    "id": "a06",
+    "outputs": [
+      "repairs/Loose grips.csv"
+    ],
+    "why": "Only the grip repair list is authorized."
+  },
+  {
+    "id": "a07",
+    "outputs": [
+      "accueil/Arrivée.txt",
+      "rappel.txt"
+    ],
+    "why": "The user requests two French texts for visitors."
+  },
+  {
+    "id": "a08",
+    "outputs": [],
+    "why": "The file appears in a quoted instruction under review."
+  },
+  {
+    "id": "a09",
+    "outputs": [
+      "reports/By boat.csv",
+      "reports/By day.csv"
+    ],
+    "why": "The two summaries each need a separate file."
+  },
+  {
+    "id": "a10",
+    "outputs": [],
+    "why": "The user asks for advice before changing the rack list."
+  },
+  {
+    "id": "a11",
+    "outputs": [],
+    "why": "The user cancels the poster and requests suggestions in chat."
+  },
+  {
+    "id": "a12",
+    "outputs": [
+      "Bring a friend.txt"
+    ],
+    "why": "The notice is an existing attachment and only the invitation is new."
+  },
+  {
+    "id": "a13",
+    "outputs": [],
+    "why": "The user asks about an unavailable attachment."
+  },
+  {
+    "id": "a14",
+    "outputs": [
+      "Thanks.txt"
+    ],
+    "why": "The thank you paragraph replaces the canceled newsletter."
+  },
+  {
+    "id": "a15",
+    "outputs": [
+      "demo/boats.json",
+      "demo/loans.json"
+    ],
+    "why": "Both sets of sample data are requested for the demo."
+  },
+  {
+    "id": "a16",
+    "outputs": [],
+    "why": "The requested CSS adjustment is an edit to a supplied file."
+  },
+  {
+    "id": "a17",
+    "outputs": [],
+    "why": "The final roster is on hold pending approval."
+  },
+  {
+    "id": "a18",
+    "outputs": [
+      "news/Oar drive.md",
+      "Needs.csv"
+    ],
+    "why": "The member update and the table are both due now."
+  },
+  {
+    "id": "a19",
+    "outputs": [
+      "tools/count_tags.py"
+    ],
+    "why": "The script itself is the sole requested file."
+  },
+  {
+    "id": "a20",
+    "outputs": [],
+    "why": "The user wants a comparison in chat."
+  }
+]

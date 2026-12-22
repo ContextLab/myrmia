@@ -1,0 +1,139 @@
+[
+  {
+    "id": "a01",
+    "goal": "How many double kayaks are still available for the Saturday afternoon paddle? Check bookings/June weekends.csv against fleet.csv and tell me here.",
+    "inputs": [
+      "bookings/June weekends.csv",
+      "fleet.csv"
+    ]
+  },
+  {
+    "id": "a02",
+    "goal": "We need a pair of handouts for the open boat shed. Write a short welcome in Welcome aboard.txt and put a walking tour of the stations in tours/Shed map.md. Follow the station order in layout.tsv.",
+    "inputs": [
+      "layout.tsv"
+    ]
+  },
+  {
+    "id": "a03",
+    "goal": "In the attached desk/Loan rules.md, change the paddle return time from 5 pm to 6 pm everywhere it appears. Please update that copy in place.",
+    "inputs": [
+      "desk/Loan rules.md"
+    ]
+  },
+  {
+    "id": "a04",
+    "goal": "Could you turn these notes from the café meeting into a list of decisions and open questions? Save it as minutes/May recap.md. The notes are in café.txt.",
+    "inputs": [
+      "café.txt"
+    ]
+  },
+  {
+    "id": "a05",
+    "goal": "Once the committee approves the new fees, make a price board called rates.txt from the attached proposals.csv. We're still waiting for that vote, so for now just tell me which rentals would go up by more than five dollars.",
+    "inputs": [
+      "proposals.csv"
+    ]
+  },
+  {
+    "id": "a06",
+    "goal": "Please leave the master list in gear/paddles.csv alone and don't produce a new inventory.csv. I just need a separate file called repairs/Loose grips.csv with the rows marked for grip repair.",
+    "inputs": [
+      "gear/paddles.csv"
+    ]
+  },
+  {
+    "id": "a07",
+    "goal": "For our visiting crews from Québec, put the French version of the attached arrival message in accueil/Arrivée.txt and a shorter reminder in French in rappel.txt. Keep the gate hours from dock/Arrival.txt in both.",
+    "inputs": [
+      "dock/Arrival.txt"
+    ]
+  },
+  {
+    "id": "a08",
+    "goal": "The last line of our volunteer handbook says, “Save the day's boat count in closeout.csv.” Does that tell a new volunteer enough about which boats to count? Suggest better wording here.",
+    "inputs": []
+  },
+  {
+    "id": "a09",
+    "goal": "Please make reports/By boat.csv and reports/By day.csv from August trips.tsv. Count outings per hull in the first file and total passengers per date in the second.",
+    "inputs": [
+      "August trips.tsv"
+    ]
+  },
+  {
+    "id": "a10",
+    "goal": "Would a single sheet or a tab for each rack be easier for volunteers to manage? Look at storage/Rack list.csv and talk me through the tradeoffs before we change anything.",
+    "inputs": [
+      "storage/Rack list.csv"
+    ]
+  },
+  {
+    "id": "a11",
+    "goal": "I asked earlier for a poster in Regatta sale.md. Please drop that idea. Just give me two possible names for our used sail sale in this chat.",
+    "inputs": []
+  },
+  {
+    "id": "a12",
+    "goal": "Fix the misspelling of ‘outrigger’ in the attached events/Paddle night.md, then write a plain text invitation based on the corrected notice. Call the invitation Bring a friend.txt.",
+    "inputs": [
+      "events/Paddle night.md"
+    ]
+  },
+  {
+    "id": "a13",
+    "goal": "Can you see the file called winter/Haul out.csv? I meant to attach it with the slip list. If it's missing, just let me know what's missing so I can resend it.",
+    "inputs": [
+      "winter/Slips.csv"
+    ]
+  },
+  {
+    "id": "a14",
+    "goal": "Instead of the full newsletter I originally wanted in July news.md, write just a paragraph thanking the canoe painters and save it as Thanks.txt. Mention the bright yellow finish.",
+    "inputs": []
+  },
+  {
+    "id": "a15",
+    "goal": "Our lending kiosk needs sample data for a demo. Create demo/boats.json with three fictional dinghies and demo/loans.json with two example loans keyed to those boats. Use the field names in kiosk/schema.md.",
+    "inputs": [
+      "kiosk/schema.md"
+    ]
+  },
+  {
+    "id": "a16",
+    "goal": "The boat names are getting cut off on our reservation page. Adjust the attached web/booking.css in place so long names wrap. Leave web/calendar.js as it is.",
+    "inputs": [
+      "web/booking.css",
+      "web/calendar.js"
+    ]
+  },
+  {
+    "id": "a17",
+    "goal": "Review the draft swap schedule in dock shifts.tsv and flag any gaps here. Wait for my approval before you put together a final roster in shifts/Final.tsv.",
+    "inputs": [
+      "dock shifts.tsv"
+    ]
+  },
+  {
+    "id": "a18",
+    "goal": "Use the attached tally from the oar drive to write a short update for members in news/Oar drive.md. Also give me a table called Needs.csv showing how many more oars we need in each length. The targets and donations are both in tally.csv.",
+    "inputs": [
+      "tally.csv"
+    ]
+  },
+  {
+    "id": "a19",
+    "goal": "Write a small Python script named tools/count_tags.py that reads the attached hulls.csv and prints the number of boats with a blank tag number. Have it print to the terminal without saving a report.",
+    "inputs": [
+      "hulls.csv"
+    ]
+  },
+  {
+    "id": "a20",
+    "goal": "Which of the launch dates in spring.md fall during the dock work listed in repairs/Work dates.txt? A quick reply here is fine.",
+    "inputs": [
+      "spring.md",
+      "repairs/Work dates.txt"
+    ]
+  }
+]
