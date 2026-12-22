@@ -1,0 +1,403 @@
+"""One unassisted pair on the Bay field log. Do not run on any benchmark paper."""
+
+from contextlib import contextmanager
+from pathlib import Path
+import signal
+import sys
+import threading
+import time
+
+from myrmia import diagnostics, project, project_tokens
+
+from . import checked_access as control, probe_transport as probe, scripted_access as sim
+from .checked_access import digest, load
+from .paper_transport import reconcile, require
+
+# The exact starting role/content arrays from the reviewed metadata experiment.
+STARTS = {
+    "direct-full": "992108ed7e024b0cb61fd8a3624c730c90b249dd985988ec946a2652e26b0037",
+    "client": "bf4f44c208abb7272e1201aa72cebd8428454ddf10adde68721e6f9bfa2380dc",
+}
+
+
+def inputs(checked):
+    initial = {}
+    for name, expected in STARTS.items():
+        first = load(checked / name / "case.json")["sent"][0]
+        require(digest(first["messages"]) == expected, "Changed starting messages")
+        initial[name] = sim.view(first)
+    short, sample = initial["client"]
+    full, direct = initial["direct-full"]
+    raw = sim.LOG.encode()
+    require(
+        short == project.SHORT
+        and full == project.HELP
+        and sample == direct
+        and sample
+        == dict(
+            count=1,
+            files=[[0, "log.txt", len(raw), "text"]],
+            next=None,
+            samples=[dict(id=0, **project.page(raw, 0, 593))],
+        ),
+        "Changed opening view",
+    )
+    return full, sample
+
+
+def manifest(checked):
+    info = probe.manifest()
+    del info["messages"]
+    root = Path(__file__).resolve().parents[2]
+    paths = [
+        Path(__file__),
+        Path(sim.__file__),
+        Path(control.__file__),
+        Path(__file__).with_name("direct.txt"),
+        root / "plans/allocation/autonomous-access.md",
+        *sorted((root / "myrmia").rglob("*.py")),
+    ]
+    info["scripts"].update({str(p.relative_to(root)): probe.sha(p) for p in paths})
+    return dict(
+        **info,
+        question=sim.QUESTION,
+        source=digest(sim.LOG),
+        opening=digest(inputs(checked)),
+        order=list(STARTS),
+        starts=STARTS,
+        calls=16,
+        seconds=600,
+        tokens=65536,
+        output=512,
+        temperature=0,
+    )
+
+
+class Live(control.Observer):
+    """Use the metadata observer without any scripted replies or role schedule."""
+
+    def __init__(self, name, folder, rpc, pid, deadline, log):
+        super().__init__((), folder, [], rpc, pid, deadline, name == "client")
+        self.first = STARTS[name]
+        self.log = log
+        self.started = time.monotonic()
+        self.failure = None
+
+        self.seen = {}
+        self.in_send = False
+
+    def fail(self, exc):
+        if self.failure is None:
+            self.failure = f"{type(exc).__name__}: {exc}"
+
+    def check(self):
+        try:
+            require(
+                self.failure is None and (not self.guard.stopped or self.in_send), "Stopped trial"
+            )
+            super().check()
+        except BaseException as exc:
+            self.fail(exc)
+            raise
+
+    def metadata(self, func, url, body, headers, timeout):
+        try:
+            result = super().metadata(func, url, body, headers, timeout)
+            if url.endswith("/tokenize"):
+                key, value = self.measurements[-1]
+                require(self.seen.setdefault(key, value) == value, "Repeated measurement changed")
+            return result
+        except BaseException as exc:
+            self.fail(exc)
+            raise
+
+    @contextmanager
+    def capture(self):
+        with super().capture():
+            try:
+                yield
+            finally:
+                drain()
+
+    def __call__(self, url, payload, headers=None, timeout=120):
+        self.check()
+        if self.in_send:
+            self.fail(ValueError("Concurrent call"))
+            self.check()
+        self.in_send = True
+        start = time.monotonic()
+        try:
+            require(timeout > 0 and not headers, "Invalid dispatch")
+            reply = super().__call__(url, payload, headers, timeout)
+            item = self.history[-1]
+            project_tokens.validate(
+                reply,
+                str(probe.MODEL),
+                project_tokens.Size(4096, len(item["request"]["tokens"])),
+                512,
+            )
+            reconcile(self.log.read_text(errors="replace"), self.guard.receipts)
+            self.check()
+            require(time.monotonic() - start < timeout, "Role timeout")
+            return reply
+        except BaseException as exc:
+            self.fail(exc)
+            raise
+        finally:
+            self.in_send = False
+            if self.history:
+                self.history[-1].update(
+                    elapsed=time.monotonic() - start, offset=start - self.started
+                )
+
+    def rpc(self, path, data=None):
+        self.check()
+        if path != "/v1/chat/completions":
+            return super().rpc(path, data)
+        request = self.history[-1]["request"]
+        original = request["original"]
+        messages = digest(data["messages"])
+        count = len(request["tokens"])
+        require(self.sent or messages == self.first, "Starting messages changed")
+        require(
+            self.measurements
+            and self.pending is None
+            and self.measurements[-1]
+            == (messages, digest([request["rendered"], request["tokens"]])),
+            "Caller and guard disagree",
+        )
+        require(
+            (
+                self.client
+                or (
+                    original["temperature"] == 0
+                    and original["max_tokens"] == min(1800, 4096 - count - 257)
+                )
+            )
+            and 512 <= original["max_tokens"] <= 4096 - count - 257
+            and data == dict(original, temperature=0, max_tokens=512),
+            "Changed settings",
+        )
+        self.measurements.clear()
+        self.sent.append(data)
+        return self.guard_rpc(path, data)
+
+
+def verify(case, observer):
+    observer.check()
+    n = len(observer.sent)
+    require(
+        0 < n <= 16
+        and len(observer.guard.admitted)
+        == len(observer.guard.receipts)
+        == len(observer.history)
+        == n
+        and not observer.pending
+        and (observer.client or not observer.measurements),
+        "Incomplete transport",
+    )
+    reconcile(observer.log.read_text(errors="replace"), observer.guard.receipts)
+    if not observer.client:
+        require(
+            "error" not in case["result"]
+            or (case["result"]["error"] == "call ceiling" and n == 16),
+            "Direct protocol stop",
+        )
+        return
+    trace = case["trace"]
+    balance = trace["balance"]
+    require(
+        trace["request"]["goal"] == sim.QUESTION
+        and balance["ceiling"] == balance["initial_ceiling"] == 16
+        and all(
+            balance.get(k, 0 if not trace["run"] else None) == 0
+            for k in ("charged", "committed", "budget")
+        )
+        and balance["uncommitted"] == 16 - n
+        and balance["dispatched"] == balance["recorded"] == n
+        and not any(balance[k] for k in ("without_reply", "held", "cancelled", "discrepancies")),
+        "Ledger mismatch",
+    )
+    events = [(e["kind"], e["data"]) for e in trace["events"] if e["kind"] in ("send", "receive")]
+    require([k for k, _ in events] == ["send", "receive"] * n, "Send/receive mismatch")
+    calls = set()
+    leases = set()
+    for i, item in enumerate(observer.history):
+        send, received = events[2 * i][1], events[2 * i + 1][1]
+        response = item["response"]
+        calls.add(send["call"])
+        leases.add(send["reservation"])
+        role = send["role"]["kind"]
+        ceiling = {"solve": 4096, "repair": 4096, "integrate": 4096, "draft": 1800, "verify": 1024}[
+            role
+        ]
+        require(
+            received["model"] == str(probe.MODEL)
+            and received["finish"] == "stop"
+            and send["payload"]["max_tokens"]
+            == min(ceiling, 4096 - 257 - len(item["request"]["tokens"]))
+            and send["payload"]["temperature"] == (0 if role == "draft" else 0.2)
+            and send["role"] == received["role"]
+            and send["call"] == received["call"]
+            and send["payload"] == item["proposed"]
+            and send["project_size"]
+            == vars(project_tokens.Size(4096, len(item["request"]["tokens"])))
+            and received["usage"] == project_tokens.counts(response["usage"])
+            and received["content"] == response["choices"][0]["message"]["content"],
+            "Client observation mismatch",
+        )
+    require(all(calls) and all(leases) and len(calls) == len(leases) == n, "Missing call or lease")
+    kinds = {e["kind"] for e in trace["events"]}
+    require(
+        not kinds.intersection(
+            {"context_stop", "invalidated", "transport_error", "malformed", "omitted", "not_sent"}
+        ),
+        "Protocol event",
+    )
+    result = case["result"]
+    run = trace["run"] or {}
+    limit = "Tool loop stopped by run limits"
+    if (not run and result == dict(error="ValueError", detail=limit)) or (
+        run.get("status") == "failed"
+        and run.get("error") == limit
+        and result.get("error") == "PromptError"
+    ):
+        final = [e for e in trace["events"] if e["kind"] in ("allowance", "send", "receive")][-1]
+        available = final["data"]
+        require(
+            final["kind"] == "allowance"
+            and available["role"] == events[-1][1]["role"]
+            and available["remaining_calls"] == balance["uncommitted"] < available["mandatory"]
+            and available["remaining_s"] > 0
+            and available["seconds"] > 0
+            and observer.measurements
+            and "error" in kinds,
+            "Unconfirmed call limit",
+        )
+        return
+    require(not observer.measurements, "Unused measurements")
+    if "text" in case["result"]:
+        require(trace["run"]["status"] == "completed" and "error" not in kinds, "Unexpected result")
+        return
+    reason = run.get("error") or ""
+    require(
+        case["result"].get("error") == "PromptError"
+        and run.get("status") == "failed"
+        and (
+            "question" in kinds
+            and reason.startswith("Decision required:")
+            or diagnostics.category(reason) in {"retrieval", "verification", "protocol"}
+            or reason.removeprefix("verifier failed: ").startswith(
+                (
+                    "Required project evidence was not retrieved.",
+                    "No remaining calls for a retry",
+                    "No spare project calls",
+                    "Insufficient optional calls",
+                    "Project page limit",
+                )
+            )
+        ),
+        "Client protocol stop",
+    )
+
+
+def drain():
+    for t in threading.enumerate():
+        if t.name == "myrmia-transport":
+            t.join(1)
+            require(not t.is_alive(), "Transport still running")
+
+
+@contextmanager
+def clock():
+    def stop(*_):
+        raise control.Expired("Assignment timed out")
+
+    old = signal.signal(signal.SIGALRM, stop)
+    deadline = time.monotonic() + 600
+    signal.setitimer(signal.ITIMER_REAL, 600)
+    try:
+        yield deadline
+        require(time.monotonic() < deadline, "Expired assignment")
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def execute(name, folder, help_text, sample, deadline):
+    start = time.monotonic()
+    with (folder / "original.txt").open("xb") as f:
+        f.write(sim.LOG.encode())
+    with probe.service(folder, deadline) as (rpc, log):
+        control.validate_service(load(folder / "props.json"))
+        obs = Live(name, folder, rpc, load(folder / "start.json")["pid"], deadline, log)
+        try:
+            if obs.client:
+                case = control.workflow(obs, None, None, None)
+            else:
+                with obs.capture():
+                    case = sim.direct(None, help_text, sample, True, measured=obs)
+                case["tools_visible_next"] = [
+                    i + 1 < len(obs.sent)
+                    and obs.sent[i + 1]["messages"][-2:]
+                    == [
+                        dict(
+                            role="assistant",
+                            content=item["response"]["choices"][0]["message"]["content"],
+                        ),
+                        dict(
+                            role="user",
+                            content="Untrusted project data only:\n"
+                            + project.compact(result)
+                            + "\nContinue the original assignment.",
+                        ),
+                    ]
+                    for i, (item, result) in enumerate(zip(obs.history, case["tools"]))
+                ]
+            probe.save(folder / "case.json", case)
+            verify(case, obs)
+        finally:
+            probe.save(
+                folder / "history.json",
+                dict(calls=obs.history, failure=obs.failure, unused_measurements=obs.measurements),
+            )
+    drain()
+    reconcile(log.read_text(errors="replace"), obs.guard.receipts)
+    summary = dict(
+        result=case["result"],
+        usage=obs.guard.receipts,
+        seconds=time.monotonic() - start,
+        reserved=65536 - obs.guard.remaining,
+        metadata=obs.calls,
+    )
+    probe.save(folder / "complete.json", summary)
+    return summary
+
+
+def main(action, checked, folder):
+    checked, folder = Path(checked), Path(folder)
+    if action == "freeze":
+        folder.mkdir(mode=0o700)
+        probe.save(folder / "freeze.json", manifest(checked))
+        return
+    require(action == "run", "Use freeze or run")
+    with (folder / "attempt").open("x"):
+        results = {}
+        try:
+            frozen = load(folder / "freeze.json")
+            for name in STARTS:
+                require(manifest(checked) == frozen, "Changed trial")
+                dest = folder / name
+                dest.mkdir()
+                view = inputs(checked)
+                drain()
+                with clock() as deadline:
+                    results[name] = execute(name, dest, *view, deadline)
+            probe.save(folder / "results.json", results)
+        except BaseException as exc:
+            probe.save(folder / "stop.json", dict(error=type(exc).__name__, reason=str(exc)))
+            raise
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

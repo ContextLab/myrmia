@@ -200,10 +200,11 @@ class Observer(sim.Simulated):
             return self.metadata(get, url, None, headers, timeout)
 
         def observe_post(url, payload, headers=None, timeout=120):
+            if headers or payload is None:
+                self.stopped = True
+                raise ValueError("Unexpected POST headers or empty payload")
             if url == sim.ENDPOINT + "/chat/completions":
-                require(not headers, "Unexpected chat headers")
                 return self(url, payload, headers, timeout)
-            require(payload is not None, "Empty POST")
             return self.metadata(post, url, payload, headers, timeout)
 
         with (

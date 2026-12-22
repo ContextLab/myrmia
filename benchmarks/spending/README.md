@@ -89,3 +89,15 @@ python3 -m unittest tests.test_checked_access
 .benchmarks/observer/bin/python -m benchmarks.spending.checked_access freeze .benchmarks/access-check .benchmarks/fit .benchmarks/checked
 .benchmarks/observer/bin/python -m benchmarks.spending.checked_access run .benchmarks/access-check .benchmarks/fit .benchmarks/checked
 ```
+
+## Compare unassisted access to a synthetic field log
+
+Use the [autonomous protocol](../../plans/allocation/autonomous-access.md) only after validating the scripted controls. This local experiment starts a fresh service for each assignment and **generates real answers**. It requires the reviewed private opening views, matching software and resources. Reserve up to 20 minutes. The first command below runs offline tests only.
+
+```sh
+python3 -m unittest tests.test_autonomous_access
+.benchmarks/observer/bin/python -m benchmarks.spending.autonomous_access freeze .benchmarks/checked .benchmarks/field
+.benchmarks/observer/bin/python -m benchmarks.spending.autonomous_access run .benchmarks/checked .benchmarks/field
+```
+
+Inspect stop.json first if present. Preserve all partial observations. A completed pair records transport and outcomes, including wrong answers. Grade support, reopening and recovery independently from the actual model-facing inputs in each case. This is a development control. It never starts the QASPER pilot.
