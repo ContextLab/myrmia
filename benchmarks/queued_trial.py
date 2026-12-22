@@ -205,7 +205,7 @@ def treatment(trace, medium):
     return True
 
 
-def accounting(trace, usage, worker, request, *, medium=False, ordinary=False):
+def accounting(trace, usage, worker, request, *, medium=False, ordinary=False, cold=False):
     def rows(kind):
         return [e["data"] for e in trace["events"] if e["kind"] == kind]
 
@@ -232,7 +232,9 @@ def accounting(trace, usage, worker, request, *, medium=False, ordinary=False):
     # Earlier captures predate typed questions. Preserve their exact option set.
     if "decision_version" in trace["request"]["options"]:
         assert type(trace["request"]["options"]["decision_version"]) is int
-        options["decision_version"] = 1
+        version = trace["request"]["options"]["decision_version"]
+        assert version in (1, 2)
+        options["decision_version"] = version
     assert trace["request"]["options"] == options
     limit = dict(calls=16, deadline=trace["created"] + 600)
     assert rows("limits") == [limit]
@@ -248,7 +250,10 @@ def accounting(trace, usage, worker, request, *, medium=False, ordinary=False):
         and not a["provider"]
         for a in rows("selected")
     )
-    assert rows("window") and all(a["window"] == 262144 for a in rows("window"))
+    assert rows("window") and all(
+        a["window"] == 262144 or (cold and a == dict(source="fallback", window=4096))
+        for a in rows("window")
+    )
     assert not rows("transport_error") and not any(
         a.get("unknown_occupancy") for a in rows("queue_stop")
     )

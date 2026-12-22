@@ -804,10 +804,13 @@ class Submission:
             req.meta["clarify"] = True
         rid = self.row["run_id"]
         quoted = ""
+        approved = False
         if rid and not planning:
             rows = applicable_notes()
             notes = [n["note"] for n in rows]
-            quoted, linked = decisions.context(self, tid, owner, rows)
+            quoted, linked, approved = decisions.context(
+                self, tid, owner, rows, checking=role["kind"] == "verify"
+            )
             # A candidate or question can itself contain the user's answer.
             # Never infer that guidance was delivered from such a match.
             revisions = "\n".join(
@@ -886,6 +889,9 @@ class Submission:
                 instructions = answer_checks.instruction(rules)
                 req.meta["question_tail"] = instructions
                 req.prompt += instructions
+        if approved and (tail := req.meta.get("question_tail")) and req.prompt.endswith(tail):
+            req.meta["question_tail"] = decisions.resolved_tail(tail)
+            req.prompt = req.prompt.removesuffix(tail) + req.meta["question_tail"]
         goal = self.request["goal"]
         options = self.request["options"]
         size = req.meta.get("document_window")
@@ -1274,8 +1280,9 @@ class Submission:
             if len((context + last).encode()) < room:
                 context += last
         # Never crowd a previously fitting request out of a small window.
-        if req.meta.get("clarify") and options.get("decision_version") == 1:
-            cost = len(decisions.HINT.encode())
+        if req.meta.get("clarify") and options.get("decision_version") in (1, 2):
+            prompt_hint = decisions.AFTER_CONSENT if approved else decisions.HINT
+            cost = len(prompt_hint.encode())
             req.meta["decisions"] = True
             # Pack original evidence and scratch notes first. Keep room
             # for framing and a reply. The adapter checks the actual payload.
@@ -1284,7 +1291,12 @@ class Submission:
             # for a full read, native writes and the final acknowledgement.
             tail = req.meta.get("question_tail")
             if req.meta.get("write_required") and tail and req.prompt.endswith(tail):
-                req.prompt = req.prompt.removesuffix(tail) + decisions.WRITE_HINT
+                hint = decisions.WRITE_HINT
+                if approved:
+                    hint = hint.replace(
+                        "If consultation is needed before writing", "Only for a different choice"
+                    )
+                req.prompt = req.prompt.removesuffix(tail) + hint
             elif size - used >= cost + 1024:
                 if tail and req.prompt.endswith(tail):
                     updated = tail.replace(
@@ -1292,7 +1304,7 @@ class Submission:
                         "the matching decision command",
                     )
                     req.prompt = req.prompt.removesuffix(tail) + updated
-                req.prompt = decisions.HINT + req.prompt
+                req.prompt = prompt_hint + req.prompt
             else:
                 self.event("decision_hint_omitted", role=role, reason="context")
         if self.files and not document:

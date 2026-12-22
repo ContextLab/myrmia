@@ -105,7 +105,7 @@ class Decisions(unittest.TestCase):
                 self.assertIn(json.dumps(probe), content)
                 self.assertNotIn(reason, content)
                 self.assertIn("Approved only", content)
-                self.assertEqual(decisions.HINT in content, i == 0)
+                self.assertEqual(decisions.AFTER_CONSENT in content, i == 0)
             with self.assertRaisesRegex(ValueError, "stale"):
                 run.respond(q, "again", decision="approve")
             self.post.side_effect = [reply("February · 3"), reply("PASS")]
@@ -167,6 +167,10 @@ class Decisions(unittest.TestCase):
             owner = trace["run"]["root_task_id"]
             for send in records(trace, "send")[1:]:
                 visible = send["role"]["task"] in (q["task"], owner)
+                self.assertEqual(
+                    "User consultation complete" in str(send),
+                    kind == "permission" and send["role"]["task"] == q["task"],
+                )
                 self.assertEqual(q["question"] in str(send), visible)
                 if send["role"]["task"] == q["task"]:
                     self.assertIn(
@@ -472,3 +476,97 @@ class Decisions(unittest.TestCase):
         run.respond(q, note, decision="revise").wait(5)
         for s in records(run.submission_trace(), "send")[1:]:
             self.assertIn(note, str(s))
+
+    def test_before_and_after_versioning(self):
+        from myrmia import DocumentOptions
+
+        first = []
+        for version in (1, 2):
+            with patch.object(decisions, "VERSION", version):
+                run, q = self.stop(documents=DocumentOptions(context=4096))
+            self.post.side_effect = [reply("January"), reply("PASS")]
+            run.respond(q, "Private rationale", decision="approve").wait(5)
+            self.assertEqual(run.status, "completed")
+            sends = [s["payload"] for s in records(run.submission_trace(), "send")]
+            first.append(sends[0])
+            self.assertNotIn("User consultation complete", str(sends[0]))
+            for s in sends[1:]:
+                self.assertEqual("User consultation complete" in str(s), version == 2)
+                self.assertNotIn("Private rationale", str(s))
+                self.assertIn("List entries. Ask before grouping.", str(s))
+                self.assertIn("May I group by month?", str(s))
+            self.assertEqual("Only if asked to consult" in str(sends[1]), version == 1)
+            self.assertEqual(
+                "Check the request and the limits of consent" in str(sends[2]), version == 2
+            )
+        self.assertEqual(*first)
+
+    def test_repeat_is_a_real_stop_not_automatic_consent(self):
+        run, q = self.stop()
+        self.post.side_effect = [reply(question(text="May I group by calendar month?"))]
+        run.respond(q, "Okay.", decision="approve").wait(5)
+        trace = run.submission_trace()
+        (again,) = trace["pending"]
+        self.assertEqual(again["version"], 2)
+        self.assertNotEqual(q, again["id"])
+        self.assertEqual(len(records(trace, "response")), 1)
+        self.assertEqual(trace["balance"]["uncommitted"], 2)
+        self.assertEqual(run.status, "failed")
+        run.respond(again["id"], "Stop", deny=True)
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_approval_retained_in_repair_and_evidence(self):
+        self.client.close()
+        with Client(self.home, repair_limit=1) as client:
+            source = "January: 8 items"
+            goal = "List entries from log.txt. Ask before grouping."
+            self.post.side_effect = [reply(question())]
+            run = client.submit_prompt(
+                goal, files={"log.txt": source}, worker=self.worker, plan=False, max_calls=7
+            ).wait(5)
+            (q,) = run.submission_trace()["pending"]
+            self.post.side_effect = [
+                reply("January"),
+                reply("FAIL Missing count."),
+                reply("January 8"),
+                reply('PASS\n1 FIXED "January 8"'),
+            ]
+            run.respond(q["id"], "Yes", decision="approve").wait(5)
+            trace = run.submission_trace()
+            self.assertEqual(run.status, "completed", trace["run"])
+            turns = records(trace, "send")[1:]
+            self.assertEqual(
+                [s["role"]["kind"] for s in turns], ["solve", "verify", "repair", "verify"]
+            )
+            for send in turns:
+                content = str(send["payload"])
+                self.assertIn(source, content)
+                self.assertIn("User consultation complete", content)
+                self.assertNotIn("Only if asked to consult", content)
+                self.assertIn(goal, content)
+
+    def test_small_window_after_approval(self):
+        from myrmia import DocumentOptions
+
+        run, q = self.stop(
+            text="May I use " + "x" * 100 + "?", documents=DocumentOptions(context=2048)
+        )
+        self.post.side_effect = [reply(question(text="May I also use a table?"))]
+        run.respond(q, "Yes", decision="approve").wait(5)
+        trace = run.submission_trace()
+        self.assertTrue(records(trace, "decision_hint_omitted"))
+        last = records(trace, "send")[-1]["payload"]
+        self.assertIn('MYRMIA {"question":', str(last))
+        self.assertIn("different unresolved choice", str(last))
+        self.assertEqual(len(trace["pending"]), 1)
+
+    def test_oversized_approval_prevents_dispatch(self):
+        from myrmia import DocumentOptions
+
+        run, q = self.stop(
+            text="May I use " + "漢" * 930 + "?", documents=DocumentOptions(context=2048)
+        )
+        run.respond(q, "Yes", decision="approve").wait(5)
+        trace = run.submission_trace()
+        self.assertEqual(run.status, "failed")
+        self.assertEqual(len(records(trace, "send")), 1)

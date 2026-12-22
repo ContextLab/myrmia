@@ -108,3 +108,9 @@ python3 -m unittest tests.test_autonomous_access
 ```
 
 Inspect stop.json first if present. Preserve all partial observations. A completed pair records transport and outcomes, including wrong answers. Grade support, reopening and recovery independently from the actual model-facing inputs in each case. This is a development control. It never starts the QASPER pilot.
+
+## Compare consent prompts
+
+The [paired protocol](../../plans/allocation/choices/README.md) uses ordinary local callers on two archived commits. The [runner](../choices.py) records a single first attempt per assignment. It accepts only a separately adjudicated continuation. Keep all raw captures in a new private directory. Run the offline checks with `python3 -m unittest tests.test_choices tests.test_decisions`.
+
+For the live diagnostic use the committed candidate and a clean checkout, the frozen local service and the specified case order. Run `python3 -I benchmarks/choices.py .benchmarks/choices-run 1 start`. For a pending decision give a fresh evaluator only the printed JSON and the adjudication rules. Return its one ruling using the same directory and number with `approve`, `answer` or `stop` in place of `start`, adding `--finding` and the evaluator's explanation. No evaluator text is sent to the model. A stop with no pending item closes automatically. Proceed to the next numbered entry only after `done.json`. Interrupted runs stay incomplete. Never use these scenarios as independent cases again.
