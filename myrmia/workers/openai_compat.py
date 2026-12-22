@@ -508,6 +508,7 @@ class OpenAICompatWorker(Worker):
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
         without_matches = None
+        planner_only = None
         sent_hint = None
         if revised and not image:
             guidance = communication.finish(pool)
@@ -516,15 +517,20 @@ class OpenAICompatWorker(Worker):
                 for text, info in request.meta.get("record_hints", ())
             ]
             evidence = request.meta.get("planner_evidence")
+            source = request.meta.get("source_evidence")
             if (
-                evidence
+                (evidence or source)
                 and not use_tools
                 and not budget
                 and not request.meta.get("arithmetic")
                 and not request.meta.get("prior_drafts")
             ):
-                text, refs = evidence
-                choices.insert(0, (text + "\n" + guidance, dict(planner_evidence=refs)))
+                if evidence:
+                    text, refs = evidence
+                    choices.insert(0, (text + "\n" + guidance, dict(planner_evidence=refs)))
+                if source:
+                    text, refs = source
+                    choices.insert(0, (text + "\n" + guidance, refs))
             if matches := request.meta.get("planner_matches"):
                 choices.append((guidance + "\n" + matches, None))
             choices.append((guidance, None))
@@ -541,10 +547,13 @@ class OpenAICompatWorker(Worker):
                         continue
                 else:
                     reserve = token_limit + 340
-                    if info and "planner_evidence" in info:
-                        from ..review_retry import INSTRUCTION
+                    if info and (
+                        "planner_evidence" in info or "source_evidence" in info or "source" in info
+                    ):
+                        if "source" not in info:
+                            from ..review_retry import INSTRUCTION
 
-                        reserve += len(INSTRUCTION.encode())
+                            reserve += len(INSTRUCTION.encode())
                         if tunable:
                             gen = _generation(
                                 {},
@@ -559,6 +568,12 @@ class OpenAICompatWorker(Worker):
                         continue
                 if info or (matches and suffix == guidance + "\n" + matches):
                     sent_hint = info
+                    if evidence and info and "source_evidence" in info:
+                        block, refs = evidence
+                        planner_only = (
+                            dict(messages[-1], content=prompt + "\n" + block + "\n" + guidance),
+                            dict(planner_evidence=refs),
+                        )
                     without_matches = dict(messages[-1], content=prompt + "\n" + guidance)
                 messages[:] = updated
                 break
@@ -619,7 +634,7 @@ class OpenAICompatWorker(Worker):
             outgoing = payload
             extra = {}
             if sent_hint:
-                if "planner_evidence" in sent_hint:
+                if "planner_evidence" in sent_hint or "source_evidence" in sent_hint:
                     extra.update(sent_hint)
                 else:
                     extra["record_hint"] = sent_hint
@@ -1251,13 +1266,21 @@ class OpenAICompatWorker(Worker):
                                 pass
                         else:
                             reserve = max(340, token_limit + 144) if without_matches else 340
-                            if sent_hint and "planner_evidence" in sent_hint:
+                            if sent_hint and (
+                                "planner_evidence" in sent_hint
+                                or "source_evidence" in sent_hint
+                                or "source" in sent_hint
+                            ):
                                 # Preserve the full answer and reasoning allowance.
                                 reserve = max(reserve, payload[output_key] + 144)
                             if _request_bytes(messages, payload) + reserve <= project_window:
                                 break
                         if pool:
                             # Protect both the evidence and the reply before keeping a hint.
+                            if planner_only is not None:
+                                original[-1], sent_hint = planner_only
+                                planner_only = None
+                                continue
                             if without_matches is not None:
                                 original[-1] = without_matches
                                 without_matches = None

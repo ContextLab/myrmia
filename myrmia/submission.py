@@ -579,7 +579,7 @@ class Submission:
             if (
                 event == "send"
                 and planning
-                and options.get("communication_version") == communication.VERSION
+                and options.get("communication_version") in (5, communication.VERSION)
             ):
                 from .record_receipts import delivered
 
@@ -925,22 +925,41 @@ class Submission:
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
+        source_allowed = True
+        if pool and not planning and options.get("communication_version") == communication.VERSION:
+            from . import source_targets
+
+            source_allowed = not source_targets.ambiguous(self.request["goal"])
         passage = req.meta.pop("passage", None)
         if (
             passage
             and pool
             and pool.targeted
+            and source_allowed
             and not planning
             and not budget
             and req.meta.get("section")
             and passage in req.prompt
         ):
-            if options.get("communication_version") in (4, communication.VERSION):
+            if options.get("communication_version") in (4, 5, communication.VERSION):
                 from . import record_links
 
-                req.meta["record_hints"] = record_links.hints(
-                    self, req.meta, passage, selected_files, notes
-                )
+                matches = None
+                if options.get("communication_version") == communication.VERSION and not notes:
+                    from . import source_targets
+
+                    matches = source_targets.match(self, selected_files)
+                if matches:
+                    hints = matches.reader(req.meta, passage)
+                    if hints:
+                        self.event(
+                            "record_candidates", start=req.meta["document_start"], **hints[0][1]
+                        )
+                    req.meta["record_hints"] = hints
+                else:
+                    req.meta["record_hints"] = record_links.hints(
+                        self, req.meta, passage, selected_files, notes
+                    )
             else:
                 req.meta["planner_matches"] = communication.passage_hint(
                     self, passage, selected_files, notes
@@ -1222,7 +1241,8 @@ class Submission:
                 if (
                     fits
                     and pool
-                    and options.get("communication_version") == communication.VERSION
+                    and options.get("communication_version") in (5, communication.VERSION)
+                    and source_allowed
                     and document
                     and not req.meta.get("section")
                     and not feedback
@@ -1236,6 +1256,28 @@ class Submission:
                     req.meta["planner_evidence"] = handoff(
                         self, suggestions[-1]["data"], selected_files
                     )
+            if (
+                pool
+                and options.get("communication_version") == communication.VERSION
+                and source_allowed
+                and document
+                and role["kind"] in ("integrate", "verify")
+                and not notes
+                and not feedback
+                and not reviews
+                and not any(
+                    req.meta.get(k)
+                    for k in ("section", "scoped_review", "independent_text", "write_required")
+                )
+                and "basis_inputs" not in req.meta
+            ):
+                from . import source_targets
+
+                if matches := source_targets.match(self, selected_files):
+                    evidence = matches.owner(req.meta.get("planner_evidence"))
+                    if evidence:
+                        self.event("source_candidates", role=role, **evidence[1])
+                        req.meta["source_evidence"] = evidence
         if feedback or reviews:
             # Budget after fitting the brief, source evidence and scratchpad. Keep a
             # useful reply allowance and the same framing reserve as the adapter.

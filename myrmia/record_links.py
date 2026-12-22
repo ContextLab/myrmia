@@ -16,14 +16,19 @@ def is_code(value):
     return communication._CODE.fullmatch(value) and not record_excerpts.MONTH.fullmatch(value)
 
 
-def codes(text):
+def background(text):
     # A dot inside a filename or version number is not a sentence boundary.
     clauses = re.split(r"(?<=[.!?])(?=\s|$)|\n", text)
-    text = documents.reader_background(
+    return documents.reader_background(
         "\n".join(part for part in clauses if not re.search(r"\bLOOKUP\b", part, re.I))
     )
+
+
+def codes(text):
     return dict.fromkeys(
-        match[0] for match in record_excerpts.IDENTIFIER.finditer(text) if is_code(match[0])
+        match[0]
+        for match in record_excerpts.IDENTIFIER.finditer(background(text))
+        if is_code(match[0])
     )
 
 
@@ -124,6 +129,12 @@ def collect(session, entries, file, start, passage, brief, plan):
         count=len(rows),
         rows=[n for n, _ in rows[:8]],
     )
+    return info, variants(info, labels, rows)
+
+
+def variants(info, labels, rows):
+    keys = info["identifiers"]
+    related = info["linked"]
     lead = "Tentative target IDs in this passage: " + ", ".join(keys) + "."
     if related:
         lead += " Some IDs occur beside a requested ID in another table."
@@ -143,7 +154,7 @@ def collect(session, entries, file, start, passage, brief, plan):
         if len(echo.encode()) <= MAX_HINT:
             variants.append(("rows", echo))
     variants.append(("ids", lead + end))
-    return info, variants
+    return variants
 
 
 def hints(session, meta, passage, selection, guidance):
