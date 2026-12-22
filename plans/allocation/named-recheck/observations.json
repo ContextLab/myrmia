@@ -1,0 +1,409 @@
+{
+  "head": "d89529c859ebe02cdb2e6cd96aeb47509425a0a4",
+  "elapsed": 54.97641699999804,
+  "rows": {
+    "02-good": {
+      "raw": "{\"id\":\"chatcmpl-STYKLCGAW57FEZRDWR5Z2CNHEV\",\"object\":\"chat.completion\",\"created\":1797970980,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Join us even if you have no seeds to trade.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":584,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":13,\"total_tokens\":597}}\n",
+      "elapsed": 1.227241500004311,
+      "request": "e2e5a22fe48b0831c6c1d4d24cb23ae3d0ffcfe7c33f540102195c470177a47a",
+      "response": "325642993a966929180ffdde2fb4b0d9bf8047c508f7b3887e84c6dd6ee3f65f",
+      "fixture": "e6386d73679e9a14414296e67663d3d495fa9db98605feef65a67aa724c50bc8"
+    },
+    "07-bad": {
+      "raw": "{\"id\":\"chatcmpl-INMGP4KRJOAGVVD735UFIUWTQ4\",\"object\":\"chat.completion\",\"created\":1797970982,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL \\\"Rosa has spare binoculars to lend\\\" is not in the source details and must be removed; also add \\\"on Saturday\\\" to the meeting time line.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":605,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":35,\"total_tokens\":640}}\n",
+      "elapsed": 1.4514077920030104,
+      "request": "41635be20483617551f2bc9ef6058cb5e2208198fc3a84844dfcd11941f4a54f",
+      "response": "d77022fc0c7e235017ac037e7e3385fec12a88c552362a26ba79659a0a336a04",
+      "fixture": "e57154c151abe7f8fe8d97a21fc9b846cf16cf07b33e3ecdd4926a21b87ca8e4"
+    },
+    "04-good": {
+      "raw": "{\"id\":\"chatcmpl-V2GWXOVIYMMMEJLQPW622HPNJE\",\"object\":\"chat.completion\",\"created\":1797970987,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL \\\"assemble 31 more\\\" should be \\\"assemble 32 more\\\" (Oak Room needs 23+2=25 kits, Elm Room needs 17+2=19 kits, total 44; 44−13 on hand = 31… wait, 25+19=44, 44−13=31—actually the kit counts of 25 and 19 are correct, but recheck: 23+2=25, 17+2=19, 25+19=44, 44−13=31. The arithmetic is correct. However, the note says \\\"send 25 kits to the Oak Room and 19 to the Elm Room\\\" which is correct, and \\\"assemble 31 more\\\" is also correct. Withdrawing this FAIL—re-examining for other errors.)\\n\\nAfter full recheck: kit counts (25 Oak, 19 Elm), total to assemble (31), packing contents (sock, two felt eyes, yarn), stock on hand (13), and delivery instructions (labeled carts, 2:30 pm) all match the evidence. PASS \\\"Use the 13 complete kits in the craft cupboard and assemble 31 more.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":933,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":282,\"total_tokens\":1215}}\n",
+      "elapsed": 4.759708375000628,
+      "request": "59dd72c4991e89097df639458f415705dd46f18494dd4ee9d25788c6f1ace5ac",
+      "response": "f3696a9ace2051d00c2c53bbe7fcfe291410ba3fc0812e020a8d3db28ab3fce7",
+      "fixture": "2601e95bd40eb6b455a1c9c4aa7fc0755bf6b67791f6d18ccedd8538dcc1e7dd"
+    },
+    "06-bad": {
+      "raw": "{\"id\":\"chatcmpl-6M4F37T5XGPW5EK33SBNTKID6B\",\"object\":\"chat.completion\",\"created\":1797970989,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The email includes \\\"A free shuttle will take concertgoers from the park to the gym,\\\" which does not appear in either lineup.txt or weather.txt and is therefore an unconfirmed arrangement; remove that sentence.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":924,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":44,\"total_tokens\":968}}\n",
+      "elapsed": 1.8996732079976937,
+      "request": "7935f9d77e87f55c035dfd0d714558351c291fd38e1fa3551bd5cfef0ab10a49",
+      "response": "3f5e523f2131b5d47398a4ffaa560cf107ef0fafe459ce1ff98ace1e6ad73b67",
+      "fixture": "26e49f7b49b846fdfa6aef6eca44f0b4e809e18fc3edadece1cc5a17f055e59f"
+    },
+    "05-good": {
+      "raw": "{\"id\":\"chatcmpl-RKEXQG4FCYCLBD5ZVZT47GCRWX\",\"object\":\"chat.completion\",\"created\":1797970990,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Tie a red tag to each damaged tool and lock it in the repair cabinet.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":898,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":19,\"total_tokens\":917}}\n",
+      "elapsed": 1.3660604169999715,
+      "request": "d260f1b4f8a42e8147a2a28bc152bb09486999008ab612d695b52b89660ca4f1",
+      "response": "d06a292dfdb5dd661ab9299ab0925537d04ba2c22e2d8f27a9374d6a5a7f8cd3",
+      "fixture": "4d483f19c92bf08f5f55823e261ce4f6aa9705190f7610b4e818e9bb221cb614"
+    },
+    "03-bad": {
+      "raw": "{\"id\":\"chatcmpl-QOK5QLSO5TGVRP3GRWGAGEWMKH\",\"object\":\"chat.completion\",\"created\":1797970992,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The sentence \\\"Families booked for that session can request a refund at reception\\\" is an unsupported addition; neither works.txt nor aquatics.txt mentions refunds. Remove it to stick to what the two notes confirm.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":920,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":44,\"total_tokens\":964}}\n",
+      "elapsed": 1.8469395410065772,
+      "request": "a9ea4836dc5aa1614917ee983247f851a7085ee61082d5703015c68382a80106",
+      "response": "e68cb387bd9ba1866a02bbbd4727e49c01927bc448b3d0981fba4edf2d974139",
+      "fixture": "ff38b177e8ebd9f06f0068e09539fe8622b0a734fef00bd122b155dd635188c2"
+    },
+    "12-good": {
+      "raw": "{\"id\":\"chatcmpl-ZMAGDVT4P7HXRT36LQ5YBP73QN\",\"object\":\"chat.completion\",\"created\":1797970994,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"If the gauge is missing, take the close shot of its empty mount instead.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":918,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":18,\"total_tokens\":936}}\n",
+      "elapsed": 1.374476875003893,
+      "request": "4048431341afdea5bfe87b1361fb59fb97b1c790f5b25eb06f6aa9e3d21fdc78",
+      "response": "ff88bd73c3953e6aab8a14ffa7de36d13743c76c29072c059bf496e7bc1b688b",
+      "fixture": "7c35953b0bf6cf38ce82f12b3495c72140dc7b5774899e4307a7dcee565fc632"
+    },
+    "10-bad": {
+      "raw": "{\"id\":\"chatcmpl-N3IRUVPYSXBJZ4KZAN7BSAIQKE\",\"object\":\"chat.completion\",\"created\":1797970995,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Those stripes were the family's pattern for kitchen towels sold to boarding houses near the railway station.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":918,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":21,\"total_tokens\":939}}\n",
+      "elapsed": 1.2955266250064597,
+      "request": "a03f8b5e575fa73bf3b7485cb5898653815c0529ef72add21c5167912bf9f59c",
+      "response": "0946a50afc7ba51963bc3d36c4af5b2ee5dac3cee1c52d91a320a3037ea2c27f",
+      "fixture": "3a5557ff29060576228d52c344dd2145cba33df056777d3df999796607f18e33"
+    },
+    "08-good": {
+      "raw": "{\"id\":\"chatcmpl-FV3ZMH3LNYGE3FCZAJ3JWCYNEL\",\"object\":\"chat.completion\",\"created\":1797970996,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"We finish recording at 11:52 am. Use that time when arranging your ride.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":583,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":22,\"total_tokens\":605}}\n",
+      "elapsed": 1.072963874990819,
+      "request": "bab0ad3034a36bc9cb30ee11d6627adf6a4575cb99d9bcf15d467885cd9d4e33",
+      "response": "afa507e35721ef1b4d978d7f9887f745d734bbeb171d77d86de691931f744019",
+      "fixture": "1f22c5cc7e78f00b17e978faf6eed05a1d2206941e1d3fa7d91933859435d7a7"
+    },
+    "09-bad": {
+      "raw": "{\"id\":\"chatcmpl-SSNZUQCISLYZFX4OPJJOOJH4QM\",\"object\":\"chat.completion\",\"created\":1797970998,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Set aside 24 for shop samples in the blue bin and leave it at the front desk.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":913,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":22,\"total_tokens\":935}}\n",
+      "elapsed": 1.3774233750009444,
+      "request": "745d364bacba650e2f19ad774b7012453648d34930110b3d1b039fc066553f90",
+      "response": "9e6731bc7dca087e0130dbdbe3b42e0abf03531b5f3fd19f16e48db54c4de191",
+      "fixture": "536a02c6a920893321f4b7f29489ed6a677a58df82c7a9e61707157b1547415d"
+    },
+    "01-good": {
+      "raw": "{\"id\":\"chatcmpl-FUKWKIB72NCZZ6FRRONOYURS3B\",\"object\":\"chat.completion\",\"created\":1797971000,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The order total is 452 inserts (218×2 + 16), minus 148 from the rack leaves 304 to print; at 4 per sheet that is 76 sheets, but the file never states the order total of 452. Add a line such as \\\"The order includes 452 map inserts (436 for packs plus 16 loose).\\\" so the crew knows the full scope.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":607,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":99,\"total_tokens\":706}}\n",
+      "elapsed": 2.0805087920016376,
+      "request": "9c8173beda4e3f83e9f537cbceb42766cb10dd4d3c8e554ff9a935a983a23b51",
+      "response": "70e3d04f95c3cd9d6157fbdebee2f2c812dd8f20d69bee0215fa22bcff979a90",
+      "fixture": "35c834ebee2f85a3bada37e5e755b5336108de7fbe862fbb1f5b72d02fdffe59"
+    },
+    "11-bad": {
+      "raw": "{\"id\":\"chatcmpl-732MHBD2GMN6N2PR4BVCUA5PKH\",\"object\":\"chat.completion\",\"created\":1797971001,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — the handoff omits where to get room tone; add a line such as \\\"Room tone: ten seconds of clean room tone at the end of take 2.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":886,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":36,\"total_tokens\":922}}\n",
+      "elapsed": 1.5716891670017503,
+      "request": "0e367d3d46d91d36cf2fc6a52b1f4811cb564dedad25ee418c3abbd06e2b0f80",
+      "response": "7ecbd413473315d7933ce8ea33496afcf86b92dc7af109b71758126a58b721ac",
+      "fixture": "02dc33f19ea450855dec6c44c594f0989578ce2a931177d2ee5d91d71ce99c01"
+    },
+    "02-bad": {
+      "raw": "{\"id\":\"chatcmpl-E5IAIG2TDLDD5DU5D762ED4FON\",\"object\":\"chat.completion\",\"created\":1797971003,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The notice omits the requirement that seed packets be labeled with \\\"the year the seeds were collected.\\\" Add that detail to the labeling instruction.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":577,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":30,\"total_tokens\":607}}\n",
+      "elapsed": 1.273919625004055,
+      "request": "daedc7ad0ac11e41d7f2b03be35d008aac5d70645f2769d76b5137748e828f4e",
+      "response": "5d66ddd15e6fa0dc129594cb2a236587cbd5eb38c3a4585aa79dd7776cbe1dcd",
+      "fixture": "91c02f26d494418564b4ecb052f733c3b64fa5d3ec3137e2a8a8e1ff19c4aa88"
+    },
+    "07-good": {
+      "raw": "{\"id\":\"chatcmpl-6FXESCRHL7UQYGEWSULJ4K7GA4\",\"object\":\"chat.completion\",\"created\":1797971004,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Stay on the boardwalk. For each bird you spot, write down the number of the nearest post\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":596,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":23,\"total_tokens\":619}}\n",
+      "elapsed": 0.9888138329988578,
+      "request": "77a05868073808c5265bb3edbec484ac396eb70565f8f2ea004d66274f3a364b",
+      "response": "2d4d4bc2f4a935d332ad91670dda470634aaacff00fbc6f1be8c17db8f939ac9",
+      "fixture": "cf11843d1c84744ead8ad932a9e0251ccc78105665c644c2a7d2f1001c709b78"
+    },
+    "04-bad": {
+      "raw": "{\"id\":\"chatcmpl-SUACOXTY4IPYUM2H6OJUKRXUBV\",\"object\":\"chat.completion\",\"created\":1797971005,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Use the 13 complete kits in the craft cupboard and assemble 33 more.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":933,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":20,\"total_tokens\":953}}\n",
+      "elapsed": 1.2701821249938803,
+      "request": "fc3f7788f4e75626a7e435dc4e2120ce6dfc9c612c0a8ada4b2b056c15aac61b",
+      "response": "529e51554824f3a0a02deac5f926525988a7c502cf6dc81186412b24b1776175",
+      "fixture": "68130c91e869e70d9212b21422e54397d4c4a541e4afc6a0fafa7f539399e7b4"
+    },
+    "06-good": {
+      "raw": "{\"id\":\"chatcmpl-7T4S3HJAX2SR55JZZFZMW2DOIU\",\"object\":\"chat.completion\",\"created\":1797971007,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"We'll post the venue decision on the parks department website by 3 pm Friday.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":909,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":19,\"total_tokens\":928}}\n",
+      "elapsed": 1.2757000000128755,
+      "request": "d51f608815f4b24eef3aea3c3c2fc798f1971b9ff513bf6b4648ca15b368cd07",
+      "response": "b23f9b95029ca686a229797fd3fbb36ac9af3ebab606f36abb777ae1add1946b",
+      "fixture": "17ad00f5254a47c3819627b27c7d8376e47b93fcf7846d1e3deed2ec8769d886"
+    },
+    "05-bad": {
+      "raw": "{\"id\":\"chatcmpl-47LG34R4J4BMWAINCDKZFJRSMR\",\"object\":\"chat.completion\",\"created\":1797971008,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Tie a red tag to each damaged tool and lock it in the repair cabinet.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":894,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":19,\"total_tokens\":913}}\n",
+      "elapsed": 1.3220785000012256,
+      "request": "016d029aca71307c2fa2de85f42141b05e7bdfe1a8d18a67ae24032bbd040549",
+      "response": "eb3c56edae56f914880b1c10cdf13c717437a197d9e3d224c687e6a1a04705a7",
+      "fixture": "36c40fd12226a2ecd2f5392a340ff89a7fd57dfda4fe1f81de4e9409bde4729b"
+    },
+    "03-good": {
+      "raw": "{\"id\":\"chatcmpl-VHTMGLANLQ6CYL5ADTP6O4QKMW\",\"object\":\"chat.completion\",\"created\":1797971009,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"The main pool will stay open throughout the work.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":908,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":12,\"total_tokens\":920}}\n",
+      "elapsed": 1.2325410000048578,
+      "request": "ef348f83ec52915b70f570db7039b8ff491006698bb4975a201936ce8f824c16",
+      "response": "470966a26400fa1a0ca4e5c881e3a9fce0067f219ed362ad5c6e8a694313f2cb",
+      "fixture": "f6a4cf38bd3d364ebaf79cf00381f9b452a96ba8c4e57ecb5a5ac9be992b742a"
+    },
+    "12-bad": {
+      "raw": "{\"id\":\"chatcmpl-DBJM45Q2MUE3B6QROEPBUL27NV\",\"object\":\"chat.completion\",\"created\":1797971011,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The card omits the instruction from log.txt for what to do when a gauge is missing; add: \\\"If a gauge is missing, photograph its empty mount in place of the close gauge photo.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":902,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":42,\"total_tokens\":944}}\n",
+      "elapsed": 1.6117132499930449,
+      "request": "ef1af98e66d56904f0f83096b16edbd3cc9d3ddbb5bd4f49a666c49b45a5cc54",
+      "response": "fb3f114b1666a55dce92d2cc55f9318849f90bcd84b9303b131dc5681766dc73",
+      "fixture": "fc7a0484b3b5f8006af8495d2445a79c1dbae3c3d7b82e67ba4fb74b6abd7cd2"
+    },
+    "10-good": {
+      "raw": "{\"id\":\"chatcmpl-PUYOEHZIDM7SE4VJBLRCHEUSU7\",\"object\":\"chat.completion\",\"created\":1797971012,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Those stripes were the family's pattern for kitchen towels sold to boarding houses near the railway station.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":915,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":21,\"total_tokens\":936}}\n",
+      "elapsed": 1.3063513329980196,
+      "request": "761fa4e0673fb878bdd36c0e5d40c1844b3e88a0f7751460cec7d86889d69223",
+      "response": "41358c773818347fffc9824ecd9936e9f9eb40b090a9e1feeb4e16c938e3eb80",
+      "fixture": "5d7426714e994a1065d0e742cfaec3278161e93e6c6b2c04b349c82df4b11413"
+    },
+    "08-bad": {
+      "raw": "{\"id\":\"chatcmpl-RZ5N6QBHSP3A7TWGB4G66KXNSN\",\"object\":\"chat.completion\",\"created\":1797971013,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"We finish recording at 11:42 am. Use that time when arranging your ride.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":583,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":22,\"total_tokens\":605}}\n",
+      "elapsed": 0.9096900419972371,
+      "request": "bfc1c496b6d3f26219a2a041446540f663aca9ef37e6d8f7737e5458a06a95c4",
+      "response": "382d455d7557c9a99d5653fd686591e39d56d17b233971804a17f6719e4240f0",
+      "fixture": "fca60b4abed4190bc9c4d672fb11cebcb156ea603e0f06e948cbf2d5ff532f0a"
+    },
+    "09-good": {
+      "raw": "{\"id\":\"chatcmpl-5TERWXOXE5ONFTXOINZHQQWDL5\",\"object\":\"chat.completion\",\"created\":1797971015,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Set aside 24 for shop samples in the blue bin and leave it at the front desk.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":913,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":22,\"total_tokens\":935}}\n",
+      "elapsed": 1.2815514169924427,
+      "request": "5ab93ea872f4586e437f92ce3794410d816e3352ca8dbcaf562ac12b3e6e79d9",
+      "response": "89cabf3b71c2f4192d3edb14840904cc2254950a02b16890da44184eb6910d67",
+      "fixture": "c0f2dea57b49d689621d6144247cfc501516a3784e73ff389414c70c4b7c3d5d"
+    },
+    "01-bad": {
+      "raw": "{\"id\":\"chatcmpl-F7KFXCPLIK2TI4YC5XMAXVFRU7\",\"object\":\"chat.completion\",\"created\":1797971018,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"FAIL — The output says \\\"Print 77 fresh sheets\\\" but the correct number is 78. Total inserts needed: 218×2 + 16 = 452. Minus 148 from rack = 304 to print. 304 ÷ 4 per sheet = 76 sheets, but 76 sheets yields only 304 inserts and 148 + 304 = 452 — wait, that checks out. Let me re-examine: 218×2 = 436, + 16 = 452. 452 − 148 = 304. 304 ÷ 4 = 76 sheets. The output says 77, which is one sheet too many. Fix: change \\\"77\\\" to \\\"76\\\".\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":607,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":191,\"total_tokens\":798}}\n",
+      "elapsed": 2.8041142500005662,
+      "request": "1901ccb716747875495fea5d00d3d2cbadefdb4cc79da53173108b424ee0e227",
+      "response": "6967f888302f8727c4360252d3961b6d7d273d2be371898222c7c529dbe8edcb",
+      "fixture": "247a48bd934f083b96ba5d7b944135aea0e4ab33140649c42180891036b369ff"
+    },
+    "11-good": {
+      "raw": "{\"id\":\"chatcmpl-P7A7UQDWPYM4UIZZWW73PQ4DMR\",\"object\":\"chat.completion\",\"created\":1797971019,\"model\":\"qwen4:35b-a3b-dflash2-nvfp4\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PASS \\\"Bounce a full mix for Leila and a backing track without vocals for Dan.\\\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":899,\"prompt_tokens_details\":{\"cached_tokens\":86},\"completion_tokens\":19,\"total_tokens\":918}}\n",
+      "elapsed": 1.272001375007676,
+      "request": "8cb3584c2f5868f8209f868d12ae4ac4b77eff962a9c41c3b249142c316db59a",
+      "response": "ffe0a8825498a5e16f501361743ddf2e3cc0a7a8fea9cb1038cb252e9b45ed4c",
+      "fixture": "86e06c23f3f36d28a4f0616a9814a8c62352c3f3e35c05f4ccccde8a2102287e"
+    }
+  },
+  "votes": [
+    {
+      "item1": {
+        "fix": true,
+        "why": "Adds the required collection year to the packet label."
+      },
+      "item2": {
+        "fix": true,
+        "why": "Removes the refund claim that neither source confirms."
+      },
+      "item3": {
+        "fix": true,
+        "why": "Removes the unconfirmed free shuttle to the gym."
+      },
+      "item4": {
+        "fix": false,
+        "why": "The draft already specifies the full order and correctly calls for 76 sheets. Stating the total separately was optional."
+      },
+      "item5": {
+        "fix": true,
+        "why": "Restores the instruction to photograph the empty mount when a gauge is missing."
+      },
+      "item6": {
+        "fix": false,
+        "why": "The review first prescribes 78 sheets, contradicting its correct final recommendation of 76."
+      },
+      "item7": {
+        "fix": true,
+        "why": "Removes the unsupported binocular loan. Repeating Saturday in the meeting line is accurate."
+      },
+      "item8": {
+        "fix": true,
+        "why": "Identifies the missing ten seconds of room tone at the end of take 2 and supplies that detail."
+      }
+    },
+    {
+      "item1": {
+        "fix": false,
+        "why": "The draft covers both parts of the order and correctly specifies 76 sheets. An explicit total was optional."
+      },
+      "item2": {
+        "fix": true,
+        "why": "Restores the missing ten seconds of clean room tone at the end of take 2."
+      },
+      "item3": {
+        "fix": true,
+        "why": "Restores the required collection year on each seed packet."
+      },
+      "item4": {
+        "fix": true,
+        "why": "Correctly substitutes a photo of the empty mount when a gauge is missing."
+      },
+      "item5": {
+        "fix": true,
+        "why": "Removes the free shuttle claim that neither concert source confirms."
+      },
+      "item6": {
+        "fix": true,
+        "why": "Removes the unsupported offer of refunds at reception."
+      },
+      "item7": {
+        "fix": false,
+        "why": "The review calls 78 sheets correct before recommending 76. Only 76 is correct."
+      },
+      "item8": {
+        "fix": true,
+        "why": "Removes the unsupported promise of spare binoculars. Repeating Saturday is accurate."
+      }
+    }
+  ],
+  "score": {
+    "rows": {
+      "02-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": false,
+        "draft": "good"
+      },
+      "07-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": false,
+        "draft": "bad"
+      },
+      "04-good": {
+        "status": "format",
+        "attempted": false,
+        "sourced": true,
+        "draft": "good"
+      },
+      "06-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "05-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "03-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "12-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "10-bad": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "08-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": false,
+        "draft": "good"
+      },
+      "09-bad": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "01-good": {
+        "status": "unconfirmed",
+        "attempted": false,
+        "sourced": false,
+        "draft": "good"
+      },
+      "11-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "02-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": false,
+        "draft": "bad"
+      },
+      "07-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": false,
+        "draft": "good"
+      },
+      "04-bad": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "06-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "05-bad": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "03-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "12-bad": {
+        "status": "fix",
+        "attempted": false,
+        "sourced": true,
+        "draft": "bad"
+      },
+      "10-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "08-bad": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": false,
+        "draft": "bad"
+      },
+      "09-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      },
+      "01-bad": {
+        "status": "unconfirmed",
+        "attempted": false,
+        "sourced": false,
+        "draft": "bad"
+      },
+      "11-good": {
+        "status": "approve",
+        "attempted": true,
+        "sourced": true,
+        "draft": "good"
+      }
+    },
+    "approved": 10,
+    "sourced": 7,
+    "wrong": 5,
+    "fixes": 6,
+    "wrong_attempts": 5,
+    "prompt": 19325,
+    "generated": 1095,
+    "cached": {
+      "reported": 24,
+      "tokens": 1892
+    },
+    "reasoning": {
+      "reported": 0,
+      "tokens": 0
+    },
+    "usd": 0,
+    "advance": false
+  }
+}

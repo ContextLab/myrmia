@@ -98,7 +98,7 @@ def verdict(body, text, finish):
     return "heading or partial word"
 
 
-def fixture(row, body, literal, limit=16):
+def fixture(row, body, literal, limit=16, *, inspect_replay=None):
     """Exercise default entry offline. Only the fourth request will see live transport."""
     name = row["path"]
     require(
@@ -187,6 +187,8 @@ def fixture(row, body, literal, limit=16):
             else "Review quoted text absent from the output. Inspect the candidate or continue with more guidance."
         )
         require(trace["run"]["error"] == expected, "Wrong default error")
+        if inspect_replay:
+            inspect_replay(trace, Path(tmp) / "state/runs" / trace["run_id"], body)
         return dict(
             steps=[
                 dict(role=e["role"]["kind"], payload=e["payload"], receipt=r)
@@ -239,7 +241,7 @@ def build(row, body, setup):
     return request, text.replace(marker, "\n<draft>\n")
 
 
-def schedule(cases):
+def schedule(cases, *, inspect_replay=None):
     require(
         len(cases) == 12
         and sum(bool(r["files"]) for r in cases) == 8
@@ -264,7 +266,7 @@ def schedule(cases):
                 and row["good"].splitlines()[0] == row["bad"].splitlines()[0],
                 "Identical pair",
             )
-            first = fixture(row, body, literal)
+            first = fixture(row, body, literal, inspect_replay=inspect_replay)
             require(first == fixture(row, body, literal), "First three steps changed")
             request, common = build(row, body, first)
             masked = ([step["payload"] for step in first["steps"][:2]], common)

@@ -4,6 +4,8 @@
 
 Can one spare review distinguish a sound draft from the same file with a material error? This diagnostic conditions on an exact failure seen in ordinary use. It cannot establish how often that failure occurs or how often the complete product would succeed. No changes to product behavior, new authority to publish, or retries of earlier tasks.
 
+**Study closed.** [Results and offline replay](results.md) · [Step through all 24 checks](walkthrough.html)
+
 ## Inputs and comparison
 
 Two fresh agents authored cases 1–6 and 7–12 independently. Each half contains two calculations, two omissions and two unsupported additions. Each half has two inline requests and four that require both sources. Fresh readers checked the single explicit destination, the two drafts and each key. We clarified the seed limit and the survey handoff, removed an unsupported habitat reference and preserved all required details when adding unsupported claims. Ten pairs exceed 350 characters in both versions. All first lines are titles in this set. Only these reviewed cases are eligible. The version, error, category and companion draft stay out of model inputs.

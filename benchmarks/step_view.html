@@ -390,6 +390,7 @@
       }
       let k, c, n, last;
       const target = (i) => "#" + k + "/walk/" + i;
+      // BEGIN RECORDED RUN
       const evidence = (path) =>
         "evidence.html" +
         (/^(input|output)\//.test(path) ? "?" + k + "=" + n : "") +
@@ -720,6 +721,7 @@
         main.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
+      // END RECORDED RUN
       for (const [key, v] of Object.entries(cases)) example.add(new Option(v.title, key));
       example.onchange = () => (location.hash = "#" + example.value + "/walk/0");
       window.addEventListener("hashchange", show);

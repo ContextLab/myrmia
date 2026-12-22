@@ -7,10 +7,15 @@ from pathlib import Path
 from .spending.paper_transport import require
 
 
-def render(cases):
+def render(cases, *, experiment=None):
     body = json.dumps(cases, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
     template = Path(__file__).with_suffix(".html").read_text()
     require(template.count("@@GUIDE@@") == 1, "Missing template")
+    if experiment is not None:
+        prefix, _, tail = template.partition("// BEGIN RECORDED RUN")
+        _, sep, suffix = tail.partition("// END RECORDED RUN")
+        require(sep, "Guide template")
+        template = prefix.replace("Recorded walkthrough", "Review experiment") + experiment + suffix
     return template.replace("@@GUIDE@@", body)
 
 

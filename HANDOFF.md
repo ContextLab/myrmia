@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[One spare review](plans/allocation/named-recheck/results.md) approved 10/12 correct drafts and 5/12 wrong ones. Leave this path off. [Step through 24 checks](plans/allocation/named-recheck/walkthrough.html) with the scripted stop and separate live Qwen call labeled.
+
 [Six ordinary attempts](plans/allocation/ordinary-return/results.md) recovered both missing-input errors, but delivered 0/4 requested files. Both shopping drafts passed independent content grading. Both were withheld after invalid review evidence with 13 calls left. Stage 1C remains open.
 
 [Two original Client calls](plans/stage-1/sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
