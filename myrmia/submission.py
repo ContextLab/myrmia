@@ -926,9 +926,16 @@ class Submission:
             and req.meta.get("section")
             and passage in req.prompt
         ):
-            req.meta["planner_matches"] = communication.passage_hint(
-                self, passage, selected_files, notes
-            )
+            if options.get("communication_version") == communication.VERSION:
+                from . import record_links
+
+                req.meta["record_hints"] = record_links.hints(
+                    self, req.meta, passage, selected_files, notes
+                )
+            else:
+                req.meta["planner_matches"] = communication.passage_hint(
+                    self, passage, selected_files, notes
+                )
         # Only instructions can request metadata. A candidate response,
         # scratch note or source excerpt cannot add a requirement to its review.
         instructions = [goal, options.get("instructions")]

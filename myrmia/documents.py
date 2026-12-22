@@ -213,6 +213,10 @@ def chapter_ranges(text, budget=1200):
         offset += len(part.encode())
 
 
+def reader_background(goal):
+    return re.sub(r"[^.!?\n]*\bLOOKUP\b[^.!?\n]*[.!?]?", "", goal)
+
+
 def build(paths, worker, goal, check, folder, window=None, options=None):
     """Group leaves by worst-case summary size until one bounded digest remains."""
     if paths and options and options.evidence_fraction is not None:
@@ -250,8 +254,7 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
     if fanout < 2:
         raise ValueError("This context is too small for two document summaries.")
     # The final worker's retrieval directives are not section assignments.
-    background = re.sub(r"[^.!?\n]*\bLOOKUP\b[^.!?\n]*[.!?]?", "", goal)
-    goal_hint = background
+    goal_hint = reader_background(goal)
     if check and check != goal and not check.startswith("Match the expected text in "):
         goal_hint += "\nReview criteria: " + check
     specs = []

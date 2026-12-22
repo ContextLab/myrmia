@@ -508,14 +508,19 @@ class OpenAICompatWorker(Worker):
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
         without_matches = None
+        sent_hint = None
         if revised and not image:
             guidance = communication.finish(pool)
-            choices = [guidance]
+            choices = [
+                (guidance + "\n" + text, info)
+                for text, info in request.meta.get("record_hints", ())
+            ]
             if matches := request.meta.get("planner_matches"):
-                choices.insert(0, guidance + "\n" + matches)
+                choices.append((guidance + "\n" + matches, None))
+            choices.append((guidance, None))
             if request.meta.get("section"):
-                choices.append(communication.COMPACT)
-            for suffix in choices:
+                choices.append((communication.COMPACT, None))
+            for suffix, info in choices:
                 if not suffix:
                     break
                 updated = [*messages[:-1], dict(messages[-1], content=prompt + "\n" + suffix)]
@@ -526,7 +531,8 @@ class OpenAICompatWorker(Worker):
                         continue
                 elif _request_bytes(updated, payload) + token_limit + 340 > project_window:
                     continue
-                if matches and suffix == choices[0]:
+                if info or (matches and suffix == guidance + "\n" + matches):
+                    sent_hint = info
                     without_matches = dict(messages[-1], content=prompt + "\n" + guidance)
                 messages[:] = updated
                 break
@@ -585,7 +591,7 @@ class OpenAICompatWorker(Worker):
                         payload["stop"] = ["\n\n"]
             # Page selection, framing and generation have priority over old answers.
             outgoing = payload
-            extra = {}
+            extra = {"record_hint": sent_hint} if sent_hint else {}
             if drafts := request.meta.get("prior_drafts"):
                 from ..review_history import with_drafts
 
@@ -1221,6 +1227,7 @@ class OpenAICompatWorker(Worker):
                             if without_matches is not None:
                                 original[-1] = without_matches
                                 without_matches = None
+                                sent_hint = None
                                 continue
                             if revised and not compact_cue:
                                 compact_cue = True
