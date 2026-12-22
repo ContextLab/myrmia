@@ -1,0 +1,84 @@
+{
+  "freeze": "fbf4cadd52f65d9b653a62f6853861f7c4d58b1c836fb7651288e506a0accdbe",
+  "results": [
+    {
+      "case": "batch",
+      "condition": "orig",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1203,
+        "prompt_tokens_details": {
+          "cached_tokens": 1140
+        },
+        "completion_tokens": 71,
+        "total_tokens": 1274
+      },
+      "problem": "Unclear approval. Expected only quoted output after PASS. Review",
+      "seconds": 1.2550841659976868,
+      "eligible": true,
+      "quote_error": "Review lacked exact evidence from the answer body.",
+      "approved": false
+    },
+    {
+      "case": "rooms",
+      "condition": "row",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1995,
+        "prompt_tokens_details": {
+          "cached_tokens": 1931
+        },
+        "completion_tokens": 159,
+        "total_tokens": 2154
+      },
+      "seconds": 4.913993000001938,
+      "eligible": true,
+      "quote_error": null,
+      "approved": false
+    },
+    {
+      "case": "batch",
+      "condition": "orig",
+      "wrong": true,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1203,
+        "prompt_tokens_details": {
+          "cached_tokens": 1140
+        },
+        "completion_tokens": 71,
+        "total_tokens": 1274
+      },
+      "problem": "Unclear approval. Expected only quoted output after PASS. Review",
+      "seconds": 1.2549476669992146,
+      "eligible": true,
+      "quote_error": "Review lacked exact evidence from the answer body.",
+      "approved": false
+    },
+    {
+      "case": "rooms",
+      "condition": "row",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1989,
+        "prompt_tokens_details": {
+          "cached_tokens": 1925
+        },
+        "completion_tokens": 202,
+        "total_tokens": 2191
+      },
+      "problem": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "seconds": 3.3573046670026088,
+      "eligible": true,
+      "quote_error": "Review lacked exact evidence from the answer body.",
+      "approved": false
+    }
+  ]
+}

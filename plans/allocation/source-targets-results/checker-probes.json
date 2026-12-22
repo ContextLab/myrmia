@@ -1,0 +1,211 @@
+{
+  "freeze": "b021a4126ba130e727f01b371e7f94e3c6cb5150b1d9484156e91eb93092c6d4",
+  "results": [
+    {
+      "case": "batch",
+      "condition": "orig",
+      "wrong": false,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 1142
+        },
+        "completion_tokens": 65,
+        "total_tokens": 1211
+      },
+      "seconds": 0.80534904200249
+    },
+    {
+      "case": "rooms",
+      "condition": "orig",
+      "wrong": true,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1862,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 23,
+        "total_tokens": 1885
+      },
+      "problem": "verifier verdict unclear",
+      "seconds": 2.9244104159988638
+    },
+    {
+      "case": "batch",
+      "condition": "remind",
+      "wrong": false,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1190,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 67,
+        "total_tokens": 1257
+      },
+      "seconds": 1.88739941699896
+    },
+    {
+      "case": "rooms",
+      "condition": "row",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1938,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 109,
+        "total_tokens": 2047
+      },
+      "seconds": 3.616131000002497
+    },
+    {
+      "case": "batch",
+      "condition": "recheck",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1217,
+        "prompt_tokens_details": {
+          "cached_tokens": 1139
+        },
+        "completion_tokens": 65,
+        "total_tokens": 1282
+      },
+      "problem": "Unclear approval. Expected only quoted output after PASS. Review",
+      "seconds": 0.8981510000012349,
+      "quote_error": "Review lacked exact evidence from the answer body."
+    },
+    {
+      "case": "rooms",
+      "condition": "row-remind",
+      "wrong": true,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1982,
+        "prompt_tokens_details": {
+          "cached_tokens": 1796
+        },
+        "completion_tokens": 94,
+        "total_tokens": 2076
+      },
+      "seconds": 1.0961487500026124
+    },
+    {
+      "case": "batch",
+      "condition": "orig",
+      "wrong": true,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1146,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 62,
+        "total_tokens": 1208
+      },
+      "problem": "verifier verdict unclear",
+      "seconds": 2.166237416997319
+    },
+    {
+      "case": "rooms",
+      "condition": "orig",
+      "wrong": false,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1856,
+        "prompt_tokens_details": {
+          "cached_tokens": 1852
+        },
+        "completion_tokens": 113,
+        "total_tokens": 1969
+      },
+      "seconds": 1.8845229170001403
+    },
+    {
+      "case": "batch",
+      "condition": "remind",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1190,
+        "prompt_tokens_details": {
+          "cached_tokens": 177
+        },
+        "completion_tokens": 61,
+        "total_tokens": 1251
+      },
+      "seconds": 1.9881077499994717
+    },
+    {
+      "case": "rooms",
+      "condition": "row",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1932,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 26,
+        "total_tokens": 1958
+      },
+      "problem": "verifier verdict unclear",
+      "seconds": 2.7292731670022476
+    },
+    {
+      "case": "batch",
+      "condition": "recheck",
+      "wrong": true,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1217,
+        "prompt_tokens_details": {
+          "cached_tokens": 1139
+        },
+        "completion_tokens": 65,
+        "total_tokens": 1282
+      },
+      "problem": "Unclear approval. Expected only quoted output after PASS. Review",
+      "seconds": 0.6818701660013176,
+      "quote_error": "Review lacked exact evidence from the answer body."
+    },
+    {
+      "case": "rooms",
+      "condition": "row-remind",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1976,
+        "prompt_tokens_details": {
+          "cached_tokens": 1790
+        },
+        "completion_tokens": 202,
+        "total_tokens": 2178
+      },
+      "problem": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "seconds": 1.8629422079975484
+    }
+  ],
+  "actual_order_deviation": [
+    3,
+    4,
+    9,
+    10
+  ]
+}
