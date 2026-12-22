@@ -9,6 +9,8 @@ from . import file_sets
 ENDPOINT = "http://127.0.0.1:11434/v1"
 MODEL = "qwen4:35b-a3b-dflash2-nvfp4"
 COMBINED = 4096
+FILES = "medium-files"
+SINGLE = "ollama-single-review-v1"
 POLICY = "ollama-file-review-v1"
 MARKER = re.compile(
     r"(?i)</?(?:think|thinking|reasoning|analysis)\b|<\|(?:channel|analysis|think)\|>"
@@ -34,7 +36,7 @@ def eligible(worker):
 
 
 def enabled(worker):
-    return worker.get("model") == MODEL and worker.get("reasoning") == "medium"
+    return worker.get("model") == MODEL and worker.get("reasoning") in ("medium", FILES)
 
 
 def policy(session):
@@ -42,13 +44,13 @@ def policy(session):
     return POLICY if selections and enabled(selections[-1]["data"]) else None
 
 
-def generation(target):
+def generation(target, policy=POLICY):
     return dict(
         setting="medium",
         requested_response=target,
         reasoning_limit=None,
         combined_limit=COMBINED,
-        policy=POLICY,
+        policy=policy,
     )
 
 
@@ -95,7 +97,7 @@ def safe_counts(raw):
     return counts
 
 
-def check_text(content):
+def check_text(content, *, single=False):
     require(isinstance(content, str) and content.strip() and not MARKER.search(content))
     content.encode("utf-8")
     text = content.strip()
@@ -114,7 +116,14 @@ def check_text(content):
             else:
                 require(type(v) is int and v >= 0)
         return True
-    if text.startswith("PASS"):
+    if single and text.upper().startswith("PASS"):
+        from .review_retry import quotes as passages
+
+        values = passages(text)
+        require(values and all(not MARKER.search(v) for v in values))
+        for v in values:
+            v.encode("utf-8")
+    elif text.startswith("PASS"):
         quotes = json.loads(text[4:], object_pairs_hook=file_sets.unique)
         require(isinstance(quotes, dict))
         for value in (*quotes.keys(), *quotes.values()):
@@ -124,7 +133,7 @@ def check_text(content):
     return False
 
 
-def sanitized(raw, window=262144):
+def sanitized(raw, window=262144, *, single=False):
     """Validate before any timing classification, lookup, logging or receipt."""
     require(isinstance(raw, dict) and raw.get("model") == MODEL)
     [choice] = raw["choices"]
@@ -147,7 +156,7 @@ def sanitized(raw, window=262144):
             for k in ("reasoning", "reasoning_content")
         )
     )
-    check_text(msg["content"])
+    check_text(msg["content"], single=single)
     counts = checked_usage(raw, window)
     return dict(
         model=MODEL,
@@ -180,15 +189,15 @@ def checked_usage(raw, window):
     return counts
 
 
-def validate_receipt(session, task, slot, text, files):
+def validate_receipt(session, task, slot, text, files, *, single=False):
     """Join each public review reply to its durable, charged turn at recovery."""
     try:
-        _validate_chain(session, task, slot, text, files)
+        _validate_chain(session, task, slot, text, files, single)
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError, IndexError):
         raise ValueError("Incomplete or inconsistent local review history") from None
 
 
-def _validate_chain(session, task, slot, text, files):
+def _validate_chain(session, task, slot, text, files, single):
     turns = [t for t in session.store.transport_turns(task["run_id"]) if t["attempt"] == slot]
     from .workers.openai_compat import _request_bytes
     from .project import compact
@@ -201,12 +210,19 @@ def _validate_chain(session, task, slot, text, files):
         and e["data"].get("role", {}).get("attempt") == slot
     ]
     require(turns and len(events) == 3 * len(turns) - 1)
-    [binding] = [e["data"] for e in session.events("file_review") if e["data"]["slot"] == slot]
-    require(binding.get("grammar") == 2 and binding.get("policy") == POLICY)
+    policy_id = SINGLE if single else POLICY
+    if single:
+        [(name, raw)] = files.items()
+        evidence = f"OUTPUT:\n## {name}\n{raw.decode()}"
+    else:
+        [binding] = [e["data"] for e in session.events("file_review") if e["data"]["slot"] == slot]
+        require(binding.get("grammar") == 2 and binding.get("policy") == POLICY)
+        evidence = file_sets.review_prompt(files)
     require(len(turns) == session.store.get_attempt(slot)["turn"])
     selected = session.events("selected")[-1]["data"]
     require(
-        selected["model"] == MODEL
+        (not single or selected["reasoning"] == FILES)
+        and selected["model"] == MODEL
         and selected["adapter"] == "openai"
         and selected["endpoint"] == ENDPOINT
         and not selected["provider"]
@@ -237,12 +253,9 @@ def _validate_chain(session, task, slot, text, files):
         payload = s["payload"]
         messages = payload["messages"]
         require(messages and messages[-1]["role"] == "user")
-        require(
-            any(
-                m["role"] == "user" and file_sets.review_prompt(files) in m["content"]
-                for m in messages
-            )
-        )
+        require(any(m["role"] == "user" and evidence in m["content"] for m in messages))
+        if single and index:
+            require(messages[:-2] == events[index * 3 - 3]["data"]["payload"]["messages"])
         if index:
             prev = events[index * 3 - 2]["data"]
             page = events[index * 3 - 1]
@@ -274,7 +287,8 @@ def _validate_chain(session, task, slot, text, files):
             and payload["reasoning_effort"] == "medium"
             and "tools" not in payload
             and "tool_choice" not in payload
-            and s["generation"] == generation(512 if task.get("context_window") else 1024)
+            and s["generation"]
+            == generation(512 if task.get("context_window") else 1024, policy_id)
         )
         require(
             r["model"] == MODEL
@@ -293,8 +307,8 @@ def _validate_chain(session, task, slot, text, files):
                 "done_reason",
             }.intersection(r)
         )
-        require(r["review_policy"] == POLICY)
-        require(check_text(r["content"]) == (index < len(turns) - 1))
+        require(r["review_policy"] == policy_id)
+        require(check_text(r["content"], single=single) == (index < len(turns) - 1))
     require(r["content"] == text)
 
 

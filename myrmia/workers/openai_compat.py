@@ -583,6 +583,12 @@ class OpenAICompatWorker(Worker):
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
         medium = request.meta.get("ollama_review", False)
+        single = request.meta.get("single_review", False)
+        review_policy = ollama_review.SINGLE if single else ollama_review.POLICY
+        if single and (not medium or request.meta.get("reasoning") != ollama_review.FILES):
+            return WorkerResult(
+                ok=False, error="Invalid single-file setting", meta={"retryable": False}
+            )
         if medium and (
             role != "verify"
             or not request.meta.get("file_review")
@@ -801,14 +807,14 @@ class OpenAICompatWorker(Worker):
                         "context_stop",
                         window=project_window,
                         required=required,
-                        policy=ollama_review.POLICY,
+                        policy=review_policy,
                     )
                     return WorkerResult(
                         ok=False,
                         error="Medium file review needs more active context",
                         meta={"retryable": False, "context_stop": True},
                     )
-                generation = ollama_review.generation(token_limit)
+                generation = ollama_review.generation(token_limit, review_policy)
                 outgoing = dict(
                     outgoing, reasoning_effort="medium", max_tokens=ollama_review.COMBINED
                 )
@@ -881,7 +887,7 @@ class OpenAICompatWorker(Worker):
                                 window=window,
                                 previous=project_window,
                                 required=required,
-                                policy=ollama_review.POLICY,
+                                policy=review_policy,
                             )
                             return WorkerResult(
                                 ok=False,
@@ -1082,7 +1088,7 @@ class OpenAICompatWorker(Worker):
                             )
                         if medium:
                             try:
-                                data = ollama_review.sanitized(data, project_window)
+                                data = ollama_review.sanitized(data, project_window, single=single)
                             except (
                                 AttributeError,
                                 TypeError,
@@ -1347,7 +1353,7 @@ class OpenAICompatWorker(Worker):
                     separate_reasoning=bool(
                         medium or inline or msg.get("reasoning_content") or msg.get("reasoning")
                     ),
-                    **({"review_policy": ollama_review.POLICY} if medium else {}),
+                    **({"review_policy": review_policy} if medium else {}),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
                     **(
@@ -1676,6 +1682,9 @@ class OpenAICompatWorker(Worker):
                                 error="Project context cannot fit with reply reserve",
                                 meta={"retryable": False, "continuation_limit": True},
                             )
+                        if single:
+                            # Retain every page. The next preflight checks the combined cap.
+                            break
                         if len(project_pages) == 1:
                             if not budget and (compact := request.meta.pop("compact_prompt", None)):
                                 original[-1] = dict(role="user", content=compact)

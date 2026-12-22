@@ -364,7 +364,9 @@ def require_publication(store, rid, relative):
     root_id = run["root_task_id"]
     task = store.get_task(root_id)
     assignment = contract(store, task)
-    names = assignment[1] if assignment else confirmed_direct(store, task)
+    from . import single_review
+
+    names = assignment[1] if assignment else single_review.direct(store, task)
     if not names:
         return
     last = None

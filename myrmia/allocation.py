@@ -1128,10 +1128,11 @@ def timing(
     turn=None,
     booked=None,
     medium_review=False,
+    single_review=False,
 ):
     slots = session.store.service_slots
     role = "solve" if role == "integrate" else role
-    if role in ("medium:verify", "plain:verify"):
+    if role in ("medium:verify", "plain:verify", "single:verify"):
         role = "verify"
     operation = booked or role.partition(":")[0]
     if turn == "incomplete":
@@ -1148,7 +1149,7 @@ def timing(
 
     if ollama_review.enabled(worker) and (medium_review or operation == "verify"):
         # A grouped job can include both ordinary child and medium root checks.
-        role = ("medium:" if medium_review else "plain:") + role
+        role = ("single:" if single_review else "medium:" if medium_review else "plain:") + role
     key = identity(worker, slots, session)
     with session.store.atomic():
         session.store._conn.execute(
@@ -1200,7 +1201,11 @@ def _checks(worker, session):
 
     if not ollama_review.enabled(worker):
         return "verify", "verify"
+    from . import single_review
+
     root = "medium:verify" if session.events("file_set") else "plain:verify"
+    if worker.get("reasoning") == ollama_review.FILES and single_review.destination(session):
+        root = "single:verify"
     return root, "plain:verify"
 
 
@@ -1250,7 +1255,7 @@ def _remaining_steps(store, graph, profile, bounds=None):
             start, end = active[key]
             duration = max(0, min(start + duration, end) - now)
         continuation = bool(deps) and (
-            op in ("verify", "medium:verify", "plain:verify")
+            op in ("verify", "medium:verify", "plain:verify", "single:verify")
             or key.endswith(("/discovery", "/write"))
         )
         steps.append(resources.Step(key, duration, deps, continuation=continuation))

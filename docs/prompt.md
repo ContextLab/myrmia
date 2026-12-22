@@ -280,6 +280,29 @@ For each grouped check and follow-up read, Myrmia keeps the ordinary response ta
 
 In `run.submission_trace()`, look for `review_window` and `generation` on the send and `separate_reasoning` on the receipt. Generated usage includes reasoning once. A missing separate count stays unknown. Compare `medium:verify` with `plain:verify` only within the same worker configuration. A timing estimate needs multiple observations. The setting can take longer and cannot establish correctness on its own.
 
+#### Include a single named file
+
+For the same local worker, `medium-files` keeps grouped reviews at medium and adds a medium check for a new top-level `.txt` or `.md` file. The setting persists on the worker. Use `submit_prompt` with automatic formatting. Supply any project folder through `project=` or put the facts in the request. This example assumes the worker and Client above.
+
+```python
+client.configure_worker(worker, reasoning="medium-files")
+run = client.submit_prompt(
+    "Write hours.txt with the flower stall hours from 10 to noon.",
+    worker=worker,
+    sole_model=True,
+)
+run.wait(only=True)
+print(run.result_manifest())
+for event in run.submission_trace()["events"]:
+    if event["kind"] in {"single_review", "send", "receive", "context_stop"}:
+        print(event["kind"], event["data"])
+client.configure_worker(worker, reasoning="auto")
+```
+
+Keep traces private. They include the request and can contain file contents. On the board, open **Runs → Inspect submissions and drafts → Walk through this submission**. Look for `ollama-single-review-v1` and the timing class `single:verify`. In a split the final root check uses this policy. Children keep the ordinary setting. Reviewers may read notes and project files. Each follow-up keeps previous reads and needs room for all messages plus the combined allowance. A check stops if that context cannot fit. Even a one-line file needs a literal quote after PASS. Myrmia binds the review to the saved candidate and publishes the checked bytes. A missing decision or changed candidate can leave you with no delivered file.
+
+The extra setting excludes ordinary text answers, edits, document inputs through `files=`, shared-pool runs, the project tokenizer and alternate single-file prompts. Caller confirmation is incompatible with these medium workers. Use `medium` to keep only grouped reviews at medium, or `auto` to disable both. The original first-review experiment used fixed drafts, allowed the same 4,096 tokens at both effort levels and executed no tools. It found no net gain in correct approvals on requests with attachments. It does not establish that this setting improves delivery.
+
 ### Loopback GGUF controls
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.

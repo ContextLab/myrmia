@@ -608,11 +608,15 @@ class Submission:
         role = dict(role, model=worker["model"], provider=worker["provider"] or "local")
         req.meta["submission_role"] = role["kind"]
         req.meta["reasoning"] = worker.get("reasoning", "auto")
-        from . import ollama_review
+        from . import ollama_review, single_review
 
         if ollama_review.enabled(worker):
             if not ollama_review.eligible(worker):
                 raise ValueError("The local file review worker is no longer eligible")
+            if worker["reasoning"] == ollama_review.FILES and not planning:
+                if not selected:
+                    raise ValueError("Missing original file review worker")
+                single_review.assigned(self, self.store.get_task(role["task"]))
             if req.meta.get("file_review") and role["kind"] == "verify":
                 req.meta["ollama_review"] = True
 
@@ -692,6 +696,11 @@ class Submission:
                     if not reported
                     else ("match" if reported == worker["model"] else "different")
                 )
+            if event == "send" and req.meta.get("single_review"):
+                self.event(
+                    "single_dispatch",
+                    **single_review.dispatch(role["attempt"], data["call"], data["payload"]),
+                )
             self.event(event, role=role, **data)
             if event == "receive" and (pool := req.meta.get("pool")):
                 pool.publish(
@@ -725,6 +734,7 @@ class Submission:
                     not self.store.get_task(tid)["inputs_changed"]
                     and not any(not n["acked_at"] and (n["task_id"] or owner) == tid for n in notes)
                     and version == [n["id"] for n in notes]
+                    and (not req.meta.get("single_review") or single_review.current(self, role))
                 )
 
             req.meta["current_inputs"] = current_inputs
@@ -841,6 +851,7 @@ class Submission:
             turn=turn,
             booked="read" if req.meta.get("source_progress") else None,
             medium_review=req.meta.get("ollama_review", False),
+            single_review=req.meta.get("single_review", False),
         )
         if planning:
             req.meta["charge"] = self.charge

@@ -36,7 +36,7 @@ def writes(files=FILES):
     return [reply(tools=[tool(k, k, v) for k, v in files.items()]), reply(None)]
 
 
-class Checks(unittest.TestCase):
+class LocalWorker(unittest.TestCase):
     def setUp(self):
         offline = patch.dict(os.environ, MYRMIA_OPENJEV="off")
         offline.start()
@@ -70,6 +70,8 @@ class Checks(unittest.TestCase):
         self.sends = [e["data"] for e in trace["events"] if e["kind"] == "send"]
         return run
 
+
+class Checks(LocalWorker):
     def test_review(self):
         r = self.submit([*writes(), response()])
         self.assertEqual(r.status, "completed", r.snapshot()["run"]["error"])

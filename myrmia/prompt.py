@@ -611,7 +611,13 @@ def _complete(
                 name = destination.bind(current, resolution)
             else:
                 session.event("destination_review", version=1, **resolution)
-        session.event("assignment", fields=fields)
+        from . import single_review
+
+        session.event(
+            "assignment",
+            fields=fields,
+            **single_review.assignment_policy(current, selected, fields),
+        )
         if not queue_only and not client._serving:
             allocation.check_isolation(session, selected)
         body["deadline"] = session.remaining()

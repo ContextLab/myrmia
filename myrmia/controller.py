@@ -26,6 +26,8 @@ from pathlib import Path
 from . import (
     file_sets,
     file_verdicts,
+    ollama_review,
+    single_review,
     artifacts,
     browser,
     documents,
@@ -1493,7 +1495,8 @@ class Controller:
             return
         try:
             assignment = file_sets.contract(self.store, task)
-            direct = file_sets.confirmed_direct(self.store, task)
+            direct = single_review.direct(self.store, task)
+            single = bool(direct and not file_sets.confirmed_direct(self.store, task))
         except ValueError as exc:
             self.store.release(att["id"] + "-review")
             self._block(task, run, str(exc))
@@ -1505,8 +1508,25 @@ class Controller:
                 if e["type"] == "artifact_version":
                     version = json.loads(e["detail"])
                     if version.get("attempt") == att["id"]:
-                        paths = version["files"]
+                        paths = version.get("files")
                         break
+            if single:
+                slot = att["id"] + "-review"
+                review = self.store.get_attempt(slot)
+                from .submission import load
+
+                session = load(self.store, rid)
+                if paths is None and (
+                    (review and review["status"] != st.ATTEMPT_RESERVED)
+                    or any(e["data"]["slot"] == slot for e in session.events("single_review"))
+                ):
+                    self.store.release(slot)
+                    self._block(task, run, "Missing saved single-file candidate")
+                    return
+            elif paths is not None and version.get("review_policy") == ollama_review.SINGLE:
+                self.store.release(att["id"] + "-review")
+                self._block(task, run, "Missing original single-file review assignment")
+                return
         if paths is None and assignment:
             version = file_sets.capture(*assignment, root, task["workspace"], att["id"])
             self.store.log_event(rid, tid, "artifact_version", version)
@@ -1516,6 +1536,8 @@ class Controller:
             if self.store.has_submission(rid):
                 version = dict(attempt=att["id"], files=paths)
                 if direct:
+                    if single:
+                        version["review_policy"] = ollama_review.SINGLE
                     version.update(
                         complete=paths == [f"versions/{att['id']}/{direct[0]}"],
                         manifest=[file_sets.identity(direct[0], content.encode())],
@@ -1523,6 +1545,11 @@ class Controller:
                 self.store.log_event(rid, tid, "artifact_version", version)
         if assignment or direct:
             try:
+                if single and (
+                    version.get("review_policy") != ollama_review.SINGLE
+                    or not version.get("manifest")
+                ):
+                    raise ValueError("Missing original single-file policy or manifest")
                 snapshot = file_sets.checked_files(root, version, direct or assignment[1])
                 if direct:
                     reviewed = snapshot[direct[0]].decode()
@@ -1530,7 +1557,9 @@ class Controller:
                         raise ValueError("Deliver UTF-8 text without NUL characters")
             except (ValueError, OSError, RuntimeError) as exc:
                 self.store.release(att["id"] + "-review")
-                self._finish_check(task, run, att["id"], paths, False, str(exc))
+                # A changed snapshot cannot be repaired as though the reviewer rejected it.
+                verdict = None if single else False
+                self._finish_check(task, run, att["id"], paths, verdict, str(exc))
                 return
         if (
             task["check_spec"]
@@ -1887,7 +1916,7 @@ class Controller:
                 # assignment under the publication transaction.
                 current_task = self.store.get_task(tid)
                 grouped = file_sets.contract(self.store, current_task)
-                direct = file_sets.confirmed_direct(self.store, current_task)
+                direct = single_review.direct(self.store, current_task)
             except ValueError as exc:
                 passed, repair, evidence, grouped = None, False, str(exc), None
             observed = evidence if page else None
@@ -1902,7 +1931,17 @@ class Controller:
                             self.store, task, attempt, root, paths
                         )
                     if direct:
-                        snapshot = file_sets.checked_direct(self.store, task, root, attempt, direct)
+                        from .submission import load
+
+                        session = load(self.store, rid)
+                        if single_review.assigned(session, current_task):
+                            snapshot = single_review.snapshot(
+                                session, current_task, attempt + "-review"
+                            )
+                        else:
+                            snapshot = file_sets.checked_direct(
+                                self.store, task, root, attempt, direct
+                            )
                         if checked_bytes is not None and checked_bytes != snapshot[direct[0]]:
                             raise ValueError("Reviewed response changed")
                         checked_bytes = snapshot
@@ -2298,6 +2337,16 @@ class Controller:
                 "Quote proof for each point. Use at least two distinct double-quoted passages."
             )
         review_meta = {"file_review": True} if grouped else {}
+        if submitted and not grouped:
+            try:
+                if name := single_review.assigned(original, task):
+                    data = single_review.snapshot(original, task, attempt_id, bind=True)
+                    if files != [(name, data[name].decode())]:
+                        raise ValueError("Changed single-file candidate")
+                    review_meta.update(file_review=True, single_review=True)
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.store.release(attempt_id)
+                return None, str(exc)
         if named:
             # The submission layer chooses between the two prompts once it
             # has the current guidance. This route has no document evidence.
@@ -2401,6 +2450,13 @@ class Controller:
         if file_sets.contract(self.store, task):
             try:
                 return file_sets.review_verdict(self.store, task, slot, text)
+            except (ValueError, OSError, RuntimeError) as exc:
+                return None, str(exc)
+
+        if not task["parent_id"] and (original := load(self.store, task["run_id"])):
+            try:
+                if single_review.assigned(original, task):
+                    single_review.validate(original, task, slot, bodies, text)
             except (ValueError, OSError, RuntimeError) as exc:
                 return None, str(exc)
 

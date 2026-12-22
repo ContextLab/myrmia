@@ -1731,8 +1731,10 @@ class Store:
         with self.atomic():
             worker = self.get_worker(wid)
             ollama = worker and ollama_review.eligible(worker)
-            if ollama and level not in ("auto", "none", "medium"):
-                raise ValueError("Use auto, none or medium for local Ollama file review")
+            if ollama and level not in ("auto", "none", "medium", ollama_review.FILES):
+                raise ValueError(
+                    "Use auto, none, medium or medium-files for local Ollama file review"
+                )
             if not ollama and (
                 not worker
                 or worker["kind"] != "openai"
@@ -1746,7 +1748,11 @@ class Store:
             if type(level) is int and 0 <= level <= 2**31 - 1:
                 # The worker identity already includes the exact model and endpoint.
                 level = str(level) if level else "none"
-            elif not isinstance(level, str) or (level != "auto" and level not in REASONING):
+            elif not isinstance(level, str) or (
+                level != "auto"
+                and level not in REASONING
+                and not (ollama and level == ollama_review.FILES)
+            ):
                 raise ValueError(
                     "Choose auto, none, low, medium, high or a nonnegative 32-bit token limit"
                 )
