@@ -722,10 +722,11 @@ class Controller:
             if task.get("paged")
             else None
         )
+        captured = {}
         prompt = (
             prepared.prompt
             if prepared
-            else documents.prompt(task, notes)
+            else documents.prompt(task, notes, capture=captured)
             if doc
             else self._build_prompt(task, run, notes, extra=extra_prompt, baseline=baseline)
         )
@@ -945,6 +946,7 @@ class Controller:
                 "baseline": baseline,
                 "patch_only": patch_only,
                 "document_window": window,
+                **captured,
                 "section": bool(doc),
                 "document_file": doc.get("file") if doc else None,
                 "document_start": doc.get("start") if doc else None,

@@ -22,8 +22,10 @@ def unique(pairs):
     return obj
 
 
-def parse(text):
+def parse(text, *, pool=None):
     obj = json.loads(text, object_pairs_hook=unique)
+    if pool and pool.targeted:
+        pool.specific = communication.wrong_form(obj, pool.search, bool(pool.session.files))
     if not isinstance(obj, dict) or len(FIELDS.keys() & obj.keys()) != 1:
         raise ValueError("Send a single workspace operation")
     (verb,) = FIELDS.keys() & obj.keys()
@@ -54,9 +56,11 @@ def command_summary(text):
 class Pool:
     def __init__(self, session, role, meta, planning):
         self.session = session
-        self.revised = (
-            session.request["options"].get("communication_version") == communication.VERSION
-        )
+        version = session.request["options"].get("communication_version")
+        self.revised = version in (2, communication.VERSION)
+        self.targeted = version == communication.VERSION
+        self.specific = ""
+        self.search = False
         self.refusal = "Tool loop stopped by run limits: no progress"
         self.role = role
         self.meta = meta
@@ -104,6 +108,7 @@ class Pool:
 
     def start(self, call, operation):
         self.parent = call
+        self.specific = ""
         self.operation = operation
         self.minimum = 0
         if self.balance() != 0:

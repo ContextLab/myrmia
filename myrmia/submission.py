@@ -916,6 +916,19 @@ class Submission:
         if not document and goal not in req.prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
+        passage = req.meta.pop("passage", None)
+        if (
+            passage
+            and pool
+            and pool.targeted
+            and not planning
+            and not budget
+            and req.meta.get("section")
+            and passage in req.prompt
+        ):
+            req.meta["planner_matches"] = communication.passage_hint(
+                self, passage, selected_files, notes
+            )
         # Only instructions can request metadata. A candidate response,
         # scratch note or source excerpt cannot add a requirement to its review.
         instructions = [goal, options.get("instructions")]
@@ -1232,7 +1245,8 @@ class Submission:
 
         def exchange(content):
             try:
-                obj = (shared_pool.parse if pool else json.loads)(content.strip()[7:])
+                raw = content.strip()[7:]
+                obj = shared_pool.parse(raw, pool=pool) if pool else json.loads(raw)
                 fingerprint = json.dumps(obj, sort_keys=True)
                 if fingerprint in previous:
                     raise ValueError(

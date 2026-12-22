@@ -20,7 +20,7 @@ class Communication(unittest.TestCase):
 
     def test_roles_and_evidence(self):
         t = self.submit([tree.DRAFT] + GOOD, plan=True)
-        self.assertEqual(t["request"]["options"]["communication_version"], 2)
+        self.assertEqual(t["request"]["options"]["communication_version"], 3)
         self.assertIn("one JSON draft only", prompt_at(t, 0))
         self.assertIn("not seen in this passage", prompt_at(t, 1))
         self.assertIn("MYRMIA", prompt_at(t, 1))
@@ -70,6 +70,86 @@ class Communication(unittest.TestCase):
             self.assertEqual(rows(t, "receive")[10]["content"], wrong)
             if last:
                 self.assertEqual(rows(t, "send")[-1]["review_of"], rows(t, "send")[10]["call"])
+
+    def test_guided_correction(self):
+        for bad, next_turn, expected in [
+            ('MYRMIA {"query":"Blue"}', LOOK, "Wrong tool prefix"),
+            ('MYRMIA {"action":"list"}', tree.LIST, 'MYRMIA {"list":0}'),
+        ]:
+            t = self.submit([bad, next_turn] + GOOD)
+            self.assertEqual(t["outcome"], "completed")
+            self.assertIn(expected, prompt_at(t, 1))
+            self.assertIn("error", rows(t, "workspace")[0]["result"])
+            self.assertEqual(len(rows(t, "send")), 13)
+        self.assertFalse(communication.wrong_form({"query": "Blue"}, False, True))
+
+    def test_retained_v2(self):
+        from myrmia import submission
+
+        original = submission.intake
+
+        def previous(store, origin, goal, **options):
+            options["communication_version"] = 2
+            return original(store, origin, goal, **options)
+
+        with patch.object(submission, "intake", previous):
+            t = self.submit(['MYRMIA {"query":"Blue"}'] + GOOD)
+        self.assertIn(communication.SUMMARY, prompt_at(t, 0))
+        self.assertIn("Invalid operation", prompt_at(t, 1))
+        self.assertNotIn("Wrong tool prefix", prompt_at(t, 1))
+
+    def test_planner_matches(self):
+        draft = tree.DRAFT.replace("Check updates.", "Check BX-40 and AX-95. Check updates.")
+        goal = tree.QUESTION + " <source> AX-95 </source>"
+        t = self.submit([draft] + GOOD, plan=True, goal=goal)
+        message = prompt_at(t, 1)
+        self.assertIn(goal, message)
+        self.assertIn("Tentative planner matches in the supplied text: BX-40.", message)
+        self.assertNotIn("AX-95", message.split("Tentative planner matches")[-1])
+        for i in (3, 4, 7, 9):
+            self.assertNotIn("Tentative planner matches", prompt_at(t, i))
+        self.assertEqual(
+            communication.planner_matches("BX-40", "BX-40 BX-401 ABX-40 BX-40-2 BX-40"), ""
+        )
+        self.assertIn("BX-40", communication.planner_matches("BX-40", "<source> BX-40 </source>"))
+        ids = " ".join(f"AA-{i}" for i in range(10, 20))
+        self.assertNotIn("AA-18", communication.planner_matches(ids, " " + ids + " "))
+
+    def test_planner_matches_yield_to_lookup(self):
+        draft = tree.DRAFT.replace("Check updates.", "Check BX-40. Check updates.")
+        for window, allowance in [(16200, 341), (16400, 512)]:
+            with (
+                self.subTest(window=window),
+                patch("myrmia.documents.active_window", return_value=window),
+            ):
+                t = self.submit([draft, LOOK] + GOOD, plan=True)
+                self.assertEqual(t["outcome"], "completed")
+                first = prompt_at(t, 1)
+                self.assertIn("Tentative planner matches", first)
+                payload = rows(t, "send")[2]["payload"]
+                self.assertEqual(payload["max_tokens"], allowance)
+                follow = payload["messages"]
+                self.assertEqual(
+                    follow[-3]["content"], first.split("\nTentative planner matches")[0]
+                )
+                self.assertEqual(follow[-2]["content"], LOOK)
+                self.assertIn("BX-40", follow[-1]["content"])
+
+    def test_exclusions(self):
+        from unittest.mock import Mock
+
+        session = Mock(request={"options": {}})
+        session.source_version.return_value = 0
+        session.current_source_events.return_value = [dict(data=dict(instructions="BX-40"))]
+
+        def hint(selection=None, notes=()):
+            return communication.passage_hint(session, " BX-40 ", selection, notes)
+
+        self.assertTrue(hint())
+        self.assertFalse(hint({0}))
+        self.assertFalse(hint(notes=["Changed"]))
+        session.source_version.return_value = 2
+        self.assertFalse(hint())
 
     def test_unversioned_queue(self):
         from myrmia import submission

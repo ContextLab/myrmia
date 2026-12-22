@@ -414,7 +414,7 @@ def attach(plan, paths, worker, goal, check, folder, title, calls, options=None)
     return plan, []
 
 
-def prompt(task, notes):
+def prompt(task, notes, *, capture=None):
     meta = summary_task(task)
     ws = Path(task["workspace"])
     if meta.get("children"):
@@ -427,6 +427,8 @@ def prompt(task, notes):
     if not inputs or any(not p.is_file() for p in inputs):
         raise ValueError("Missing document section or summary.")
     source = "\n\n".join(path.read_bytes().decode("utf-8") for path in inputs)
+    if capture is not None and not meta["level"] and not notes and len(inputs) == 1:
+        capture["passage"] = source
     guidance = "\n".join(n["note"] for n in notes)
     text = f"{task['goal']}\n{guidance}\n<source>\n{source}\n</source>"
     advice = (

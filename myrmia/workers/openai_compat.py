@@ -457,6 +457,8 @@ class OpenAICompatWorker(Worker):
                 lookups = 0
         else:
             lookups = 0
+        if revised:
+            pool.search = bool(lookups and (request.lookup or request.scan))
         if image := request.meta.get("screenshot"):
             from ..visual import LOCAL
 
@@ -505,9 +507,15 @@ class OpenAICompatWorker(Worker):
         if exchange:
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
+        without_matches = None
         if revised and not image:
             guidance = communication.finish(pool)
-            for suffix in (guidance, communication.COMPACT if request.meta.get("section") else ""):
+            choices = [guidance]
+            if matches := request.meta.get("planner_matches"):
+                choices.insert(0, guidance + "\n" + matches)
+            if request.meta.get("section"):
+                choices.append(communication.COMPACT)
+            for suffix in choices:
                 if not suffix:
                     break
                 updated = [*messages[:-1], dict(messages[-1], content=prompt + "\n" + suffix)]
@@ -518,6 +526,8 @@ class OpenAICompatWorker(Worker):
                         continue
                 elif _request_bytes(updated, payload) + token_limit + 340 > project_window:
                     continue
+                if matches and suffix == choices[0]:
+                    without_matches = dict(messages[-1], content=prompt + "\n" + guidance)
                 messages[:] = updated
                 break
         original = list(messages)
@@ -1202,9 +1212,16 @@ class OpenAICompatWorker(Worker):
                                 break
                             except (ValueError, OSError):
                                 pass
-                        elif _request_bytes(messages, payload) + 340 <= project_window:
-                            break
+                        else:
+                            reserve = max(340, token_limit + 144) if without_matches else 340
+                            if _request_bytes(messages, payload) + reserve <= project_window:
+                                break
                         if pool:
+                            # Protect both the evidence and the reply before keeping a hint.
+                            if without_matches is not None:
+                                original[-1] = without_matches
+                                without_matches = None
+                                continue
                             if revised and not compact_cue:
                                 compact_cue = True
                                 continue

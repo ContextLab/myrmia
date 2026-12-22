@@ -42,6 +42,7 @@ def category(reason):
         return "retrieval"
     if cause.startswith(
         (
+            "No remaining calls for a retry",
             "No spare project calls",
             "Insufficient optional calls",
             "Tool loop stopped by run limits",
