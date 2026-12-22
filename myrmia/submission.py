@@ -219,7 +219,7 @@ class Submission:
         # An outer transaction may roll back the evidence for a failed estimate.
         with self.store._lock:
             deferred = (
-                kind in ("window", "document_estimate", "allocation")
+                kind in ("window", "document_estimate", "allocation", "time_stop")
                 and self.store._pending is not None
             )
             with self.store.atomic():

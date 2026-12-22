@@ -239,13 +239,16 @@ def save_allowance(seconds):
     return 1 if seconds is None else min(1, max(0, seconds) * 0.02)
 
 
+MANDATORY_MISS = "Mandatory work cannot fit the deadline"
+
+
 def allocate(seconds, floors, *, protected=0):
     """Conservative serial cutoffs when no comparable service times exist."""
     if any(not isfinite(v) or v < 0 for v in (seconds, protected, *floors)):
         raise ValueError("Invalid duration")
     spare = seconds - protected - sum(floors)
     if spare < 0:
-        raise ValueError("Mandatory work cannot fit the deadline")
+        raise ValueError(MANDATORY_MISS)
     return [floor + spare / len(floors) for floor in floors]
 
 
@@ -289,7 +292,7 @@ def service_windows(seconds, estimates, *, protected, weights=None, lower=None, 
     spare = seconds - (protected + sum(estimates))
     share = spare / unknown
     if share <= 0:
-        raise ValueError("Mandatory work cannot fit the deadline")
+        raise ValueError(MANDATORY_MISS)
     # Only the first operation executes now. Pay for dispatch from the
     # unknown shares in proportion to their size, never from a reservation.
     extra = 0

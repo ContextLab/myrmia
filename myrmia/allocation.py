@@ -1748,6 +1748,45 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         save = resources.save_allowance(seconds)
         busy, unknown = commitments(session, worker)
         delay = resources.first_free(store.service_slots, busy)
+
+        def refuse(reason, **details):
+            # This decision precedes a send. Keep it separate from the attempt
+            # balance and from any earlier reply on the same node.
+            if seconds > 0:
+                session.event(
+                    "time_stop",
+                    role=role,
+                    stage="queue" if queued else "service",
+                    reason=reason,
+                    service_class=current,
+                    remaining_s=seconds,
+                    calls_including_holds=balance,
+                    mandatory=count,
+                    save_s=save,
+                    first_free_s=delay,
+                    unknown_jobs=unknown,
+                    slot_limit=store.service_slots,
+                    **details,
+                )
+
+        def windows_for(*, hold=None, **kwargs):
+            prices = floors if hold is None else [floors[0], hold]
+            try:
+                return resources.service_windows(seconds, prices, **kwargs)
+            except ValueError as exc:
+                # Record only the allocator's refusal, never a validation error.
+                if exc.args == (resources.MANDATORY_MISS,):
+                    if hold is None:
+                        refuse(
+                            "serial",
+                            estimated_s=sum(floors),
+                            lower_s=sum(lower),
+                            unmeasured=floors.count(0),
+                        )
+                    else:
+                        refuse("planning", current_s=prices[0], hold_s=prices[1])
+                raise
+
         recovering = (
             queued
             and not planning
@@ -1765,6 +1804,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             req.meta["recovery"] = document_time.recovery_window(seconds, save, floors, lower, None)
             return 0
         if delay + save >= seconds:
+            refuse("occupied")
             raise ValueError("Earlier work occupies remaining deadline: forecast_miss")
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
@@ -1779,7 +1819,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 profile=dict(profile, save=0),
             )
             hold = resources.schedule(steps, store.service_slots, busy=busy).finish
-            budget = resources.service_windows(seconds, [floors[0], hold], protected=save)[0]
+            budget = windows_for(hold=hold, protected=save)[0]
             if queued:
                 # Time until a lane opens is already included in the hold. The
                 # service cutoff is recomputed after acquiring the actual slot.
@@ -1793,6 +1833,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             steps = _remaining_steps(store, graph, history, bounds)
             estimate = resources.schedule(steps, store.service_slots, seconds - save, busy=busy)
             if estimate.status != "fits":
+                refuse(estimate.status, finish_s=estimate.finish)
                 raise ValueError("Remaining parallel schedule: " + estimate.status)
             job = role["attempt"]
             budget = floors[0] + max(
@@ -1828,13 +1869,8 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                     )
                 )
             )
-            windows = resources.service_windows(
-                seconds,
-                floors,
-                protected=save + delay,
-                weights=weights,
-                lower=lower,
-                dispatch=dispatch,
+            windows = windows_for(
+                protected=save + delay, weights=weights, lower=lower, dispatch=dispatch
             )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:

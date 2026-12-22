@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Why a review never started](time-stop.md#observed-results) now appears in the board walkthrough when the controller refuses a turn on timing grounds. Four scripted refusals recorded the estimate. Two expired runs stayed distinct. The original parallel-test miss remains unexplained. Allocation rules are unchanged.
+
 [One spare review](named-recheck/results.md) approved 10/12 correct drafts and 5/12 wrong ones. Leave this path off. [Step through 24 checks](named-recheck/walkthrough.html) with the scripted stop and separate live Qwen call labeled.
 
 [Six ordinary attempts](ordinary-return/results.md) recovered both missing-input errors, but delivered 0/4 requested files. Both shopping drafts passed independent content grading. Both were withheld after invalid review evidence with 13 calls left. Stage 1C remains open.

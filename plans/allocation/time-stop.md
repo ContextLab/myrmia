@@ -21,3 +21,35 @@ This improves inspection for timing decisions only. The [independent shopping fa
 * Label remaining calls as including holds. This is cap minus calls made, never a free pool count. Verify against a sibling reservation. Exercise both a rolled-back event and a committed event followed by intake failure. Reopen and require exactly one durable decision each.
 * In the chronological section name the controller, stage, intended model, role, task and attempt where present, submission and event ID. State that this turn stopped before sending. Test an earlier draft with no send of its own and two overlapping siblings with the same role. No refusal belongs under the previous model's effects. Verify a later successful send keeps its place and final success is preserved.
 * Replay a real scripted 400 ms snapshot through the board. Compare the request, writer model, messages, tool information, response, shared storage, other nodes, artifacts and resources with the trace. Next goes directly from writer to Outcome with no reviewer send. Use deterministic timing substitutes for the automated refusal checks. Keep elapsed-time results as separate observations. Never alter old captures.
+
+## Observed results
+
+The same 14 two-job controls ran before and after the change. The table counts Alpha outcomes per build. Bravo completed with two calls in all 28 pairs. All 56 jobs finished with zero outstanding holds and no balance discrepancies. The failed jobs had one dispatch, no publication and one unused call each. The longer delays deliberately violate the original success assertion. They are diagnostic observations, not successful completions.
+
+| Handoff sleep | Default / shared trials per build | Alpha before | Alpha after | New queue refusals after |
+| --- | --- | --- | --- | ---: |
+| 80 ms, unchanged | 3 / 3 | 6 completed | 6 completed | 0 |
+| 300 ms | 1 / 1 | 2 completed | 2 completed | 0 |
+| 400 ms | 1 / 1 | 2 forecast misses | 2 forecast misses | 2 |
+| 500 ms | 1 / 1 | 2 forecast misses | 2 forecast misses | 2 |
+| 1,000 ms | 1 / 1 | 2 expired | 2 expired | 0 |
+
+At 400 ms the remaining times were 365.2 ms (default) and 358.2 ms (shared). At 500 ms they were 256.8 ms and 264.1 ms. Each refusal priced the check at 375 ms plus 2% of the remaining time to save. All four reported zero predicted wait for the slot. This distinguishes a forecast refusal from an expired deadline in these examples. It cannot diagnose the historical failure. The recorded estimates do not tell us whether a faster response would have arrived in time.
+
+The [walkthrough](../../docs/board.md#walk-through-a-submission) now shows these decisions in chronological order and on Outcome. The event records a specific forecast refusal. It cannot establish how long another node actually waited or whether a lock stayed held. Both 400 ms traces replayed through the private board at 390 and 1280 pixels. We compared the exact writer payload and reply, labels for tools and effects, review outcome, timing record and Next navigation. Both went straight to Outcome. The 24 older submissions and their 47 recorded calls also replayed at both widths. These were local copies of existing snapshots. No new inference or edits to saved attempts.
+
+### Repeat the controls
+
+Use an isolated home and state directory. Supply an absolute Python path and set CHROMIUM to the installed browser executable before changing HOME.
+
+```sh
+export MYRMIA_OPENJEV=off HOME="$(mktemp -d)" MYRMIA_STATE="$(mktemp -d)"
+python -m unittest tests.test_time_stop tests.test_dispatch_room tests.test_project_inputs.ProjectTests.test_reserved_review_keeps_its_slot
+python -m tests.walkthrough_browser
+```
+
+The deterministic controller tests substitute the remaining time and review forecast only during one calculation, at either the queue or service stage. The arithmetic controls use a synthetic sibling balance, a real parallel forecast and a substituted search-limit result. The browser test also includes synthetic overlapping turns and a later recovery. These controls test interpretation independently of host timing.
+
+For the elapsed-time comparison, use disposable copies of the checkout. Run the original test above six times, alternating the default with `shared_pool=True` on both submissions. In separate copies change just the 0.08 second sleep in that test's prepare function to each delay in the table and repeat once per pool setting. Keep the deadline, training data, service time and assertions intact. Capture both `submission_trace()` values at teardown even on assertion failure. The local probe wrapped the test to make those substitutions without editing the fixture. Record every observation and compare the send roles, run status, error, balance and time_stop events. Expect wall-clock variation. This is scripted transport and a delayed handoff, not a live model benchmark.
+
+The offline run covered 2,561 tests, including 28 optional tests rerun with Chromium or Lean. All passed, as did the separate 12 shared-pool controls, strict documentation build, wheel and source installation checks. We clarified the parallel estimate wording during that run and replayed the revised board in Chromium at both widths. The search-limit example is synthetic.

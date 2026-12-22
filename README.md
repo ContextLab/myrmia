@@ -26,6 +26,8 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 
 [Choose a default model](https://myrmia.readthedocs.io/en/latest/workers.html#how-myrmia-chooses-a-worker), [connect a chat client](https://myrmia.readthedocs.io/en/latest/prompt.html#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://myrmia.readthedocs.io/en/latest/gallery.html).
 
+To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download the [offline Qwen walkthrough](plans/allocation/paired-return/walkthrough.html) and open it in a browser.
+
 ## Try the board
 
 From a source checkout, run

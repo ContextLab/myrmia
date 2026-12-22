@@ -39,7 +39,7 @@ def fits(view):
     assert view.evaluate("""e=>[e,e.closest('dialog')].every(x=>x.scrollWidth<=x.clientWidth+1)""")
 
 
-def compare(page, trace):
+def compare(page, trace, *, review_stop=False):
     view = open_stepper(page)
     sends = [e for e in trace["events"] if e["kind"] == "send"]
     assert view.locator(".walk-goal").all_text_contents() == [
@@ -68,6 +68,26 @@ def compare(page, trace):
         if r["tools"]:
             assert json.loads(view.locator(".walk-tools").text_content()) == r["tools"]
         assert view.locator("select").input_value() == str(i)
+        if review_stop:
+            [stop] = [x for x in trace["events"] if x["kind"] == "time_stop"]
+            assert len(sends) == 1 and d["role"]["kind"] == "solve"
+            for label in (
+                "No native tool definitions",
+                "Shared storage",
+                "Other nodes",
+                "Artifacts and records",
+                "Resources and call records",
+                "Check · NO VERDICT",
+            ):
+                expect(view).to_contain_text(label)
+            row = view.locator(".walk-time-stop")
+            expect(row).to_contain_text("verify · Intended model mock")
+            expect(row).to_contain_text("queue estimate")
+            expect(row).to_contain_text("Estimated work 0.375 s")
+            expect(row).to_contain_text("Calls left including holds · 1")
+            row.locator("summary").press("Enter")
+            assert json.loads(row.locator("pre").text_content()) == stop
+            expect(view.locator(".walk-next")).to_contain_text("Outcome")
         if d["role"]["kind"] == "verify":
             for record in trace["run_events"]:
                 detail = json.loads(record["detail"])
@@ -86,6 +106,8 @@ def compare(page, trace):
         fits(view)
     advance(view)
     expect(view.locator(".walk-title")).to_have_text("Outcome")
+    if review_stop:
+        expect(view.locator(".walk-time-stop")).to_contain_text("Controller stopped this turn")
     if not trace["result_manifest"].get("publication"):
         expect(view).to_contain_text("No current publication")
     for result in trace["results"]:
@@ -279,6 +301,134 @@ def exercise(browser, folder, width):
             print(width, "restarted records, note, decision, reconnect and downloads", flush=True)
 
 
+def timing(page, url, folder):
+    from tests.test_time_stop import refused_review
+
+    actual = refused_review(folder / "refused", shared=True, queued=True)
+    earlier = dict(
+        id=1,
+        kind="time_stop",
+        submission="prior",
+        data=dict(
+            stage="queue",
+            role=dict(kind="draft", model="earlier"),
+            reason="occupied",
+            remaining_s=1,
+            first_free_s=1,
+            save_s=0.02,
+        ),
+    )
+    empty = dict(
+        id="prior",
+        status="stopped",
+        created=1,
+        run_id=None,
+        events=[earlier],
+        request=dict(goal="Earlier"),
+        files=[],
+        tasks=[],
+        results=[],
+    )
+    a = dict(kind="solve", model="worker", task="left", attempt="a")
+    b = dict(kind="solve", model="worker", task="right", attempt="b")
+    c = dict(kind="solve", model="worker", task="third", attempt="c")
+    model = '<i id="unlikely">older</i>'
+    decision = dict(
+        stage="service",
+        reason="search_exhausted",
+        finish_s=8,
+        remaining_s=7,
+        save_s=0.14,
+        role=dict(c, model=model),
+    )
+    continued = dict(
+        empty,
+        id="new",
+        status="completed",
+        events=[earlier]
+        + [
+            dict(id=i, kind=kind, submission="new", data=data)
+            for i, (kind, data) in enumerate(
+                [
+                    ("send", dict(call="left", role=a, payload={})),
+                    ("send", dict(call="right", role=b, payload={})),
+                    ("time_stop", decision),
+                    ("receive", dict(call="right", role=b, content="Done")),
+                    ("receive", dict(call="left", role=a, content="Also done")),
+                    ("send", dict(call="again", role=c, payload={})),
+                    ("receive", dict(call="again", role=c, content="Recovered")),
+                ],
+                2,
+            )
+        ],
+    )
+    parallel = dict(
+        empty,
+        id="parallel",
+        events=[
+            dict(
+                id=1,
+                submission="parallel",
+                kind="time_stop",
+                data=dict(
+                    decision,
+                    reason="forecast_miss",
+                    remaining_s=10,
+                    save_s=0.2,
+                    finish_s=9.9,
+                ),
+            )
+        ],
+    )
+    choose = feed(page, url, [actual, empty, continued, parallel])
+    compare(page, actual, review_stop=True)
+    choose(empty)
+    view = open_stepper(page)
+    expect(view).to_contain_text("No send recorded")
+    expect(view.locator(".walk-time-stop")).to_contain_text("Estimated wait for a slot")
+    advance(view)
+    expect(view.locator(".walk-time-stop")).to_contain_text("earlier")
+    page.locator(".walk-controls button:not(.primary)").press("Space")
+    choose(continued)
+    view = open_stepper(page)
+    expect(view.locator(".walk-time-stop")).to_contain_text("Submission prior")
+    advance(view)
+    assert not view.locator(".walk-time-stop").count()
+    advance(view)
+    row = view.locator(".walk-time-stop")
+    for text in (
+        "service estimate",
+        "Task third",
+        "Attempt c",
+        model,
+        "search limit",
+        "Submission new · event 4",
+    ):
+        expect(row).to_contain_text(text)
+    assert not page.locator("#unlikely").count()
+    assert (
+        not view.locator(".walk-box")
+        .filter(has_text="What changed")
+        .locator(".walk-time-stop")
+        .count()
+    )
+    fits(view)
+    advance(view)
+    expect(view.locator(".walk-reply")).to_have_text("Recovered")
+    advance(view)
+    expect(view).to_contain_text("Submission completed")
+    expect(view.locator(".walk-time-stop")).to_contain_text("Submission new")
+    assert "Submission prior" not in view.inner_text()
+    fits(view)
+    page.locator(".walk-controls button:not(.primary)").press("Space")
+    choose(parallel)
+    view = open_stepper(page)
+    row = view.locator(".walk-time-stop")
+    expect(row).to_contain_text("Parallel work and saving exceed the time left")
+    expect(row).to_contain_text("9.9 s · Saving allowance 0.2 s")
+    fits(view)
+
+
 def shapes(page, url):
     """Synthetic display controls for incomplete and interleaved streams."""
     events = []
@@ -434,6 +584,9 @@ def main():
             with Client(Path(tmp) / str(width)) as client, client.board() as url:
                 if "--archives" in sys.argv:
                     archives(page, url, Path(sys.argv[-1]))
+                page.unroute_all()
+                page.goto("about:blank")
+                timing(page, url, Path(tmp) / str(width))
                 page.unroute_all()
                 page.goto("about:blank")
                 shapes(page, url)

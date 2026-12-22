@@ -82,11 +82,68 @@ function inventory(parent, trace) {
     if (file.view) raw(row, "Derived view · separate byte offsets", file.view);
   }
 }
+function timeStop(parent, event) {
+  const d = event.data;
+  const role = d.role || {};
+  const row = add(parent, "div", null, "walk-row walk-time-stop");
+  const secs = (v) => (Number.isFinite(v) ? Number(v.toPrecision(4)) + " s" : "unknown");
+  const stage = d.stage === "queue" ? "queue estimate" : "service estimate";
+  add(row, "b", "Controller stopped this turn before sending · " + stage);
+  add(
+    row,
+    "p",
+    [
+      role.kind,
+      role.model && "Intended model " + role.model,
+      role.task && "Task " + role.task,
+      role.attempt && "Attempt " + role.attempt,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  let reason;
+  switch (d.reason) {
+    case "serial":
+      reason = d.estimated_s ? "Estimated work " + secs(d.estimated_s) : "No measured estimates";
+      if (d.lower_s) reason += " + lower bounds " + secs(d.lower_s);
+      if (d.unmeasured) reason += " + unmeasured operations needing time · " + d.unmeasured;
+      if (d.first_free_s) reason += " + estimated wait " + secs(d.first_free_s);
+      break;
+    case "planning":
+      reason =
+        "Planner estimate " +
+        (d.current_s ? secs(d.current_s) : "unmeasured") +
+        " + reserved work including wait " +
+        secs(d.hold_s);
+      break;
+    case "occupied":
+      reason = "Estimated wait for a slot " + secs(d.first_free_s);
+      break;
+    case "forecast_miss":
+      reason =
+        "Parallel work and saving exceed the time left · estimated work finishes in " +
+        secs(d.finish_s);
+      break;
+    case "search_exhausted":
+      reason =
+        "No fit within the search limit · best estimated finish found in " + secs(d.finish_s);
+      break;
+    default:
+      reason = "Time estimate unavailable";
+  }
+  add(row, "p", secs(d.remaining_s) + " left · " + reason + " · Saving allowance " + secs(d.save_s));
+  if (d.calls_including_holds != null)
+    add(row, "small", "Calls left including holds · " + d.calls_including_holds);
+  raw(row, "Submission " + event.submission + " · event " + event.id, event);
+}
 function actions(parent, interval) {
   for (const e of interval) {
     const d = e.data;
     let caption;
     switch (e.kind) {
+      case "time_stop":
+        timeStop(parent, e);
+        continue;
       case "question":
         caption = "Question · " + d.id;
         break;
@@ -463,6 +520,8 @@ function outcome(parent, trace) {
     literal(summary, e.data.message ?? e.data, "walk-error");
   for (const q of trace.pending || []) literal(summary, q.question ?? q, "walk-pending");
   if (trace.balance) raw(summary, "Submission balance", trace.balance);
+  for (const e of trace.events)
+    if (e.kind === "time_stop" && e.submission === trace.id) timeStop(summary, e);
   const pub = trace.result_manifest?.publication;
   add(
     summary,
