@@ -70,6 +70,13 @@ def fingerprint(body):
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
+def review_text(session, text):
+    # Confirmed direct replies bind the exact bytes, including line endings.
+    if session.request.get("options", {}).get("confirm_delivery") is True:
+        return text
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _earlier(session, items, contracts):
     """Use a producer reply only when it reproduces the actual checked text."""
     for number, attempt in enumerate(items, 1):
@@ -82,8 +89,7 @@ def _earlier(session, items, contracts):
         if receipt is None:
             yield dict(entry, status="unavailable")
             continue
-        # Match the universal newline handling of the version reader.
-        draft = receipt.replace("\r\n", "\n").replace("\r", "\n")
+        draft = review_text(session, receipt)
         if fingerprint(draft) != digest:
             yield dict(entry, status="mismatch")
         else:
@@ -146,7 +152,7 @@ def publication_bytes(store, task, attempt, root, paths):
     if len(paths) != 1:
         raise ValueError("Reviewed answer changed before publication.")
     raw = Path(root, paths[0]).read_bytes()
-    body = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+    body = review_text(session, raw.decode())
     if fingerprint(body) != contract.get("answer_sha256"):
         raise ValueError("Reviewed answer changed before publication.")
     return raw

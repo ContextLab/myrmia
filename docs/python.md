@@ -91,6 +91,36 @@ with Client("state") as client:
 
 Look for the exact relative target (here, `status.txt`) with status `published`. Use the full stored path, such as `artifacts/att-123/status.txt`, with `run.file`. A published `response.txt` or `notes/status.txt` would miss the requested path. Check the contents separately. For an original input use `client.original(record["id"], "station.txt")` inside the client block, replacing the filename with its relative path. An intake failure can have an ID but no stored input bytes or run. For non-text results, skip the text decoding step.
 
+### Confirm delivery before planning
+
+The [optional delivery question](prompt.md#confirm-the-destinations-before-planning) is a harness decision before a run exists. Use the worker registered in the same state. This example assumes a worker ID of `local`.
+
+```python
+from myrmia import Client, DeliveryQuestion
+
+with Client("state") as client:
+    try:
+        client.submit_prompt(
+            "Save the color blue in Front desk.txt.",
+            worker="local", sole_model=True, confirm_delivery=True,
+        )
+    except DeliveryQuestion as pending:
+        sid = pending.submission_id
+        print(sid, pending.question)
+```
+
+Read the original prompt, source list and tentative names. If you want that exact output, reopen the same state with the submission ID. Use the owning client instead if you already have a board running in it.
+
+```python
+with Client("state") as client:
+    question, = client.trace(sid)["pending"]
+    run = client.respond_delivery(sid, question["id"], ["Front desk.txt"])
+    run.wait()
+    print(run.status, run.result_manifest())
+```
+
+Choose `[]` for a text answer alone. To stop instead, use `client.respond_delivery(sid, question["id"], deny="Stop here")`, which returns `None`. Keep the submission ID if planning fails after acceptance. It preserves the exact decision and any calls. Invalid choices can be corrected while pending. Expiry prevents acceptance, and the original limit stays in force after restart. Use `Run.respond` for later worker questions.
+
 ### Answer a pending question
 
 A worker can stop the run to ask you for a decision. Inspect the exact question, its task and version before replying. A blocking `ask` raises `PromptError`. Reopen the same run with `client.run(run_id)` or keep the handle from `submit_prompt`.

@@ -128,6 +128,12 @@ For [a group of new text files](python.md#request-several-files), use a reviewed
 
 If the submission stopped early, it can have saved candidates or no recorded output contract. A path match says nothing about the accuracy of its contents. See the [item statuses](python.md#check-what-a-run-delivered).
 
+### Inspect a delivery question
+
+In **Runs**, open **Inspect submissions and drafts** and select the submission marked `awaiting_delivery`. The trace shows the original request, supplied paths, tentative names and question ID. This is a harness question before planning. There is no worker to approve. Only one controller can own this state. Stop a standalone board before [answering with the CLI](cli.md#confirm-delivery-before-planning) or [opening a Python client](python.md#confirm-delivery-before-planning). For an embedded board, respond through its owning client. The deadline continues across that handoff.
+
+After waiting, reopen the same submission to see the decision, intervening calls and publication. Open **Current publication** and select each stored path. The browser can save just the basename. Finder may add a number when a different file has the same name. Check each download against the relative path and SHA-256 in the publication manifest. Two files with the same basename can belong to different directories. A changed publication no longer counts as current.
+
 ## Continue work
 
 Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. **Calls from now** replaces unused calls. The preview includes the run limit, the submission total including planning, and the estimated expiry. The clock starts on confirmation. If work is waiting on a question, extend without guidance and then answer separately. Remote continuations require fresh consent.

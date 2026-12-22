@@ -6,6 +6,7 @@ from .exact import extract_value, find_exact
 from .expression import evaluate_expression
 from .articles import select_articles
 from .api import Client, Job, Run, LM_STUDIO, OLLAMA
+from .delivery_choice import DeliveryQuestion
 from .prompt import PromptError, ask
 from .discovery import PassageIndex, Passage, Reading
 from .documents import DocumentOptions
@@ -15,6 +16,7 @@ from .workers import WorkerRequest, WorkerResult
 
 __all__ = [
     "Client",
+    "DeliveryQuestion",
     "ConfidenceGate",
     "Decision",
     "DelegationPolicy",

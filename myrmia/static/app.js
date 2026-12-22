@@ -488,6 +488,20 @@ function traceLink(form, key) {
         output.append(heading, goal);
         return { title, heading };
       });
+      const choice = trace.events.find((e) => e.kind === "question" && e.data.decision_kind === "delivery");
+      if (choice) {
+        const panel = document.createElement("pre");
+        const decision = trace.events.find((e) => e.kind === "response" && e.data.id === choice.data.id);
+        panel.textContent = decision
+          ? (decision.data.denied ? "Delivery declined · " : "Caller delivery choice · ") + decision.data.answer
+          : [
+              choice.data.question,
+              "Submission " + trace.id + " · Question " + choice.data.id,
+              JSON.stringify(choice.data.scope, null, 2),
+              "The original deadline continues. Stop a standalone board before running myrmia respond with the submission ID, question ID and JSON array with --delivery, or a reason with --deny. In an embedded board use the owning Client.respond_delivery.",
+            ].join("\n");
+        output.append(panel);
+      }
       const limits = trace.events
         .filter(
           (e) =>
@@ -531,6 +545,7 @@ function traceLink(form, key) {
       target(null, "Status and balance", summary);
       output.append(navigation);
       for (const question of trace.pending || []) {
+        if (question.decision_kind === "delivery") continue;
         const row = document.createElement("section");
         const label = document.createElement("label");
         const permission = question.decision_kind === "permission";

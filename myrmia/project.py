@@ -466,6 +466,12 @@ def _source_list(paths, source, *, required):
     return ids
 
 
+SOURCE_RESTRICTION = (
+    r"\b(?P<negative>(?:(?:do not|don't|don’t|never)\s+(?:read|use|consult|consider|inspect)|ignore|exclude|skip))\s+"
+    r"|\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+"
+)
+
+
 def exclusive(entries, text, *, parent=None):
     """Recognize direct source restrictions, including named exclusions."""
     paths = {
@@ -475,11 +481,7 @@ def exclusive(entries, text, *, parent=None):
     }
     selected, excluded = set(), set()
     for clause in re.split(r"[.!?;](?=\s|$)|\n", text):
-        for match in re.finditer(
-            r"(?i)\b(?P<negative>(?:(?:do not|don't|don’t|never)\s+(?:read|use|consult|consider|inspect)|ignore|exclude|skip))\s+"
-            r"|\b(?:(?:use|read|consult|consider|using) only|(?:based )?only (?:on|from))\s+",
-            clause,
-        ):
+        for match in re.finditer(SOURCE_RESTRICTION, clause, re.I):
             source = _EXCLUSION.split(clause[match.end() :], maxsplit=1)[0]
             negative = bool(match["negative"])
             ids = _source_list(paths, source, required=not negative)

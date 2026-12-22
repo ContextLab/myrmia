@@ -13,6 +13,7 @@ from . import (
     communication,
     diagnostics,
     destination,
+    delivery_choice,
     project as sources,
     resources,
     board,
@@ -123,6 +124,8 @@ def web_parts(prompt):
 
 
 def complete(client, prompt, *, project=None, input_paths=(), **options):
+    if options.get("confirm_delivery") is False:
+        options.pop("confirm_delivery")
     if options.get("project_tokenizer") is None:
         options.pop("project_tokenizer", None)
     guide = (
@@ -173,7 +176,10 @@ def complete(client, prompt, *, project=None, input_paths=(), **options):
         board._capture(
             session, {}, [dict(name=k, content=v) for k, v in (files or {}).items()], project
         )
-        return _complete(client, prompt, session=session, project=project, **options)
+        if "confirm_delivery" not in options:
+            return _complete(client, prompt, session=session, project=project, **options)
+        pending = delivery_choice.ask(client, session, options, prompt)
+    raise pending
 
 
 def _complete(
@@ -218,20 +224,27 @@ def _complete(
         raise ValueError("Allow at least two calls for a reviewed answer")
     if check is not None and (not isinstance(check, str) or not check.strip()):
         raise ValueError("Specify nonempty review criteria")
+    confirmed = session.request["options"].get("confirm_delivery")
     destinations = allocation.targets(session)
     write = allocation.grouped(destinations)
     if write and (not queue_only or format != "auto"):
         raise ValueError(
             "Unmet requirement: multiple or nested output files require automatic queued delivery."
         )
-    page = not write and (
-        format == "html"
-        or (
-            format == "auto"
-            and (
-                resources.page_request(prompt)
-                or resources.page_request(check or "")
-                or resources.html_output(allocation.outputs(prompt, session.files, check=check)[2])
+    page = (
+        not confirmed
+        and not write
+        and (
+            format == "html"
+            or (
+                format == "auto"
+                and (
+                    resources.page_request(prompt)
+                    or resources.page_request(check or "")
+                    or resources.html_output(
+                        allocation.outputs(prompt, session.files, check=check)[2]
+                    )
+                )
             )
         )
     )
@@ -253,7 +266,10 @@ def _complete(
         )
     if sole_model and (worker is None or router is not None):
         raise ValueError("Select one explicit worker without a router for sole_model")
-    session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
+    if confirmed:
+        session.remaining()
+    else:
+        session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
     decision = None
     if router is not None:
         if worker is not None or not isinstance(router, Router):
@@ -289,7 +305,10 @@ def _complete(
         job = replace(job, worker=local_default(client))
         body["worker"] = job.worker
     selected = board.selected_worker(client._controller, body)
-    session.select(selected, allow_cloud, sole_model)
+    if confirmed:
+        delivery_choice.check_worker(session, selected)
+    else:
+        session.select(selected, allow_cloud, sole_model)
     named = bool(queue_only and destinations and not page and format == "auto" and not job.files)
     if write:
         allocation.select_group(session, selected, documents=bool(job.files))
@@ -569,7 +588,13 @@ def _complete(
         if page and not selected_parts:
             body["subtasks"] = []
     resolution = None
-    if plan and name == "response.txt" and not job.files and not body.get("subtasks"):
+    if (
+        not confirmed
+        and plan
+        and name == "response.txt"
+        and not job.files
+        and not body.get("subtasks")
+    ):
         resolution = destination.review(session, selected)
     fields = {
         k: body.get(k)
@@ -579,6 +604,8 @@ def _complete(
         current = submission.load(client._store, session.id)
         if not current or current.row["status"] != "received" or current.row["run_id"]:
             raise ValueError("The request is no longer awaiting assignment.")
+        if confirmed:
+            delivery_choice.check_worker(current, board.selected_worker(client._controller, body))
         if resolution:
             if "name" in resolution:
                 name = destination.bind(current, resolution)

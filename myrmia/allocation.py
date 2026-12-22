@@ -637,6 +637,13 @@ def destinations(*fields):
     )
 
 
+def html_instruction(part):
+    return re.match(
+        rf"(?i)^(?:{_DELIVER})\s+{_MODIFIERS}(?:html (?:page|file)|web ?page)\b(?![./-]\w)",
+        part,
+    )
+
+
 def check_group_fields(names, *fields):
     """Reject explicit directions to remove or replace a promised output."""
     paths = "|".join(re.escape(n) for n in names)
@@ -645,10 +652,7 @@ def check_group_fields(names, *fields):
         if not text:
             continue
         for part in resources.instructions(_MORE_NAMES.sub(" and ", text), shared=_DELIVER):
-            if re.match(
-                rf"(?i)^(?:{_DELIVER})\s+{_MODIFIERS}(?:html (?:page|file)|web ?page)\b(?![./-]\w)",
-                part,
-            ):
+            if html_instruction(part):
                 raise ValueError("Unmet requirement: separate HTML page in a text file set.")
         for clause in re.split(r"[.!?;]+(?=\s|$)|\n", text):
             if re.match(
@@ -757,13 +761,39 @@ def outputs(goal, files, instructions=None, check=None, *, allowed=None):
     return *requests[0], None, required
 
 
+def root_outputs(session, goal, files, instructions, check):
+    """A caller decision replaces tentative filenames only at the root."""
+    if session and session.request["options"].get("confirm_delivery"):
+        events = session.events("requested_files")
+        if (
+            len(events) != 1
+            or not events[0]["data"].get("confirmed")
+            or goal != session.request["goal"]
+            or instructions
+            or check
+            and check != goal
+        ):
+            raise ValueError("Changed delivery contract")
+        names = targets(session)
+        if names:
+            return "artifact", "named file", None if grouped(names) else names[0], ["named file"]
+        return "text", "reviewed response", None, []
+    return outputs(
+        goal,
+        files,
+        instructions,
+        check,
+        allowed=targets(session) if session and session.events("file_set") else None,
+    )
+
+
 def contract(session, *, text_only, instructions=None, check=None):
-    kind, output, filename, required = outputs(
+    kind, output, filename, required = root_outputs(
+        session,
         session.request["goal"],
         session.files,
         instructions,
         check,
-        allowed=targets(session) if session.events("file_set") else None,
     )
     options = session.request["options"]
     exact = options.get("mode") == "exact"
@@ -789,7 +819,11 @@ def contract(session, *, text_only, instructions=None, check=None):
         else "job-specific check",
         qualification="unresolved" if kind == "unknown" else "output form only",
         kind_of_request=kind,
-        source="original goal"
+        source=(
+            "caller delivery decision and original goal"
+            if options.get("confirm_delivery")
+            else "original goal"
+        )
         + (" and accepted instructions" if instructions else "")
         + (" and review check" if check else "")
         + (" and exact filename" if exact else ""),
@@ -861,6 +895,10 @@ def check_revision(session, text, task_id=None):
     if not specs:
         return
     original = specs[-1]["data"]
+    if session.request["options"].get("confirm_delivery") and (
+        _requirements(text, session.files)[0] or resources.page_request(text)
+    ):
+        raise ValueError("Start a new request to change confirmed destinations.")
     if session.events("file_set"):
         check_group_fields(targets(session), text)
     if session.events("file_set") and (

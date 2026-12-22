@@ -16,7 +16,7 @@ from tests.test_models import reply
 
 
 @contextmanager
-def service(kind):
+def service(kind, *, scripted=None):
     sends = []
     responses = iter(
         [question(kind, "May I group <July>?\nKeep A  B separate from A B."), "Monthly", "PASS"]
@@ -32,7 +32,7 @@ def service(kind):
         def do_POST(self):
             assert self.path == "/v1/chat/completions"
             sends.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            self.answer(reply(next(responses)))
+            self.answer(next(scripted) if scripted is not None else reply(next(responses)))
 
         def answer(self, obj):
             data = json.dumps(obj).encode()

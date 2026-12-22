@@ -172,12 +172,12 @@ def output_name(body, files):
         raise ValueError("Enter a goal")
     session = submission.current.get()
     grouped = session and session.events("file_set")
-    kind, output, name, required = allocation.outputs(
+    kind, output, name, required = allocation.root_outputs(
+        session,
         goal,
         files,
         body.get("instructions"),
         None if body.get("mode") == "exact" else body.get("check"),
-        allowed=allocation.targets(session) if grouped else None,
     )
     if kind == "binary":
         raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
@@ -479,7 +479,8 @@ def _capture(session, body, files, directory=None):
         if sum(len(raw) for _, raw in rows) > 12_000_000:
             raise ValueError("Choose up to 12 MB of text documents.")
         session.capture(rows)
-    allocation.record_targets(session)
+    if "confirm_delivery" not in session.request["options"]:
+        allocation.record_targets(session)
 
 
 def _context(body, options=None):

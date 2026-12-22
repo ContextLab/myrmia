@@ -64,3 +64,47 @@ Freeze a separate prospective [matched recovery plan](recovery.md) and fresh cas
 * Keep response.answer a string for existing evidence readers. Filter delivery responses from legacy guidance matching in answer_checks and exclude the applied decision from worker question context. Test an accepted submission followed by a worker permission request, approval, and separate denial. Check both emitted prompts and segment accounting. Only release a frozen simulated delivery choice after that submission has paused and the ordinary pass has finished. Never let an assisted operator stand in for a fresh unaided operator.
 * Direct reply names currently lack the grouped writer's manifest checks. For confirmed direct replies including text alone, bind the exact path and raw digest to the candidate bytes the reviewer sees. Recheck them at receipt recovery and publication. Stage only the verified snapshot, with a complete manifest, using the grouped byte-map publication support without changing the direct verdict protocol. Verify again on reopen and download. Test a changed candidate before PASS and changed publication after PASS. A text-only completion cannot provide a hidden extra file.
 * Treat function.js as an ordinary root script for confirmed delivery. Constrain the special webplan.MODULE behavior to actual page children on this route. Test a plain root script with no page function signature and preserve the existing web plan controls.
+
+## What is available
+
+[Python](../../docs/python.md#confirm-delivery-before-planning) and the [CLI](../../docs/cli.md#confirm-delivery-before-planning) offer the decision. [The board](../../docs/board.md#inspect-a-delivery-question) displays it. Automatic behavior is unchanged. The worker sees the original prompt and a separate harness message within its prompt describing the caller's choice. No filename classifier runs. Scope checks use the existing intake recognizers, so they can still miss requirements or decline a valid request. Read the request before choosing and inspect the result.
+
+The following checks use scripted local replies. They show the behavior of the harness with controlled outputs. They give no evidence of Qwen's ability to complete a request. Run the browser script in a development environment with Playwright and Chromium.
+
+```sh
+python -m unittest tests.test_delivery_choice tests.test_file_sets tests.test_decisions
+python -m tests.delivery_browser
+```
+
+The browser test starts separate CLI and board processes, opens a pending submission at widths 390 and 1280, downloads the trace, releases the controller, confirms two paths and drives the run to completion. Four fixture calls cover planning, writing, acknowledgement and review. Both files are named first note.md, with different folders and contents. Both downloads must match the manifest by path and digest. The unit tests also cover a charged review interrupted before publication, including a changed candidate, denial, restart after acceptance and an expired deadline.
+
+### Can a caller name the expected files?
+
+A post-study string check on the published requests found all 85 development paths and all 30 independent paths. This uses the expected names as explicit caller choices. It cannot estimate how often a user will select them or how Qwen will respond. In a separate check using filenames alone as one-byte text placeholders, prerequisite checks stopped one development request and seven independent ones before selection. These included edits to originals and a false stop on a quoted patch instruction on b05. The remaining 93 and 33 lists passed validation. No original trial score changed.
+
+```python
+from types import SimpleNamespace
+from benchmarks import name_report, holdout_report
+from myrmia import delivery_choice
+
+for study in (name_report, holdout_report):
+    record = study.record()
+    rows = {r["id"]: r for r in record["rows"]}
+    present = total = accepted = 0
+    stopped = []
+    for grade in record["grade"]["results"]:
+        row = rows[grade["id"]]
+        goal, paths, sources = row["goal"], grade["expected"], row["inputs"]
+        total += len(paths)
+        present += sum(delivery_choice.literal(goal, path, sources) for path in paths)
+        files = [dict(id=i, path=p, text=True, size=1) for i, p in enumerate(sources)]
+        item = SimpleNamespace(files=files, originals=files, request=dict(goal=goal))
+        try:
+            delivery_choice._prerequisites(item)
+        except ValueError:
+            stopped.append(row["id"])
+            continue
+        delivery_choice._selection(item, dict(scope=dict(inputs=sources)), paths)
+        accepted += 1
+    print(present, total, accepted, stopped)
+```

@@ -633,8 +633,11 @@ class Client:
         project_tokenizer: str | None = None,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
+        confirm_delivery: bool = False,
     ) -> Run:
         """Plan an ordinary prompt and return its Run before executing the tasks.
+
+        confirm_delivery pauses before planning with a DeliveryQuestion.
 
         Use wait() to drive the run or leave the board running. Discovery and
         planning are synchronous, share the submission limits and can fail
@@ -646,6 +649,7 @@ class Client:
             self,
             prompt,
             queue_only=True,
+            confirm_delivery=confirm_delivery,
             worker=worker,
             files=files,
             project=project,
@@ -664,6 +668,19 @@ class Client:
             router=router,
             page_data=page_data,
         )
+
+    def respond_delivery(
+        self,
+        submission_id: str,
+        question: str,
+        paths: list[str] | None = None,
+        *,
+        deny: str | None = None,
+    ) -> Run | None:
+        """Choose new paths, [] for text, or deny with a reason and no paths."""
+        from .delivery_choice import respond
+
+        return respond(self, submission_id, question, paths, deny=deny)
 
     def draft(
         self,

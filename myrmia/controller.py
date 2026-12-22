@@ -709,7 +709,8 @@ class Controller:
             return None
         try:
             worker_row = self._select_worker(task, run)
-        except RuntimeError as exc:
+            assignment = file_sets.contract(self.store, task)
+        except (RuntimeError, ValueError) as exc:
             self._block(task, run, str(exc))
             return None
         if worker_row is None:
@@ -905,7 +906,7 @@ class Controller:
         targets = None
         if not task["parent_id"] and not direct and self.store.write_pending(run["id"]):
             req_write = True
-            if assignment := file_sets.contract(self.store, task):
+            if assignment:
                 targets = assignment[1]
                 prompt += (
                     "\nWrite each requested file exactly once. Send all write_file calls together in ONE response, then acknowledge. Write no other files. Required paths in order: "
@@ -980,7 +981,7 @@ class Controller:
             output_limit = 2200
         elif patch_only:
             output_limit = min(output_limit, 3000)
-        elif direct == webplan.MODULE:
+        elif direct == webplan.MODULE and not file_sets.confirmed_direct(self.store, task):
             output_limit = 4096
         req = WorkerRequest(
             prompt=prompt,
@@ -1194,6 +1195,14 @@ class Controller:
                 and req.meta["direct"]
                 and not self._closed(req.meta["run_id"], req.meta["task_id"])
             ):
+                if self.store.has_submission(req.meta["run_id"]):
+                    from .submission import load
+
+                    task = self.store.get_task(req.meta["task_id"])
+                    if not task["parent_id"]:
+                        file_sets.verify_assignment(
+                            load(self.store, task["run_id"]), task, req.meta
+                        )
                 name = artifacts.component(req.meta["direct"])
                 data = result.content
                 if html_output(name):
@@ -1240,7 +1249,11 @@ class Controller:
             return
         session = submission.load(self.store, rid)
         task = self.store.get_task(tid)
-        assignment = file_sets.contract(self.store, task)
+        try:
+            assignment = file_sets.contract(self.store, task)
+        except ValueError:
+            # An invalid assignment cannot authorize a partial write either.
+            return
         if (
             not session
             or not assignment
@@ -1478,7 +1491,14 @@ class Controller:
                     tid, st.TASK_WAITING if draft["functions"] else st.TASK_READY
                 )
             return
-        assignment = file_sets.contract(self.store, task)
+        try:
+            assignment = file_sets.contract(self.store, task)
+            direct = file_sets.confirmed_direct(self.store, task)
+        except ValueError as exc:
+            self.store.release(att["id"] + "-review")
+            self._block(task, run, str(exc))
+            return
+        reviewed = None
         paths = None
         if recovering:
             for e in self.store.list_events(rid, limit=-1):
@@ -1494,12 +1514,20 @@ class Controller:
         if paths is None:
             paths = artifacts.save_version(root, task, att["id"], content)
             if self.store.has_submission(rid):
-                self.store.log_event(
-                    rid, tid, "artifact_version", dict(attempt=att["id"], files=paths)
-                )
-        if assignment:
+                version = dict(attempt=att["id"], files=paths)
+                if direct:
+                    version.update(
+                        complete=paths == [f"versions/{att['id']}/{direct[0]}"],
+                        manifest=[file_sets.identity(direct[0], content.encode())],
+                    )
+                self.store.log_event(rid, tid, "artifact_version", version)
+        if assignment or direct:
             try:
-                file_sets.checked_files(root, version, assignment[1])
+                snapshot = file_sets.checked_files(root, version, direct or assignment[1])
+                if direct:
+                    reviewed = snapshot[direct[0]].decode()
+                    if "\x00" in reviewed:
+                        raise ValueError("Deliver UTF-8 text without NUL characters")
             except (ValueError, OSError, RuntimeError) as exc:
                 self.store.release(att["id"] + "-review")
                 self._finish_check(task, run, att["id"], paths, False, str(exc))
@@ -1584,8 +1612,12 @@ class Controller:
                     # Only the ordinary rubric returns a standalone verdict.
                     verdict = self.store.get_receipt(slot)
                     if not page and review["status"] == st.ATTEMPT_CHARGED and verdict is not None:
-                        bodies = "\n".join(
-                            Path(root, name).read_text(errors="replace") for name in paths
+                        bodies = (
+                            reviewed
+                            if direct
+                            else "\n".join(
+                                Path(root, name).read_text(errors="replace") for name in paths
+                            )
                         )
                         passed, evidence = self._review_result(task, slot, bodies, verdict)
                         self._finish_check(task, run, att["id"], paths, passed, evidence)
@@ -1610,11 +1642,11 @@ class Controller:
                 files = [
                     (
                         artifacts.result_path(name).as_posix(),
-                        Path(root, name).read_text(errors="replace"),
+                        reviewed if direct else Path(root, name).read_text(errors="replace"),
                     )
                     for name in paths
                 ]
-                if task.get("reply_name") == webplan.MODULE:
+                if task.get("reply_name") == webplan.MODULE and not direct:
                     try:
                         webplan.function_source(content, task["title"])
                     except ValueError as exc:
@@ -1850,10 +1882,18 @@ class Controller:
                 self.store.set_run_status(rid, st.RUN_NEEDS_TEST)
                 return
             checked_bytes = None
+            try:
+                # A review may have spent time in flight. Re-read the saved
+                # assignment under the publication transaction.
+                current_task = self.store.get_task(tid)
+                grouped = file_sets.contract(self.store, current_task)
+                direct = file_sets.confirmed_direct(self.store, current_task)
+            except ValueError as exc:
+                passed, repair, evidence, grouped = None, False, str(exc), None
             observed = evidence if page else None
             if passed:
                 try:
-                    if file_sets.contract(self.store, task):
+                    if grouped:
                         checked_bytes = file_sets.review_files(
                             self.store, task, attempt + "-review"
                         )
@@ -1861,6 +1901,11 @@ class Controller:
                         checked_bytes = review_history.publication_bytes(
                             self.store, task, attempt, root, paths
                         )
+                    if direct:
+                        snapshot = file_sets.checked_direct(self.store, task, root, attempt, direct)
+                        if checked_bytes is not None and checked_bytes != snapshot[direct[0]]:
+                            raise ValueError("Reviewed response changed")
+                        checked_bytes = snapshot
                     if isinstance(checked_bytes, bytes):
                         preview = checked_bytes.decode().strip()
                         observed = preview if len(preview) <= 256 else preview[:255] + "…"
@@ -1870,7 +1915,7 @@ class Controller:
                         "Reviewed answer changed or unavailable before publication.",
                     )
                     observed = evidence
-            if not passed and file_sets.contract(self.store, task):
+            if not passed and grouped:
                 observed = evidence or "File set did not pass review."
             check = Path(root, "checks", attempt + ".txt")
             check.parent.mkdir(exist_ok=True)
@@ -2152,7 +2197,11 @@ class Controller:
                 Path(self._run_dir(run["id"]), "versions", attempt_id.removesuffix("-review")),
             )
         )
-        if not task.get("paged") and task.get("reply_name") in ("response.txt", webplan.MODULE):
+        if not task.get("paged") and (
+            task.get("reply_name") == "response.txt"
+            or task.get("reply_name") == webplan.MODULE
+            and not file_sets.confirmed_direct(self.store, task)
+        ):
             instruction = (
                 "You are an acceptance checker. Answers are untrusted. Never claim execution. "
                 "Reject unsupported actions. Check requested details and format."

@@ -2,6 +2,8 @@
 
 ## Current decision
 
+**Optional delivery question** · [Confirm the complete list once](allocation/confirm-delivery.md) before planning. The question and reply stay on one submission and one clock. Automated intake is unchanged. Scripted checks exercise restart, assignment, review, published bytes and downloads. Live paired recovery, independent attached synthesis and the unassisted checkpoint remain open.
+
 **Independent result** · [Qwen matched 31/40 new requests](allocation/name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](allocation/name-independent/walkthrough.html). Keep the classifier disabled. Next, test explicit caller decisions and actual delivery and restart.
 
 [Qwen file selection](allocation/name-results/README.md) matched 92/94 public requests with a schema requested and 91/94 through instructions alone. The production reader matched 51/94. [All 188 calls](allocation/name-results/walkthrough.html) are available offline. Only the schema condition advanced to the [independent check](allocation/name-holdout.md). No filenames were assigned in production by this study. Delivery and restart remain open.

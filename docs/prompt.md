@@ -50,6 +50,18 @@ For a reviewed answer in chat, use `ask`. For a new file with a specific name, u
 
 For this single-file route, put any sources in a separate folder and pass it as `project` or `--project`. A flat `files=` mapping or `--input` selects the document route, which can reject a named output. A blocking text call can also stop before inference. Keep the state directory outside the sources. Myrmia saves the result in its own state. [Download it from the board](board.md#find-the-delivered-files) or reopen the saved version in Python.
 
+### Confirm the destinations before planning
+
+If the request mentions several files or contains a name Myrmia could misunderstand, use the optional **delivery question**. Myrmia stores your original request and text project, then stops before the first call. One answer tells the harness which new files to deliver. The harness still writes every worker prompt. It can ask about other missing information later.
+
+Use [the CLI](cli.md#confirm-delivery-before-planning) or [Python](python.md#confirm-delivery-before-planning). Choose an explicit local chat worker in sole-model mode, queued automatic planning and finite call and time limits. Use a project directory for text sources. Leave individual attachments, custom checks, page generation, edits, routing and other experiments off. This choice is experimental. Ordinary prompts work as before.
+
+Read the request and supplied filenames carefully. Mentions can include fragments, examples or withdrawn instructions. Suggestions never choose a destination. Give the exact ordered paths from the original prompt, preserving spaces and folders. You can include a longer literal path even when only a shorter hint appears. Use new relative text names ending in txt, md, csv, json, tsv, py, js, xml or css. Never use a supplied source as a destination. The JSON list is limited to 3,000 characters. Separate unquoted names with a comma and a space. Put each complete source list on one line. Use straight quotes around multiword source names, especially when restricting access or requesting byte positions. Myrmia stops if it detects conflicting interpretations. Ambiguous wording can still be misread. Supply only the files intended for the task.
+
+An empty list selects a text answer stored internally as `response.txt`. Explicitly requesting `response.txt` selects a named output instead. Declining stops the submission.
+
+Time continues while you decide, including across restart. An answer cannot increase the budget or authorize changes to the original project. The trace marks later calls as assisted. A correct destination alone says nothing about the quality of the contents.
+
 ## Give it a project folder
 
 Choose a private state directory outside the project. The following request goes through the ordinary planner and returns a reviewed text answer or an explicit failure.

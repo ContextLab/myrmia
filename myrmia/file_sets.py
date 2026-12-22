@@ -93,6 +93,36 @@ def read_member(folder, name):
     return file.read_bytes()
 
 
+def verify_assignment(item, task, meta=None):
+    """Match both the stored route and outgoing write authority to the caller."""
+    from .allocation import grouped
+
+    if not item or not item.request["options"].get("confirm_delivery"):
+        return None
+    records = item.events("requested_files")
+    decisions = [
+        e["data"] for e in item.events("response") if e["data"].get("decision_kind") == "delivery"
+    ]
+    if len(records) != 1 or len(decisions) != 1 or decisions[0]["denied"]:
+        raise ValueError("Missing delivery decision")
+    names = records[0]["data"]["filenames"]
+    groups = [e["data"]["filenames"] for e in item.events("file_set")]
+    direct = None if grouped(names) else (names or ["response.txt"])[0]
+    if (
+        json.loads(decisions[0]["answer"]) != names
+        or groups != ([names] if direct is None else [])
+        or task.get("reply_name") != direct
+        or meta is not None
+        and (
+            meta.get("direct") != direct
+            or meta.get("file_set") != (names if direct is None else None)
+            or bool(meta.get("write_required")) != (direct is None)
+        )
+    ):
+        raise ValueError("Changed delivery assignment")
+    return [direct] if direct else None
+
+
 def contract(store, task):
     """Only an explicit root file-set dispatch opts into these rules."""
     if not task or task.get("parent_id") or not task.get("run_id"):
@@ -100,9 +130,28 @@ def contract(store, task):
     from .submission import load
 
     session = load(store, task["run_id"])
+    verify_assignment(session, task)
     if session and (events := session.events("file_set")):
         return session, events[-1]["data"]["filenames"]
     return None
+
+
+def confirmed_direct(store, task):
+    """Direct replies use the ordinary reviewer and a one-member byte manifest."""
+    if task.get("parent_id") or not task.get("run_id"):
+        return None
+    from .submission import load
+
+    return verify_assignment(load(store, task["run_id"]), task)
+
+
+def checked_direct(store, task, root, attempt, names):
+    from . import project, submission
+
+    item = submission.load(store, task["run_id"])
+    for entry in item.originals:
+        project.read(item.root, entry)
+    return checked_files(root, version(store, task, attempt), names)
 
 
 def capture(session, names, root, workspace, attempt):
@@ -313,8 +362,10 @@ def require_publication(store, rid, relative):
     if not run:
         raise ValueError("File unavailable")
     root_id = run["root_task_id"]
-    assignment = contract(store, store.get_task(root_id))
-    if not assignment:
+    task = store.get_task(root_id)
+    assignment = contract(store, task)
+    names = assignment[1] if assignment else confirmed_direct(store, task)
+    if not names:
         return
     last = None
     for event in store.list_events(rid, limit=-1):
@@ -327,4 +378,4 @@ def require_publication(store, rid, relative):
             return
     if run["status"] != "completed" or not last or relative not in last["files"]:
         raise ValueError("No complete publication for this file")
-    checked_files(Path(store.state_dir, "runs", rid), last, assignment[1], published=True)
+    checked_files(Path(store.state_dir, "runs", rid), last, names, published=True)

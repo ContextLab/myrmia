@@ -126,6 +126,15 @@ def intake(store, origin, goal, **options):
         )
     session = load(store, sid)
     session.started = started
+    with processing(session):
+        yield session
+
+
+@contextmanager
+def processing(session):
+    """Settle both new intake and a claimed pre-planning continuation."""
+    store, sid = session.store, session.id
+    origin = session.request["origin"]
     token = current.set(session)
     try:
         yield session
@@ -139,8 +148,10 @@ def intake(store, origin, goal, **options):
             if live and live["status"] == "received" and not live["run_id"]:
                 # A missing CLI input or an invalid attachment can fail before
                 # board._capture has the opportunity to record the request.
-                if origin in ("ask", "draft", "preview", "submit") and not session.events(
-                    "requested_files"
+                if (
+                    "confirm_delivery" not in session.request["options"]
+                    and origin in ("ask", "draft", "preview", "submit")
+                    and not session.events("requested_files")
                 ):
                     allocation.record_targets(session, validate=False)
                 session.restore_events()
@@ -297,7 +308,9 @@ class Submission:
         root = next((t for t in tasks if t["id"] == run["root_task_id"]), None)
         run_events = self.store.list_events(rid, limit=-1) if rid else []
         history = results.versions(
-            run, run_events, Path(self.store.state_dir, "runs", rid) if rid else None
+            run,
+            run_events,
+            Path(self.store.state_dir, "runs", rid) if rid else None,
         )
         contract = (event for event in events if event["submission"] == self.id)
         trace = dict(
@@ -802,6 +815,16 @@ class Submission:
             self, req, role, worker, planning, queued=True
         )
         req.meta["allowance"] = lambda: allocation.cutoff(self, req, role, worker, planning)
+        if self.request["options"].get("confirm_delivery") and (planning or tid == owner):
+            from .delivery_choice import context as delivery_context
+
+            if not planning:
+                from .file_sets import verify_assignment
+
+                verify_assignment(
+                    self, self.store.get_task(owner), None if role["kind"] == "verify" else req.meta
+                )
+            req.prompt = delivery_context(self) + req.prompt
         category = role["kind"]
         if req.meta.get("section"):
             from .resources import document_service

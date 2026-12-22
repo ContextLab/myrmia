@@ -58,11 +58,13 @@ def versions(run, rows, run_root=None):
 
 def describe(row, run, root, events, history):
     """Report path matches only. Never combine candidate files across attempts."""
-    spec = None
+    spec = confirmed = None
     additional = []
     for event in events:
         if event["kind"] == "requested_files":
             spec = event["data"]
+            if spec.get("confirmed"):
+                confirmed = spec["filenames"] or ["response.txt"]
         elif event["kind"] == "requirements":
             prior = spec
             spec = event["data"]
@@ -70,11 +72,23 @@ def describe(row, run, root, events, history):
                 spec = dict(
                     spec,
                     filenames=prior["filenames"],
+                    answer_only=prior.get("answer_only", False),
                     outputs=list(dict.fromkeys([*prior["outputs"], *spec.get("outputs", [])])),
                 )
         elif event["kind"] == "additional_edits":
             additional.extend(event["data"]["paths"])
     published = next((item for item in history if item["current"]), None)
+    if published and confirmed:
+        from .allocation import grouped
+
+        direct = None if grouped(confirmed) else confirmed[0]
+        if (
+            not root
+            or root["reply_name"] != direct
+            or [m["path"] for m in published.get("manifest", [])] != confirmed
+        ):
+            published.update(current=False, intact=False, fulfillment="partial")
+            published = None
     candidates = [
         item
         for item in history
@@ -118,7 +132,7 @@ def describe(row, run, root, events, history):
         edits = list(dict.fromkeys([*spec.get("edit_targets", []), *additional]))
         targets = spec.get("filenames") or ([target] if target else [])
         for name in targets:
-            add("Output file", name)
+            add("Text answer" if spec.get("answer_only") else "Output file", name)
         for name in edits:
             # A rejected preflight can request a separate named file and an
             # in-place edit. No assignment has bound them to the same output.

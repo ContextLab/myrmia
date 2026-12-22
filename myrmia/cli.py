@@ -134,6 +134,17 @@ def cmd_respond(args):
     from .api import Client
 
     with Client(args.state_dir) as client:
+        if args.run_id.startswith("sub-"):
+            if args.deny:
+                run = client.respond_delivery(args.run_id, args.question, deny=args.reply)
+            elif args.decision == "delivery":
+                run = client.respond_delivery(args.run_id, args.question, json.loads(args.reply))
+            else:
+                raise ValueError("Use --delivery with a JSON array or --deny with a reason")
+            print(run.id if run else f"Stopped {args.run_id}")
+            return
+        if args.decision == "delivery":
+            raise ValueError("Use a submission ID for delivery decisions")
         print(
             client.run(args.run_id)
             .respond(args.question, args.reply, deny=args.deny, decision=args.decision)
@@ -163,6 +174,8 @@ def cmd_ask(args):
     with Client(args.state_dir) as client:
         if args.queue:
             options["queue_only"] = True
+        if args.confirm_delivery:
+            options["confirm_delivery"] = True
         result = complete(client, args.prompt, **options)
         print(result.id if args.queue else result)
 
@@ -537,6 +550,11 @@ def build_parser():
     ask.add_argument(
         "--queue", action="store_true", help="Plan and print the Run ID before execution"
     )
+    ask.add_argument(
+        "--confirm-delivery",
+        action="store_true",
+        help="Pause queued local sole-model intake for one delivery choice",
+    )
     ask.set_defaults(func=cmd_ask)
     wait = sub.add_parser("wait", help="Drive a queued run under its existing limits")
     wait.add_argument("run_id")
@@ -582,6 +600,13 @@ def build_parser():
         action="store_const",
         const="revise",
         help="Apply REPLY as revised instructions for this assignment.",
+    )
+    disposition.add_argument(
+        "--delivery",
+        dest="decision",
+        action="store_const",
+        const="delivery",
+        help="Choose paths as a JSON array for a pending submission",
     )
     reply.set_defaults(func=cmd_respond)
 

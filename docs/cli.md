@@ -64,6 +64,22 @@ myrmia --state-dir state trace RUN_ID
 
 In the results listing look for an item with the exact requested `target` and status `published`. Its `path` is the full storage reference for that version. Open the bytes in [Python](python.md#save-one-text-file) or use [the board](board.md#find-the-delivered-files). If intake failed, use the submission ID with `trace` and `results` and skip `wait`. If you lost the ID, `myrmia --state-dir state trace` lists submissions. A rejected attachment can leave a saved error without a run or any model calls.
 
+## Confirm delivery before planning
+
+For the [optional delivery question](prompt.md#confirm-the-destinations-before-planning), use the same saved worker and state as above.
+
+```sh
+myrmia --state-dir state ask 'Save the color blue in Front desk.txt.' --queue --worker local --sole-model --confirm-delivery
+```
+
+Expect a nonzero exit and a question. No run exists yet. Read the original request, check the names, then substitute the displayed submission and question IDs. If a standalone board owns this state, stop it first. Choose just one reply.
+
+```sh
+myrmia --state-dir state respond SUBMISSION_ID QUESTION_ID '["Front desk.txt"]' --delivery
+```
+
+For a text answer instead, replace the JSON list with `'[]'`. To decline, use `myrmia --state-dir state respond SUBMISSION_ID QUESTION_ID "Stop here" --deny`. No run starts on denial. A valid choice consumes the question. If planning succeeds, use the printed run ID with `wait`, `results` and `trace`. If it stops during planning, read `trace SUBMISSION_ID`. An invalid path leaves the question open. The original deadline continues. Reopen a pending question with `myrmia --state-dir state trace SUBMISSION_ID`.
+
 ## Save a set of files
 
 To request [several new text files](python.md#request-several-files), use a chat worker with native tools. For example, put `orders.csv` in `inputs/` and substitute your saved worker ID. Use the ID printed by the first command in both following commands.

@@ -81,7 +81,11 @@ def inputs(session, task):
     guidance = session.store.list_guidance(task["run_id"])
     if not guidance:
         return
-    responses = {e["data"]["id"]: e["data"] for e in session.events("response")}
+    responses = {
+        e["data"]["id"]: e["data"]
+        for e in session.events("response")
+        if e["data"].get("decision_kind") != "delivery"
+    }
     applied = {
         e["data"]["guidance"]: e["data"]["id"]
         for e in session.events("applied")

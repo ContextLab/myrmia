@@ -167,6 +167,16 @@ def preview(store, rid, task, calls, duration, *, controller=None):
 def segments(trace):
     """Partition sends by their original event, regardless of later settlement."""
     rows = [dict(kind="initial", event=None, calls=[])]
+    for e in trace["events"]:
+        if e["kind"] == "response" and e["data"].get("decision_kind") == "delivery":
+            rows.append(
+                dict(
+                    kind="delivery",
+                    event=None,
+                    calls=[],
+                    boundary=dict(previous_submission_event=e["id"]),
+                )
+            )
     for event in trace["run_events"]:
         if event["type"] in ("limits_updated", "intervention"):
             data = json.loads(event["detail"])
