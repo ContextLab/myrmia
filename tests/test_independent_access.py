@@ -258,8 +258,8 @@ slot release: id  0 | task {key} | truncated = 0
 
         starts = []
 
-        def service(path, deadline, *, transport):
-            starts.append(path.name)
+        def service(path, deadline, *, transport, handoff=False):
+            starts.append((path.name, handoff))
             self.log = path / "server.log"
             self.log.write_text("listening on\n")
             study.probe.save(path / "props.json", self.server.rpc("/props"))
@@ -284,10 +284,34 @@ slot release: id  0 | task {key} | truncated = 0
                 trial.main(step, self.root)
             with self.assertRaises(FileExistsError):
                 trial.main("trial", self.root)
-        self.assertEqual(starts, ["opening", "direct", "client"])
+        self.assertEqual(starts, [("opening", False), ("direct", False), ("client", True)])
         results = study.load(self.root / "trial/results.json")
         self.assertEqual(results["direct"]["result"], dict(text="Not sure."))
         self.assertEqual(results["client"]["result"], dict(text="Thursday 32."))
+
+    def test_reconciliation_failure_blocks_handoff(self):
+        from benchmarks.spending import access_trial as trial
+        from unittest.mock import Mock
+
+        path = self.root / "trial"
+        path.mkdir()
+        assigned = dict(starts=self.gate())
+        study.probe.save(path / "freeze.json", assigned)
+        with (
+            patch.object(trial, "freeze", return_value=assigned),
+            patch.object(trial, "inputs", return_value=SMOKE),
+            patch.object(
+                study.probe, "service", return_value=nullcontext((self.rpc, self.log))
+            ) as launch,
+            patch.object(study, "prepare", return_value=Mock()),
+            patch.object(study, "run_case"),
+            patch.object(trial, "reconcile", side_effect=ValueError("unmatched release")),
+            self.assertRaisesRegex(ValueError, "unmatched release"),
+        ):
+            trial.trial(self.root, True)
+        launch.assert_called_once()
+        self.assertFalse(launch.call_args.kwargs["handoff"])
+        self.assertFalse((path / "client").exists())
 
     def test_ordinary_rejection_preserves_the_model_reply(self):
         case = self.attempt(

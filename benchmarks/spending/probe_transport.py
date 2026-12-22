@@ -1,6 +1,7 @@
 """Two local synthetic probes. No papers or answer keys are loaded."""
 
 from contextlib import contextmanager
+import errno
 import hashlib
 import http.client
 import json
@@ -146,16 +147,54 @@ def endpoint(process, deadline, folder):
     return rpc
 
 
-@contextmanager
-def service(folder, deadline, *, transport=endpoint):
-    """One pinned, exclusive local service shared by the two diagnostics."""
-    pressure = subprocess.check_output(["memory_pressure", "-Q"], text=True, timeout=10)
+def check_port(folder, deadline, *, handoff):
+    """Wait only for a new, exclusive prelaunch bind after the previous arm closed."""
+    start = time.monotonic()
+    cutoff = min(deadline, start + 45)
+    busy = 0
+    record = dict(handoff=handoff, port=PORT, started=time.time(), ready=False)
+    try:
+        while True:
+            if time.monotonic() >= cutoff:
+                raise TimeoutError("No time left for an exclusive service port")
+            with socket.socket() as s:
+                try:
+                    s.bind(("127.0.0.1", PORT))
+                except OSError as exc:
+                    record["last_errno"] = exc.errno
+                    if exc.errno != errno.EADDRINUSE:
+                        raise
+                    busy += 1
+                    if not handoff:
+                        raise
+                else:
+                    if time.monotonic() >= cutoff:
+                        raise TimeoutError("Late service port")
+                    record["ready"] = True
+                    return busy
+            time.sleep(max(0, min(0.25, cutoff - time.monotonic())))
+    finally:
+        save(folder / "port.json", dict(record, busy=busy, elapsed=time.monotonic() - start))
+
+
+def resources(folder, deadline):
+    left = deadline - time.monotonic()
+    require(left > 0, "Expired before resource check")
+    pressure = subprocess.check_output(["memory_pressure", "-Q"], text=True, timeout=min(10, left))
     free = shutil.disk_usage(folder).free
     require(free >= 20 * 2**30 and int(re.search(r"(\d+)%", pressure)[1]) >= 15, "Resources")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", PORT))
+    return pressure, free
+
+
+@contextmanager
+def service(folder, deadline, *, transport=endpoint, handoff=False):
+    """One pinned, exclusive local service shared by the diagnostics."""
+    pressure, free = resources(folder, deadline)
+    if check_port(folder, deadline, handoff=handoff):
+        pressure, free = resources(folder, deadline)
     log = folder / "server.log"
     with log.open("xb") as stream:
+        require(time.monotonic() < deadline, "Expired before launch")
         process = subprocess.Popen(
             ARGV,
             env={"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(Path.home())},

@@ -119,9 +119,12 @@ def timed(path):
         probe.save(path / "end.json", dict(when=time.time(), elapsed=time.monotonic() - start))
 
 
-def arm(folder, client, deadline, source, starts):
+def arm(folder, client, deadline, source, starts, *, handoff=False):
     name = "client" if client else "direct"
-    with probe.service(folder, deadline, transport=study.service.Endpoint) as (rpc, log):
+    with probe.service(folder, deadline, transport=study.service.Endpoint, handoff=handoff) as (
+        rpc,
+        log,
+    ):
         obs = study.prepare(folder, client, rpc, log, deadline, source, starts[name])
         case = study.run_case(obs, starts["preview"])
     drain()
@@ -148,7 +151,12 @@ def trial(folder, live):
                     dest.mkdir()
                     with timed(dest) as deadline:
                         results[name] = arm(
-                            dest, name == "client", deadline, inputs(folder), assigned["starts"]
+                            dest,
+                            name == "client",
+                            deadline,
+                            inputs(folder),
+                            assigned["starts"],
+                            handoff="direct" in results,
                         )
                     probe.save(dest / "complete.json", results[name])
             else:
