@@ -205,13 +205,12 @@ def treatment(trace, medium):
     return True
 
 
-def accounting(trace, usage, worker, request, *, medium=False):
+def accounting(trace, usage, worker, request, *, medium=False, ordinary=False):
     def rows(kind):
         return [e["data"] for e in trace["events"] if e["kind"] == kind]
 
     assert trace["request"]["goal"] == request
-    assert trace["request"]["options"] == dict(
-        queue_only=True,
+    options = dict(
         worker=worker,
         sole_model=True,
         check=None,
@@ -224,8 +223,13 @@ def accounting(trace, usage, worker, request, *, medium=False):
         preserve_recheck=False,
         protect_tree_recheck=False,
         shared_pool=False,
-        has_project=True,
+        has_project=not ordinary,
     )
+    if ordinary:
+        assert not medium and not trace["files"]
+    else:
+        options["queue_only"] = True
+    assert trace["request"]["options"] == options
     limit = dict(calls=16, deadline=trace["created"] + 600)
     assert rows("limits") == [limit]
     assert all(e["ts"] <= limit["deadline"] for e in trace["events"] if e["kind"] == "send")
@@ -295,7 +299,12 @@ def accounting(trace, usage, worker, request, *, medium=False):
     ledger = reconcile(trace)
     assert all(t["price"] == 0 for t in trace["transport_turns"])
     assert usage["estimated_usd"] == usage["unpriced_calls"] == usage["priced_subtotal_usd"] == 0
-    assert ledger["charged"] == ledger["committed"] == ledger["unpriced_attempts"] == 0
+    if ordinary and trace["run"] is None:
+        assert not trace["transport_turns"]
+        assert ledger["planning"] == len(ids)
+        assert all(not e["role"].get("attempt") for e in sends)
+    else:
+        assert ledger["charged"] == ledger["committed"] == ledger["unpriced_attempts"] == 0
     assert (
         ledger["ceiling"] == 16
         and ledger["dispatched"] == len(ids)

@@ -5,7 +5,10 @@ import importlib.util
 import json
 from pathlib import Path
 
-from qasper import pilot, prediction, TRAIN, DEV
+if __package__:
+    from .qasper import pilot, prediction, render, TRAIN, DEV
+else:
+    from qasper import pilot, prediction, render, TRAIN, DEV
 
 
 def sha(path):
@@ -13,8 +16,6 @@ def sha(path):
 
 
 def test_evaluator(native):
-    from qasper import render
-
     packet = render(
         dict(
             title="Example",
