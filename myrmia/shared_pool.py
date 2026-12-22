@@ -57,8 +57,8 @@ class Pool:
     def __init__(self, session, role, meta, planning):
         self.session = session
         version = session.request["options"].get("communication_version")
-        self.revised = version in (2, 3, 4, 5, 6, communication.VERSION)
-        self.targeted = version in (3, 4, 5, 6, communication.VERSION)
+        self.revised = version in (2, 3, 4, 5, 6, 7, communication.VERSION)
+        self.targeted = version in (3, 4, 5, 6, 7, communication.VERSION)
         self.specific = ""
         self.search = False
         self.refusal = "Tool loop stopped by run limits: no progress"

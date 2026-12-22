@@ -90,6 +90,7 @@ class Table:
     header: str
     columns: list
     rows: dict
+    unique: bool
 
 
 def _identifier_column(header):
@@ -115,12 +116,19 @@ def index(session, entry, *, structured=False):
     columns = split(header)
     allow_month = structured and _identifier_column(columns[0])
     rows = {}
+    seen = set()
+    unique = True
     for number, start, line, _ in records:
         fields = split(line)
         key = fields[0]
+        if structured:
+            folded = key.strip().casefold()
+            if not folded or folded in seen or key != key.strip():
+                unique = False
+            seen.add(folded)
         if record_links.is_code(key) or (allow_month and _month_key(key)):
             rows[key] = None if key in rows else (number, start, line, fields)
-    return Table(entry["id"], entry["path"], raw, header, columns, rows)
+    return Table(entry["id"], entry["path"], raw, header, columns, rows, unique)
 
 
 @dataclass
@@ -129,12 +137,12 @@ class Matches:
     primary: Table
     secondary: Table
     keys: list
-    links: dict
+    links: dict | None
 
     def records(self):
         for key in self.keys:
             yield self.primary, key
-        for key in dict.fromkeys(self.links.values()):
+        for key in self.keys if self.links is None else dict.fromkeys(self.links.values()):
             yield self.secondary, key
 
     def reader(self, meta, passage):
@@ -151,7 +159,7 @@ class Matches:
                 return []
             if start <= offset and offset + len(line.encode()) <= start + len(content):
                 local.append((n, line, key))
-                if table is self.secondary:
+                if table is self.secondary and self.links is not None:
                     anchor = next(k for k, v in self.links.items() if v == key)
                     linked[key] = (self.primary.file, self.primary.rows[anchor][0], anchor)
         if not local:
@@ -202,8 +210,123 @@ class Matches:
         return block, info
 
 
+# The two tables independently describe the listed entities. Their other fields
+# must not compete for the same meaning. A file mention alone is insufficient.
+_UNCERTAIN = re.compile(
+    r"(?i)\b(?:cancel\w*|remov\w*|remain\w*|complement|outside|absent|unlisted|"
+    r"other|nonlisted|reject\w*|discard\w*|minus|avoid\w*|drop\w*|subtract\w*|"
+    r"only|unless|lookup|missing|disregard\w*|restrict\w*|limit(?:ed|ing)?|just|leav(?:e|ing)|"
+    r"first|second|third|fourth|fifth|sixth|last|next|top|bottom|[1-6](?:st|nd|rd|th)|exclus\w*|filter\w*|inactive|blacklist\w*|denylist\w*)\b"
+)
+
+
+def _positive_list(goal, names, manifest, key):
+    """Recognize a narrow list request, leaving unfamiliar wording to the readers."""
+    if len({name.casefold() for name in names}) != 3:
+        return False
+    if any(not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z]+", name) for name in names):
+        return False
+    remaining = goal
+    for name in names:
+        path = r"(?:^|(?<=[\s(]))" + re.escape(name) + r"(?=$|[\s),;!?]|\.(?:\s|$))"
+        remaining, count = re.subn(path, " ", remaining)
+        if not count or (name == manifest and count != 1):
+            return False
+    if re.search(r"(?i)[\w-]\.[a-z][\w-]*\b", remaining):
+        return False
+
+    lead, tail = goal.strip().split(manifest, 1)
+    entity = re.escape(key.removesuffix("_id").replace("_", " "))
+    if re.fullmatch(rf"(?i)(?:please )?for (?:each|the) {entity}s? in ", lead):
+        tail = tail.strip().removeprefix(",").strip()
+    elif re.fullmatch(
+        rf"(?i)(?:(?:can|could|would) you (?:check |tell me )?)?"
+        rf"which {entity}s? on (?:[a-z’'-]+ ){{0,4}}list \(",
+        lead,
+    ) and tail.startswith(")"):
+        tail = tail[1:].strip()
+    else:
+        return False
+
+    # Protect paired source names while separating coordinated instructions.
+    tables = [re.escape(n) for n in names if n != manifest]
+    for a, b in (tables, tables[::-1]):
+        tail = re.sub(rf"{a} (?i:and) {b}", "both tables", tail)
+    if re.search(r"(?i)\b(?:but|yet|however|no(?! more than\b))\b", tail):
+        return False
+    clauses = re.split(r"(?i)([,;!?\n]|\.(?=\s|$)|\band\b)", tail.rstrip(".!?"))
+    fields = False
+    actions = r"(?:compare|use|check|read|join|match|combine|find|calculate|determine|decide|say|identify|classify|qualify|sold|need|require)"
+    output = r"(?:write|return|give|include|list|report|show|print|provide|format|keep|state|mark|label|flag)"
+    for i in range(0, len(clauses), 2):
+        clause = clauses[i].strip()
+        if i and clauses[i - 1].casefold() not in (",", "and"):
+            fields = False
+        if re.search(
+            r"(?i)\b(?:scope|omit|besides|excluding|instead|except|rather than)\b", clause
+        ):
+            return False
+        if re.fullmatch(rf"(?i)(?:{actions}|{output})\b[^;!?\n]*", clause):
+            fields = bool(re.search(rf"(?i)\b{output}\b", clause))
+            continue
+        if not i:
+            return False
+        # Decision rules, threshold comparisons and short output field lists.
+        if re.fullmatch(r"(?i)(?:if |when |we .+ when ).+", clause):
+            continue
+        if re.fullmatch(
+            r"(?i)(?:the )?[\w -]{1,60} (?:is|are) (?:at least|at most|no more than|below|above|under|over) .+",
+            clause,
+        ):
+            continue
+        if fields and re.fullmatch(r"(?i)[a-z_]+(?: [a-z_]+)?(?: for each [a-z_]+)?", clause):
+            continue
+        return False
+    return True
+
+
+def parallel(session, tables, keys, origin):
+    goal = session.request["goal"]
+    check = session.request["options"].get("check")
+    if (
+        len(session.files) != 3
+        or len(tables) != 2
+        or origin["origin"] != "list"
+        or len(keys) > 6
+        or (
+            check
+            and check != goal
+            and not re.fullmatch(r"(?i)use (?:short lines|plain text)\.?", check.strip())
+        )
+        or EXCLUSION.search(goal)
+        or _UNCERTAIN.search(goal)
+        or record_excerpts.UPDATE.search(goal)
+        or record_excerpts.IDENTIFIER.search(goal)
+        or re.search(r"[a-zA-Z]{1,12}-[0-9]{2,12}", goal)
+    ):
+        return None
+    entry = session.files[origin["file"]]
+    if not _positive_list(
+        goal, [e["path"] for e in session.files], entry["path"], tables[0].columns[0]
+    ):
+        return None
+    if project.read(session.root, entry).decode().splitlines() != keys:
+        return None
+
+    a, b = tables
+    key = a.columns[0]
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*_id", key) or key != b.columns[0]:
+        return None
+    common = set(map(str.casefold, a.columns)) & set(map(str.casefold, b.columns))
+    if common != {key.casefold()}:
+        return None
+    if any(not t.unique or not all(t.rows.get(k) for k in keys) for t in tables):
+        return None
+    return Matches(dict(origin, parallel=True), a, b, keys, None)
+
+
 def match(session, selection):
-    """Require a single primary key and an exact, unambiguous column relationship."""
+    """Match a single link or two independently named tables sharing a list."""
     if len(session.files) > 32 or any(not f["text"] or f.get("derived") for f in session.files):
         return None
     suggestions = session.current_source_events("owner_suggestion")
@@ -215,13 +338,14 @@ def match(session, selection):
         if len(entries) < 2 or not (found := targets(session)):
             return None
         keys, origin = found
-        structured = (
-            session.request["options"].get("communication_version") == communication.VERSION
-        )
+        version = session.request["options"].get("communication_version")
+        structured = version in (7, communication.VERSION)
         tables = [index(session, e, structured=structured) for e in entries]
+        primary = [t for t in tables if any(k in t.rows for k in keys)]
+        if version == communication.VERSION and len(primary) == 2:
+            return parallel(session, tables, keys, origin)
     except (OSError, ValueError, csv.Error):
         return None
-    primary = [t for t in tables if any(k in t.rows for k in keys)]
     if len(primary) != 1 or not all(primary[0].rows.get(k) for k in keys):
         return None
     first = primary[0]
