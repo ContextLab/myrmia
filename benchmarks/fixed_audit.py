@@ -8,14 +8,16 @@ from .paired_recovery import rows
 from .spending.paper_transport import require
 
 
-def operations(data, worker):
+def operations(data, worker, *, rejected=False):
     attempts = {a["id"]: a for a in data["attempts"]}
     tasks = {t["id"] for t in data["tasks"]}
     progress = {}
     cancelled = {row["call"] for row in rows(data, "not_sent")}
     for event in data["events"]:
         k = event["kind"]
-        if k not in ("send", "not_sent", "service", "receive"):
+        if k not in ("send", "not_sent", "service", "receive") and not (
+            rejected and k == "malformed"
+        ):
             continue
         e = event["data"]
         cid = e["call"]
@@ -53,7 +55,12 @@ def operations(data, worker):
             progress[cid] = (k, role)
         else:
             previous, role = progress.get(cid, (None, None))
-            require(previous == ("service" if k == "receive" else "send"), "Call order")
+            # A rejected review records the error inside the try block. Its
+            # service timer runs in finally, before a normal receive would run.
+            closed_error = previous == "malformed" and k == "service"
+            require(
+                closed_error or previous == ("service" if k == "receive" else "send"), "Call order"
+            )
             if k == "service":
                 name = role["kind"]
                 expected = "solve" if name == "integrate" else name
@@ -66,9 +73,10 @@ def operations(data, worker):
                 )
             else:
                 require(e["role"] == role, "Role change")
-            progress[cid] = (k, role)
+            progress[cid] = ("rejected" if closed_error else k, role)
     require(
-        all(state in ("receive", "not_sent") for state, _ in progress.values()), "Incomplete call"
+        all(state in ("receive", "not_sent", "rejected") for state, _ in progress.values()),
+        "Incomplete call",
     )
 
 
@@ -100,7 +108,7 @@ def audit(data, usage, worker, goal, case):
     return audit_receipts(data, usage, worker)
 
 
-def audit_receipts(data, usage, worker):
+def audit_receipts(data, usage, worker, *, reasoning="auto"):
     """Check first-stop local service evidence after entry-specific defaults are verified."""
     require(
         not data["prior"]
@@ -117,10 +125,27 @@ def audit_receipts(data, usage, worker):
         and not rows(data, "send"),
         "Limit mismatch",
     )
+    rejected = rows(data, "malformed")
     require(
-        not any(
-            rows(data, k) for k in ["transport_error", "malformed", "omitted", "external_router"]
-        )
+        not rejected
+        or (
+            reasoning == "medium-files"
+            and all(
+                r.get("review_error")
+                and r.get("identity") == "match"
+                and r["role"]["kind"] == "verify"
+                and any(
+                    send["call"] == r["call"]
+                    and send["payload"].get("reasoning_effort") == "medium"
+                    for send in rows(data, "send")
+                )
+                for r in rejected
+            )
+        ),
+        "Unresolved service",
+    )
+    require(
+        not any(rows(data, k) for k in ["transport_error", "omitted", "external_router"])
         and all(
             e.get("error") in ("ValueError", "OccupancyError", "TimeoutError")
             and not e.get("unknown_occupancy")
@@ -137,7 +162,7 @@ def audit_receipts(data, usage, worker):
             and s["endpoint"] == trial.ENDPOINT
             and s["adapter"] == "openai"
             and not s["allow_cloud"]
-            and s["reasoning"] == "auto"
+            and s["reasoning"] == reasoning
             and s["sole_model"]
             and not s["provider"]
             and s["est_cost_per_call"] == 0,
@@ -151,7 +176,7 @@ def audit_receipts(data, usage, worker):
         ),
         "Active context",
     )
-    operations(data, worker)
+    operations(data, worker, rejected=bool(rejected))
     cancelled = {e["call"] for e in rows(data, "not_sent")}
     sends = [e for e in rows(data, "send") if e["call"] not in cancelled]
     ids = [e["call"] for e in sends]
@@ -159,7 +184,7 @@ def audit_receipts(data, usage, worker):
     require(
         len(ids) == len(set(ids)) == ledger["dispatched"] == ledger["recorded"] <= 16
         and not ledger["held"]
-        and not ledger["without_reply"]
+        and ledger["without_reply"] == len(rejected)
         and not ledger["discrepancies"],
         "Ledger",
     )
@@ -187,7 +212,7 @@ def audit_receipts(data, usage, worker):
         require(
             not data["transport_turns"] and ledger["planning"] == len(ids), "Unexpected run work"
         )
-    receipts = rows(data, "receive")
+    receipts = rows(data, "receive") + rejected
     for entries in (
         receipts,
         usage["calls"],
@@ -202,7 +227,8 @@ def audit_receipts(data, usage, worker):
             role == r["role"]
             and role["worker"] == worker
             and role["kind"] == u["role"]
-            and role["model"] == u["model"] == sent["payload"]["model"] == r["model"] == trial.MODEL
+            and role["model"] == u["model"] == sent["payload"]["model"] == trial.MODEL
+            and (r in rejected or r["model"] == trial.MODEL)
             and r["identity"] == u["identity"] == "match"
             and sent["provider"] == role["provider"] == u["provider"] == "local",
             "Identity",
