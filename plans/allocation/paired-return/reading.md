@@ -10,3 +10,9 @@ The board now explains individual calls. The public [paired file study](results.
 ### Review checks
 
 Show each call's actual assignment on the page. Match the task goal or original brief against the prompt before labeling it as visible. Otherwise label its source explicitly and show a verbatim prompt excerpt. On a repeated turn show the entire latest feedback message without opening a panel. In FO4 check that the north child sees the error and instruction about unavailable file tools and the south child sees an empty notes list. A count of messages alone is insufficient. Keep the exact input messages individually expandable, with their roles and order. Show the recorded uncommitted and optional balances separately where present. The planner and run use different ceilings. Check the recorded suggestion decision alongside actual prompt text. Label a suggested handoff only when visible in that call. Compare MC1 and FC1 with the two distinct assignments in FO4.
+
+## Verification
+
+The observation block remains 925,275 bytes with SHA-256 `e439c9451dae960ff10d483903cb0299d4fdc879cd2e0cce1d25513c33d062f4`. This matches the HTML before the presentation change. The replay keeps the original data local. The file matches are full text occurrences in these prompts. Tool labels describe command instructions in this particular study. A matching string cannot establish a file read. The task tree and attempt outcome labels can include work recorded after a reply.
+
+Run `python -m unittest tests.test_paired_recovery` and `python -m tests.paired_browser` from the checkout with Playwright and CHROMIUM set to a local executable. At each width the offline browser check covered 134 screens across 24 attempts, 46 calls and 50 downloads. The first view starts on the user request. Commentary remains optional.

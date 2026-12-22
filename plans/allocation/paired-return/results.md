@@ -2,7 +2,9 @@
 
 **No named file passed across 12 opportunities.** On ordinary entry both operators got an accurate room recommendation under the wrong filename. With a caller decision both drafts reached the right filename. Neither reviewer supplied a parseable verdict. Keep confirmation optional and the ordinary delivery checkpoint open.
 
-[Download the interactive walkthrough](walkthrough.html) and open it locally. Pick a request and a pass. The first step shows the original prompt. The tabs follow actual events and include the caller's decision where one occurred. Expand a call to see the full messages and tool settings. The outcome separates intermediate versions from available downloads. Reopen shows the two grades. Optional commentary was written after the attempts. The [frozen plan](README.md) and [six requests](cases.json) predate all model calls.
+[Download the interactive walkthrough](walkthrough.html) and open it locally. Pick a request and a pass. The first step shows the original prompt. The tabs follow actual events and include the caller's decision where one occurred. Use **Next** or **Back** above or below the step. Open a message under **Exact prompt** to read it in full. Expand **Supporting records** entries for the raw exchanges and related events. The outcome separates intermediate versions from available downloads. Reopen shows the two grades. Optional commentary was written after the attempts. The [frozen plan](README.md) and [six requests](cases.json) predate all model calls.
+
+Start with [Volunteer notes · Ordinary · Fresh](walkthrough.html#FO4/0). Follow both children through the failed commands, feedback and empty notes read. For a task with attachments, try [Pottery class room](walkthrough.html#FO2/0). Compare the publication path with the original request, then switch to **Confirm · Fresh** to see the separate attempt with a caller decision. The [reading guide](reading.md) explains the evidence checks.
 
 ## What each operator got
 
