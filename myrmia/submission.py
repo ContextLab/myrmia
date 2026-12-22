@@ -130,29 +130,32 @@ def intake(store, origin, goal, **options):
     try:
         yield session
     except Exception as exc:
-        # A failed Run already has its own terminal state and remains linked.
-        if not session.row["run_id"]:
-            # A missing CLI input or an invalid attachment can fail before
-            # board._capture has the opportunity to record the request.
-            if origin in ("ask", "draft", "preview", "submit") and not session.events(
-                "requested_files"
-            ):
-                allocation.record_targets(session, validate=False)
-            if session.deferred:
-                for kind, data in session.deferred:
-                    session.event(kind, **data)
-            if session.identity_failure:
-                session.finish("identity_failed")
-                if origin == "draft":
+        # Another controller may have settled intake while the planner
+        # was running. Never clear that link using a stale cached row.
+        with store.atomic():
+            live = store._conn.execute(
+                "SELECT status,run_id FROM submissions WHERE id=?", (sid,)
+            ).fetchone()
+            if live and live["status"] == "received" and not live["run_id"]:
+                # A missing CLI input or an invalid attachment can fail before
+                # board._capture has the opportunity to record the request.
+                if origin in ("ask", "draft", "preview", "submit") and not session.events(
+                    "requested_files"
+                ):
+                    allocation.record_targets(session, validate=False)
+                session.restore_events()
+                if session.identity_failure:
+                    session.finish("identity_failed")
+                    if origin == "draft":
+                        exc.planning_calls = session.used
+                        exc.terminal_draft = True
+                elif origin == "draft" and (session.used or session.events("prior")):
+                    # Keep the remaining allowance after a failed planning call.
+                    session.finish("draft_failed")
                     exc.planning_calls = session.used
-                    exc.terminal_draft = True
-            elif origin == "draft" and (session.used or session.events("prior")):
-                # Keep the remaining allowance after a failed planning call.
-                session.finish("draft_failed")
-                exc.planning_calls = session.used
-            else:
-                session.finish("stopped")
-        session.event("error", type=type(exc).__name__, message=str(exc)[:2000])
+                else:
+                    session.finish("stopped")
+            session.event("error", type=type(exc).__name__, message=str(exc)[:2000])
         exc.submission_id = sid
         raise
     finally:
@@ -202,16 +205,31 @@ class Submission:
                 self._until = time.monotonic() + residual
 
     def event(self, kind, **data):
-        if (
-            kind in ("window", "document_estimate", "allocation")
-            and self.store._pending is not None
-        ):
-            self.deferred.append((kind, data))
-        with self.store.atomic():
-            self.store._conn.execute(
-                "INSERT INTO submission_events(submission,ts,kind,data) VALUES(?,?,?,?)",
-                (self.id, time.time(), kind, json.dumps(data, default=str)),
+        # An outer transaction may roll back the evidence for a failed estimate.
+        with self.store._lock:
+            deferred = (
+                kind in ("window", "document_estimate", "allocation")
+                and self.store._pending is not None
             )
+            with self.store.atomic():
+                args = (self.id, time.time(), kind, json.dumps(data, default=str))
+                event_id = self.store._conn.execute(
+                    "INSERT INTO submission_events(submission,ts,kind,data) VALUES(?,?,?,?)",
+                    args,
+                ).lastrowid
+                if deferred:
+                    self.deferred.append((event_id, args))
+
+    def restore_events(self):
+        """Replay only rolled-back records, inside the intake cleanup transaction."""
+        for event_id, args in self.deferred:
+            self.store._conn.execute(
+                "INSERT INTO submission_events(submission,ts,kind,data) "
+                "SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM submission_events "
+                "WHERE id=? AND submission=? AND ts=? AND kind=? AND data=?)",
+                (*args, event_id, *args),
+            )
+        self.deferred.clear()
 
     def events(self, kind=None):
         with self.store._lock:

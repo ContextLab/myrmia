@@ -12,6 +12,7 @@ from . import (
     allocation,
     communication,
     diagnostics,
+    destination,
     project as sources,
     resources,
     board,
@@ -542,14 +543,23 @@ def _complete(
         )
         if page and not selected_parts:
             body["subtasks"] = []
-    session.event(
-        "assignment",
-        fields={
-            k: body.get(k)
-            for k in ("title", "check", "instructions", "subtasks", "worker", "max_calls")
-        },
-    )
+    resolution = None
+    if plan and name == "response.txt" and not job.files and not body.get("subtasks"):
+        resolution = destination.review(session, selected)
+    fields = {
+        k: body.get(k)
+        for k in ("title", "check", "instructions", "subtasks", "worker", "max_calls")
+    }
     with client._store.atomic():
+        current = submission.load(client._store, session.id)
+        if not current or current.row["status"] != "received" or current.row["run_id"]:
+            raise ValueError("The request is no longer awaiting assignment.")
+        if resolution:
+            if "name" in resolution:
+                name = destination.bind(current, resolution)
+            else:
+                session.event("destination_review", version=1, **resolution)
+        session.event("assignment", fields=fields)
         if not queue_only and not client._serving:
             allocation.check_isolation(session, selected)
         body["deadline"] = session.remaining()
