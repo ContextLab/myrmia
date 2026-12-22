@@ -244,7 +244,8 @@ def observe(out, name, body, deadline):
     )
 
 
-def run(out):
+def run(out, *, register=None):
+    register = register or registration
     start = time.monotonic()
     deadline = start + 1800
     name = "preflight"
@@ -252,7 +253,7 @@ def run(out):
     with (out / "attempt").open("x"):
         try:
             with limit(deadline):
-                record = registration()
+                record = register()
                 require(json.loads((out / "freeze.json").read_bytes()) == record, "Freeze mismatch")
                 info = service.verify_service()
                 trial.save(out / "before.json", info)
@@ -265,7 +266,7 @@ def run(out):
                     print(name, round(time.monotonic() - start, 2), flush=True)
                 name = "postflight"
                 trial.save(out / "after.json", ready())
-                require(registration() == record, "Changed registration")
+                require(register() == record, "Changed registration")
                 seal = trial.files(out)
             trial.save(
                 out / "complete.json",
@@ -284,7 +285,7 @@ def run(out):
             raise
 
 
-def verified(out):
+def verified(out, *, register=None):
     """Require the complete frozen batch, including postflight, before any verdict."""
     require(
         not (out / "stop.json").exists() and (out / "complete.json").is_file(),
@@ -297,7 +298,7 @@ def verified(out):
     )
     frozen = load(out / "freeze.json")
     require(
-        frozen == registration()
+        frozen == (register or registration)()
         and done["finished"] == frozen["order"]
         and 0 < done["elapsed"] <= 1800,
         "Batch did not reconcile",

@@ -1,0 +1,15 @@
+{
+  "hashes": {
+    "a": "89456776a3afe9cea61fdb93a62c28fecf67a6ce9f4f5c5ebbf408ac760ad79c",
+    "b": "897496706957da15663d53b86ba89f1f886dea3b51ae50e0d57090460160e54b"
+  },
+  "briefs": {
+    "a": "eb623da19730ffe27834796cbb66847483f5308e63404a22bcddf7af415351be",
+    "b": "40df7ccee0fafbb3a8bf36c71dd2ad82d2ec7546717046ac06fcb87b49bb516f"
+  },
+  "reviews": [
+    "442cee1066507c4cb64a13c113ab960a4d3ed5101c8096ca0b14f4234e764b88",
+    "442cee1066507c4cb64a13c113ab960a4d3ed5101c8096ca0b14f4234e764b88"
+  ],
+  "resolved": true
+}
