@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
+from .. import file_sets
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -1055,6 +1056,12 @@ class OpenAICompatWorker(Worker):
                     )
                 # Some servers reject the tools parameter; fall back to plain chat.
                 if use_tools and rounds == 1 and exc.code in (400, 404, 422):
+                    if request.meta.get("file_set"):
+                        return WorkerResult(
+                            ok=False,
+                            error=f"HTTP {exc.code}: required file tools rejected",
+                            meta={"retryable": False, "http_status": exc.code},
+                        )
                     use_tools = False
                     payload.pop("tools", None)
                     payload.pop("tool_choice", None)
@@ -1224,6 +1231,17 @@ class OpenAICompatWorker(Worker):
 
             # The allocator prices a mandatory write separately from the
             # bounded project lookups. Only a write group can use that turn.
+            if (request.meta.get("file_set") or request.meta.get("file_review")) and (
+                msg.get("role", "assistant") != "assistant"
+                or (not msg.get("tool_calls") and "content" not in msg)
+                or msg.get("refusal")
+                or msg.get("function_call") is not None
+                or not isinstance(msg.get("tool_calls"), (list, type(None)))
+                or not isinstance(msg.get("content"), (str, type(None)))
+            ):
+                return WorkerResult(
+                    ok=False, error="Malformed file-set response", meta={"retryable": False}
+                )
             required_write = bool(request.meta.get("write_required"))
             page_limit = max_rounds + int(required_write and wrote_file)
             tool_calls = msg.get("tool_calls")
@@ -1546,6 +1564,12 @@ class OpenAICompatWorker(Worker):
                             messages = updated
                             payload = dict(payload, messages=messages)
                             continue
+                if request.meta.get("file_set") and not wrote_file:
+                    return WorkerResult(
+                        ok=False,
+                        error="No complete group of requested writes.",
+                        meta={"retryable": False},
+                    )
                 usage = data.get("usage") or {}
                 return WorkerResult(
                     ok=True,
@@ -1583,6 +1607,29 @@ class OpenAICompatWorker(Worker):
                     latency_s=round(time.monotonic() - started, 3),
                 )
 
+            if (
+                msg.get("role", "assistant") != "assistant"
+                or not isinstance(tool_calls, list)
+                or not all(
+                    isinstance(tc, dict)
+                    and tc.get("type", "function") == "function"
+                    and isinstance(tc.get("function"), dict)
+                    and isinstance(tc["function"].get("name"), str)
+                    for tc in tool_calls
+                )
+            ):
+                return WorkerResult(
+                    ok=False, error="Malformed native tool call", meta={"retryable": False}
+                )
+            targets = request.meta.get("file_set")
+            writes = []
+            if targets:
+                try:
+                    planned = file_sets.planned_writes(tool_calls, targets, wrote_file)
+                except (ValueError, TypeError, KeyError, RecursionError) as exc:
+                    return WorkerResult(
+                        ok=False, error=f"Invalid file set: {exc}", meta={"retryable": False}
+                    )
             group_start = len(messages)
             messages.append(_visible(msg) if tunable else msg)
             for tc in tool_calls:
@@ -1592,17 +1639,33 @@ class OpenAICompatWorker(Worker):
                         error="Stopped before workspace operation",
                         meta={"retryable": False},
                     )
-                result_text = self._exec_tool(tc, request)
+                result = self._exec_tool(tc, request)
+                receipt = None
+                if isinstance(result, file_sets.Write):
+                    result_text = result.label
+                    receipt = result.receipt()
+                    writes.append(result.path)
+                else:
+                    result_text = result
+                complete = bool(
+                    receipt
+                    and (
+                        not targets or (len(writes) == len(targets) and set(writes) == set(targets))
+                    )
+                )
                 if record:
                     record(
                         "tool_result",
                         call=cid,
                         tool_call_id=tc.get("id"),
+                        tool=tc["function"]["name"],
+                        write=receipt,
+                        write_complete=complete,
                         content="[omitted]"
                         if image or (self.api_key and self.api_key in result_text)
                         else result_text,
                     )
-                wrote_file |= result_text.startswith("wrote ")
+                wrote_file |= complete
                 messages.append(
                     {
                         "role": "tool",
@@ -1611,6 +1674,12 @@ class OpenAICompatWorker(Worker):
                     }
                 )
 
+            if targets and planned and not wrote_file:
+                return WorkerResult(
+                    ok=False,
+                    error="Incomplete file set. Write every requested file together.",
+                    meta={"retryable": False},
+                )
             if exchange:
                 project_pages.append(messages[group_start:])
 
@@ -1625,16 +1694,25 @@ class OpenAICompatWorker(Worker):
         try:
             name = tool_call["function"]["name"]
             args = json.loads(tool_call["function"].get("arguments") or "{}")
+            if not isinstance(args, dict) or not isinstance(args.get("path", ""), str):
+                return "ERROR: malformed tool arguments"
         except (KeyError, TypeError, json.JSONDecodeError) as exc:
             return f"ERROR: malformed tool call: {exc}"
         ws = request.workspace
         try:
             if name == "write_file":
                 path = _safe_workspace_path(ws, args.get("path"))
+                relative = os.path.relpath(path, os.path.realpath(ws))
+                content = args.get("content")
+                if not isinstance(content, str) or (
+                    request.meta.get("file_set") and relative != args["path"]
+                ):
+                    raise ValueError("Invalid write path or content")
+                raw = content.encode("utf-8")
                 os.makedirs(os.path.dirname(path) or ws, exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(args.get("content", ""))
-                return f"wrote {os.path.relpath(path, os.path.realpath(ws))}"
+                with open(path, "wb") as f:
+                    f.write(raw)
+                return file_sets.Write(relative, raw)
             if name == "read_file":
                 path = _safe_workspace_path(ws, args.get("path"))
                 if not os.path.isfile(path):

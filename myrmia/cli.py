@@ -292,6 +292,13 @@ def cmd_artifacts(args):
         for name in sorted(files):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, run_dir)
+            if rel.startswith("artifacts" + os.sep):
+                from .board import artifact_path
+
+                try:
+                    artifact_path(store.state_dir, args.run_id, rel, store=store)
+                except (ValueError, OSError, RuntimeError):
+                    continue
             size = os.path.getsize(path)
             print(f"{rel}  ({size} bytes)")
 

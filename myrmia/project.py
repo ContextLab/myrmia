@@ -48,26 +48,32 @@ def uploaded(rows):
         yield row["path"], base64.b64decode(row["data"], validate=True)
 
 
+def validate_paths(names):
+    files, folders = set(), set()
+    for name in names:
+        _register_path(name, files, folders)
+
+
+def _register_path(name, files, folders):
+    if not isinstance(name, str) or len(name.encode()) > 1024 or "\\" in name:
+        raise ValueError("Use a short relative project path")
+    parts = unicodedata.normalize("NFC", name).casefold().split("/")
+    if any(p in ("", ".", "..") for p in parts) or any(ord(c) < 32 for c in name) or ":" in name:
+        raise ValueError("Use unambiguous relative project paths")
+    key = tuple(parts)
+    folders.update(key[:n] for n in range(1, len(parts)))
+    if key in files or key in folders or files.intersection(folders):
+        raise ValueError("Duplicate or conflicting project path")
+    files.add(key)
+
+
 def snapshot(root, items):
     root.mkdir(mode=0o700, parents=True)
     result = []
-    files, folders = set(), set()
     total = 0
+    files, folders = set(), set()
     for name, raw in items:
-        if not isinstance(name, str) or len(name.encode()) > 1024 or "\\" in name:
-            raise ValueError("Use a short relative project path")
-        parts = unicodedata.normalize("NFC", name).casefold().split("/")
-        if (
-            any(p in ("", ".", "..") for p in parts)
-            or any(ord(c) < 32 for c in name)
-            or ":" in name
-        ):
-            raise ValueError("Use unambiguous relative project paths")
-        key = tuple(parts)
-        folders.update(key[:n] for n in range(1, len(parts)))
-        if key in files or key in folders or files.intersection(folders):
-            raise ValueError("Duplicate or conflicting project path")
-        files.add(key)
+        _register_path(name, files, folders)
         total += len(raw)
         if total > MAX_BYTES or len(files) > MAX_FILES:
             raise ValueError("Choose up to 4096 files and 64 MB per project")

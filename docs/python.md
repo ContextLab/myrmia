@@ -62,6 +62,8 @@ if report["publication"]:
         print(run.file(path))
 ```
 
+When a request names several files explicitly, Myrmia records recognized destinations in first-mention order. For example, an unsupported request to write `a/report.md` and `b/report.md` can show two `not_started` items even if it stops during intake. A recorded target describes a request. Use only file references supplied by a saved version.
+
 The version 1 manifest lists the output requirements Myrmia recorded. `contract_recorded` is false when none were saved. The `items` list can include a source edit and its named output pointing to the same file. `source` is the input path and `target` is the requested result path. Use `publication.files` for the complete current set, including additional files. Each candidate contains an attempt ID in `version` and its own list of files. A previously published version can still have a candidate copy. Check `candidate_versions` to see which root attempts saved a matching path.
 
 | Item status | What the record establishes |

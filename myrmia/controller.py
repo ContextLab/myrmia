@@ -23,7 +23,16 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import artifacts, browser, documents, library, paged, pages, review as browser_review
+from . import (
+    file_sets,
+    artifacts,
+    browser,
+    documents,
+    library,
+    paged,
+    pages,
+    review as browser_review,
+)
 from . import answer_checks, final_text, review_history, review_retry, store as st, visual, webplan
 from .resources import endpoint, html_output, page_request
 from .runs import copy_inputs, create_run_tree, halt_run, parse_duration, poll_until_settled
@@ -855,8 +864,15 @@ class Controller:
             prompt += (
                 "\nDeliver a complete, standalone page with inline CSS and JS. End with </html>."
             )
+        targets = None
         if not task["parent_id"] and not direct and self.store.write_pending(run["id"]):
             req_write = True
+            if assignment := file_sets.contract(self.store, task):
+                targets = assignment[1]
+                prompt += (
+                    "\nWrite each requested file exactly once. Send all write_file calls together in ONE response, then acknowledge. Write no other files. Required paths in order: "
+                    + json.dumps(targets, ensure_ascii=False)
+                )
             prompt += "\nUse write_file for the requested changes. A follow-up call is reserved to finish after writing."
         else:
             req_write = False
@@ -953,6 +969,7 @@ class Controller:
                 "document_scopes": tuple(doc.get("scopes", ())) if doc else (),
                 "use_tools": worker_row["kind"] == "openai" and not direct,
                 "write_required": req_write,
+                "file_set": targets,
             },
         )
         if feedback:
@@ -1167,10 +1184,17 @@ class Controller:
         if att["kind"] == "verify":
             return
         session = submission.load(self.store, rid)
-        if not session or not any(
-            e["data"].get("role", {}).get("attempt") == aid
-            and str(e["data"].get("content", "")).startswith("wrote ")
-            for e in session.events("tool_result")
+        task = self.store.get_task(tid)
+        assignment = file_sets.contract(self.store, task)
+        if (
+            not session
+            or not assignment
+            and not any(
+                e["data"].get("role", {}).get("attempt") == aid
+                and e["data"].get("tool") == "write_file"
+                and e["data"].get("write")
+                for e in session.events("tool_result")
+            )
         ):
             return
         with self.store.atomic():
@@ -1179,10 +1203,15 @@ class Controller:
                 for e in self.store.list_events(rid, limit=-1)
             ):
                 return
-            task = self.store.get_task(tid)
             try:
+                if assignment:
+                    saved = file_sets.capture(
+                        *assignment, self._run_dir(rid), task["workspace"], aid
+                    )
+                    self.store.log_event(rid, tid, "artifact_version", dict(saved, partial=True))
+                    return
                 paths = artifacts.save_version(self._run_dir(rid), task, aid, "")
-            except OSError as exc:
+            except (OSError, ValueError, RuntimeError) as exc:
                 self.store.log_event(
                     rid, tid, "partial_save_failed", dict(attempt=aid, error=str(exc))
                 )
@@ -1383,6 +1412,7 @@ class Controller:
                     tid, st.TASK_WAITING if draft["functions"] else st.TASK_READY
                 )
             return
+        assignment = file_sets.contract(self.store, task)
         paths = None
         if recovering:
             for e in self.store.list_events(rid, limit=-1):
@@ -1391,12 +1421,23 @@ class Controller:
                     if version.get("attempt") == att["id"]:
                         paths = version["files"]
                         break
+        if paths is None and assignment:
+            version = file_sets.capture(*assignment, root, task["workspace"], att["id"])
+            self.store.log_event(rid, tid, "artifact_version", version)
+            paths = version["files"]
         if paths is None:
             paths = artifacts.save_version(root, task, att["id"], content)
             if self.store.has_submission(rid):
                 self.store.log_event(
                     rid, tid, "artifact_version", dict(attempt=att["id"], files=paths)
                 )
+        if assignment:
+            try:
+                file_sets.checked_files(root, version, assignment[1])
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.store.release(att["id"] + "-review")
+                self._finish_check(task, run, att["id"], paths, False, str(exc))
+                return
         if (
             task["check_spec"]
             and not task["check_cmd"]
@@ -1746,18 +1787,25 @@ class Controller:
             observed = evidence if page else None
             if passed:
                 try:
-                    checked_bytes = review_history.publication_bytes(
-                        self.store, task, attempt, root, paths
-                    )
-                    if checked_bytes is not None:
+                    if file_sets.contract(self.store, task):
+                        checked_bytes = file_sets.review_files(
+                            self.store, task, attempt + "-review"
+                        )
+                    else:
+                        checked_bytes = review_history.publication_bytes(
+                            self.store, task, attempt, root, paths
+                        )
+                    if isinstance(checked_bytes, bytes):
                         preview = checked_bytes.decode().strip()
                         observed = preview if len(preview) <= 256 else preview[:255] + "…"
-                except (ValueError, OSError):
+                except (ValueError, OSError, RuntimeError):
                     passed, evidence = (
                         None,
                         "Reviewed answer changed or unavailable before publication.",
                     )
                     observed = evidence
+            if not passed and file_sets.contract(self.store, task):
+                observed = evidence or "File set did not pass review."
             check = Path(root, "checks", attempt + ".txt")
             check.parent.mkdir(exist_ok=True)
             checked = bool(
@@ -1791,7 +1839,11 @@ class Controller:
                         if page
                         else {}
                     ),
-                    observed=observed if observed is not None else artifacts.describe(root, paths),
+                    observed=observed
+                    if observed is not None
+                    else artifacts.describe(root, paths)
+                    if paths
+                    else "No requested files were written.",
                     check=str(check.relative_to(root)),
                 ),
             )
@@ -1810,9 +1862,14 @@ class Controller:
                         self.store.log_event(
                             rid, tid, "open_question", dict(attempt=attempt, question=question)
                         )
-                self.store.log_event(
-                    rid, tid, "artifact_published", {"files": published, "attempt": attempt}
-                )
+                publication = dict(files=published, attempt=attempt)
+                if isinstance(checked_bytes, dict):
+                    publication.update(
+                        complete=True,
+                        manifest=[file_sets.identity(n, raw) for n, raw in checked_bytes.items()],
+                    )
+                    file_sets.checked_files(root, publication, list(checked_bytes), published=True)
+                self.store.log_event(rid, tid, "artifact_published", publication)
                 if task["parent_id"]:
                     parent = self.store.get_task(task["parent_id"])
                     prefix = "child-" + tid.replace(":", "__") + "-"
@@ -1963,7 +2020,16 @@ class Controller:
         The verification call is a real worker call: it goes through the
         ledger (reserve -> dispatch -> charge) like any other attempt.
         """
-        content = "\n".join(f"## {name}\n{body}" for name, body in files)
+        grouped = file_sets.contract(self.store, task)
+        if grouped:
+            try:
+                data = file_sets.review_files(self.store, task, attempt_id, bind=True)
+                content = file_sets.review_prompt(data)
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.store.release(attempt_id)
+                return None, str(exc)
+        else:
+            content = "\n".join(f"## {name}\n{body}" for name, body in files)
         bodies = "\n".join(body for _, body in files)
         if not bodies.strip():
             self.store.release(attempt_id)
@@ -2057,7 +2123,9 @@ class Controller:
         prompt += documents.evidence(task)
         short_review = None
         bound = None
-        if rules.get("scope") or "delivery" in rules:
+        if grouped:
+            prompt += "\nJudge all requested files. Follow the path-by-path verdict format above."
+        elif rules.get("scope") or "delivery" in rules:
             example = ""
             if rules.get("delivery", {}).get("version") in (5, 6, 7):
                 bound = review_history.bind(
@@ -2093,7 +2161,7 @@ class Controller:
                 "answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. "
                 'PASS "exact excerpt". No array or commentary.'
             )
-        if documents.needs_quotes(task):
+        if not grouped and documents.needs_quotes(task):
             prompt += (
                 "\nVerify each point separately. Recompute conversions and comparisons. "
                 "A statement that the order is correct does not specify the order. "
@@ -2101,7 +2169,7 @@ class Controller:
                 'Otherwise reply PASS "exact quote from OUTPUT" "another exact quote from OUTPUT". '
                 "Quote proof for each point. Use at least two distinct double-quoted passages."
             )
-        review_meta = {}
+        review_meta = {"file_review": True} if grouped else {}
         if task.get("paged"):
             try:
                 evidence = paged.prepare(self.store, task, verifier, [], "")
@@ -2193,6 +2261,12 @@ class Controller:
 
     def _review_result(self, task, slot, bodies, text):
         from .submission import load
+
+        if file_sets.contract(self.store, task):
+            try:
+                return file_sets.verdict(file_sets.review_files(self.store, task, slot), text)
+            except (ValueError, OSError, RuntimeError) as exc:
+                return None, str(exc)
 
         def verdict(reply):
             return self._rubric_verdict(task, bodies, reply)

@@ -46,16 +46,24 @@ def html_output(name):
     return bool(name and name.lower().endswith((".html", ".htm")))
 
 
+# A quoted path can include spaces. Keep destination terms out of prose rules.
+FILE_TOKEN = (
+    r"""(?:(?<=['"`])[^\n'"`]+?\.\w+(?=['"`])|"""
+    r"(?:[\w.\u0300-\u036f/\\:-]+\.[a-z]\w*|\.\w+)"
+    r"(?::[\w:.-]*\w)?(?![\w/\\-]|[.:]\w))"
+)
+
+
 def instructions(goal, *, shared=None):
     """Keep coordinated infinitives under a how-to question in the same scope."""
-    for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|\bthen\b)\s*", goal):
+    for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|(?<!\S)then(?=\s))\s*", goal):
         sentence = lead(sentence)
         how_to = ADVICE.match(sentence) and re.search(
             r"(?i)\bhow (?:to|(?:do|can|would|should|could) (?:i|we|one))\b", sentence
         )
         verb = None
         input_list = False
-        for index, clause in enumerate(re.split(r"(?i)\band\b", sentence)):
+        for index, clause in enumerate(re.split(r"(?i)(?<!\S)and(?=\s)", sentence)):
             request = re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip())
             if how_to:
                 # Keep instructions to the respondent distinct from the
@@ -73,25 +81,60 @@ def instructions(goal, *, shared=None):
                     continue
                 how_to = False
             part = lead(request)
-            if not part or ADVICE.match(part):
+            filename = shared and re.match(rf"""(?i)['"`]?{FILE_TOKEN}""", part)
+            if not part or (ADVICE.match(part) and not filename):
                 verb = None
                 continue
             if shared:
-                # A shared delivery verb can govern several requested objects.
-                # Keep lists of inputs under their own preposition.
-                if action := re.match(rf"(?i)^({shared})\b", part):
+                # A shared verb governs coordinated destinations. The last
+                # preposition determines whether another path is an input.
+                action = re.match(rf"(?i)^({shared})(?=\s)", part)
+                if action:
                     verb = action[1]
-                    input_list = bool(
-                        re.search(r"(?i)\b(?:of|from|using|between|about|compare|based on)\b", part)
-                    )
                 elif verb:
-                    noun = re.match(r"(?i)^(?:(?:a|an|the)\s+|patch\b|pdf\b|diff\b)", part)
-                    filename = re.match(r"""['"`]?(?:[\w.-]+/)*[\w.-]+\.\w+""", part)
-                    if (noun and not (input_list and part.lower().startswith("the "))) or (
-                        filename and not input_list
-                    ):
+                    noun = re.match(
+                        r"(?i)^(?:(?:a|an|the)\s+|(?:patch|pdf|diff|zip|workbook|spreadsheet)\b)",
+                        part,
+                    )
+                    if (
+                        noun
+                        and not filename
+                        and not (input_list and part.lower().startswith("the "))
+                    ) or (filename and not input_list):
                         part = verb + " " + part
-                        input_list = False
+                    elif (
+                        input_list
+                        and (dest := re.search(r"(?i)\s+(as|to)\s+(.+)$", part))
+                        and (
+                            dest[1].lower() == "as"
+                            or verb.lower() in {"write", "save", "output", "send"}
+                        )
+                    ):
+                        part = verb + " " + dest[2]
+                    else:
+                        yield part
+                        continue
+                if verb:
+                    input_list = False
+                    for marker in re.finditer(
+                        r"(?i)(?<!\S)(of|from|using|between|about|compare|based on|with|as|to|named|called)(?=\s)",
+                        part,
+                    ):
+                        if marker[1].lower() in {"named", "called"} and input_list:
+                            continue
+                        if marker[1].lower() == "to" and (
+                            verb.lower() not in {"write", "save", "output", "send"}
+                            or re.search(
+                                r"(?i)(?:according|references|referring) $", part[: marker.start()]
+                            )
+                        ):
+                            continue
+                        input_list = marker[1].lower() not in {"as", "to", "named", "called"}
+                    if re.search(
+                        r"(?i)(?<!\S)(buttons?|export|download|click|controls?|users? can|lets? users?|allows? users?)(?=\s)",
+                        part,
+                    ):
+                        input_list = True
             yield part
 
 

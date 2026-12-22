@@ -21,11 +21,15 @@ _OUTPUT = re.compile(
     r"(?:(?!(?:for|to|from|on|in|of|about|with|by|as|using|how|that|which|into|without|like|and|or)\b)[\w-]+\s+){0,8}?"
     r"(patch|diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b"
 )
+_PATH = resources.FILE_TOKEN
 _NAME = re.compile(
-    rf"""(?i)\b(?:{_DELIVER})\s+(?:[^.\n]*?\b(?:as|to|named|called)\s+)?[`'"]?([\w-]+\.[a-z]\w*)\b"""
+    rf"""(?i)\b(?:{_DELIVER})\s+(?:(?:(?:the following|the|two|three|four|five|\d+)\s+)?files?(?:\s*:\s*|\s+)|[^\n]*?\b(?:as|to|named|called)\s+)??[`'"]?({_PATH})"""
+)
+_MORE_NAMES = re.compile(
+    rf"""(?i),\s*(?:and\s+)?(?=[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
 )
 _EXPORT = re.compile(
-    r"(?i)\b(?:button|export|click|control|download|user can|allow\w* users?|let\w* users?)\b"
+    r"(?i)(?<![\w./-])(?:buttons?|export|click|controls?|download|user can|allow\w* users?|let\w* users?)(?![\w./-])"
 )
 
 
@@ -51,7 +55,35 @@ def requested_edit(part, files):
 def _requirements(goal, files):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
+    # Retain a delivery verb over a comma-separated filename list. The
+    # normal instruction splitter handles advice and source prepositions.
+    goal = re.sub(
+        r"(?im)(?:^|(?<=[.!?;]))[ \t]*(?:for example|for instance|e\.g\.)[,: ]+.*?(?=[.!?;](?:\s|$)|$)",
+        "",
+        goal,
+    )
+    # Protect quoted names from the clause splitter, including "a and b.csv".
+    quoted = {}
+    tag = "output_path_"
+    while tag in goal:
+        tag += "_"
+
+    def protect(match):
+        name = match[2]
+        key = f"{tag}{len(quoted)}.{name.rsplit('.', 1)[1]}"
+        quoted[key] = name
+        return key
+
+    goal = re.sub(r"""([`'"])([^\n`'"]+?\.\w+)\1""", protect, goal)
+    goal = re.sub(r"(?i)(\bfiles?\s*:)[ \t]*\r?\n", r"\1 ", goal)
+    goal = _MORE_NAMES.sub(" and ", goal)
     for part in resources.instructions(goal, shared=_DELIVER):
+        # A name attached to an input noun is not a destination marker.
+        part = re.sub(
+            r"(?i)(\b(?:of|from|using|with|about|based on|between|compare)\s+(?:(?:the|a|an|source|input|attached|file|files|document|data)\s+)*)(?:named|called)\s+",
+            r"\1",
+            part,
+        )
         for match in _NAME.finditer(part):
             prefix = part[: match.start(1)]
             if _EXPORT.search(prefix) or (match.start() and match[0].lower().startswith("output ")):
@@ -70,19 +102,26 @@ def _requirements(goal, files):
                 1
             ].lower().endswith((".patch", ".diff")):
                 continue
-            names.append(match[1])
+            names.append(quoted.get(match[1], match[1]))
         # An explicit format can follow the object, as in "return the
         # fix as a unified diff". Keep source references out of this rule.
         if re.match(rf"(?i)^(?:{_DELIVER})\b", part) and not _EXPORT.search(part):
             for suffix in re.split(r"(?i)\s+(?:as|in the form of)\s+", part)[1:]:
-                if fmt := _OUTPUT.match("Return " + suffix):
+                if (fmt := _OUTPUT.match("Return " + suffix)) and not re.match(
+                    _PATH, fmt.string[fmt.start(1) :], re.I
+                ):
                     item = fmt[1].lower()
                     required.append("patch" if item == "diff" else item)
         for match in _OUTPUT.finditer(part):
-            if _EXPORT.search(part[: match.start()]):
+            if _EXPORT.search(part[: match.start()]) or re.match(
+                _PATH, part[match.start(1) :], re.I
+            ):
                 continue
             item = match[1].lower()
             required.append("patch" if item == "diff" else item)
+        if quoted:
+            for key, original in quoted.items():
+                part = part.replace(key, original)
         edit = requested_edit(part, files)
         if edit and (
             edit in ("patch", "apply")
@@ -468,6 +507,48 @@ def check_page_outputs(name, required):
         )
 
 
+def record_targets(session, *, validate=True):
+    """Freeze explicit file sets before route selection, including stopped intakes."""
+    options = session.request["options"]
+    fields = (
+        session.request["goal"],
+        options.get("instructions"),
+        options.get("check") if options.get("mode") != "exact" else None,
+    )
+    fields = [v for v in fields if isinstance(v, str)]
+    groups = [_requirements(field, session.files) for field in fields]
+    names = list(dict.fromkeys(name for found, _ in groups for name in found))
+    if not names:
+        return
+    required = list(dict.fromkeys(item for _, items in groups for item in items))
+    if any(resources.page_request(v) for v in fields) and not any(
+        resources.html_output(name) for name in names
+    ):
+        required.append("single HTML page")
+    session.event(
+        "requested_files",
+        version=1,
+        filenames=names,
+        in_place=any(re.search(r"(?i)\bin[ -]place\b", v) for v in fields),
+        outputs=required + ["named file"],
+        edit_targets=edit_targets(fields, session.files) if "project change" in required else [],
+    )
+    if validate:
+        validate_destinations(names)
+
+
+def validate_destinations(names):
+    from .project import validate_paths
+
+    validate_paths(names)
+    if any(
+        part.startswith(".") or part.casefold().startswith("child-")
+        for name in names
+        for part in name.split("/")
+    ):
+        raise ValueError("Choose a distinct, supported text output filename")
+
+
 def outputs(goal, files, instructions=None, check=None):
     """A filename is independent of the requested content and acceptance check."""
     fields = [goal] + [v for v in (instructions, check) if v and v != goal]
@@ -479,7 +560,8 @@ def outputs(goal, files, instructions=None, check=None):
     project.require_inputs(files, text, project.exclusive(files, text))
     requested = [_requirements(v, files) for v in fields]
     requests = [_classify(v, files, names, items) for v, (names, items) in zip(fields, requested)]
-    names = {name for paths, _ in requested for name in paths}
+    names = list(dict.fromkeys(name for paths, _ in requested for name in paths))
+    validate_destinations(names)
     if len(names) > 1:
         raise ValueError("Multiple requested output names. Specify the primary output.")
     required = list(dict.fromkeys(item for _, items in requested for item in items))

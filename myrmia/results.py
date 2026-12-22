@@ -1,6 +1,7 @@
 """Read the recorded output contract and publications without opening working files."""
 
 from contextlib import contextmanager
+from pathlib import Path
 import json
 
 from .artifacts import result_path
@@ -18,7 +19,7 @@ def snapshot(store):
                 yield
 
 
-def versions(run, rows):
+def versions(run, rows, run_root=None):
     """Preserve the trace view. Only one root event can represent a current delivery."""
     history = []
     latest = None
@@ -35,10 +36,22 @@ def versions(run, rows):
             event=kind,
             fulfillment="partial",
         )
+        if "manifest" in data:
+            from .file_sets import checked_files
+
+            item.update(manifest=data["manifest"], complete=data["complete"])
+            if kind == "artifact_published":
+                try:
+                    checked_files(
+                        run_root, data, [v["path"] for v in data["manifest"]], published=True
+                    )
+                    item.update(intact=True)
+                except (OSError, RuntimeError, ValueError):
+                    item.update(intact=False)
         if kind == "artifact_published" and item["task"] == run["root_task_id"]:
             latest = item
         history.append(item)
-    if latest and run["status"] == "completed":
+    if latest and latest.get("intact", True) and run["status"] == "completed":
         latest.update(current=True, fulfillment="unassessed")
     return history
 
@@ -48,8 +61,17 @@ def describe(row, run, root, events, history):
     spec = None
     additional = []
     for event in events:
-        if event["kind"] == "requirements":
+        if event["kind"] == "requested_files":
             spec = event["data"]
+        elif event["kind"] == "requirements":
+            prior = spec
+            spec = event["data"]
+            if prior and "filenames" in prior:
+                spec = dict(
+                    spec,
+                    filenames=prior["filenames"],
+                    outputs=list(dict.fromkeys([*prior["outputs"], *spec.get("outputs", [])])),
+                )
         elif event["kind"] == "additional_edits":
             additional.extend(event["data"]["paths"])
     published = next((item for item in history if item["current"]), None)
@@ -94,13 +116,18 @@ def describe(row, run, root, events, history):
                 json.loads(root["expected"])["name"] if root["expected"] else root["reply_name"]
             )
         edits = list(dict.fromkeys([*spec.get("edit_targets", []), *additional]))
-        if target:
-            add("Output file", target)
+        targets = spec.get("filenames") or ([target] if target else [])
+        for name in targets:
+            add("Output file", name)
         for name in edits:
             # A rejected preflight can request a separate named file and an
             # in-place edit. No assignment has bound them to the same output.
             explicit = spec.get("filename")
-            destination = None if explicit and not root else explicit or name
+            destination = (
+                None
+                if (explicit or targets and not spec.get("in_place")) and not root
+                else explicit or name
+            )
             add("Source edit", destination, name)
         original = (
             [spec["output"]]
@@ -108,7 +135,7 @@ def describe(row, run, root, events, history):
             else []
         )
         for kind in dict.fromkeys(spec.get("outputs", original)):
-            if kind == "named file" and target or kind == "project change" and edits:
+            if kind == "named file" and targets or kind == "project change" and edits:
                 continue
             add(kind)
         if not items:
@@ -143,7 +170,7 @@ def read(store, key):
         events = [
             dict(kind=k, data=json.loads(data))
             for k, data in db.execute(
-                "SELECT kind,data FROM submission_events WHERE submission=? AND kind IN ('requirements','additional_edits') ORDER BY id",
+                "SELECT kind,data FROM submission_events WHERE submission=? AND kind IN ('requirements','additional_edits','requested_files') ORDER BY id",
                 (row["id"],),
             )
         ]
@@ -160,5 +187,6 @@ def read(store, key):
                     "SELECT task_id,type,detail FROM events WHERE run_id=? AND type IN ('artifact_version','artifact_published') ORDER BY id",
                     (rid,),
                 ),
+                Path(store.state_dir, "runs", rid),
             )
         return describe(row, run, root, events, history)

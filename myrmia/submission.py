@@ -112,6 +112,12 @@ def intake(store, origin, goal, **options):
     except Exception as exc:
         # A failed Run already has its own terminal state and remains linked.
         if not session.row["run_id"]:
+            # A missing CLI input or an invalid attachment can fail before
+            # board._capture has the opportunity to record the request.
+            if origin in ("ask", "draft", "preview", "submit") and not session.events(
+                "requested_files"
+            ):
+                allocation.record_targets(session, validate=False)
             if session.deferred:
                 for kind, data in session.deferred:
                     session.event(kind, **data)
@@ -243,7 +249,9 @@ class Submission:
         tasks = self.store.list_tasks(run_id=rid) if rid else []
         root = next((t for t in tasks if t["id"] == run["root_task_id"]), None)
         run_events = self.store.list_events(rid, limit=-1) if rid else []
-        history = results.versions(run, run_events)
+        history = results.versions(
+            run, run_events, Path(self.store.state_dir, "runs", rid) if rid else None
+        )
         contract = (event for event in events if event["submission"] == self.id)
         trace = dict(
             prior=[item.id for item in lineage[1:]],

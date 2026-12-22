@@ -247,7 +247,12 @@ class Run:
                 return []
             for e in reversed(self.events()):
                 if e["task_id"] == tid and e["type"] == "artifact_published":
-                    return [self.file(name) for name in e["detail"]["files"]]
+                    try:
+                        return [self.file(name) for name in e["detail"]["files"]]
+                    except (OSError, ValueError, RuntimeError):
+                        if "manifest" in e["detail"]:
+                            return []
+                        raise
         return []
 
     def candidates(self) -> list[Path]:
@@ -270,7 +275,9 @@ class Run:
 
     def file(self, relative: str) -> Path:
         """Resolve a saved input, version, check, blocker or published file from an event."""
-        return board.artifact_path(self._client._store.state_dir, self.id, relative)
+        return board.artifact_path(
+            self._client._store.state_dir, self.id, relative, store=self._client._store
+        )
 
     def respond(self, question: str, reply: str, *, deny: bool = False) -> Run:
         """Answer a pending question by ID. No extra calls, time or permissions."""

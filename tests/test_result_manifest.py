@@ -118,20 +118,37 @@ class Outcomes(unittest.TestCase):
         self.assertEqual(t["status"], "stopped")
         self.assertEqual(t["files"][0]["path"], "notes.txt")
 
+    def test_missing_input_targets(self):
+        self.client.close()
+        result = self.cli(
+            "ask",
+            "Write report.md and data.csv.",
+            "--input",
+            str(self.root / "missing.txt"),
+            "--worker",
+            self.worker,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        sid = json.loads(self.cli("trace").stdout)[0]["id"]
+        m = json.loads(self.cli("results", sid).stdout)
+        self.assertEqual([item["target"] for item in m["items"]], ["report.md", "data.csv"])
+
     def test_preflight(self):
         self.client.close()
-        for goal, recorded in [
-            ("Write report.md.", True),
-            ("Write report.md and results.csv.", False),
+        for goal, names in [
+            ("Write report.md.", ["report.md"]),
+            ("Write report.md and results.csv.", ["report.md", "results.csv"]),
         ]:
             result = self.cli("ask", goal, "--worker", self.worker, check=False)
             self.assertNotEqual(result.returncode, 0)
             sid = json.loads(self.cli("trace").stdout)[0]["id"]
             self.assertIn(sid, result.stderr)
             m = json.loads(self.cli("results", sid).stdout)
-            self.assertEqual(m["contract_recorded"], recorded)
+            self.assertTrue(m["contract_recorded"])
+            self.assertEqual([i["target"] for i in m["items"]], names)
             self.assertIsNone(m["run_id"])
-            self.assertEqual([i["status"] for i in m["items"]], ["not_started"] if recorded else [])
+            self.assertEqual([i["status"] for i in m["items"]], ["not_started"] * len(names))
         with self.assertRaisesRegex(ValueError, "Unknown submission"):
             with closing(Store(self.state)) as store:
                 results.read(store, "unknown")

@@ -209,6 +209,10 @@ def publish(root, attempt, paths, *, stopped=lambda: False, checked_bytes=None):
             target.parent.mkdir(parents=True, exist_ok=True)
             if checked_bytes is None:
                 shutil.copyfile(Path(root, path), target)
+            elif isinstance(checked_bytes, dict):
+                if list(checked_bytes) != [result_path(p).as_posix() for p in paths]:
+                    raise ValueError("Checked file set differs from candidate")
+                target.write_bytes(checked_bytes[rel.as_posix()])
             else:
                 if len(paths) != 1:
                     raise ValueError("Expected one reviewed text answer.")

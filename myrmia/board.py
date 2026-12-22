@@ -184,6 +184,9 @@ def output_name(body, files):
         )
         if name and name != body["filename"].strip():
             raise ValueError("Requested output filename differs from the exact check")
+        exact_name = body["filename"].strip()
+        allocation.validate_destinations([exact_name])
+        project.validate_paths([exact_name, *(f["path"] for f in files)])
         return None
     if (
         body.get("mode") == "page"
@@ -215,25 +218,25 @@ def output_name(body, files):
             (body["goal"], body.get("instructions"), body.get("check")), files, name, required
         )
         name = component(name)
-        if (
-            name.startswith("child-")
-            or name.casefold() in {f["path"].casefold() for f in files}
-            or not name.lower().endswith(
-                (
-                    ".txt",
-                    ".md",
-                    ".patch",
-                    ".diff",
-                    ".csv",
-                    ".json",
-                    ".py",
-                    ".html",
-                    ".htm",
-                    ".css",
-                    ".js",
-                    ".xml",
-                    ".tsv",
-                )
+        try:
+            project.validate_paths([name, *(f["path"] for f in files)])
+        except ValueError as exc:
+            raise ValueError("Choose a distinct, supported text output filename") from exc
+        if name.startswith("child-") or not name.lower().endswith(
+            (
+                ".txt",
+                ".md",
+                ".patch",
+                ".diff",
+                ".csv",
+                ".json",
+                ".py",
+                ".html",
+                ".htm",
+                ".css",
+                ".js",
+                ".xml",
+                ".tsv",
             )
         ):
             raise ValueError("Choose a distinct, supported text output filename")
@@ -458,6 +461,7 @@ def _capture(session, body, files, directory=None):
         if sum(len(raw) for _, raw in rows) > 12_000_000:
             raise ValueError("Choose up to 12 MB of text documents.")
         session.capture(rows)
+    allocation.record_targets(session)
 
 
 def _context(body, options=None):
@@ -749,7 +753,7 @@ def change(controller, path, body):
             ("artifacts",),
         ]:
             raise ValueError("Select a saved result")
-        source = artifact_path(store.state_dir, rid, relative)
+        source = artifact_path(store.state_dir, rid, relative, store=store)
         root = Path(store.state_dir, "runs", rid).resolve()
         if source != root / relative or not any(
             event["type"] in {"check", "test_requested", "artifact_published"}
@@ -922,15 +926,21 @@ def change(controller, path, body):
     return {"id": wid}
 
 
-def artifact_path(state_dir, rid, relative):
+def artifact_path(state_dir, rid, relative, *, store=None):
     root = Path(state_dir, "runs", component(rid)).resolve()
     file = (root / relative).resolve()
+    if file != root / relative:
+        raise ValueError("File unavailable")
     if (
         file.relative_to(root).parts[:1]
         not in [("inputs",), ("versions",), ("artifacts",), ("checks",), ("blockers",)]
         or not file.is_file()
     ):
         raise ValueError("File unavailable")
+    if store is not None:
+        from .file_sets import require_publication
+
+        require_publication(store, rid, file.relative_to(root).as_posix())
     return file
 
 
@@ -1071,7 +1081,7 @@ def add_reading(store, state, task_id):
                     ".markdown",
                 }:
                     try:
-                        file = artifact_path(store.state_dir, rid, paths[0])
+                        file = artifact_path(store.state_dir, rid, paths[0], store=store)
                         task["summary_text"] = file.read_bytes().decode("utf-8")
                     except (ValueError, OSError, RuntimeError):
                         pass
@@ -1177,7 +1187,7 @@ def add_downloads(state_dir, state, store=None):
         task["files"] = []
         for path in paths:
             try:
-                file = artifact_path(state_dir, task["run_id"], path)
+                file = artifact_path(state_dir, task["run_id"], path, store=store)
                 if file.stat().st_size:
                     task["files"].append(path)
                     if "events" in state and task.get("status") == "needs_test":
@@ -1357,7 +1367,9 @@ class Handler(BaseHTTPRequestHandler):
             and self.store.get_run(rid)
         ):
             try:
-                file = artifact_path(self.store.state_dir, rid, query.get("path", [""])[0])
+                file = artifact_path(
+                    self.store.state_dir, rid, query.get("path", [""])[0], store=self.store
+                )
                 if (
                     url.path != "/api/artifact"
                     and unquote(url.path) != f"/api/artifact/{file.name}"

@@ -698,7 +698,9 @@ class Store:
                 AND (? OR NOT EXISTS(SELECT 1 FROM submission_events e JOIN attempts a
                     ON a.id=json_extract(e.data,'$.role.attempt') WHERE e.submission=s.id
                     AND e.kind='tool_result' AND a.task_id=t.id AND a.status='dispatched'
-                    AND json_extract(e.data,'$.content') LIKE 'wrote %'))
+                    AND json_extract(e.data,'$.tool')='write_file'
+                    AND json_extract(e.data,'$.write_complete')=1
+                    AND json_extract(e.data,'$.write.sha256') IS NOT NULL))
             """,
                     (rid, reopen, reopen),
                 ).fetchone()
