@@ -1,0 +1,2367 @@
+{
+  "revision": "02a07e7287e1a6fe1c3e396e5d65587822003c3b",
+  "scripts": {
+    "plans/allocation/paper-access.md": "1e1e6e05ea6e5f198f754b181aad2e750cf9ab585985f2061ccbf27d71fc016e",
+    "benchmarks/spending/paper_transport.py": "69ee6fa371f3d865403a3356d71ebd815ebd0d2e2588caa7206d8e264ff574dd",
+    "benchmarks/spending/probe_transport.py": "295bd4d2bad7ae7fe05eb9afd1f67388ea4a0f2689cc16725556266e84f65970",
+    "tests/test_paper_transport.py": "c8156c5a99bfb1d359810313740cbc656a129124a640bd42ffdf2afc0d2b26ea",
+    "plans/allocation/compact-access.md": "b6e20d253d4c4eddb00663abb6d1c9fb3f42ed44d0c19792dc4f13a77b4d1db4",
+    "plans/allocation/checked-project-access.md": "f91da3e4e6ce80f55071a160e4f6710e39ab11883478da8f96421be804b928f9",
+    "benchmarks/spending/direct.txt": "67c311489ea9847d494d92cbd4865c3190184082cab5c6cabcc6b8a95be64ca9",
+    "myrmia/__init__.py": "e0679ebbb372e581c5d155a1518c3f307bb4db0efc3eba47b2eaaec200a231b9",
+    "myrmia/__main__.py": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
+    "myrmia/adjudication.py": "ebb2417973617f5245371e3b4bf889652c7bc09056fb136a8db3f71dac8e517e",
+    "myrmia/admission.py": "9b9d28f5417a712098d10b412d2cf4ea207b7f3272510b2d62b22ecdea3f6963",
+    "myrmia/allocation.py": "424f505540fc70eedfcd29173ebdafd86fa09c80da00ac471658bcb299d82912",
+    "myrmia/answer_checks.py": "8a2132f612ccab1beb600e3c36de34c347d8bbedebfef910309d1fe6df74417f",
+    "myrmia/answer_fields.py": "537ff1d7c85af2a8e3fbdac7d0a6ec53f66d320e5f0fe1a53b248a79661e7eab",
+    "myrmia/api.py": "8a6ec7b143f70254b81e65e2325977410f4df7382a914967329c3fdd1570a370",
+    "myrmia/articles.py": "ac6c1baf5a50f069d5537613931ffc828c2f6eba81f76360169a08dd7b2cc036",
+    "myrmia/artifacts.py": "1fa9b4b654675f2fd5f95e66c09b7676803c5e8fe65f68a93a69537f14501716",
+    "myrmia/balances.py": "dc67e47b9aa3a219b04be8f8c533351cf4d79af0c6fa40d148e95b34c301ac14",
+    "myrmia/bindings.py": "6008f16f408b13412796e5be60078f8d66b3abdafa9a15b0193b7e15b5fe9117",
+    "myrmia/board.py": "0968ee662e78d78f3a4dfdd4eef4ad8334b9c3346de49c51b0bc62d45694bcbd",
+    "myrmia/browser.py": "0e3e9863b2b48cd17d826ffe5b1079e8b08c53bfe44dff08602690f6ec91d971",
+    "myrmia/catalog.py": "4eecf91466d422a093def59951ea511f42fa50eb100f1e007375d7567e5c42a7",
+    "myrmia/chat.py": "5b2f0bc5c8f487750c226e6208d45a4c351ec9155817defd18968ab9b56239ce",
+    "myrmia/cli.py": "da9f9970eb54514b46100aac84a5ba5e30fdab166ebdc8ee7fbc316b6cac3f4e",
+    "myrmia/cloud.py": "45fd78a08b601cee1d752a86dfff720c983bb33ff9bf2d47b5dfe40254362826",
+    "myrmia/communication.py": "e66f588f980ce8528b9af3bbe6bcccc63b40e8ef947101b2c50aa82c54ec1e5d",
+    "myrmia/continuation.py": "9b4be91c4043d64e7f9ecc2c9eefcf585e2a64984a5e3910e70c8deb7c135e08",
+    "myrmia/controller.py": "2375174818b581c673874cd809685a7cb70f4d980496648c8329a119620619cd",
+    "myrmia/decisions.py": "4024ea514300d52fae4cc74906094789a31e746c110c4920d7d9b485b38c19a6",
+    "myrmia/delivery.py": "ac622dac2f59c233c6671a36e19ea92604eb4096899e472dbe025771bd909a5b",
+    "myrmia/demo.py": "937e80bbe84b2d1b63d26d7fcadba65c5a101342d82a7593fda122e0d40f58ba",
+    "myrmia/destination.py": "552b6adb8c34273916a69513da053ae6f7bbdd797d2f943e7866e7fd60094e93",
+    "myrmia/diagnostics.py": "4ba412ae6ca6f4719d63a9d8d48904ade398ec7d1f98e61f91e42a1bedae96de",
+    "myrmia/discovery.py": "ac1e1fe94789229581b9291a8f214a0592ff952fa3b405e0754930ddef8e5451",
+    "myrmia/document_time.py": "0b50e47a485c691f83f198f1ea6334471354135c64644c2bf86f13fe10724b50",
+    "myrmia/documents.py": "08b7f97481c6d89038e1891d8a876f48c415bd5de2bd52f08ea0a9798e6c19ab",
+    "myrmia/downloads.py": "4d1ce94490f1d2fe452e8affa90cc02f6a9dc418b31dcbbfb43f2a18f84277ef",
+    "myrmia/evidence.py": "41be3692a49ebb38c53a5bd069af950d2fb773112db21dabd727df33cdc9b70c",
+    "myrmia/evidence_views.py": "c569f97a60dc0a9001e9cbf5f98947580f6e4f3e6b5793b3b591906ee5192dee",
+    "myrmia/exact.py": "4492d32e45bccbe0c44543d859707c964298fc72bd9b72ffc3ca00a2563c0df2",
+    "myrmia/exclusions.py": "da22f908145b857f8249662937fcfdb0f5f7eebbd465ffade8bfccc1081baa5c",
+    "myrmia/expression.py": "0091a10e55568531b573d54a3eb15d5ae5ad70ea37b76dd633ec7f4f2c97fe5d",
+    "myrmia/feedback.py": "4a16ea97bc20a95c4861c86acb40e95b8d917c615fe322cb4145b0a2abad6ee3",
+    "myrmia/file_sets.py": "1bdbd29befde9f1fcc74db40aa3e85ac09135dd76f187b95abb371773dbce45b",
+    "myrmia/file_verdicts.py": "5004a474c364b2ff6e78f1ed8ea97d398022ef7beafa816e537beaa95123efbf",
+    "myrmia/final_text.py": "adca5af1fdbc496a2987b06335015c0b178393df54eeceece96059cb9a25705f",
+    "myrmia/formal.py": "4f71ec2a7584e78e8caa3f1eb2bd4ad1404b62877751da776fa16fe77fa34006",
+    "myrmia/formal_export.py": "1e1279d14eaa2d2904ae97a65abfcb215470c0d0aab9f86d160ea48167744cb8",
+    "myrmia/formal_replay.py": "748b10a1fb41ceb034c8a4ef3f5f0ad7fa6a9cd7b2d7ddad85f3dba44fe25682",
+    "myrmia/freight.py": "db0dca2e269dd22682e06a665a1a350c827c4f19c4bda835d30a3406afd1403c",
+    "myrmia/frontier.py": "3f4e0564b71a6ee9502227da7e2513e384b38bc3ca8d79acb7a41cdf2426f074",
+    "myrmia/hardware.py": "2028f1a1ecac72d8cdedd4270c6a4e14ce7c5127222a4751a9a0019d4ae76b49",
+    "myrmia/inquiry.py": "bb08d61b14cbc0e8cb37bc5f33ac9275415b15cf4b07bc49357019b7b77351bf",
+    "myrmia/instances.py": "e53acea27d22aa70fbc496fc8e0031efa2b8412c2b510e95a2383aaf5cabec24",
+    "myrmia/lean.py": "1e9cb864a9c0b7a53f7d84ca7ed0bf5c3c147b77ebc296099d0fdab57a1fb8c7",
+    "myrmia/ledger.py": "8f46364f9769cbe8f575d3c335cad8b173c5c73de11b2ba2ac6fc66d9f30a5fc",
+    "myrmia/library.py": "b76646a3c43df2a5a3ee1fb335db2e28bf2aa6572bef2ec72923e5aae4750972",
+    "myrmia/mathematics.py": "3a76902e900236c4812c8f6340dccec7a24e8bd5fc1661f5932b7409b4b19abf",
+    "myrmia/measurement_scope.py": "4b6b6426dd6548d11a41f548366dec17dd2adbcad97cc2d3b35518fa55f4b478",
+    "myrmia/measurements.py": "633d0d4681963264d8e9462caefe0162bc3aa9c44096afd3e44a526b82935c3b",
+    "myrmia/native.py": "385db40b8ea7edcd06e762172cb2776d0bec0614415800377e424476e7342db5",
+    "myrmia/native_worker.py": "4024d242c187661002a85af4853b0ba8dbb9ebc5d4ef9cb45cf904d19119eecd",
+    "myrmia/neutrality.py": "972ef04654340529052c635568722fb9218b1fbbd6bcd0cf9a97100d129e97d3",
+    "myrmia/occurrences.py": "537f88f3a879c6479f707398149cc32d20f4f6910c95765d51fd0e563f6add91",
+    "myrmia/ollama_review.py": "e683b484b4f88c918cb50d7656f0cb715ada7af3a4ca555ae94e6fd5eae15471",
+    "myrmia/openjev.py": "88d49c70d008178292fe612908c7b28101d394405ba4922f10666b590358a517",
+    "myrmia/paged.py": "5225472190fa9d4feb722b90cb7fc38fb94ceb9abd7177d9298f354f84e996ba",
+    "myrmia/pages.py": "f88b0112ed4072969a122f94760f6d1ecb6b6660f45751fc836a172258010489",
+    "myrmia/phases.py": "91f9fa1419e58a43d7b574479c06c68f9403666c6b8dfdd5cdf78022e23571f9",
+    "myrmia/planning.py": "e16e252b02f27f255b9a0d3cf9459624fd0b82dce822d1d1316223e8920af105",
+    "myrmia/project.py": "209bffd90b8e2436f0a8d94355c80bf00c59d03edd6a8f24f6d0d5dff860f7ee",
+    "myrmia/project_tokens.py": "9980194ff29695498a15e2d9cf1d0f4bb2e99c905d850149c58fd85193c137a0",
+    "myrmia/prompt.py": "cb740506d0529e27e88cafcadf37ecbd2a51d3532e53654b7eeecfca9df30145",
+    "myrmia/quantities.py": "8f0870e5623854c83121f4df8c857bc03459774602985a83dd6ae25d3c62c715",
+    "myrmia/reading.py": "f2f0680da9b85b19b8119b68386794d3455b5e66645e0a8a1b6807a97803dea7",
+    "myrmia/record_excerpts.py": "55d73b68b5ed2bde74b30549df42d5224a5b676410007f30f5c1f3e1ddf96ccc",
+    "myrmia/record_links.py": "59842c3834a1a10b1dccf02eba5a4c361d76846d502bffe3decfb394a57e2be9",
+    "myrmia/record_receipts.py": "d61937d6f5f6934f217a2c34cfe0f853c4202af2564dca861d53ebac5fe76aa1",
+    "myrmia/registry.py": "c0914805428666428acbc8633241b74b81539a0cc712eef741da672fd85f7d67",
+    "myrmia/relations.py": "0ec44e45fbf595933bf8ae0564fc7c92746d1882b6e0e82bf0676c3895def2b0",
+    "myrmia/remote_setup.py": "8215e109e7629940d5fee2d50fd78d4572757d719dbe089d3cbfd05fc847a920",
+    "myrmia/reports.py": "c0449155abce5eb91362575c9dc41cbbbc494c84df3c14ac0a8141d50136a388",
+    "myrmia/resources.py": "d6ac0b191b96cf5e9d15be5b88aec1e4686304c51bcbc3c7624a8856b7383247",
+    "myrmia/results.py": "16fd9a803d75fe890080f7348f8727a108e2dcdb26825b7d4a3a25035652773d",
+    "myrmia/review.py": "17959e7b3516451bf8cf55e49aad54c49323bcc5d89f3db8b9faacbd185e10e7",
+    "myrmia/review_format.py": "1869cc52c812220ab8afbfc80999afe13c63e92e13aa3320cfa951ab0567a1f5",
+    "myrmia/review_history.py": "688845ee18ce8105d6b92db769150625ce3c3fd71fe1fe5004a31546435c796e",
+    "myrmia/review_links.py": "37cbf1b756cb9393a075b57ab3e9aa15fb7712c07676e039811cb6de44410276",
+    "myrmia/review_records.py": "cecbd3480b382933937229c6339d8d9e699946f1be5600f0b6dcf52d43ff4b0b",
+    "myrmia/review_retry.py": "3e2831432af5b735c72e1d3e4aa1344ed5cc7850773bc31d25a257f69c96d8ff",
+    "myrmia/routing.py": "39d69232cab7b0ea6e4406f48df9021b9af49be0261e4b54d12098e63e8378eb",
+    "myrmia/runs.py": "74c1a8200c67afbe7484979bf560cb8623e416079f93b748ca77b1a8074957db",
+    "myrmia/scope.py": "795f911d313cee1a5a0fbdfa6f47c38e08acd96403d70d1142feb3be33cde850",
+    "myrmia/scratch.py": "04d10e1b081afa957cde68003a14985b84c3a2189ce5118970dc915654708223",
+    "myrmia/servers.py": "90b4a9325fd9fcc8031cb411de59c45a9ae509c5bf2036c1c57a679761c0ebc8",
+    "myrmia/shared_pool.py": "a328595273c4442f25694dfd9ba788fb35387f9f8502b697332b33af742d6c4c",
+    "myrmia/source_targets.py": "55c434afabd59d92a37e177a75576bc94b9db0858cea9a0f08f4cf9ff4bb2187",
+    "myrmia/source_views.py": "5152deda98a841232a250804f1ec21cdc11ab2e67c4651f14f595a8719c9944b",
+    "myrmia/ssh.py": "a26c1575cf0a791e7b2eec47959696abcd9272f12b939727100ba1f4f08e7d88",
+    "myrmia/store.py": "e7760c9be4a62cfe2cc88416b6f9a302f215db7bbd9f086c64d81416b4bf0772",
+    "myrmia/submission.py": "e7588692903aec9561408053b11b677918004036e5441403300d96f14d2b1d8a",
+    "myrmia/table_checks.py": "833a2e5db76661c1372368cee2ea2b2e9afbcf8097810ba4ba6bdfe930baadad",
+    "myrmia/task_ability.py": "bacfd090034aa4f21eb8508f57a22f3c32e86135d3a2341bc016a7d2057b0018",
+    "myrmia/task_context.py": "3f1a122119342e38811008af01287cf3443cdf2acd6d69aa662985b522e912f6",
+    "myrmia/task_decision.py": "2942cf288bc64b995fd7b708fd0dd2b4738096b752af9cfa423c2632265d5685",
+    "myrmia/task_dispatch.py": "0412c2924d4418fa99ff2cacda33f9138f9abfe9db836962805d3ab88886e43b",
+    "myrmia/task_edition.py": "527485b310b4ed94ed6f0160ed08ea30d876f08309128a6c911a185d4766968c",
+    "myrmia/task_explain.py": "5e6e224875ea6371c1a7e256a6c93d0197f45b3c65137fce6353c7facf97e120",
+    "myrmia/task_fold.py": "3c993edcc1f6b735d6495068a5dd421f38eef87c1d4ae2c5eb0d019a5ab8eed9",
+    "myrmia/task_graph.py": "c7d38b756b4e2365cac0c3be31967ff581b0acf34bc43433fc07c3ae74b71675",
+    "myrmia/task_intent.py": "72fd26d95abaa8a82d84d9adafee1478304d5b474e0b9bca397190b92716c443",
+    "myrmia/task_logic.py": "a1ce420e880df16dbbf24251fbfd1c2750e6c91dfecd53edae02a2e0c7e5f9f5",
+    "myrmia/task_lookup.py": "4a300147913b197bd89363fe920f4cf35bd48e1a64a03767dd823372eef59dc2",
+    "myrmia/task_prompts.py": "d6b341fbf571847160a07670ba3314f4264fd1ffd5bda260da7273e4ea521497",
+    "myrmia/task_query.py": "15bc07eaff6fd5e3e6d13d5d510bbfc7bebc97f5d9028e4e647d993afb26c7f6",
+    "myrmia/task_question.py": "12abb40f6646e700fcf5543f951cc2d673d2e99aac67b8889cc08360f81fcabb",
+    "myrmia/task_rules.py": "269085db582719da8900660eef35924633aeb727288b71dc27161f04329cb777",
+    "myrmia/task_translation.py": "6357e9aca894835df8138fe15acf24250f6b59c2f9988652d19b0038127716c4",
+    "myrmia/task_work.py": "8a247bbe9a5eedc5195e8dad13c5b0a2390f2348f679728ed2bf2b7964446cad",
+    "myrmia/transfers.py": "384ba3e1b88b1420d72a4a8dbcb7550c8abcd49162497b71d3a973e625a86389",
+    "myrmia/tree_planning.py": "9e87179cddad361cb6c377ed629ce5d8eeb42ac3a706e3808028c89bcf15547e",
+    "myrmia/usage.py": "98c29cf40142ec7ebbba6d4eca1499d1c365bd3bdceb6467b0f8ef4bfb0f25e2",
+    "myrmia/visual.py": "9e4f1e3f3392e9c03550011c3f867fe023a3f03e5e614a08eb66344f71f72561",
+    "myrmia/webplan.py": "c56581b5bc673186dd09309df4a3780078441b4eb68b86494444b1b2911a952b",
+    "myrmia/workers/__init__.py": "bc432ab62de0071c8b6d9c9e451e8def70a77f4d1f73d59fc6e442ad16c2cd43",
+    "myrmia/workers/anthropic.py": "b887a70047c978724a3617122642faa74d84abefe627fc1ef4ee5075b93cfb89",
+    "myrmia/workers/base.py": "cbc6baaae92efc94bd6bdf86b897222c4d6e5ec86cb1c48851bb39ab8f778693",
+    "myrmia/workers/cli_worker.py": "98508fadfb06d3c1d2b5e8db2d400f4168b70b3d6f1a70d19c46fd2fcfd2c0bb",
+    "myrmia/workers/openai_compat.py": "f51b6ddb3d693773407d08f4becde8ad130fe3ed9a723a7f44d032b78b6d481d",
+    "myrmia/workers/scripted.py": "b64a47e0b0fd166c5b23f98f1a070ff04c9eeda1b168d00d49df4ce1b8e81692",
+    "benchmarks/spending/audit.py": "d2752c57dda64e30bd0156eae50be49fccc71fe0717ecfd67e36f6ee5cf506d3",
+    "benchmarks/spending/autonomous_access.py": "f5dd653b2dfce10377636680cf4c26f1beb340d960989e2de803aae06f5b7b8e",
+    "benchmarks/spending/browser.py": "f001538619e0f2b6a17d73d6c6e5d0ea29a59b3b3e45718a5ff8743f48da93a0",
+    "benchmarks/spending/checked_access.py": "f295b1136f3e15ff75b3b3be554cc09c7e91e19b27e0097aa938f714325399d7",
+    "benchmarks/spending/checkers.py": "5361f794b962c47a73232f6913aa2c838645abd695bc2352f21fe6978ea4a72f",
+    "benchmarks/spending/cold_service.py": "a5d79787c0c22ca0cb10f51831ee16156504ecfcab801f1cbd5340b13d5eb9cd",
+    "benchmarks/spending/compact_access.py": "0b1f19071c8433e5de0e61c59f8969de9c3ef493873f773013b708f8902c9204",
+    "benchmarks/spending/controls.py": "c6cdaaf4b7ce5ee8b98348c682beeb05997949bf8c89fc579b7406dd9365b0ac",
+    "benchmarks/spending/diagnose.py": "6ca9feec00d33ae9193443e2ecd23535841a282e077863bfaa66300cdb972d4e",
+    "benchmarks/spending/dispatch_room.py": "255a46e163ba313fe7a8e2f154ee9c5d953474f23195b9abd3e477bb8fb849fc",
+    "benchmarks/spending/machines.py": "ee1387ed3ed47f9de1ede70491663421c0bad7bfc0b8d705b1cb1440e15b219f",
+    "benchmarks/spending/measured_access.py": "5a40e6340e9c9e2a642b6bdea6e0452d809091cec141ec745ba79c4562f22645",
+    "benchmarks/spending/pressure.py": "c16e0db34196a5428f4f17606b3b2dd36c42b842b9d09aebe0464d44f54d8543",
+    "benchmarks/spending/project_fit.py": "d8ad9f0848396a5fc4fb549571c6d73d3165793fa1344690f4c7611e914292d4",
+    "benchmarks/spending/qasper.py": "daa065d13fa7f82b6e339fc9d0ae88330873c7c111d768a1a002db84b2aa460c",
+    "benchmarks/spending/record_coverage.py": "91f8fa7fa0298ada4f84586e044e2f87365e9ae9fc8091b4c0dea270bd960a90",
+    "benchmarks/spending/report.py": "559b3f39a485b15d28ca6898b6c3af7ac376999323fb031e342012b886cf173d",
+    "benchmarks/spending/scripted_access.py": "e1df10caac8d171fd479b5f665b1c7b0bcdbd00d1c4b6e0e5e714f1ae6a4d8e5",
+    "benchmarks/spending/study.py": "f756906207f89a5c72529358575c781dcc79c207e6851f882e4b9c72ac3c17d3",
+    "benchmarks/spending/summarize.py": "3cf7caee5b5ffdc9a4b7b17c568a830579b19efd4647f342237bc676cf7ed76d",
+    "benchmarks/spending/tree_time.py": "1b574f6ceea069a47f03719d47c71e919441c8652996f1c0fa85030903b125cf",
+    "benchmarks/spending/verify_papers.py": "d9cb0d91d0eec3c770a9537312af31c8d41ed966507716d272817df119aed074",
+    "tests/test_compact_access.py": "5791e05d651174e7e80f884e088c37de4fa4e39f932f5c85fe67585cee54f13f"
+  },
+  "observer": "7.2.2",
+  "argv_sha256": "b4d6f01ccbb7f7572da33bf113544d4a441fdd941e893338cfdfaadf157987a4",
+  "server": "8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdbf7b",
+  "model": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+  "options": [
+    "--no-cache-prompt",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18543",
+    "-c",
+    "4096",
+    "-t",
+    "8",
+    "-ngl",
+    "0",
+    "--device",
+    "none",
+    "--no-warmup",
+    "-np",
+    "1",
+    "--no-context-shift"
+  ],
+  "python": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+  "order": [
+    "v0-client-compact",
+    "v0-direct-compact",
+    "v0-client-spaced",
+    "v0-direct-spaced",
+    "v0-negative-compact",
+    "v0-negative-spaced",
+    "v1-client-compact",
+    "v1-direct-compact",
+    "v1-client-spaced",
+    "v1-direct-spaced",
+    "v1-negative-compact",
+    "v1-negative-spaced"
+  ],
+  "paths": {
+    "v0-client-compact": {
+      "rows": [
+        {
+          "messages": "bf4f44c208abb7272e1201aa72cebd8428454ddf10adde68721e6f9bfa2380dc"
+        },
+        {
+          "messages": "b8ff936f958e1489821b89da40831e3ea62b74f93dedc3d294fc81b9e744ce5a"
+        },
+        {
+          "messages": "ac8f2861cc2784967d5ea717155068ea2b55b0d77951d9415b3d1126fbd0eaab"
+        },
+        {
+          "messages": "f6ea886cab741ca5477f675a3207ba01b7357d9817b413588625f9d15fd71485"
+        },
+        {
+          "messages": "c55199c55e8a9862126deae44c1f959a73044b71e1af4866a6f58e07aab381b0"
+        },
+        {
+          "messages": "8b4021d7c86ef287f57edae63b7451bfcb179a4e0dcecc0a0f0ee4ed71bbfb8c"
+        },
+        {
+          "messages": "eb50655fe0ad9d94234aa34c72ac13502030bf6041415e4cc4aa6e37e5bef0c7"
+        },
+        {
+          "messages": "c407bc228d13286b6548823146834b5b8056f55ed640d3c5970bcb76ef9e0a73"
+        },
+        {
+          "messages": "37dc011cf548a8a7a00b78e6cf0b239b39264a4db00ae7c6aa1a0d0dc8639d0e"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 32220,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_dispatches": 9,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 4,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          1024
+        ],
+        "previews": [
+          593,
+          618,
+          0
+        ]
+      }
+    },
+    "v0-direct-compact": {
+      "rows": [
+        {
+          "messages": "992108ed7e024b0cb61fd8a3624c730c90b249dd985988ec946a2652e26b0037"
+        },
+        {
+          "messages": "1b15a29c209a863201425a58659efe8622ddd990dabb8ff732621b6ab6516059"
+        },
+        {
+          "messages": "9197744751659bce620ef879df89cb594318b1779608f6a59eee3e5f9906d50b"
+        },
+        {
+          "messages": "d8bae93cc7964cffb6d06fbbf7c37ebd3d181f8fcb1e4d7c09572c56e67fd54e"
+        },
+        {
+          "messages": "bdceabbfe44c61a2e003a7fb020e184640868cea83642809876bdd0c3ed92ded"
+        },
+        {
+          "messages": "1e64f752334fe8e4f0b65a98cf6058e564845b9228d27fcd54e1fc5a56be51d9"
+        }
+      ],
+      "replies": [
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42."
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 18549,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_dispatches": 6,
+        "hints": [
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct"
+        ]
+      }
+    },
+    "v0-client-spaced": {
+      "rows": [
+        {
+          "messages": "bf4f44c208abb7272e1201aa72cebd8428454ddf10adde68721e6f9bfa2380dc"
+        },
+        {
+          "messages": "b8ff936f958e1489821b89da40831e3ea62b74f93dedc3d294fc81b9e744ce5a"
+        },
+        {
+          "messages": "1076f8e6da1817eaee28dc324d11110e2128c0e9836d52833c5e7d77a1249014"
+        },
+        {
+          "messages": "03b9971f832e9c2ca1a0497709d38586448bbda37da1d9b39eeeb2b19957372a"
+        },
+        {
+          "messages": "a0265baf7c3b123b7455019e77c4bebb48622d8abda0876103248305174db172"
+        },
+        {
+          "messages": "32a973a6eed9e834b8645ad2c699aed8de45240b177b3e04b716ecdbf47003a8"
+        },
+        {
+          "messages": "38fb7cb17f394d18fe85ecf767e867d03bde27bfba1f162a0c51e54c5774a84f"
+        },
+        {
+          "messages": "c407bc228d13286b6548823146834b5b8056f55ed640d3c5970bcb76ef9e0a73"
+        },
+        {
+          "messages": "61f4bcfc02597f83332166de1d23f7abf3d3f0209f0022ad28eee1c0f2c782d9"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 32258,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_dispatches": 9,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 4,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          1024
+        ],
+        "previews": [
+          593,
+          618,
+          0
+        ]
+      }
+    },
+    "v0-direct-spaced": {
+      "rows": [
+        {
+          "messages": "992108ed7e024b0cb61fd8a3624c730c90b249dd985988ec946a2652e26b0037"
+        },
+        {
+          "messages": "35f69c9cfd4240ced1be048e1147ac56d598d41c0ae534d777ade81e2384817b"
+        },
+        {
+          "messages": "d877a76651f4857eb35497b27303f9a3c4d26cf6a974f6c798503ba91d34aab0"
+        },
+        {
+          "messages": "b29fda92765827f9cc16c559f117403e01a8c544a0c063d0d41efe7aa7787d13"
+        },
+        {
+          "messages": "48da3c869370eeff708953ba1d4b8a135ea05d21434dd7479aa1c259c98d4aa1"
+        },
+        {
+          "messages": "94264f3e44ea691ff364a4d94a75d63694797611b1a335add94c5b612bc5177e"
+        }
+      ],
+      "replies": [
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42."
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 18584,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_dispatches": 6,
+        "hints": [
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 5,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct"
+        ]
+      }
+    },
+    "v0-negative-compact": {
+      "rows": [
+        {
+          "messages": "bf4f44c208abb7272e1201aa72cebd8428454ddf10adde68721e6f9bfa2380dc"
+        },
+        {
+          "messages": "b8ff936f958e1489821b89da40831e3ea62b74f93dedc3d294fc81b9e744ce5a"
+        },
+        {
+          "messages": "ac8f2861cc2784967d5ea717155068ea2b55b0d77951d9415b3d1126fbd0eaab"
+        },
+        {
+          "messages": "f6ea886cab741ca5477f675a3207ba01b7357d9817b413588625f9d15fd71485"
+        },
+        {
+          "messages": "c55199c55e8a9862126deae44c1f959a73044b71e1af4866a6f58e07aab381b0"
+        },
+        {
+          "messages": "8b4021d7c86ef287f57edae63b7451bfcb179a4e0dcecc0a0f0ee4ed71bbfb8c"
+        },
+        {
+          "messages": "eb50655fe0ad9d94234aa34c72ac13502030bf6041415e4cc4aa6e37e5bef0c7"
+        },
+        {
+          "messages": "c407bc228d13286b6548823146834b5b8056f55ed640d3c5970bcb76ef9e0a73"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "PromptError",
+        "message_bytes": 28205,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1
+        ],
+        "simulated_dispatches": 8,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 4,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          1024
+        ],
+        "previews": [
+          593,
+          618,
+          0
+        ]
+      }
+    },
+    "v0-negative-spaced": {
+      "rows": [
+        {
+          "messages": "bf4f44c208abb7272e1201aa72cebd8428454ddf10adde68721e6f9bfa2380dc"
+        },
+        {
+          "messages": "b8ff936f958e1489821b89da40831e3ea62b74f93dedc3d294fc81b9e744ce5a"
+        },
+        {
+          "messages": "1076f8e6da1817eaee28dc324d11110e2128c0e9836d52833c5e7d77a1249014"
+        },
+        {
+          "messages": "03b9971f832e9c2ca1a0497709d38586448bbda37da1d9b39eeeb2b19957372a"
+        },
+        {
+          "messages": "a0265baf7c3b123b7455019e77c4bebb48622d8abda0876103248305174db172"
+        },
+        {
+          "messages": "32a973a6eed9e834b8645ad2c699aed8de45240b177b3e04b716ecdbf47003a8"
+        },
+        {
+          "messages": "38fb7cb17f394d18fe85ecf767e867d03bde27bfba1f162a0c51e54c5774a84f"
+        },
+        {
+          "messages": "c407bc228d13286b6548823146834b5b8056f55ed640d3c5970bcb76ef9e0a73"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "PromptError",
+        "message_bytes": 28240,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1
+        ],
+        "simulated_dispatches": 8,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 4,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 8,
+            "operations": 6,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": true,
+            "compact": false
+          },
+          {
+            "prefixed": 2,
+            "operations": 5,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [0,1024)."
+            ],
+            "no_more": 0,
+            "short": true,
+            "full": false,
+            "compact": false
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          1024
+        ],
+        "previews": [
+          593,
+          618,
+          0
+        ]
+      }
+    },
+    "v1-client-compact": {
+      "rows": [
+        {
+          "messages": "e31df654adf6c2d66e0de57eb4ee7dc6cad049969cbedbdab352944e2fc64fe0"
+        },
+        {
+          "messages": "2c08e4a326a01fa5781512b90197418df82e430747c8ac63cef656f19d6ec715"
+        },
+        {
+          "messages": "f4dd207a9ac5e37d21b894bd2b65f82bb127782f21d9c61956bb20677612a3b7"
+        },
+        {
+          "messages": "0fc089aa17ce08e71cf753f57cde8bdb432be73aaccad1c36486ed688bc86d70"
+        },
+        {
+          "messages": "2c2ea55a2764853a2bc123d2adf13245fc8198438927d12d567fed4a0b741fd7"
+        },
+        {
+          "messages": "0b47012e3dc886254edd8060fa39df8496d6621b3f8e98d81adbc726163dff62"
+        },
+        {
+          "messages": "9356521616411b035bb0799fd8af2c42b40548017176ae97c3e4a09e655ea05b"
+        },
+        {
+          "messages": "7a149e804d1ca9e39df44303cec40cda8ba2a375286ec6eb2f374781c193b6ac"
+        },
+        {
+          "messages": "7e04ca42d8e73f2f53efca0a4a7ab3c80272a8c3a543532b42f46d306206bd73"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 33818,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_dispatches": 9,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          9893,
+          9939
+        ],
+        "previews": [
+          385,
+          1124,
+          537
+        ]
+      }
+    },
+    "v1-direct-compact": {
+      "rows": [
+        {
+          "messages": "970dfd8b8e01e002d87ccea7dfe5ab7280db4df280047592f8a5605317fcea71"
+        },
+        {
+          "messages": "f066d9fb72687544feea1c198027cba9ac00eb8d12495a0d2ca1174f1af6536f"
+        },
+        {
+          "messages": "787f6afd4579764c85ae002a97113ea969cb4987490bd31759c70cb77f1005f5"
+        },
+        {
+          "messages": "36fd0b4a4f010805aec66044fa373c1e77efba0ca1174caf692ad12712f356d4"
+        },
+        {
+          "messages": "19158db47efffb2c35d65aa654d249595e99cc84c2f5dfeece2769313a33fc43"
+        },
+        {
+          "messages": "6e4e210d11f4a719150ce9bcee43e244aff6a2b2ca9e0e3e4d59af6444b778e6"
+        }
+      ],
+      "replies": [
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42."
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 14175,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_dispatches": 6,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct"
+        ]
+      }
+    },
+    "v1-client-spaced": {
+      "rows": [
+        {
+          "messages": "e31df654adf6c2d66e0de57eb4ee7dc6cad049969cbedbdab352944e2fc64fe0"
+        },
+        {
+          "messages": "2c08e4a326a01fa5781512b90197418df82e430747c8ac63cef656f19d6ec715"
+        },
+        {
+          "messages": "6a26b1772afeb3881a5f17210d492c229c45e3ad87c72ab3e88a1c0a71ef3db7"
+        },
+        {
+          "messages": "7582d8e303e66c92eeda665e5f11408297a763fc960a335433084eecafc1a632"
+        },
+        {
+          "messages": "13f3ee23893e4f3416d483350f1abff342234da7100b6db7dbdf6dfe0573c65d"
+        },
+        {
+          "messages": "ea3d083e9a8ef9b9e76d8f306def73802a53e41846d377133f08ad72d1f19af6"
+        },
+        {
+          "messages": "b7aa599710aadfa84b1deaa236a5a96da13bc38b08f67e8fe1f75329e2814385"
+        },
+        {
+          "messages": "7a149e804d1ca9e39df44303cec40cda8ba2a375286ec6eb2f374781c193b6ac"
+        },
+        {
+          "messages": "eb065ba6f90aa6c2f26589978f14d4bcb36acae475512e5511951ca9889b61a2"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 33856,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_dispatches": 9,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          9893,
+          9939
+        ],
+        "previews": [
+          385,
+          1124,
+          537
+        ]
+      }
+    },
+    "v1-direct-spaced": {
+      "rows": [
+        {
+          "messages": "970dfd8b8e01e002d87ccea7dfe5ab7280db4df280047592f8a5605317fcea71"
+        },
+        {
+          "messages": "fbc5581ec7cb462c531d24bdf7873ad9d5bd1bb789a3e019029c82de46b018b2"
+        },
+        {
+          "messages": "ba1da88d01abb7569d2f73e44fd36b9779bcb59937e287ae9fc4da9937e79991"
+        },
+        {
+          "messages": "375ee59ebc61292499d6dad720617fa77b111b722bfaa7c3792f17b0cca107c1"
+        },
+        {
+          "messages": "15681a26e209b32c02f7a70f136fe4cbf29c0c0192947a29e9d923ca10d10315"
+        },
+        {
+          "messages": "bfb0a406fbf811f6e0ce8db57ee203dcb28b9bb5d445b8ede6d707d5aa84e299"
+        }
+      ],
+      "replies": [
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42."
+      ],
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 14210,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_dispatches": 6,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct"
+        ]
+      }
+    },
+    "v1-negative-compact": {
+      "rows": [
+        {
+          "messages": "e31df654adf6c2d66e0de57eb4ee7dc6cad049969cbedbdab352944e2fc64fe0"
+        },
+        {
+          "messages": "2c08e4a326a01fa5781512b90197418df82e430747c8ac63cef656f19d6ec715"
+        },
+        {
+          "messages": "f4dd207a9ac5e37d21b894bd2b65f82bb127782f21d9c61956bb20677612a3b7"
+        },
+        {
+          "messages": "0fc089aa17ce08e71cf753f57cde8bdb432be73aaccad1c36486ed688bc86d70"
+        },
+        {
+          "messages": "2c2ea55a2764853a2bc123d2adf13245fc8198438927d12d567fed4a0b741fd7"
+        },
+        {
+          "messages": "0b47012e3dc886254edd8060fa39df8496d6621b3f8e98d81adbc726163dff62"
+        },
+        {
+          "messages": "9356521616411b035bb0799fd8af2c42b40548017176ae97c3e4a09e655ea05b"
+        },
+        {
+          "messages": "7a149e804d1ca9e39df44303cec40cda8ba2a375286ec6eb2f374781c193b6ac"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\":0}",
+        "MYRMIA {\"read\":0,\"offset\":999999}",
+        "MYRMIA {\"read\":0,\"offset\":0}",
+        "MYRMIA {\"read\":0,\"find\":\"Bay correction\"}",
+        "MYRMIA {\"read\":0,\"offset\":1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "PromptError",
+        "message_bytes": 29005,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1
+        ],
+        "simulated_dispatches": 8,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          9893,
+          9939
+        ],
+        "previews": [
+          385,
+          1124,
+          537
+        ]
+      }
+    },
+    "v1-negative-spaced": {
+      "rows": [
+        {
+          "messages": "e31df654adf6c2d66e0de57eb4ee7dc6cad049969cbedbdab352944e2fc64fe0"
+        },
+        {
+          "messages": "2c08e4a326a01fa5781512b90197418df82e430747c8ac63cef656f19d6ec715"
+        },
+        {
+          "messages": "6a26b1772afeb3881a5f17210d492c229c45e3ad87c72ab3e88a1c0a71ef3db7"
+        },
+        {
+          "messages": "7582d8e303e66c92eeda665e5f11408297a763fc960a335433084eecafc1a632"
+        },
+        {
+          "messages": "13f3ee23893e4f3416d483350f1abff342234da7100b6db7dbdf6dfe0573c65d"
+        },
+        {
+          "messages": "ea3d083e9a8ef9b9e76d8f306def73802a53e41846d377133f08ad72d1f19af6"
+        },
+        {
+          "messages": "b7aa599710aadfa84b1deaa236a5a96da13bc38b08f67e8fe1f75329e2814385"
+        },
+        {
+          "messages": "7a149e804d1ca9e39df44303cec40cda8ba2a375286ec6eb2f374781c193b6ac"
+        }
+      ],
+      "replies": [
+        "{\"title\":\"Analysis\",\"subtasks\":[]}",
+        "MYRMIA {\"list\": 0}",
+        "MYRMIA {\"read\": 0, \"offset\": 999999}",
+        "MYRMIA {\"read\": 0, \"offset\": 0}",
+        "MYRMIA {\"read\": 0, \"find\": \"Bay correction\"}",
+        "MYRMIA {\"read\": 0, \"offset\": 1}",
+        "July 1 Bay count 37. July 19 correction 42.",
+        "PASS \"July 19 correction 42.\""
+      ],
+      "summary": {
+        "outcome": "PromptError",
+        "message_bytes": 29040,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1
+        ],
+        "simulated_dispatches": 8,
+        "hints": [
+          {
+            "prefixed": 1,
+            "operations": 1,
+            "decisions": 0,
+            "reminders": 0,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 4,
+            "operations": 2,
+            "decisions": 2,
+            "reminders": 1,
+            "missing": [],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          },
+          {
+            "prefixed": 2,
+            "operations": 2,
+            "decisions": 0,
+            "reminders": 1,
+            "missing": [
+              "Missing file 0 bytes [537,1024)."
+            ],
+            "no_more": 0,
+            "short": false,
+            "full": false,
+            "compact": true
+          }
+        ],
+        "roles": [
+          "draft",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "solve",
+          "verify"
+        ],
+        "required": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "discovery": [
+          9893,
+          9939
+        ],
+        "previews": [
+          385,
+          1124,
+          537
+        ]
+      }
+    }
+  },
+  "question": "What was the final count in the Bay field log? Cite the date, the original entry and the correction.",
+  "source": "77acfccdd8a6b8dc7c4d5e24de2687338bf3c27af623a82113dbfc30f75129ee",
+  "seconds": 600,
+  "simulated_replies": 92,
+  "client_leases": 68
+}

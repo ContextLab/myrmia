@@ -4,7 +4,9 @@
 
 [Filename reconciliation](reconciliation/README.md) improved public intake from 41 to 44 exact lists out of 70. Both builds got 10 of 24 independent requests right. Both assigned filenames on five requests that authorized no new file. Keep the experiment disabled. The interrupted-assignment fix is active.
 
-**Stage 1C is still open.** Continue [autonomous source access](autonomous-access-results/README.md) before the published paper pilot. Return to [unassisted delivery and recovery](recovery.md) with an approach that addresses both missing and unrequested paths. Keep the shared pool opt-in. Earlier recommendations below describe decisions at the time.
+[Guide measurements](compact-access-results/README.md) confirmed eight supplied answers and four blocked approvals across 92 scripted calls. The candidate cost Myrmia 872 more input tokens per positive exchange and saved Direct 1,182. [Inspect every call](compact-access-results/walkthrough.html). No model generated replies.
+
+**Stage 1C is still open.** Check [independent source access](compact-access.md) before the published paper pilot. Return to [unassisted delivery and recovery](recovery.md) with an approach that addresses both missing and unrequested paths. Keep the shared pool opt-in. Earlier recommendations below describe decisions at the time.
 
 ## Earlier evidence
 
