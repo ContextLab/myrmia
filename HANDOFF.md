@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Shared calls for agents](plans/allocation/shared-pool-results/README.md)** · The [plan](plans/allocation/shared-pool.md) and opt-in implementation are complete. Scripted borrowing worked. All four live requests failed. Both shared runs stopped on repeated note-shaped summaries with thirteen calls left. Test plain summary instructions separately from tool requests before changing the default. Stage 1 remains open.
+
 **[Document planning and repair capacity](plans/allocation/tree-planning-results/README.md)** · The [plan](plans/allocation/tree-planning.md) and opt-in implementation are complete. A scripted repair used the saved pair. The two live pilot pairs missed eligibility. A separate eligible pair never reached the cap. No live answer was delivered. Keep the switch off by default. Investigate document lookup limits, command parsing and empty merges next. Stage 1 remains open.
 
 **[Record evidence and review recovery](plans/allocation/recovery-results/README.md)** · The [plan](plans/allocation/evidence-recovery.md) covers targeted records, corrections and one budgeted recheck of a misquoted approval. Neither of two fresh GPU requests fully succeeded. One checker missed a wrong comparison. Five planning calls on the larger task left no room to repair a correctly rejected arithmetic error. A later offline change restored an omitted calculation rule in both prompts. Test protecting two calls for repair and review next. Stage 1 remains open.

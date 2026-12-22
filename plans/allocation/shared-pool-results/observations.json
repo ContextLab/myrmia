@@ -1,0 +1,687 @@
+{
+  "revision": "339e720cd9d8bc35f01aa662d8ae08f8a8faded7",
+  "plan_sha256": "64287f4add524ba6264c56a7b720019df094ecfe9781f6b34853123d36cc9fa5",
+  "freeze_sha256": "89fdf1a69f2dd2438145695444fc3731d0f1ed8130c177f0270a64006fb92b95",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "version": {
+    "version": "0.40.25"
+  },
+  "trials": [
+    {
+      "case": "roster-A",
+      "source_sha256": "a61e1b35b6d8de12b087c95910104a7ec4f0b32a78b7ac22fb5b644e7592626f",
+      "key_sha256": "d6e4b710a2730a26444cfa0ffa6669085960c3bbfb975df3c62d58d1e370708c",
+      "first_sha256": "c1c78a9970603305d008e9eb26e299c1ed1f6b33b46f932461fbabaca75176da",
+      "trace_sha256": "d9fd7380d629ddac2e813ca80cffad8f54701d0b08ccc3a56e8317598f32ab7a",
+      "file_bytes": 35196,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 93.0831967080012,
+      "input_tokens": 43895,
+      "generated_tokens": 4083,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.039040663998093805,
+      "remaining_calls": 0,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "tool",
+          "turn": "tool",
+          "elapsed_s": 2.5318509170010657,
+          "max_tokens": 1800,
+          "generated": 20,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 2,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 3,
+          "service": "cached:tool",
+          "turn": "cached_tool",
+          "elapsed_s": 0.816401042000507,
+          "max_tokens": 1800,
+          "generated": 20,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 3,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 2,
+          "service": "cached:tool",
+          "turn": "cached_tool",
+          "elapsed_s": 1.3602015410015156,
+          "max_tokens": 1800,
+          "generated": 20,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 4,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 1,
+          "service": "cached:tool",
+          "turn": "cached_tool",
+          "elapsed_s": 1.298435459000757,
+          "max_tokens": 1800,
+          "generated": 20,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 5,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "cached:draft",
+          "turn": "cached",
+          "elapsed_s": 14.869484999999258,
+          "max_tokens": 1800,
+          "generated": 1123,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 6,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:section:14",
+          "turn": "answer",
+          "elapsed_s": 15.415853333999621,
+          "max_tokens": 512,
+          "generated": 166,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 7,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:section:11",
+          "turn": "answer",
+          "elapsed_s": 4.391185957998459,
+          "max_tokens": 512,
+          "generated": 225,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 8,
+          "role": "integrate",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:merge:12",
+          "turn": "answer",
+          "elapsed_s": 2.6066328750002867,
+          "max_tokens": 512,
+          "generated": 194,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 9,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:section:14",
+          "turn": "answer",
+          "elapsed_s": 14.216408542000863,
+          "max_tokens": 512,
+          "generated": 193,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 10,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:section:11",
+          "turn": "answer",
+          "elapsed_s": 4.320633125000313,
+          "max_tokens": 512,
+          "generated": 239,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 11,
+          "role": "integrate",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:merge:12",
+          "turn": "answer",
+          "elapsed_s": 2.549988791999567,
+          "max_tokens": 512,
+          "generated": 175,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 12,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:section:14",
+          "turn": "answer",
+          "elapsed_s": 7.794432749999032,
+          "max_tokens": 512,
+          "generated": 172,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 13,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "cached:read:section:10",
+          "turn": "cached",
+          "elapsed_s": 1.707346041999699,
+          "max_tokens": 512,
+          "generated": 113,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 14,
+          "role": "integrate",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "read:merge:13",
+          "turn": "answer",
+          "elapsed_s": 4.020170625000901,
+          "max_tokens": 512,
+          "generated": 345,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 15,
+          "role": "integrate",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "solve",
+          "turn": "answer",
+          "elapsed_s": 10.393832083000234,
+          "max_tokens": 4096,
+          "generated": 910,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 16,
+          "role": "verify",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 0,
+          "service": "verify",
+          "turn": "answer",
+          "elapsed_s": 4.322154333000071,
+          "max_tokens": 512,
+          "generated": 148,
+          "finish": "stop",
+          "goal_in_prompt": true
+        }
+      ],
+      "preview": {
+        "sections": 6,
+        "merges": 3,
+        "levels": 2,
+        "minimum": 11
+      },
+      "choice": [],
+      "handoff": [],
+      "windows": [
+        262144
+      ],
+      "usable_draft": false,
+      "parts": 0,
+      "planning_tools": 4,
+      "notes": 0,
+      "pool_events": [],
+      "beyond_cap": 0,
+      "execution_continuations": 0,
+      "execution_spare": 0,
+      "after_first_review": 0,
+      "section_bytes_covered": 35196,
+      "draft_calls": 5
+    },
+    {
+      "case": "roster-B",
+      "source_sha256": "a61e1b35b6d8de12b087c95910104a7ec4f0b32a78b7ac22fb5b644e7592626f",
+      "key_sha256": "d6e4b710a2730a26444cfa0ffa6669085960c3bbfb975df3c62d58d1e370708c",
+      "first_sha256": "754da7cd2feb35368e0e58f974958581d04b5613939b72bc924c09a49b1967ce",
+      "trace_sha256": "493bcef36691f2afe41d6c415e633705925e3d50c603c973651bee574f76a374",
+      "file_bytes": 35196,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 12.349534916998891,
+      "input_tokens": 18846,
+      "generated_tokens": 586,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.013722833000429091,
+      "remaining_calls": 13,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "draft",
+          "turn": "answer",
+          "elapsed_s": 5.818300208000437,
+          "max_tokens": 1800,
+          "generated": 256,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 2,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "cached:read:section:14",
+          "turn": "cached",
+          "elapsed_s": 2.924209124999834,
+          "max_tokens": 512,
+          "generated": 124,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 3,
+          "role": "solve",
+          "attempt_turn": 2,
+          "pool_parent": 2,
+          "optional": 3,
+          "service": "cached:read:section:14",
+          "turn": "cached",
+          "elapsed_s": 3.358237333000943,
+          "max_tokens": 512,
+          "generated": 206,
+          "finish": "stop",
+          "goal_in_prompt": true
+        }
+      ],
+      "preview": {
+        "sections": 6,
+        "merges": 3,
+        "levels": 2,
+        "minimum": 11
+      },
+      "choice": [
+        {
+          "active": true,
+          "reason": "leave room for repair and review",
+          "remaining": 16,
+          "mandatory": 11,
+          "margin": 2,
+          "draft_limit": 3
+        }
+      ],
+      "handoff": [
+        {
+          "planning_calls": 1,
+          "remaining": 15,
+          "required": 11,
+          "spare": 4,
+          "shortfall": 0
+        }
+      ],
+      "windows": [
+        262144
+      ],
+      "usable_draft": true,
+      "parts": 0,
+      "planning_tools": 0,
+      "notes": 0,
+      "pool_events": [
+        {
+          "decision": "enabled",
+          "operation": null,
+          "optional": 3
+        },
+        {
+          "decision": "enabled",
+          "operation": null,
+          "optional": 4
+        },
+        {
+          "decision": "proposed",
+          "operation": "bare",
+          "optional": 4,
+          "progress": false
+        },
+        {
+          "decision": "refused",
+          "operation": "bare",
+          "optional": 3,
+          "reason": "no progress"
+        }
+      ],
+      "beyond_cap": 0,
+      "execution_continuations": 1,
+      "execution_spare": 4,
+      "section_bytes_covered": 11992,
+      "draft_calls": 1
+    },
+    {
+      "case": "catalog-B",
+      "source_sha256": "f4631db1d3135c446ef2730d837f5e6d884d1fa515e9ff3bc16a7b01b431a96e",
+      "key_sha256": "e6414ac84d7517687cc5ff473268300b7b62ed1b2251d9d709c866f5bd9c6c23",
+      "first_sha256": "07eb46d089af5a929713af03d6ad5a25c7b3342efeeab08a9a52565c6f18d8ce",
+      "trace_sha256": "b8f81a0356e2c93f940a29e7ea16ab4eb9166adb5fc06b50dd8935579e9ea4a8",
+      "file_bytes": 35342,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 18.226410917000976,
+      "input_tokens": 15612,
+      "generated_tokens": 420,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.012138124999182764,
+      "remaining_calls": 13,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "draft",
+          "turn": "answer",
+          "elapsed_s": 4.475958082999568,
+          "max_tokens": 1800,
+          "generated": 171,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 2,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "read:section:14",
+          "turn": "answer",
+          "elapsed_s": 11.453776457999993,
+          "max_tokens": 512,
+          "generated": 118,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 3,
+          "role": "solve",
+          "attempt_turn": 2,
+          "pool_parent": 2,
+          "optional": 3,
+          "service": "cached:read:section:14",
+          "turn": "cached",
+          "elapsed_s": 2.048616292000588,
+          "max_tokens": 512,
+          "generated": 131,
+          "finish": "stop",
+          "goal_in_prompt": true
+        }
+      ],
+      "preview": {
+        "sections": 6,
+        "merges": 3,
+        "levels": 2,
+        "minimum": 11
+      },
+      "choice": [
+        {
+          "active": true,
+          "reason": "leave room for repair and review",
+          "remaining": 16,
+          "mandatory": 11,
+          "margin": 2,
+          "draft_limit": 3
+        }
+      ],
+      "handoff": [
+        {
+          "planning_calls": 1,
+          "remaining": 15,
+          "required": 11,
+          "spare": 4,
+          "shortfall": 0
+        }
+      ],
+      "windows": [
+        262144
+      ],
+      "usable_draft": true,
+      "parts": 0,
+      "planning_tools": 0,
+      "notes": 0,
+      "pool_events": [
+        {
+          "decision": "enabled",
+          "operation": null,
+          "optional": 3
+        },
+        {
+          "decision": "enabled",
+          "operation": null,
+          "optional": 4
+        },
+        {
+          "decision": "proposed",
+          "operation": "bare",
+          "optional": 4,
+          "progress": false
+        },
+        {
+          "decision": "refused",
+          "operation": "bare",
+          "optional": 3,
+          "reason": "no progress"
+        }
+      ],
+      "beyond_cap": 0,
+      "execution_continuations": 1,
+      "execution_spare": 4,
+      "section_bytes_covered": 11975,
+      "draft_calls": 1
+    },
+    {
+      "case": "catalog-A",
+      "source_sha256": "f4631db1d3135c446ef2730d837f5e6d884d1fa515e9ff3bc16a7b01b431a96e",
+      "key_sha256": "e6414ac84d7517687cc5ff473268300b7b62ed1b2251d9d709c866f5bd9c6c23",
+      "first_sha256": "c547e7d91a1d5bf1c3461e6254d2197954306865cc056f4f2f4640c2a22d944f",
+      "trace_sha256": "491a0a9eb91449a9d3922e6f945fe7725c3ceaf6832f5668b4d5a44ca89ed3dc",
+      "file_bytes": 35342,
+      "status": "exception",
+      "error": "PromptError",
+      "seconds": 45.89065420799852,
+      "input_tokens": 29491,
+      "generated_tokens": 1719,
+      "reasoning_tokens": null,
+      "cost_usd": 0.0,
+      "queue_s": 0.029833500002496294,
+      "remaining_calls": 7,
+      "calls": [
+        {
+          "number": 1,
+          "role": "draft",
+          "attempt_turn": null,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "draft",
+          "turn": "answer",
+          "elapsed_s": 4.712070333000156,
+          "max_tokens": 1800,
+          "generated": 212,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 2,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "read:section:14",
+          "turn": "answer",
+          "elapsed_s": 11.174606959000812,
+          "max_tokens": 512,
+          "generated": 119,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 3,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 4,
+          "service": "tool",
+          "turn": "tool",
+          "elapsed_s": 2.0557354590000614,
+          "max_tokens": 512,
+          "generated": 8,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 4,
+          "role": "solve",
+          "attempt_turn": 2,
+          "pool_parent": null,
+          "optional": 3,
+          "service": "cached:read:section:12",
+          "turn": "cached",
+          "elapsed_s": 2.283911916998477,
+          "max_tokens": 512,
+          "generated": 147,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 5,
+          "role": "integrate",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 3,
+          "service": "read:merge:12",
+          "turn": "answer",
+          "elapsed_s": 4.302560000000085,
+          "max_tokens": 512,
+          "generated": 296,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 6,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 3,
+          "service": "tool",
+          "turn": "tool",
+          "elapsed_s": 10.470446666999123,
+          "max_tokens": 512,
+          "generated": 40,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 7,
+          "role": "solve",
+          "attempt_turn": 2,
+          "pool_parent": null,
+          "optional": 2,
+          "service": "cached:read:section:14",
+          "turn": "cached",
+          "elapsed_s": 3.3949573329991836,
+          "max_tokens": 512,
+          "generated": 216,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 8,
+          "role": "solve",
+          "attempt_turn": 1,
+          "pool_parent": null,
+          "optional": 2,
+          "service": "tool",
+          "turn": "tool",
+          "elapsed_s": 3.955852833998506,
+          "max_tokens": 512,
+          "generated": 317,
+          "finish": "stop",
+          "goal_in_prompt": true
+        },
+        {
+          "number": 9,
+          "role": "solve",
+          "attempt_turn": 2,
+          "pool_parent": null,
+          "optional": 1,
+          "service": "cached:tool",
+          "turn": "cached_tool",
+          "elapsed_s": 3.234177833999638,
+          "max_tokens": 512,
+          "generated": 364,
+          "finish": "stop",
+          "goal_in_prompt": true
+        }
+      ],
+      "preview": {
+        "sections": 6,
+        "merges": 3,
+        "levels": 2,
+        "minimum": 11
+      },
+      "choice": [],
+      "handoff": [],
+      "windows": [
+        262144
+      ],
+      "usable_draft": true,
+      "parts": 0,
+      "planning_tools": 0,
+      "notes": 0,
+      "pool_events": [],
+      "beyond_cap": 0,
+      "execution_continuations": 3,
+      "execution_spare": 4,
+      "section_bytes_covered": 26378,
+      "draft_calls": 1
+    }
+  ]
+}
