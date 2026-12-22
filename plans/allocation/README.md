@@ -2,11 +2,13 @@
 
 ## Current decision
 
+[Willow Street](independent-access-results/README.md) ended with an incorrect Direct answer and a Myrmia startup failure. [Inspect both previews and five live calls](independent-access-results/walkthrough.html). The ordinary guide is restored. The separate socket check passed. Keep this trial closed.
+
 [Filename reconciliation](reconciliation/README.md) improved public intake from 41 to 44 exact lists out of 70. Both builds got 10 of 24 independent requests right. Both assigned filenames on five requests that authorized no new file. Keep the experiment disabled. The interrupted-assignment fix is active.
 
 [Guide measurements](compact-access-results/README.md) confirmed eight supplied answers and four blocked approvals across 92 scripted calls. The candidate cost Myrmia 872 more input tokens per positive exchange and saved Direct 1,182. [Inspect every call](compact-access-results/walkthrough.html). No model generated replies.
 
-**Stage 1C is still open.** Check [independent source access](compact-access.md) before the published paper pilot. Return to [unassisted delivery and recovery](recovery.md) with an approach that addresses both missing and unrequested paths. Keep the shared pool opt-in. Earlier recommendations below describe decisions at the time.
+**Stage 1C is still open.** Independent source access remains unproven. Keep the published paper pilot closed. Return to [unassisted delivery and recovery](recovery.md) with an approach that addresses both missing and unrequested paths. Keep the shared pool opt-in. Earlier recommendations below describe decisions at the time.
 
 ## Earlier evidence
 

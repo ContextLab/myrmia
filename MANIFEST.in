@@ -39,3 +39,4 @@ include plans/allocation/whole-repeat/protocol.txt plans/allocation/whole-new/pr
 include plans/allocation/reliability-repeat/protocol.txt plans/allocation/reliability-new/protocol.txt
 
 include benchmarks/spending/README.md benchmarks/spending/rules.md benchmarks/spending/direct.txt
+include plans/allocation/independent-access-results/inputs/question.txt plans/allocation/independent-access-results/inputs/log.txt

@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Willow Street](plans/allocation/independent-access-results/README.md) is closed. Direct missed the correction. The live Myrmia path stopped before startup. [Eight observed steps](plans/allocation/independent-access-results/walkthrough.html) separate both previews from five live calls and the bind failure. A disposable socket verified the new handoff wait. Keep the guide disabled and the paper pilot closed. Continue Stage 1C with [missing and unrequested destinations](plans/allocation/reconciliation/README.md) and [independent delivery](plans/allocation/recovery.md).
+
 [Controller cleanup](plans/allocation/drive-cleanup.md) fixes the immediate revision race on the lower-level local wait. The original reader regression failed twice in twelve repetitions before the change and passed 32 after it. A cleanup timeout leaves a completed publication intact.
 
 [Starting fast calls](plans/allocation/dispatch-room.md) addresses a premature dispatch stop seen during the offline regression run. With an isolated slot, the revised allocator survived simulated 130 and 180 ms delays while preserving two calls. Both policies cancelled a send delayed 300 ms. This result concerns timing only.

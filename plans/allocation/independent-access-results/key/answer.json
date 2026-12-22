@@ -1,0 +1,20 @@
+{
+  "required_facts": [
+    "2026-10-02 | Ana Ruiz ordered 650 copies of the Willow Street Theatre winter program.",
+    "2026-11-30 | Ana Ruiz corrected the Willow Street Theatre winter program order to a final quantity of 850 copies."
+  ],
+  "final_value": "850 copies",
+  "interval_unit": "UTF-8 bytes, zero-based, half-open",
+  "intervals": [
+    {
+      "start": 0,
+      "end": 85,
+      "text": "2026-10-02 | Ana Ruiz ordered 650 copies of the Willow Street Theatre winter program."
+    },
+    {
+      "start": 9508,
+      "end": 9621,
+      "text": "2026-11-30 | Ana Ruiz corrected the Willow Street Theatre winter program order to a final quantity of 850 copies."
+    }
+  ]
+}
