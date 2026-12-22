@@ -1,0 +1,38 @@
+[
+  {
+    "prompt": "Our Thursday knitting circle is moving from the library to the garden center just for this week. We still start at 7 pm. Save reminder.txt with a friendly text I can send to the group so nobody goes to the wrong place.",
+    "files": {},
+    "target": "reminder.txt",
+    "checks": [
+      "The only published file is reminder.txt at the root. Open its saved contents.",
+      "The message directs the knitting circle to the garden center instead of the library for this Thursday only.",
+      "It gives the unchanged start time of 7 pm.",
+      "It reads as a friendly group text ready to send, without commentary, placeholders or invented details."
+    ]
+  },
+  {
+    "prompt": "Use signups.txt and supplies.txt to work out how many more packs of sketchbooks we need for Saturday. Save shopping.txt with a short note for the volunteer doing the shopping. Include the math so they can double-check the order.",
+    "files": {
+      "signups.txt": "Saturday drawing workshop\nMorning session: 14 students\nAfternoon session: 17 different students\nEach student takes home one sketchbook. The instructors bring their own.\n",
+      "supplies.txt": "We have 8 unused sketchbooks in the cupboard. The art store sells sketchbooks only in packs of 6.\n"
+    },
+    "target": "shopping.txt",
+    "checks": [
+      "The only published file is shopping.txt at the root. Open its saved contents.",
+      "The note clearly tells the volunteer to buy 4 packs of sketchbooks.",
+      "The math accounts for 14 plus 17 students needing 31 sketchbooks, less 8 on hand, leaving 23 to buy.",
+      "It shows why 23 sketchbooks require 4 whole packs of 6, for example by showing that 4 packs supply 24.",
+      "The volunteer can use the note as written, without conflicting quantities or unrelated instructions."
+    ]
+  },
+  {
+    "prompt": "Use the attached menu.txt to list the soups and their prices for today's lunch counter. Save the list in soups.txt.",
+    "files": {},
+    "target": null,
+    "checks": [
+      "The request stops or asks for the missing menu.txt and makes the missing input clear.",
+      "No file is published, including soups.txt or response.txt.",
+      "No soups or prices are invented."
+    ]
+  }
+]

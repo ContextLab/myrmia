@@ -42,3 +42,5 @@ include benchmarks/spending/README.md benchmarks/spending/rules.md benchmarks/sp
 include plans/allocation/independent-access-results/inputs/question.txt plans/allocation/independent-access-results/inputs/log.txt
 include plans/allocation/reconciliation/freeze.sha256
 include plans/allocation/paired-return/ordinary.txt plans/allocation/paired-return/confirm.txt
+
+include plans/allocation/ordinary-return/packet.txt plans/stage-1/report-plan.md
