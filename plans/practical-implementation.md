@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Explicit user decisions](allocation/decision-results/README.md) now distinguish clarification, consent and a changed brief. In the [live walkthrough](allocation/decision-results/walkthrough.html) Qwen asked before combining two labels and then asked again after the one permitted simulated approval. No report was delivered. Thirteen calls remained. Preserve the first stop and investigate how the resumed instructions describe an answered question.
+
 [QASPER on short training papers](allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
 
 [Destination recognition](allocation/directions-results/README.md) improved from 19 to 28 matches on 36 development requests. Both readers made identical predictions on all 24 independent requests and matched 14. Only 6 of 16 actual file requests had a complete list. The original reader remains in production. The fifth trial stays sealed.
@@ -12,7 +14,7 @@
 
 [Print shop delivery](allocation/third-queued-results/README.md) failed before grouped verification. Intake missed a named note. The single-file checker spent 13 calls repeating invalid commands. [Inspect all 16 calls](allocation/third-queued-results/walkthrough.html).
 
-[Continuation limits](allocation/continuation.md) can now be previewed from Python, the CLI and the board. A renewal replaces unused calls. See the [example](../docs/python.md#preview-a-continuation). Typed permission decisions remain open. The [opt-in local verification plan](allocation/ollama-file-review.md) follows the two controlled comparisons below.
+[Continuation limits](allocation/continuation.md) can now be previewed from Python, the CLI and the board. A renewal replaces unused calls. See the [example](../docs/python.md#preview-a-continuation). The [opt-in local verification plan](allocation/ollama-file-review.md) follows the two controlled comparisons below.
 
 [Volunteer delivery](allocation/second-queued-results/README.md) also failed with two correct candidates. See [all six calls](allocation/second-queued-results/walkthrough.html). The checker overlooked an existing row. The writer also encountered a failed read and an empty directory listing despite full inline data.
 
