@@ -1,0 +1,234 @@
+{
+  "method": "Single calls on copies. Manually scored against source rows and command syntax. No operations executed.",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "probes": [
+    {
+      "trial": "shipment-B",
+      "call": 14,
+      "change": "prefix",
+      "condition": "original",
+      "capture_sha256": "1ae726f92f48fe1c2b6f69297d26d2ab7e4b040579ba86a901947c55c449902e",
+      "usage": {
+        "prompt_tokens": 1387,
+        "prompt_tokens_details": {
+          "cached_tokens": 1383
+        },
+        "completion_tokens": 52,
+        "total_tokens": 1439
+      },
+      "finish": "stop",
+      "valid_operation": false
+    },
+    {
+      "trial": "shipment-B",
+      "call": 14,
+      "change": "prefix",
+      "condition": "modified",
+      "capture_sha256": "5193a532b38ee4569f1708ce2e321ef4ebf3c78b7c58d2db24c47a41d0dc98a3",
+      "usage": {
+        "prompt_tokens": 1416,
+        "prompt_tokens_details": {
+          "cached_tokens": 1256
+        },
+        "completion_tokens": 14,
+        "total_tokens": 1430
+      },
+      "finish": "stop",
+      "valid_operation": true
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 10,
+      "change": "action",
+      "condition": "original",
+      "capture_sha256": "9873572b43d25b63e851a0a0d4cb63b224129986db9b9a0b458756968187a38b",
+      "usage": {
+        "prompt_tokens": 825,
+        "prompt_tokens_details": {
+          "cached_tokens": 821
+        },
+        "completion_tokens": 9,
+        "total_tokens": 834
+      },
+      "finish": "stop",
+      "valid_operation": false
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 10,
+      "change": "action",
+      "condition": "modified",
+      "capture_sha256": "790b3707f451dcbf65282ead8056a14983bb97f2401f6d363e8194acee8b3da3",
+      "usage": {
+        "prompt_tokens": 785,
+        "prompt_tokens_details": {
+          "cached_tokens": 687
+        },
+        "completion_tokens": 8,
+        "total_tokens": 793
+      },
+      "finish": "stop",
+      "valid_operation": true
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 4,
+      "change": "hints",
+      "condition": "original",
+      "capture_sha256": "50608b3d0bff87dd2a4f6694ef2a3c03a470bc5e6863d1967b67040c4ca6126a",
+      "usage": {
+        "prompt_tokens": 7763,
+        "prompt_tokens_details": {
+          "cached_tokens": 7759
+        },
+        "completion_tokens": 93,
+        "total_tokens": 7856
+      },
+      "finish": "stop",
+      "field": "humidity range",
+      "correct_links": 0,
+      "requested_links": 2,
+      "words": 44
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 4,
+      "change": "hints",
+      "condition": "modified",
+      "capture_sha256": "5efe0b997f8c6ee2c5800afbc180a03bf71d8bea91a9908d3bfcde7e5125cbbb",
+      "usage": {
+        "prompt_tokens": 7810,
+        "prompt_tokens_details": {
+          "cached_tokens": 7541
+        },
+        "completion_tokens": 122,
+        "total_tokens": 7932
+      },
+      "finish": "stop",
+      "field": "humidity range",
+      "correct_links": 2,
+      "requested_links": 2,
+      "words": 56
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 5,
+      "change": "hints",
+      "condition": "modified",
+      "capture_sha256": "2c1709bbf5d0b653aaeb62faa62444f51cdbb8f5e7e552475a53e92adce4c065",
+      "usage": {
+        "prompt_tokens": 1489,
+        "prompt_tokens_details": {
+          "cached_tokens": 1220
+        },
+        "completion_tokens": 218,
+        "total_tokens": 1707
+      },
+      "finish": "stop",
+      "field": "humidity range",
+      "correct_links": 2,
+      "requested_links": 2,
+      "words": 104
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 5,
+      "change": "hints",
+      "condition": "original",
+      "capture_sha256": "3cd2191a388180e695b6f8dba79ea961c01de712a122a295ffe58a39ed84c23b",
+      "usage": {
+        "prompt_tokens": 1442,
+        "prompt_tokens_details": {
+          "cached_tokens": 1438
+        },
+        "completion_tokens": 180,
+        "total_tokens": 1622
+      },
+      "finish": "stop",
+      "field": "humidity range",
+      "correct_links": 0,
+      "requested_links": 2,
+      "words": 62
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 7,
+      "change": "hints",
+      "condition": "modified",
+      "capture_sha256": "012163e50157c8581f507e41d824df53e25458d121623b48f2554a3a6718b5da",
+      "usage": {
+        "prompt_tokens": 6778,
+        "prompt_tokens_details": {
+          "cached_tokens": 6509
+        },
+        "completion_tokens": 204,
+        "total_tokens": 6982
+      },
+      "finish": "stop",
+      "field": "case",
+      "correct_links": 2,
+      "requested_links": 2,
+      "words": 84
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 7,
+      "change": "hints",
+      "condition": "original",
+      "capture_sha256": "6430a1407a54a2259870ff8e4311be9c67d704a99387006a2e7222fe9bc914e2",
+      "usage": {
+        "prompt_tokens": 6731,
+        "prompt_tokens_details": {
+          "cached_tokens": 6727
+        },
+        "completion_tokens": 121,
+        "total_tokens": 6852
+      },
+      "finish": "stop",
+      "field": "case",
+      "correct_links": 0,
+      "requested_links": 2,
+      "words": 54
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 8,
+      "change": "hints",
+      "condition": "original",
+      "capture_sha256": "68fb7905253fc7efc5fd61b6cf0a0ac5b3dcd5578f5723f453b29d54a6252575",
+      "usage": {
+        "prompt_tokens": 1440,
+        "prompt_tokens_details": {
+          "cached_tokens": 1436
+        },
+        "completion_tokens": 113,
+        "total_tokens": 1553
+      },
+      "finish": "stop",
+      "field": "case",
+      "correct_links": 0,
+      "requested_links": 2,
+      "words": 59
+    },
+    {
+      "trial": "exhibit-B",
+      "call": 8,
+      "change": "hints",
+      "condition": "modified",
+      "capture_sha256": "332f09565e1252f8a104b2620073ed99ee8134944dc51e5516a268ef0309dac3",
+      "usage": {
+        "prompt_tokens": 1487,
+        "prompt_tokens_details": {
+          "cached_tokens": 1218
+        },
+        "completion_tokens": 147,
+        "total_tokens": 1634
+      },
+      "finish": "stop",
+      "field": "case",
+      "correct_links": 2,
+      "requested_links": 2,
+      "words": 73
+    }
+  ]
+}
