@@ -1,0 +1,12 @@
+[
+  {"goal":"How do I save a report as case.md and an index as index.csv? Just explain the steps.","inputs":[],"outputs":[]},
+  {"goal":"Do not write legacy.csv. Save the new totals to current.csv.","inputs":[],"outputs":["current.csv"]},
+  {"goal":"Our old script produced scores.csv. What questions should we ask before replacing it?","inputs":[],"outputs":[]},
+  {"goal":"The contract mentions input.txt, which I forgot to attach. Tell me what else you need to start.","inputs":["contract.md"],"outputs":[]},
+  {"goal":"What should go in an onboarding file? For example, welcome.md could contain a checklist.","inputs":[],"outputs":[]},
+  {"goal":"Draft a short note in update.md. Mention that the old handbook used to be called manual.txt.","inputs":[],"outputs":["update.md"]},
+  {"goal":"Compare the names alpha.json and beta.json. Which would be clearer for a public API sample?","inputs":[],"outputs":[]},
+  {"goal":"Write a short how-to in guide.md explaining how to download sales.csv from our reports page.","inputs":[],"outputs":["guide.md"]},
+  {"goal":"Use the notes in shifts.txt and the rates in wages.csv to estimate the payroll. List any missing inputs in your reply.","inputs":["shifts.txt"],"outputs":[]},
+  {"goal":"Please create agenda.md and signup.csv. Do not create minutes.md yet.","inputs":[],"outputs":["agenda.md","signup.csv"]}
+]

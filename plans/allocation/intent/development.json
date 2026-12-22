@@ -1,0 +1,182 @@
+[
+  {
+    "goal": "Please read the notes from Monday in monday.md and write a short recap to recap.md. Put the follow-ups in actions.csv with a column each for the task, owner and due date.",
+    "inputs": ["monday.md"],
+    "outputs": ["recap.md", "actions.csv"]
+  },
+  {
+    "goal": "I'd like two files for the volunteer desk, a welcome script called \"Welcome Script.txt\" and a checklist called \"Opening Checklist.md\". Use the attached desk handbook as the source for both.",
+    "inputs": ["desk-handbook.md"],
+    "outputs": ["Welcome Script.txt", "Opening Checklist.md"]
+  },
+  {
+    "goal": "Can you tell me which rooms are still free after 3 on Friday? The bookings are in rooms.csv and the closures are in maintenance.txt.",
+    "inputs": ["rooms.csv", "maintenance.txt"],
+    "outputs": []
+  },
+  {
+    "goal": "Turn the attached team directory into a phone tree and save it as staff/phone-tree.txt. Start with the shift leads.",
+    "inputs": ["directory.csv"],
+    "outputs": ["staff/phone-tree.txt"]
+  },
+  {
+    "goal": "We need prices for the next catalog. From supplier.csv, export the items we can still order to catalog/current.csv and the discontinued lines to catalog/retired.csv. Keep the supplier codes intact.",
+    "inputs": ["supplier.csv"],
+    "outputs": ["catalog/current.csv", "catalog/retired.csv"]
+  },
+  {
+    "goal": "I'm editing the first paragraph of announcement.md. What sounds too formal for a neighborhood newsletter?",
+    "inputs": ["announcement.md"],
+    "outputs": []
+  },
+  {
+    "goal": "Draft a reminder for exhibitors in reminder.txt using the times in setup.csv. Also make a separate file, crew.md, with a timeline for the people setting up the hall.",
+    "inputs": ["setup.csv"],
+    "outputs": ["reminder.txt", "crew.md"]
+  },
+  {
+    "goal": "Does the headcount in catering.txt include the speakers listed in panelists.csv? Walk me through the numbers here.",
+    "inputs": ["catering.txt", "panelists.csv"],
+    "outputs": []
+  },
+  {
+    "goal": "Please create these from the attached workshop transcript:\n- training/faq.md for questions the instructor answered\n- training/open.txt for questions we still owe people answers to",
+    "inputs": ["workshop.txt"],
+    "outputs": ["training/faq.md", "training/open.txt"]
+  },
+  {
+    "goal": "Using the schedule and the campus map notes, make a one-page guide for visiting speakers. Call the file \"Getting Around.md\".",
+    "inputs": ["schedule.csv", "map-notes.txt"],
+    "outputs": ["Getting Around.md"]
+  },
+  {
+    "goal": "For the warehouse team, I'd like a count by aisle saved as counts.csv. For the buyer, I'd like a brief explanation of the biggest shortages saved as shortages.txt. Base both on the stocktake in inventory.csv.",
+    "inputs": ["inventory.csv"],
+    "outputs": ["counts.csv", "shortages.txt"]
+  },
+  {
+    "goal": "The two drafts are in \"Spring Appeal.md\" and \"Spring Appeal Revised.md\". Which ending makes the stronger case for donating, and why?",
+    "inputs": ["Spring Appeal.md", "Spring Appeal Revised.md"],
+    "outputs": []
+  },
+  {
+    "goal": "Could you split the entries in signups.csv by session? The morning list should go in am.csv and the afternoon list in pm.csv.",
+    "inputs": ["signups.csv"],
+    "outputs": ["am.csv", "pm.csv"]
+  },
+  {
+    "goal": "Make brief.md a summary of what changed between the old and new service plans. In a second file named talking-points.txt, give the front desk three ways to explain the changes to callers.",
+    "inputs": ["plans/old.md", "plans/new.md"],
+    "outputs": ["brief.md", "talking-points.txt"]
+  },
+  {
+    "goal": "Would a bar chart or a line chart make more sense for the monthly figures in reports/attendance.csv? Explain your choice in a couple of sentences.",
+    "inputs": ["reports/attendance.csv"],
+    "outputs": []
+  },
+  {
+    "goal": "Please save a deduplicated copy of the attached mailing list as clean.csv, keeping the most recent entry for each address.",
+    "inputs": ["mailing-list.csv"],
+    "outputs": ["clean.csv"]
+  },
+  {
+    "goal": "Here's the transcript from the product demo. I need a new file called \"Demo Notes.md\" for the sales team and another called \"Feature Requests.csv\" with one row per suggestion. Please include the speaker's name in each row.",
+    "inputs": ["demo.txt"],
+    "outputs": ["Demo Notes.md", "Feature Requests.csv"]
+  },
+  {
+    "goal": "Looking at the delivery windows in dispatch.csv, how would you stagger lunch breaks for the two receiving clerks?",
+    "inputs": ["dispatch.csv"],
+    "outputs": []
+  },
+  {
+    "goal": "Use the figures in week1.csv and week2.csv to create a comparison table at analysis/change.csv. Summarize the largest changes for our manager in analysis/highlights.md.",
+    "inputs": ["week1.csv", "week2.csv"],
+    "outputs": ["analysis/change.csv", "analysis/highlights.md"]
+  },
+  {
+    "goal": "Please draft the text for a sign announcing our holiday closure. The hours are in holiday-hours.txt. Just show me the wording here.",
+    "inputs": ["holiday-hours.txt"],
+    "outputs": []
+  },
+  {
+    "goal": "Can you put together a packing list (packing.txt) and a day-by-day itinerary (itinerary.md) for the field crew? Use the project notes and the travel bookings.",
+    "inputs": ["field-notes.md", "bookings.csv"],
+    "outputs": ["packing.txt", "itinerary.md"]
+  },
+  {
+    "goal": "The new file should be named handoff.md. Pull together the unresolved issues from support.txt and the workarounds in fixes.md for tomorrow's shift.",
+    "inputs": ["support.txt", "fixes.md"],
+    "outputs": ["handoff.md"]
+  },
+  {
+    "goal": "Please prepare two versions of the event description from events/summer.md. Save the 30-word calendar listing as listings/calendar.txt and the longer web version as listings/web.md.",
+    "inputs": ["events/summer.md"],
+    "outputs": ["listings/calendar.txt", "listings/web.md"]
+  },
+  {
+    "goal": "I have a question about the attached purchase log. Which vendors appear under more than one spelling in purchases.csv?",
+    "inputs": ["purchases.csv"],
+    "outputs": []
+  },
+  {
+    "goal": "Write a short orientation for new mentors and a separate one for new mentees. Save them as mentors.md and mentees.md, respectively. The program rules are in handbook.md.",
+    "inputs": ["handbook.md"],
+    "outputs": ["mentors.md", "mentees.md"]
+  },
+  {
+    "goal": "Are the pickup instructions in orders/confirmation.txt consistent with the hours posted in store-hours.md? Quote any lines I should revisit.",
+    "inputs": ["orders/confirmation.txt", "store-hours.md"],
+    "outputs": []
+  },
+  {
+    "goal": "Please produce \"Board Packet/Overview.md\" from the director's update in update.txt, then pull the proposed votes into \"Board Packet/Motions.csv\" with one motion per row.",
+    "inputs": ["update.txt"],
+    "outputs": ["Board Packet/Overview.md", "Board Packet/Motions.csv"]
+  },
+  {
+    "goal": "From the attached maintenance log, extract the date, equipment ID and repair cost for every completed job into repairs/completed.csv.",
+    "inputs": ["maintenance-log.txt"],
+    "outputs": ["repairs/completed.csv"]
+  },
+  {
+    "goal": "We counted the ballots in votes.csv. Could you save the totals by candidate to results.csv? I'd also like a plain language announcement in winner.txt for the chair to read aloud.",
+    "inputs": ["votes.csv"],
+    "outputs": ["results.csv", "winner.txt"]
+  },
+  {
+    "goal": "Before I send the client a timeline, what dependencies do you see in launch-plan.md that could push back the opening date?",
+    "inputs": ["launch-plan.md"],
+    "outputs": []
+  },
+  {
+    "goal": "For each title in books.csv, check the copy count against shelf-counts.csv. Give me two new files, missing.csv for titles with fewer copies than expected and extra.csv for those with more.",
+    "inputs": ["books.csv", "shelf-counts.csv"],
+    "outputs": ["missing.csv", "extra.csv"]
+  },
+  {
+    "goal": "Help me interpret the comments in the attached survey. What's one change to our onboarding process that several people would welcome?",
+    "inputs": ["survey-comments.txt"],
+    "outputs": []
+  },
+  {
+    "goal": "Use the attached style guide to rewrite the elevator pitch in pitch.txt for an audience of teachers. Save your version under the name teachers.txt.",
+    "inputs": ["style-guide.md", "pitch.txt"],
+    "outputs": ["teachers.txt"]
+  },
+  {
+    "goal": "I'd like the finished files to be kitchen/prep.md and kitchen/shopping.csv. The first should give prep steps in order and the second should combine ingredient quantities across all recipes in menu.md.",
+    "inputs": ["menu.md"],
+    "outputs": ["kitchen/prep.md", "kitchen/shopping.csv"]
+  },
+  {
+    "goal": "Can you compare the proposed agenda in agenda.md with the time limits in guidelines.txt and tell me where we're likely to run over?",
+    "inputs": ["agenda.md", "guidelines.txt"],
+    "outputs": []
+  },
+  {
+    "goal": "Read the radio interview in interview.txt and pull three short quotes into quotes.txt. Please also put together a brief episode description using the guest bio in bio.md and save it as show-notes.md.",
+    "inputs": ["interview.txt", "bio.md"],
+    "outputs": ["quotes.txt", "show-notes.md"]
+  }
+]
