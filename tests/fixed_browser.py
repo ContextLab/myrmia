@@ -13,7 +13,7 @@ from benchmarks.paired_recovery import rows
 
 
 def inspect(page, report, series, stage):
-    page.goto((report / "index.html").as_uri())
+    page.goto((report / "evidence.html").as_uri())
     assert (
         page.locator(".prompt").text_content()
         == (series / "tram/request.txt").read_bytes().decode()
@@ -195,8 +195,15 @@ def inspect(page, report, series, stage):
         assert (report / (case + ".html")).read_bytes() == (
             ROOT / "plans/stage-1" / (case + ".html")
         ).read_bytes()
+    guides = {
+        f"{case}/walk/{i}"
+        for case in ORDER
+        for i in range(2 + len(rows(load(series / case / "settled.json"), "send")))
+    }
     for href in links:
-        if href.startswith("#"):
+        if href.startswith("index.html#"):
+            assert href.split("#")[1] in guides, href
+        elif href.startswith("#"):
             assert href[1:] in pages, href
         else:
             path, anchor = href.split("#")

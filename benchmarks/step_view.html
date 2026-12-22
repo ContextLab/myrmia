@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Myrmia · Walkthrough</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #182f35;
+        --muted: #52676b;
+        --accent: #006758;
+        --line: #d4dfdc;
+        --paper: #f4f7f5;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      pre {
+        margin: 0;
+      }
+      body {
+        overflow-wrap: anywhere;
+      }
+      nav,
+      main,
+      footer > div {
+        max-width: 1010px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header {
+        background: var(--ink);
+        color: white;
+      }
+      nav,
+      footer > div,
+      .line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      nav {
+        padding-block: 13px;
+      }
+      nav strong {
+        letter-spacing: 0.15em;
+        font-size: 0.9rem;
+      }
+      nav span {
+        color: #bdd8d1;
+      }
+      select {
+        max-width: 100%;
+        font: inherit;
+        font-weight: 550;
+        font-size: 0.92rem;
+        background: white;
+        color: var(--ink);
+        border: 1px solid #bacbc6;
+        border-radius: 7px;
+        padding: 8px;
+      }
+      nav select {
+        color: white;
+        background: var(--ink);
+        border-color: #71918d;
+        margin-left: auto;
+      }
+      main {
+        padding-block: 22px 36px;
+      }
+      main:focus-visible {
+        outline: none;
+      }
+      a,
+      summary {
+        color: var(--accent);
+        font-weight: 610;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      a:hover,
+      summary:hover {
+        text-decoration-thickness: 2px;
+        text-decoration-line: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #d78321;
+        outline-offset: 3px;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .eyebrow {
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        font-size: 0.77rem;
+        font-weight: 750;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 5px;
+        border: none;
+        background: var(--line);
+        accent-color: var(--accent);
+        margin: 12px 0 17px;
+      }
+      progress::-webkit-progress-bar {
+        background: var(--line);
+      }
+      progress::-webkit-progress-value {
+        background: var(--accent);
+      }
+      h1 {
+        font-size: clamp(1.52rem, 4vw, 2rem);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+      h2 {
+        font-size: 1.06rem;
+        line-height: 1.3;
+        margin-bottom: 10px;
+      }
+      .who {
+        margin: 7px 0 0;
+        display: flex;
+        gap: 4px 14px;
+        flex-wrap: wrap;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+        font-size: 0.91rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 16px;
+      }
+      section {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-top: 16px;
+        min-width: 0;
+      }
+      pre {
+        white-space: pre-wrap;
+        font:
+          0.92rem/1.52 ui-monospace,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .request,
+      .outcome,
+      .reply {
+        font: inherit;
+        white-space: pre-wrap;
+      }
+      .request {
+        font-size: 1.15rem;
+      }
+      small {
+        display: block;
+        margin-top: 7px;
+      }
+      .item {
+        margin-top: 9px;
+      }
+      details {
+        margin-top: 9px;
+      }
+      details[open] > summary {
+        margin-bottom: 8px;
+      }
+      details pre {
+        max-height: 55vh;
+        overflow: auto;
+        background: var(--paper);
+        border-radius: 6px;
+        padding: 10px;
+      }
+      details pre + strong {
+        display: block;
+        margin-top: 10px;
+      }
+      .row {
+        border-top: 1px solid #e3eae7;
+        padding: 8px 0;
+        display: grid;
+        grid-template-columns: 176px 1fr;
+        gap: 8px;
+      }
+      .row:last-child {
+        padding-bottom: 0;
+      }
+      .row > strong {
+        font-size: 0.93rem;
+      }
+      .meta {
+        margin-top: 16px;
+        font-size: 0.9rem;
+      }
+      button {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 650;
+        margin-top: 10px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .preview {
+        display: -webkit-box;
+        -webkit-line-clamp: 6;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        border-top: 1px solid var(--line);
+        background: white;
+      }
+      footer > div {
+        justify-content: space-between;
+        padding-block: 12px;
+      }
+      footer a {
+        display: inline-block;
+        padding: 10px 0;
+      }
+      #next {
+        background: var(--accent);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        padding: 11px 18px;
+        text-align: center;
+        max-width: 76%;
+      }
+      #next:hover {
+        background: #014c44;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        width: 100%;
+        flex: 1;
+      }
+      html {
+        scroll-padding-bottom: 110px;
+      }
+      @media (max-width: 710px) {
+        nav,
+        main,
+        footer > div {
+          padding-inline: 15px;
+        }
+        nav span {
+          display: none;
+        }
+        nav select {
+          max-width: 68%;
+        }
+        main {
+          padding-block: 14px 22px;
+        }
+        .grid {
+          display: block;
+        }
+        section {
+          padding: 14px;
+          margin-top: 12px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+        footer > div {
+          flex-wrap: nowrap;
+          font-size: 0.92rem;
+          gap: 6px;
+        }
+        #next {
+          padding: 11px 9px;
+        }
+        .eyebrow {
+          font-size: 0.7rem;
+        }
+        select {
+          font-size: 0.85rem;
+        }
+        progress {
+          margin: 9px 0 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Example">
+        <strong>MYRMIA</strong><span>Recorded walkthrough</span
+        ><select id="example" aria-label="Choose example"></select>
+      </nav>
+    </header>
+    <main tabindex="-1"></main>
+    <footer>
+      <div><a id="previous"></a><a id="next"></a></div>
+    </footer>
+    <script type="application/json" id="guide">
+      @@GUIDE@@
+    </script>
+    <script>
+      "use strict";
+      const cases = JSON.parse(document.getElementById("guide").textContent);
+      const main = document.querySelector("main"),
+        example = document.getElementById("example"),
+        previous = document.getElementById("previous"),
+        next = document.getElementById("next");
+      function add(parent, tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text != null) node.textContent = text;
+        if (cls) node.className = cls;
+        parent.append(node);
+        return node;
+      }
+      const div = (p, cls) => add(p, "div", null, cls);
+      function link(p, text, url) {
+        const a = add(p, "a", text);
+        a.href = url;
+        return a;
+      }
+      function more(p, label) {
+        const d = add(p, "details");
+        add(d, "summary", label);
+        return d;
+      }
+      function panel(p, title) {
+        const c = add(p, "section");
+        add(c, "h2", title);
+        return c;
+      }
+      function row(p, title, text) {
+        const r = div(p, "row");
+        add(r, "strong", title);
+        return add(r, "div", text);
+      }
+      function verbatim(p, text, cls) {
+        const pre = add(p, "pre", text, cls);
+        if (text.length > 380 || text.split("\n").length > 6) {
+          const toggle = add(p, "button");
+          pre.id = cls;
+          toggle.setAttribute("aria-controls", cls);
+          function fold(short) {
+            pre.classList.toggle("preview", short);
+            toggle.setAttribute("aria-expanded", !short);
+            toggle.textContent = short
+              ? "Show full " + (cls === "reply" ? "response" : "result")
+              : "Collapse";
+          }
+          fold(true);
+          toggle.onclick = () => fold(!pre.classList.contains("preview"));
+        }
+      }
+      let k, c, n, last;
+      const target = (i) => "#" + k + "/walk/" + i;
+      const evidence = (path) =>
+        "evidence.html" +
+        (/^(input|output)\//.test(path) ? "?" + k + "=" + n : "") +
+        "#" +
+        k +
+        "/" +
+        path;
+      function historyLinks(p, events) {
+        const d = more(p, "Event log · " + events.length + " records");
+        add(
+          d,
+          "small",
+          "In timestamp order. Includes bookkeeping and any preparation for the next call.",
+        );
+        for (const e of events)
+          link(
+            add(d, "p"),
+            e.index +
+              1 +
+              " · " +
+              e.stream +
+              (e.preparing ? " · Preparing next call" : "") +
+              " · " +
+              e.kind,
+            evidence("step/" + e.index),
+          );
+      }
+      function files(p, step) {
+        const ids = new Set(step?.ranges.map((r) => r[0]));
+        const d = more(
+          p,
+          step
+            ? "Supplied files in prompt · " + ids.size + " of " + c.files.length
+            : "Supplied files · " + c.files.length,
+        );
+        if (!step && c.files.length <= 3) d.open = true;
+        if (step)
+          add(
+            d,
+            "small",
+            "Matched bytes, counting from zero and excluding the end. A listing gives names only. Open a path to inspect the archived file.",
+          );
+        for (const f of c.files) {
+          const entry = div(d, "item");
+          link(entry, f.path, evidence("input/" + f.id));
+          if (!step) {
+            add(entry, "span", " · " + f.size.toLocaleString("en-US") + " bytes");
+            continue;
+          }
+          if (!ids.has(f.id))
+            add(
+              entry,
+              "span",
+              (step.listed.includes(f.id) ? " · Listed only" : " · Not indexed in prompt") +
+                (!step.can_request
+                  ? " · No further requests"
+                  : (f.text || f.view ? " · Text requestable by ID" : " · Binary contents unavailable") +
+                    (!step.listed.includes(f.id) ? " · Name available via list" : "")),
+            );
+          else {
+            if (f.view) add(entry, "small", f.view.kind);
+            for (const [id, start, end, kind, j] of step.ranges)
+              if (id === f.id)
+                add(
+                  entry,
+                  "small",
+                  "Message " + j + " · " + kind + " [" + start + ", " + end + ")",
+                  "range",
+                );
+          }
+        }
+      }
+      function inputs(p, s) {
+        const box = panel(p, "What the model received");
+        const roles = [...new Set(s.messages.map((m) => m.role))];
+        const first = s.messages[0].content;
+        const preview = first.includes("\n# Goal\n")
+          ? first.split("\n# Goal\n")[1].split("\n")[0]
+          : first.split("\n")[0];
+        add(box, "p", preview.length > 155 ? preview.slice(0, 155) + "…" : preview, "muted");
+        if (s.incoming) add(box, "small", s.incoming);
+        const d = more(
+          box,
+          "Exact prompt · " + s.messages.length + " message" + (s.messages.length === 1 ? "" : "s"),
+        );
+        add(
+          d,
+          "small",
+          "In application order. Server formatting and private reasoning are unavailable.",
+        );
+        s.messages.forEach((m, i) => {
+          add(d, "strong", i + 1 + " · " + m.role);
+          add(d, "pre", m.content, "message");
+        });
+        add(box, "small", "Message roles · " + roles.join(" / "));
+        if (s.matches.length) {
+          const m = more(box, "Matching earlier replies · " + s.matches.length);
+          add(m, "small", "Literal or JSON matches alone cannot establish the source.");
+          for (const i of s.matches)
+            link(add(m, "p"), "Step " + i + " · " + c.steps[i - 1].title, target(i));
+        }
+        files(box, s);
+        if (!s.ranges.length)
+          add(
+            box,
+            "small",
+            c.files.length ? "File count only. No file contents in this prompt." : "No attachments.",
+          );
+        else if (c.files.length <= 3)
+          add(box, "small", c.files.map((f) => f.path).join(" · ") + " · full text");
+        else
+          add(
+            box,
+            "small",
+            s.listed.length +
+              " names indexed. Includes notebook source and extracted paper text, without plots.",
+          );
+        for (const [path, id, label, number] of s.drafts || []) {
+          const draft = div(box, "item");
+          add(draft, "span", label + " · ");
+          const a = link(draft, "step " + number + " version", evidence("output/" + id));
+          a.className = "draft";
+          a.title = path;
+          add(draft, "small", "Text matches the saved response.txt.");
+        }
+        const tools = div(box, "item");
+        add(tools, "strong", "Tools offered · ");
+        add(tools, "span", s.tools, "tools");
+      }
+      function change(s) {
+        const box = panel(main, "What changed");
+        const action = row(box, "Myrmia’s action", s.action);
+        if (s.tool) {
+          if (s.overlap) add(action, "small", s.overlap + " bytes were already in the initial sample.");
+          add(more(action, "Exact tool result"), "pre", JSON.stringify(s.tool, null, 2), "tool");
+        } else add(action, "small", "No workspace operation recorded.");
+        row(box, "Shared storage", s.storage);
+        const upcoming = c.steps[n];
+        row(
+          box,
+          "Other nodes",
+          !upcoming
+            ? "No child tasks or further calls."
+            : s.role.kind === "draft"
+              ? "One root task created. No children."
+              : upcoming.role.attempt === s.role.attempt
+                ? "Same root task and attempt continue. No child tasks."
+                : "No children. Next role on the root task · " +
+                  upcoming.role.kind +
+                  (upcoming.matches.includes(n) ? ". Its prompt includes this reply." : "."),
+        );
+        const record = row(box, "Artifacts & records", s.record);
+        if (s.paths.length) {
+          const d = more(record, "Inspect saved records");
+          for (const [path, i] of s.paths) link(add(d, "p"), path, evidence("output/" + i));
+        }
+        const b = s.balance;
+        row(
+          box,
+          "Call budget",
+          n +
+            " of " +
+            c.balance.ceiling +
+            " used overall · " +
+            (b.held || 0) +
+            " reserved · " +
+            b.uncommitted +
+            " uncommitted at dispatch · " +
+            s.service.toFixed(2) +
+            " s service · $0",
+        );
+      }
+      function show() {
+        const parts = location.hash.slice(1).split("/");
+        if (Object.hasOwn(cases, parts[0]) && parts[1] && parts[1] !== "walk") {
+          location.replace("evidence.html" + location.hash);
+          return;
+        }
+        k = Object.hasOwn(cases, parts[0]) ? parts[0] : Object.keys(cases)[0];
+        c = cases[k];
+        example.value = k;
+        last = c.steps.length + 1;
+        n = Number(parts[2]);
+        if (!Number.isInteger(n) || n < 0 || n > last) n = 0;
+        const titles = ["User request", ...c.steps.map((s) => s.title), "Caller result"];
+        main.replaceChildren();
+        const bar = div(main, "line");
+        add(
+          bar,
+          "span",
+          n === 0 ? "Start" : n === last ? "Finish" : "Step " + n + " of " + (last - 1),
+          "eyebrow",
+        );
+        const select = add(bar, "select");
+        select.setAttribute("aria-label", "Jump to step");
+        titles.forEach((label, i) =>
+          select.add(new Option((i && i < last ? i + " · " : "") + label, i)),
+        );
+        select.value = n;
+        select.onchange = () => (location.hash = target(select.value));
+        const progress = add(main, "progress");
+        progress.max = last;
+        progress.value = n;
+        progress.setAttribute("aria-label", "Position in recording");
+        const s = c.steps[n - 1];
+        add(main, "h1", n === 0 ? c.title : n === last ? "What the caller received" : s.title);
+        if (n === 0) {
+          const ask = panel(main, "Original user prompt");
+          add(ask, "pre", c.prompt, "request");
+          if (c.files.length) files(ask);
+          else add(ask, "small", "No files attached.");
+          const box = panel(main, "What Myrmia did first");
+          add(box, "p", c.route);
+          add(box, "small", "Controller · " + c.steps.length + " calls in this recording.");
+          if (!c.steps.length) add(box, "p", "No model was called. No model prompt or reply.");
+          historyLinks(box, c.setup);
+          const end = more(box, "What the caller received");
+          add(end, "strong", c.outcome.type || "Returned text");
+          add(end, "pre", c.outcome.text ?? c.outcome.message);
+        } else if (n === last) {
+          const o = c.outcome;
+          add(main, "p", "Caller · No further model call", "muted");
+          const result = panel(main, o.type || "Returned text");
+          verbatim(result, o.text ?? o.message, "outcome");
+          add(
+            result,
+            "small",
+            o.elapsed.toFixed(2) +
+              " s elapsed · " +
+              c.balance.dispatched +
+              " calls · " +
+              c.balance.uncommitted +
+              " remaining · $" +
+              c.balance.charged,
+          );
+          link(result, "Inspect final records and files", evidence("result"));
+        } else {
+          const who = div(main, "who");
+          add(who, "strong", "Model · " + s.model, "model");
+          add(who, "span", s.role.provider + " · " + s.role.kind + " · " + s.node, "role");
+          const grid = div(main, "grid");
+          inputs(grid, s);
+          const response = panel(grid, "Model response");
+          if (s.reply == null) add(response, "p", "No reply recorded. " + s.identity, "reply");
+          else verbatim(response, s.reply, "reply");
+          change(s);
+          const d = more(main, "Call details & evidence");
+          add(d, "p", "Model identity · " + s.identity);
+          add(d, "pre", JSON.stringify(s.role, null, 2));
+          link(d, "Full exchange, settings and optional notes", evidence("call/" + (n - 1)));
+          historyLinks(d, s.events);
+        }
+        const nav = div(main, "line meta");
+        if (n) link(nav, "Original request", target(0));
+        if (n !== last) link(nav, "Caller result", target(last));
+        link(
+          nav,
+          "Full evidence",
+          evidence(n === 0 ? "request" : n === last ? "result" : "call/" + (n - 1)),
+        );
+        if (!n) link(nav, "Earlier observation", evidence("before"));
+        previous.textContent = n ? "← Back" : "";
+        previous.hidden = !n;
+        if (n) previous.href = target(n - 1);
+        else previous.removeAttribute("href");
+        next.href = target(n === last ? 0 : n + 1);
+        next.textContent =
+          n === last ? "Restart ↺" : (n === 0 ? "Start" : "Next") + " · " + titles[n + 1] + " →";
+        document.title = c.title + " · " + titles[n] + " | Myrmia";
+        main.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+      for (const [key, v] of Object.entries(cases)) example.add(new Option(v.title, key));
+      example.onchange = () => (location.hash = "#" + example.value + "/walk/0");
+      window.addEventListener("hashchange", show);
+      window.addEventListener("keydown", (e) => {
+        if (
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.shiftKey ||
+          e.target.closest("select") ||
+          !window.getSelection().isCollapsed
+        )
+          return;
+        if (e.key === "ArrowRight" && n < last) next.click();
+        if (e.key === "ArrowLeft" && n) previous.click();
+      });
+      show();
+    </script>
+  </body>
+</html>

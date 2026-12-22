@@ -60,6 +60,9 @@
         letter-spacing: 0.09em;
         font-size: 13px;
       }
+      #guide:not([href]) {
+        visibility: hidden;
+      }
       nav a {
         color: #dcfff4;
       }
@@ -321,7 +324,7 @@
     <header>
       <nav>
         <strong>MYRMIA / LOCAL</strong><a id="start">Request</a><a id="end">Result</a
-        ><a id="steps">Steps</a
+        ><a id="steps">Steps</a><a id="guide">Walkthrough</a
         ><label><input id="notes" type="checkbox" autocomplete="off" />Notes</label>
       </nav>
     </header>
@@ -1309,6 +1312,21 @@
         t = c.trace;
         const view = parts[1] || "request",
           n = Number(parts[2]);
+        const originStep = Number(new URLSearchParams(location.search).get(k));
+        const guideStep =
+          ["input", "output"].includes(view) &&
+          Number.isInteger(originStep) &&
+          originStep >= 0 &&
+          originStep <= c.calls.length + 1
+            ? originStep
+            : view === "call"
+              ? n + 1
+              : view === "result"
+                ? c.calls.length + 1
+                : view === "step"
+                  ? c.events.slice(0, n + 1).filter((e) => e.raw.kind === "send").length
+                  : 0;
+        document.getElementById("guide").href = "index.html#" + k + "/walk/" + guideStep;
         body = main;
         main.replaceChildren();
         for (const [id, name] of [

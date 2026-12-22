@@ -13,7 +13,7 @@ from pathlib import Path
 import shutil
 import sys
 
-from . import fixed_pair as pair
+from . import fixed_pair as pair, step_view
 from .fixed_client import inventory
 from .paired_recovery import rows
 from .queued_trial import digest
@@ -214,12 +214,14 @@ def build(series, stage, out):
     cells = {k: cell(series, stage, k, config["cases"][k], complete) for k in pair.ORDER}
     bundle = dict(cells=cells, complete=complete, config=config)
     page = render(bundle)
+    guided = step_view.render({key: step_view.guide(key, cells[key]) for key in ("tram", "figure")})
     out.mkdir(mode=0o700)
     for case in pair.ORDER:
         shutil.copyfile(
             pair.INDEX.parents[1] / "stage-1" / (case + ".html"), out / (case + ".html")
         )
-    (out / "index.html").write_text(page, encoding="utf8")
+    (out / "evidence.html").write_text(page, encoding="utf8")
+    (out / "index.html").write_text(guided, encoding="utf8")
     print({k: (len(c["calls"]), len(c["events"])) for k, c in cells.items()})
     print(out / "index.html", digest((out / "index.html").read_bytes()))
 

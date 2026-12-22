@@ -4,7 +4,15 @@
 
 **Neither task was solved.** The caller received a guide without working code for Figure 8. The tram question raised a verification exception. The observer recovered the same public files and records on restart. These are two previously exposed development cases, with no comparative or general performance claim.
 
-Open the private local walkthrough at `.benchmarks/fixed-client/report/index.html` on the recording machine. Start with **Before** for the first attempt or **After** for this observation. **Calls** shows every application message and public reply. **Steps** includes work before the run, budget decisions, tool results and checks. **Tasks** and **Files** connect sources, versions, reviews and publication. **Notes** adds independent commentary and starts off. **Evidence** includes settings and the original trace. Save the ZIP for original paths, including the hidden file. Keep the report and downloads private. They contain original third-party material, unfiltered input text and local metadata.
+## Follow a run
+
+Open `.benchmarks/fixed-client/report/index.html` on the recording machine. Start with **Four tram rides** for a short example. **Reproduce Figure 8** shows a planner and thirteen consecutive file reads. Each example opens on the verbatim user request. **Start** moves to the first model call. Use **Next**, **Back**, the step selector or the left and right arrow keys. The last step shows exactly what the Python caller received.
+
+Each step identifies the model and role. Open **Exact prompt** for every message in order, including previous replies and tool results. **Supplied files in prompt** separates byte ranges in those messages from file names, requestable text and archived binaries. Tram step 3 links the workspace draft. Review steps link matching current answers and earlier review drafts separately. **Tools offered** describes the instructions in effect. **Model response** preserves the returned text, with a button for longer replies. **What changed** gives the controller action, storage changes, other nodes, drafts, checks, published files and call budget. The count includes planning. The initial planning call in Figure 8 left 15 of the original 16 calls for the run. A text match alone does not establish a handoff.
+
+**Call details & evidence** links to the full exchange and event log. **Full evidence** opens the original detailed viewer, now at `evidence.html`. Use **Walkthrough** to return. Old event and call links still open their detailed records. **Before** in that viewer shows the historical attempt. **Notes** adds optional analysis. The complete ZIP preserves input paths including the hidden file. Keep the report and downloads private. They contain original third-party material, unfiltered input text and local metadata.
+
+The [guide design](step-view.md) covers these two complete recordings. There were no missing replies or child tasks in either recording. Separate scripted interface controls exercise a stop without a call and an attempt without a reply. The fixed-pair builder requires complete receipts and rejects incomplete archives.
 
 ## Figure 8 · 02
 
@@ -63,11 +71,14 @@ With the original local archives, from the repository root, choose a new output 
 
 ```sh
 python -m benchmarks.fixed_report .benchmarks/fixed-client/series .benchmarks/stage0 .benchmarks/fixed-client/replay
+python -m tests.step_browser .benchmarks/fixed-client/replay .benchmarks/fixed-client/series
 python -m tests.fixed_browser .benchmarks/fixed-client/replay .benchmarks/fixed-client/series .benchmarks/stage0
 ```
 
-A public checkout can run `python -m unittest tests.test_fixed_client tests.test_fixed_report` without model access. Scripted controls include an unknown file request, failed review, pre-run stop, one-task success, pause, late settlement and reopening. They do not substitute for live model performance. The static viewer works offline. Live board reconnect and fresh operator usability are separate tests.
+A public checkout can run `python -m unittest tests.test_fixed_client tests.test_fixed_report tests.test_step_view` without model access. Scripted controls include an unknown file request, failed review, pre-run stop, one-task success, pause, late settlement and reopening. They do not substitute for live model performance. The static viewer works offline. Live board reconnect and fresh operator usability are separate tests.
 
-All 201 focused tests passed from the unpacked source distribution, along with 12 independent controls, strict documentation, wheel and source installations, and the existing delivery and verifier browser checks.
+All 205 focused tests passed from the unpacked source distribution, along with 12 independent controls, strict documentation, wheel and source installations, and the existing delivery and verifier browser checks.
 
-The private Chromium check covered 281 views, 288 distinct targets and 62 downloads per width at 390 and 1,280 pixels. It checked all 201 new events, the 17 original run events, 20 exchanges, tool returns, source and publication bytes, prior-draft and checker links, keyboard traversal, deep links and restart data. Earlier HTML files are copied exactly and historical anchors checked. The report discloses missing records and never runs generated code.
+The guided browser check followed the start, all calls, the first caller result and restart in both cases at 390 and 1,280 pixels. It matched the original messages and replies, verified the displayed ranges against source bytes and messages, covered 201 event links and eight saved paths, and tested keyboard, history and evidence returns. The new landing page is under 500 KiB. The detailed offline evidence stays alongside it.
+
+The detailed Chromium check covered 281 views, 312 distinct targets and 62 downloads per width at 390 and 1,280 pixels. It checked all 201 new events, the 17 original run events, 20 exchanges, tool returns, source and publication bytes, prior-draft and checker links, keyboard traversal, deep links and restart data. Earlier HTML files are copied exactly and historical anchors checked. The report discloses missing records and never runs generated code.
