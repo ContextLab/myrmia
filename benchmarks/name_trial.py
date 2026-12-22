@@ -258,7 +258,7 @@ def frozen_input(out, record):
     return record
 
 
-def observe(out, name, body, deadline, *, verifier=False, frozen=None):
+def observe(out, name, body, deadline, *, verifier=False, frozen=None, validator=check):
     before = snapshot(out, name + " before", verifier)
     encoded = service.encoded(body)
     with (out / (name + ".request")).open("xb") as f:
@@ -290,7 +290,7 @@ def observe(out, name, body, deadline, *, verifier=False, frozen=None):
         if verifier:
             trial.save(out / (name + "-duration.json"), dict(elapsed=elapsed))
     raw = (out / (name + ".raw")).read_bytes()
-    result = check(raw, body, verifier=verifier)
+    result = validator(raw, body, verifier=verifier)
     require(r == json.loads(raw) and service.encoded(body) == encoded, "Changed exchange")
     after = snapshot(out, name + " after", verifier)
     trial.save(
@@ -306,7 +306,7 @@ def observe(out, name, body, deadline, *, verifier=False, frozen=None):
     )
 
 
-def run(out, *, register=None, verifier=False, seconds=1800):
+def run(out, *, register=None, verifier=False, seconds=1800, validator=check):
     register = register or registration
     start = time.monotonic()
     deadline = start + seconds
@@ -326,7 +326,15 @@ def run(out, *, register=None, verifier=False, seconds=1800):
                     require(seconds == record["seconds"], "Changed deadline")
                     extra["frozen"] = record
                 for name in record["order"]:
-                    observe(out, name, record["calls"][name], deadline, verifier=verifier, **extra)
+                    observe(
+                        out,
+                        name,
+                        record["calls"][name],
+                        deadline,
+                        verifier=verifier,
+                        validator=validator,
+                        **extra,
+                    )
                     finished.append(name)
                     print(name, round(time.monotonic() - start, 2), flush=True)
                 name = "postflight"
@@ -350,7 +358,7 @@ def run(out, *, register=None, verifier=False, seconds=1800):
             raise
 
 
-def verified(out, *, register=None, verifier=False):
+def verified(out, *, register=None, verifier=False, validator=check, include_elapsed=False):
     """Require the complete frozen batch, including postflight, before any verdict."""
     require(
         not (out / "stop.json").exists() and (out / "complete.json").is_file(),
@@ -419,9 +427,9 @@ def verified(out, *, register=None, verifier=False):
                 load(out / (name + "-duration.json")) == dict(elapsed=record["elapsed"]),
                 "Duration changed",
             )
-        reply = check(raw, body, verifier=verifier)
+        reply = validator(raw, body, verifier=verifier)
         require(reply.items() <= record.items(), "Reply mismatch")
-        replies[name] = reply
+        replies[name] = dict(reply, elapsed=record["elapsed"]) if include_elapsed else reply
     return frozen, replies
 
 
