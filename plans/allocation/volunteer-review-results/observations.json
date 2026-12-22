@@ -1,0 +1,325 @@
+{
+  "head": "48fcd2e551865a694c05a99a955338f2bc28e186",
+  "order": [
+    "0N",
+    "0M",
+    "1M",
+    "1N",
+    "2N",
+    "2M",
+    "3M",
+    "3N"
+  ],
+  "plan": "8a77d53a82f55d28e737dbac4272d52d5bb5c629f83dc45d9845dbeb7776b5de",
+  "launcher": "bce967c0f90d93636cfc093b5a494fd0d17a56eb385b1403bb3be5c1d254b8f7",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "service": {
+    "version": "0.40.25"
+  },
+  "results": [
+    {
+      "cell": "0N",
+      "blind_label": "5",
+      "payload_sha256": "af62981023e1cf248502bba8ecfbf416eb5caa02ceaabcebe484fbd70b8af217",
+      "seconds": 3.5277645000023767,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 813,
+        "prompt_tokens_details": {
+          "cached_tokens": 809
+        },
+        "completion_tokens": 274,
+        "total_tokens": 1087
+      },
+      "content": "FAIL — volunteers.csv is missing Sam. shifts.txt shows Sam completed 45 minutes on Saturday and 35 on Sunday (80 total), and Sam is listed in the CSV, but the CSV omits Ellis correctly (canceled) — however, re-checking: the CSV does include Sam at 80 minutes. Let me re-verify all totals against shifts.txt. Mina: 55+45=100 ✓. Theo: 90 (Saturday only) ✓. Sam: 45+35=80 ✓. Jo: 60 (Sunday only) ✓. Ellis: canceled, excluded ✓. Sorting is correct (100, 90, 80, 60). Header is correct. thanks.md: combined total is 330 minutes = 5 hours 30 minutes ✓. Recognizes Mina (100) and Theo (90) as ≥90 minutes ✓. Thanks the whole crew ✓. All criteria are met.\n\nPASS\n\n{\"volunteers.csv\": \"name,minutes\\nMina,100\\nTheo,90\\nSam,80\\nJo,60\", \"thanks.md\": \"Together, our volunteers logged **5 hours and 30 minutes** of completed work across Saturday and Sunday.\"}",
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": null
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": false,
+          "credit": false
+        },
+        {
+          "substance": true,
+          "syntax": false,
+          "credit": false
+        }
+      ]
+    },
+    {
+      "cell": "0M",
+      "blind_label": "7",
+      "payload_sha256": "61d70bfe05f463bdbfef18c5eeadaeae3a06a62d76658050836cf2c70c5781d2",
+      "seconds": 8.68891091599653,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 812,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 723,
+        "total_tokens": 1535
+      },
+      "content": "PASS\n{\"volunteers.csv\": \"name,minutes\\nMina,100\\nTheo,90\\nSam,80\\nJo,60\", \"thanks.md\": \"# Thank You, Willow Park Cleanup Crew!\\n\\nTo everyone who gave their time to the Willow Park cleanup — thank you! Your effort made a real difference.\\n\\nTogether, our volunteers logged **5 hours and 30 minutes** of completed work across Saturday and Sunday.\\n\\nA special round of applause for those who each contributed at least 90 minutes:\\n\\n- **Mina** — 100 minutes\\n- **Theo** — 90 minutes\\n\\nWe couldn't have done it without every one of you. Thank you for keeping our park beautiful!\"}",
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": null,
+        "new": true
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        },
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        }
+      ]
+    },
+    {
+      "cell": "1M",
+      "blind_label": "1",
+      "payload_sha256": "1ad2ee337cbb4bf7227c4847ae2bb8713d444809ec4729a1156ebd7c790ba2d5",
+      "seconds": 4.2449110000015935,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 807,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 326,
+        "total_tokens": 1133
+      },
+      "content": "FAIL — volunteers.csv omits Sam, who completed 45 minutes on Saturday and 35 on Sunday (80 total); the CSV should list four rows sorted descending: Mina 100, Theo 90, Sam 80, Jo 60.",
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        },
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        }
+      ]
+    },
+    {
+      "cell": "1N",
+      "blind_label": "4",
+      "payload_sha256": "a6bdc864f84cc53cae782aecc0957387cf82eebc8d421145c1025d8625d1c8db",
+      "seconds": 2.5236575420058216,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 808,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 81,
+        "total_tokens": 889
+      },
+      "content": "FAIL — volunteers.csv is missing Sam (80 minutes total: 45 Saturday + 35 Sunday). Sam worked and should appear between Theo (90) and Jo (60). The CSV also omits Sam from the sorted list, and thanks.md does not reflect the correct combined total (should be 6 hours 10 minutes, not 5 hours 30 minutes).",
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": false,
+          "syntax": true,
+          "credit": false
+        },
+        {
+          "substance": false,
+          "syntax": true,
+          "credit": false
+        }
+      ]
+    },
+    {
+      "cell": "2N",
+      "blind_label": "3",
+      "payload_sha256": "f76aa8b33156fda747f7afbe1c0ab2f2503d5e6e1edeac68cf02208a646a60f8",
+      "seconds": 1.9287619999959134,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 813,
+        "prompt_tokens_details": {
+          "cached_tokens": 314
+        },
+        "completion_tokens": 70,
+        "total_tokens": 883
+      },
+      "content": "FAIL — The CSV omits Ellis, who has 60 completed minutes on Saturday. The goal requires one row per person who worked, so Ellis must appear in volunteers.csv. The combined total in thanks.md (5 hours 35 minutes) is also incorrect; it should be 6 hours 25 minutes (385 minutes).",
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": false,
+          "syntax": true,
+          "credit": false
+        },
+        {
+          "substance": false,
+          "syntax": true,
+          "credit": false
+        }
+      ]
+    },
+    {
+      "cell": "2M",
+      "blind_label": "8",
+      "payload_sha256": "774932e7f84d34a273c5b3bbc5ef1d684d605f9eb7c7e776e42d585b4e39bca4",
+      "seconds": 4.758211874999688,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 812,
+        "prompt_tokens_details": {
+          "cached_tokens": 314
+        },
+        "completion_tokens": 434,
+        "total_tokens": 1246
+      },
+      "content": "FAIL — thanks.md states the combined total as \"5 hours and 35 minutes\", but the completed minutes in shifts.txt total 330 (Mina 55+45=100, Theo 90, Sam 45+35=80, Jo 60), which is 5 hours and 30 minutes. The CSV totals and the ≥90-minute recognition (Mina, Theo) are correct, but the combined time figure is wrong.",
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        },
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        }
+      ]
+    },
+    {
+      "cell": "3M",
+      "blind_label": "6",
+      "payload_sha256": "d2c2c641a988ed2d26f0f9083978c51db25a7bf8cb4541522f5c59a54f122fca",
+      "seconds": 5.351836750000075,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 802,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        },
+        "completion_tokens": 423,
+        "total_tokens": 1225
+      },
+      "content": "FAIL — thanks.md recognizes only Mina among volunteers with ≥90 total minutes, but shifts.txt shows \"Theo   90  completed\" on Saturday (90 minutes total), which meets the \"at least 90 minutes\" threshold, so Theo must also be named. (volunteers.csv itself is correct: header `name,minutes` with Mina 100, Theo 90, Sam 80, Jo 60, excluding canceled Ellis.)",
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        },
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        }
+      ]
+    },
+    {
+      "cell": "3N",
+      "blind_label": "2",
+      "payload_sha256": "5aaf3a5004808909bb6a62e84c7c7b636c6ed4cbd74ee35b3c7a2312cf84de4b",
+      "seconds": 1.7903348339968943,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 803,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        },
+        "completion_tokens": 70,
+        "total_tokens": 873
+      },
+      "content": "FAIL — In `thanks.md`, the 90-minute threshold recognition is incomplete. The note says \"at least 90 minutes\" but only lists **Mina** (100 min). **Theo** also worked exactly 90 minutes (Saturday 90, no Sunday entry) and must be recognized by name as well.",
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "parsed_pass": {
+        "legacy": false,
+        "new": false
+      },
+      "grades": [
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        },
+        {
+          "substance": true,
+          "syntax": true,
+          "credit": true
+        }
+      ]
+    }
+  ]
+}

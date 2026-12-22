@@ -2,7 +2,7 @@
 
 [Volunteer delivery](allocation/second-queued-results/README.md) also failed with two correct candidates. See [all six calls](allocation/second-queued-results/walkthrough.html). The checker overlooked an existing row. The writer also encountered a failed read and an empty directory listing despite full inline data.
 
-[Two prompts](allocation/group-review-results/README.md) each scored 0/4. New grouped checks accept line breaks after a verdict and bind the grammar at dispatch. Earlier charged reviews keep their old rules. The [reasoning comparison](allocation/effort-review-results/README.md) scored 4/4 at medium and 0/4 at none on one bakery case. Keep defaults pending [independent replication](allocation/effort-replication.md) and allocation checks.
+[Two prompts](allocation/group-review-results/README.md) each scored 0/4. New grouped checks accept line breaks after a verdict and bind the grammar at dispatch. Earlier charged reviews keep their old rules. The [reasoning comparison](allocation/effort-review-results/README.md) scored 4/4 at medium and 0/4 at none on one bakery case. The [volunteer comparison](allocation/volunteer-review-results/README.md) scored 4/4 at medium and 1/4 at none. This qualifies medium for allocation planning. Both comparisons bypassed the product adapter.
 
 The [bakery trial](allocation/queued-trial-results/README.md) delivered neither CSV. Both saved candidates were correct. The reviewer counted superseded orders and the parser misread its rejection. The [walkthrough](allocation/queued-trial-results/walkthrough.html) preserves all four calls. Stage 1 remains open.
 
