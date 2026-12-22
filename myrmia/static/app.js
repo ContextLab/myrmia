@@ -533,7 +533,24 @@ function traceLink(form, key) {
       for (const question of trace.pending || []) {
         const row = document.createElement("section");
         const label = document.createElement("label");
-        label.textContent = question.question;
+        const permission = question.decision_kind === "permission";
+        const change = question.decision_kind === "change";
+        const heading = document.createElement("h4");
+        const scope = document.createElement("p");
+        const kind = permission ? "Permission" : change ? "Changed brief" : "Clarification";
+        heading.textContent = kind + " · version " + question.version + " · " + question.task;
+        scope.style.whiteSpace = label.style.whiteSpace = "pre-wrap";
+        scope.textContent = "Task scope · " + question.scope;
+        row.append(heading, scope);
+        row.style.overflowWrap = "anywhere";
+        label.textContent = "Model question · " + question.question;
+        const hint = document.createElement("p");
+        hint.textContent = permission
+          ? "Approve only this step within current limits. Enter an audit reason. It stays local."
+          : change
+            ? "Enter revised instructions for this assignment. Different files or outputs need a new request."
+            : "Enter your answer. A denial stops the run.";
+        label.append(hint);
         const reply = document.createElement("textarea");
         reply.maxLength = 3000;
         label.append(reply);
@@ -545,6 +562,8 @@ function traceLink(form, key) {
           button.type = "button";
           button.textContent = deny
             ? "Deny and stop"
+            : permission ? "Approve this step"
+            : change ? "Apply revised brief"
             : "Answer within remaining limits";
           button.onclick = async () => {
             button.disabled = true;
@@ -553,6 +572,7 @@ function traceLink(form, key) {
                 run_id: trace.run_id,
                 question: question.id,
                 reply: reply.value,
+                decision: deny ? null : permission ? "approve" : change ? "revise" : null,
                 deny,
               });
               await panel.ontoggle();

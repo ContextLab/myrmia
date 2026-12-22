@@ -55,6 +55,19 @@ For `ask` and linked reviewed jobs, use `myrmia results RUN_ID` to see the curre
 
 `submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. On linked runs, the CLI and board both check root guidance against the requested output. If a revision and its checks cannot fit, Myrmia leaves the publication in place. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.
 
+## Answer a stopped run
+
+Read the question printed by `myrmia wait RUN_ID` or reopen it with `myrmia trace RUN_ID`. Check the task scope and version. Replace both IDs in **one** of the following commands, then run `myrmia wait RUN_ID` after a positive reply.
+
+```sh
+myrmia respond RUN_ID QUESTION_ID 'Use the fiscal year ending June 30.'
+myrmia respond RUN_ID QUESTION_ID 'Monthly totals are fine.' --approve
+myrmia respond RUN_ID QUESTION_ID 'Summarize by month.' --revise
+myrmia respond RUN_ID QUESTION_ID 'Keep the rows separate.' --deny
+```
+
+Approval reasons stay in the local trace. A revised brief goes to the worker. Declining ends the run. Responding grants no more calls or time. If the allowance expired, use a separate [extension](#command-reference) without a note, then answer the same ID. See [decision rules](prompt.md#when-a-worker-asks-you).
+
 ## Command reference
 
 Use `myrmia resume RUN_ID --additional-calls 4 --deadline 2m --preview` for a read-only projection. This prints both ceilings and the estimated expiry for a linked run. It does not evaluate revision instructions, recover interrupted work or reserve the limits. The controller rechecks eligibility and unfinished calls when you apply. Omit `--preview` only when ready to grant the allowance. For unlimited calls use `--unlimited` in place of `--additional-calls N`. Use `--untimed` in place of `--deadline DURATION` to remove the deadline. The [Python example](python.md#preview-a-continuation) explains the arithmetic.
@@ -65,7 +78,7 @@ Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcomma
 | --- | --- |
 | `ask PROMPT --queue` | Plan and print a Run ID. Use `wait RUN_ID` to drive just this run under the same limits. |
 | `trace [ID]` | List submissions or print a private trace including pending questions, saved versions, calls and checks. |
-| `respond RUN_ID QUESTION_ID REPLY` | Record an interactive reply. Use `--deny` to decline. Use `wait` again after answering. |
+| `respond RUN_ID QUESTION_ID REPLY` | Answer a clarification. Add `--approve` for permission, `--revise` for a changed brief or `--deny` to decline. Use `wait` again after answering. |
 | `resume RUN_ID --additional-calls N --deadline DURATION` | Replace unused calls and set a deadline from confirmation. Use `--preview` to inspect without continuing. Pending questions stay open. For a changed request use `--note TEXT` on a stopped run without a pending question. Cloud work requires `--allow-cloud`. |
 | `serve` | `--host` accepts localhost or 127.0.0.1. `--port` defaults to 8377. |
 | `demo [feedback]` | Rank customer issues. Uses offline Python workers and an 18-call limit. Specify `--max-calls` to change it. `--workers auto` tries local models first. |

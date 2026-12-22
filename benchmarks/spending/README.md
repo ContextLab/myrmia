@@ -51,12 +51,14 @@ Check `complete.json` or `stop.json`, the raw wire records and `server.log`. A p
 
 For the historical protocol use revision `e5b2a02` and its original captures together. For fresh offline runs use the current revision throughout. The [new Client measurements](../../plans/allocation/role-errors-client.json) include the writer correction. The guarded and unguarded controls still compare all Direct fields with the [original baseline](../../plans/allocation/scripted-access-results.json). See [the differences](../../plans/allocation/role-errors.md). Do not combine historical captures and current code or infer parity from these controls.
 
+In the current protocol a mixed question and source read stops without executing either action. Use `--legacy` only for the fixed project history comparison below. The output records which grammar ran.
+
 From the repository root, run the observation and guard controls in a new directory. The prompts, replies, traces and source views stay local. This simulation replaces HTTP and the Client transport slot, uses no hosted model and cannot authorize a scored benchmark.
 
 ```sh
 mkdir -p .benchmarks
 python3 -m unittest tests.test_scripted_access tests.test_paper_transport
-python3 -m benchmarks.spending.scripted_access .benchmarks/access-check
+python3 -m benchmarks.spending.scripted_access .benchmarks/access-current
 ```
 
 [Why the comparison stopped](../../plans/allocation/scripted-access-results.md) explains the generation settings, recorded messages and remaining checks. A refused generation remains in the proposed requests with a stop reason. Inspect the separate simulated sends for what actually went through. Never reuse a directory or count a replay as an independent attempt.
@@ -66,6 +68,7 @@ python3 -m benchmarks.spending.scripted_access .benchmarks/access-check
 Use the same isolated observer, pinned server and model as the two transport probes. The original measurement uses the archived corrected spacing run. To reproduce it, start with a fresh scripted access archive at the reviewed revision. Keep both directories private. The first argument after the action is the scripted archive and the second is a new local measurement directory.
 
 ```sh
+python3 -m benchmarks.spending.scripted_access .benchmarks/access-check --legacy
 .benchmarks/observer/bin/python -m unittest tests.test_project_fit
 .benchmarks/observer/bin/python -m benchmarks.spending.project_fit freeze .benchmarks/access-check .benchmarks/fit
 .benchmarks/observer/bin/python -m benchmarks.spending.project_fit run .benchmarks/access-check .benchmarks/fit

@@ -106,7 +106,7 @@ def inputs(archive, folder, freeze):
                 path = folder / (key + ".json")
                 if freeze:
                     data = (
-                        sim.autonomous(commands, False)
+                        sim.historical(commands, False)
                         if name == "client"
                         else sim.direct(
                             commands, full if name == "direct-full" else short, sample, False

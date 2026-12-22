@@ -48,6 +48,7 @@ class Stops(unittest.TestCase):
         self.sends = [e["data"]["payload"] for e in self.trace["events"] if e["kind"] == "send"]
         return run
 
+    @patch("myrmia.decisions.VERSION", 0)  # Replay the original question grammar.
     def test_aprons(self):
         source = Path(__file__).resolve().parents[1] / "plans/allocation/fourth-queued-results"
         record = json.loads(

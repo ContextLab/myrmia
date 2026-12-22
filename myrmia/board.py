@@ -820,7 +820,15 @@ def change(controller, path, body):
             raise ValueError("Unknown submission")
         return item.trace()
     if path == "/api/respond":
-        controller.respond(body["run_id"], body["question"], body["reply"], body.get("deny", False))
+        if set(body) - {"run_id", "question", "reply", "deny", "decision"}:
+            raise ValueError("Unexpected response fields")
+        controller.respond(
+            body["run_id"],
+            body["question"],
+            body["reply"],
+            body.get("deny", False),
+            body.get("decision"),
+        )
         return {"saved": True}
     if path == "/api/preview-resume":
         from .continuation import preview
@@ -1294,7 +1302,12 @@ class Handler(BaseHTTPRequestHandler):
                 96_000_000 if self.path in ("/api/submit", "/api/draft") else 32_000_000
             ):
                 raise ValueError("Use a JSON request under 32 MB")
-            body = json.loads(self.rfile.read(length))
+            from .decisions import unique_fields
+
+            body = json.loads(
+                self.rfile.read(length),
+                object_pairs_hook=unique_fields if self.path == "/api/respond" else None,
+            )
             if not isinstance(body, dict):
                 raise ValueError("Expected an object")
             if self.path.startswith("/api/complete/"):

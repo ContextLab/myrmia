@@ -1,6 +1,7 @@
 """No live server or benchmark data required."""
 
 from pathlib import Path
+import json
 import tempfile
 import time
 import unittest
@@ -12,7 +13,7 @@ from myrmia import admission
 class ScriptedAccess(unittest.TestCase):
     def test_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
-            summary = control.run(Path(tmp) / "trial")
+            summary = control.run(Path(tmp) / "trial", legacy=True)
             paths = summary["paths"]
             self.assertTrue(summary["simulated"])
             self.assertTrue(all(paths["client-observe"]["next_result_visible"]))
@@ -36,6 +37,24 @@ class ScriptedAccess(unittest.TestCase):
             self.assertFalse(paths["client-observe"]["correction_visible"][6])
             self.assertFalse(paths["direct-full-guard"]["correction_visible"][-1])
             self.assertTrue(paths["direct-short-guard"]["correction_visible"][-1])
+
+    def test_current_decision_access(self):
+        # Keep measuring the same 4096-window fixture on the current grammar.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "current"
+            summary = control.run(path)
+            self.assertEqual(summary["decision_protocol"], "current")
+            case = json.loads((path / "client-guard.json").read_text())
+        writer = control.view(case["sent"][1])[1]
+        self.assertEqual(writer["samples"][0]["text"], control.LOG[:618])
+        self.assertFalse(case["trace"]["balance"]["discrepancies"])
+        self.assertEqual(len(control.results(case)), len(control.TOOLS))
+        self.assertFalse(control.inspect(case, True)["stops"])
+        self.assertIn("Required source ranges", case["result"]["detail"])
+        mixed = control.autonomous(['MYRMIA {"question":"Which log?","read":0}'], False)
+        self.assertFalse(control.results(mixed))
+        self.assertFalse(mixed["trace"]["pending"])
+        self.assertIn("Invalid or mixed decision", mixed["result"]["detail"])
 
     def test_wire_changed(self):
         with self.assertRaisesRegex(ValueError, "Payload changed"):

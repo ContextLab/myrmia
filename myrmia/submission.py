@@ -18,6 +18,7 @@ from . import (
     answer_checks,
     shared_pool,
     communication,
+    decisions,
 )
 
 current = ContextVar("submission", default=None)
@@ -105,6 +106,7 @@ def recover(store):
 def intake(store, origin, goal, **options):
     started = time.monotonic()
     sid = "sub-" + uuid.uuid4().hex
+    options["decision_version"] = decisions.VERSION
     request = dict(origin=origin, goal=goal, options=options)
     with store.atomic():
         store._conn.execute(
@@ -801,14 +803,21 @@ class Submission:
         ):
             req.meta["clarify"] = True
         rid = self.row["run_id"]
+        quoted = ""
         if rid and not planning:
-            notes = [n["note"] for n in applicable_notes()]
-            if notes:
-                revisions = "\n".join(n for n in notes if n not in req.prompt)
-                if revisions:
-                    req.prompt = (
-                        "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
-                    )
+            rows = applicable_notes()
+            notes = [n["note"] for n in rows]
+            quoted, linked = decisions.context(self, tid, owner, rows)
+            # A candidate or question can itself contain the user's answer.
+            # Never infer that guidance was delivered from such a match.
+            revisions = "\n".join(
+                f"User revision {n['revision']}: {n['note']}" if n["id"] in linked else n["note"]
+                for n in rows
+                if n["id"] not in req.meta.get("embedded_guidance", ())
+                and (n["id"] in linked or n["note"] not in req.prompt)
+            )
+            if revisions:
+                req.prompt = "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
         if (
             not planning
             and tid == owner
@@ -839,7 +848,11 @@ class Submission:
                 if raw not in req.prompt and raw.strip():
                     req.prompt = req.prompt.replace(marker + raw.strip(), marker + raw, 1)
             for label, text in fields:
-                if text and text not in req.prompt and text not in [v for _, v in parent]:
+                if (
+                    text
+                    and (quoted or text not in req.prompt)
+                    and text not in [v for _, v in parent]
+                ):
                     parent.append((label, text))
             if parent:
                 req.prompt = (
@@ -847,6 +860,10 @@ class Submission:
                     + "\n\n"
                     + req.prompt
                 )
+        # A model question may repeat the goal, rubric or source verbatim.
+        # Only the unquoted task prompt can establish their presence.
+        task_prompt = req.prompt
+        req.prompt = quoted + req.prompt
         from .documents import active_window
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
@@ -866,7 +883,9 @@ class Submission:
                 rules = answer_checks.contract(self, task)
                 req.meta["independent_text"] = "delivery" in rules
                 self.event("answer_checks", role=role, **rules)
-                req.prompt += answer_checks.instruction(rules)
+                instructions = answer_checks.instruction(rules)
+                req.meta["question_tail"] = instructions
+                req.prompt += instructions
         goal = self.request["goal"]
         options = self.request["options"]
         size = req.meta.get("document_window")
@@ -987,7 +1006,7 @@ class Submission:
             if not self.last_planning_turn() and context:
                 req.system += "\nBefore the final JSON plan you may share a note. " + context
             context = ""
-        if not document and goal not in req.prompt:
+        if not document and goal not in task_prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
         source_allowed = True
@@ -1008,7 +1027,7 @@ class Submission:
             and not planning
             and not budget
             and req.meta.get("section")
-            and passage in req.prompt
+            and passage in task_prompt
         ):
             if options.get("communication_version") in (4, 5, 6, 7, communication.VERSION):
                 from . import record_links
@@ -1254,13 +1273,35 @@ class Submission:
             last = "\nRecent tentative note: " + project.compact(scratch[-1]["data"])
             if len((context + last).encode()) < room:
                 context += last
+        # Never crowd a previously fitting request out of a small window.
+        if req.meta.get("clarify") and options.get("decision_version") == 1:
+            cost = len(decisions.HINT.encode())
+            req.meta["decisions"] = True
+            # Pack original evidence and scratch notes first. Keep room
+            # for framing and a reply. The adapter checks the actual payload.
+            used = len((req.prompt + req.system + context + feedback).encode()) + tools
+            # Replace only the generated tail. A file writer must preserve room
+            # for a full read, native writes and the final acknowledgement.
+            tail = req.meta.get("question_tail")
+            if req.meta.get("write_required") and tail and req.prompt.endswith(tail):
+                req.prompt = req.prompt.removesuffix(tail) + decisions.WRITE_HINT
+            elif size - used >= cost + 1024:
+                if tail and req.prompt.endswith(tail):
+                    updated = tail.replace(
+                        'MYRMIA {"question":"one precise question"}',
+                        "the matching decision command",
+                    )
+                    req.prompt = req.prompt.removesuffix(tail) + updated
+                req.prompt = decisions.HINT + req.prompt
+            else:
+                self.event("decision_hint_omitted", role=role, reason="context")
         if self.files and not document:
             req.meta["compact_prompt"] = (
                 req.prompt
                 + "\n\n"
                 + guide.SHORT
                 + metadata
-                + ("\nOriginal brief (context only): " + goal if goal not in req.prompt else "")
+                + ("\nOriginal brief (context only): " + goal if goal not in task_prompt else "")
             )
         if (
             self.files

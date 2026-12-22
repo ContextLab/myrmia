@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
-from .. import diagnostics, file_sets, ollama_review
+from .. import decisions, diagnostics, file_sets, ollama_review
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -705,6 +705,7 @@ class OpenAICompatWorker(Worker):
         base_evidence = evidence_tokens
         output_key = "max_completion_tokens" if self.provider == "openai" else "max_tokens"
         wrote_file = False
+        attempted_write = False
         ack_fit = {}
         rounds = 0
         calls = 0
@@ -1433,6 +1434,21 @@ class OpenAICompatWorker(Worker):
             page_limit = max_rounds + int(required_write and wrote_file)
             tool_calls = msg.get("tool_calls")
             awaiting_ack = wrote_file and request.meta.get("file_set")
+            try:
+                question = decisions.parse(msg, finish, request.meta, attempted_write)
+            except ValueError as exc:
+                return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
+            if question:
+                return WorkerResult(
+                    ok=False,
+                    error="Decision required: " + question["question"],
+                    meta=dict(
+                        retryable=False,
+                        question=question["question"],
+                        call=cid,
+                        decision_kind=question.get("kind", "clarification"),
+                    ),
+                )
             if awaiting_ack and tool_calls:
                 return WorkerResult(
                     ok=False,
@@ -1448,26 +1464,6 @@ class OpenAICompatWorker(Worker):
                         if record:
                             record("draft_prefix", call=cid, removed="MYRMIA")
                         content = draft_text
-                if (
-                    request.meta.get("clarify")
-                    and finish == "stop"
-                    and re.match(r"MYRMIA\s+", content.strip())
-                ):
-                    try:
-                        obj = json.loads(content.strip()[7:], object_pairs_hook=file_sets.unique)
-                    except (ValueError, RecursionError):
-                        obj = None
-                    if (
-                        isinstance(obj, dict)
-                        and set(obj) == {"question"}
-                        and isinstance(obj["question"], str)
-                        and 0 < len(obj["question"].strip()) <= 1000
-                    ):
-                        return WorkerResult(
-                            ok=False,
-                            error="Decision required: " + obj["question"],
-                            meta={"retryable": False, "question": obj["question"], "call": cid},
-                        )
                 if awaiting_ack and re.match(r"^(?:MYRMIA|LOOKUP)\b", content.strip()):
                     return WorkerResult(
                         ok=False,
@@ -1872,6 +1868,7 @@ class OpenAICompatWorker(Worker):
                         error="Stopped before workspace operation",
                         meta={"retryable": False},
                     )
+                attempted_write |= tc["function"]["name"] == "write_file"
                 result = self._exec_tool(tc, request)
                 if not isinstance(result, _ToolError):
                     failed_operations = 0

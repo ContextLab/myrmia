@@ -279,9 +279,18 @@ class Run:
             self._client._store.state_dir, self.id, relative, store=self._client._store
         )
 
-    def respond(self, question: str, reply: str, *, deny: bool = False) -> Run:
-        """Answer a pending question by ID. No extra calls, time or permissions."""
-        self._client._change("respond", run_id=self.id, question=question, reply=reply, deny=deny)
+    def respond(
+        self, question: str, reply: str, *, deny: bool = False, decision: str | None = None
+    ) -> Run:
+        """Answer a question or explicitly approve or revise without renewing limits.
+
+        For permission use decision="approve". The reply is a local audit reason.
+        For change use decision="revise" and supply the replacement instructions.
+        For clarification omit decision. Use deny=True alone to stop any of these.
+        """
+        self._client._change(
+            "respond", run_id=self.id, question=question, reply=reply, deny=deny, decision=decision
+        )
         return self
 
     def guide(self, note: str, task: str | None = None) -> int:

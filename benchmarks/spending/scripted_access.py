@@ -328,9 +328,16 @@ def inspect(run, strict):
     )
 
 
-def run(folder):
+@patch("myrmia.decisions.VERSION", 0)
+def historical(ops, strict):
+    """Replay the pre-decision grammar used by the fixed project-fit archive."""
+    return autonomous(ops, strict)
+
+
+def run(folder, *, legacy=False):
+    client = historical if legacy else autonomous
     folder.mkdir(mode=0o700)
-    observation = autonomous(TOOLS, False)
+    observation = client(TOOLS, False)
     short, sample = view(observation["sent"][0])
     full, writer = view(observation["sent"][1])
     require(short == project.SHORT and full == project.HELP, "Tool visibility changed")
@@ -357,6 +364,7 @@ def run(folder):
         )
     summary = dict(
         simulated=True,
+        decision_protocol="legacy" if legacy else "current",
         planner=sample["samples"][0]["next"],
         writer=writer["samples"][0]["next"],
         paths={},
@@ -365,7 +373,7 @@ def run(folder):
         for name, help_text in [("client", None), ("direct-short", short), ("direct-full", full)]:
             key = name + ("-guard" if strict else "-observe")
             if help_text is None:
-                data = autonomous(TOOLS, True) if strict else observation
+                data = client(TOOLS, True) if strict else observation
             else:
                 data = direct(TOOLS, help_text, sample, strict)
             save(folder / f"{key}.json", data)
@@ -377,9 +385,7 @@ def run(folder):
     for name, help_text in [("client", None), ("direct-short", short), ("direct-full", full)]:
         key = name + "-spaced-guard"
         data = (
-            autonomous(spaced, True)
-            if help_text is None
-            else direct(spaced, help_text, sample, True)
+            client(spaced, True) if help_text is None else direct(spaced, help_text, sample, True)
         )
         save(folder / f"{key}.json", data)
         actual = results(data) if help_text is None else data["tools"]
@@ -396,7 +402,7 @@ def run(folder):
         "mixed": ['MYRMIA {"question":"Which log?","read":0}'],
         "unknown": ['MYRMIA {"operation":"list"}'],
     }.items():
-        a = autonomous(ops, False)
+        a = client(ops, False)
         d = direct(ops, full, sample, False)
         save(folder / f"{key}.json", dict(client=a, direct=d))
         for path in (a, d):
@@ -419,6 +425,15 @@ def run(folder):
                     0 <= start < end <= len(LOG) and preview == LOG[start : min(start + 54, end)],
                     "Outline bytes",
                 )
+        elif key == "mixed" and not legacy:
+            require(
+                not left
+                and right == [expected[2]]
+                and not a["trace"]["pending"]
+                and "Invalid or mixed decision" in a["result"]["detail"],
+                "Mixed question should stop without executing the read",
+            )
+            summary.setdefault("parser_differences", {})[key] = dict(client=left, direct=right)
         elif key in ("mixed", "unknown"):
             require(
                 (left, right)
@@ -458,6 +473,12 @@ def run(folder):
 
 
 if __name__ == "__main__":
-    import sys
+    import argparse
 
-    print(json.dumps(run(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument(
+        "--legacy", action="store_true", help="Use the historical question grammar for project_fit."
+    )
+    args = parser.parse_args()
+    print(json.dumps(run(args.folder, legacy=args.legacy), indent=2))

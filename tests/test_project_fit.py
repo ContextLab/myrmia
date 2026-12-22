@@ -14,7 +14,7 @@ class ProjectFit(unittest.TestCase):
             archive = Path(tmp) / "archive"
             out = Path(tmp) / "new"
             out.mkdir()
-            fit.sim.run(archive)
+            fit.sim.run(archive, legacy=True)
             paths = list(fit.inputs(archive, out, True))
             self.assertEqual(list(fit.inputs(archive, out, False)), paths)
             self.assertEqual(len(paths), 40)

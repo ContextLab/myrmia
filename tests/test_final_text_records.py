@@ -386,6 +386,8 @@ class RecordedChecks(LinkedChat):
                     case, None, worker, model, disputed=name == "linked-repeat" and case["id"] == 4
                 )
 
+    # Exact historical worker payloads predate typed decision prompts.
+    @patch("myrmia.decisions.VERSION", 0)
     def replay(
         self,
         case,

@@ -44,7 +44,29 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait()` drives the queue. Without a background board, `run.wait(only=True)` steps just this run and can stop if an earlier timed job still needs the queue, even on another endpoint. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.
 
-`run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. A pending question stops new work. An answer starts a recorded interactive segment within the original limits. If the reply asks for a different deliverable that this route cannot produce, the question stays open and Myrmia explains how to submit the changed request. The answer includes the originating task and question version. Reopened branches and their reviewers see it, so a correction can apply across tasks. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. The new ceiling is the calls already reserved plus four. The new deadline is two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
+### Answer a pending question
+
+A worker can stop the run to ask you for a decision. Inspect the exact question, its task and version before replying. A blocking `ask` raises `PromptError`. Reopen the same run with `client.run(run_id)` or keep the handle from `submit_prompt`.
+
+```python
+pending = run.submission_trace()["pending"]
+for q in pending:
+    print(q["id"], q.get("decision_kind", "clarification"), q["version"])
+    print(q["scope"], q["question"])
+```
+
+Choose **one** response for the displayed ID. These examples illustrate different questions.
+
+| Decision | Example |
+| --- | --- |
+| Clarification | `run.respond(q["id"], "Use the fiscal year ending June 30.")` |
+| Permission | `run.respond(q["id"], "Monthly totals are fine.", decision="approve")` |
+| Changed brief | `run.respond(q["id"], "Summarize by month.", decision="revise")` |
+| Decline any question | `run.respond(q["id"], "Keep the rows separate.", deny=True)` |
+
+Supply 1 to 3,000 characters. An approval records the reason locally. The worker sees consent only for the quoted step. Put new instructions in a change response, never in an approval reason. Declining stops the run permanently. See [how decisions are scoped](prompt.md#when-a-worker-asks-you).
+
+Call `run.wait()` after answering. The original stop remains in the trace and an answer opens a separate interactive segment. Stale IDs, mismatched actions and incompatible changes are rejected. If the remaining budget cannot cover the work, the question stays open. You may still deny it. A deliberate `run.resume(max_calls=4, deadline="2m")` replaces unused capacity with four calls and sets a deadline two minutes from confirmation. Omit guidance while a question is pending. A restart or extension alone never answers it.
 
 For the local llama-server project option, see [Count project tokens locally](prompt.md#count-project-tokens-locally). The option is saved with the submission and checked again on continuation.
 

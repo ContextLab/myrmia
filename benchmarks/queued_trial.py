@@ -229,6 +229,10 @@ def accounting(trace, usage, worker, request, *, medium=False, ordinary=False):
         assert not medium and not trace["files"]
     else:
         options["queue_only"] = True
+    # Earlier captures predate typed questions. Preserve their exact option set.
+    if "decision_version" in trace["request"]["options"]:
+        assert type(trace["request"]["options"]["decision_version"]) is int
+        options["decision_version"] = 1
     assert trace["request"]["options"] == options
     limit = dict(calls=16, deadline=trace["created"] + 600)
     assert rows("limits") == [limit]

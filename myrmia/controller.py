@@ -385,21 +385,22 @@ class Controller:
     def halt(self, run_id, task_id=None):
         halt_run(self.store, run_id, task_id)
 
-    def respond(self, rid, question, reply, deny=False):
-        """Only a versioned answer can reopen a clarification. No privilege changes."""
-        from . import submission
+    def respond(self, rid, question, reply, deny=False, decision=None):
+        """Record an explicit decision against a single stopped attempt."""
+        from . import decisions, submission
 
         with self.store.atomic():
             item = submission.load(self.store, rid)
             run = self.store.get_run(rid)
             pending = {q["id"]: q for q in item.pending()} if item else {}
-            if not run or run["status"] != st.RUN_FAILED or question not in pending:
-                raise ValueError("Unknown, stale or already answered question")
             if (
-                type(deny) is not bool
-                or not isinstance(reply, str)
-                or not 0 < len(reply.strip()) <= 3000
+                not run
+                or run["status"] != st.RUN_FAILED
+                or not isinstance(question, str)
+                or question not in pending
             ):
+                raise ValueError("Unknown, stale or already answered question")
+            if type(deny) is not bool or not decisions.valid_text(reply, 3000):
                 raise ValueError("Give an explicit answer of at most 3000 characters")
             if not deny and (
                 (run["deadline"] and self.store.remaining_time(rid) <= 0) or st.exceeds_calls(run)
@@ -411,15 +412,15 @@ class Controller:
             from .continuation import boundary
 
             mark = boundary(self.store, run, item, q["task"])
-            if not deny:
-                from .allocation import check_revision
-
-                check_revision(item, reply)
+            action = decisions.validate(item, q, reply, deny, decision)
+            kind = q.get("decision_kind", "clarification")
             item.event(
                 "response",
                 id=question,
                 task=q["task"],
                 question=q["question"],
+                decision_kind=kind,
+                decision=action,
                 version=q["version"],
                 answer=reply,
                 denied=deny,
@@ -431,6 +432,8 @@ class Controller:
                 "intervention",
                 dict(
                     kind="response",
+                    decision_kind=kind,
+                    decision=action,
                     question=question,
                     version=q["version"],
                     denied=deny,
@@ -440,18 +443,7 @@ class Controller:
             if deny or item.pending() or any(e["data"]["denied"] for e in item.events("response")):
                 return
             self.continue_run(rid, q["task"], "", None, None, interactive=True)
-            for row in item.events("response"):
-                data = row["data"]
-                if data["id"] in {e["data"].get("id") for e in item.events("applied")}:
-                    continue
-                guidance = self.store.add_guidance(
-                    rid,
-                    f"Clarification {data['version']} from {data['task']} (apply where relevant): "
-                    + data["question"]
-                    + "\nUser response: "
-                    + data["answer"],
-                )
-                item.event("applied", id=data["id"], guidance=guidance)
+            decisions.apply(item)
 
     def continue_run(
         self,
@@ -636,11 +628,11 @@ class Controller:
             return page, not guided and detail.get("passed") is False
         return None, False
 
-    def _build_prompt(self, task, run, notes, extra="", baseline=None):
+    def _build_prompt(self, task, run, notes, extra="", baseline=None, *, chat=False):
         parts = [f"# Goal\n{task['goal']}"]
         if task["check_spec"] and task["check_spec"] != task["goal"]:
             parts.append("# Acceptance check\n" + task["check_spec"])
-        if task["expected"]:
+        if task["expected"] and not chat:
             expected = json.loads(task["expected"])
             parts.append(f"Write only {expected['name']}. Use real line breaks.")
         if notes:
@@ -770,7 +762,19 @@ class Controller:
             if prepared
             else documents.prompt(task, notes, capture=captured)
             if doc
-            else self._build_prompt(task, run, notes, extra=extra_prompt, baseline=baseline)
+            else self._build_prompt(
+                task,
+                run,
+                notes,
+                extra=extra_prompt,
+                baseline=baseline,
+                chat=bool(task["expected"])
+                and worker_row["kind"] == "openai"
+                and (
+                    self.store.has_submission(run["id"])
+                    or all(p.stat().st_size < 8192 for p in Path(task["workspace"]).iterdir())
+                ),
+            )
         )
         if doc and extra_prompt and not prepared:
             prompt = "Keep this revision shorter and return plain notes only.\n" + prompt
@@ -945,12 +949,12 @@ class Controller:
                     "instead, including all unchanged sections. Omit Markdown fences."
                 )
         elif direct and not doc:
-            prompt = prompt.replace(f"Write only {direct}. Use real line breaks.", "")
             prompt += f"\nMyrmia saves your reply as {direct}. Return only the file contents with real line breaks. Omit the filename, headings about the file and code fences."
         local = worker_row["endpoint"] in ("http://127.0.0.1:1234/v1", "http://localhost:1234/v1")
         output_limit = (
             512 if doc else ((24576 if html_output(direct) else 16384) if local else 4096)
         )
+        question_tail = ""
         if (
             self.store.has_submission(run["id"])
             and not page
@@ -961,9 +965,10 @@ class Controller:
             if review_history.applies(task, worker_row):
                 # Root chat gets a single decision rule with its delivery instructions.
                 if task["parent_id"]:
-                    prompt += answer_checks.LEGACY_QUESTION
+                    question_tail = answer_checks.LEGACY_QUESTION
             else:
-                prompt += '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
+                question_tail = '\nCheck the original information first. Preserve conditions and give supported alternatives where possible. Only if a consequential choice needs the user, return just MYRMIA {"question":"one precise question"}.'
+            prompt += question_tail
         window = doc["window"] if doc else task.get("context_window")
         if prepared:
             output_limit = paged.GENERATION
@@ -991,6 +996,8 @@ class Controller:
                 "review": bool(review),
                 "direct": None if planning else direct,
                 "modules": modules,
+                "question_tail": question_tail if not planning else "",
+                "embedded_guidance": [n["id"] for n in notes],
                 "data_tag": data_tag,
                 "baseline": baseline,
                 "patch_only": patch_only,
@@ -1347,7 +1354,7 @@ class Controller:
             self._process_success(att, task, run, "", att["est_cost"])
             return
         if result and result.meta.get("question") and self.store.has_submission(run["id"]):
-            from . import submission
+            from . import decisions, submission
 
             with self.store.atomic():
                 if not self._closed(run["id"], task["id"]):
@@ -1366,6 +1373,8 @@ class Controller:
                         task=task["id"],
                         scope=task["goal"],
                         question=result.meta["question"],
+                        decision_kind=result.meta.get("decision_kind", "clarification"),
+                        revision=decisions.revision(session, task["id"]),
                         version=1 + len(session.events("question")),
                     )
                     self.store.mark_attempt_failed(attempt_id, result.error)
@@ -1380,6 +1389,11 @@ class Controller:
                                 other["id"], st.TASK_BLOCKED, "Waiting for clarification"
                             )
                     return
+                # Another asking sibling closed the run between the initial
+                # check and this transaction. Settle this dispatch exactly once.
+                self.store.mark_late(attempt_id)
+                self.store.charge(attempt_id, att["est_cost"])
+                return
         if result is None or not result.ok:
             error = result.error if result else "worker produced no result"
             self.store.mark_attempt_failed(attempt_id, error)

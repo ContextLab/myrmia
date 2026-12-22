@@ -90,7 +90,10 @@ def cmd_wait(args):
             print(run.snapshot()["run"]["error"] or run.status, file=sys.stderr)
             if client._store.has_submission(run.id):
                 for q in run.submission_trace()["pending"]:
-                    print(q["id"], q["question"], file=sys.stderr)
+                    kind = q.get("decision_kind", "clarification")
+                    print(q["id"], kind, "version", q["version"], q["task"], file=sys.stderr)
+                    print("Task scope", q["scope"], file=sys.stderr)
+                    print("Model question", q["question"], file=sys.stderr)
             raise SystemExit(1)
 
 
@@ -131,7 +134,11 @@ def cmd_respond(args):
     from .api import Client
 
     with Client(args.state_dir) as client:
-        print(client.run(args.run_id).respond(args.question, args.reply, deny=args.deny).status)
+        print(
+            client.run(args.run_id)
+            .respond(args.question, args.reply, deny=args.deny, decision=args.decision)
+            .status
+        )
 
 
 def cmd_ask(args):
@@ -560,7 +567,22 @@ def build_parser():
     reply.add_argument("run_id")
     reply.add_argument("question")
     reply.add_argument("reply")
-    reply.add_argument("--deny", action="store_true")
+    disposition = reply.add_mutually_exclusive_group()
+    disposition.add_argument("--deny", action="store_true", help="Decline and stop")
+    disposition.add_argument(
+        "--approve",
+        dest="decision",
+        action="store_const",
+        const="approve",
+        help="Consent to the proposed step. REPLY is a local audit reason.",
+    )
+    disposition.add_argument(
+        "--revise",
+        dest="decision",
+        action="store_const",
+        const="revise",
+        help="Apply REPLY as revised instructions for this assignment.",
+    )
     reply.set_defaults(func=cmd_respond)
 
     sp = sub.add_parser("submit", help="submit a job")
