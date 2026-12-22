@@ -2,6 +2,8 @@
 
 Use `python3 -m myrmia` from the checkout, or install with `python3 -m pip install -e .` in a virtual environment for the `myrmia` command.
 
+To inspect a saved submission, [walk through its calls on the board](board.md#walk-through-a-submission). Start with the original request and follow the messages, tool results and decisions in order.
+
 ```sh
 python3 -m myrmia demo feedback
 python3 -m myrmia status

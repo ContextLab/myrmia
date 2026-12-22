@@ -1,0 +1,446 @@
+"""Offline board walkthrough. The optional local archives are never needed for the fixtures."""
+
+from contextlib import closing
+import json
+import socket
+from myrmia.board import Handler
+from pathlib import Path
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from playwright.sync_api import sync_playwright, expect
+
+from myrmia import Client
+from tests.browser_runtime import chromium
+from tests.test_project_inputs import PLAN, nested_outputs, reply
+
+
+def history(page, url):
+    page.goto(url + "/#board")
+    page.locator('[data-action="history"]').first.press("Enter")
+    page.locator('[data-action="submissions"]').press("Enter")
+    page.locator(".walk-controls button.primary").wait_for()
+
+
+def open_stepper(page):
+    page.locator(".walk-controls button.primary").press("Enter")
+    page.locator(".walk-title").wait_for()
+    return page.locator(".walk-view")
+
+
+def advance(view):
+    view.locator(".walk-next").press("Space")
+    expect(view.locator(".walk-title")).to_be_focused()
+
+
+def fits(view):
+    assert view.evaluate("""e=>[e,e.closest('dialog')].every(x=>x.scrollWidth<=x.clientWidth+1)""")
+
+
+def compare(page, trace):
+    view = open_stepper(page)
+    sends = [e for e in trace["events"] if e["kind"] == "send"]
+    assert view.locator(".walk-goal").all_text_contents() == [
+        r["request"]["goal"] for r in trace["requests"]
+    ]
+    assert view.locator("option").count() == len(sends) + 2
+    fits(view)
+    for i, e in enumerate(sends, 1):
+        advance(view)
+        d = e["data"]
+        [r] = [
+            x["data"]
+            for x in trace["events"]
+            if x["kind"] == "receive"
+            and x["submission"] == e["submission"]
+            and x["data"]["call"] == d["call"]
+        ]
+        assert view.locator(".walk-message").all_text_contents() == [
+            m["content"] for m in d["payload"]["messages"] if isinstance(m.get("content"), str)
+        ]
+        expect(view).to_contain_text(d["payload"]["model"])
+        if r.get("model"):
+            expect(view).to_contain_text("Reported · " + r["model"])
+        if r["content"] is not None:
+            assert view.locator(".walk-reply").text_content() == r["content"]
+        if r["tools"]:
+            assert json.loads(view.locator(".walk-tools").text_content()) == r["tools"]
+        assert view.locator("select").input_value() == str(i)
+        if d["role"]["kind"] == "verify":
+            for record in trace["run_events"]:
+                detail = json.loads(record["detail"])
+                if (
+                    record["type"] == "check"
+                    and detail["attempt"] + "-review" == d["role"]["attempt"]
+                ):
+                    expect(view).to_contain_text("Check · " + detail["verdict"])
+        payload = view.get_by_text("Full recorded request and settings", exact=True)
+        payload.press("Enter")
+        assert json.loads(payload.locator("..").locator("pre").text_content()) == d["payload"]
+        fits(view)
+        payload.press("Enter")
+        if d["role"].get("task"):
+            expect(view).to_contain_text(d["role"]["task"])
+        fits(view)
+    advance(view)
+    expect(view.locator(".walk-title")).to_have_text("Outcome")
+    if not trace["result_manifest"].get("publication"):
+        expect(view).to_contain_text("No current publication")
+    for result in trace["results"]:
+        for path in result["files"]:
+            expect(view).to_contain_text(path)
+    if len(sends):
+        view.locator(".walk-back").press("Enter")
+        assert view.locator("select").input_value() == str(len(sends))
+    page.locator(".walk-controls button:not(.primary)").press("Space")
+    assert page.url.endswith("/#board")
+    return len(sends)
+
+
+def feed(page, url, traces):
+    # Serve only copies of local records to an otherwise empty disposable board.
+    current = [traces[0]]
+
+    def send(route):
+        assert route.request.post_data_json == dict(key=current[0]["id"])
+        route.fulfill(json=current[0])
+
+    page.route(
+        "**/api/submissions",
+        lambda route: route.fulfill(
+            json=[{k: t[k] for k in ("id", "created", "status", "run_id")} for t in traces]
+        ),
+    )
+    page.route("**/api/submission", send)
+    history(page, url)
+
+    def choose(t):
+        current[0] = t
+        page.locator('select[name="submission"]').select_option(t["id"])
+        expect(page.locator("#draft-trace h4").first).to_contain_text(t["id"])
+
+    return choose
+
+
+def archives(page, url, folder):
+    traces = []
+    for group in ("ordinary-return", "paired-return"):
+        for path in sorted((folder / group).glob("*.tar.gz")):
+            with tarfile.open(path) as tar:
+                for name in tar.getnames():
+                    if name.endswith("/captures/first/trace.json"):
+                        traces.append(json.load(tar.extractfile(name)))
+    assert len(traces) == 24 and len({t["id"] for t in traces}) == 24
+    choose = feed(page, url, traces)
+    count = 0
+    for i, t in enumerate(traces):
+        if i:
+            choose(t)
+        count += compare(page, t)
+    assert count == 47
+    print(len(traces), count, "archived submissions and calls", flush=True)
+
+
+def exercise(browser, folder, width):
+    from tests.test_decisions import question
+
+    with (
+        patch("myrmia.workers.openai_compat._post_json") as post,
+        patch(
+            "myrmia.documents._get_json",
+            return_value=dict(model_alias="mock", default_generation_settings=dict(n_ctx=32768)),
+        ),
+    ):
+        state = folder / "state"
+        with Client(state, repair_limit=0) as client:
+            worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            project = folder / "project"
+            project.mkdir()
+            out, files = nested_outputs(client, worker, project, post)
+            assert out.status == "completed", out.snapshot()["run"]["error"]
+            post.side_effect = [
+                reply(text)
+                for text in [
+                    'MYRMIA {"note":"compare metres"}',
+                    PLAN,
+                    'MYRMIA {"note":"check 40 > 10"}',
+                    "40 m is taller.",
+                    'MYRMIA {"notes":0}',
+                    "PASS",
+                ]
+            ]
+            note = client.submit_prompt(
+                "Compare 40m to 10 m, state which is taller and explain.",
+                worker=worker,
+                max_calls=6,
+            ).wait(6)
+            assert note.status == "completed"
+            nested = out.submission_trace()
+            trace = note.submission_trace()
+            post.side_effect = [reply(question("change", "Group by month?"))]
+            run = client.submit_prompt(
+                "List entries. Ask before grouping.", worker=worker, max_calls=4, plan=False
+            ).wait(6)
+            assert run.status == "failed"
+            sid = run.id
+        with Client(state, repair_limit=0) as client, client.board() as url:
+            page = browser.new_page(viewport=dict(width=width, height=850))
+            page.set_default_timeout(6000)
+            errors = []
+            writes = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.on(
+                "request",
+                lambda req: (
+                    writes.append(req.url)
+                    if req.method == "POST"
+                    and not req.url.endswith(("/submission", "/submissions"))
+                    else None
+                ),
+            )
+            streams = []
+            original = Handler.stream
+
+            def observed(handler):
+                streams.append(handler.connection)
+                return original(handler)
+
+            with patch.object(Handler, "stream", observed):
+                history(page, url)
+                expect(page.locator("#connection")).to_have_class("live")
+            run = client.run(sid)
+            [pending] = run.submission_trace()["pending"]
+            field = page.get_by_label("Group by month?")
+            field.fill("Keep this answer unsent.")
+            view = open_stepper(page)
+            advance(view)
+            expect(view).to_contain_text("Decision history")
+            assert field.input_value() == "Keep this answer unsent."
+            # Cut the existing notifications stream while the dialogue stays open.
+            expect(page.locator("#connection")).to_have_class("live")
+            streams[-1].shutdown(socket.SHUT_RDWR)
+            expect(page.locator("#connection")).to_have_text("Reconnecting…", timeout=10000)
+            expect(page.locator("#connection")).to_have_text("Local controller", timeout=10000)
+            expect(view.locator(".walk-title")).to_be_focused()
+            assert field.input_value() == "Keep this answer unsent."
+            assert view.locator("select").input_value() == "1"
+            assert not writes, writes
+            post.side_effect = [reply("Monthly"), reply("PASS")]
+            run.respond(pending["id"], "Give a brief summary.", decision="revise").wait(6)
+            assert run.status == "completed"
+            summary = page.locator("#draft-trace > summary")
+            summary.press("Enter")
+            expect(page.locator("#draft-trace")).not_to_have_attribute("open", "")
+            summary.press("Enter")
+            expect(page.locator("#draft-trace [class=walk-title]")).to_have_count(0)
+            expect(field).to_have_count(0)
+            page.locator(".walk-controls .primary").wait_for()
+            view = open_stepper(page)
+            assert view.locator("select").input_value() == "0"
+            advance(view)
+            expect(view).to_contain_text("Caller response")
+            expect(view).to_contain_text("Decision applied")
+            assert not field.count()
+            select = page.locator('select[name="submission"]')
+            for sample in [trace, nested]:
+                select.select_option(sample["id"])
+                expect(page.locator("#draft-trace h4").first).to_contain_text(sample["id"])
+                compare(page, sample)
+                view = open_stepper(page)
+                if sample is trace:
+                    view.locator("select").select_option("3")
+                    expect(view).to_contain_text("Note shared")
+                    view.locator("select").select_option("5")
+                    expect(view).to_contain_text("Notes returned")
+                else:
+                    view.locator("select").select_option("1")
+                    expect(view).to_contain_text("Native tool definitions")
+                    expect(view).to_contain_text("Write receipt")
+                    view.locator("select").select_option("4")
+                    view.locator(".walk-downloads").press("Enter")
+                    expect(page.locator(".walk-return")).to_be_focused()
+                    group = page.locator(".walk-destination").filter(has_text="Current publication")
+                    group.locator("summary").press("Space")
+                    for a in group.locator("a").all():
+                        with page.expect_download() as dl:
+                            a.press("Enter")
+                        assert (
+                            dl.value.path().read_bytes()
+                            == files[a.text_content().split("/", 2)[2]].encode()
+                        )
+                        dl.value.delete()
+                    page.locator(".walk-return").press("Space")
+                    expect(view.locator(".walk-title")).to_have_text("Outcome")
+                assert client.trace(sample["id"]) == sample
+            assert not errors and not writes, (errors, writes)
+            page.close()
+            print(width, "restarted records, note, decision, reconnect and downloads", flush=True)
+
+
+def shapes(page, url):
+    """Synthetic display controls for incomplete and interleaved streams."""
+    events = []
+
+    def put(kind, call=None, sub="current", **fields):
+        events.append(
+            dict(id=len(events) + 1, kind=kind, submission=sub, data=dict(call=call, **fields))
+        )
+
+    marker = '<b id="unlikely">héllo</b>'
+    a = dict(task="a", attempt="ax", kind="solve", model="first")
+    b = dict(task="b", attempt="bx", kind="solve", model="second")
+    put("error", sub="before", message="Earlier draft failed")
+    put(
+        "send",
+        "classifier",
+        sub="before",
+        role=dict(kind="classifier"),
+        payload=dict(prompt=marker, model="helper"),
+    )
+    put("receive", "classifier", sub="before", model="helper", content="B")
+    put(
+        "send",
+        "classifier",
+        role=dict(kind="classifier"),
+        payload=dict(prompt="Revised", model="helper"),
+    )
+    put("receive", "classifier", model="helper", content="C")
+    payload = dict(
+        system="One system message",
+        messages=[
+            dict(
+                role="user", content=[dict(type="text", text='{"files":[[0,"source",24,"text"]]}')]
+            ),
+            dict(role="assistant", content=[dict(type="tool_use", name="read")]),
+            dict(role="user", content=[dict(type="tool_result", content="raw text")]),
+            dict(
+                role="user",
+                content='{"id":0,"start":7,"text":"é","cells":true,"view":"notebook"}\nFinal call. No more tools.',
+            ),
+        ],
+    )
+    put("send", "1", role=a, payload=payload)
+    put("send", "2", role=b, payload=dict(messages=[]))
+    put("receive", "2", role=b, content="MYRMIA {}", model="different", identity="different")
+    put("workspace", role=b, command="MYRMIA {}", result=dict(error="Missing instruction"))
+    put("receive", "1", role=a, content="MYRMIA {}", model="first", identity="match")
+    put("workspace", role=a, command="MYRMIA {}", result=dict(pending=True))
+    put("send", "3", role=a, payload={})
+    put("pool", "3", previous_call="1", role=a, decision="note cancelled")
+    put("transport_error", "3", error="Timed out")
+    for cid, kind in enumerate(["not_sent", "omitted", "malformed", None], 4):
+        put("send", str(cid), role=a, payload=dict(omitted="image or credential"))
+        if kind:
+            put(kind, str(cid), identity="different")
+    put("send", "8", role=b, payload={})
+    put("receive", "8", role=b, content="do not assign")
+    put("receive", "8", role=b, content="duplicate")
+    put("send", "9", role=dict(task="a", attempt="slot-review", kind="verify"), payload={})
+    put("receive", "9", content="PASS")
+    put("send", "10", role=dict(kind="classifier"), payload={"messages": [None]})
+    put("not_sent", "10", role=dict(kind="classifier"))
+    put("transport_error", "10", error="NotSent")
+    trace = dict(
+        id="current",
+        created=1,
+        status="active",
+        run_id="r",
+        request=dict(goal="Updated"),
+        requests=[
+            dict(id="before", request=dict(goal=marker)),
+            dict(id="current", request=dict(goal="Updated")),
+        ],
+        files=[],
+        tasks=[],
+        events=events,
+        results=[
+            dict(task="a", version=version, files=[version + ".txt"], event="artifact_version")
+            for version in ["slot-review", "writer"]
+        ],
+        run_events=[
+            dict(
+                id=1,
+                task_id="a",
+                type="retest_started",
+                detail=json.dumps(dict(slot="slot-review", attempt="writer")),
+            )
+        ],
+    )
+    feed(page, url, [trace])
+    view = open_stepper(page)
+    assert view.locator(".walk-goal").all_text_contents() == [marker, "Updated"]
+    advance(view)
+    assert view.locator(".walk-prompt").text_content() == marker
+    assert view.locator(".walk-reply").text_content() == "B"
+    advance(view)
+    assert view.locator(".walk-reply").text_content() == "C"
+    advance(view)
+    for text in (
+        "One system message",
+        "tool_result",
+        "tool_use",
+        "notebook · cells · [7, 9)",
+        "No more tools.",
+        "Note pending",
+        "note cancelled · previous call",
+        "File listing",
+    ):
+        expect(view).to_contain_text(text, use_inner_text=False)
+    assert "Operation failed" not in view.text_content()
+    view.evaluate("el=>el.querySelectorAll('details').forEach(d=>d.open=true)")
+    fits(view)
+    advance(view)
+    expect(view).to_contain_text("Operation failed")
+    assert "Note pending" not in view.text_content()
+    for text in (
+        "Transport error",
+        "Not sent",
+        "Response omitted",
+        "Malformed response",
+        "No matching terminal",
+        "Ambiguous link",
+    ):
+        advance(view)
+        expect(view).to_contain_text(text)
+        if text == "Malformed response":
+            expect(view).to_contain_text("Identity different")
+        assert not view.locator(".walk-reply").count()
+    advance(view)
+    for path in ("slot-review.txt", "writer.txt"):
+        expect(view).to_contain_text(path)
+    advance(view)
+    expect(view).to_contain_text("Not sent")
+    expect(view).to_contain_text("Unrecognized message")
+    advance(view)
+    assert (
+        not page.locator("#unlikely").count() and "Earlier draft failed" not in view.text_content()
+    )
+
+
+def main():
+    with (
+        TemporaryDirectory() as tmp,
+        patch.dict("os.environ", HOME=tmp, MYRMIA_STATE=tmp + "/empty", MYRMIA_OPENJEV="off"),
+        sync_playwright() as engine,
+        closing(chromium(engine)) as browser,
+    ):
+        for width in (390, 1280):
+            page = browser.new_page(viewport=dict(width=width, height=820))
+            page.set_default_timeout(4000)
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            with Client(Path(tmp) / str(width)) as client, client.board() as url:
+                if "--archives" in sys.argv:
+                    archives(page, url, Path(sys.argv[-1]))
+                page.unroute_all()
+                page.goto("about:blank")
+                shapes(page, url)
+            assert not errors, errors
+            page.close()
+            exercise(browser, Path(tmp) / str(width), width)
+
+
+if __name__ == "__main__":
+    main()

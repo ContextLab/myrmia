@@ -2,6 +2,8 @@
 
 Start with the smallest plan that can pass your check. Use `client.feedback()` to run [Feedback triage](board.md#inside-feedback-triage) offline, or design a job of your own. The [task harness](harness.md#task-harness) shows when each worker receives its inputs.
 
+To inspect a saved submission, [walk through its calls on the board](board.md#walk-through-a-submission). Start with the original request and follow the messages, tool results and decisions in order.
+
 | What needs dividing? | How to express it |
 | --- | --- |
 | Nothing | Submit a `Job` for a single worker. |

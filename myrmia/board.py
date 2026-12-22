@@ -54,6 +54,8 @@ UI_ASSETS = {
         "complete.js",
         "complete.css",
         "app.js",
+        "call_history.js",
+        "walkthrough.js",
         "tree.js",
         "models.js",
         "views.js",

@@ -116,6 +116,19 @@ Open the submission history after a stop or restart. Read the model question, ta
 
 A request such as “Save a file as report.md” can use a direct text reply saved under the requested name. Choose a name distinct from the inputs. A request that needs an unreadable binary attachment stops with an explanation. For a folder question with missing text ranges, the estimate includes at least one more call to retrieve evidence. Further lookups may be necessary. A review can still be mistaken, so inspect the evidence behind a passing answer.
 
+## Walk through a submission
+
+Open **Runs → Inspect submissions and drafts**. Choose a submission and select **Walk through this submission** under **Request and model calls**. That panel opens automatically when you enter the inspector. For a plan you are editing in **New run**, expand **Inspect local draft calls** instead. The walkthrough uses the private snapshot already open on your computer. Walking through it makes no model calls. Keep private prompts, source material and downloads local.
+
+1. **Original request** shows what the caller asked, any later versions, the file inventory and the first controller records. If intake stopped before a send, **Next** goes straight to the outcome.
+2. **Model and node** identifies the requested model, reported identity when available, worker, task and role. Open **Call details** to see the IDs. **Next** follows the order in which sends were recorded. Calls can overlap. A send can be canceled before dispatch.
+3. **Prompt, files and tools** shows the messages in order, including messages prepared by Myrmia. Open the full request for settings. Compare the file inventory with the samples actually visible in the message text. Byte ranges exclude the end. A PDF text view or a notebook source view has different offsets from the original file. Some file contents appear directly in a message without a recognizable sample. Text matches can include quoted examples. A name in a listing or a command in a prompt alone cannot prove access. Native tool definitions are shown separately.
+4. **Model response** shows the recorded public reply and any returned tool calls. A missing, ambiguous or withheld reply stays labeled. The trace omits some private fields and cannot recover the server's internal prompt formatting.
+5. **What changed** separates shared storage, other nodes, artifacts and resource records. A request to write a note may fail or wait for a follow-up. Older workspace events without a call ID appear as related evidence when the role and command match. The task tree and attempt outcomes can include later work. Check the actual review record even when the model says PASS. Expand the event list for the intervening controller actions, caller answers and applied decisions. Run events use a separate order.
+6. Choose **Outcome → Open records and downloads** to inspect the [delivered files](#find-the-delivered-files). A candidate may exist even when no publication was made. Use **Return to outcome** or **Return to walkthrough** to return to your step.
+
+Use Tab and Enter or Space to activate buttons. The step menu lets you jump ahead or back. A connection interruption leaves the current snapshot in place. To update it, collapse and reopen **Request and model calls**. That reload or a change of submission resets the walkthrough and discards any unsent answers. Switching between the walkthrough and the records within the same snapshot preserves them.
+
 ## Find the delivered files
 
 To reopen a [named file](prompt.md#ask-for-a-named-text-file), close any client using that directory. For a directory named `state`, run `myrmia --state-dir state serve` and visit the displayed address. Keep the same directory after a restart. Starting the server can advance queued work. For inspection alone, wait for the original run to stop or complete first.

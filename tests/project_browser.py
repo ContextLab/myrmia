@@ -61,6 +61,21 @@ def main():
                     assert form.locator("[name=deadline]").input_value() == "10m"
                     panel = form.locator("#draft-trace")
                     panel.locator("summary").first.click()
+                    before = send.call_count
+                    draft = form.evaluate(
+                        "f=>[f.dataset.draft, [...new FormData(f).entries()].map(([k,v])=>[k,String(v)])]"
+                    )
+                    panel.locator(".walk-controls .primary").press("Space")
+                    panel.locator(".walk-next").press("Enter")
+                    panel.locator(".walk-view select").select_option("0")
+                    panel.locator(".walk-controls button:not(.primary)").press("Enter")
+                    assert page.url.endswith("/#board") and send.call_count == before
+                    assert (
+                        form.evaluate(
+                            "f=>[f.dataset.draft, [...new FormData(f).entries()].map(([k,v])=>[k,String(v)])]"
+                        )
+                        == draft
+                    )
                     panel.get_by_text("send · draft", exact=True).click()
                     panel.locator("pre:visible").filter(has_text="old/data").first.wait_for()
                     assert "first" in str(send.call_args.args[1])

@@ -1,5 +1,7 @@
 # Can Myrmia use the original files?
 
+[Walk through a submission on the board](board-walkthrough.md). The private inspector now steps from the original request through individual sends to the saved outcome. Browser replay matched 47 calls from 24 snapshots. No change to model behavior or delivery policy. Stage 1C remains open.
+
 [Two original Client calls](sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
 
 **18 December 2026 · First project intake and context milestone · Development cases**

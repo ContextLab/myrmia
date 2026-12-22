@@ -2,6 +2,8 @@
 
 Call `myrmia.ask` to get a checked answer as a string. Myrmia can divide the work and review the results. Open the run on the board to see each step.
 
+To inspect a saved submission, [walk through its calls on the board](board.md#walk-through-a-submission). Start with the original request and follow the messages, tool results and decisions in order.
+
 ## Get your first answer
 
 [Install Myrmia](install.md) and start a [local chat model](workers.md#find-local-models).

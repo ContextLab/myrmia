@@ -1,3 +1,4 @@
+import { offerWalkthrough } from "./walkthrough.js";
 import { resizeTrees } from "./tree.js";
 window.addEventListener("resize", resizeTrees);
 import { modelSearch, searchPanel, sshPanel, sshConnection } from "./models.js";
@@ -462,21 +463,22 @@ function traceLink(form, key, onLoad) {
   const panel = form.querySelector("#draft-trace");
   if (!panel || !key) return;
   panel.dataset.key = key;
-  const output = panel.querySelector("section");
-  output.replaceChildren();
+  const container = panel.querySelector("section");
+  container.replaceChildren();
   panel.hidden = false;
   let generation = 0;
   const load = async () => {
     const turn = ++generation;
     const current = () => panel.ontoggle === load && generation === turn;
     if (!panel.open) return;
-    output.replaceChildren();
+    container.replaceChildren();
     try {
       const trace = await api("submission", { key });
       if (!current()) return;
       if (onLoad && trace.id !== key) throw new Error("Unexpected submission");
       if (onLoad) onLoad(trace);
-      output.replaceChildren();
+      container.replaceChildren();
+      const output = offerWalkthrough(container, trace);
       const requests = trace.requests || [
         { id: trace.id, request: trace.request },
       ];
@@ -655,10 +657,12 @@ function traceLink(form, key, onLoad) {
           title.textContent.split(" · ")[0] + " " + entry.files.join(", "),
           group,
         );
+        group.classList.add("walk-destination");
         output.append(group);
       }
       const save = document.createElement("button");
       save.type = "button";
+      save.classList.add("walk-destination");
       save.textContent = "Download private trace";
       save.onclick = () => {
         const link = document.createElement("a");
@@ -762,7 +766,7 @@ function traceLink(form, key, onLoad) {
         }
       }
     } catch (error) {
-      if (current()) output.textContent = error.message;
+      if (current()) container.textContent = error.message;
     }
   };
   panel.ontoggle = load;

@@ -23,3 +23,28 @@ Today the existing board replay animates task status changes. The private submis
 * Distinguish tentative writes from successful notes, failed commands, inherited notes, and subsequent reads. The shared pool records previous_call for the request and call for a later commitment or cancellation. Keep those links distinct. Check two successive turns with the same role, a sibling doing something else and an unsuccessful follow-up. Relate child tasks by recorded parent IDs, not model name.
 * Give the reader stream-qualified, individually expandable source records without leaving the step. Include the full run stream, results, transport turns and balance. Preserve the selected step when opening and closing evidence. All navigation buttons are non-submitting, form edits and submission selection stay isolated, and stale loads must not overwrite another view. Exercise the real draft form. This change alone cannot establish the first-time operator, before-and-after or delivery requirements.
 * “Current” means as of the loaded snapshot. Explain how to collapse and reopen for updates and that this discards unsent answers. Test an open dialog over an interrupted event stream and reconnect, keeping step, focus and unsent input. Then reload explicitly and verify the new data and reset step. Offer a return control after jumping to outputs. Verify Enter and Space without changing the URL, posting actions, altering answers or abandoning a draft.
+
+## What shipped and what the checks establish
+
+The [board guide](../../docs/board.md#walk-through-a-submission) describes both entry points. The inspector keeps the original form and raw records mounted. It builds a per-snapshot index and only opens the requested step. The requested and reported model are separate. Each call exposes the ordered public messages, tool and command evidence, response, shared operations, task context, attempt outcomes and subsequent events. Read the assessment alongside the saved version. An approval can be unusable even when the model wrote PASS.
+
+**Real records, replay only.** The same board UI read 24 archived snapshots at 390 and 1,280 pixels. These were supplied to the browser as copies of the two history API responses. No earlier task was dispatched again. For each snapshot we compared the goals and output paths. For all 47 calls we compared the full recorded application payload, message text, requested and reported model where present, and public reply. We checked the displayed verdict for the linked standard reviews. These records cover actual withheld drafts, wrong targets, split tasks, failed workspace operations and intake stops. The locally retained captures stay out of the repository.
+
+**Scripted workers, real board and storage.** At both widths we reopened a fresh Client and used the unmodified board endpoints to inspect pending and resumed work, shared notes, native writes, candidate and published versions. Interrupting the notification connection while a step was open preserved focus, the step and an unsent answer. The caller then answered separately. Reloading showed the response and its application and reset the step. Two nested files with the same basename downloaded with the expected bytes. A separate draft check at 390 and 1,120 pixels preserved the original form and issued no extra worker calls. Separate synthetic snapshots test interleaving, uploads with omitted content, conflicting receipts, views with distinct byte offsets, cancellation, pending notes, retests and old errors in a prior draft.
+
+**Limits.** Snapshot data alone cannot prove tool availability, the source of a matching string, a user's terminal output, why a model answered as it did, or whether a correct file reached an independent user. The implementation does not resolve the [ordinary delivery failure](../allocation/ordinary-return/results.md) or enable [another review](../allocation/named-recheck/results.md). A new operator comparison remains necessary.
+
+**Regression scope.** The offline run covered 2,558 tests including 28 optional tests rerun with Chromium and Lean. After the suite started, the board gained three small fixes for a canceled classifier, a null message and the return button. We exercised the updated UI separately in Chromium from both the checkout and installed wheel. Strict documentation, wheel and source installation checks passed.
+
+**Timing observation.** During the parallel suite, one separate shared-pool control with a 1.05-second deadline recorded both writer calls and neither expected review. Its original stop causes were not captured. Three subsequent instrumented runs during the suite passed, as did all 12 shared-pool controls and five more repeats in isolation. The control uses scripted transport with real elapsed time. No change to the scheduler, deadline or pass criterion was made. The reruns cannot establish why the earlier attempt failed. The next timing investigation should preserve dispatch, service, budget and stop records on the first miss.
+
+**Reproduce.** Use an isolated development environment with Playwright and the Chromium executable in CHROMIUM. Run the following from the checkout. The optional private archive comparison adds `--archives .benchmarks` to the first command only on the observation machine. The normal suite requires no archives or inference service.
+
+```sh
+python -m tests.walkthrough_browser
+python -m tests.project_browser
+python -m tests.decision_browser
+python -m tests.delivery_browser
+python -m tests.renewal_browser
+python -m sphinx -W -b html docs build/guide
+```
