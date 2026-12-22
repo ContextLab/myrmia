@@ -153,3 +153,63 @@ class Paired(unittest.TestCase):
                     group_review.reasoning_summary(raw),
                     dict(separate_field=present, nonempty=nonempty, reported=None),
                 )
+
+    def test_volunteer_pairs(self):
+        from unittest.mock import patch
+
+        path = Path(__file__).resolve().parents[1] / group_review.VOLUNTEERS
+        with patch.object(group_review, "VOLUNTEERS", path):
+            pairs = group_review.volunteer_probes()
+        self.assertEqual(list(pairs), ["0N", "0M", "1M", "1N", "2N", "2M", "3M", "3N"])
+        record = json.loads(path.read_text().split('id="observation">')[1].split("</script>")[0])
+        original = [e["data"]["payload"] for e in record["events"] if e["kind"] == "send"][5]
+        for tag, payload in pairs.items():
+            expected = json.loads(json.dumps(original))
+            expected.update(max_tokens=4096, reasoning_effort="medium" if tag[1] == "M" else "none")
+            msg = expected["messages"][0]
+            text = msg["content"]
+            msg["content"] = [
+                text,
+                text.replace(r"Sam,80\n", ""),
+                text.replace("5 hours and 30 minutes", "5 hours and 35 minutes"),
+                text.replace(r"- **Theo** — 90 minutes\n", ""),
+            ][int(tag[0])]
+            self.assertEqual(payload, expected)
+        self.assertEqual(len({json.dumps(v["messages"]) for v in pairs.values()}), 4)
+
+    def test_signal_must_match_setting(self):
+        for mode in ("none", "medium"):
+            for present, nonempty in ((False, False), (True, False), (True, True)):
+                for count in (None, 0, 30):
+                    summary = dict(separate_field=present, nonempty=nonempty, reported=count)
+                    valid = (mode == "none" and not present and not count) or (
+                        mode == "medium" and nonempty and count != 0
+                    )
+                    with self.subTest(mode=mode, summary=summary):
+                        if valid:
+                            group_review.check_signal(summary, mode)
+                        else:
+                            with self.assertRaises(AssertionError):
+                                group_review.check_signal(summary, mode)
+
+    def test_explicit_directory_required(self):
+        from unittest.mock import patch
+
+        with patch.object(group_review, "main") as main:
+            for args in (
+                [],
+                [""],
+                ["--volunteers"],
+                ["--effort"],
+                ["--wrong"],
+                ["path", "--wrong"],
+                ["--effort", "--volunteers"],
+            ):
+                with self.assertRaises(SystemExit):
+                    group_review.cli(args)
+            main.assert_not_called()
+            for mode in ([], ["--effort"], ["--volunteers"]):
+                group_review.cli(["path", *mode])
+                main.assert_called_with(
+                    Path("path"), effort=mode == ["--effort"], volunteers=mode == ["--volunteers"]
+                )

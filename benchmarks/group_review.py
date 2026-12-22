@@ -1,4 +1,4 @@
-"""Run the eight recorded-message diagnostics in plans/allocation/group-review.md."""
+"""Run one eight-call reviewer comparison. See plans/allocation/effort-replication.md."""
 
 from copy import deepcopy
 from http.client import HTTPConnection
@@ -63,11 +63,59 @@ def probes():
     return cases
 
 
+VOLUNTEERS = ROOT / "second-queued-results" / "walkthrough.html"
+VOLUNTEER_DIGEST = "8ab1b3baa6f6f03b43729ac31753a7ccebf259bd52ab070594b6f35df0d01145"
+
+
+def volunteer_probes():
+    raw = VOLUNTEERS.read_bytes()
+    assert trial.digest(raw) == VOLUNTEER_DIGEST
+    record = json.loads(raw.decode().split('id="observation">')[1].split("</script>")[0])
+    sends = [e["data"] for e in record["events"] if e["kind"] == "send"]
+    assert len(sends) == 6 and sends[-1]["role"]["kind"] == "verify"
+    original = sends[-1]["payload"]
+    [message] = original["messages"]
+    assert original == dict(
+        model=trial.MODEL,
+        messages=[message],
+        max_tokens=1024,
+        temperature=0.2,
+        stream=False,
+        reasoning_effort="none",
+    )
+    assert message["role"] == "user"
+    marker = "Files in requested order:\n"
+    prefix, body = message["content"].split(marker)
+    line, rest = body.split("\n", 1)
+    files = json.loads(line)
+    assert [f["path"] for f in files] == ["volunteers.csv", "thanks.md"]
+    assert json.dumps(files, ensure_ascii=False) == line
+    cases = [original]
+    for member, old, new in [
+        (0, "Sam,80\n", ""),
+        (1, "5 hours and 30 minutes", "5 hours and 35 minutes"),
+        (1, "- **Theo** — 90 minutes\n", ""),
+    ]:
+        changed = deepcopy(files)
+        content = changed[member]["content"]
+        assert content.count(old) == 1
+        changed[member]["content"] = content.replace(old, new)
+        payload = deepcopy(original)
+        payload["messages"][0]["content"] = (
+            prefix + marker + json.dumps(changed, ensure_ascii=False) + "\n" + rest
+        )
+        cases.append(payload)
+    return matched(cases)
+
+
 def effort_probes():
     source = probes()
+    return matched([source[str(i) + "A"] for i in range(4)])
+
+
+def matched(cases):
     tasks = {}
-    for case in range(4):
-        original = source[str(case) + "A"]
+    for case, original in enumerate(cases):
         for mode in "NM" if case % 2 == 0 else "MN":
             tasks[str(case) + mode] = dict(
                 deepcopy(original),
@@ -185,13 +233,28 @@ def verify_service():
     return info
 
 
-def main(out, *, effort=False):
+def check_signal(summary, effort):
+    assert effort in ("medium", "none")
+    expected = effort == "medium"
+    assert summary["separate_field"] == summary["nonempty"] == expected
+    count = summary["reported"]
+    assert count is None or (count > 0) == expected
+
+
+def main(out, *, effort=False, volunteers=False):
+    if not __debug__:
+        raise RuntimeError("Run this observer without -O")
     os.umask(0o077)
     assert not trial.command("git", "status", "--porcelain")
     out.mkdir(mode=0o700)
-    tasks = effort_probes() if effort else probes()
-    protocol = ROOT / "reviewer-effort.md" if effort else PROTOCOL
-    seconds = 120 if effort else 60
+    assert not (effort and volunteers)
+    if volunteers:
+        tasks, protocol = volunteer_probes(), ROOT / "effort-replication.md"
+    elif effort:
+        tasks, protocol = effort_probes(), ROOT / "reviewer-effort.md"
+    else:
+        tasks, protocol = probes(), PROTOCOL
+    seconds = 120 if effort or volunteers else 60
     labels = list(tasks)
     secrets.SystemRandom().shuffle(labels)
     mapping = {str(i + 1): k for i, k in enumerate(labels)}
@@ -239,7 +302,10 @@ def main(out, *, effort=False):
         trial.save(out / (name + ".json"), dict(response=raw, seconds=elapsed))
         assert elapsed <= seconds
         replies[name] = public_result(raw, payload)
-        trial.save(out / (name + "-reasoning.json"), reasoning_summary(raw))
+        summary = reasoning_summary(raw)
+        trial.save(out / (name + "-reasoning.json"), summary)
+        if volunteers:
+            check_signal(summary, payload["reasoning_effort"])
         counts = raw["usage"]
         print(name, round(elapsed, 3), counts["total_tokens"], flush=True)
     end = verify_service()
@@ -250,9 +316,19 @@ def main(out, *, effort=False):
     )
 
 
-if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--effort"]):
+def cli(args):
+    if (
+        not __debug__
+        or len(args) not in (1, 2)
+        or not args[0]
+        or args[0].startswith("-")
+        or args[1:] not in ([], ["--effort"], ["--volunteers"])
+    ):
         sys.exit(
-            "Use python -m benchmarks.group_review NEW_PRIVATE_DIRECTORY [--effort] without -O"
+            "Use python -m benchmarks.group_review NEW_PRIVATE_DIRECTORY [--effort|--volunteers] without -O"
         )
-    main(Path(sys.argv[1]), effort=bool(sys.argv[2:]))
+    main(Path(args[0]), effort=args[1:] == ["--effort"], volunteers=args[1:] == ["--volunteers"])
+
+
+if __name__ == "__main__":
+    cli(sys.argv[1:])
