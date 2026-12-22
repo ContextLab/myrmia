@@ -146,6 +146,8 @@ class Run:
                 with self._client._scheduler:
                     self._client._controller.tick(self.id if only else None)
             time.sleep(0.025)
+        if self.status == "completed":
+            self._client._controller.wait_for_cleanup(self.id, end)
         return self
 
     def lookup(

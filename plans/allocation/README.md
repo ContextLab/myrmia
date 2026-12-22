@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**[Resuming a completed run](resume-cleanup.md)** · An intermittent test failure exposed a delay between returning an answer and releasing a worker. The follow-up covers immediate resume and timeouts.
+
 **[Source records and verification](source-targets-results/README.md)** · Version 5 delivered one of two complete answers. Version 6 delivered one partial answer and no complete ones. A checker echoed the planning instructions. Another missed evidence the writer recovered through a lookup. Keep the pool opt-in. Stage 1 remains open.
 
 **[Passing records between agents](record-links-results/README.md)** · All four user requests failed. The revised repair writer produced the exact CSV, but the checker lacked stock data. In [follow-up tests](record-receipts.md) the checker received original rows from successful planner searches. Version 5 needs fresh delivery testing. In both grants runs the planning split was declined and the table readers lost the shortlist. Test source-backed target selection when planning is skipped or declined. Keep the pool opt-in. Stage 1 remains open.

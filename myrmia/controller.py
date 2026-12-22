@@ -447,7 +447,7 @@ class Controller:
             attempts = self.store.list_attempts(run_id=rid)
             with self._inflight_lock:
                 if any(
-                    a["id"] in self._inflight
+                    (a["id"] in self._inflight and not self._inflight[a["id"]].done())
                     or a["status"] in (st.ATTEMPT_DISPATCHED, st.ATTEMPT_RESERVED)
                     for a in attempts
                 ):
@@ -967,11 +967,37 @@ class Controller:
                     or (not doc and not prepared.budget.config.get("spans"))
                 ),
             )
-        future = self._executor.submit(self._execute, worker_row, req, attempt_id)
-        with self._inflight_lock:
-            self._inflight[attempt_id] = future
-        future.add_done_callback(lambda f: self._forget(attempt_id))
+        self._submit_attempt(attempt_id, self._execute, worker_row, req, attempt_id)
         return attempt_id
+
+    def _submit_attempt(self, aid, work, *args):
+        # A fast worker can publish completion before submit returns.
+        with self._inflight_lock:
+            future = self._executor.submit(work, *args)
+            self._inflight[aid] = future
+        # A callback on a finished Future runs synchronously.
+        future.add_done_callback(lambda f: self._forget(aid))
+
+    def wait_for_cleanup(self, rid, end):
+        """Let a completed run release its calls before an immediate resume."""
+        attempts = self.store.list_attempts(run_id=rid)
+
+        def remaining():
+            if end is None:
+                return threading.TIMEOUT_MAX
+            return min(threading.TIMEOUT_MAX, max(0, end - time.monotonic()))
+
+        if not self._inflight_lock.acquire(timeout=remaining()):
+            raise TimeoutError(rid)
+        try:
+            pending = [self._inflight[a["id"]] for a in attempts if a["id"] in self._inflight]
+        finally:
+            self._inflight_lock.release()
+        for future in pending:
+            while not future.done():
+                if not (left := remaining()):
+                    raise TimeoutError(rid)
+                time.sleep(min(left, 0.025))
 
     def _forget(self, aid):
         with self._inflight_lock:
@@ -1673,10 +1699,7 @@ class Controller:
             ):
                 raise ValueError("The deadline or budget prevents a new test.")
             self.store.log_event(rid, tid, "retest_started", dict(pending, slot=slot))
-        future = self._executor.submit(self._test_page, task, run, attempt, pending["files"], slot)
-        with self._inflight_lock:
-            self._inflight[slot] = future
-        future.add_done_callback(lambda f: self._forget(slot))
+        self._submit_attempt(slot, self._test_page, task, run, attempt, pending["files"], slot)
 
     def _finish_check(
         self,
@@ -2289,10 +2312,7 @@ class Controller:
                 ),
             )
             self.store.set_task_status(tid, st.TASK_CHECKING)
-        future = self._executor.submit(self._test_page, task, run, slot, [str(rel)], slot, True)
-        with self._inflight_lock:
-            self._inflight[slot] = future
-        future.add_done_callback(lambda f: self._forget(slot))
+        self._submit_attempt(slot, self._test_page, task, run, slot, [str(rel)], slot, True)
         return slot
 
     def _on_task_failed_check(self, task, run, evidence, paths):

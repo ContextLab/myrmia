@@ -16,6 +16,8 @@ Use `with Client(folder) as client` to manage jobs in one folder. When a Job fai
 
 `client.submit(job)` returns a `Run`. To advance all active jobs, call `run.wait()`, call `client.step()` periodically, or start the board with `with client.board() as url`.
 
+After a run completes, `run.wait(timeout)` also waits for that run’s local workers to finish cleanup. The same timeout covers both steps. A timeout raises `TimeoutError` and leaves work running. You can call `wait` again before resuming. A finished worker awaiting removal from the scheduler no longer blocks `resume`.
+
 ## Job fields
 
 | Field | Meaning |

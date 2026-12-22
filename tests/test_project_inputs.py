@@ -1766,6 +1766,56 @@ with Client(sys.argv[1]) as client:
         )
         self.assertEqual(self.client.submit(text).wait(5).status, "completed")
 
+    def test_completed_wait_and_resume_share_cleanup_boundary(self):
+        from concurrent.futures import Future
+        from threading import Event, Thread
+        from myrmia import Job
+
+        self.post.side_effect = [reply("AMBER"), reply("PASS")]
+        run = self.client.submit(Job("Find the word.", self.worker, "Accurate", max_calls=2))
+        controller = self.client._controller
+        self.assertEqual(run.wait(5).status, "completed")
+        # The synchronous check has no producer callback that could remove our stand-in.
+        attempts = self.client._store.list_attempts(run_id=run.id)
+        aid = next(a["id"] for a in attempts if a["kind"] == "verify")
+        pending = Future()
+        with controller._inflight_lock:
+            controller._inflight.update({aid: pending, "other": Future()})
+        try:
+            with self.assertRaises(TimeoutError):
+                run.wait(0)
+            with self.assertRaisesRegex(ValueError, "outstanding calls"):
+                run.resume("Be concise.")
+            pending.set_result(None)
+            self.assertIs(run.wait(0), run)
+            with self.assertRaisesRegex(ValueError, "Describe what"):
+                run.resume("")
+        finally:
+            controller._forget(aid)
+            controller._forget("other")
+
+        # Model a board thread registering an already finished worker.
+        entered, release = Event(), Event()
+
+        def delayed(*args):
+            entered.set()
+            release.wait(5)
+            return pending
+
+        with patch.object(controller._executor, "submit", delayed):
+            task = Thread(target=controller._submit_attempt, args=(aid, lambda: None), daemon=True)
+            task.start()
+            try:
+                self.assertTrue(entered.wait(2))
+                with self.assertRaises(TimeoutError):
+                    run.wait(0)
+            finally:
+                release.set()
+            task.join(timeout=2)
+            self.assertFalse(task.is_alive())
+        self.assertNotIn(aid, controller._inflight)
+        self.assertIs(run.wait(0), run)
+
     def test_child_revision(self):
         from myrmia import Job
 
