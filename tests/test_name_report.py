@@ -13,6 +13,11 @@ class Replay(unittest.TestCase):
         self.assertEqual(result["correct"], dict(A=91, B=92, current=51, literal=62))
         self.assertEqual(sum(s["calls"] for s in result["costs"].values()), 188)
 
+    def test_original_predictions(self):
+        self.data["grade"]["results"][0]["results"]["current"]["paths"] = []
+        with self.assertRaisesRegex(ValueError, "Changed score"):
+            study.verify(self.data)
+
     def test_reply(self):
         self.data["replies"]["dev14-B"]["reply"] = '{"m0":"brief.md","m1":"talking-points.txt"}'
         with self.assertRaisesRegex(ValueError, "Changed score"):

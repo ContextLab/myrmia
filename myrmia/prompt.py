@@ -544,6 +544,8 @@ def _complete(
             try:
                 if write:
                     allocation.check_group_fields(destinations, *suggestions.values())
+                else:
+                    allocation.check_restrictions(destinations, *suggestions.values())
                 selected_files = sources.selection(session)
                 sources.child_selection(
                     session.files,

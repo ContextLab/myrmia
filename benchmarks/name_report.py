@@ -2,6 +2,7 @@
 
 from collections import Counter
 import json
+import sys
 from pathlib import Path
 from . import name_roles as roles, group_review as service, queued_trial as trial
 from .spending.checked_access import digest
@@ -16,7 +17,7 @@ def record():
     return json.loads((ROOT / "walkthrough.html").read_text().split(OPEN, 1)[1].split(CLOSE, 1)[0])
 
 
-def verify(data):
+def verify(data, *, replay=False):
     rows = list(roles.examples())
     expected = [dict(r, mentions=list(roles.mentions(r["goal"], r["inputs"]))) for r in rows]
     require(data["rows"] == expected, "Source or spans changed")
@@ -49,10 +50,20 @@ def verify(data):
         costs["smoke" if name.startswith("smoke-") else name[-1]].update(
             calls=1, inputs=inp, generated=out, cached=cached, seconds=r["elapsed"]
         )
-    scores = roles.evaluate(rows, replies)
+    # The original "current" column belongs to the reader at the study
+    # revision. Recompute every score from those recorded predictions, even
+    # when this report is distributed without Git history.
+    paths = {r["id"]: r["results"]["current"]["paths"] for r in data["grade"]["results"]}
+    scores = roles.evaluate(rows, replies, historical_paths=paths)
     winner = roles._eligible(scores, replies)
     require(dict(results=scores, winner=winner) == data["grade"], "Changed score")
     require(digest(data) == STAMP, "Changed public record")
+    if replay:
+        from .directions import archived
+
+        predictions = archived(data["meta"]["head"], rows[1:])
+        for row, (names, _) in zip(rows[1:], predictions, strict=True):
+            require(names == paths[row["id"]], "Historical prediction changed")
     return dict(
         winner=winner,
         costs=costs,
@@ -64,4 +75,4 @@ def verify(data):
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(record()), indent=2))
+    print(json.dumps(verify(record(), replay=sys.argv[1:] == ["--replay"]), indent=2))

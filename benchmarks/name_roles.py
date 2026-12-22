@@ -192,7 +192,7 @@ def score(expected, prediction):
     )
 
 
-def evaluate(rows, replies):
+def evaluate(rows, replies, *, historical_paths=None):
     """Score only a complete frozen batch. Smoke never contributes to a score."""
     from . import reconcile_results
 
@@ -207,7 +207,11 @@ def evaluate(rows, replies):
         expected = key["outputs"]
         outcomes = {}
         for name, f in [("current", intent.current), ("literal", intent.literal)]:
-            p = f(row["goal"], row["inputs"])
+            p = (
+                historical_paths[row["id"]]
+                if name == "current" and historical_paths is not None
+                else f(row["goal"], row["inputs"])
+            )
             outcomes[name] = score(expected, dict(paths=p, state="baseline", selected=p))
         for mode in "AB":
             reply = replies.get(row["id"] + "-" + mode)
