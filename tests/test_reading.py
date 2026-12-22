@@ -64,6 +64,35 @@ class ReadingTests(unittest.TestCase):
                 run.passage_index()
 
     def test_standalone_markdown_answer_uses_entire_published_text(self):
+        from tests.test_models import reply
+
+        body = "    indented code\n\n" + "**Markdown response** " * 40 + "\n\n## Last line"
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                Client(tmp) as client,
+                patch("myrmia.documents._get_json", return_value={}),
+                patch(
+                    "myrmia.workers.openai_compat._post_json",
+                    side_effect=[reply(body), reply("PASS " + json.dumps(body))],
+                ) as post,
+            ):
+                worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                run = client.submit_prompt("Write report.md.", worker=worker, max_calls=2).wait(5)
+                self.assertEqual(run.status, "completed")
+                self.assertEqual(post.call_count, 2)
+                rid = run.id
+            with Client(tmp) as client:
+                reopened = client.run(rid)
+                [file] = reopened.artifacts()
+                self.assertEqual(file.name, "report.md")
+                self.assertEqual(file.read_bytes(), body.encode())
+                state = reopened.snapshot()
+                [task] = state["tasks"]
+                add_reading(client._store, state, task["id"])
+                self.assertEqual(task["summary_text"], body)
+                self.assertEqual(task["reading"]["children"], [])
+
+    def test_unregistered_markdown_is_not_a_publication(self):
         with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:
             path = Path(tmp, "runs", "example", "artifacts", "id", "report.md")
             path.parent.mkdir(parents=True)
@@ -83,8 +112,8 @@ class ReadingTests(unittest.TestCase):
                 events=[dict(task_id="one", type="artifact_published", detail=json.dumps(detail))],
             )
             add_reading(client._store, state, "one")
-            self.assertEqual(task["summary_text"], body)
-            self.assertEqual(task["reading"]["children"], [])
+            self.assertNotIn("summary_text", task)
+            self.assertNotIn("reading", task)
 
     def test_card_loads_only_its_published_inputs_in_plan_order(self):
         with tempfile.TemporaryDirectory() as tmp, Client(tmp) as client:

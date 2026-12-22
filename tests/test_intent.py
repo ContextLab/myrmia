@@ -22,8 +22,16 @@ class Diagnostic(unittest.TestCase):
         with patch.object(probe, "ROOT", Path(__file__).resolve().parents[1] / probe.ROOT):
             rows = probe.development()
         self.assertEqual(len(rows), 48)
-        for f, expected in [(probe.current, [19, 1, 8]), (probe.literal, [36, 2, 0])]:
-            ok = [f(r["goal"], r["inputs"]) == r["outputs"] for r in rows]
+        raw = (
+            Path(__file__).resolve().parents[1] / probe.ROOT / "baseline-e5b2a02.json"
+        ).read_bytes()
+        self.assertEqual(
+            probe.trial.digest(raw),
+            "c0233677f59a431d801d4db0038dcf03b9bc7b99fa8641e93b9c921467734cf9",
+        )
+        literal = [probe.literal(r["goal"], r["inputs"]) for r in rows]
+        for predictions, expected in [(json.loads(raw), [19, 1, 8]), (literal, [36, 2, 0])]:
+            ok = [p == r["outputs"] for p, r in zip(predictions, rows, strict=True)]
             self.assertEqual([sum(part) for part in (ok[:36], ok[36:38], ok[38:])], expected)
         for row in rows:
             messages = probe.payload(row["goal"], row["inputs"])["messages"]

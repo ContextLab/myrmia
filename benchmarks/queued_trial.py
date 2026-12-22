@@ -46,6 +46,29 @@ FOURTH = {
 }
 
 
+FIFTH = {
+    "request.txt": "06e98d90f320acdb90b7f73091a1a21b22fd4c1a362247f227d82a82e6e8b836",
+    "project/data.csv": "6863a7a59057753c2e323d8f01741fd8939971d0aa564de5285a31a85c2a785c",
+    "key.json": "509ca959e07c2fecb3dc47d6ff55965d7c1003e21cfcb9fcae305a04e8e73bfc",
+}
+
+
+def selection(manifest):
+    for i, (case, effort) in enumerate(
+        (
+            (CASE, "auto"),
+            (SECOND, "auto"),
+            (THIRD, "medium"),
+            (FOURTH, "medium"),
+            (FIFTH, "medium"),
+        ),
+        1,
+    ):
+        if case == manifest:
+            return i, effort
+    raise ValueError("Unrecognized trial inputs")
+
+
 def save(path, data):
     with path.open("x") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
@@ -514,7 +537,7 @@ def comparisons(case, initial, reopened, freeze):
 
 
 def evidence(case, worker, request, initial, reopened, freeze):
-    medium = freeze["case"] in (THIRD, FOURTH)
+    medium = selection(freeze["case"])[1] == "medium"
     before, after = [assess(snapshot, worker, request, medium) for snapshot in (initial, reopened)]
     errors = [f"initial: {e}" for e in before["errors"]] + [
         f"reopened: {e}" for e in after["errors"]
@@ -539,7 +562,31 @@ def evidence(case, worker, request, initial, reopened, freeze):
     )
 
 
-def main(case, folder):
+def eligibility(scores, head):
+    """Tie the fifth observation to the pushed, independently scored build."""
+    from benchmarks import directions
+
+    if scores is None:
+        raise ValueError("Case 5 requires the reviewed recognition results")
+    raw = (scores / "freeze.json").read_bytes()
+    freeze = json.loads(raw)
+    result = (scores / "results.json").read_bytes()
+    outcome = json.loads(result)
+    if not (
+        freeze["candidate"] == head == command("git", "rev-parse", "@{upstream}")
+        and freeze["original"] == directions.BASE
+        and freeze["fresh"] == directions.FRESH
+        and freeze["plan"] == digest(directions.PLAN.read_bytes())
+        and freeze["script"] == digest(Path(directions.__file__).read_bytes())
+        and outcome.get("freeze") == digest(raw)
+        and outcome["passed"]
+        and directions.passed(outcome["groups"])
+    ):
+        raise ValueError("Case 5 requires passing results from this pushed revision")
+    return dict(plan=freeze["plan"], freeze=digest(raw), results=digest(result))
+
+
+def main(case, folder, scores=None):
     import myrmia
 
     assert __debug__
@@ -549,14 +596,14 @@ def main(case, folder):
     assert not folder.resolve().is_relative_to(case.resolve())
     folder.mkdir(mode=0o700)
     manifest = files(case)
-    assert manifest in (CASE, SECOND, THIRD, FOURTH)
+    case_id, effort = selection(manifest)
     request = (case / "request.txt").read_bytes().decode()
     freeze = dict(
         head=command("git", "rev-parse", "HEAD"),
         launch=digest(Path(__file__).read_bytes()),
         case=manifest,
-        case_id=(CASE, SECOND, THIRD, FOURTH).index(manifest) + 1,
-        worker_setting="medium" if manifest in (THIRD, FOURTH) else "auto",
+        case_id=case_id,
+        worker_setting=effort,
         destination_policy=digest(Path("plans/allocation/destination-review.md").read_bytes()),
         medium_policy=digest(Path("plans/allocation/ollama-file-review.md").read_bytes()),
         utc=time.time(),
@@ -566,6 +613,8 @@ def main(case, folder):
         policy=digest(Path("plans/allocation/queued-trial.md").read_bytes()),
         second_policy=digest(Path("plans/allocation/second-queued-trial.md").read_bytes()),
     )
+    if case_id == 5:
+        freeze["directions_policy"] = eligibility(scores, freeze["head"])
     save(folder / "freeze.json", freeze)
     before = service()
     before.update(
@@ -583,7 +632,7 @@ def main(case, folder):
     with Client(folder / "state") as client:
         assert not client.submissions() and MODEL in client.discover(endpoint=ENDPOINT)
         worker = client.add_worker(
-            MODEL, endpoint=ENDPOINT, reasoning="medium" if manifest in (THIRD, FOURTH) else None
+            MODEL, endpoint=ENDPOINT, reasoning=effort if effort == "medium" else None
         )
         save(folder / "attempt.json", dict(worker=worker, utc=time.time()))
         outcome = observe(client, folder, case, worker, request)
@@ -622,7 +671,7 @@ def main(case, folder):
         else:
             for phase, captured in (("initial", initial), ("reopened", final)):
                 if captured:
-                    checks[phase] = assess(captured, worker, request, manifest in (THIRD, FOURTH))
+                    checks[phase] = assess(captured, worker, request, effort == "medium")
     except Exception as exc:
         checks["errors"].append(f"evidence: {type(exc).__name__} {exc}")
     grade = folder / "blind"
@@ -660,6 +709,8 @@ def main(case, folder):
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 3:
-        sys.exit("Use python -m benchmarks.queued_trial CASE NEW_PRIVATE_DIRECTORY without -O")
+    if not __debug__ or len(sys.argv) not in (3, 4):
+        sys.exit(
+            "Use python -m benchmarks.queued_trial CASE NEW_PRIVATE_DIRECTORY [SCORES] without -O"
+        )
     main(*[Path(x).resolve() for x in sys.argv[1:]])

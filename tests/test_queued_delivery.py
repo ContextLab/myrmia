@@ -271,6 +271,9 @@ class Queued(unittest.TestCase):
             "Rename results.csv to new.csv.",
             "Do not write results.csv.",
             "Do not write a table in results.csv.",
+            "Do not draft a table in results.csv.",
+            "Only put a note in another.md.",
+            "Only draft a note in report.md.",
             "Check quantities and do not write a table in results.csv.",
             "Check quantities, then write only a note in report.md.",
             'Check results.csv then only write a note in "report.md".',
@@ -361,6 +364,48 @@ class Queued(unittest.TestCase):
             self.assertNotEqual(run.status, "completed")
             self.assertFalse(list(run.artifacts()))
             self.assertEqual(run.submission_trace()["balance"]["dispatched"], index + 1)
+
+    def test_single_restrictions(self):
+        goal = "Draft a note in report.md."
+        for conflict in ("Never put a note in report.md.", "Only draft a note in other.md."):
+            with self.subTest(conflict=conflict):
+                self.post.side_effect = [
+                    reply(json.dumps(dict(self.plan, instructions=conflict, subtasks=[]))),
+                    reply("Approved"),
+                    reply('PASS "Approved"'),
+                ]
+                run = self.client.submit_prompt(goal, worker=self.worker, max_calls=6).wait(6)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+                trace = run.submission_trace()
+                self.assertIn("discarded_suggestion", [e["kind"] for e in trace["events"]])
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    run.guide(conflict)
+                self.assertEqual([p.name for p in run.artifacts()], ["report.md"])
+                sends = [e["data"]["payload"] for e in trace["events"] if e["kind"] == "send"]
+                self.assertEqual(len(sends), 3)
+                self.assertNotIn(conflict, str(sends[1:]))
+
+    def test_single_conflicting_note(self):
+        folder = self.root / "project"
+        folder.mkdir()
+        (folder / "log.txt").write_text("Items")
+        conflict = "Never draft a note in report.md."
+        self.post.side_effect = [
+            reply("MYRMIA " + json.dumps(dict(note=conflict))),
+            reply("Approved"),
+            reply('PASS "Approved"'),
+        ]
+        run = self.client.submit_prompt(
+            "Draft a note in report.md.",
+            plan=False,
+            worker=self.worker,
+            project=folder,
+            max_calls=4,
+        ).wait(6)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        events = run.submission_trace()["events"]
+        self.assertIn("discarded_note", [e["kind"] for e in events])
+        self.assertNotIn("note", [e["kind"] for e in events])
 
     def test_conflicting_note(self):
         self.post.side_effect = [

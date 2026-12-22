@@ -3253,6 +3253,11 @@ with Client(sys.argv[1]) as client:
                 )
             )
         self.post.assert_not_called()
+        for goal in (
+            "Modify main.py. Create a new file called result.py containing the modified code.",
+            "Modify main.py. Return the modified source as result.py. The output file should be named result.py.",
+        ):
+            self.client.preview(Job(goal, self.worker, "Correct", files=files, max_calls=2))
         self.client.preview(
             Job(
                 "Modify main.py and return the modified source as result.py.",

@@ -48,7 +48,17 @@ class Stops(unittest.TestCase):
         self.sends = [e["data"]["payload"] for e in self.trace["events"] if e["kind"] == "send"]
         return run
 
+    def test_aprons_on_earlier_text_route(self):
+        # Reproduce 5c39906 before the separate file declaration change.
+        with patch(
+            "myrmia.directions.explicit", side_effect=lambda goal, location, quoted, **options: goal
+        ):
+            self.aprons(grouped=False)
+
     def test_aprons(self):
+        self.aprons(grouped=True)
+
+    def aprons(self, grouped):
         source = Path(__file__).resolve().parents[1] / "plans/allocation/fourth-queued-results"
         record = json.loads(
             (source / "walkthrough.html")
@@ -64,15 +74,28 @@ class Stops(unittest.TestCase):
         self.assertEqual(self.trace["run"]["error"], diagnostics.PROJECT_STOP)
         self.assertEqual(self.trace["balance"]["uncommitted"], 13)
         self.assertEqual(self.post.call_count, 3)
-        self.assertEqual(self.sends[:2], expected[:2])
-        self.assertTrue(
-            self.sends[2]["messages"][-1]["content"].startswith(
-                expected[2]["messages"][-1]["content"]
+        if grouped:
+            self.assertIn("root writes", str(self.sends[0]))
+            self.assertIn("tools", self.sends[1])
+            self.assertIn("native write_file", self.sends[2]["messages"][-1]["content"])
+            self.assertEqual(
+                next(
+                    e["data"]["filenames"] for e in self.trace["events"] if e["kind"] == "file_set"
+                ),
+                ["pull.txt", "closet.txt"],
             )
-        )
-        self.assertIn("No file tools", self.sends[2]["messages"][-1]["content"])
-        expected[2]["messages"][-1]["content"] = self.sends[2]["messages"][-1]["content"]
-        self.assertEqual(self.sends, expected[:3])
+            for send in self.sends:
+                self.assertTrue(any(record["request"] in m["content"] for m in send["messages"]))
+        else:
+            self.assertEqual(self.sends[:2], expected[:2])
+            self.assertTrue(
+                self.sends[2]["messages"][-1]["content"].startswith(
+                    expected[2]["messages"][-1]["content"]
+                )
+            )
+            self.assertIn("No file tools", self.sends[2]["messages"][-1]["content"])
+            expected[2]["messages"][-1]["content"] = self.sends[2]["messages"][-1]["content"]
+            self.assertEqual(self.sends, expected[:3])
 
         def pairs(trace):
             return [

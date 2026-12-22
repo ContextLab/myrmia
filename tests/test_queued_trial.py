@@ -12,6 +12,59 @@ from tests.test_models import reply
 
 
 class Observation(unittest.TestCase):
+    def test_frozen_cases(self):
+        for i, case in enumerate(
+            [trial.CASE, trial.SECOND, trial.THIRD, trial.FOURTH, trial.FIFTH], 1
+        ):
+            self.assertEqual(trial.selection(case), (i, "medium" if i >= 3 else "auto"))
+        with self.assertRaises(ValueError):
+            trial.selection({})
+
+    def test_eligibility(self):
+        from benchmarks import directions
+
+        root = Path(__file__).resolve().parents[1]
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(trial, "command", return_value="frozen"),
+            patch.object(directions, "PLAN", root / directions.PLAN),
+        ):
+            folder = Path(tmp)
+            freeze = dict(
+                candidate="frozen",
+                original=directions.BASE,
+                fresh=directions.FRESH,
+                plan=trial.digest(directions.PLAN.read_bytes()),
+                script=trial.digest(Path(directions.__file__).read_bytes()),
+            )
+            groups = {
+                k: dict(
+                    empty_ok=True,
+                    preserved=True,
+                    methods=dict(current=dict(exact=0), candidate=dict(exact=n, extras=0)),
+                )
+                for k, n in dict(development=29, replays=2, controls=10, fresh=18).items()
+            }
+            trial.save(folder / "freeze.json", freeze)
+            link = trial.digest((folder / "freeze.json").read_bytes())
+            trial.save(folder / "results.json", dict(freeze=link, groups=groups, passed=True))
+            self.assertEqual(trial.eligibility(folder, "frozen")["plan"], freeze["plan"])
+            with self.assertRaises(ValueError):
+                trial.eligibility(folder, "other")
+            with self.assertRaises(ValueError):
+                trial.eligibility(None, "frozen")
+            (folder / "results.json").write_text(
+                json.dumps(dict(freeze="different", groups=groups, passed=True))
+            )
+            with self.assertRaises(ValueError):
+                trial.eligibility(folder, "frozen")
+            groups["fresh"]["preserved"] = False
+            (folder / "results.json").write_text(
+                json.dumps(dict(freeze=link, groups=groups, passed=False))
+            )
+            with self.assertRaises(ValueError):
+                trial.eligibility(folder, "frozen")
+
     def test_capture(self):
         self.capture(False)
 
