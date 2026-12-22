@@ -79,3 +79,13 @@ Use an empty destination. The [measured project control](../../plans/allocation/
 python3 -m unittest tests.test_project_tokens tests.test_project_fit
 python3 -m benchmarks.spending.measured_access .benchmarks/measured-project
 ```
+
+## Check scripted exchanges on the local service
+
+The [metadata protocol](../../plans/allocation/checked-project-access.md) requires the original private access and fit captures, their exact hashes, the pinned CPU service and a fresh output directory. Run from the repository root on a clean revision. The script checks live token counts, process identity, leases and receipt validation. It supplies scripted replies. No model answers are generated. Preserve a stop record if any check fails.
+
+```sh
+python3 -m unittest tests.test_checked_access
+.benchmarks/observer/bin/python -m benchmarks.spending.checked_access freeze .benchmarks/access-check .benchmarks/fit .benchmarks/checked
+.benchmarks/observer/bin/python -m benchmarks.spending.checked_access run .benchmarks/access-check .benchmarks/fit .benchmarks/checked
+```
