@@ -151,7 +151,7 @@ Otherwise complete the assignment in its required format."""
 
 # Candidate for a separate measured-access experiment. A saved intake
 # chooses the guide once, even when resumed on a different build.
-GUIDE_VERSION = 1
+GUIDE_VERSION = 0
 
 
 class CompactGuide:
