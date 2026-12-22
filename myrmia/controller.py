@@ -1035,7 +1035,7 @@ class Controller:
         # A callback on a finished Future runs synchronously.
         future.add_done_callback(lambda f: self._forget(aid))
 
-    def wait_for_cleanup(self, rid, end):
+    def wait_for_cleanup(self, rid, end, *, interrupt_on_stop=False):
         """Let a completed run release its calls before an immediate resume."""
         attempts = self.store.list_attempts(run_id=rid)
 
@@ -1044,17 +1044,31 @@ class Controller:
                 return threading.TIMEOUT_MAX
             return min(threading.TIMEOUT_MAX, max(0, end - time.monotonic()))
 
-        if not self._inflight_lock.acquire(timeout=remaining()):
-            raise TimeoutError(rid)
+        def interrupted():
+            return interrupt_on_stop and self.store.get_run(rid)["status"] not in (
+                st.RUN_ACTIVE,
+                st.RUN_COMPLETED,
+            )
+
+        while not self._inflight_lock.acquire(
+            timeout=min(0.025, remaining()) if interrupt_on_stop else remaining()
+        ):
+            if interrupted():
+                return None
+            if not remaining():
+                raise TimeoutError(rid)
         try:
             pending = [self._inflight[a["id"]] for a in attempts if a["id"] in self._inflight]
         finally:
             self._inflight_lock.release()
         for future in pending:
             while not future.done():
+                if interrupted():
+                    return None
                 if not (left := remaining()):
                     raise TimeoutError(rid)
                 time.sleep(min(left, 0.025))
+        return {a["id"] for a in attempts}
 
     def _forget(self, aid):
         with self._inflight_lock:
@@ -2658,31 +2672,64 @@ class Controller:
                         self.store.set_run_status(rid, st.RUN_COMPLETED)
         return progressed
 
+    def _settle_completed(self, run, end):
+        """Release local calls before reporting success. Guidance can reopen the run."""
+        rid = run["id"]
+        while run["status"] == st.RUN_COMPLETED:
+            try:
+                checked = self.wait_for_cleanup(rid, end, interrupt_on_stop=True)
+            except TimeoutError as exc:
+                run = self.store.get_run(rid)
+                if run["status"] == st.RUN_COMPLETED:
+                    raise TimeoutError(f"Run {rid} completed but local cleanup timed out") from exc
+                if run["status"] == st.RUN_ACTIVE:
+                    raise TimeoutError(f"Wait expired after run {rid} reopened") from exc
+                return run
+            with self.store._lock:
+                run = self.store.get_run(rid)
+                if run["status"] != st.RUN_COMPLETED:
+                    break
+                ids = {a["id"] for a in self.store.list_attempts(run_id=rid)}
+            if checked == ids:
+                return run
+            # Another generation has already completed. Check its futures too.
+            if end is not None and time.monotonic() >= end:
+                raise TimeoutError(f"Run {rid} completed again but local cleanup timed out")
+        if run["status"] == st.RUN_ACTIVE and end is not None and time.monotonic() >= end:
+            raise TimeoutError(f"Wait expired after run {rid} reopened")
+        return run
+
     def run_until_complete(self, run_id, poll_interval=0.05, timeout=None, stall_rounds=200):
         """Drive the controller until the run settles or times out.
 
-        A run that makes no progress with nothing in flight is declared failed
-        after `stall_rounds` consecutive idle rounds instead of hanging forever.
+        An active run fails after the timeout or too many idle rounds. A
+        completed run keeps its status if local cleanup raises TimeoutError.
+        Zero and None disable this driver's timeout.
         """
-        started = time.time()
+        end = time.monotonic() + timeout if timeout else None
         idle = 0
         while True:
             progressed = self.tick()
             run = self.store.get_run(run_id)
             if run is None:
                 raise KeyError(f"no such run: {run_id}")
+            if run["status"] == st.RUN_ACTIVE:
+                with self._inflight_lock:
+                    idle = 0 if self._inflight or progressed else idle + 1
+                time.sleep(poll_interval)
+                if idle > stall_rounds:
+                    error = "no progress: tasks stuck without in-flight attempts"
+                elif end is not None and time.monotonic() > end:
+                    error = "controller timeout"
+                else:
+                    continue
+                # A worker or operator can settle the run during the poll.
+                with self.store.atomic():
+                    run = self.store.get_run(run_id)
+                    if run["status"] == st.RUN_ACTIVE:
+                        self.store.set_run_status(run_id, st.RUN_FAILED, error)
+                        run = self.store.get_run(run_id)
+            run = self._settle_completed(run, end)
             if run["status"] != st.RUN_ACTIVE:
                 return run
-            with self._inflight_lock:
-                idle = 0 if self._inflight or progressed else idle + 1
-            time.sleep(poll_interval)
-            if idle > stall_rounds:
-                self.store.set_run_status(
-                    run_id, st.RUN_FAILED, "no progress: tasks stuck without in-flight attempts"
-                )
-                return self.store.get_run(run_id)
-            if timeout and time.time() - started > timeout:
-                run = self.store.get_run(run_id)
-                if run and run["status"] == st.RUN_ACTIVE:
-                    self.store.set_run_status(run_id, st.RUN_FAILED, "controller timeout")
-                return self.store.get_run(run_id)
+            idle = 0

@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Controller cleanup](plans/allocation/drive-cleanup.md) fixes the immediate revision race on the lower-level local wait. The original reader regression failed twice in twelve repetitions before the change and passed 32 after it. A cleanup timeout leaves a completed publication intact.
+
 [Starting fast calls](plans/allocation/dispatch-room.md) addresses a premature dispatch stop seen during the offline regression run. With an isolated slot, the revised allocator survived simulated 130 and 180 ms delays while preserving two calls. Both policies cancelled a send delayed 300 ms. This result concerns timing only.
 
 [After approval](plans/allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](plans/allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed. Next, check independent first-user delivery and recovery with the public guides.

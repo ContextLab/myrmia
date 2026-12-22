@@ -55,6 +55,8 @@ For `ask` and linked reviewed jobs, use `myrmia results RUN_ID` to see the curre
 
 `submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. On linked runs, the CLI and board both check root guidance against the requested output. If a revision and its checks cannot fit, Myrmia leaves the publication in place. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.
 
+When `submit --wait` drives its own local controller, it waits for finished workers to release their calls before reporting success. A cleanup timeout can leave a completed result. Use the printed run ID to inspect status and files before submitting anything again. The wait limit covers the controller loop and cleanup wait. A scheduler step and executor shutdown can take longer. A separate running server handles its own workers.
+
 ## Answer a stopped run
 
 Read the question printed by `myrmia wait RUN_ID` or reopen it with `myrmia trace RUN_ID`. Check the task scope and version. Replace both IDs in **one** of the following commands, then run `myrmia wait RUN_ID` after a positive reply.
