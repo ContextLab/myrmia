@@ -129,3 +129,73 @@ class WriterObserver(TestCase):
             with Client(root / "state") as c:
                 write(root / "reopen.json", snapshot(c))
             self.assertEqual(check(root, case, service), 2)
+
+    def test_exception_before_intake_requires_no_activity_and_matching_worker(self):
+        from benchmarks.writer_trial import snapshot
+
+        client = Mock()
+        client.submissions.return_value = []
+        client.runs.return_value = []
+        client.workers.return_value = [{"id": "w"}]
+        outcome = dict(error={"type": "ValueError", "message": "missing project"}, worker="w")
+        self.assertEqual(snapshot(client, outcome, []), dict(no_submission=True, **outcome))
+        for result, calls in (
+            ({}, []),
+            (dict(outcome, id="run-1"), []),
+            (dict(outcome, submission_id="sub-1"), []),
+            (outcome, [{}]),
+            (dict(outcome, worker="other"), []),
+        ):
+            with self.assertRaises(AssertionError):
+                snapshot(client, result, calls)
+        client.runs.return_value = [{}]
+        with self.assertRaises(AssertionError):
+            snapshot(client, outcome, [])
+
+    def test_archive_error_before_dispatch_must_match_the_recorded_exception(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from benchmarks.writer_trial import snapshot, check, write
+        from myrmia import Client
+
+        case = dict(prompt="Save paint.txt from colors.txt.", files={"colors.txt": "blue"})
+        service = SimpleNamespace(ENDPOINT="http://127.0.0.1:18543/v1", MODEL="mock")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "inputs").mkdir()
+            (root / "inputs/colors.txt").write_bytes(b"blue")
+            write(
+                root / "request.json",
+                dict(model=service.MODEL, endpoint=service.ENDPOINT, prompt=case["prompt"]),
+            )
+            with (
+                Client(root / "state") as c,
+                patch("myrmia.project.snapshot", side_effect=OSError("archive failure")),
+            ):
+                w = c.add_worker(service.MODEL, endpoint=service.ENDPOINT)
+                with self.assertRaises(OSError) as error:
+                    c.submit_prompt(
+                        case["prompt"], project=root / "inputs", worker=w, sole_model=True
+                    )
+                result = dict(
+                    worker=w,
+                    error=dict(type="OSError", message="archive failure"),
+                    submission_id=error.exception.submission_id,
+                )
+                write(root / "first.json", snapshot(c))
+            with Client(root / "state") as c:
+                write(root / "reopen.json", snapshot(c))
+            write(root / "adapter.json", [])
+            write(root / "operator.json", result)
+            self.assertEqual(check(root, case, service), 0)
+            for change in (
+                dict(id="lost"),
+                dict(submission_id="lost"),
+                dict(error=dict(type="OSError", message="different")),
+            ):
+                (root / "operator.json").unlink()
+                write(root / "operator.json", result | change)
+                with self.assertRaises(AssertionError):
+                    check(root, case, service)

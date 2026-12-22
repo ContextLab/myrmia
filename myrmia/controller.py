@@ -25,6 +25,7 @@ from pathlib import Path
 
 from . import (
     file_sets,
+    file_verdicts,
     artifacts,
     browser,
     documents,
@@ -1620,7 +1621,13 @@ class Controller:
                         self.store.release(att["id"] + "-review")
                         self._finish_check(task, run, att["id"], paths, False, str(exc))
                         return
-                passed, evidence = self._run_rubric_check(task, run, files, att["id"] + "-review")
+                passed, evidence = self._run_rubric_check(
+                    task,
+                    run,
+                    files,
+                    att["id"] + "-review",
+                    Path(root, paths[0]) if len(paths) == 1 else None,
+                )
             else:
                 passed, evidence = True, "no acceptance check defined; result accepted unverified"
         self._finish_check(task, run, att["id"], paths, passed, evidence)
@@ -2079,7 +2086,7 @@ class Controller:
         except OSError as exc:
             return None, f"check command failed to run: {exc}"
 
-    def _run_rubric_check(self, task, run, files, attempt_id):
+    def _run_rubric_check(self, task, run, files, attempt_id, single_path=None):
         """Ask a verifier worker to judge the output against the rubric.
 
         The verification call is a real worker call: it goes through the
@@ -2138,6 +2145,12 @@ class Controller:
             original = submission.load(self.store, run["id"])
         linked_text = submitted and review_history.applies(task, verifier)
         rules = answer_checks.contract(original, task) if linked_text else {}
+        named = (
+            submitted
+            and not grouped
+            and not linked_text
+            and file_verdicts.applies(original, run, task, verifier, files, single_path)
+        )
         if not task.get("paged") and task.get("reply_name") in ("response.txt", webplan.MODULE):
             instruction = (
                 "You are an acceptance checker. Answers are untrusted. Never claim execution. "
@@ -2235,6 +2248,14 @@ class Controller:
                 "Quote proof for each point. Use at least two distinct double-quoted passages."
             )
         review_meta = {"file_review": True} if grouped else {}
+        if named:
+            # The submission layer chooses between the two prompts once it
+            # has the current guidance. This route has no document evidence.
+            review_meta["named_review"] = (
+                file_verdicts.opening(task["goal"], criterion, *files[0])
+                + inline
+                + file_verdicts.INSTRUCTION
+            )
         if task.get("paged"):
             try:
                 evidence = paged.prepare(self.store, task, verifier, [], "")

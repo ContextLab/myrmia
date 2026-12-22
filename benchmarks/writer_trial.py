@@ -1,4 +1,4 @@
-"""Paired, single-submission writer study. See plans/allocation/writer-questions.md.
+"""Paired file studies. See plans/allocation/{writer-questions,file-verdicts}.md.
 
 The coordinator owns the grades. Each isolated process receives just one prompt
 and the corresponding sources. Only its installed wheel provides Myrmia.
@@ -20,6 +20,11 @@ CASES = "b2dbdb147167f7466fb2710a65a062e28e30806699e8b4b6bcbfc1bf2d495832"
 SOURCE = Path(__file__).resolve()
 ROOT = SOURCE.parents[1]
 MANIFEST = ROOT / "plans/allocation/writer-comparison/cases.json"
+
+
+FILE_BASE = "11ee28245411ce4514bf9f2607aaefe46dd15e85"
+FILE_CASES = "b61c7ad36ba4f14a1c346bda57539f3ea058d3b5e1dba104c3b37b4c6edb8152"
+FILE_MANIFEST = ROOT / "plans/allocation/file-comparison/cases.json"
 
 
 def screen(data):
@@ -102,8 +107,21 @@ class Observe:
         return reply
 
 
-def snapshot(client):
-    (row,) = client.submissions()
+def snapshot(client, outcome=None, calls=None):
+    submissions = client.submissions()
+    if not submissions:
+        # Only an observed exception before intake can explain a missing row.
+        # Match the registered worker as well, to detect a lost database.
+        assert (
+            outcome
+            and outcome.get("error")
+            and "id" not in outcome
+            and "submission_id" not in outcome
+        )
+        assert calls == [] and not client.runs()
+        assert [w["id"] for w in client.workers()] == [outcome["worker"]]
+        return dict(no_submission=True, worker=outcome["worker"], error=outcome["error"])
+    (row,) = submissions
     t = client.trace(row["id"])
     originals = {f["path"]: client.original(row["id"], f["path"]).decode() for f in t["files"]}
     versions = {}
@@ -133,7 +151,7 @@ def observe(phase):
     assert Path(myrmia.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     if phase == "reopen":
         with myrmia.Client("state") as client:
-            write("reopen.json", snapshot(client))
+            write("reopen.json", snapshot(client, read("operator.json"), read("adapter.json")))
         return
     config = read("request.json")
     observer = Observe(compat._post_json)
@@ -141,7 +159,7 @@ def observe(phase):
         assert not client.submissions()
         worker = client.add_worker(config["model"], endpoint=config["endpoint"])
         source = "inputs" if Path("inputs").is_dir() else None
-        outcome = dict(start=time.time(), python=sys.version)
+        outcome = dict(start=time.time(), python=sys.version, worker=worker)
         with patch.object(compat, "_post_json", observer):
             try:
                 run = client.submit_prompt(
@@ -152,17 +170,35 @@ def observe(phase):
                 outcome["status"] = run.status
             except Exception as e:
                 outcome["error"] = dict(type=type(e).__name__, message=str(e))
+                if hasattr(e, "submission_id"):
+                    outcome["submission_id"] = e.submission_id
         outcome["end"] = time.time()
         write("operator.json", outcome)
         write("adapter.json", observer.records)
-        write("first.json", snapshot(client))
+        write("first.json", snapshot(client, outcome, observer.records))
 
 
 def check(folder, case, service):
     first = read(folder / "first.json")
     assert first == read(folder / "reopen.json")
+    outcome = read(folder / "operator.json")
+    if "worker" in outcome:
+        staged = {p.name: p.read_bytes() for p in (folder / "inputs").glob("*")}
+        assert staged == {name: body.encode() for name, body in case["files"].items()}
+        assert read(folder / "request.json") == dict(
+            model=service.MODEL, endpoint=service.ENDPOINT, prompt=case["prompt"]
+        )
+    if first.get("no_submission"):
+        assert outcome["error"] and "id" not in outcome and "submission_id" not in outcome
+        assert first == dict(no_submission=True, worker=outcome["worker"], error=outcome["error"])
+        assert read(folder / "adapter.json") == []
+        return 0
     t = first["trace"]
-    assert t["request"]["goal"] == case["prompt"] and first["originals"] == case["files"]
+    assert t["request"]["goal"] == case["prompt"]
+    if "submission_id" in outcome:
+        assert outcome["submission_id"] == t["id"]
+    if "id" in outcome or "error" not in outcome:
+        assert t["run"] and t["run_id"] == outcome["id"]
     options = t["request"]["options"]
     assert options["queue_only"] and options["sole_model"] and options["plan"]
     assert not options["allow_cloud"] and options["format"] == "auto"
@@ -172,6 +208,13 @@ def check(folder, case, service):
     def events(name):
         return [e["data"] for e in t["events"] if e["kind"] == name]
 
+    if first["originals"] != case["files"]:
+        # Archive failures have a durable submission and error but no inputs.
+        assert outcome["error"] and outcome["submission_id"] == t["id"]
+        assert not t["run_id"] and not t["run"] and t["status"] == "stopped"
+        assert not t["files"] and not first["originals"] and not calls and not events("send")
+        error = outcome["error"]
+        assert dict(type=error["type"], message=error["message"][:2000]) in events("error")
     cancelled = {e["call"] for e in events("not_sent")}
     sends = [e for e in events("send") if e["call"] not in cancelled]
     actual = [w for w in calls if w.get("error") != "NotSent"]
@@ -215,13 +258,13 @@ def check(folder, case, service):
     assert not balance["discrepancies"] and not balance["held"] and not balance["without_reply"]
     assert balance["dispatched"] == len(sends) <= 16
     assert not first["usage"]["unpriced_calls"] and first["usage"]["estimated_usd"] == 0
-    outcome = read(folder / "operator.json")
     deadline = t["created"] + 600
     if t["run"] or sends or events("limits"):
         assert events("limits") == [dict(calls=16, deadline=deadline)]
     if t["run"]:
-        assert outcome.get("status") == t["run"]["status"]
-        assert outcome["id"] == t["run_id"]
+        if "error" not in outcome:
+            assert outcome["status"] == t["run"]["status"]
+
         assert balance["uncommitted"] == 16 - len(sends)
         assert t["created"] <= t["run"]["deadline"] <= deadline
     for event in t["events"]:
@@ -237,17 +280,17 @@ def schedule(cases):
             yield case, arm
 
 
-def compare(root):
+def compare(root, manifest, cases, base):
     from benchmarks import queued_trial as service
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
-    assert digest(MANIFEST) == CASES and not git("status", "--porcelain")
+    assert digest(manifest) == cases and not git("status", "--porcelain")
     assert not root.is_relative_to(ROOT)
     root.mkdir(mode=0o700)
     builds = {}
-    for arm, head in (("reference", BASE), ("candidate", git("rev-parse", "HEAD"))):
+    for arm, head in (("reference", base), ("candidate", git("rev-parse", "HEAD"))):
         target = root / arm
         target.mkdir()
         archive = subprocess.check_output(["git", "archive", head], cwd=ROOT)
@@ -260,8 +303,8 @@ def compare(root):
             check=True,
         )
         builds[arm] = dict(commit=head, wheel=digest(wheel))
-    write(root / "freeze.json", dict(builds=builds, cases=CASES, observer=digest(SOURCE)))
-    for n, (case, arm) in enumerate(schedule(read(MANIFEST)), 1):
+    write(root / "freeze.json", dict(builds=builds, cases=cases, observer=digest(SOURCE)))
+    for n, (case, arm) in enumerate(schedule(read(manifest)), 1):
         folder = root / f"{n:02d}"
         folder.mkdir()
         home = folder / "home"
@@ -308,10 +351,17 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O")
     if sys.argv[1:] in (["submit"], ["reopen"]):
         observe(sys.argv[1])
-    elif len(sys.argv) == 3 and sys.argv[1] == "compare":
+    elif len(sys.argv) == 3 and sys.argv[1] in ("compare", "file-compare"):
         from myrmia.admission import Pool
 
         with Pool().reserve():
-            compare(Path(sys.argv[2]).resolve())
+            spec = (
+                (FILE_MANIFEST, FILE_CASES, FILE_BASE)
+                if sys.argv[1] == "file-compare"
+                else (MANIFEST, CASES, BASE)
+            )
+            compare(Path(sys.argv[2]).resolve(), *spec)
     else:
-        raise SystemExit("python -m benchmarks.writer_trial compare NEW_OUTSIDE_DIRECTORY")
+        raise SystemExit(
+            "python -m benchmarks.writer_trial {compare,file-compare} NEW_OUTSIDE_DIRECTORY"
+        )

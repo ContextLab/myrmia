@@ -19,6 +19,7 @@ from . import (
     shared_pool,
     communication,
     decisions,
+    file_verdicts,
 )
 
 current = ContextVar("submission", default=None)
@@ -108,13 +109,15 @@ def intake(store, origin, goal, **options):
     sid = "sub-" + uuid.uuid4().hex
     options["decision_version"] = decisions.VERSION
     if (
-        decisions.WRITER_VERSION
-        and origin == "ask"
+        origin == "ask"
         and options.get("decision_version") == 1
         and options.get("queue_only")
         and options.get("format") == "auto"
     ):
-        options["writer_version"] = decisions.WRITER_VERSION
+        if decisions.WRITER_VERSION:
+            options["writer_version"] = decisions.WRITER_VERSION
+        if file_verdicts.VERSION:
+            options["file_verdict_version"] = file_verdicts.VERSION
     request = dict(origin=origin, goal=goal, options=options)
     with store.atomic():
         store._conn.execute(
@@ -815,6 +818,15 @@ class Submission:
         approved = False
         if rid and not planning:
             rows = applicable_notes()
+            # A note may contain a literal piece of either template. Keep
+            # both the old framing and its deduplication for guided work.
+            named_review = req.meta.pop("named_review", None)
+            # The raw brief can span the body and a generated delimiter.
+            # Preserve the decision to append it, including after compaction.
+            brief = self.request["goal"]
+            if named_review and not rows and (brief in req.prompt) == (brief in named_review):
+                req.prompt = named_review
+                self.event("file_verdict", version=1, attempt=role["attempt"])
             notes = [n["note"] for n in rows]
             quoted, linked, approved = decisions.context(
                 self, tid, owner, rows, checking=role["kind"] == "verify"
