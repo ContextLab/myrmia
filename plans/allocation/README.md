@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Paired recovery](paired-return/README.md) freezes six new first-use requests. Score ordinary entry and a single caller decision separately.
+
 ## Current decision
 
 **Optional delivery question** · [Confirm the complete list once](confirm-delivery.md) before planning. The question and reply stay on one submission and one clock. Automated intake is unchanged. Scripted checks exercise restart, assignment, review, published bytes and downloads. Live paired recovery, independent attached synthesis and the unassisted checkpoint remain open.

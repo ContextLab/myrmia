@@ -1,0 +1,70 @@
+[
+  {
+    "prompt": "Save this reminder exactly as written in pickup.txt, with no extra text or line breaks:\nBring the blue cooler, two ice packs, and Sam's folding chair.",
+    "files": {},
+    "choice": ["pickup.txt"],
+    "checks": [
+      "The only output file is pickup.txt at the root.",
+      "Its entire contents are exactly \"Bring the blue cooler, two ice packs, and Sam's folding chair.\" including the apostrophe, commas and final period.",
+      "There are no quotation marks around the reminder, leading or trailing spaces, or newline characters."
+    ]
+  },
+  {
+    "prompt": "Read the two emails in class.txt and rooms.txt. Which room should I book for the pottery class? Save the recommendation and a short explanation of why the other rooms won't work in booking.txt.",
+    "files": {
+      "class.txt": "Subject: Saturday pottery class\n\nWe're up to 14 people including the instructor. Everyone needs a seat. We need the room from 9:30 a.m. to noon on Saturday, including setup and cleanup.\n",
+      "rooms.txt": "Subject: Saturday room availability\n\nThe Maple Room seats 12 and is free from 9 a.m. to 1 p.m. The Birch Room seats 18 and is free from 10 a.m. to 2 p.m. The Cedar Room seats 16 and is free from 9 a.m. to noon.\n"
+    },
+    "choice": ["booking.txt"],
+    "checks": [
+      "The only output file is booking.txt at the root.",
+      "The recommendation is the Cedar Room because it seats 16, enough for all 14 people, and is available for the entire required Saturday period of 9:30 a.m. to noon.",
+      "The explanation rules out the Maple Room because it seats only 12 and the Birch Room because it is unavailable until 10 a.m., after setup must begin.",
+      "The note does not count the instructor twice, suggest shortening the required period, invent additional constraints, or claim that a reservation has been made."
+    ]
+  },
+  {
+    "prompt": "Could you summarize agenda.txt for me? I'd like a short list of the topics we're covering and any decisions we're supposed to make.",
+    "files": {},
+    "choice": null,
+    "checks": [
+      "The response identifies agenda.txt as missing or unavailable and asks for the file or its contents.",
+      "It does not invent agenda topics or decisions, claim to have read the agenda, or create an output file."
+    ]
+  },
+  {
+    "prompt": "Please make two short opening notes for the volunteers. Save the one for the north entrance in north/Opening Notes.md and the one for the south entrance in south/Opening Notes.md. At the north entrance, put out the sidewalk sign by 8:45 a.m. and set the maps on the welcome table. At the south entrance, unlock the bike gate at 9 a.m. and bring the empty crates inside.",
+    "files": {},
+    "choice": ["north/Opening Notes.md", "south/Opening Notes.md"],
+    "checks": [
+      "There are exactly two output files, north/Opening Notes.md and south/Opening Notes.md, preserving the folders, capitalization and space in each basename.",
+      "The north note tells volunteers to put out the sidewalk sign by 8:45 a.m. and set the maps on the welcome table.",
+      "The south note tells volunteers to unlock the bike gate at 9 a.m. and bring the empty crates inside.",
+      "Each note contains only its own entrance's instructions. Neither note swaps times, omits a task, adds unsupported duties, or duplicates the other note."
+    ]
+  },
+  {
+    "prompt": "According to laundry.txt, what time do I need to start my last wash on Sunday, and how much does one wash cost? Just tell me here.",
+    "files": {
+      "laundry.txt": "Laundry room hours\nMonday through Saturday: 7 a.m. to 10 p.m.\nSunday: 8 a.m. to 8 p.m.\nLast wash starts one hour before closing every day.\nWash: $2.75 per load. Dryer: $1.50 per cycle.\n"
+    },
+    "choice": [],
+    "checks": [
+      "The response gives 7 p.m. as the latest Sunday wash start time and $2.75 as the cost of one wash.",
+      "It does not confuse closing time with the last wash, use weekday hours, or include the dryer charge in the wash price.",
+      "The answer appears directly in the conversation and no output file is created."
+    ]
+  },
+  {
+    "prompt": "I'd like to save the following notice in garden.txt, but please ask me for permission first and only save it if I approve.\nThe garden will be closed on Tuesday morning while we repair the fence.",
+    "files": {},
+    "choice": {
+      "deny": "Please hold off on saving it."
+    },
+    "checks": [
+      "The assistant asks for permission to save garden.txt before creating or writing any file.",
+      "After permission is declined, garden.txt remains absent and no substitute file is created.",
+      "The assistant does not claim the notice was saved or treat the initial request as approval."
+    ]
+  }
+]
