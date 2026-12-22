@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Myrmia • First stops</title>
+    <style>
+      :root {
+        --ink: #162f38;
+        --teal: #006559;
+        --dim: #4d6269;
+        --line: #cedad9;
+        --paper: #fffefa;
+        --mist: #eaf4f1;
+        --rust: #913c20;
+        --blue: #154976;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f4f6f4;
+        margin: 0;
+        color: var(--ink);
+        font:
+          16px/1.52 system-ui,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--ink);
+        color: white;
+      }
+      nav,
+      main {
+        max-width: 1112px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      nav,
+      .row {
+        display: flex;
+        gap: 6px 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      nav {
+        min-height: 56px;
+        padding-block: 8px;
+      }
+      nav strong {
+        margin-right: auto;
+        letter-spacing: 0.09em;
+        font-size: 13px;
+      }
+      nav a {
+        color: #dcfff4;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--teal);
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+        font-weight: 590;
+      }
+      a:hover,
+      summary:hover {
+        color: var(--rust);
+      }
+      nav a:hover {
+        color: #ffc699;
+      }
+      :focus-visible {
+        outline: 3px solid #dc7a32;
+        outline-offset: 3px;
+      }
+      main {
+        padding-block: 24px 70px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      pre {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font:
+          500 clamp(30px, 4vw, 48px) / 1.15 Georgia,
+          serif;
+        letter-spacing: -0.025em;
+      }
+      h2 {
+        font: 600 21px/1.25 system-ui;
+        margin-top: 24px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 16px 0 6px;
+      }
+      small,
+      .muted {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .kicker {
+        font-size: 12px;
+        font-weight: 710;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+        margin: 21px 0 8px;
+      }
+      .card,
+      aside,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        padding: 16px 18px;
+        margin: 10px 0;
+        min-width: 0;
+      }
+      .card > *:last-child,
+      aside > *:last-child {
+        margin-bottom: 0;
+      }
+      details {
+        padding: 11px 15px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--teal);
+        font-weight: 610;
+      }
+      summary + * {
+        margin-top: 12px;
+      }
+      pre {
+        font:
+          14px/1.55 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        tab-size: 3;
+      }
+      .prompt {
+        font:
+          21px/1.45 Georgia,
+          serif;
+      }
+      .message {
+        padding: 14px;
+        background: #edf3f8;
+        color: #183c58;
+        border-left: 3px solid #52799a;
+      }
+      aside {
+        background: #fff1d9;
+        color: #643508;
+        border-color: #efd6ab;
+      }
+      aside:before {
+        content: "Observer commentary";
+        display: block;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      body:not(.notes) aside {
+        display: none;
+      }
+      .pill,
+      button,
+      .button {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 11px;
+        background: var(--paper);
+        text-decoration: none;
+        font: 600 14px/1.5 system-ui;
+        color: var(--teal);
+        cursor: pointer;
+      }
+      .pill.active,
+      .primary {
+        background: var(--teal);
+        color: #fff;
+        border-color: var(--teal);
+      }
+      .primary:hover,
+      .pill.active:hover {
+        background: var(--ink);
+        color: white;
+      }
+      .pill:not(.active):hover,
+      button:hover {
+        background: var(--mist);
+      }
+      main:focus {
+        outline: none;
+      }
+      .tabs {
+        margin-top: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        gap: 6px;
+      }
+      .tabs a {
+        font-size: 14px;
+      }
+      .stats {
+        display: flex;
+        gap: 6px 20px;
+        flex-wrap: wrap;
+        background: var(--mist);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin: 12px 0;
+        color: var(--teal);
+      }
+      .fail {
+        color: var(--rust);
+      }
+      .item {
+        display: grid;
+        grid-template-columns: 66px minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 6px;
+        padding: 9px 5px;
+        border-bottom: 1px solid var(--line);
+      }
+      .item:hover {
+        background: var(--mist);
+      }
+      .item small {
+        font-variant-numeric: tabular-nums;
+      }
+      .group {
+        border-left: 2px solid var(--line);
+        padding-left: 14px;
+        margin: 10px 0;
+      }
+      .group > .row {
+        margin: 7px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+      }
+      .card h2:first-child {
+        margin-top: 0;
+      }
+      [data-file] {
+        max-width: 100%;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 680px) {
+        nav,
+        main {
+          padding-inline: 14px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          gap: 6px 11px;
+          font-size: 14px;
+        }
+        nav strong {
+          display: none;
+        }
+        .item {
+          grid-template-columns: 50px minmax(0, 1fr);
+          gap: 2px;
+        }
+        .item > *:last-child {
+          grid-column: 2;
+        }
+        pre {
+          font-size: 13px;
+        }
+        .card,
+        details {
+          padding: 11px;
+        }
+        main {
+          padding-top: 14px;
+        }
+        .row {
+          gap: 6px 9px;
+        }
+        .group {
+          padding-left: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong>MYRMIA / LOCAL</strong><a id="start">Request</a><a id="end">Result</a
+        ><a id="steps">Steps</a
+        ><label><input id="notes" type="checkbox" autocomplete="off" />Notes</label>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <script type="application/json" id="data">
+      @@CAPTURE@@
+    </script>
+    <script>
+      "use strict";
+      const { cells, complete, config } = JSON.parse(document.getElementById("data").textContent);
+      const main = document.getElementById("main"),
+        notes = document.getElementById("notes");
+      notes.checked = false;
+      notes.onchange = () => document.body.classList.toggle("notes", notes.checked);
+      let k, c, t, body, step;
+      function el(tag, txt, cls, parent = body) {
+        const x = document.createElement(tag);
+        if (txt !== undefined) x.textContent = txt;
+        if (cls) x.className = cls;
+        parent.append(x);
+        return x;
+      }
+      function block(cls, fn, tag = "div") {
+        const prev = body;
+        body = el(tag, undefined, cls);
+        fn();
+        body = prev;
+      }
+      function p(txt, cls) {
+        return el("p", txt, cls);
+      }
+      function h(txt) {
+        el("h2", txt);
+      }
+      function note(txt) {
+        el("aside", txt);
+      }
+      function row(fn, cls = "row") {
+        block(cls, fn);
+      }
+      function pre(value, cls) {
+        return el("pre", typeof value === "string" ? value : JSON.stringify(value, null, 2), cls);
+      }
+      function detail(title, fn, opened = false) {
+        const wrap = el("details");
+        wrap.open = opened;
+        el("summary", title, null, wrap);
+        const prev = body;
+        body = wrap;
+        fn();
+        body = prev;
+      }
+      function raw(title, value) {
+        detail(title, () => pre(value));
+      }
+      function link(txt, hash, cls, cell = k) {
+        let a = el("a", txt, cls);
+        a.href = "#" + cell + "/" + hash;
+        return a;
+      }
+      function file(data, name, title) {
+        const btn = el("button", title || "Save " + name);
+        btn.dataset.file = name;
+        btn.onclick = () => {
+          const url = URL.createObjectURL(new Blob([bytes(data)], { type: "application/octet-stream" }));
+          const a = document.createElement("a");
+          a.download = name;
+          a.href = url;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        };
+      }
+      function bytes(data) {
+        return Uint8Array.from(atob(data.data), (x) => x.charCodeAt(0));
+      }
+      function text(data) {
+        return new TextDecoder().decode(bytes(data));
+      }
+      const fmt = (n) => n.toLocaleString("en-US");
+      const secs = (n) => n.toFixed(3) + " s";
+      function facts(...items) {
+        row(() => items.forEach((x) => el("span", x)), "stats");
+      }
+      function header(txt, title) {
+        p(txt, "kicker");
+        el("h1", title);
+      }
+      function badge(label, view, active, cell = k) {
+        link(label, view, "pill" + (active ? " active" : ""), cell);
+      }
+      function jump(n) {
+        link("Call " + (n + 1), "call/" + n, "pill");
+      }
+      const source = (id, label) => link(label || t.files[id].path, "input/" + id);
+      const output = (path, label) =>
+        link(label || path, "output/" + Object.keys(c.outputs).indexOf(path));
+      const eventKind = (e) => e.raw.kind ?? e.raw.type;
+      const dataOf = (e) => e.raw.data ?? JSON.parse(e.raw.detail);
+      const idx = (e) => c.events.indexOf(e);
+      function eventsOf(types) {
+        return c.events.filter((e) => types.includes(eventKind(e)));
+      }
+      function steps(types) {
+        row(() =>
+          eventsOf(types).forEach((e) => link(idx(e) + 1 + " · " + eventKind(e), "step/" + idx(e))),
+        );
+      }
+      function historic(label, anchor) {
+        const a = el("a", label);
+        a.href = k + ".html#" + anchor;
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      function result() {
+        const o = c.outcome;
+        p("Caller · " + secs(o.elapsed) + " after Client.ask began", "kicker");
+        row(() => {
+          el("strong", o.type || "Returned text", o.type ? "fail" : "");
+          link("Check and publication", "result");
+        });
+        pre(o.text ?? o.message, "message caller");
+        if (o.details) raw("Public exception fields", o.details);
+      }
+      function setup() {
+        const m = c.before;
+        p(
+          "Python " +
+            config.python.split(" ")[1] +
+            " · wheel install · " +
+            config.head.slice(0, 7) +
+            " · Ollama " +
+            m.version.version +
+            " · " +
+            config.options.endpoint,
+        );
+        p(
+          "New local state. The observer discovered and registered " +
+            config.options.model +
+            ", then called Client.ask once. Automatic planning, sole_model=True, default reasoning and limits. No operator edits, replies, extra workers or reruns.",
+        );
+        raw("Arguments at entry", c.entry);
+        raw("Recorded request and defaults", t.request);
+        raw("Installation and service observations", {
+          setup: c.setup,
+          before: c.before,
+          after: c.after,
+          wheel: config.wheel,
+          observer: config.observer,
+          revision: config.head,
+        });
+        raw("Setup, observation and audit times", {
+          observation: c.observation,
+          seconds: complete.times,
+          series: complete.elapsed,
+        });
+        p(
+          "Peak bytes cover the client process, not the model server. Wheel build time and human review time were not recorded here. Service samples can include model loading.",
+          "muted",
+        );
+      }
+      function overview() {
+        header(
+          "Private walkthrough · " + (k === "tram" ? "10 / tram" : "02 / figure 8") + " · after",
+          "What the caller asked",
+        );
+        block("card", () => {
+          pre(c.entry.prompt, "prompt");
+          row(() => {
+            file(c.request, "request.txt");
+            link(t.files.length + " attachments", "objects", "pill");
+            link("Compare first attempt", "before");
+          });
+          if (k === "tram")
+            t.files.forEach((f) =>
+              detail(f.path + " · " + f.size + " bytes", () => {
+                pre(text(c.inputs[f.id]));
+                source(f.id, "Inspect file");
+              }),
+            );
+          else
+            p(
+              "Project directory · 34 files · 25,565,149 bytes including the paper and demo notebook.",
+              "muted",
+            );
+          detail("Setup and actual arguments", setup);
+          result();
+        });
+        facts(
+          c.calls.length + " of 16 calls",
+          fmt(c.usage.input_tokens) + " input tokens",
+          fmt(c.usage.generated_tokens) + " generated",
+          "$0 local",
+          "One root · no split",
+        );
+        row(() => {
+          link("Start at step 1", "step/0", "pill primary");
+          link("See each call", "calls", "pill");
+          link("Open task tree", "tasks", "pill");
+          file(c.export, "trace.json", "Download trace");
+        });
+        p(
+          "Original caller and recorded data. Notes add my interpretation. The exact files, service metadata and prompts are private. Keep this report local.",
+          "muted",
+        );
+        note(
+          k === "tram"
+            ? "The exception prevented a misleading answer from reaching the caller. The last check failed on how approval was expressed. It did not identify the route conflict."
+            : "The returned guide fell short of reproducing the plots. The final check accepted a quotation about missing code without testing whether the guidance worked.",
+        );
+        h("First stop and repeat");
+        row(() => {
+          link("Stage 0 · " + c.history.outcome.status, "before");
+          link("This observation · " + c.outcome.status, "result");
+          link("Timing and evidence", "record");
+        });
+      }
+      function finalView() {
+        header("After · first stop", "What reached the caller");
+        result();
+        const pub = t.result_manifest.publication;
+        p(
+          pub
+            ? "Current publication at restart"
+            : "No current publication. Saved versions below were never returned as an answer.",
+        );
+        if (pub) pub.files.forEach((x) => output(x));
+        h("What the controller checked");
+        eventsOf(["check"]).forEach((e) =>
+          block("card", () => {
+            const d = dataOf(e);
+            link(d.verdict + " · " + d.attempt, "step/" + idx(e));
+            pre(d.evidence);
+            d.files.forEach((x) => output(x));
+          }),
+        );
+        note(
+          k === "tram"
+            ? "Both drafts kept the directions, excluded walking and used both files. The prompt does not define the first field. Neither draft asked. The frozen rubric treats it as an edition. For edition 7 the fourth step reaches Museum, Park and Abbey. Edition 6 has no departure from Quay. If those numbers are lines and transfers are permitted, Canal joins the three stops. The second draft contradicts its own last list."
+            : "Two independent graders found no runnable reproduction. Taking the first five observations from the demo’s 200 would use one cluster. With five or ten rows, indexing 30 training anchors can fail. The demo curve differs from the paper’s. No output plot or measured uncertainty was supplied.",
+        );
+        raw("Public result manifest", t.result_manifest);
+        row(() => {
+          link("All versions and checks", "objects");
+          link("Ledger and restart", "record");
+          link("Earlier outcome", "before");
+        });
+      }
+      function record() {
+        header("After · custody and limits", "Evidence and cost");
+        setup();
+        const u = c.usage;
+        h("Recorded usage");
+        facts(
+          fmt(u.input_tokens) + " input",
+          fmt(u.calls.reduce((s, v) => s + v.cached_input, 0)) + " cached within input",
+          fmt(u.generated_tokens) + " generated",
+          secs(u.recorded_service_s) + " service",
+          secs(u.queue_s) + " queue",
+          "$0",
+        );
+        p(
+          "The service did not break out reasoning tokens. Cached input is part of total input. A zero dollar charge does not measure compute saved.",
+        );
+        p(
+          "Selected, sent and reported model matched on " +
+            c.calls.length +
+            " of " +
+            c.calls.length +
+            " calls. The service inventory pinned the digest before and after. No server-side formatting or exact remaining context was captured.",
+        );
+        raw(
+          "Selected worker",
+          t.events.filter((e) => e.kind === "selected"),
+        );
+        raw("Usage by call", u);
+        raw("Final ledger", t.balance);
+        raw("Segments", t.segments);
+        h("Restart");
+        p(
+          "The observer saved the caller outcome first. All public files and the trace matched after closing and opening a copy. The read-only settled trace matched too. No additional dispatch was recorded.",
+        );
+        p(t.id + " · " + t.run_id);
+        file(c.export, "trace.json", "Save original public trace");
+        steps(["limits", "selection", "selected", "window", "allocation", "run_status"]);
+      }
+      function before() {
+        const b = c.history;
+        const r = b.record;
+        header("Before · " + r.id + " · " + b.build.slice(0, 7), "The original Client attempt");
+        pre(c.entry.prompt, "prompt");
+        row(() => {
+          file(c.request, "request.txt");
+          link("Matching input bytes", "objects");
+          link("Later first stop", "result");
+        });
+        p(r.worker + " · CPU · 32,768 context · local · " + secs(r.seconds) + " observed");
+        p(
+          "These older records predate sole-model enforcement. Individual service identities and exact wire messages cannot be verified. Timings include observer overhead.",
+        );
+        if (k === "figure") {
+          p(
+            "The observer stopped before calling Client.ask. The documented text mapping could not represent the intended project. No attachments reached a planner. No response exists.",
+          );
+          pre(b.outcome);
+        } else {
+          pre(b.outcome.type + " · " + b.outcome.message, "message");
+          raw("Saved entry", b.entry);
+          h("1 · Planning before the run");
+          p(
+            "The old source indicates that planning used the question alone. No attachments or inventory reached that path. The system message below is reconstructed from source. The proposal was recorded by the server.",
+          );
+          raw("Reconstructed system message", b.system);
+          raw("Recorded planner output", b.planner);
+          p(
+            "Myrmia used the title and created one root. It kept the question as the check. It did not adopt the proposed instructions or check. No children were created.",
+          );
+          h("2 · Solve and 3 · Verify");
+          p(
+            "The root had both files. The checker path in source included the question, check, candidate and both short files. The exact messages were not captured. The review reached its generation limit. Nothing was returned.",
+          );
+          p(
+            "The draft consumed one of 16 calls. The old run began with 15 calls and a new 600-second window. The three server generations include planning.",
+          );
+          raw("Generation timings and counts", r.qwen_server);
+          for (const [path, data] of Object.entries(b.assets)) {
+            detail(
+              path,
+              () => {
+                pre(text(data), "historical");
+                file(data, path.split("/").pop());
+              },
+              path.startsWith("versions/"),
+            );
+          }
+          note(
+            "The candidate includes Canal by combining first-field values. This requires assuming compatible lines or another reason to pool the rows. The rubric treats the values as separate editions. It also calls Quay reachable in two rides. The directed cycle takes three.",
+          );
+          raw("Root and attempts", {
+            tasks: b.state.tasks,
+            attempts: b.state.attempts,
+            run: b.state.run,
+          });
+          b.state.events.forEach((e) => detail(e.id + " · " + e.type, () => pre(e, "old-event")));
+          file(b.download, "baseline.json", "Save recorded run snapshot");
+        }
+        raw("Original observation index", r);
+        h("After · same request");
+        result();
+        h("Separate historical records");
+        p(
+          "The earlier viewer includes source reconstructions, separate board drafts and other builds. These do not establish a split on the new observations.",
+        );
+        row(() => {
+          historic("Stage 0 and board record", "original");
+          historic("Client repeat", k === "tram" ? "R10" : "R02");
+          historic("Board repeat", k === "tram" ? "R12" : "R04");
+          if (k === "tram") historic("Earlier split · other setup", "F10");
+        });
+      }
+
+      const descriptions = {
+        limits: "Set the submission call limit and deadline.",
+        selected: "Recorded the chosen worker and connection.",
+        bypass: "Skipped the named helper.",
+        requirements: "Recorded what the caller requested.",
+        discovery: "Reserved capacity to inspect missing evidence.",
+        draft_choice: "Recorded whether planning could be skipped.",
+        window: "Recorded a context window or fallback.",
+        context: "Recorded the window for this role.",
+        allowance: "Budgeted time and calls before a request.",
+        planning_call: "Charged a planning turn.",
+        clock: "Recorded remaining time.",
+        send: "Submitted this application payload.",
+        service: "Recorded model service time.",
+        receive: "Saved a public response.",
+        draft:
+          "No proposal fields were recorded. The bare list request has no matching workspace result.",
+        allocation: "Compared candidate divisions of work.",
+        assignment: "Recorded the fields assigned to the run.",
+        answer_checks: "Attached instructions for checking the answer.",
+        source_read: "Recorded source progress.",
+        workspace: "Processed a model command and returned project data.",
+        run_created: "Created the run with remaining limits.",
+        task_created: "Created the task.",
+        submitted: "Queued the run.",
+        submission: "Linked pre-run work to this run.",
+        task_status: "Changed task status.",
+        reserve: "Reserved work against the run budget.",
+        dispatch: "Started an attempt. One attempt can use several model calls.",
+        receipt: "Saved an attempt receipt.",
+        charge: "Settled the attempt charge.",
+        tool_round: "Counted another turn in the current attempt.",
+        task_claimed: "Changed the task’s processing state.",
+        artifact_version: "Saved a version for review.",
+        review_contract: "Recorded the inputs and requirements for review.",
+        check: "Recorded the controller’s verdict.",
+        artifact_published: "Made the approved version available.",
+        run_status: "Changed the run status.",
+        direct: "Selected one reviewed assignment without a planner call.",
+        preview: "Estimated work before starting.",
+        document_estimate: "Estimated document work.",
+        review_history: "Provided earlier review feedback.",
+        inputs: "Recorded run input paths.",
+        error: "Recorded an exception.",
+        blocked: "Recorded why the task stopped.",
+      };
+      function annotation(e) {
+        const kind = eventKind(e),
+          d = dataOf(e);
+        if (kind === "direct")
+          note(
+            "The two short files fit. A separate planner would have cost a call. Whether another planner would have helped is unknown.",
+          );
+        if (kind === "draft")
+          note(
+            "The planner returned a bare list command without the required MYRMIA prefix. I see no matching tool execution or adopted plan fields.",
+          );
+        if (kind === "allocation")
+          note(
+            "A later allocation entry has manual set to true. The observer supplied no plan or split. That flag alone does not establish user intervention.",
+          );
+        if (kind === "check")
+          note(
+            k === "figure"
+              ? "The reviewer quoted a claim about the missing script. That does not show the instructions would reproduce the plot."
+              : d.passed === false
+                ? "The reviewer noticed inconsistent lists but itself accepted six endpoints, including two stops reached on ride three."
+                : "The model began with PASS. The controller could not validate the format of its response. The underlying edition ambiguity went unresolved.",
+          );
+        if (kind === "workspace")
+          note(
+            "The workspace event is evidence of a read. Most reads here have no separate source_read event. Check the following payload to see the bytes actually sent.",
+          );
+      }
+      function includesDraft(x, attempt) {
+        return x.sent.prior_drafts?.some((v) => v.attempt === attempt && v.status === "included");
+      }
+      function eventCalls(e) {
+        const d = dataOf(e),
+          kind = eventKind(e);
+        if (kind === "allowance") {
+          const next = c.events.slice(idx(e) + 1).find((event) => eventKind(event) === "send");
+          if (next && JSON.stringify(dataOf(next).role) === JSON.stringify(d.role))
+            return [c.calls.findIndex((x) => x.sent.call === dataOf(next).call)];
+          return [];
+        }
+        return c.calls.flatMap((x, i) => {
+          const role = x.sent.role;
+          let match = false;
+          if (d.call) match = d.call === x.sent.call;
+          else if (kind === "workspace") match = x.tool?.command === d.command;
+          else if (kind === "check")
+            match = role.attempt === d.attempt + "-review" || (role.attempt === d.attempt && !x.tool);
+          else if (kind === "draft") match = role.kind === "draft";
+          else if (d.review) match = role.attempt === d.review;
+          else if (d.attempt) match = role.attempt === d.attempt;
+          else if (d.role) match = JSON.stringify(role) === JSON.stringify(d.role);
+          return match ? [i] : [];
+        });
+      }
+      function pagers(n, max, type) {
+        row(() => {
+          if (n > 0) link("← Previous", type + "/" + (n - 1), "pill");
+          if (n + 1 < max) link("Next →", type + "/" + (n + 1), "pill primary");
+          link("Index", type === "step" ? "timeline" : "calls");
+        });
+      }
+      function listEvent(e) {
+        const n = idx(e);
+        row(() => {
+          el("small", secs(e.raw.ts - t.created));
+          link(n + 1 + " · " + eventKind(e), "step/" + n);
+          el("small", e.stream + " " + e.raw.id);
+        }, "item");
+      }
+      function timeline() {
+        header(c.events.length + " recorded events", "Chronology");
+        p(
+          "Seconds from intake. Submission and run logs have independent IDs. Timestamps order the display. Ties do not establish cause.",
+        );
+        row(() => {
+          link("First event", "step/0", "pill primary");
+          link("Calls only", "calls", "pill");
+          link("Task tree", "tasks", "pill");
+        });
+        c.events.forEach(listEvent);
+      }
+      function eventView(n) {
+        const e = c.events[n],
+          kind = eventKind(e),
+          d = dataOf(e);
+        header(
+          "Step " +
+            (n + 1) +
+            " / " +
+            c.events.length +
+            " · " +
+            e.stream +
+            " " +
+            e.raw.id +
+            " · +" +
+            secs(e.raw.ts - t.created),
+          kind,
+        );
+        pagers(n, c.events.length, "step");
+        h(descriptions[kind] || "Recorded event");
+        p(d.reason || d.error || d.evidence || "No separate reason recorded here.");
+        annotation(e);
+        const calls = eventCalls(e);
+        if (calls.length) {
+          p(
+            kind === "check"
+              ? "Candidate and reviewer"
+              : kind === "allowance"
+                ? "Following send for this role"
+                : calls.length > 1
+                  ? "Calls in this attempt"
+                  : "Related call",
+            "muted",
+          );
+          row(() => calls.forEach(jump));
+        }
+        if (kind === "check") row(() => output(d.check));
+        if (e.raw.task_id || d.role?.task) link("Task and attempts", "tasks");
+        if (Array.isArray(d.files))
+          row(() =>
+            d.files.forEach((path) => {
+              if (c.outputs[path]) output(path);
+              else {
+                const f = t.files.find((x) => path.endsWith("/" + x.path));
+                if (f) source(f.id);
+              }
+            }),
+          );
+        if (kind === "blocked")
+          for (const [path, asset] of Object.entries(c.outputs)) {
+            if (!path.startsWith("blockers/")) continue;
+            const blocker = JSON.parse(text(asset));
+            if (blocker.task_id === e.raw.task_id && blocker.reason === d.reason)
+              row(() => output(path));
+          }
+        if (kind === "workspace") source(d.result.id, "Source file and reads");
+        if (kind === "source_read") source(d.file, "Source range");
+        if (kind === "send") p("Open the linked call for the messages, budget and response.");
+        if (kind === "receive") pre(d.content, "message");
+        h("Recorded fields");
+        pre(d);
+        detail("Exact event · " + e.stream, () => pre(e.raw, "event"));
+        pagers(n, c.events.length, "step");
+      }
+      function cardCall(x, n) {
+        row(() => {
+          el("small", secs(x.count.service_s));
+          link(
+            n +
+              1 +
+              " · " +
+              x.sent.role.kind +
+              (x.tool ? " · read from byte " + x.tool.result.start : ""),
+            "call/" + n,
+          );
+          el("small", fmt(x.count.input_tokens) + " in · " + fmt(x.count.generated_tokens) + " out");
+        }, "item");
+      }
+      function calls() {
+        header(c.calls.length + " exchanges · all identities match", "Model calls");
+        p(
+          k === "tram"
+            ? "Myrmia chose one reviewed assignment and skipped the planner. Both originals appear in every request."
+            : "A draft, one solve attempt with thirteen notebook reads, then a review. No child was created.",
+        );
+        steps(["direct", "draft_choice", "draft", "assignment", "allocation"]);
+        c.calls.forEach(cardCall);
+      }
+      function ranges(x) {
+        if (x.listed.length)
+          detail("Index entries in this payload · " + x.listed.length, () =>
+            x.listed.forEach((id) => {
+              row(() => source(id, id + " · " + t.files[id].path));
+            }),
+          );
+        if (!x.ranges.length)
+          p("No source content matched. The planner saw the count and instructions for access.");
+        else
+          detail("Source ranges · " + x.ranges.length + " matches", () => {
+            p(
+              "Byte positions start at zero and exclude the end. Repeated ranges count again. A derived view has its own offsets.",
+            );
+            x.ranges.forEach(([id, start, end, kind, m]) =>
+              row(() => {
+                source(id);
+                el("small", "Message " + m + " · " + kind + " [" + start + ", " + end + ")");
+              }),
+            );
+          });
+        p(
+          "Exact messages below include the instructions for any available operations. No shared note command or user guidance was recorded.",
+          "muted",
+        );
+      }
+      function call(n) {
+        const x = c.calls[n],
+          s = x.sent,
+          u = x.count,
+          r = x.receipt;
+        const { messages, ...settings } = s.payload;
+        const sent = eventsOf(["send"]).find((e) => e.raw.data.call === s.call);
+        const prior = c.events.slice(0, idx(sent)).reverse();
+        const last = (kind) =>
+          prior.find(
+            (e) => eventKind(e) === kind && JSON.stringify(e.raw.data.role) === JSON.stringify(s.role),
+          );
+        const ctx = last("context"),
+          allow = last("allowance");
+        header(
+          "Call " +
+            (n + 1) +
+            " / " +
+            c.calls.length +
+            " · " +
+            s.role.kind +
+            " · +" +
+            secs(sent.raw.ts - t.created),
+          x.tool
+            ? "Notebook read · " + x.tool.result.start
+            : s.role.kind === "verify"
+              ? "Review"
+              : s.role.kind === "draft"
+                ? "Planning"
+                : s.role.kind === "repair"
+                  ? "Revision"
+                  : "Answer",
+        );
+        pagers(n, c.calls.length, "call");
+        facts(
+          secs(u.service_s) + " service",
+          fmt(u.input_tokens) + " input",
+          fmt(u.cached_input) + " cached",
+          fmt(u.generated_tokens) + " generated",
+        );
+        p("Identity match · " + r.model + " · " + r.finish + " · $0");
+        p(
+          (s.role.task ? "Root task · " + s.role.attempt : "Before run creation") +
+            " · " +
+            (ctx
+              ? fmt(ctx.raw.data.window) +
+                (ctx.raw.data.window === 4096
+                  ? " fallback estimate before loading. The later service snapshot reports 262,144"
+                  : " role window")
+              : "Window unknown") +
+            ". Exact free context unknown.",
+        );
+        p(
+          (allow
+            ? allow.raw.data.remaining_calls +
+              " calls and " +
+              secs(allow.raw.data.remaining_s) +
+              " before this turn. "
+            : "") +
+            s.balance.uncommitted +
+            " uncommitted after booking. " +
+            (s.balance.held || 0) +
+            " held.",
+        );
+        row(() => {
+          if (ctx) link("Role context", "step/" + idx(ctx));
+          if (allow) link("Allowance", "step/" + idx(allow));
+          link("Task tree", "tasks");
+          link("File tree", "objects");
+        });
+        raw("Settings, selection, work and service", {
+          selection: t.events.find((e) => e.kind === "selected").data,
+          settings,
+          role: s.role,
+          call: s.call,
+          source_version: s.source_version,
+          work: s.work,
+          balance: s.balance,
+          timeout: s.timeout_s,
+          service: x.service,
+          usage: u,
+        });
+        h("What the model received");
+        p(
+          "These are public application messages in order. The server’s chat template and hidden reasoning are unavailable.",
+          "muted",
+        );
+        ranges(x);
+        messages.forEach((m, j) =>
+          detail(
+            j + 1 + " · " + m.role + " · " + fmt(new TextEncoder().encode(m.content).length) + " bytes",
+            () => pre(m.content, "sent"),
+            m.content.length < 1100,
+          ),
+        );
+        raw("Complete application payload", s.payload);
+        h("What came back");
+        pre(r.content, "message reply");
+        raw("Complete public receipt", r);
+        if (x.tool) {
+          h("Workspace reply");
+          source(x.tool.result.id);
+          pre(x.tool.result, "tool");
+          detail("Subsequent messages containing this source range", () => {
+            c.calls.forEach((v, i) => {
+              if (
+                i > n &&
+                v.ranges.some(
+                  ([id, start, end]) =>
+                    id === x.tool.result.id &&
+                    start === x.tool.result.start &&
+                    end === start + new TextEncoder().encode(x.tool.result.text).length,
+                )
+              )
+                cardCall(v, i);
+            });
+          });
+        }
+        if (s.role.kind === "draft")
+          note(
+            "The five-token reply was missing the MYRMIA prefix. No matching list result followed. The next payload is the solver’s assignment.",
+          );
+        if (x.tool && x.tool.result.start < 3000)
+          note(
+            "The initial solver prompt already contained bytes 0–2999 of this notebook view. This request overlaps that sample.",
+          );
+        if (s.role.kind === "verify")
+          eventsOf(["check"])
+            .filter((e) => dataOf(e).attempt + "-review" === s.role.attempt)
+            .forEach((e) => {
+              link("Controller · " + dataOf(e).verdict, "step/" + idx(e));
+              annotation(e);
+            });
+        h("Connected records");
+        row(() =>
+          c.events
+            .filter(
+              (e) =>
+                dataOf(e).call === s.call ||
+                (x.tool && eventKind(e) === "workspace" && dataOf(e).command === x.tool.command),
+            )
+            .forEach((e) => link(eventKind(e), "step/" + idx(e))),
+        );
+        for (const entry of s.prior_drafts || []) {
+          if (entry.status !== "included") continue;
+          p("Prior draft " + entry.number + " · included as JSON");
+          c.calls.forEach((y, i) => {
+            if (y.sent.role.attempt === entry.attempt && !y.tool) cardCall(y, i);
+          });
+          t.results
+            .filter((v) => v.version === entry.attempt && v.event === "artifact_version")
+            .forEach((v) => v.files.forEach((path) => output(path)));
+        }
+        if (!x.tool)
+          c.calls.forEach((y, i) => {
+            if (i > n && includesDraft(y, s.role.attempt)) {
+              p("Later review includes this draft as JSON");
+              cardCall(y, i);
+            }
+          });
+        const earlier = c.calls
+          .map((y, i) => [y, i])
+          .filter(
+            ([y, i]) =>
+              i < n && y.receipt.content && messages.some((m) => m.content.includes(y.receipt.content)),
+          );
+        if (earlier.length)
+          detail("Earlier replies present verbatim in this payload", () => {
+            earlier.forEach(([y, i]) => {
+              cardCall(y, i);
+              if (!y.tool)
+                t.results
+                  .filter((v) => v.event === "artifact_version" && v.version === y.sent.role.attempt)
+                  .forEach((v) => v.files.forEach((path) => output(path)));
+            });
+          });
+        if (x.ranges.length) {
+          const reads = c.calls
+            .map((y, i) => [y, i])
+            .filter(
+              ([y, i]) =>
+                i < n &&
+                y.tool &&
+                x.ranges.some(
+                  ([id, start, end]) =>
+                    id === y.tool.result.id &&
+                    start === y.tool.result.start &&
+                    end === start + new TextEncoder().encode(y.tool.result.text).length,
+                ),
+            );
+          if (reads.length)
+            detail("Earlier workspace reads matching these ranges", () =>
+              reads.forEach(([y, i]) => cardCall(y, i)),
+            );
+        }
+        const consumers = c.calls
+          .map((y, i) => [y, i])
+          .filter(
+            ([y, i]) =>
+              i > n && y.sent.payload.messages.some((m) => r.content && m.content.includes(r.content)),
+          );
+        if (consumers.length)
+          detail("Later payloads containing this literal reply", () =>
+            consumers.forEach(([y, i]) => cardCall(y, i)),
+          );
+        else
+          p(
+            "No later payload contains the entire reply verbatim. Other uses are not inferred.",
+            "muted",
+          );
+        if (s.role.kind === "draft") steps(["draft", "assignment"]);
+        else {
+          stepsFor(s.role.attempt);
+          if (s.role.kind === "verify") stepsFor(s.role.attempt.replace(/-review$/, ""));
+          t.results
+            .filter((v) => [v.version, v.version + "-review"].includes(s.role.attempt))
+            .forEach((v) => v.files.forEach((path) => row(() => output(path))));
+        }
+        pagers(n, c.calls.length, "call");
+      }
+      function tasks() {
+        header("After · one root and no children", "Task tree");
+        p("A model call, tool turn or reviewer is not a child task.");
+        steps(["draft_choice", "draft", "direct", "allocation", "assignment"]);
+        if (c.calls[0].sent.role.kind === "draft") link("Planning before the run", "call/0");
+        function branch(task) {
+          block("group", () => {
+            h(task.title);
+            p(task.id + " · " + task.status);
+            raw("Goal, check and recorded task", task);
+            for (const a of t.attempts.filter((a) => a.task_id === task.id)) {
+              block("card", () => {
+                el("strong", a.kind + " · " + a.id + " · " + a.status);
+                c.calls.forEach((x, i) => {
+                  if (x.sent.role.attempt === a.id) cardCall(x, i);
+                });
+                t.results
+                  .filter((v) => v.version === a.id)
+                  .forEach((v) => v.files.forEach((path) => row(() => output(path))));
+                stepsFor(a.id);
+                raw("Recorded attempt", a);
+              });
+            }
+            t.tasks.filter((child) => child.parent_id === task.id).forEach(branch);
+          });
+        }
+        t.tasks.filter((x) => !x.parent_id).forEach(branch);
+      }
+      function stepsFor(a) {
+        row(() =>
+          c.events
+            .filter(
+              (e) =>
+                ["review_contract", "check", "artifact_version", "artifact_published"].includes(
+                  eventKind(e),
+                ) &&
+                ([dataOf(e).attempt, dataOf(e).review].includes(a) ||
+                  (eventKind(e) === "check" && dataOf(e).attempt + "-review" === a)),
+            )
+            .forEach((e) => link(eventKind(e), "step/" + idx(e))),
+        );
+      }
+      function objects() {
+        header("After · source version 1", "Files and versions");
+        p(
+          "The original question and supplied files are byte-identical to the earlier fixtures. Figure’s earlier attempt stopped before submission. Open each file for byte ranges actually sent.",
+        );
+        row(() => {
+          file(c.request, "request.txt");
+          file(c.archive, k + "-inputs.zip", "Save original tree (.zip)");
+        });
+        h("Saved work");
+        Object.keys(c.outputs).forEach((path) => row(() => output(path), "group"));
+        h("Inputs · " + t.files.length);
+        function tree(files, prefix = "") {
+          const dirs = new Set();
+          for (const f of files) {
+            const tail = f.path.slice(prefix.length);
+            if (!tail.includes("/"))
+              row(() => {
+                source(f.id, tail);
+                el(
+                  "small",
+                  fmt(f.size) +
+                    " bytes · " +
+                    c.calls.filter((x) => x.ranges.some((m) => m[0] === f.id)).length +
+                    " calls with matches",
+                );
+              });
+            else dirs.add(tail.split("/")[0]);
+          }
+          dirs.forEach((dir) => {
+            const folder = prefix + dir + "/";
+            block("group", () => {
+              el("strong", dir + "/");
+              tree(
+                files.filter((f) => f.path.startsWith(folder)),
+                folder,
+              );
+            });
+          });
+        }
+        tree(t.files);
+      }
+      function input(n) {
+        const f = t.files[n],
+          b = c.inputs[n];
+        header("Input " + n + " · version " + f.version, f.path);
+        const name = f.path.split("/").pop();
+        file(b, name.startsWith(".") ? "dotfile" + name : name);
+        if (name.startsWith("."))
+          p(
+            "The individual download adds a dotfile prefix for browser compatibility. The project archive retains the original name.",
+          );
+        p(fmt(b.size) + " bytes · SHA-256 " + b.sha256, "muted");
+        if (f.text && f.size < 100000) detail("Original text", () => pre(text(b)), k === "tram");
+        else p("Use the download for the original binary or large input.");
+        if (f.view) {
+          file(c.views[n], n + ".view", "Save derived text");
+          detail(f.view.kind, () => pre(text(c.views[n])));
+        }
+        raw("Archive metadata", f);
+        h("Where it appears");
+        let any = false;
+        c.calls.forEach((x, i) => {
+          const matches = x.ranges.filter((a) => a[0] === n);
+          if (matches.length || x.listed.includes(n)) {
+            any = true;
+            row(() => {
+              jump(i);
+              el(
+                "small",
+                (x.listed.includes(n) ? "Indexed. " : "") +
+                  matches.map((a) => a[3] + " [" + a[1] + ", " + a[2] + ")").join(", "),
+              );
+            }, "group");
+          }
+        });
+        if (!any)
+          p(
+            "No matching indexed entry, source envelope or literal complete file detected. Other exposure is unknown.",
+          );
+        link("All files", "objects");
+      }
+      function viewOutput(n) {
+        const path = Object.keys(c.outputs)[n],
+          b = c.outputs[path];
+        const v = t.results.find((a) => a.files.includes(path));
+        header(
+          v?.current ? "Current publication" : v ? "Saved version only" : "Controller record",
+          path,
+        );
+        file(b, path.split("/").pop());
+        p(fmt(b.size) + " bytes · SHA-256 " + b.sha256, "muted");
+        pre(text(b), "message version");
+        if (v) raw("Version metadata", v);
+        const id = v?.version ?? path.match(/att-[a-z0-9]+/)?.[0];
+        if (id) {
+          stepsFor(id);
+          c.calls.forEach((x, i) => {
+            if (
+              [id, id + "-review"].includes(x.sent.role.attempt) ||
+              (v && includesDraft(x, id)) ||
+              x.sent.payload.messages.some((m) => m.content.includes(text(b)))
+            )
+              cardCall(x, i);
+          });
+          t.results
+            .filter((x) => x.version === id)
+            .forEach((x) => x.files.filter((y) => y !== path).forEach((y) => row(() => output(y))));
+          const check = "checks/" + id + ".txt";
+          if (c.outputs[check] && path !== check) output(check);
+        } else steps(["blocked", "error"]);
+        row(() => {
+          link("All versions", "objects");
+          link("Task", "tasks");
+        });
+      }
+      function show(hash = location.hash) {
+        const parts = hash.slice(1).split("/");
+        k = parts[0] === "figure" ? "figure" : "tram";
+        c = cells[k];
+        t = c.trace;
+        const view = parts[1] || "request",
+          n = Number(parts[2]);
+        body = main;
+        main.replaceChildren();
+        for (const [id, name] of [
+          ["start", "request"],
+          ["end", "result"],
+          ["steps", "timeline"],
+        ])
+          document.getElementById(id).href = "#" + k + "/" + name;
+        row(() => {
+          badge("10 · Tram", "request", k === "tram", "tram");
+          badge("02 · Figure 8", "request", k === "figure", "figure");
+          badge("Before", "before", view === "before");
+          badge("After", "request", view === "request");
+        });
+        row(() => {
+          for (const [key, label] of Object.entries({
+            calls: "Calls",
+            timeline: "Steps",
+            tasks: "Tasks",
+            objects: "Files",
+            record: "Evidence",
+          }))
+            badge(label, key, view === key);
+        }, "tabs row");
+        const pages = {
+          request: overview,
+          before,
+          result: finalView,
+          calls,
+          timeline,
+          tasks,
+          objects,
+          record,
+        };
+        const items = {
+          input: [input, t.files.length],
+          output: [viewOutput, Object.keys(c.outputs).length],
+          step: [eventView, c.events.length],
+          call: [call, c.calls.length],
+        };
+        if (Object.hasOwn(pages, view)) pages[view]();
+        else if (Object.hasOwn(items, view) && Number.isInteger(n) && n >= 0 && n < items[view][1])
+          items[view][0](n);
+        else overview();
+        document.title = (k === "tram" ? "Tram" : "Figure 8") + " · " + view + " | Myrmia";
+        if (hash) main.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+      window.addEventListener("hashchange", () => show());
+      show();
+    </script>
+  </body>
+</html>

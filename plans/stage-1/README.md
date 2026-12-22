@@ -1,5 +1,7 @@
 # Can Myrmia use the original files?
 
+[Two original Client calls](sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
+
 **18 December 2026 · First project intake and context milestone · Development cases**
 
 **All 12 repeat submissions preserved every file. None delivered an answer or project.** In both tram interfaces the first Qwen planning request contained both complete files. For larger projects the planner received a partial index and samples, with access to further pages. Getting the files into the project, sending relevant evidence and using it correctly are three separate tests.

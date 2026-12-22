@@ -4,6 +4,8 @@
 
 ## Current decision
 
+[Two original Client calls](../stage-1/sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
+
 [Matched review](verifier/results.md) raised correct approvals from 4/14 to 12/14 with a requested schema, while wrong approvals rose from zero to five. Keep the deployed checker. [Inspect all 84 calls](verifier/walkthrough.html). Return to unassisted delivery.
 
 [Concurrent reader charges](reader-charge.md) fixes a reproducible double count while a sibling asks for a lookup. The seven-call test now finishes with both lookups.

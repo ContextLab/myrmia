@@ -97,6 +97,11 @@ def audit(data, usage, worker, goal, case):
         ),
         "Request mismatch",
     )
+    return audit_receipts(data, usage, worker)
+
+
+def audit_receipts(data, usage, worker):
+    """Check first-stop local service evidence after entry-specific defaults are verified."""
     require(
         not data["prior"]
         and not rows(data, "response")

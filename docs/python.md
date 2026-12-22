@@ -40,6 +40,8 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `client.submissions()` lists recent requests first. Pass an ID or linked Run ID to `client.trace(key)` to inspect the private record or `client.original(key, relative_path)` to retrieve an original as bytes. An intake exception can expose `submission_id` even when no Run exists. For a linked job use `run.submission_trace()`. The established `run.trace()` still returns document input links. Older and scripted runs without submission records keep their original snapshots.
 
+Save the return value or public exception first if you need to compare what the caller saw with later records. In the trace, match each send and receipt by call ID. A workspace command can spend another call on the same attempt. Check the next payload to see which source text was actually supplied. A file in the archive alone does not establish that a worker saw it. Compare a reviewer’s words with the recorded check and the current publication before counting a success. Keep private traces local because they can contain file contents.
+
 ## Queue a prompt and reopen it
 
 `run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait()` drives the queue. Without a background board, `run.wait(only=True)` steps just this run and can stop if an earlier timed job still needs the queue, even on another endpoint. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.

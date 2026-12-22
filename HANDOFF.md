@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Two original Client calls](plans/stage-1/sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
+
 **Paired delivery** · Across [24 attempts](plans/allocation/paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](plans/allocation/paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](plans/allocation/confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.
 
 **Independent result** · [Qwen matched 31/40 new requests](plans/allocation/name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](plans/allocation/name-independent/walkthrough.html). Keep the classifier disabled. The paired study above tested actual delivery and restart.
