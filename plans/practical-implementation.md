@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Eight controlled review calls](allocation/group-review-results/README.md) yielded 0/4 correct for each message. Keep the old instructions. New grouped checks accept line breaks after a verdict and bind the grammar at dispatch. Earlier charged reviews keep their old rules. The [next diagnostic](allocation/reviewer-effort.md) compares two settings at equal combined generation limits.
+
 The [bakery trial](allocation/queued-trial-results/README.md) delivered neither CSV. Both saved candidates were correct. The reviewer counted superseded orders and the parser misread its rejection. The [walkthrough](allocation/queued-trial-results/walkthrough.html) preserves all four calls. Stage 1 remains open.
 
 **Stage 0 observed. Intake and allocation tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. Published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.

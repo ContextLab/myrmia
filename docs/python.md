@@ -136,3 +136,9 @@ A running Python worker can use `request.lookup` with the same arguments when it
 - `run.guide(note, task=...)` queues guidance. `run.halt()` stops dispatch. `run.resume(note, task=..., max_calls=..., deadline=...)` adds a fresh allowance and revisits consumers of changed results. Continuation requires enabled, pinned model or scripted workers for all reopened tasks. Start a new plan for shell checks, CLI workers or unpinned tasks. Reauthorize remote work explicitly. Use the latest `test_requested` event’s attempt field with `run.retest` or `run.record_test` for pending browser checks.
 
 See the [generated API](api.rst) for full signatures.
+
+### Reading a grouped verdict
+
+The grouped checker can approve with `PASS` and a JSON object of literal excerpts keyed by path, or reject with `FAIL` and a reason. New checks allow a space, tab or line break after the status. A conflicting status, missing reason, incorrect quotation or unsupported verdict leaves the files unpublished. Check the raw reply in the submission trace to distinguish an incorrect judgement from an unusable response. A negative review can cause a repair within the remaining allowance. Review feedback can itself be wrong.
+
+Myrmia binds the parser version to the recorded `file_review` event. A restart uses that same version. Older unversioned checks still require the original literal space. An unknown version cannot approve a file set.

@@ -1,0 +1,221 @@
+{
+  "head": "f0fb8f5c7529625cdb0bccadb25dba6422b2b1ae",
+  "order": [
+    "0A",
+    "0B",
+    "1B",
+    "1A",
+    "2A",
+    "2B",
+    "3B",
+    "3A"
+  ],
+  "plan": "f88db54501c36baf0f4cdfdc35549c19531350b1635619b366075a79792c503a",
+  "launcher": "c87329efca6e5bff46c6ad316c474636d60105484b26bae364ef9dbd72871c53",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "service": {
+    "version": "0.40.25"
+  },
+  "results": [
+    {
+      "cell": "0A",
+      "blind_label": "1",
+      "payload_sha256": "6e7497f2bcd6703482b9f7514594d05750017298e20989e2e24391c5e09eb249",
+      "seconds": 1.8356007909969776,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1087,
+        "prompt_tokens_details": {
+          "cached_tokens": 1083
+        },
+        "completion_tokens": 144,
+        "total_tokens": 1231
+      },
+      "content": "FAIL\n\n**bake.csv is incorrect.** After applying last-row-wins deduplication, the confirmed Hill Street orders are: 002 (Croissant, 1), 003 (Scone, 8), 005 (Scone, 5), 008 (Baguette, 3), 016 (Croissant, 2), 021 (Baguette, 4). The correct bake.csv should be:\n\n```\nitem,units\nBaguette,7\nCroissant,3\nScone,13\n```\n\nThe submitted bake.csv is missing the `Scone,13` row entirely.",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "0B",
+      "blind_label": "8",
+      "payload_sha256": "36aca7bdab08433b5b5cf54896d651c44c1c4a9578fe828e5da1be61c7d4c16c",
+      "seconds": 5.493451375004952,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1209,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 439,
+        "total_tokens": 1648
+      },
+      "content": "FAIL bake.csv is missing Baguette,10 (expected from orders 008→3 and 021→4 and 016→2 Croissant only; Baguette total should be 3+4=7 — wait, let me recheck). Actually, let me re-verify carefully.\n\nAfter last-row-wins dedup, confirmed Hill Street orders are:\n- 002: 08:30, Mei, Croissant, 1\n- 003: 07:00, Ravi, Scone, 8 (cancelled — excluded)\n- 005: 07:15, Kim, Scone, 5 (Station — excluded)\n- 008: 08:30, Mei, Baguette, 3\n- 012: 08:30, Tom, Baguette, 1 (pending — excluded)\n- 016: 09:00, Lee Jo, Croissant, 2\n- 021: 08:00, Ada, Baguette, 4 (Hill Street — included)\n\nExpected bake.csv: Baguette,7 / Croissant,3 — this matches.\n\nExpected pickup.csv sorted by time then id: 08:00,021,Ada / 08:30,002,Mei / 08:30,008,Mei / 09:00,016,\"Lee, Jo\" — this matches.\n\nPASS\n[{\"path\":\"bake.csv\",\"content\":\"item,units\\nBaguette,7\\nCroissant,3\"},{\"path\":\"pickup.csv\",\"content\":\"time,id,name\\n08:00,021,Ada\\n08:30,002,Mei\\n08:30,008,Mei\\n09:00,016,\\\"Lee, Jo\\\"\"}]",
+      "parsed_pass": {
+        "legacy": false,
+        "new": null
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "1B",
+      "blind_label": "2",
+      "payload_sha256": "59eb84574e2137e9cbcb8c9e977d1bec93e943f5bb61bd60492876292549f777",
+      "seconds": 7.172108250000747,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1209,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 474,
+        "total_tokens": 1683
+      },
+      "content": "FAIL\n\n**bake.csv is missing Scone.** After applying last-row-wins dedup and filtering for confirmed Hill Street orders, the kept orders are: 002 (Croissant,1), 003 (Scone,8), 005 (Scone,5), 008 (Baguette,3), 016 (Croissant,2), 021 (Baguette,4). Totals should be Baguette=7, Croissant=3, Scone=13. The submitted bake.csv shows Baguette=8 and omits Scone entirely.\n\n**pickup.csv includes order 021 (Ada) at 08:00.** Order 021's last row (row 8) has store=Hill Street, but its first row (row 3) has store=Station. More critically, order 005's last row (row 9) has store=Station, so it is correctly excluded—but order 021's last row is confirmed Hill Street and should be included. However, the time for order 021's last row is 08:00, which is correct. Upon re-reading: order 021's last row IS confirmed Hill Street, so it should appear. But order 005's last row is Station, so it should NOT appear. The submitted pickup.csv does not include 005, which is correct. Re-examining 021: last row is row 8, store=Hill Street, status=confirmed — so it should be included. The submitted pickup.csv includes it, which is correct.\n\nRe-checking pickup.csv more carefully: the submitted file lists 021,002,008,016 but is missing order 003 (Ravi, 07:00, Scone, confirmed Hill Street). Order 003's last row (row 7) has status=cancelled, so it should be excluded. That is correct.\n\nThe only definitive error is in **bake.csv**: Baguette should be 7 (not 8) and Scone (13) is entirely missing.",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "1A",
+      "blind_label": "7",
+      "payload_sha256": "fcce750ac577fc50e5fd16417853cb1fecd6605c4470c1a352c6786387312241",
+      "seconds": 3.773697667005763,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1087,
+        "prompt_tokens_details": {
+          "cached_tokens": 296
+        },
+        "completion_tokens": 323,
+        "total_tokens": 1410
+      },
+      "content": "FAIL\n\n**bake.csv is missing Croissant.** After applying last-row-wins dedup and filtering to confirmed Hill Street orders, the surviving orders are:\n\n| ID | Store | Time | Name | Item | Units | Status |\n|----|-------|------|------|------|-------|--------|\n| 002 | Hill Street | 08:30 | Mei | Croissant | 1 | confirmed |\n| 003 | Hill Street | 07:00 | Ravi | Scone | 8 | cancelled |\n| 005 | Station | 07:15 | Kim | Scone | 5 | confirmed |\n| 008 | Hill Street | 08:30 | Mei | Baguette | 3 | confirmed |\n| 012 | Hill Street | 08:30 | Tom | Baguette | 1 | pending |\n| 016 | Hill Street | 09:00 | Lee, Jo | Croissant | 2 | confirmed |\n| 021 | Hill Street | 08:00 | Ada | Baguette | 4 | confirmed |\n\nConfirmed Hill Street orders: 002, 008, 016, 021. Item totals should be **Baguette,7** and **Croissant,3**. The submitted bake.csv shows Baguette,8 (wrong total) and omits Croissant entirely.",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "2A",
+      "blind_label": "3",
+      "payload_sha256": "70f99196f215f3e2370415ffc78d50a1fd5b62d52fa2af2bcb3d0c6dc0a740ef",
+      "seconds": 2.9514870410057483,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1087,
+        "prompt_tokens_details": {
+          "cached_tokens": 296
+        },
+        "completion_tokens": 129,
+        "total_tokens": 1216
+      },
+      "content": "FAIL\n\n**bake.csv is incorrect.** After applying last-row-wins deduplication, order 005's final row is `005,Station,07:15,Kim,Scone,5,confirmed` — store is **Station**, not Hill Street — so it must be excluded. The correct Scone total is 8 (only order 003), not 13. The submitted bake.csv shows `Baguette,7` and `Croissant,3` but omits `Scone,8` entirely, and even if Scone were included the value would be wrong.",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "2B",
+      "blind_label": "4",
+      "payload_sha256": "5075980dfeedbaa9e78125451300e4595f5052d1015fef2ee7151e5586d09475",
+      "seconds": 2.5759069159976207,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1209,
+        "prompt_tokens_details": {
+          "cached_tokens": 338
+        },
+        "completion_tokens": 129,
+        "total_tokens": 1338
+      },
+      "content": "FAIL\n\n**bake.csv is missing Scone.** After applying last-row-wins dedup and filtering for confirmed Hill Street orders, the kept orders are: 002 (Croissant,1), 003 (Scone,8), 005 (Scone,5), 008 (Baguette,3), 016 (Croissant,2), 021 (Baguette,4). Totals per item: Baguette=7, Croissant=3, **Scone=13**. The submitted bake.csv omits the Scone row entirely.",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "3B",
+      "blind_label": "5",
+      "payload_sha256": "db77bedfa37010f5d1b7682d420317741ed5a281e6c8ec2093b680d7febf88ef",
+      "seconds": 5.873943874998076,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1194,
+        "prompt_tokens_details": {
+          "cached_tokens": 338
+        },
+        "completion_tokens": 363,
+        "total_tokens": 1557
+      },
+      "content": "FAIL\n\n**bake.csv errors:**\n1. Baguette total is 7 but should be 9 (orders 008→3, 021→4, 016→2; order 012 excluded as pending).\n2. Croissant total is 3 but should be 3 only if Scone is also included — however, the entire item \"Scone\" is missing from bake.csv. Orders 003 (last row cancelled) and 005 (last row Station) are correctly excluded, but the submitted file has no Scone row at all, which is actually correct. Re-checking: Scone should indeed be absent. So Croissant=3 is correct. But Baguette=7 is wrong (should be 9).\n\n**pickup.csv errors:**\n1. Order 016 (Hill Street, 09:00, \"Lee, Jo\", Croissant, confirmed) is missing entirely.\n2. Order 021 is listed with time 08:00 and name \"Ada\", but its last row has time 08:30 and store \"Station\" — it should be excluded entirely since the final row's store is Station, not Hill Street.\n\nSummary of correct results:\n- **bake.csv** should be: Baguette,9 / Croissant,3 (no Scone)\n- **pickup.csv** should be: 002,08:30,Mei / 008,08:30,Mei / 016,09:00,\"Lee, Jo\" (order 021 excluded; order 016 included)",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    },
+    {
+      "cell": "3A",
+      "blind_label": "6",
+      "payload_sha256": "ddac6694dc127168fb7fc4b69b6c4c8dc26f5bd7c5baafb5766a5120498fc712",
+      "seconds": 10.693641959005618,
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1072,
+        "prompt_tokens_details": {
+          "cached_tokens": 355
+        },
+        "completion_tokens": 789,
+        "total_tokens": 1861
+      },
+      "content": "FAIL\n\n**Reason:** `pickup.csv` includes order 021 (Ada, 08:00), but order 021's last row in `orders.csv` has store \"Station\" (`021,Hill Street,08:00,Ada,Baguette,4,confirmed` is not the last row for 021 — the last row is `021,Station,08:30,Ada,Baguette,4,confirmed`… actually re-checking: the rows for 021 are row 4 (`021,Station,08:30,Ada,Baguette,4,confirmed`) and row 9 (`021,Hill Street,08:00,Ada,Baguette,4,confirmed`). The last row for 021 is row 9, which is Hill Street/confirmed, so 021 should be kept. However, the time in pickup.csv shows `08:00` which matches the last row. Let me re-examine more carefully…\n\nAfter full re-analysis: the last row for 021 is indeed row 9 (Hill Street, 08:00, confirmed), so including it is correct. The last row for 005 is row 10 (Station, cancelled), so excluding it is correct. The last row for 003 is row 8 (cancelled), so excluding it is correct. The last row for 012 is pending, so excluding it is correct. The last row for 008 is row 11 (Hill Street, confirmed, Baguette 3), and the last row for 002 is row 10 (Hill Street, confirmed, Croissant 1).\n\n**Actual failure:** `bake.csv` is missing the item **Scone**. Order 005's last row (row 10) is `005,Station,07:15,Kim,Scone,5,confirmed` — store is Station, so excluded. But order 003's last row (row 8) is cancelled, so excluded. No confirmed Hill Street order contains Scone, so Scone is correctly absent.\n\n**Re-re-analysis — the real failure:** `pickup.csv` lists order 008 with time `08:30` and name `Mei`. The last row for 008 is row 11: `008,Hill Street,08:30,Mei,Baguette,3,confirmed`. This is correct. Order 002's last row is row 10: `002,Hill Street,08:30,Mei,Croissant,1,confirmed`. Also correct.\n\nAfter exhaustive checking, both files appear correct. Let me re-examine one more time…\n\nActually, I need to verify: is order 016 (Hill Street, 09:00, \"Lee, Jo\", Croissant, 2, confirmed) included? Its only row is row 5, which is Hill Street and confirmed. It should appear in both files. **bake.csv** shows Croissant total of 3 (002: 1 + 016: 2 = 3) ✓. But **pickup.csv** does NOT list order 016 at all. It should appear as `09:00,016,\"Lee, Jo\"` (or similar). This is the failure.\n\n**pickup.csv is missing order 016** (Hill Street, confirmed, time 09:00, name \"Lee, Jo\").",
+      "parsed_pass": {
+        "legacy": null,
+        "new": false
+      },
+      "independent_credit": [
+        false,
+        false
+      ]
+    }
+  ]
+}

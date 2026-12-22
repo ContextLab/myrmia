@@ -270,10 +270,11 @@ def check_delivery(trace, data):
         e["sha256"] == digest(data[e["path"]]) and e["size"] == len(data[e["path"]])
         for e in pub["manifest"]
     )
-    assert any(
-        e["kind"] == "file_review" and e["data"]["slot"] == pub["version"] + "-review"
+    [binding] = [
+        e["data"]
         for e in trace["events"]
-    )
+        if e["kind"] == "file_review" and e["data"]["slot"] == pub["version"] + "-review"
+    ]
     version = pub["version"]
     details = [
         json.loads(e["detail"])
@@ -292,7 +293,10 @@ def check_delivery(trace, data):
         if e["kind"] == "receive" and e["data"]["role"].get("attempt") == version + "-review"
     ]
     last = reviews[-1]
-    assert last["role"]["kind"] == "verify" and file_sets.verdict(data, last["content"])[0] is True
+    assert (
+        last["role"]["kind"] == "verify"
+        and file_sets.verdict(data, last["content"], grammar=binding.get("grammar", 1))[0] is True
+    )
     writes = [
         e["data"]
         for e in trace["events"]

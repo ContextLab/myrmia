@@ -2264,7 +2264,7 @@ class Controller:
 
         if file_sets.contract(self.store, task):
             try:
-                return file_sets.verdict(file_sets.review_files(self.store, task, slot), text)
+                return file_sets.review_verdict(self.store, task, slot, text)
             except (ValueError, OSError, RuntimeError) as exc:
                 return None, str(exc)
 

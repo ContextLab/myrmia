@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+[Eight controlled review calls](plans/allocation/group-review-results/README.md) yielded 0/4 correct for each message. Keep the old instructions. New grouped checks accept line breaks after a verdict and bind the grammar at dispatch. Earlier charged reviews keep their old rules. The [next diagnostic](plans/allocation/reviewer-effort.md) compares two settings at equal combined generation limits.
+
 The [bakery trial](plans/allocation/queued-trial-results/README.md) delivered neither CSV. Both saved candidates were correct. The reviewer counted superseded orders and the parser misread its rejection. The [walkthrough](plans/allocation/queued-trial-results/walkthrough.html) preserves all four calls. Stage 1 remains open.
 
 [Queued delivery](plans/queued-delivery.md) now accepts explicit lists of new text files with a native chat worker. Offline controls cover grouped writes, checks, interruption and reopening. The [live trial](plans/allocation/queued-trial.md) measures one fresh request under ordinary limits. Keep its first outcome and check the contents independently.

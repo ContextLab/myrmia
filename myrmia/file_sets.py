@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import mimetypes
+import re
 from pathlib import Path
 
 
@@ -181,6 +182,26 @@ def version(store, task, attempt):
     return records[0]
 
 
+GRAMMAR = 2
+
+
+def review_grammar(session, slot):
+    # A recovered receipt keeps the rules of the dispatch that generated it.
+    records = [e["data"] for e in session.events("file_review") if e["data"]["slot"] == slot]
+    if len(records) != 1:
+        raise ValueError("Expected one file review binding")
+    version = records[0].get("grammar", 1)
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("Unknown file review grammar")
+    return version
+
+
+def review_verdict(store, task, slot, text):
+    data = review_files(store, task, slot)
+    session, _ = contract(store, task)
+    return verdict(data, text, grammar=review_grammar(session, slot))
+
+
 def review_files(store, task, slot, *, bind=False):
     session, names = contract(store, task)
     record = version(store, task, slot.removesuffix("-review"))
@@ -205,9 +226,10 @@ def review_files(store, task, slot, *, bind=False):
         e["data"]["signature"] for e in session.events("file_review") if e["data"]["slot"] == slot
     ]
     if bind and not prior:
-        session.event("file_review", slot=slot, signature=signature)
+        session.event("file_review", slot=slot, signature=signature, grammar=GRAMMAR)
     elif prior != [signature]:
         raise ValueError("Reviewed file set or original request changed")
+    review_grammar(session, slot)
     return data
 
 
@@ -227,12 +249,25 @@ def review_prompt(data):
     )
 
 
-def verdict(data, text):
+def verdict(data, text, *, grammar=GRAMMAR):
     text = (text or "").strip()
-    if text.startswith("FAIL ") and text[5:].strip():
+    if type(grammar) is not int or grammar not in (1, 2):
+        raise ValueError("Unknown file review grammar")
+    if grammar == 2:
+        if not re.match(r"^(?:PASS|FAIL)[ \t\r\n]", text):
+            return None, "Expected PASS with a file excerpt map or FAIL with a reason."
+        if text.startswith("FAIL"):
+            reason = text[5:].strip()
+            if not reason or re.search(
+                r"(?m)^[ \t>*#`-]*(?:PASS|NEEDS_TEST)\b|\bPASS\b[*`]*\s*[:]?\s*[{\[]",
+                reason.replace("\r", "\n"),
+            ):
+                return None, "Expected one unambiguous FAIL with a reason."
+            return False, text
+    elif text.startswith("FAIL ") and text[5:].strip():
         return False, text
     try:
-        if not text.startswith("PASS "):
+        if grammar == 1 and not text.startswith("PASS "):
             raise ValueError
         quotes = json.loads(text[5:], object_pairs_hook=unique)
         if not isinstance(quotes, dict) or quotes.keys() != data.keys():

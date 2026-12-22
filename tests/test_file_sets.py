@@ -298,13 +298,21 @@ from unittest.mock import patch
 import os,sys,json
 from myrmia import Client,Job,submission
 from tests.test_file_sets import tool,reply
-state,source=sys.argv[1:]
+state,source,grammar,outcome=sys.argv[1:]
+if grammar=="legacy":
+    event=submission.Submission.event
+    def legacy(self,kind,**data):
+        if kind=="file_review":
+            data.pop("grammar")
+        return event(self,kind,**data)
+    submission.Submission.event=legacy
 client=Client(state,repair_limit=0)
 worker=client.add_worker("mock",endpoint="http://127.0.0.1:18543/v1")
 files={"a/main.py":"print(1)","b/main.py":"print(2)"}
 group=[tool(k,k,v) for k,v in files.items()]
+verdict="PASS\n"+json.dumps(files) if outcome=="PASS" else "FAIL\n\nMissing a total."
 client._controller._finish_check=lambda *args,**kw:os._exit(43)
-with patch.object(client._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply(tools=group),reply(None),reply("PASS "+json.dumps(files))]):
+with patch.object(client._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply(tools=group),reply(None),reply(verdict)]):
     run=client.submit(Job("Write a/main.py and b/main.py.",worker,"Check both files.",project=source,max_calls=3))
     session=submission.load(client._store,run.id)
     Path(state,"ids").write_text(json.dumps([run.id,session.id]))
@@ -313,11 +321,19 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
         source = self.root / "inputs"
         source.mkdir()
         (source / "source.txt").write_bytes(b"original")
-        for fault in ["unchanged", "input", "candidate"]:
-            with self.subTest(fault=fault):
-                state = self.root / fault
+        for fault, grammar, verdict, expected in [
+            ("unchanged", "current", "PASS", "PASS"),
+            ("input", "current", "PASS", "NO VERDICT"),
+            ("candidate", "current", "PASS", "NO VERDICT"),
+            ("unchanged", "legacy", "PASS", "NO VERDICT"),
+            ("unchanged", "legacy", "FAIL", "NO VERDICT"),
+            ("unchanged", "current", "FAIL", "FAIL"),
+        ]:
+            with self.subTest(fault=fault, grammar=grammar, verdict=verdict):
+                state = self.root / (fault + grammar + verdict)
                 test = subprocess.run(
-                    [sys.executable, "-c", child, str(state), str(source)], timeout=15
+                    [sys.executable, "-c", child, str(state), str(source), grammar, verdict],
+                    timeout=15,
                 )
                 self.assertEqual(test.returncode, 43)
                 rid, sid = json.loads((state / "ids").read_text())
@@ -330,7 +346,18 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
                     Client(state) as reopened,
                 ):
                     run = reopened.run(rid).wait(5)
-                    self.assertEqual(len(run.artifacts()), 2 if fault == "unchanged" else 0)
+                    self.assertEqual(len(run.artifacts()), 2 if expected == "PASS" else 0)
+                    checks = [e["detail"] for e in run.events() if e["type"] == "check"]
+                    if fault == "unchanged":
+                        self.assertEqual([c["verdict"] for c in checks], [expected])
+                        if expected == "FAIL":
+                            self.assertEqual(checks[0]["evidence"], "FAIL\n\nMissing a total.")
+                        [receipt] = [
+                            e["data"]["content"]
+                            for e in run.submission_trace()["events"]
+                            if e["kind"] == "receive" and e["data"]["role"]["kind"] == "verify"
+                        ]
+                        self.assertTrue(receipt.startswith(verdict + "\n"))
                     self.assertEqual(
                         submission.load(reopened._store, rid).trace()["balance"]["dispatched"], 3
                     )
@@ -345,3 +372,80 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
             self.approval + " more",
         ]:
             self.assertIsNone(file_sets.verdict(data, approval)[0])
+
+    def test_versioned_verdict(self):
+        data = dict(zip(self.names, [v.encode() for v in self.values]))
+        for sep in (" ", "\n", "\n\n", "\t", "\r\n"):
+            positive = self.approval.replace("PASS ", "PASS" + sep, 1)
+            negative = "FAIL" + sep + "Incorrect order."
+            self.assertTrue(file_sets.verdict(data, positive)[0])
+            self.assertEqual(file_sets.verdict(data, negative), (False, negative))
+            if sep != " ":
+                self.assertIsNone(file_sets.verdict(data, positive, grammar=1)[0])
+                self.assertIsNone(file_sets.verdict(data, negative, grammar=1)[0])
+        for text in (
+            "NEEDS_TEST",
+            "FAIL",
+            "FAIL\nPASS",
+            'FAIL\nTotals differ. PASS {"a":"alpha","b":"beta"}',
+            "FAIL Missing row.\n**PASS**\n{}",
+            "FAIL Incorrect.\nNEEDS_TEST.",
+            "FAIL reason.\nPASS\n{}",
+            "pass {}",
+            "PASSABLE {}",
+            "FAILURE",
+            "PASS\n{}",
+        ):
+            self.assertIsNone(file_sets.verdict(data, text)[0])
+        for version in (None, True, 0, 3):
+            with self.assertRaisesRegex(ValueError, "Unknown"):
+                file_sets.verdict(data, self.approval, grammar=version)
+
+    def test_conflicts_and_budgeted_repair(self):
+        from myrmia import Client
+
+        for i, reason in enumerate(
+            ["FAIL\nNEEDS_TEST", "FAIL\nWrong.\rNEEDS_TEST", "FAIL\nIncorrect PASS in status.csv"]
+        ):
+            repair = i == 2
+            with (
+                self.subTest(reason=reason),
+                Client(self.root / str(i)) as client,
+                patch("myrmia.workers.openai_compat._post_json") as post,
+                patch("myrmia.documents._get_json", return_value={}),
+            ):
+                worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                post.side_effect = [
+                    reply(
+                        tools=[
+                            tool("status", "status.csv", "result\nPASS"),
+                            tool("notes", "notes.md", "Original"),
+                        ]
+                    ),
+                    reply(None),
+                    reply(reason),
+                    reply(
+                        tools=[
+                            tool("status2", "status.csv", "result\nFAIL"),
+                            tool("notes2", "notes.md", "Corrected"),
+                        ]
+                    ),
+                    reply(None),
+                    reply(
+                        "PASS\n"
+                        + json.dumps({"status.csv": "result\nFAIL", "notes.md": "Corrected"})
+                    ),
+                ]
+                run = client.submit_prompt(
+                    "Write status.csv and notes.md.", worker=worker, plan=False, max_calls=6
+                ).wait(6)
+                self.assertEqual(post.call_count, 6 if repair else 3)
+                self.assertEqual(
+                    [e["detail"]["verdict"] for e in run.events() if e["type"] == "check"],
+                    ["FAIL", "PASS"] if repair else ["NO VERDICT"],
+                )
+                self.assertEqual(len(run.result_manifest()["candidates"]), 2 if repair else 1)
+                self.assertEqual(
+                    [p.read_bytes() for p in run.artifacts()],
+                    [b"result\nFAIL", b"Corrected"] if repair else [],
+                )
