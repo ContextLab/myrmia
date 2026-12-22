@@ -1,0 +1,82 @@
+{
+  "required_files": [
+    "volunteers.csv",
+    "thanks.md"
+  ],
+  "pass_rule": "All criteria must pass. Check the files independently against the expected values.",
+  "volunteers.csv": {
+    "criterion": "Read as UTF-8 CSV. Require exactly these parsed records in this order, including the header.",
+    "expected": [
+      [
+        "name",
+        "minutes"
+      ],
+      [
+        "Mina",
+        "100"
+      ],
+      [
+        "Theo",
+        "90"
+      ],
+      [
+        "Sam",
+        "80"
+      ],
+      [
+        "Jo",
+        "60"
+      ]
+    ],
+    "plausible_errors": [
+      "Ellis,60",
+      "Ellis,0",
+      "Mina,55",
+      "Sam,35",
+      "Mina,45",
+      "Sam,45"
+    ]
+  },
+  "thanks.md": {
+    "criteria": [
+      "The note explicitly thanks the volunteers collectively.",
+      "It states the combined time using both hours and minutes. Accept words, numerals or unit abbreviations.",
+      "It explicitly recognizes both qualifying volunteers by name and names nobody else.",
+      "No inconsistent totals or claims about volunteers appear."
+    ],
+    "expected": {
+      "hours": 5,
+      "minutes": 30,
+      "recognize": [
+        "Mina",
+        "Theo"
+      ],
+      "exclude": [
+        "Sam",
+        "Jo",
+        "Ellis"
+      ]
+    },
+    "plausible_errors": {
+      "durations": [
+        "6 hours 30 minutes",
+        "3 hours 50 minutes",
+        "4 hours 0 minutes"
+      ],
+      "recognition_lists": [
+        [
+          "Mina"
+        ],
+        [
+          "Theo"
+        ],
+        [
+          "Mina",
+          "Theo",
+          "Sam"
+        ]
+      ]
+    }
+  },
+  "calculation": "Mina 55 + 45 = 100, Theo 90, Sam 45 + 35 = 80, Jo 60. Ellis canceled. 100 + 90 + 80 + 60 = 330 minutes."
+}
