@@ -6,9 +6,8 @@ import math
 import platform
 import re
 import time
-import unicodedata
 
-from . import document_time, locations as writing, resources
+from . import document_time, resources
 
 
 # Use the same action vocabulary for a standalone instruction and one
@@ -28,6 +27,18 @@ _QUOTED_PATH = re.compile(r"""(?<!\w)([`'"])((?:(?!\1)[^\n])+?\.\w+)\1""")
 _NAME = re.compile(
     rf"""(?i)\b(?:{_DELIVER})\s+(?:both\s+)?(?:(?:an?|the)\s+|(?:(?:the following|these|the|another|an?|two|three|four|five|\d+)\s+)?(?:new\s+)?files?(?:\s*:\s*|\s+)|[^\n]*?\b(?:as|to|named|called)\s+)??[`'"]?({_PATH})"""
 )
+# Only a direct writing instruction can turn "in" into a destination.
+# An unrestricted preposition would capture sources like "data in sales.csv".
+_IN_FILE = re.compile(
+    rf"(?i)^(?:write|save|create|produce|generate|output)\s+"
+    r"(?:(?:a|an|the|short|brief|final|new|quick|small|separate|detailed)\s+){0,4}?"
+    r"(?:note|brief|summary|table|report|memo|letter|checklist|list|outline|handoff|file)"
+    r"\s+(?:for\s+(?:(?:the|our|my|your|a)\s+)?"
+    r"(?:(?!(?:each|every|all|any|per|listed|named|using|from|with|about|in|of)\b)[\w-]+\s+){0,2}"
+    r"(?:team|manager|staff|board|committee|client|customer|director|lead|editor|reader|audience|organizer|coordinator)\s+)?"
+    rf"""in\s+[`'"]?({_PATH})"""
+)
+_ALTERNATIVE = re.compile(rf"""(?i)[`'"]?\s+or\s+(?:in\s+)?[`'"]?{_PATH}""")
 _MORE_NAMES = re.compile(
     rf"""(?i)(?:,\s*(?:(?:and|plus)\s+)?|\s+plus\s+)(?=(?:in\s+)?[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
 )
@@ -55,42 +66,16 @@ def requested_edit(part, files):
     return None
 
 
-def _named_outputs(part):
-    for match in _NAME.finditer(part):
-        prefix = part[: match.start(1)]
-        if _EXPORT.search(prefix) or (match.start() and match[0].lower().startswith("output ")):
-            continue
-        # "According to ..." and "changes to ..." describe sources.
-        # Reserve a bare "to FILE" destination for file-writing actions.
-        if re.search(r"""(?i)\bto\s+[`'"]?$""", prefix) and (
-            not re.match(r"(?i)(?:write|save|output|send)\b", match[0])
-            or re.search(
-                r"""(?i)\b(?:according|referring|references) to\s+[`'"]?$""",
-                prefix,
-            )
-        ):
-            continue
-        if re.search(r"(?i)\b(?:patch|diff) to\s+[`'\"]?$", prefix) and not match[
-            1
-        ].lower().endswith((".patch", ".diff")):
-            continue
-        yield match
-
-
-def _without_examples(goal):
-    return re.sub(
-        r"(?im)(?:^|(?<=[.!?;]))[ \t]*(?:for example|for instance|e\.g\.)[,: ]+(?:\r?\n[ \t]*)?.*?(?=[.!?;](?:\s|$)|$)",
-        "",
-        goal,
-    )
-
-
 def _requirements(goal, files, *, locations=None, alternatives=None):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
     # Retain a delivery verb over a comma-separated filename list. The
     # normal instruction splitter handles advice and source prepositions.
-    goal = _without_examples(goal)
+    goal = re.sub(
+        r"(?im)(?:^|(?<=[.!?;]))[ \t]*(?:for example|for instance|e\.g\.)[,: ]+.*?(?=[.!?;](?:\s|$)|$)",
+        "",
+        goal,
+    )
     # Protect quoted names from the clause splitter, including "a and b.csv".
     quoted = {}
     tag = "output_path_"
@@ -103,27 +88,45 @@ def _requirements(goal, files, *, locations=None, alternatives=None):
         quoted[key] = name
         return key
 
-    goal = writing.without_limits(
-        _QUOTED_PATH.sub(protect, goal), _DELIVER + "|" + writing.COMPOSE, _named_outputs
-    )
+    goal = _QUOTED_PATH.sub(protect, goal)
     goal = re.sub(r"(?i)(\bfiles?\s*:)[ \t]*\r?\n", r"\1 ", goal)
     goal = re.sub(r"(?i),\s+or\s+", " or ", goal)
     goal = _MORE_NAMES.sub(" and ", goal)
-    for part in resources.instructions(
-        goal, shared=_DELIVER, location=writing.IN_FILE, writing=writing
-    ):
-        part = writing.without_source_labels(part)
-        if match := writing.IN_FILE.match(part):
+    for part in resources.instructions(goal, shared=_DELIVER, location=_IN_FILE):
+        # A name attached to an input noun is not a destination marker.
+        part = re.sub(
+            r"(?i)(\b(?:of|from|using|with|about|based on|between|compare)\s+(?:(?:the|a|an|source|input|attached|file|files|document|data)\s+)*)(?:named|called)\s+",
+            r"\1",
+            part,
+        )
+        if match := _IN_FILE.match(part):
             name = quoted.get(match[1], match[1])
             names.append(name)
             if locations is not None:
                 locations.append(name)
-            if alternatives is not None and writing.CHOICE.match(part, match.end()):
+            if alternatives is not None and _ALTERNATIVE.match(part, match.end()):
                 alternatives.append(name)
-        for match in _named_outputs(part):
+        for match in _NAME.finditer(part):
+            prefix = part[: match.start(1)]
+            if _EXPORT.search(prefix) or (match.start() and match[0].lower().startswith("output ")):
+                continue
+            # "According to ..." and "changes to ..." describe sources.
+            # Reserve a bare "to FILE" destination for file-writing actions.
+            if re.search(r"""(?i)\bto\s+[`'"]?$""", prefix) and (
+                not re.match(r"(?i)(?:write|save|output|send)\b", match[0])
+                or re.search(
+                    r"""(?i)\b(?:according|referring|references) to\s+[`'"]?$""",
+                    prefix,
+                )
+            ):
+                continue
+            if re.search(r"(?i)\b(?:patch|diff) to\s+[`'\"]?$", prefix) and not match[
+                1
+            ].lower().endswith((".patch", ".diff")):
+                continue
             name = quoted.get(match[1], match[1])
             names.append(name)
-            if alternatives is not None and writing.CHOICE.match(part, match.end()):
+            if alternatives is not None and _ALTERNATIVE.match(part, match.end()):
                 alternatives.append(name)
         # An explicit format can follow the object, as in "return the
         # fix as a unified diff". Keep source references out of this rule.
@@ -578,7 +581,6 @@ def record_targets(session, *, validate=True):
     )
     if validate:
         validate_destinations(names)
-        check_restrictions(names, *fields)
         if alternatives:
             raise ValueError("Choose one output path instead of giving alternatives.")
         if locations:
@@ -596,6 +598,8 @@ def validate_destinations(names):
     validate_paths(names)
     # A case-insensitive filesystem can merge distinct directory spellings
     # even when the leaf filenames differ. Publication needs exact paths.
+    import unicodedata
+
     folders = {}
     for name in names:
         parts = name.split("/")
@@ -640,83 +644,37 @@ def html_instruction(part):
     )
 
 
-def check_restrictions(names, *fields):
-    """A prohibition or exclusive list must respect the complete promised set."""
-    if not names:
-        return
-
-    def key(name):
-        return unicodedata.normalize("NFC", name).casefold()
-
-    expected = {key(name) for name in names}
-    actions = _DELIVER + "|" + writing.COMPOSE
-    for text in fields:
-        if not text:
-            continue
-        text = _without_examples(text)
-        if re.search(r"(?i)\sor\s", text):
-            alternatives = []
-            _requirements(text, [], alternatives=alternatives)
-            if alternatives:
-                raise ValueError("Choose one output path instead of giving alternatives.")
-        if grouped(names) or not resources.html_output(names[0]):
-            for part in resources.instructions(
-                _MORE_NAMES.sub(" and ", _QUOTED_PATH.sub("file.txt", text)),
-                shared=_DELIVER,
-                location=writing.IN_FILE,
-                writing=writing,
-            ):
-                if html_instruction(part):
-                    raise ValueError("Unmet requirement: separate HTML page alongside text output.")
-        masked = _QUOTED_PATH.sub(lambda m: "_" * len(m[0]), text)
-        for match in re.finditer(
-            rf"(?i)\b(?:(?:(do not|don['’]t|never)|only|just)\s+({actions})"
-            rf"|({actions})\s+(?:only|just))\s+",
-            masked,
-        ):
-            tail = masked[match.end() :]
-            end = re.search(r"[.!?;]+(?=\s|$)|\n", tail)
-            if end:
-                tail = tail[: end.start()]
-            if match[1]:
-                boundary = re.search(
-                    rf"(?i)(?:,\s*|\s+(?:then|and|plus)\s+)(?:then\s+)?(?:please\s+)?(?:{actions})\s+",
-                    tail,
-                )
-                if boundary:
-                    tail = tail[: boundary.start()]
-            clause = text[match.end() : match.end() + len(tail)]
-            if match[1]:
-                for choice in reversed(list(re.finditer(r"(?i)\s+or\s+", tail))):
-                    clause = clause[: choice.start()] + " and " + clause[choice.end() :]
-            instruction = (match[2] or match[3]) + " " + clause
-            grammar = _QUOTED_PATH.sub("file.txt", instruction)
-            if not writing.explicit_destination(grammar, _named_outputs):
-                continue
-            restricted = {
-                key(name)
-                for name in destinations(
-                    re.sub(rf"(?i)^(?:{writing.COMPOSE})\b", "write", instruction)
-                )
-            }
-            if restricted and (restricted & expected if match[1] else not expected <= restricted):
-                raise ValueError("Conflicting instructions for the requested file set.")
-
-
 def check_group_fields(names, *fields):
     """Reject explicit directions to remove or replace a promised output."""
-    check_restrictions(names, *fields)
     paths = "|".join(re.escape(n) for n in names)
     dest = rf"""\s+(?:the\s+)?(?:file\s+)?[`'"]?(?:{paths})(?![\w/-]|\.\w)"""
     for text in fields:
         if not text:
             continue
+        for part in resources.instructions(_MORE_NAMES.sub(" and ", text), shared=_DELIVER):
+            if html_instruction(part):
+                raise ValueError("Unmet requirement: separate HTML page in a text file set.")
         for clause in re.split(r"[.!?;]+(?=\s|$)|\n", text):
             if re.match(
                 rf"""(?i)^add\s+(?:(?:another|an?|new|file)\s+)*[`'"]?{_PATH}""",
                 resources.lead(clause),
             ):
                 raise ValueError("Start a new request to add to a file set.")
+            # A planner can narrow the set after unrelated instructions in the
+            # same sentence. Check every restricted writing clause.
+            for restriction in re.finditer(
+                rf"(?i)\b(?:(?:(do not|don['’]t|never)|only|just)\s+({_DELIVER})"
+                rf"|({_DELIVER})\s+(?:only|just))\s+",
+                clause,
+            ):
+                verb = restriction[2] or restriction[3]
+                instruction = verb + " " + clause[restriction.end() :]
+                if not _IN_FILE.match(instruction):
+                    continue
+                named = {path.casefold() for path in destinations(instruction)}
+                expected = {path.casefold() for path in names}
+                if named & expected and (restriction[1] or not expected <= named):
+                    raise ValueError("Conflicting instructions for the requested file set.")
             if not any(name.casefold() in clause.casefold() for name in names):
                 continue
             if re.search(
@@ -781,8 +739,6 @@ def outputs(goal, files, instructions=None, check=None, *, allowed=None):
     validate_destinations(names)
     if allowed is not None:
         check_group_fields(allowed, *fields)
-    else:
-        check_restrictions(names, *fields)
     if allowed is not None and names != allowed:
         raise ValueError("Unmet requirement: the requested file set changed.")
     if len(names) > 1 and allowed is None:
@@ -945,8 +901,6 @@ def check_revision(session, text, task_id=None):
         raise ValueError("Start a new request to change confirmed destinations.")
     if session.events("file_set"):
         check_group_fields(targets(session), text)
-    elif original.get("filename"):
-        check_restrictions([original["filename"]], text)
     if session.events("file_set") and (
         _requirements(text, session.files)[0] or resources.page_request(text)
     ):

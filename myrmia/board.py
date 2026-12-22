@@ -148,13 +148,10 @@ def needs_write(body, files, name, options=None):
 def check_assignments(parts, files):
     for part in parts or ():
         if isinstance(part, dict) and isinstance(part.get("goal"), str):
-            if (session := submission.current.get()) and session.events("requested_files"):
-                check = (
-                    allocation.check_group_fields
-                    if session.events("file_set")
-                    else allocation.check_restrictions
+            if (session := submission.current.get()) and session.events("file_set"):
+                allocation.check_group_fields(
+                    allocation.targets(session), part["goal"], part.get("check")
                 )
-                check(allocation.targets(session), part["goal"], part.get("check"))
             if not files:
                 project.child_selection(files, None, part)
             kind, output, name, _ = allocation.outputs(part["goal"], files, check=part.get("check"))

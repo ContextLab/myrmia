@@ -1,5 +1,7 @@
 # Can Myrmia carry a written destination through to the file a user opens?
 
+[Read the outcome](results.md) · The candidate failed the independent comparison. The original plan follows.
+
 ## Decision and evidence
 
 Fix the loss of a requested output before spending extra calls. The [first-use comparison](../single-return/results.md) gave both input files in full to each of 13 lunch calls. All four publications were named `response.txt`. The original request said “write a short recommendation for the event coordinator in lunch-plan.txt”. The structured filename was empty at intake. The planner still received the filename in the original text. All four ordinary reviews approved the publication, three with unsupported timing claims. Each run still had 12 or 13 calls left at settlement. Extra reasoning in a named-file review cannot help if the destination never reaches it.

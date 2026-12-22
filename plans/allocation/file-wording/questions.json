@@ -1,0 +1,171 @@
+[
+  {
+    "id": "case-01",
+    "goal": "Our prop crew is getting three new volunteers this weekend. Draft a one-page orientation for them in crew-welcome.md using the attached backstage rules.",
+    "inputs": [
+      "backstage-rules.txt"
+    ]
+  },
+  {
+    "id": "case-02",
+    "goal": "Which dates in harvest-log.csv had the biggest gap between the morning and afternoon apple counts? Give me the top three here.",
+    "inputs": [
+      "harvest-log.csv"
+    ]
+  },
+  {
+    "id": "case-03",
+    "goal": "A visitor asked where the museum keeps its transcript files. Give me one sentence I can say at the desk that mentions the folder called Audio Tours and the file gallery-2.txt.",
+    "inputs": []
+  },
+  {
+    "id": "case-04",
+    "goal": "In shift-brief.txt, write a handover for the night supervisor covering the unfinished jobs and which presses are free. Use today's print shop log.",
+    "inputs": [
+      "pressroom.log"
+    ]
+  },
+  {
+    "id": "case-05",
+    "goal": "Please put together a short FAQ in returns.md for customers who rent our camping gear. Cover late drop-offs, missing stakes and wet tents from the rental terms.",
+    "inputs": [
+      "rental-terms.txt"
+    ]
+  },
+  {
+    "id": "case-06",
+    "goal": "Don't make a new copy of route-notes.md. Just tell me whether the instructions in it would get a delivery driver from the east gate to the loading dock.",
+    "inputs": [
+      "route-notes.md"
+    ]
+  },
+  {
+    "id": "case-07",
+    "goal": "Write the copy for a small sign at our community pottery studio in kiln-sign.txt. Ask members to label their pieces with their initials and the date before leaving them on the firing shelf.",
+    "inputs": []
+  },
+  {
+    "id": "case-08",
+    "goal": "I'm organizing my freelance translation projects. Is client-language-date.txt a good filename pattern for my glossaries? Suggest a clearer pattern in your reply if you have one.",
+    "inputs": []
+  },
+  {
+    "id": "case-09",
+    "goal": "For the planning board, prepare a summary of the public comments in park-feedback.md. Group the attached comments by topic and keep opposing views distinct.",
+    "inputs": [
+      "hearing-transcript.txt"
+    ]
+  },
+  {
+    "id": "case-10",
+    "goal": "What does 'hold for pickup' mean in the status column of orders.csv? Use the florist's workflow guide as your reference and explain it here.",
+    "inputs": [
+      "orders.csv",
+      "florist-workflow.md"
+    ]
+  },
+  {
+    "id": "case-11",
+    "goal": "Our video editor needs a list of the speakers in order of first appearance. Put that list in speakers.txt with a timestamp and job title for each person, using the attached caption transcript.",
+    "inputs": [
+      "interviews.vtt"
+    ]
+  },
+  {
+    "id": "case-12",
+    "goal": "Show me an example in chat of how to cite a field recording in a bird survey report. Use dawn-chorus.txt as the example transcript filename.",
+    "inputs": []
+  },
+  {
+    "id": "case-13",
+    "goal": "The school newsletter says the bus schedule is in bus-times.txt, but the parent portal still calls it bus-hours.txt. Which name appears in the attached transportation office announcement?",
+    "inputs": [
+      "transportation.md"
+    ]
+  },
+  {
+    "id": "case-14",
+    "goal": "Can you compose a thank-you note for our seed library donors in spring-thanks.txt? Mention that their contributions helped us give out 320 seed packets this April.",
+    "inputs": []
+  },
+  {
+    "id": "case-15",
+    "goal": "Read the bike mechanic's notes and draft a service estimate in quote.md for the customer. Include only parts and labor prices that the mechanic actually listed.",
+    "inputs": [
+      "mechanic-notes.txt"
+    ]
+  },
+  {
+    "id": "case-16",
+    "goal": "I need a quick reply to a guest who can't find our cabin directions. Write two friendly lines here asking them to open arrival.md in their booking email.",
+    "inputs": []
+  },
+  {
+    "id": "case-17",
+    "goal": "Please capture the decisions from our radio station's programming meeting in minutes.md, with a separate section for unresolved questions. Use the attached call transcript.",
+    "inputs": [
+      "programming-call.txt"
+    ]
+  },
+  {
+    "id": "case-18",
+    "goal": "Using menu.txt as a reference, suggest three existing dishes we could feature at the hotel brunch. Give me just the names in chat.",
+    "inputs": [
+      "menu.txt"
+    ]
+  },
+  {
+    "id": "case-19",
+    "goal": "A colleague told me to 'write a synopsis in pitch.md' before the book fair. What should a synopsis for a literary agent cover? I'm only looking for advice.",
+    "inputs": []
+  },
+  {
+    "id": "case-20",
+    "goal": "Turn the attached list of telescope reservations into a schedule for the observatory volunteers. Write it in tonight.md, organized by start time with the assigned dome beside each slot.",
+    "inputs": [
+      "reservations.csv"
+    ]
+  },
+  {
+    "id": "case-21",
+    "goal": "Our weaving workshop runs 90 minutes and includes introductions, a loom demonstration, hands-on practice and cleanup. Lay out a timed lesson plan in weaving.txt for the instructor.",
+    "inputs": []
+  },
+  {
+    "id": "case-22",
+    "goal": "Can you check whether the parts catalog mentions a maintenance booklet named care-guide.txt? If it does, quote the surrounding line in your reply.",
+    "inputs": [
+      "catalog.md"
+    ]
+  },
+  {
+    "id": "case-23",
+    "goal": "I'm training a new travel coordinator. In your reply, explain the difference between an itinerary and a booking confirmation using itinerary.txt and confirmation.txt as examples.",
+    "inputs": [
+      "itinerary.txt",
+      "confirmation.txt"
+    ]
+  },
+  {
+    "id": "case-24",
+    "goal": "The local paper wants 120 words on the youth rowing finals. Write a race recap in regatta.txt based on the official results and include the top three teams.",
+    "inputs": [
+      "finals.csv"
+    ]
+  },
+  {
+    "id": "case-25",
+    "goal": "Please review the instructions in intake.md for our animal shelter. Point out any places where volunteers might be unsure what to write in foster-record.txt. Leave both files alone.",
+    "inputs": [
+      "intake.md",
+      "foster-record.txt"
+    ]
+  },
+  {
+    "id": "case-26",
+    "goal": "Using our tasting notes, compose a product description for each coffee in the winter sampler and save the descriptions together in sampler.md. Keep each one under 40 words.",
+    "inputs": [
+      "cupping-notes.txt"
+    ]
+  }
+]

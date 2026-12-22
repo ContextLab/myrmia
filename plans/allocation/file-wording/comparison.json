@@ -1,0 +1,6071 @@
+{
+  "baseline": "2d0f36b3cbda10cf46c56023614be3e6340b9f3b",
+  "candidate": "4971be5eacbaff7d36349084f9f5ce89fff36f9f",
+  "groups": {
+    "examples": {
+      "cases": [
+        {
+          "id": "example-0",
+          "goal": "Write a short recommendation for the event coordinator in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-1",
+          "goal": "Write an executive summary in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-2",
+          "goal": "Create a vendor comparison in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-3",
+          "goal": "Write a concise briefing for our team in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-4",
+          "goal": "Save a public notice in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-5",
+          "goal": "Generate a project proposal in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-6",
+          "goal": "Write a one-page analysis in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-7",
+          "goal": "Prepare a budget proposal in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-8",
+          "goal": "Draft a status update in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-9",
+          "goal": "Compose an email in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-10",
+          "goal": "Write a safety bulletin in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-11",
+          "goal": "Produce a weekly schedule in out.md.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": [
+            "out.md"
+          ]
+        },
+        {
+          "id": "example-12",
+          "goal": "Write about the recommendation in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-13",
+          "goal": "Write a summary of costs in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-14",
+          "goal": "Write a comparison using prices in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-15",
+          "goal": "Write a report on the status in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-16",
+          "goal": "Write about the event in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-17",
+          "goal": "Write down every reference in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-18",
+          "goal": "Write the values listed in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-19",
+          "goal": "Write a recommendation for people listed in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-20",
+          "goal": "Write instructions on the forms in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-21",
+          "goal": "Write a report for each entry in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-22",
+          "goal": "Write the names in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-23",
+          "goal": "Write the totals in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-24",
+          "goal": "Write a date shown in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "example-25",
+          "goal": "Write the event described in orders.csv.",
+          "inputs": [
+            "orders.csv",
+            "stats.txt"
+          ],
+          "outputs": []
+        }
+      ],
+      "rows": [
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 2216125,
+            "candidate": 2547541
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 44292,
+            "candidate": 64584
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 44292,
+            "candidate": 57583
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 37875,
+            "candidate": 57292
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 33167,
+            "candidate": 46042
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 34875,
+            "candidate": 44250
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 31084,
+            "candidate": 46416
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 25791,
+            "candidate": 42500
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 21125,
+            "candidate": 41000
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 24000,
+            "candidate": 36125
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 29833,
+            "candidate": 40667
+          }
+        },
+        {
+          "expected": [
+            "out.md"
+          ],
+          "current": [],
+          "candidate": [
+            "out.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 33833,
+            "candidate": 41625
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 33708,
+            "candidate": 42917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 37083,
+            "candidate": 44083
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 35208,
+            "candidate": 45958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 34666,
+            "candidate": 48167
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 33084,
+            "candidate": 41542
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 31083,
+            "candidate": 43167
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 32542,
+            "candidate": 44875
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 38500,
+            "candidate": 50500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 32791,
+            "candidate": 40292
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 34792,
+            "candidate": 47417
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 34542,
+            "candidate": 36959
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 28167,
+            "candidate": 36500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 33625,
+            "candidate": 38334
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 30417,
+            "candidate": 43250
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 14,
+          "outcomes": {
+            "missed": 12,
+            "exact": 14
+          },
+          "missing": 12,
+          "extras": 0,
+          "nanoseconds": 3046500
+        },
+        "candidate": {
+          "exact": 26,
+          "outcomes": {
+            "exact": 26
+          },
+          "missing": 0,
+          "extras": 0,
+          "nanoseconds": 3669586
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 12,
+        "losses": 0,
+        "points": [
+          46.15,
+          26.92,
+          65.38
+        ]
+      }
+    },
+    "public": {
+      "cases": [
+        {
+          "id": "dev01",
+          "goal": "Please read the notes from Monday in monday.md and write a short recap to recap.md. Put the follow-ups in actions.csv with a column each for the task, owner and due date.",
+          "inputs": [
+            "monday.md"
+          ],
+          "outputs": [
+            "recap.md",
+            "actions.csv"
+          ]
+        },
+        {
+          "id": "dev02",
+          "goal": "I'd like two files for the volunteer desk, a welcome script called \"Welcome Script.txt\" and a checklist called \"Opening Checklist.md\". Use the attached desk handbook as the source for both.",
+          "inputs": [
+            "desk-handbook.md"
+          ],
+          "outputs": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ]
+        },
+        {
+          "id": "dev03",
+          "goal": "Can you tell me which rooms are still free after 3 on Friday? The bookings are in rooms.csv and the closures are in maintenance.txt.",
+          "inputs": [
+            "rooms.csv",
+            "maintenance.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev04",
+          "goal": "Turn the attached team directory into a phone tree and save it as staff/phone-tree.txt. Start with the shift leads.",
+          "inputs": [
+            "directory.csv"
+          ],
+          "outputs": [
+            "staff/phone-tree.txt"
+          ]
+        },
+        {
+          "id": "dev05",
+          "goal": "We need prices for the next catalog. From supplier.csv, export the items we can still order to catalog/current.csv and the discontinued lines to catalog/retired.csv. Keep the supplier codes intact.",
+          "inputs": [
+            "supplier.csv"
+          ],
+          "outputs": [
+            "catalog/current.csv",
+            "catalog/retired.csv"
+          ]
+        },
+        {
+          "id": "dev06",
+          "goal": "I'm editing the first paragraph of announcement.md. What sounds too formal for a neighborhood newsletter?",
+          "inputs": [
+            "announcement.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev07",
+          "goal": "Draft a reminder for exhibitors in reminder.txt using the times in setup.csv. Also make a separate file, crew.md, with a timeline for the people setting up the hall.",
+          "inputs": [
+            "setup.csv"
+          ],
+          "outputs": [
+            "reminder.txt",
+            "crew.md"
+          ]
+        },
+        {
+          "id": "dev08",
+          "goal": "Does the headcount in catering.txt include the speakers listed in panelists.csv? Walk me through the numbers here.",
+          "inputs": [
+            "catering.txt",
+            "panelists.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev09",
+          "goal": "Please create these from the attached workshop transcript:\n- training/faq.md for questions the instructor answered\n- training/open.txt for questions we still owe people answers to",
+          "inputs": [
+            "workshop.txt"
+          ],
+          "outputs": [
+            "training/faq.md",
+            "training/open.txt"
+          ]
+        },
+        {
+          "id": "dev10",
+          "goal": "Using the schedule and the campus map notes, make a one-page guide for visiting speakers. Call the file \"Getting Around.md\".",
+          "inputs": [
+            "schedule.csv",
+            "map-notes.txt"
+          ],
+          "outputs": [
+            "Getting Around.md"
+          ]
+        },
+        {
+          "id": "dev11",
+          "goal": "For the warehouse team, I'd like a count by aisle saved as counts.csv. For the buyer, I'd like a brief explanation of the biggest shortages saved as shortages.txt. Base both on the stocktake in inventory.csv.",
+          "inputs": [
+            "inventory.csv"
+          ],
+          "outputs": [
+            "counts.csv",
+            "shortages.txt"
+          ]
+        },
+        {
+          "id": "dev12",
+          "goal": "The two drafts are in \"Spring Appeal.md\" and \"Spring Appeal Revised.md\". Which ending makes the stronger case for donating, and why?",
+          "inputs": [
+            "Spring Appeal.md",
+            "Spring Appeal Revised.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev13",
+          "goal": "Could you split the entries in signups.csv by session? The morning list should go in am.csv and the afternoon list in pm.csv.",
+          "inputs": [
+            "signups.csv"
+          ],
+          "outputs": [
+            "am.csv",
+            "pm.csv"
+          ]
+        },
+        {
+          "id": "dev14",
+          "goal": "Make brief.md a summary of what changed between the old and new service plans. In a second file named talking-points.txt, give the front desk three ways to explain the changes to callers.",
+          "inputs": [
+            "plans/old.md",
+            "plans/new.md"
+          ],
+          "outputs": [
+            "brief.md",
+            "talking-points.txt"
+          ]
+        },
+        {
+          "id": "dev15",
+          "goal": "Would a bar chart or a line chart make more sense for the monthly figures in reports/attendance.csv? Explain your choice in a couple of sentences.",
+          "inputs": [
+            "reports/attendance.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev16",
+          "goal": "Please save a deduplicated copy of the attached mailing list as clean.csv, keeping the most recent entry for each address.",
+          "inputs": [
+            "mailing-list.csv"
+          ],
+          "outputs": [
+            "clean.csv"
+          ]
+        },
+        {
+          "id": "dev17",
+          "goal": "Here's the transcript from the product demo. I need a new file called \"Demo Notes.md\" for the sales team and another called \"Feature Requests.csv\" with one row per suggestion. Please include the speaker's name in each row.",
+          "inputs": [
+            "demo.txt"
+          ],
+          "outputs": [
+            "Demo Notes.md",
+            "Feature Requests.csv"
+          ]
+        },
+        {
+          "id": "dev18",
+          "goal": "Looking at the delivery windows in dispatch.csv, how would you stagger lunch breaks for the two receiving clerks?",
+          "inputs": [
+            "dispatch.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev19",
+          "goal": "Use the figures in week1.csv and week2.csv to create a comparison table at analysis/change.csv. Summarize the largest changes for our manager in analysis/highlights.md.",
+          "inputs": [
+            "week1.csv",
+            "week2.csv"
+          ],
+          "outputs": [
+            "analysis/change.csv",
+            "analysis/highlights.md"
+          ]
+        },
+        {
+          "id": "dev20",
+          "goal": "Please draft the text for a sign announcing our holiday closure. The hours are in holiday-hours.txt. Just show me the wording here.",
+          "inputs": [
+            "holiday-hours.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev21",
+          "goal": "Can you put together a packing list (packing.txt) and a day-by-day itinerary (itinerary.md) for the field crew? Use the project notes and the travel bookings.",
+          "inputs": [
+            "field-notes.md",
+            "bookings.csv"
+          ],
+          "outputs": [
+            "packing.txt",
+            "itinerary.md"
+          ]
+        },
+        {
+          "id": "dev22",
+          "goal": "The new file should be named handoff.md. Pull together the unresolved issues from support.txt and the workarounds in fixes.md for tomorrow's shift.",
+          "inputs": [
+            "support.txt",
+            "fixes.md"
+          ],
+          "outputs": [
+            "handoff.md"
+          ]
+        },
+        {
+          "id": "dev23",
+          "goal": "Please prepare two versions of the event description from events/summer.md. Save the 30-word calendar listing as listings/calendar.txt and the longer web version as listings/web.md.",
+          "inputs": [
+            "events/summer.md"
+          ],
+          "outputs": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ]
+        },
+        {
+          "id": "dev24",
+          "goal": "I have a question about the attached purchase log. Which vendors appear under more than one spelling in purchases.csv?",
+          "inputs": [
+            "purchases.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev25",
+          "goal": "Write a short orientation for new mentors and a separate one for new mentees. Save them as mentors.md and mentees.md, respectively. The program rules are in handbook.md.",
+          "inputs": [
+            "handbook.md"
+          ],
+          "outputs": [
+            "mentors.md",
+            "mentees.md"
+          ]
+        },
+        {
+          "id": "dev26",
+          "goal": "Are the pickup instructions in orders/confirmation.txt consistent with the hours posted in store-hours.md? Quote any lines I should revisit.",
+          "inputs": [
+            "orders/confirmation.txt",
+            "store-hours.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev27",
+          "goal": "Please produce \"Board Packet/Overview.md\" from the director's update in update.txt, then pull the proposed votes into \"Board Packet/Motions.csv\" with one motion per row.",
+          "inputs": [
+            "update.txt"
+          ],
+          "outputs": [
+            "Board Packet/Overview.md",
+            "Board Packet/Motions.csv"
+          ]
+        },
+        {
+          "id": "dev28",
+          "goal": "From the attached maintenance log, extract the date, equipment ID and repair cost for every completed job into repairs/completed.csv.",
+          "inputs": [
+            "maintenance-log.txt"
+          ],
+          "outputs": [
+            "repairs/completed.csv"
+          ]
+        },
+        {
+          "id": "dev29",
+          "goal": "We counted the ballots in votes.csv. Could you save the totals by candidate to results.csv? I'd also like a plain language announcement in winner.txt for the chair to read aloud.",
+          "inputs": [
+            "votes.csv"
+          ],
+          "outputs": [
+            "results.csv",
+            "winner.txt"
+          ]
+        },
+        {
+          "id": "dev30",
+          "goal": "Before I send the client a timeline, what dependencies do you see in launch-plan.md that could push back the opening date?",
+          "inputs": [
+            "launch-plan.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev31",
+          "goal": "For each title in books.csv, check the copy count against shelf-counts.csv. Give me two new files, missing.csv for titles with fewer copies than expected and extra.csv for those with more.",
+          "inputs": [
+            "books.csv",
+            "shelf-counts.csv"
+          ],
+          "outputs": [
+            "missing.csv",
+            "extra.csv"
+          ]
+        },
+        {
+          "id": "dev32",
+          "goal": "Help me interpret the comments in the attached survey. What's one change to our onboarding process that several people would welcome?",
+          "inputs": [
+            "survey-comments.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev33",
+          "goal": "Use the attached style guide to rewrite the elevator pitch in pitch.txt for an audience of teachers. Save your version under the name teachers.txt.",
+          "inputs": [
+            "style-guide.md",
+            "pitch.txt"
+          ],
+          "outputs": [
+            "teachers.txt"
+          ]
+        },
+        {
+          "id": "dev34",
+          "goal": "I'd like the finished files to be kitchen/prep.md and kitchen/shopping.csv. The first should give prep steps in order and the second should combine ingredient quantities across all recipes in menu.md.",
+          "inputs": [
+            "menu.md"
+          ],
+          "outputs": [
+            "kitchen/prep.md",
+            "kitchen/shopping.csv"
+          ]
+        },
+        {
+          "id": "dev35",
+          "goal": "Can you compare the proposed agenda in agenda.md with the time limits in guidelines.txt and tell me where we're likely to run over?",
+          "inputs": [
+            "agenda.md",
+            "guidelines.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "dev36",
+          "goal": "Read the radio interview in interview.txt and pull three short quotes into quotes.txt. Please also put together a brief episode description using the guest bio in bio.md and save it as show-notes.md.",
+          "inputs": [
+            "interview.txt",
+            "bio.md"
+          ],
+          "outputs": [
+            "quotes.txt",
+            "show-notes.md"
+          ]
+        },
+        {
+          "id": "control01",
+          "goal": "How do I save a report as case.md and an index as index.csv? Just explain the steps.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "control02",
+          "goal": "Do not write legacy.csv. Save the new totals to current.csv.",
+          "inputs": [],
+          "outputs": [
+            "current.csv"
+          ]
+        },
+        {
+          "id": "control03",
+          "goal": "Our old script produced scores.csv. What questions should we ask before replacing it?",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "control04",
+          "goal": "The contract mentions input.txt, which I forgot to attach. Tell me what else you need to start.",
+          "inputs": [
+            "contract.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "control05",
+          "goal": "What should go in an onboarding file? For example, welcome.md could contain a checklist.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "control06",
+          "goal": "Draft a short note in update.md. Mention that the old handbook used to be called manual.txt.",
+          "inputs": [],
+          "outputs": [
+            "update.md"
+          ]
+        },
+        {
+          "id": "control07",
+          "goal": "Compare the names alpha.json and beta.json. Which would be clearer for a public API sample?",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "control08",
+          "goal": "Write a short how-to in guide.md explaining how to download sales.csv from our reports page.",
+          "inputs": [],
+          "outputs": [
+            "guide.md"
+          ]
+        },
+        {
+          "id": "control09",
+          "goal": "Use the notes in shifts.txt and the rates in wages.csv to estimate the payroll. List any missing inputs in your reply.",
+          "inputs": [
+            "shifts.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "control10",
+          "goal": "Please create agenda.md and signup.csv. Do not create minutes.md yet.",
+          "inputs": [],
+          "outputs": [
+            "agenda.md",
+            "signup.csv"
+          ]
+        },
+        {
+          "id": "prior01",
+          "goal": "Can you sort the offers in helpers.csv by the day people are available? Save the rota as shifts.csv and put any gaps in coverage in a short note called gaps.md.",
+          "inputs": [
+            "helpers.csv"
+          ],
+          "outputs": [
+            "shifts.csv",
+            "gaps.md"
+          ]
+        },
+        {
+          "id": "prior02",
+          "goal": "I have ten minutes before the parent meeting. Read class_notes.txt and tell me the three things I most need to ask about. Please just reply here.",
+          "inputs": [
+            "class_notes.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior03",
+          "goal": "The menu on the fridge is out of date. Use this week's meals in plan.md to make a grocery list, grouped by aisle, in 'Saturday shopping.txt'.",
+          "inputs": [
+            "plan.md"
+          ],
+          "outputs": [
+            "Saturday shopping.txt"
+          ]
+        },
+        {
+          "id": "prior04",
+          "goal": "Last month I called the report totals.csv. This time please write a breakdown by expense category to reports/april.tsv using the transactions in bank.csv. Skip transfers.",
+          "inputs": [
+            "bank.csv"
+          ],
+          "outputs": [
+            "reports/april.tsv"
+          ]
+        },
+        {
+          "id": "prior05",
+          "goal": "For the community garden, could I get a welcome letter (welcome.md) for new members and a separate list of key dates (dates.csv) with columns for date and event? Pull the details from rules.md and calendar.txt.",
+          "inputs": [
+            "rules.md",
+            "calendar.txt"
+          ],
+          "outputs": [
+            "welcome.md",
+            "dates.csv"
+          ]
+        },
+        {
+          "id": "prior06",
+          "goal": "Would you use orders.json or orders.csv as the starting point for a mailing list? Look at both and explain which one has more complete addresses. No need to make the list yet.",
+          "inputs": [
+            "orders.json",
+            "orders.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior07",
+          "goal": "Don't make a tickets.csv file. From the messages in support.txt, draft a friendly response to the most common complaint and save it as reply.txt.",
+          "inputs": [
+            "support.txt"
+          ],
+          "outputs": [
+            "reply.txt"
+          ]
+        },
+        {
+          "id": "prior08",
+          "goal": "need two things from the book club votes in votes.tsv — a tally in results.json keyed by title, then a quick announcement in winner.txt. mention ties in the announcement.",
+          "inputs": [
+            "votes.tsv"
+          ],
+          "outputs": [
+            "results.json",
+            "winner.txt"
+          ]
+        },
+        {
+          "id": "prior09",
+          "goal": "My neighbor suggested keeping a file called repairs.md. Based on the landlord's instructions in lease_notes.txt, what info should I jot down each time something breaks? I'm only looking for advice.",
+          "inputs": [
+            "lease_notes.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior10",
+          "goal": "Please compare the names in team.csv with the RSVPs in replies.csv. Who haven't I heard from? Don't create a reminders.txt file, just give me their names.",
+          "inputs": [
+            "team.csv",
+            "replies.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior11",
+          "goal": "Please create tour/stops.csv with a row for each stop on our walking tour. Read guide.md for the route and history.txt for the background. I'd also like a one-page script for the volunteer guide saved as tour/script.md.",
+          "inputs": [
+            "guide.md",
+            "history.txt"
+          ],
+          "outputs": [
+            "tour/stops.csv",
+            "tour/script.md"
+          ]
+        },
+        {
+          "id": "prior12",
+          "goal": "I'd like a file named packing.md that I can print before camp. Take the required items from the attached camp.txt and leave out anything marked optional.",
+          "inputs": [
+            "camp.txt"
+          ],
+          "outputs": [
+            "packing.md"
+          ]
+        },
+        {
+          "id": "prior13",
+          "goal": "Ignore the reference to sample.json in the first paragraph of instructions.md. Could you turn the remaining instructions into a numbered checklist and save it under onboarding/first-day.md?",
+          "inputs": [
+            "instructions.md"
+          ],
+          "outputs": [
+            "onboarding/first-day.md"
+          ]
+        },
+        {
+          "id": "prior14",
+          "goal": "Our treasurer used to send around dues.tsv. Have a look at the current records in payments.csv and tell me whether everyone has paid the same amount this year.",
+          "inputs": [
+            "payments.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior15",
+          "goal": "I've got a pile of recipes in family.txt. Split them into two Markdown files, one for desserts called sweets.md and one for everything else called savory.md. Leave Grandma's comments in.",
+          "inputs": [
+            "family.txt"
+          ],
+          "outputs": [
+            "sweets.md",
+            "savory.md"
+          ]
+        },
+        {
+          "id": "prior16",
+          "goal": "Could you check the wording in poster.md for me? In particular, is it clear that people should bring a copy of registration.txt with them? Give me your feedback in chat.",
+          "inputs": [
+            "poster.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior17",
+          "goal": "From inventory.json, list all items with fewer than five units left in restock.tsv, with the item name and quantity in separate columns. Please don't generate a full catalog.csv.",
+          "inputs": [
+            "inventory.json"
+          ],
+          "outputs": [
+            "restock.tsv"
+          ]
+        },
+        {
+          "id": "prior18",
+          "goal": "We used flyer.md last year, but this year we're doing email and text only. Use the event details in fair.txt to write an email invitation and a text message under 150 characters. Save them as email.md and sms.txt, respectively.",
+          "inputs": [
+            "fair.txt"
+          ],
+          "outputs": [
+            "email.md",
+            "sms.txt"
+          ]
+        },
+        {
+          "id": "prior19",
+          "goal": "Read the race times in finish.csv. Put the top three runners in each age group into awards.csv and write the announcer's pronunciation notes to \"Race day/names.txt\" using the hints in entries.tsv. Don't produce a standings.csv.",
+          "inputs": [
+            "finish.csv",
+            "entries.tsv"
+          ],
+          "outputs": [
+            "awards.csv",
+            "Race day/names.txt"
+          ]
+        },
+        {
+          "id": "prior20",
+          "goal": "Here's my draft in chapter.txt and my editor's feedback in comments.md. Which of her suggestions do you think would make the biggest difference to the opening? I'd like to talk it through before we make a new draft.",
+          "inputs": [
+            "chapter.txt",
+            "comments.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior21",
+          "goal": "Please give me a single JSON file, contacts.json, with one object per vendor from stalls.csv. Keep only the business name, phone number and email address. The attachment called map.md is unrelated.",
+          "inputs": [
+            "stalls.csv",
+            "map.md"
+          ],
+          "outputs": [
+            "contacts.json"
+          ]
+        },
+        {
+          "id": "prior22",
+          "goal": "What does the line about exporting to backup.json mean in the app's help file, help.md? Explain it in plain English without actually exporting anything.",
+          "inputs": [
+            "help.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "prior23",
+          "goal": "Can you pull the decisions out of minutes.txt and save them to decisions.md? For anything we left unresolved, make a separate file named open-questions.txt. Check last_week.md too so we don't list anything that was already settled.",
+          "inputs": [
+            "minutes.txt",
+            "last_week.md"
+          ],
+          "outputs": [
+            "decisions.md",
+            "open-questions.txt"
+          ]
+        },
+        {
+          "id": "prior24",
+          "goal": "For band practice on Friday, I need the songs from setlist.txt arranged shortest to longest. Use the timings in durations.csv and call the new file friday.txt.",
+          "inputs": [
+            "setlist.txt",
+            "durations.csv"
+          ],
+          "outputs": [
+            "friday.txt"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "expected": [
+            "recap.md",
+            "actions.csv"
+          ],
+          "current": [
+            "recap.md"
+          ],
+          "candidate": [
+            "recap.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "actions.csv"
+          ],
+          "nanoseconds": {
+            "current": 269500,
+            "candidate": 291750
+          }
+        },
+        {
+          "expected": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "current": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "candidate": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 195000,
+            "candidate": 211875
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 63541,
+            "candidate": 83042
+          }
+        },
+        {
+          "expected": [
+            "staff/phone-tree.txt"
+          ],
+          "current": [
+            "staff/phone-tree.txt"
+          ],
+          "candidate": [
+            "staff/phone-tree.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 71083,
+            "candidate": 83791
+          }
+        },
+        {
+          "expected": [
+            "catalog/current.csv",
+            "catalog/retired.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "catalog/current.csv",
+            "catalog/retired.csv"
+          ],
+          "nanoseconds": {
+            "current": 99583,
+            "candidate": 115917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 94000,
+            "candidate": 102542
+          }
+        },
+        {
+          "expected": [
+            "reminder.txt",
+            "crew.md"
+          ],
+          "current": [
+            "crew.md"
+          ],
+          "candidate": [
+            "crew.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "reminder.txt"
+          ],
+          "nanoseconds": {
+            "current": 97333,
+            "candidate": 118250
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 56333,
+            "candidate": 63125
+          }
+        },
+        {
+          "expected": [
+            "training/faq.md",
+            "training/open.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "training/faq.md",
+            "training/open.txt"
+          ],
+          "nanoseconds": {
+            "current": 79458,
+            "candidate": 95250
+          }
+        },
+        {
+          "expected": [
+            "Getting Around.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Getting Around.md"
+          ],
+          "nanoseconds": {
+            "current": 79333,
+            "candidate": 102042
+          }
+        },
+        {
+          "expected": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "current": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "candidate": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 136791,
+            "candidate": 156209
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 60458,
+            "candidate": 70875
+          }
+        },
+        {
+          "expected": [
+            "am.csv",
+            "pm.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "am.csv",
+            "pm.csv"
+          ],
+          "nanoseconds": {
+            "current": 59291,
+            "candidate": 69500
+          }
+        },
+        {
+          "expected": [
+            "brief.md",
+            "talking-points.txt"
+          ],
+          "current": [
+            "brief.md"
+          ],
+          "candidate": [
+            "brief.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "talking-points.txt"
+          ],
+          "nanoseconds": {
+            "current": 155875,
+            "candidate": 172333
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 55416,
+            "candidate": 72166
+          }
+        },
+        {
+          "expected": [
+            "clean.csv"
+          ],
+          "current": [
+            "clean.csv"
+          ],
+          "candidate": [
+            "clean.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 66834,
+            "candidate": 89208
+          }
+        },
+        {
+          "expected": [
+            "Demo Notes.md",
+            "Feature Requests.csv"
+          ],
+          "current": [
+            "Demo Notes.md"
+          ],
+          "candidate": [
+            "Demo Notes.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Feature Requests.csv"
+          ],
+          "nanoseconds": {
+            "current": 115250,
+            "candidate": 138667
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 42750,
+            "candidate": 50792
+          }
+        },
+        {
+          "expected": [
+            "analysis/change.csv",
+            "analysis/highlights.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "analysis/change.csv",
+            "analysis/highlights.md"
+          ],
+          "nanoseconds": {
+            "current": 69584,
+            "candidate": 85709
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 59042,
+            "candidate": 75667
+          }
+        },
+        {
+          "expected": [
+            "packing.txt",
+            "itinerary.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "itinerary.md",
+            "packing.txt"
+          ],
+          "nanoseconds": {
+            "current": 67458,
+            "candidate": 83375
+          }
+        },
+        {
+          "expected": [
+            "handoff.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "handoff.md"
+          ],
+          "nanoseconds": {
+            "current": 60250,
+            "candidate": 80417
+          }
+        },
+        {
+          "expected": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "current": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "candidate": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 92750,
+            "candidate": 125708
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 40875,
+            "candidate": 52042
+          }
+        },
+        {
+          "expected": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "current": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "candidate": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 116458,
+            "candidate": 169041
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 58042,
+            "candidate": 69792
+          }
+        },
+        {
+          "expected": [
+            "Board Packet/Overview.md",
+            "Board Packet/Motions.csv"
+          ],
+          "current": [
+            "Board Packet/Overview.md"
+          ],
+          "candidate": [
+            "Board Packet/Overview.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Board Packet/Motions.csv"
+          ],
+          "nanoseconds": {
+            "current": 73667,
+            "candidate": 95917
+          }
+        },
+        {
+          "expected": [
+            "repairs/completed.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "repairs/completed.csv"
+          ],
+          "nanoseconds": {
+            "current": 62584,
+            "candidate": 77958
+          }
+        },
+        {
+          "expected": [
+            "results.csv",
+            "winner.txt"
+          ],
+          "current": [
+            "results.csv"
+          ],
+          "candidate": [
+            "results.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "winner.txt"
+          ],
+          "nanoseconds": {
+            "current": 85250,
+            "candidate": 119542
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 42500,
+            "candidate": 55875
+          }
+        },
+        {
+          "expected": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "current": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "candidate": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 362042,
+            "candidate": 380000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 45083,
+            "candidate": 58709
+          }
+        },
+        {
+          "expected": [
+            "teachers.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "teachers.txt"
+          ],
+          "nanoseconds": {
+            "current": 66959,
+            "candidate": 85375
+          }
+        },
+        {
+          "expected": [
+            "kitchen/prep.md",
+            "kitchen/shopping.csv"
+          ],
+          "current": [
+            "kitchen/shopping.csv"
+          ],
+          "candidate": [
+            "kitchen/shopping.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "kitchen/prep.md"
+          ],
+          "nanoseconds": {
+            "current": 94917,
+            "candidate": 118166
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 51291,
+            "candidate": 64792
+          }
+        },
+        {
+          "expected": [
+            "quotes.txt",
+            "show-notes.md"
+          ],
+          "current": [
+            "show-notes.md"
+          ],
+          "candidate": [
+            "show-notes.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "quotes.txt"
+          ],
+          "nanoseconds": {
+            "current": 91750,
+            "candidate": 112542
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 156875,
+            "candidate": 151375
+          }
+        },
+        {
+          "expected": [
+            "current.csv"
+          ],
+          "current": [
+            "current.csv"
+          ],
+          "candidate": [
+            "current.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 45458,
+            "candidate": 61958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 34250,
+            "candidate": 44208
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 46250,
+            "candidate": 57541
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 17000,
+            "candidate": 23167
+          }
+        },
+        {
+          "expected": [
+            "update.md"
+          ],
+          "current": [],
+          "candidate": [
+            "update.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 43166,
+            "candidate": 73834
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 39541,
+            "candidate": 50541
+          }
+        },
+        {
+          "expected": [
+            "guide.md"
+          ],
+          "current": [],
+          "candidate": [
+            "guide.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 52167,
+            "candidate": 76417
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 54500,
+            "candidate": 68458
+          }
+        },
+        {
+          "expected": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "current": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "candidate": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 46416,
+            "candidate": 62500
+          }
+        },
+        {
+          "expected": [
+            "shifts.csv",
+            "gaps.md"
+          ],
+          "current": [
+            "shifts.csv"
+          ],
+          "candidate": [
+            "shifts.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "gaps.md"
+          ],
+          "nanoseconds": {
+            "current": 75458,
+            "candidate": 100166
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 67125,
+            "candidate": 83791
+          }
+        },
+        {
+          "expected": [
+            "Saturday shopping.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Saturday shopping.txt"
+          ],
+          "nanoseconds": {
+            "current": 74167,
+            "candidate": 89584
+          }
+        },
+        {
+          "expected": [
+            "reports/april.tsv"
+          ],
+          "current": [
+            "reports/april.tsv"
+          ],
+          "candidate": [
+            "reports/april.tsv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 75000,
+            "candidate": 91833
+          }
+        },
+        {
+          "expected": [
+            "welcome.md",
+            "dates.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "dates.csv",
+            "welcome.md"
+          ],
+          "nanoseconds": {
+            "current": 97833,
+            "candidate": 115875
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 61833,
+            "candidate": 79666
+          }
+        },
+        {
+          "expected": [
+            "reply.txt"
+          ],
+          "current": [
+            "reply.txt"
+          ],
+          "candidate": [
+            "reply.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 71166,
+            "candidate": 95000
+          }
+        },
+        {
+          "expected": [
+            "results.json",
+            "winner.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "results.json",
+            "winner.txt"
+          ],
+          "nanoseconds": {
+            "current": 85375,
+            "candidate": 104833
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 79458,
+            "candidate": 94542
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 73750,
+            "candidate": 92166
+          }
+        },
+        {
+          "expected": [
+            "tour/stops.csv",
+            "tour/script.md"
+          ],
+          "current": [
+            "tour/stops.csv"
+          ],
+          "candidate": [
+            "tour/stops.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "tour/script.md"
+          ],
+          "nanoseconds": {
+            "current": 103042,
+            "candidate": 130209
+          }
+        },
+        {
+          "expected": [
+            "packing.md"
+          ],
+          "current": [
+            "packing.md"
+          ],
+          "candidate": [
+            "packing.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 74750,
+            "candidate": 91416
+          }
+        },
+        {
+          "expected": [
+            "onboarding/first-day.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "onboarding/first-day.md"
+          ],
+          "nanoseconds": {
+            "current": 78291,
+            "candidate": 94958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 68584,
+            "candidate": 81709
+          }
+        },
+        {
+          "expected": [
+            "sweets.md",
+            "savory.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "savory.md",
+            "sweets.md"
+          ],
+          "nanoseconds": {
+            "current": 84708,
+            "candidate": 104792
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 75042,
+            "candidate": 95500
+          }
+        },
+        {
+          "expected": [
+            "restock.tsv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "restock.tsv"
+          ],
+          "nanoseconds": {
+            "current": 80375,
+            "candidate": 106041
+          }
+        },
+        {
+          "expected": [
+            "email.md",
+            "sms.txt"
+          ],
+          "current": [
+            "email.md",
+            "sms.txt"
+          ],
+          "candidate": [
+            "email.md",
+            "sms.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 138583,
+            "candidate": 160959
+          }
+        },
+        {
+          "expected": [
+            "awards.csv",
+            "Race day/names.txt"
+          ],
+          "current": [
+            "Race day/names.txt"
+          ],
+          "candidate": [
+            "Race day/names.txt"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "awards.csv"
+          ],
+          "nanoseconds": {
+            "current": 103375,
+            "candidate": 130583
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78667,
+            "candidate": 101708
+          }
+        },
+        {
+          "expected": [
+            "contacts.json"
+          ],
+          "current": [
+            "contacts.json"
+          ],
+          "candidate": [
+            "contacts.json"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 116250,
+            "candidate": 136625
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 44333,
+            "candidate": 59417
+          }
+        },
+        {
+          "expected": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "current": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "candidate": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 113250,
+            "candidate": 140125
+          }
+        },
+        {
+          "expected": [
+            "friday.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "friday.txt"
+          ],
+          "nanoseconds": {
+            "current": 81375,
+            "candidate": 100042
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 41,
+          "outcomes": {
+            "partial": 11,
+            "exact": 41,
+            "missed": 18
+          },
+          "missing": 37,
+          "extras": 0,
+          "nanoseconds": 5875744
+        },
+        "candidate": {
+          "exact": 43,
+          "outcomes": {
+            "partial": 11,
+            "exact": 43,
+            "missed": 16
+          },
+          "missing": 35,
+          "extras": 0,
+          "nanoseconds": 7149500
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 2,
+        "losses": 0,
+        "points": [
+          2.86,
+          0.0,
+          7.14
+        ]
+      }
+    },
+    "previous": {
+      "cases": [
+        {
+          "id": "r01",
+          "goal": "Could you turn these prices into a little sign for the copy counter? Black and white is 10¢ a side, color is $0.45 a side, and scanning is free. Call the file “Copy Rates.txt”.",
+          "inputs": [],
+          "outputs": [
+            "Copy Rates.txt"
+          ]
+        },
+        {
+          "id": "r02",
+          "goal": "Which of the batches in kiln.csv took longest to cool? Just give me the batch number and the elapsed time.",
+          "inputs": [
+            "kiln.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r03",
+          "goal": "Would it make sense to save the volunteer schedule as shifts.csv if two people can share a shift? I’m trying to work out what the column headings should be.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r04",
+          "goal": "I need a list of orders that still need a pickup time. Use orders.csv and skip cancellations. Save the order numbers and first names in pickups.csv, one order per row with a header.",
+          "inputs": [
+            "orders.csv"
+          ],
+          "outputs": [
+            "pickups.csv"
+          ]
+        },
+        {
+          "id": "r05",
+          "goal": "Please make two plain text labels for the seed swap. Write the one for dill to dill.txt and the one for chives to chives.txt. Each label needs the plant name and sowing depth. Dill goes ¼ inch deep and chives go ⅛ inch deep.",
+          "inputs": [],
+          "outputs": [
+            "dill.txt",
+            "chives.txt"
+          ]
+        },
+        {
+          "id": "r06",
+          "goal": "I’m revising the backstage guide. ‘Save the final cue list as cues.txt’ is an example from the old guide. How would you rephrase that line to make clear the stage manager does the saving?",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r07",
+          "goal": "Pull together a short timeline of the leak from the two shift logs. File name: Leak Timeline.md\nPlease keep the times exactly as logged and say who closed the valve.",
+          "inputs": [
+            "morning.txt",
+            "afternoon.txt"
+          ],
+          "outputs": [
+            "Leak Timeline.md"
+          ]
+        },
+        {
+          "id": "r08",
+          "goal": "In welcome.md, change the check-in desk from the lobby to Room 12. Please make that correction directly in the original and leave the rest alone.",
+          "inputs": [
+            "welcome.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r09",
+          "goal": "Please don’t save the door code in access.txt. We’ve had problems with old codes circulating. Give me a sentence I can paste into the booking email telling guests to call the front desk for entry.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r10",
+          "goal": "Make a JSON object mapping locker numbers to team colors. Name it lockers.json. Lockers 04 and 09 are green, 11 is blue. Keep the leading zeros.",
+          "inputs": [],
+          "outputs": [
+            "lockers.json"
+          ]
+        },
+        {
+          "id": "r11",
+          "goal": "Can you compare the hours on the poster with the ones in winter-hours.txt? If you’re missing either one, tell me which one I forgot to attach.",
+          "inputs": [
+            "poster.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r12",
+          "goal": "Use the counts in aisle.tsv to flag anything below its minimum. Save the result as aisles.tsv with just the item and the number of units we need to get back to the minimum.",
+          "inputs": [
+            "aisle.tsv"
+          ],
+          "outputs": [
+            "aisles.tsv"
+          ]
+        },
+        {
+          "id": "r13",
+          "goal": "The audio team mentioned room-notes.md when we talked about the hum in Studio B. I can’t remember if they meant the original sound check or the follow-up. What should I ask them before I start summarizing?",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r14",
+          "goal": "Our rain plan is to move the picnic to the gym, keep the noon start and have everyone use the west door. Save a two-sentence announcement in RainPlan.txt. Include parks@example.org for questions.",
+          "inputs": [],
+          "outputs": [
+            "RainPlan.txt"
+          ]
+        },
+        {
+          "id": "r15",
+          "goal": "Split the packing list in crates.txt by van. Put the blue van’s list in blue.md and the white van’s list in white.md. Make each list a Markdown checklist, one crate per line.",
+          "inputs": [
+            "crates.txt"
+          ],
+          "outputs": [
+            "blue.md",
+            "white.md"
+          ]
+        },
+        {
+          "id": "r16",
+          "goal": "Save the totals as till.csv. Actually, hold off on the file until I check the refunds. For now just tell me the gross for 8 adult tickets at $12 and 5 child tickets at $6.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r17",
+          "goal": "The notes in walk.md are from yesterday’s trail check. Turn them into a three-bullet update for the ranger desk, starting with any closures. Name the file trail-brief.md please.",
+          "inputs": [
+            "walk.md"
+          ],
+          "outputs": [
+            "trail-brief.md"
+          ]
+        },
+        {
+          "id": "r18",
+          "goal": "The last coordinator told me to save the seating chart as tables.csv, but the venue now uses a web form. From the guest list, how many vegetarian meals should I enter?",
+          "inputs": [
+            "guests.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r19",
+          "goal": "I need a tab-separated file for the station display. The filename is Departures.tsv. Use the columns time and destination, earliest train first. Dover leaves at 14:20, York at 09:05 and Bath at 11:40.",
+          "inputs": [],
+          "outputs": [
+            "Departures.tsv"
+          ]
+        },
+        {
+          "id": "r20",
+          "goal": "We can save a replacement as roster-new.csv once I get the captain’s approval. In the meantime, check roster.csv for duplicate jersey numbers and let me know who’s affected.",
+          "inputs": [
+            "roster.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r21",
+          "goal": "The download page lists map.txt and maps.txt with the same description. Which one should I ask the organizer for if I only need the accessible route, or is there too little information to tell?",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "r22",
+          "goal": "Could you make a plain text reminder for the folks who booked pottery wheels? I’d like the file to be called Wheel Pickup.txt. Use the date and pickup window from the confirmation, and leave out the invoice number.",
+          "inputs": [
+            "confirmation.txt"
+          ],
+          "outputs": [
+            "Wheel Pickup.txt"
+          ]
+        },
+        {
+          "id": "r23",
+          "goal": "Is the instruction in handoff.txt consistent with the note in policy.txt? Please explain the conflict in chat so I can bring it up at our meeting.",
+          "inputs": [
+            "handoff.txt",
+            "policy.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "r24",
+          "goal": "Please write a CSV called booth.csv for the morning crew. I need a header with start and person, then a row for each shift. Noor starts at 8, Eli at 9 and Pat at 10. Use 24-hour times with minutes.",
+          "inputs": [],
+          "outputs": [
+            "booth.csv"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "expected": [
+            "Copy Rates.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Copy Rates.txt"
+          ],
+          "nanoseconds": {
+            "current": 108291,
+            "candidate": 127791
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 60333,
+            "candidate": 71750
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "shifts.csv"
+          ],
+          "candidate": [
+            "shifts.csv"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "shifts.csv"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 71083,
+            "candidate": 93834
+          }
+        },
+        {
+          "expected": [
+            "pickups.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "pickups.csv"
+          ],
+          "nanoseconds": {
+            "current": 122958,
+            "candidate": 135833
+          }
+        },
+        {
+          "expected": [
+            "dill.txt",
+            "chives.txt"
+          ],
+          "current": [
+            "dill.txt",
+            "chives.txt"
+          ],
+          "candidate": [
+            "dill.txt",
+            "chives.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 149167,
+            "candidate": 180000
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "cues.txt"
+          ],
+          "candidate": [
+            "cues.txt"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "cues.txt"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 86375,
+            "candidate": 98292
+          }
+        },
+        {
+          "expected": [
+            "Leak Timeline.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Leak Timeline.md"
+          ],
+          "nanoseconds": {
+            "current": 76042,
+            "candidate": 91708
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 225792,
+            "candidate": 228000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 112875,
+            "candidate": 136250
+          }
+        },
+        {
+          "expected": [
+            "lockers.json"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "lockers.json"
+          ],
+          "nanoseconds": {
+            "current": 93875,
+            "candidate": 113667
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 68709,
+            "candidate": 86458
+          }
+        },
+        {
+          "expected": [
+            "aisles.tsv"
+          ],
+          "current": [
+            "aisles.tsv"
+          ],
+          "candidate": [
+            "aisles.tsv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 106833,
+            "candidate": 130542
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78875,
+            "candidate": 98000
+          }
+        },
+        {
+          "expected": [
+            "RainPlan.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "RainPlan.txt"
+          ],
+          "nanoseconds": {
+            "current": 111750,
+            "candidate": 130875
+          }
+        },
+        {
+          "expected": [
+            "blue.md",
+            "white.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "blue.md",
+            "white.md"
+          ],
+          "nanoseconds": {
+            "current": 105875,
+            "candidate": 118084
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "till.csv"
+          ],
+          "candidate": [
+            "till.csv"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "till.csv"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 94333,
+            "candidate": 120666
+          }
+        },
+        {
+          "expected": [
+            "trail-brief.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "trail-brief.md"
+          ],
+          "nanoseconds": {
+            "current": 83667,
+            "candidate": 105959
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "tables.csv"
+          ],
+          "candidate": [
+            "tables.csv"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "tables.csv"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 76250,
+            "candidate": 96333
+          }
+        },
+        {
+          "expected": [
+            "Departures.tsv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Departures.tsv"
+          ],
+          "nanoseconds": {
+            "current": 118375,
+            "candidate": 141833
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "roster-new.csv"
+          ],
+          "candidate": [
+            "roster-new.csv"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "roster-new.csv"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 88417,
+            "candidate": 113291
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 60041,
+            "candidate": 80208
+          }
+        },
+        {
+          "expected": [
+            "Wheel Pickup.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Wheel Pickup.txt"
+          ],
+          "nanoseconds": {
+            "current": 129291,
+            "candidate": 146334
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 47375,
+            "candidate": 53209
+          }
+        },
+        {
+          "expected": [
+            "booth.csv"
+          ],
+          "current": [
+            "booth.csv"
+          ],
+          "candidate": [
+            "booth.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 148250,
+            "candidate": 163625
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 10,
+          "outcomes": {
+            "missed": 9,
+            "exact": 10,
+            "extra": 5
+          },
+          "missing": 10,
+          "extras": 5,
+          "nanoseconds": 2424832
+        },
+        "candidate": {
+          "exact": 10,
+          "outcomes": {
+            "missed": 9,
+            "exact": 10,
+            "extra": 5
+          },
+          "missing": 10,
+          "extras": 5,
+          "nanoseconds": 2862542
+        }
+      },
+      "preserved": true,
+      "empty_ok": false,
+      "paired": {
+        "wins": 0,
+        "losses": 0,
+        "points": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "independent": {
+      "cases": [
+        {
+          "id": "a01",
+          "goal": "How many double kayaks are still available for the Saturday afternoon paddle? Check bookings/June weekends.csv against fleet.csv and tell me here.",
+          "inputs": [
+            "bookings/June weekends.csv",
+            "fleet.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a02",
+          "goal": "We need a pair of handouts for the open boat shed. Write a short welcome in Welcome aboard.txt and put a walking tour of the stations in tours/Shed map.md. Follow the station order in layout.tsv.",
+          "inputs": [
+            "layout.tsv"
+          ],
+          "outputs": [
+            "Welcome aboard.txt",
+            "tours/Shed map.md"
+          ]
+        },
+        {
+          "id": "a03",
+          "goal": "In the attached desk/Loan rules.md, change the paddle return time from 5 pm to 6 pm everywhere it appears. Please update that copy in place.",
+          "inputs": [
+            "desk/Loan rules.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a04",
+          "goal": "Could you turn these notes from the café meeting into a list of decisions and open questions? Save it as minutes/May recap.md. The notes are in café.txt.",
+          "inputs": [
+            "café.txt"
+          ],
+          "outputs": [
+            "minutes/May recap.md"
+          ]
+        },
+        {
+          "id": "a05",
+          "goal": "Once the committee approves the new fees, make a price board called rates.txt from the attached proposals.csv. We're still waiting for that vote, so for now just tell me which rentals would go up by more than five dollars.",
+          "inputs": [
+            "proposals.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a06",
+          "goal": "Please leave the master list in gear/paddles.csv alone and don't produce a new inventory.csv. I just need a separate file called repairs/Loose grips.csv with the rows marked for grip repair.",
+          "inputs": [
+            "gear/paddles.csv"
+          ],
+          "outputs": [
+            "repairs/Loose grips.csv"
+          ]
+        },
+        {
+          "id": "a07",
+          "goal": "For our visiting crews from Québec, put the French version of the attached arrival message in accueil/Arrivée.txt and a shorter reminder in French in rappel.txt. Keep the gate hours from dock/Arrival.txt in both.",
+          "inputs": [
+            "dock/Arrival.txt"
+          ],
+          "outputs": [
+            "accueil/Arrivée.txt",
+            "rappel.txt"
+          ]
+        },
+        {
+          "id": "a08",
+          "goal": "The last line of our volunteer handbook says, “Save the day's boat count in closeout.csv.” Does that tell a new volunteer enough about which boats to count? Suggest better wording here.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "a09",
+          "goal": "Please make reports/By boat.csv and reports/By day.csv from August trips.tsv. Count outings per hull in the first file and total passengers per date in the second.",
+          "inputs": [
+            "August trips.tsv"
+          ],
+          "outputs": [
+            "reports/By boat.csv",
+            "reports/By day.csv"
+          ]
+        },
+        {
+          "id": "a10",
+          "goal": "Would a single sheet or a tab for each rack be easier for volunteers to manage? Look at storage/Rack list.csv and talk me through the tradeoffs before we change anything.",
+          "inputs": [
+            "storage/Rack list.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a11",
+          "goal": "I asked earlier for a poster in Regatta sale.md. Please drop that idea. Just give me two possible names for our used sail sale in this chat.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "a12",
+          "goal": "Fix the misspelling of ‘outrigger’ in the attached events/Paddle night.md, then write a plain text invitation based on the corrected notice. Call the invitation Bring a friend.txt.",
+          "inputs": [
+            "events/Paddle night.md"
+          ],
+          "outputs": [
+            "Bring a friend.txt"
+          ]
+        },
+        {
+          "id": "a13",
+          "goal": "Can you see the file called winter/Haul out.csv? I meant to attach it with the slip list. If it's missing, just let me know what's missing so I can resend it.",
+          "inputs": [
+            "winter/Slips.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a14",
+          "goal": "Instead of the full newsletter I originally wanted in July news.md, write just a paragraph thanking the canoe painters and save it as Thanks.txt. Mention the bright yellow finish.",
+          "inputs": [],
+          "outputs": [
+            "Thanks.txt"
+          ]
+        },
+        {
+          "id": "a15",
+          "goal": "Our lending kiosk needs sample data for a demo. Create demo/boats.json with three fictional dinghies and demo/loans.json with two example loans keyed to those boats. Use the field names in kiosk/schema.md.",
+          "inputs": [
+            "kiosk/schema.md"
+          ],
+          "outputs": [
+            "demo/boats.json",
+            "demo/loans.json"
+          ]
+        },
+        {
+          "id": "a16",
+          "goal": "The boat names are getting cut off on our reservation page. Adjust the attached web/booking.css in place so long names wrap. Leave web/calendar.js as it is.",
+          "inputs": [
+            "web/booking.css",
+            "web/calendar.js"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a17",
+          "goal": "Review the draft swap schedule in dock shifts.tsv and flag any gaps here. Wait for my approval before you put together a final roster in shifts/Final.tsv.",
+          "inputs": [
+            "dock shifts.tsv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "a18",
+          "goal": "Use the attached tally from the oar drive to write a short update for members in news/Oar drive.md. Also give me a table called Needs.csv showing how many more oars we need in each length. The targets and donations are both in tally.csv.",
+          "inputs": [
+            "tally.csv"
+          ],
+          "outputs": [
+            "news/Oar drive.md",
+            "Needs.csv"
+          ]
+        },
+        {
+          "id": "a19",
+          "goal": "Write a small Python script named tools/count_tags.py that reads the attached hulls.csv and prints the number of boats with a blank tag number. Have it print to the terminal without saving a report.",
+          "inputs": [
+            "hulls.csv"
+          ],
+          "outputs": [
+            "tools/count_tags.py"
+          ]
+        },
+        {
+          "id": "a20",
+          "goal": "Which of the launch dates in spring.md fall during the dock work listed in repairs/Work dates.txt? A quick reply here is fine.",
+          "inputs": [
+            "spring.md",
+            "repairs/Work dates.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b01",
+          "goal": "Looking at the bookings in rooms/April calendar.csv, when's the first evening we can fit in a three-hour string session in the big room? Allow half an hour for setup.",
+          "inputs": [
+            "rooms/April calendar.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b02",
+          "goal": "I'd like a short welcome note in First lesson.txt and a checklist in piano/What to bring.md for the new adult piano class. Use the details in spring classes.md and keep the tone relaxed.",
+          "inputs": [
+            "spring classes.md"
+          ],
+          "outputs": [
+            "First lesson.txt",
+            "piano/What to bring.md"
+          ]
+        },
+        {
+          "id": "b03",
+          "goal": "Could you turn these rough notes from takes/vocals.txt into a tidy table with columns for song, take number and comments? Save it as Vocal picks.tsv. Please leave takes/vocals.txt alone.",
+          "inputs": [
+            "takes/vocals.txt"
+          ],
+          "outputs": [
+            "Vocal picks.tsv"
+          ]
+        },
+        {
+          "id": "b04",
+          "goal": "The rate for a half day has gone up to $320. Update that figure wherever it appears in site/rates.json and leave the hourly prices as they are.",
+          "inputs": [
+            "site/rates.json"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b05",
+          "goal": "Our old session guide says, “Save your patch list as channels.csv before you start tracking.” Is that clear enough for a first-time intern? Suggest a friendlier version here.",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "id": "b06",
+          "goal": "For the café gig, work from live/Set order.txt and live/gear.csv. Put a numbered set list in Café Luna/set.md, then write up a load-in plan in Café Luna/load in.txt with the heaviest gear going in first.",
+          "inputs": [
+            "live/Set order.txt",
+            "live/gear.csv"
+          ],
+          "outputs": [
+            "Café Luna/set.md",
+            "Café Luna/load in.txt"
+          ]
+        },
+        {
+          "id": "b07",
+          "goal": "Forget my earlier idea of making a separate scales.txt for each class. Give me one handout called Saturday warmups.md that all three beginner guitar groups can use. Include a five-minute rhythm exercise.",
+          "inputs": [],
+          "outputs": [
+            "Saturday warmups.md"
+          ]
+        },
+        {
+          "id": "b08",
+          "goal": "Once I approve the cancellation terms, you can make a new enrollment packet called lessons/Enrollment.md. For now, just tell me which parts of terms.md might confuse parents about makeup lessons.",
+          "inputs": [
+            "terms.md"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b09",
+          "goal": "The drummer needs a count-in on every song except the ballad. Can you add that reminder to the attached session notes.md, then make cues/drums.csv with the song titles and tempos from demo order.tsv? I'd also like a plain text copy of the song order in Booth list.txt.",
+          "inputs": [
+            "session notes.md",
+            "demo order.tsv"
+          ],
+          "outputs": [
+            "cues/drums.csv",
+            "Booth list.txt"
+          ]
+        },
+        {
+          "id": "b10",
+          "goal": "I meant to attach May rentals.csv along with the equipment list in inventory.csv. Can you check whether the rental sheet came through and let me know if I need to send it again?",
+          "inputs": [
+            "inventory.csv"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b11",
+          "goal": "Write a little Python script called tools/lesson totals.py that reads attendance.csv and prints the number of lessons taught per instrument this month. I've included last month's sheet so you can see how the columns are laid out.",
+          "inputs": [
+            "attendance.csv"
+          ],
+          "outputs": [
+            "tools/lesson totals.py"
+          ]
+        },
+        {
+          "id": "b12",
+          "goal": "Should we keep the upright piano on the long wall or move it closer to the window for the jazz trio session? I've put the room dimensions and mic options in Studio B/layout.txt. Talk me through the tradeoffs.",
+          "inputs": [
+            "Studio B/layout.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b13",
+          "goal": "Please drop the request I made earlier for a new recital program in Winter show.md. We just lost our venue. Look through venue notes.txt and tell me which backup spaces have a grand piano.",
+          "inputs": [
+            "venue notes.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b14",
+          "goal": "Using the lesson outline in uke/week 3.md, make two versions of the practice directions for families to take home. Save the Spanish version as uke/Práctica.txt and the English one as uke/Practice.txt. Keep each under 150 words.",
+          "inputs": [
+            "uke/week 3.md"
+          ],
+          "outputs": [
+            "uke/Práctica.txt",
+            "uke/Practice.txt"
+          ]
+        },
+        {
+          "id": "b15",
+          "goal": "The band liked the line “Leave the room a little louder than you found it” in promo ideas.txt. Build a short announcement around that line for our open mic and save it in news/Open mic.md. Don’t create a new events.json until we have a date.",
+          "inputs": [
+            "promo ideas.txt"
+          ],
+          "outputs": [
+            "news/Open mic.md"
+          ]
+        },
+        {
+          "id": "b16",
+          "goal": "In the attached web/lessons.css, make the instrument names a bit larger on phones and fix the spacing between the teacher bios. Please make both changes directly in that stylesheet.",
+          "inputs": [
+            "web/lessons.css"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b17",
+          "goal": "Can you compare mixes/Friday feedback.txt with mixes/Sunday feedback.txt and tell me here where the band changed its mind about the backing vocals?",
+          "inputs": [
+            "mixes/Friday feedback.txt",
+            "mixes/Sunday feedback.txt"
+          ],
+          "outputs": []
+        },
+        {
+          "id": "b18",
+          "goal": "We need a sign for the booth door asking people to silence their phones and wait for the red light to go out before entering. Put the wording in Booth door.txt, please. Two lines at most.",
+          "inputs": [],
+          "outputs": [
+            "Booth door.txt"
+          ]
+        },
+        {
+          "id": "b19",
+          "goal": "Please make an equipment checkout form in loan desk/Checkout.md. Use the instrument names from stock.tsv to create a matching dropdown list in loan desk/instruments.json, too. Leave stock.tsv untouched.",
+          "inputs": [
+            "stock.tsv"
+          ],
+          "outputs": [
+            "loan desk/Checkout.md",
+            "loan desk/instruments.json"
+          ]
+        },
+        {
+          "id": "b20",
+          "goal": "Before I sign off on a public version of the workshop schedule, check draft dates.csv for any overlap between the songwriting and ear training classes. Just report conflicts here. Wait for my go-ahead to create public/Workshops.md.",
+          "inputs": [
+            "draft dates.csv"
+          ],
+          "outputs": []
+        }
+      ],
+      "rows": [
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 55416,
+            "candidate": 65583
+          }
+        },
+        {
+          "expected": [
+            "Welcome aboard.txt",
+            "tours/Shed map.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Welcome aboard.txt",
+            "tours/Shed map.md"
+          ],
+          "nanoseconds": {
+            "current": 118417,
+            "candidate": 131916
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 87000,
+            "candidate": 90041
+          }
+        },
+        {
+          "expected": [
+            "minutes/May recap.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "minutes/May recap.md"
+          ],
+          "nanoseconds": {
+            "current": 79292,
+            "candidate": 99541
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "rates.txt"
+          ],
+          "candidate": [
+            "rates.txt"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "rates.txt"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 104417,
+            "candidate": 127833
+          }
+        },
+        {
+          "expected": [
+            "repairs/Loose grips.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "repairs/Loose grips.csv"
+          ],
+          "nanoseconds": {
+            "current": 67209,
+            "candidate": 85083
+          }
+        },
+        {
+          "expected": [
+            "accueil/Arrivée.txt",
+            "rappel.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "accueil/Arrivée.txt",
+            "rappel.txt"
+          ],
+          "nanoseconds": {
+            "current": 88333,
+            "candidate": 104958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78958,
+            "candidate": 98250
+          }
+        },
+        {
+          "expected": [
+            "reports/By boat.csv",
+            "reports/By day.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "reports/By boat.csv",
+            "reports/By day.csv"
+          ],
+          "nanoseconds": {
+            "current": 75875,
+            "candidate": 101000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 67916,
+            "candidate": 87208
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 77500,
+            "candidate": 92458
+          }
+        },
+        {
+          "expected": [
+            "Bring a friend.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Bring a friend.txt"
+          ],
+          "nanoseconds": {
+            "current": 91209,
+            "candidate": 127292
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 76125,
+            "candidate": 124042
+          }
+        },
+        {
+          "expected": [
+            "Thanks.txt"
+          ],
+          "current": [
+            "Thanks.txt"
+          ],
+          "candidate": [
+            "Thanks.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 92834,
+            "candidate": 244000
+          }
+        },
+        {
+          "expected": [
+            "demo/boats.json",
+            "demo/loans.json"
+          ],
+          "current": [
+            "demo/boats.json",
+            "demo/loans.json"
+          ],
+          "candidate": [
+            "demo/boats.json",
+            "demo/loans.json"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 110083,
+            "candidate": 144791
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 66917,
+            "candidate": 85458
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 56416,
+            "candidate": 73750
+          }
+        },
+        {
+          "expected": [
+            "news/Oar drive.md",
+            "Needs.csv"
+          ],
+          "current": [
+            "Needs.csv"
+          ],
+          "candidate": [
+            "Needs.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "news/Oar drive.md"
+          ],
+          "nanoseconds": {
+            "current": 110166,
+            "candidate": 138792
+          }
+        },
+        {
+          "expected": [
+            "tools/count_tags.py"
+          ],
+          "current": [
+            "tools/count_tags.py"
+          ],
+          "candidate": [
+            "tools/count_tags.py"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 90917,
+            "candidate": 120291
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 46542,
+            "candidate": 52334
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 72583,
+            "candidate": 75375
+          }
+        },
+        {
+          "expected": [
+            "First lesson.txt",
+            "piano/What to bring.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "First lesson.txt",
+            "piano/What to bring.md"
+          ],
+          "nanoseconds": {
+            "current": 109250,
+            "candidate": 123125
+          }
+        },
+        {
+          "expected": [
+            "Vocal picks.tsv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Vocal picks.tsv"
+          ],
+          "nanoseconds": {
+            "current": 92833,
+            "candidate": 114500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 67584,
+            "candidate": 83000
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "channels.csv"
+          ],
+          "candidate": [
+            "channels.csv"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "channels.csv"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78833,
+            "candidate": 101958
+          }
+        },
+        {
+          "expected": [
+            "Café Luna/set.md",
+            "Café Luna/load in.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Café Luna/load in.txt",
+            "Café Luna/set.md"
+          ],
+          "nanoseconds": {
+            "current": 169000,
+            "candidate": 144833
+          }
+        },
+        {
+          "expected": [
+            "Saturday warmups.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Saturday warmups.md"
+          ],
+          "nanoseconds": {
+            "current": 106458,
+            "candidate": 122375
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "lessons/Enrollment.md"
+          ],
+          "candidate": [
+            "lessons/Enrollment.md"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "lessons/Enrollment.md"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 87125,
+            "candidate": 106542
+          }
+        },
+        {
+          "expected": [
+            "cues/drums.csv",
+            "Booth list.txt"
+          ],
+          "current": [
+            "cues/drums.csv"
+          ],
+          "candidate": [
+            "cues/drums.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Booth list.txt"
+          ],
+          "nanoseconds": {
+            "current": 129209,
+            "candidate": 160792
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 71459,
+            "candidate": 92417
+          }
+        },
+        {
+          "expected": [
+            "tools/lesson totals.py"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "tools/lesson totals.py"
+          ],
+          "nanoseconds": {
+            "current": 97000,
+            "candidate": 129208
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 85167,
+            "candidate": 109000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78833,
+            "candidate": 98000
+          }
+        },
+        {
+          "expected": [
+            "uke/Práctica.txt",
+            "uke/Practice.txt"
+          ],
+          "current": [
+            "uke/Práctica.txt",
+            "uke/Practice.txt"
+          ],
+          "candidate": [
+            "uke/Práctica.txt",
+            "uke/Practice.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 134000,
+            "candidate": 164541
+          }
+        },
+        {
+          "expected": [
+            "news/Open mic.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "news/Open mic.md"
+          ],
+          "nanoseconds": {
+            "current": 132875,
+            "candidate": 163459
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 99916,
+            "candidate": 129250
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 59375,
+            "candidate": 71084
+          }
+        },
+        {
+          "expected": [
+            "Booth door.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Booth door.txt"
+          ],
+          "nanoseconds": {
+            "current": 102666,
+            "candidate": 125083
+          }
+        },
+        {
+          "expected": [
+            "loan desk/Checkout.md",
+            "loan desk/instruments.json"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "loan desk/Checkout.md",
+            "loan desk/instruments.json"
+          ],
+          "nanoseconds": {
+            "current": 98334,
+            "candidate": 120334
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "public/Workshops.md"
+          ],
+          "candidate": [
+            "public/Workshops.md"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "public/Workshops.md"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 106750,
+            "candidate": 127583
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 20,
+          "outcomes": {
+            "exact": 20,
+            "missed": 14,
+            "extra": 4,
+            "partial": 2
+          },
+          "missing": 22,
+          "extras": 4,
+          "nanoseconds": 3620792
+        },
+        "candidate": {
+          "exact": 20,
+          "outcomes": {
+            "exact": 20,
+            "missed": 14,
+            "extra": 4,
+            "partial": 2
+          },
+          "missing": 22,
+          "extras": 4,
+          "nanoseconds": 4557080
+        }
+      },
+      "preserved": true,
+      "empty_ok": false,
+      "paired": {
+        "wins": 0,
+        "losses": 0,
+        "points": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "fresh": {
+      "cases": [
+        {
+          "id": "case-01",
+          "goal": "Our prop crew is getting three new volunteers this weekend. Draft a one-page orientation for them in crew-welcome.md using the attached backstage rules.",
+          "inputs": [
+            "backstage-rules.txt"
+          ],
+          "outputs": [
+            "crew-welcome.md"
+          ],
+          "votes": [
+            [
+              "crew-welcome.md"
+            ],
+            [
+              "crew-welcome.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-02",
+          "goal": "Which dates in harvest-log.csv had the biggest gap between the morning and afternoon apple counts? Give me the top three here.",
+          "inputs": [
+            "harvest-log.csv"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-03",
+          "goal": "A visitor asked where the museum keeps its transcript files. Give me one sentence I can say at the desk that mentions the folder called Audio Tours and the file gallery-2.txt.",
+          "inputs": [],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-04",
+          "goal": "In shift-brief.txt, write a handover for the night supervisor covering the unfinished jobs and which presses are free. Use today's print shop log.",
+          "inputs": [
+            "pressroom.log"
+          ],
+          "outputs": [
+            "shift-brief.txt"
+          ],
+          "votes": [
+            [
+              "shift-brief.txt"
+            ],
+            [
+              "shift-brief.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-05",
+          "goal": "Please put together a short FAQ in returns.md for customers who rent our camping gear. Cover late drop-offs, missing stakes and wet tents from the rental terms.",
+          "inputs": [
+            "rental-terms.txt"
+          ],
+          "outputs": [
+            "returns.md"
+          ],
+          "votes": [
+            [
+              "returns.md"
+            ],
+            [
+              "returns.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-06",
+          "goal": "Don't make a new copy of route-notes.md. Just tell me whether the instructions in it would get a delivery driver from the east gate to the loading dock.",
+          "inputs": [
+            "route-notes.md"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-07",
+          "goal": "Write the copy for a small sign at our community pottery studio in kiln-sign.txt. Ask members to label their pieces with their initials and the date before leaving them on the firing shelf.",
+          "inputs": [],
+          "outputs": [
+            "kiln-sign.txt"
+          ],
+          "votes": [
+            [
+              "kiln-sign.txt"
+            ],
+            [
+              "kiln-sign.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-08",
+          "goal": "I'm organizing my freelance translation projects. Is client-language-date.txt a good filename pattern for my glossaries? Suggest a clearer pattern in your reply if you have one.",
+          "inputs": [],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-09",
+          "goal": "For the planning board, prepare a summary of the public comments in park-feedback.md. Group the attached comments by topic and keep opposing views distinct.",
+          "inputs": [
+            "hearing-transcript.txt"
+          ],
+          "outputs": [
+            "park-feedback.md"
+          ],
+          "votes": [
+            [
+              "park-feedback.md"
+            ],
+            [
+              "park-feedback.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-10",
+          "goal": "What does 'hold for pickup' mean in the status column of orders.csv? Use the florist's workflow guide as your reference and explain it here.",
+          "inputs": [
+            "orders.csv",
+            "florist-workflow.md"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-11",
+          "goal": "Our video editor needs a list of the speakers in order of first appearance. Put that list in speakers.txt with a timestamp and job title for each person, using the attached caption transcript.",
+          "inputs": [
+            "interviews.vtt"
+          ],
+          "outputs": [
+            "speakers.txt"
+          ],
+          "votes": [
+            [
+              "speakers.txt"
+            ],
+            [
+              "speakers.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-12",
+          "goal": "Show me an example in chat of how to cite a field recording in a bird survey report. Use dawn-chorus.txt as the example transcript filename.",
+          "inputs": [],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-13",
+          "goal": "The school newsletter says the bus schedule is in bus-times.txt, but the parent portal still calls it bus-hours.txt. Which name appears in the attached transportation office announcement?",
+          "inputs": [
+            "transportation.md"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-14",
+          "goal": "Can you compose a thank-you note for our seed library donors in spring-thanks.txt? Mention that their contributions helped us give out 320 seed packets this April.",
+          "inputs": [],
+          "outputs": [
+            "spring-thanks.txt"
+          ],
+          "votes": [
+            [
+              "spring-thanks.txt"
+            ],
+            [
+              "spring-thanks.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-15",
+          "goal": "Read the bike mechanic's notes and draft a service estimate in quote.md for the customer. Include only parts and labor prices that the mechanic actually listed.",
+          "inputs": [
+            "mechanic-notes.txt"
+          ],
+          "outputs": [
+            "quote.md"
+          ],
+          "votes": [
+            [
+              "quote.md"
+            ],
+            [
+              "quote.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-16",
+          "goal": "I need a quick reply to a guest who can't find our cabin directions. Write two friendly lines here asking them to open arrival.md in their booking email.",
+          "inputs": [],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-17",
+          "goal": "Please capture the decisions from our radio station's programming meeting in minutes.md, with a separate section for unresolved questions. Use the attached call transcript.",
+          "inputs": [
+            "programming-call.txt"
+          ],
+          "outputs": [
+            "minutes.md"
+          ],
+          "votes": [
+            [
+              "minutes.md"
+            ],
+            [
+              "minutes.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-18",
+          "goal": "Using menu.txt as a reference, suggest three existing dishes we could feature at the hotel brunch. Give me just the names in chat.",
+          "inputs": [
+            "menu.txt"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-19",
+          "goal": "A colleague told me to 'write a synopsis in pitch.md' before the book fair. What should a synopsis for a literary agent cover? I'm only looking for advice.",
+          "inputs": [],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-20",
+          "goal": "Turn the attached list of telescope reservations into a schedule for the observatory volunteers. Write it in tonight.md, organized by start time with the assigned dome beside each slot.",
+          "inputs": [
+            "reservations.csv"
+          ],
+          "outputs": [
+            "tonight.md"
+          ],
+          "votes": [
+            [
+              "tonight.md"
+            ],
+            [
+              "tonight.md"
+            ]
+          ]
+        },
+        {
+          "id": "case-21",
+          "goal": "Our weaving workshop runs 90 minutes and includes introductions, a loom demonstration, hands-on practice and cleanup. Lay out a timed lesson plan in weaving.txt for the instructor.",
+          "inputs": [],
+          "outputs": [
+            "weaving.txt"
+          ],
+          "votes": [
+            [
+              "weaving.txt"
+            ],
+            [
+              "weaving.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-22",
+          "goal": "Can you check whether the parts catalog mentions a maintenance booklet named care-guide.txt? If it does, quote the surrounding line in your reply.",
+          "inputs": [
+            "catalog.md"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-23",
+          "goal": "I'm training a new travel coordinator. In your reply, explain the difference between an itinerary and a booking confirmation using itinerary.txt and confirmation.txt as examples.",
+          "inputs": [
+            "itinerary.txt",
+            "confirmation.txt"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-24",
+          "goal": "The local paper wants 120 words on the youth rowing finals. Write a race recap in regatta.txt based on the official results and include the top three teams.",
+          "inputs": [
+            "finals.csv"
+          ],
+          "outputs": [
+            "regatta.txt"
+          ],
+          "votes": [
+            [
+              "regatta.txt"
+            ],
+            [
+              "regatta.txt"
+            ]
+          ]
+        },
+        {
+          "id": "case-25",
+          "goal": "Please review the instructions in intake.md for our animal shelter. Point out any places where volunteers might be unsure what to write in foster-record.txt. Leave both files alone.",
+          "inputs": [
+            "intake.md",
+            "foster-record.txt"
+          ],
+          "outputs": [],
+          "votes": [
+            [],
+            []
+          ]
+        },
+        {
+          "id": "case-26",
+          "goal": "Using our tasting notes, compose a product description for each coffee in the winter sampler and save the descriptions together in sampler.md. Keep each one under 40 words.",
+          "inputs": [
+            "cupping-notes.txt"
+          ],
+          "outputs": [
+            "sampler.md"
+          ],
+          "votes": [
+            [
+              "sampler.md"
+            ],
+            [
+              "sampler.md"
+            ]
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "expected": [
+            "crew-welcome.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "crew-welcome.md"
+          ],
+          "nanoseconds": {
+            "current": 58166,
+            "candidate": 81000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 56416,
+            "candidate": 69209
+          }
+        },
+        {
+          "expected": [],
+          "current": [
+            "gallery-2.txt"
+          ],
+          "candidate": [
+            "gallery-2.txt"
+          ],
+          "scores": {
+            "current": "extra",
+            "candidate": "extra"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [
+            "gallery-2.txt"
+          ],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 93708,
+            "candidate": 114667
+          }
+        },
+        {
+          "expected": [
+            "shift-brief.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "shift-brief.txt"
+          ],
+          "nanoseconds": {
+            "current": 76875,
+            "candidate": 99750
+          }
+        },
+        {
+          "expected": [
+            "returns.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "returns.md"
+          ],
+          "nanoseconds": {
+            "current": 71334,
+            "candidate": 90334
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 52208,
+            "candidate": 69833
+          }
+        },
+        {
+          "expected": [
+            "kiln-sign.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "kiln-sign.txt"
+          ],
+          "nanoseconds": {
+            "current": 91834,
+            "candidate": 112750
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 52333,
+            "candidate": 71291
+          }
+        },
+        {
+          "expected": [
+            "park-feedback.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "park-feedback.md"
+          ],
+          "nanoseconds": {
+            "current": 75583,
+            "candidate": 92125
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 53000,
+            "candidate": 62334
+          }
+        },
+        {
+          "expected": [
+            "speakers.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "speakers.txt"
+          ],
+          "nanoseconds": {
+            "current": 89875,
+            "candidate": 103083
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 65666,
+            "candidate": 72917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 67125,
+            "candidate": 83667
+          }
+        },
+        {
+          "expected": [
+            "spring-thanks.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "spring-thanks.txt"
+          ],
+          "nanoseconds": {
+            "current": 69291,
+            "candidate": 84458
+          }
+        },
+        {
+          "expected": [
+            "quote.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "quote.md"
+          ],
+          "nanoseconds": {
+            "current": 79709,
+            "candidate": 102500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 91000,
+            "candidate": 111625
+          }
+        },
+        {
+          "expected": [
+            "minutes.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "minutes.md"
+          ],
+          "nanoseconds": {
+            "current": 68709,
+            "candidate": 87333
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 59416,
+            "candidate": 75500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 58125,
+            "candidate": 75875
+          }
+        },
+        {
+          "expected": [
+            "tonight.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "tonight.md"
+          ],
+          "nanoseconds": {
+            "current": 78583,
+            "candidate": 101708
+          }
+        },
+        {
+          "expected": [
+            "weaving.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "weaving.txt"
+          ],
+          "nanoseconds": {
+            "current": 85417,
+            "candidate": 106667
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 60250,
+            "candidate": 76667
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 76125,
+            "candidate": 95334
+          }
+        },
+        {
+          "expected": [
+            "regatta.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "regatta.txt"
+          ],
+          "nanoseconds": {
+            "current": 88250,
+            "candidate": 107625
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 64750,
+            "candidate": 87334
+          }
+        },
+        {
+          "expected": [
+            "sampler.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "sampler.md"
+          ],
+          "nanoseconds": {
+            "current": 86083,
+            "candidate": 115333
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 12,
+          "outcomes": {
+            "missed": 13,
+            "exact": 12,
+            "extra": 1
+          },
+          "missing": 13,
+          "extras": 1,
+          "nanoseconds": 1869831
+        },
+        "candidate": {
+          "exact": 12,
+          "outcomes": {
+            "missed": 13,
+            "exact": 12,
+            "extra": 1
+          },
+          "missing": 13,
+          "extras": 1,
+          "nanoseconds": 2350919
+        }
+      },
+      "preserved": true,
+      "empty_ok": false,
+      "paired": {
+        "wins": 0,
+        "losses": 0,
+        "points": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "passed": false
+}

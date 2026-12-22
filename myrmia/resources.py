@@ -54,7 +54,7 @@ FILE_TOKEN = (
 )
 
 
-def instructions(goal, *, shared=None, location=None, writing=None):
+def instructions(goal, *, shared=None, location=None):
     """Keep coordinated infinitives under a how-to question in the same scope."""
     # Retain the scope of a how-to question over a sequence of steps.
     goal = re.sub(
@@ -77,9 +77,6 @@ def instructions(goal, *, shared=None, location=None, writing=None):
         verb = None
         input_list = False
         location_list = False
-        source_location = False
-        description = ""
-        comparison_inputs = 0
         for index, clause in enumerate(re.split(r"(?i)(?<!\S)and(?=\s)", sentence)):
             request = re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip())
             if how_to:
@@ -98,8 +95,6 @@ def instructions(goal, *, shared=None, location=None, writing=None):
                     continue
                 how_to = False
             part = lead(request)
-            if writing:
-                part = writing.normalize(part)
             if (
                 location_list
                 and verb
@@ -119,81 +114,14 @@ def instructions(goal, *, shared=None, location=None, writing=None):
                     verb = action[1]
                     location_list = False
                 elif verb:
-                    location_noun = location and location.match(verb + " " + part)
-                    # A new object ends the preceding list of sources.
-                    if (
-                        location_list
-                        and input_list
-                        and re.match(
-                            r"(?i)(?:(?:an?|the)\s+)?(?:separate|new|additional|companion)\s+", part
-                        )
-                    ):
-                        input_list = False
-                    # Repeated source clauses pair each destination with its
-                    # own input, as in "X from A and Y from B".
-                    if (
-                        filename
-                        and location_list
-                        and input_list
-                        and re.match(r"(?i)\s+(?:from|using|based on)\s+", description)
-                        and re.match(
-                            rf"(?i)\s+(?:from|using|based on)\s+{FILE_TOKEN}",
-                            part[filename.end() :],
-                        )
-                    ):
-                        input_list = False
-                    if (
-                        location_list
-                        and input_list
-                        and (
-                            filename
-                            or (
-                                re.search(
-                                    r"(?i)\b(?:links?|linking|references?)\s+to\b", description
-                                )
-                                and re.search(rf"(?i)\b(?:named|called|in)\s+{FILE_TOKEN}", part)
-                            )
-                            or re.match(
-                                r"(?i)(?:(?:an?|the)\s+)?"
-                                r"(?:(?!(?:new|second|additional|another|companion|separate)\b)[\w-]+\s+){0,3}?"
-                                r"(?:files?|inputs?|sources?|datasets?|csv|tsv|json|pdf|txt|xlsx|xml)\s+(?:named|called)\s+",
-                                part,
-                            )
-                            or (
-                                comparison_inputs == 1
-                                and re.search(FILE_TOKEN, part, re.I)
-                                and not re.search(r"(?i)\b(?:as|saved|written|exported)\s+", part)
-                            )
-                        )
-                    ):
-                        # A filename qualified by "from" is still an input when
-                        # the object of the writing verb already has a path.
-                        if comparison_inputs == 1:
-                            comparison_inputs = 2
-                        yield part
-                        # A transfer can follow the last source in a list.
-                        if writing and (
-                            transfer := writing.transfer_after_sources(description, part)
-                        ):
-                            yield "Write a file in " + transfer
-                            input_list = False
-                            continue
-                        # Keep an explicit format after the last source.
-                        if fmt := re.search(r"(?i)\s+(?:as|in the form of)\s+(.+)$", part):
-                            if not re.match(FILE_TOKEN, fmt[1], re.I):
-                                yield "Return " + fmt[1]
-                        continue
                     noun = re.match(
                         r"(?i)^(?:(?:a|an|the)\s+|(?:patch|pdf|diff|zip|workbook|spreadsheet)\b)",
                         part,
                     )
-                    source_noun = input_list and (
-                        part.lower().startswith("the ") or (location_noun and source_location)
-                    )
                     if (
                         noun
                         and not filename
-                        and (not source_noun or (comparison_inputs == 2 and location_noun))
+                        and not (input_list and part.lower().startswith("the "))
                     ) or (
                         filename
                         and (
@@ -203,13 +131,7 @@ def instructions(goal, *, shared=None, location=None, writing=None):
                             )
                         )
                     ):
-                        if location_list and filename and not input_list:
-                            # Every subsequent destination is subject to the same alias checks.
-                            part = "Write a file in " + part
-                        else:
-                            part = verb + " " + part
-                        if writing:
-                            part = writing.normalize(part)
+                        part = verb + " " + part
                     elif (
                         input_list
                         and (dest := re.search(r"(?i)\s+(as|to)\s+(.+)$", part))
@@ -225,19 +147,6 @@ def instructions(goal, *, shared=None, location=None, writing=None):
                 if verb:
                     input_list = False
                     destination = location.match(part) if location else None
-                    # "using the report in A and the summary in B" continues
-                    # the same list of sources, even with a shared verb.
-                    description = part[destination.end() :] if destination else ""
-                    source_location = re.search(
-                        rf"(?i)\bin\s+(?:from\s+)?{FILE_TOKEN}", description
-                    )
-                    # A comparison can contain both operands in one clause
-                    # ("comparing A with B") or continue across "and".
-                    comparison_inputs = 0
-                    if pair := re.search(r"(?i)\b(?:comparing|between)\s+", description):
-                        comparison_inputs = min(
-                            2, len(re.findall(FILE_TOKEN, description[pair.end() :], re.I))
-                        )
                     location_list = bool(destination) or (location_list and bool(filename))
                     for marker in re.finditer(
                         r"(?i)(?<!\S)(of|from|using|between|about|compare|based on|with|as|to|named|called|in)(?=\s)",
