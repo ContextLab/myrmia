@@ -56,6 +56,17 @@ def _generation(payload, key, target, room, level, role):
     )
 
 
+def disable_reasoning(endpoint, model, provider):
+    """These backends can otherwise spend the entire generation on thinking."""
+    return (
+        endpoint in ("http://127.0.0.1:1234/v1", "http://localhost:1234/v1")
+        and model.lower().startswith("qwen/qwen4")
+    ) or (
+        (provider == "ssh" or endpoint == "http://127.0.0.1:11434/v1")
+        and model.lower().startswith(("qwen3:", "qwen3.5:", "qwen3.8:", "qwen4:"))
+    )
+
+
 def local_qwen_gguf(endpoint, model, provider):
     """Match local OpenAI-compatible GGUF service IDs independently of port and directory."""
     return bool(
@@ -400,6 +411,18 @@ class OpenAICompatWorker(Worker):
             )
 
     def run(self, request):
+        from ..project_tokens import MeterError
+
+        try:
+            return self._run(request)
+        except MeterError as exc:
+            if record := request.meta.get("record"):
+                record("context_stop", reason=str(exc), **exc.details)
+            return WorkerResult(
+                ok=False, error=str(exc), meta={"retryable": False, "context_stop": True}
+            )
+
+    def _run(self, request):
         use_tools = bool(request.meta.get("use_tools")) and bool(request.workspace)
         max_rounds = int(request.meta.get("max_tool_rounds", 8))
         started = time.monotonic()
@@ -482,17 +505,7 @@ class OpenAICompatWorker(Worker):
             payload.pop("temperature")
             if self.provider == "openai":
                 payload["max_completion_tokens"] = payload.pop("max_tokens")
-        if self.endpoint in (
-            "http://127.0.0.1:1234/v1",
-            "http://localhost:1234/v1",
-        ) and self.model.lower().startswith("qwen/qwen4"):
-            # With reasoning enabled the whole generation can be spent before
-            # the first output token or complete tool call arrives.
-            payload["reasoning_effort"] = "none"
-        if (
-            self.provider == "ssh" or self.endpoint == "http://127.0.0.1:11434/v1"
-        ) and self.model.lower().startswith(("qwen3:", "qwen3.5:", "qwen3.8:", "qwen4:")):
-            # Ollama can otherwise spend a short test or review entirely on thinking.
+        if disable_reasoning(self.endpoint, self.model, self.provider):
             payload["reasoning_effort"] = "none"
         role = request.meta.get("submission_role")
         tunable = role and local_qwen_gguf(self.endpoint, self.model, self.provider)
@@ -507,6 +520,34 @@ class OpenAICompatWorker(Worker):
         if exchange:
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
+        meter = None
+        if request.meta.get("meter_project"):
+            from .. import project_tokens
+
+            project_tokens.require(
+                request.meta.get("sole_model") == self.model
+                and project_window
+                and not (
+                    budget
+                    or tunable
+                    or self.api_key
+                    or self.provider
+                    or image
+                    or use_tools
+                    or request.meta.get("write_required")
+                    or "reasoning_effort" in payload
+                ),
+                "Measured project requires a local text-only llama-server",
+            )
+            meter = project_tokens.Meter(
+                self.endpoint,
+                self.model,
+                project_window,
+                request.meta.get("project_deadline", started + request.timeout_s),
+                remaining=request.meta.get("remaining"),
+                stopped=request.meta.get("stopped", lambda: False),
+            )
+            project_deadline = meter.deadline
         without_matches = None
         planner_only = None
         sent_hint = None
@@ -587,7 +628,11 @@ class OpenAICompatWorker(Worker):
         retry_limit = None
         last_error = ""
         while True:
-            if project_window and not budget:
+            if meter:
+                size = meter.measure(messages)
+                remaining_output = size.room
+                payload[output_key] = size.limit(token_limit)
+            elif project_window and not budget:
                 # Reserve chat framing and output after all context and tools have been assembled.
                 used = _request_bytes(messages, payload)
                 remaining_output = project_window - used - 144
@@ -653,6 +698,14 @@ class OpenAICompatWorker(Worker):
                     used = _request_bytes(outgoing["messages"], outgoing)
                     room = project_window - used - 144 - outgoing[output_key]
                 outgoing, extra["arithmetic"] = table_checks.attach(outgoing, hint, room)
+            if meter:
+                if outgoing is not payload:
+                    size = meter.measure(outgoing["messages"])
+                    size.limit(outgoing[output_key])
+                    project_tokens.require(
+                        size.room >= outgoing[output_key], "Later project context overflow"
+                    )
+                extra["project_size"] = vars(size)
             if retry_limit is not None:
                 if outgoing[output_key] != retry_limit:
                     return WorkerResult(
@@ -664,6 +717,8 @@ class OpenAICompatWorker(Worker):
             stopped = request.meta.get("stopped", lambda: False)
             slot = request.meta.get("slot")
             wait = request.timeout_s - (time.monotonic() - started)
+            if meter:
+                wait = min(wait, project_deadline - time.monotonic())
             if time_left := request.meta.get("remaining"):
                 left = time_left()
                 if left is not None:
@@ -700,7 +755,12 @@ class OpenAICompatWorker(Worker):
             try:
                 with slot(wait, stopped) if slot else nullcontext() as token:
                     refresh = request.meta.get("refresh_window")
-                    if project_window and refresh and (calls or time.monotonic() - queued > 0.1):
+                    if (
+                        not meter
+                        and project_window
+                        and refresh
+                        and (calls or time.monotonic() - queued > 0.1)
+                    ):
                         active_window = refresh(project_window)
                         if active_window < project_window:
                             if record:
@@ -723,6 +783,14 @@ class OpenAICompatWorker(Worker):
                             cutoff = min(cutoff, assigned_at + share)
                     tail = request.meta.get("continuation_s", 0)
                     cutoff = min(cutoff, request_end - tail)
+                    if meter:
+                        cutoff = min(cutoff, project_deadline)
+                        meter.deadline = cutoff
+                        project_tokens.require(
+                            meter.measure(outgoing["messages"]) == size,
+                            "Project size changed while queued",
+                        )
+                        meter.active()
                     with request.meta.get("admission", nullcontext)():
                         if not request.meta.get("current_inputs", lambda: True)():
                             if record:
@@ -838,9 +906,41 @@ class OpenAICompatWorker(Worker):
                         except NotSent as exc:
                             service = None
                             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
+                        except (ValueError, RecursionError) as exc:
+                            if not meter:
+                                raise
+                            if record:
+                                record("transport_error", call=cid, error=type(exc).__name__)
+                            return WorkerResult(
+                                ok=False,
+                                error="Malformed metered transport response",
+                                meta={"retryable": False},
+                            )
                         except TimeoutError:
                             turn = "timeout"
                             raise
+                        if meter:
+                            try:
+                                project_tokens.validate(
+                                    data, self.model, size, outgoing[output_key]
+                                )
+                            except project_tokens.MeterError as exc:
+                                raw = data if isinstance(data, dict) else {}
+                                if record:
+                                    record(
+                                        "malformed",
+                                        call=cid,
+                                        meter_error=str(exc),
+                                        identity="match"
+                                        if raw.get("model") == self.model
+                                        else "different"
+                                        if raw.get("model")
+                                        else "missing",
+                                        usage=project_tokens.counts(raw.get("usage")),
+                                    )
+                                return WorkerResult(
+                                    ok=False, error=str(exc), meta={"retryable": False}
+                                )
                         turn = _turn_kind(
                             data,
                             self.provider,
@@ -891,6 +991,13 @@ class OpenAICompatWorker(Worker):
                     return WorkerResult(
                         ok=False,
                         error=f"HTTP {exc.code}: gateway lost the upstream response, occupancy unknown",
+                        meta={"retryable": False, "http_status": exc.code},
+                    )
+                if meter:
+                    exc.close()
+                    return WorkerResult(
+                        ok=False,
+                        error=f"Measured project request failed (HTTP {exc.code})",
                         meta={"retryable": False, "http_status": exc.code},
                     )
                 if image:
@@ -973,6 +1080,12 @@ class OpenAICompatWorker(Worker):
                         error="Interrupted transport, occupancy unknown",
                         meta={"retryable": False},
                     )
+                if meter:
+                    return WorkerResult(
+                        ok=False,
+                        error="Measured project transport failed",
+                        meta={"retryable": False},
+                    )
                 if image:
                     return WorkerResult(ok=False, error="Local screenshot review failed.")
                 if self.provider == "ssh":
@@ -1033,8 +1146,10 @@ class OpenAICompatWorker(Worker):
                     call=cid,
                     model=data.get("model"),
                     finish=finish,
-                    native_finish=data.get("native_finish"),
-                    usage=_visible(data.get("usage")),
+                    native_finish=None if meter else data.get("native_finish"),
+                    usage=project_tokens.counts(data.get("usage"))
+                    if meter
+                    else _visible(data.get("usage")),
                     separate_reasoning=bool(
                         inline or msg.get("reasoning_content") or msg.get("reasoning")
                     ),
@@ -1255,6 +1370,12 @@ class OpenAICompatWorker(Worker):
                         messages[:] = original + [
                             message for group in project_pages for message in group
                         ]
+                        if meter:
+                            # Keep the newest page intact. Only whole older exchanges may go.
+                            meter.deadline = project_deadline
+                            retained, _ = meter.fit(original, project_pages, token_limit)
+                            messages[:] = retained
+                            break
                         if budget:
                             evidence_tokens = base_evidence + sum(
                                 budget.count(p[1]["content"]) for p in project_pages

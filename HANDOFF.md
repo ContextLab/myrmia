@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Scripted project access](plans/allocation/measured-access-results/README.md)** · The new local counting option retained the original and corrected entry in both command formats. The checker had to reopen a page. This used simulated replies and counts. Real access and paper scoring remain open.
+
 **[Project results](plans/project-results.md)** · On copies of four saved submissions the new results view found one current publication in each success and none in either failure. The [local tokenizer](plans/allocation/project-token-fit-results/README.md) fit all five exchanges in 1,699 tokens or fewer. Keep the 3B comparison blocked pending equal access. Stage 1 is open.
 
 **[Two fresh requests](plans/allocation/shared-identifiers-results/README.md)** · Both versions delivered the correct vehicle schedule. Neither delivered the ticket report. The new list hint did not run. The ticket repair had all six original rows, then the checker lost them. Keep the shared pool opt-in. [Scripted 3B access](plans/allocation/scripted-access-results.md) remains blocked before paper scoring. Stage 1 is open.

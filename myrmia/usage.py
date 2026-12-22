@@ -123,7 +123,11 @@ def summarize(events, *, rates=None, retokenize=False):
     def key(event):
         return event["submission"], event["data"].get("call")
 
-    replies = {key(e): e["data"] for e in events if e["kind"] == "receive"}
+    replies = {
+        key(e): e["data"]
+        for e in events
+        if e["kind"] == "receive" or (e["kind"] == "malformed" and e["data"].get("meter_error"))
+    }
     unsent = {key(e) for e in events if e["kind"] == "not_sent"}
     times = {key(e): e["data"]["elapsed_s"] for e in events if e["kind"] == "service"}
     selected = {}

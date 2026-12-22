@@ -835,7 +835,31 @@ class Submission:
             )
             size = paged.Budget(worker, paged.configuration(worker, bounds)).window
         cap = size or int(options.get("context") or 0)
-        if planning and self.draft_window is not None:
+        if options.get("project_tokenizer") == "llama.cpp":
+            from . import project_tokens
+
+            project_tokens.check_worker(worker)
+            deadline = time.monotonic() + req.timeout_s
+            req.meta["project_deadline"] = deadline
+
+            def stopped():
+                return not planning and (
+                    self.store.get_run(rid)["status"] != "running"
+                    or self.store.get_task(tid)["status"] == "halted"
+                )
+
+            probe = project_tokens.Meter(
+                worker["endpoint"],
+                worker["model"],
+                1024,
+                deadline,
+                remaining=req.meta.get("remaining"),
+                stopped=stopped,
+            )
+            active = probe.active()
+            size = min(active, cap or active)
+            self.event("window", source="llama.cpp", window=active)
+        elif planning and self.draft_window is not None:
             measured, verified = self.draft_window
             self.draft_window = None
             size = min(measured, cap) if cap and verified else cap or measured
@@ -843,6 +867,21 @@ class Submission:
             size = active_window(worker, cap)
         if budget and budget.window > size:
             raise ValueError("Active window is smaller than the paged document budget")
+        if options.get("project_tokenizer") == "llama.cpp":
+            # Reopening a run must not silently change the effective model
+            # window. The worker verifies this bound again after queueing.
+            cancelled = {
+                e["data"]["call"] for e in self.events("not_sent") if e["data"].get("call")
+            }
+            for event in self.events("send"):
+                prior = event["data"]
+                if prior.get("project_size") and prior["call"] not in cancelled:
+                    bound = prior["project_size"]["window"]
+                    if size < bound:
+                        raise ValueError("Local project window shrank between roles")
+                    size = bound
+                    break
+            req.meta["meter_project"] = True
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
         pool = None

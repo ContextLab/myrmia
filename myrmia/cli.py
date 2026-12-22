@@ -125,6 +125,7 @@ def cmd_ask(args):
         files=None,
         documents=None,
         project=args.project,
+        project_tokenizer=args.project_tokenizer,
         sole_model=args.sole_model,
         format=args.format,
         check=args.check,
@@ -481,6 +482,11 @@ def build_parser():
         command.add_argument("--no-plan", action="store_true")
         command.add_argument("--allow-cloud", action="store_true")
     chat.set_defaults(func=cmd_chat)
+    ask.add_argument(
+        "--project-tokenizer",
+        choices=["llama.cpp"],
+        help="Measure text project exchanges on a local llama-server with --sole-model",
+    )
     ask.add_argument("--project", help="Archive a directory for bounded project reading")
     ask.add_argument(
         "--sole-model",

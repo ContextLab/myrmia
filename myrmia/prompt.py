@@ -122,6 +122,8 @@ def web_parts(prompt):
 
 
 def complete(client, prompt, *, project=None, input_paths=(), **options):
+    if options.get("project_tokenizer") is None:
+        options.pop("project_tokenizer", None)
     with submission.intake(
         client._store,
         "ask",
@@ -170,6 +172,7 @@ def _complete(
     preserve_recheck=False,
     protect_tree_recheck=False,
     shared_pool=False,
+    project_tokenizer=None,
 ):
     if type(shared_pool) is not bool:
         raise ValueError("Use a boolean shared_pool setting")
@@ -202,6 +205,17 @@ def _complete(
     name = "index.html" if page else "response.txt"
     if project is not None and (page or files):
         raise ValueError("Use a project directory alone for a text answer")
+    if project_tokenizer is not None and (
+        project_tokenizer != "llama.cpp"
+        or project is None
+        or not sole_model
+        or router is not None
+        or allow_cloud
+        or (documents and documents.evidence_fraction is not None)
+    ):
+        raise ValueError(
+            "Project token counting requires a local sole_model project without paged reading"
+        )
     if sole_model and (worker is None or router is not None):
         raise ValueError("Select one explicit worker without a router for sole_model")
     session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
@@ -241,6 +255,10 @@ def _complete(
         body["worker"] = job.worker
     selected = board.selected_worker(client._controller, body)
     session.select(selected, allow_cloud, sole_model)
+    if project_tokenizer:
+        from . import project_tokens
+
+        project_tokens.check_worker(selected)
     if any(
         f["name"].casefold() == name.casefold() or f["name"].casefold().startswith("child-")
         for f in body["files"]
@@ -403,7 +421,7 @@ def _complete(
                     "Remaining worker window: forecast_miss",
                 )
             )
-            if not qualified or session.identity_failure or not recoverable:
+            if project_tokenizer or not qualified or session.identity_failure or not recoverable:
                 raise
             session.event("discarded_plan", reason=str(exc))
             draft = None
@@ -566,6 +584,7 @@ def ask(
     preserve_recheck: bool = False,
     protect_tree_recheck: bool = False,
     shared_pool: bool = False,
+    project_tokenizer: str | None = None,
     router: Router | None = None,
     page_data: dict[str, object] | None = None,
 ) -> str:
@@ -591,6 +610,7 @@ def ask(
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
             shared_pool=shared_pool,
+            project_tokenizer=project_tokenizer,
             router=router,
             page_data=page_data,
         )

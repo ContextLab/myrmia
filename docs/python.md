@@ -46,6 +46,8 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. A pending question stops new work. An answer starts a recorded interactive segment within the original limits. If the reply asks for a different deliverable that this route cannot produce, the question stays open and Myrmia explains how to submit the changed request. The answer includes the originating task and question version. Reopened branches and their reviewers see it, so a correction can apply across tasks. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. This grants four more calls and two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
 
+For the local llama-server project option, see [Count project tokens locally](prompt.md#count-project-tokens-locally). The option is saved with the submission and checked again on continuation.
+
 ### Check what a run delivered
 
 Use a linked Run from an ordinary submission. Reopen it with `client.run(run_id)` in the original state directory. This reads the saved record without launching another attempt.

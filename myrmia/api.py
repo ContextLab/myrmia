@@ -531,6 +531,7 @@ class Client:
         preserve_recheck: bool = False,
         protect_tree_recheck: bool = False,
         shared_pool: bool = False,
+        project_tokenizer: str | None = None,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> str:
@@ -574,6 +575,7 @@ class Client:
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
             shared_pool=shared_pool,
+            project_tokenizer=project_tokenizer,
             router=router,
             page_data=page_data,
         )
@@ -596,6 +598,7 @@ class Client:
         preserve_recheck: bool = False,
         protect_tree_recheck: bool = False,
         shared_pool: bool = False,
+        project_tokenizer: str | None = None,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> Run:
@@ -625,6 +628,7 @@ class Client:
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
             shared_pool=shared_pool,
+            project_tokenizer=project_tokenizer,
             router=router,
             page_data=page_data,
         )

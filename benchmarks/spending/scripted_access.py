@@ -87,8 +87,8 @@ class Simulated:
         return response
 
 
-def autonomous(ops, strict):
-    server = Simulated([DRAFT, *ops, ANSWER, APPROVE], strict)
+def autonomous(ops, strict, *, measured=None):
+    server = measured or Simulated([DRAFT, *ops, ANSWER, APPROVE], strict)
     with TemporaryDirectory() as tmp, Client(Path(tmp) / "state") as client:
         folder = Path(tmp) / "input"
         folder.mkdir()
@@ -107,6 +107,7 @@ def autonomous(ops, strict):
                         project=folder,
                         documents=DocumentOptions(context=4096),
                         sole_model=True,
+                        project_tokenizer="llama.cpp" if measured else None,
                     )
                 )
             except Exception as e:
@@ -157,8 +158,12 @@ class Workspace:
             return dict(error=str(e)[:240])
 
 
-def direct(ops, help_text, sample, strict):
-    server = Simulated([*ops, ANSWER], strict)
+def direct(ops, help_text, sample, strict, *, measured=None):
+    server = measured or Simulated([*ops, ANSWER], strict)
+    if measured:
+        from myrmia.project_tokens import Meter, validate
+
+        meter = Meter(ENDPOINT, str(MODEL), 4096, server.guard.deadline)
     exchanges = []
     tools = []
     prefix = [
@@ -169,15 +174,25 @@ def direct(ops, help_text, sample, strict):
     with TemporaryDirectory() as tmp:
         space = Workspace(Path(tmp) / "files")
         for _ in range(16):
-            while True:
-                messages = prefix + sum(exchanges, [])
-                room = 4096 - 256 - sum(len(m["content"].encode()) + 24 for m in messages)
-                if len(exchanges) <= 1 or room >= 512:
+            if measured:
+                try:
+                    messages, room = meter.fit(prefix, exchanges, 1800)
+                    size = meter.measure(messages)
+                    require(size.limit(1800) == room, "Direct template changed")
+                    meter.active()
+                except ValueError as exc:
+                    result = dict(error=str(exc))
                     break
-                exchanges.pop(0)
-            if room < 128:
-                result = dict(error="newest tool result does not fit")
-                break
+            else:
+                while True:
+                    messages = prefix + sum(exchanges, [])
+                    room = 4096 - 256 - sum(len(m["content"].encode()) + 24 for m in messages)
+                    if len(exchanges) <= 1 or room >= 512:
+                        break
+                    exchanges.pop(0)
+                if room < 128:
+                    result = dict(error="newest tool result does not fit")
+                    break
             payload = dict(
                 model=str(MODEL),
                 messages=messages,
@@ -187,6 +202,8 @@ def direct(ops, help_text, sample, strict):
             )
             try:
                 reply = server(ENDPOINT + "/chat/completions", payload)
+                if measured:
+                    validate(reply, str(MODEL), size, 512)
             except ValueError as e:
                 result = dict(error=str(e))
                 break
@@ -263,8 +280,19 @@ def inspect(run, strict):
     require(all(failure), "Missing transport decision")
     operations = results(run) if "trace" in run else run["tools"]
     seen = []
-    for n, x in enumerate(operations):
-        next_index = n + (2 if "trace" in run else 1)
+    # A checker may request another page after the writer's final answer.
+    # Count the actual sends preceding each workspace event.
+    if "trace" in run:
+        indices = []
+        count = 0
+        for event in events:
+            if event["kind"] == "send":
+                count += 1
+            elif event["kind"] == "workspace":
+                indices.append(count)
+    else:
+        indices = range(1, len(operations) + 1)
+    for next_index, x in zip(indices, operations):
         seen.append(
             next_index < len(sent)
             and project.compact(x) in sent[next_index]["messages"][-1]["content"]

@@ -62,6 +62,7 @@ Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcomma
 | `demo merge-csv` | `--workers scripted` is offline. Alternatives are `auto`, `lmstudio` and `ollama`. The demo waits and defaults to eight calls. |
 | `submit GOAL` | `--worker ID`, repeated `--input PATH`, `--check TEXT`, `--check-cmd COMMAND` or `--plan JSON_PATH`. Use a trusted command or plan only. |
 | Run limits | `--max-calls N` or `--unlimited-calls`, `--deadline DURATION`, `--cloud-budget USD` or `--allow-cloud` for a single pinned provider. `--wait` and `--timeout SECONDS` control inline execution. An inline controller timeout can fail a run. |
+| `ask PROMPT --worker ID --sole-model --project DIR --project-tokenizer llama.cpp` | [Measure local text exchanges](prompt.md#count-project-tokens-locally) for a project folder. |
 | `results KEY` | Show recorded items and the current root publication for a submission or linked run ID. Use `--candidates` to list saved root versions separately. |
 | `status [RUN_ID]`, `artifacts RUN_ID` | Inspect run history, task state and all run files, including inputs and intermediate versions. |
 | `guide RUN_ID --note TEXT`, `halt RUN_ID` | Optionally scope to `--task ID`. Use the board or Python to continue a stopped run or reauthorize remote work. |

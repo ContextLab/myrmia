@@ -1,0 +1,287 @@
+{
+  "client": {
+    "outcome": "text",
+    "message_bytes": 29718,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      3042,
+      2993,
+      2947,
+      2543,
+      2467,
+      2063,
+      1024,
+      1024
+    ],
+    "stops": [],
+    "delivered_to_server": 9,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      1,
+      3
+    ]
+  },
+  "direct-full": {
+    "outcome": "text",
+    "message_bytes": 18549,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      1800,
+      1800,
+      1800,
+      1800,
+      1800
+    ],
+    "stops": [],
+    "delivered_to_server": 6,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ]
+  },
+  "direct-short": {
+    "outcome": "text",
+    "message_bytes": 14199,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      1800,
+      1800,
+      1800,
+      1800,
+      1800
+    ],
+    "stops": [],
+    "delivered_to_server": 6,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ]
+  },
+  "client-spaced": {
+    "outcome": "text",
+    "message_bytes": 29756,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      3042,
+      2993,
+      2945,
+      2540,
+      2464,
+      2059,
+      1024,
+      1024
+    ],
+    "stops": [],
+    "delivered_to_server": 9,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      1,
+      3
+    ]
+  },
+  "direct-full-spaced": {
+    "outcome": "text",
+    "message_bytes": 18584,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      1800,
+      1800,
+      1800,
+      1800,
+      1800
+    ],
+    "stops": [],
+    "delivered_to_server": 6,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ]
+  },
+  "direct-short-spaced": {
+    "outcome": "text",
+    "message_bytes": 14234,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      1800,
+      1800,
+      1800,
+      1800,
+      1800
+    ],
+    "stops": [],
+    "delivered_to_server": 6,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ]
+  },
+  "missing": {
+    "outcome": "PromptError",
+    "message_bytes": 25703,
+    "correction_visible": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "ceilings": [
+      1800,
+      3042,
+      2993,
+      2947,
+      2543,
+      2467,
+      2063,
+      1024
+    ],
+    "stops": [],
+    "delivered_to_server": 8,
+    "next_result_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "history_lengths": [
+      2,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      1
+    ]
+  }
+}

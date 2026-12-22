@@ -70,3 +70,12 @@ Use the same isolated observer, pinned server and model as the two transport pro
 ```
 
 The [protocol](../../plans/allocation/project-token-fit.md) compares each observed exchange with the same history before eviction. The tool validates the archived observations against the published scripted results. It generates three additional offline captures with spaced JSON, freezes the input hashes, then uses the local template and tokenizer to write `counts.json`. No message is sent to a generation endpoint. A successful command establishes that the measurement finished. Inspect the fit and evidence columns separately. Treat the cumulative histories as hypothetical.
+
+## Repeat the offline history test
+
+Use an empty destination. The [measured project control](../../plans/allocation/measured-access-results/README.md) uses a synthetic template and synthetic token lists. It checks drafted instructions, every exchange, the checker’s extra read, usage bounds and a missing-read failure. The comparison against archived template requests was a separate audit.
+
+```sh
+python3 -m unittest tests.test_project_tokens tests.test_project_fit
+python3 -m benchmarks.spending.measured_access .benchmarks/measured-project
+```

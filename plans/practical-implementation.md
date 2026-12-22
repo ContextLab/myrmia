@@ -4,6 +4,8 @@
 
 [Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. These changes leave automatic multi-file delivery, full Stage 1 acceptance and the paper pilot open.
 
+The [project token control](allocation/measured-access-results/README.md) checks evidence retention and independent reviewer access using scripted responses. No paper score follows from this check.
+
 ## One-minute decision
 
 **[Two fresh requests](allocation/shared-identifiers-results/README.md)** · Both versions delivered the correct vehicle schedule. Neither delivered the ticket report. The new list hint did not run. The ticket repair had all six original rows, then the checker lost them. Keep the shared pool opt-in. [Scripted 3B access](allocation/scripted-access-results.md) remains blocked before paper scoring. Stage 1 is open.
