@@ -681,6 +681,13 @@ class Client:
             and row["model"] in self._controller.scripted_responders
         )
         if scripted or (preview and submission.current.get() is not None):
+            from . import allocation
+
+            names = allocation.destinations(
+                job.goal, job.instructions, None if job.filename else job.check
+            )
+            if allocation.grouped(names):
+                raise ValueError("Use an ordinary chat worker for a file set")
             if job.project is not None:
                 raise ValueError("Use an inference worker for project access")
             return board.submit(

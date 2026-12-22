@@ -131,6 +131,9 @@ def limits(body):
 def needs_write(body, files, name, options=None):
     if name or body.get("mode") in ("exact", "page"):
         return False
+    session = submission.current.get()
+    if session and session.events("file_set"):
+        return True
     kind, *_ = allocation.outputs(body["goal"], files, body.get("instructions"), body.get("check"))
     write = kind == "artifact"
     if write and files and _context(body, options).get("accounting"):
@@ -143,6 +146,10 @@ def needs_write(body, files, name, options=None):
 def check_assignments(parts, files):
     for part in parts or ():
         if isinstance(part, dict) and isinstance(part.get("goal"), str):
+            if (session := submission.current.get()) and session.events("file_set"):
+                allocation.check_group_fields(
+                    allocation.targets(session), part["goal"], part.get("check")
+                )
             if not files:
                 project.child_selection(files, None, part)
             kind, output, name, _ = allocation.outputs(part["goal"], files, check=part.get("check"))
@@ -163,15 +170,25 @@ def output_name(body, files):
     goal = body["goal"]
     if not isinstance(goal, str):
         raise ValueError("Enter a goal")
+    session = submission.current.get()
+    grouped = session and session.events("file_set")
     kind, output, name, required = allocation.outputs(
         goal,
         files,
         body.get("instructions"),
         None if body.get("mode") == "exact" else body.get("check"),
+        allowed=allocation.targets(session) if grouped else None,
     )
     if kind == "binary":
         raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
     check_assignments(body.get("subtasks"), files)
+    if grouped:
+        if required != ["named file"] or any(
+            resources.page_request(v or "")
+            for v in (goal, body.get("instructions"), body.get("check"))
+        ):
+            raise ValueError("Unmet requirement: changed file set or unsupported output.")
+        return None
     if problem := allocation.patch_conflict(required):
         raise ValueError(problem)
     if extra := body.get("instructions"):
@@ -382,6 +399,7 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
                 "root": {"id": "root", "goal": goal, "title": body.get("title") or "Task"}
             }
             plan["root"]["reply_name"] = reply_name
+        if reply_name or (plan and session and session.events("file_set")):
             for part in plan.get("tasks", []):
                 part["reply_name"] = "response.txt"
         if preview or narrowed:
@@ -505,6 +523,7 @@ def draft(controller, body, *, directory=None):
         session.limits(*limits(body))
         row = selected_worker(controller, body)
         session.select(row, body.get("allow_cloud"), body.get("sole_model", False))
+        allocation.select_group(session, row, documents=bool(files))
         session.inherit(body.get("draft_id"), True)
         readers = allocation.discovery(session)
         count = len(body.get("subtasks") or [])
@@ -662,6 +681,9 @@ def observed_submit(controller, body, preview=False, *, directory=None, input_pa
             selected_worker(controller, body),
             body.get("allow_cloud"),
             body.get("sole_model", False),
+        )
+        allocation.select_group(
+            session, selected_worker(controller, body), documents=bool(body.get("files"))
         )
         session.inherit(body.get("draft_id"), False)
         if calls is not None:

@@ -49,6 +49,9 @@ class Names(unittest.TestCase):
                 ["report.md", "results.csv"],
             ),
             ("Write two files a.md and b.csv.", ["a.md", "b.csv"]),
+            ("Write these files: report.md and results.csv.", ["report.md", "results.csv"]),
+            ("Write two new files: report.md and results.csv.", ["report.md", "results.csv"]),
+            ("Explain how to write report.md, then create results.csv and totals.csv.", []),
             (
                 "Write report.md and results.csv using the files named source.csv and info.txt.",
                 ["report.md", "results.csv"],
@@ -74,8 +77,20 @@ class Names(unittest.TestCase):
                 'Please create `a/out.md`, "b/out.md" and data.csv.',
                 ["a/out.md", "b/out.md", "data.csv"],
             ),
+            (
+                "Write report.md from src.txt and results.csv from src.txt.",
+                ["report.md", "results.csv"],
+            ),
+            ("Write summary.md from a.csv and b.csv.", ["summary.md"]),
+            ("""Write "Bob's report.md" and data.csv.""", ["Bob's report.md", "data.csv"]),
+            (
+                """Write report.md, results.csv, and "O'Brien export.json".""",
+                ["report.md", "results.csv", "O'Brien export.json"],
+            ),
             ("Write a summary of a.txt and b.txt.", []),
             ("How do I write foo.md and bar.csv?", []),
+            ("How can I create report.md, then write results.csv?", []),
+            ("Write instructions on how to create report.md and results.csv.", []),
             ("Use foo.md and bar.csv as sources.", []),
             ("Write the report as report.md using a.csv and b.csv.", ["report.md"]),
             ("Include an export button to save a.csv and b.csv.", []),
@@ -95,6 +110,8 @@ class Names(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, Client(Path(root) / "state") as client:
             for first, second in [
                 ("a.txt", "A.txt"),
+                ("a/report.md", "A/data.csv"),
+                ("a.txt", "a" * 252 + ".csv"),
                 ("é.md", "e\u0301.md"),
                 ("a.txt", "a.txt/b.md"),
                 ("log.txt", "../escape.csv"),
@@ -145,8 +162,8 @@ class Names(unittest.TestCase):
     def test_all_surfaces(self):
         with tempfile.TemporaryDirectory() as root, Client(Path(root) / "state") as client:
             worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
-            goal = "Write a/out.md and b/out.md."
-            job = Job(goal, worker, "Write b/out.md.")
+            goal = "Write a/out.md and b/out.pdf."
+            job = Job(goal, worker, "Write b/out.pdf.")
             with patch("myrmia.workers.openai_compat._post_json") as send:
                 for submit in (
                     lambda: client.ask(goal, worker=worker),
@@ -162,6 +179,6 @@ class Names(unittest.TestCase):
                     self.assertEqual(client.trace(sid)["result_manifest"], manifest)
                     self.assertEqual(
                         [(x["target"], x["status"]) for x in manifest["items"]],
-                        [("a/out.md", "not_started"), ("b/out.md", "not_started")],
+                        [("a/out.md", "not_started"), ("b/out.pdf", "not_started")],
                     )
                 send.assert_not_called()

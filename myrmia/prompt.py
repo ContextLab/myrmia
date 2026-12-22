@@ -192,12 +192,21 @@ def _complete(
         raise ValueError("Allow at least two calls for a reviewed answer")
     if check is not None and (not isinstance(check, str) or not check.strip()):
         raise ValueError("Specify nonempty review criteria")
-    page = format == "html" or (
-        format == "auto"
-        and (
-            resources.page_request(prompt)
-            or resources.page_request(check or "")
-            or resources.html_output(allocation.outputs(prompt, session.files, check=check)[2])
+    destinations = allocation.targets(session)
+    write = allocation.grouped(destinations)
+    if write and (not queue_only or format != "auto"):
+        raise ValueError(
+            "Unmet requirement: multiple or nested output files require automatic queued delivery."
+        )
+    page = not write and (
+        format == "html"
+        or (
+            format == "auto"
+            and (
+                resources.page_request(prompt)
+                or resources.page_request(check or "")
+                or resources.html_output(allocation.outputs(prompt, session.files, check=check)[2])
+            )
         )
     )
     if page_data is not None and (not page or files):
@@ -255,18 +264,27 @@ def _complete(
         body["worker"] = job.worker
     selected = board.selected_worker(client._controller, body)
     session.select(selected, allow_cloud, sole_model)
+    named = bool(queue_only and destinations and not page and format == "auto" and not job.files)
+    if write:
+        allocation.select_group(session, selected, documents=bool(job.files))
+        session.event("write_required", reason="grouped file delivery requires a continuation")
+        name = None
+    elif named:
+        name = board.output_name(body, session.files)
+        if not name or name.lower().endswith((".patch", ".diff")):
+            raise ValueError("Unmet requirement: use a reviewed text file.")
     if project_tokenizer:
         from . import project_tokens
 
         project_tokens.check_worker(selected)
     if any(
-        f["name"].casefold() == name.casefold() or f["name"].casefold().startswith("child-")
+        f["name"].casefold() == (name or "").casefold() or f["name"].casefold().startswith("child-")
         for f in body["files"]
     ):
         raise ValueError(f"Rename inputs named {name} or beginning with child-")
     # Reuse attachment validation and the document scheduler's estimate before any inference.
-    kind = allocation.contract(session, text_only=not page, check=check)
-    minimum = resources.minimum()
+    kind = allocation.contract(session, text_only=not (page or named), check=check)
+    minimum = resources.minimum(write=write)
     readers = 0
     if job.files:
         estimate = board.submit(
@@ -288,7 +306,7 @@ def _complete(
         )
         if max_calls is not None and max_calls < minimum:
             raise ValueError("Insufficient calls to inspect remaining project ranges before review")
-    allocation.protect_plan(session, readers=readers, browser=page)
+    allocation.protect_plan(session, readers=readers, browser=page, write=write)
     # A fully supplied short question can use the reviewed answer path directly.
     # Skip discretionary planning in a cold serial queue, preserving explicit work.
     if (
@@ -335,6 +353,7 @@ def _complete(
         selected,
         readers,
         page,
+        write=write,
         adaptive=page
         and not job.files
         and (max_calls is None or max_calls >= resources.planned_page()),
@@ -398,13 +417,15 @@ def _complete(
             instructions="" if adaptive else PAGE_INSTRUCTIONS,
         )
     elif plan and (max_calls is None or max_calls >= minimum + 1):
-        qualified = kind == "text" and (bool(readers - need_read) or allocation.supplied(session))
+        qualified = (
+            named or kind == "text" and (bool(readers - need_read) or allocation.supplied(session))
+        )
         try:
             draft = planning.draft(
                 selected,
                 prompt,
-                text_only=True,
-                independent=readers == need_read and selected["kind"] == "openai",
+                text_only=not write,
+                independent=not write and readers == need_read and selected["kind"] == "openai",
             )
         except ValueError as exc:
             session.remaining()
@@ -421,6 +442,8 @@ def _complete(
                     "Remaining worker window: forecast_miss",
                 )
             )
+            if named and str(exc).startswith(("Unusable ", "Expected a plan", "The planner")):
+                recoverable = True
             if project_tokenizer or not qualified or session.identity_failure or not recoverable:
                 raise
             session.event("discarded_plan", reason=str(exc))
@@ -438,11 +461,19 @@ def _complete(
             )
             original_roles = session.document_roles, session.document_dependencies
             try:
+                if named:
+                    board.check_assignments(draft["subtasks"], session.files)
                 revised = board.submit(
                     client._controller, proposed, True, options=job.documents, reply_name=name
                 )
-                session.event("proposal_tree", estimate=revised)
                 discovery = allocation.discovery(session, parts=draft["subtasks"])
+                session.event(
+                    "proposal_tree",
+                    estimate=dict(revised, minimum=revised["minimum"] + discovery + int(write)),
+                    planning_calls=session.used,
+                    required_reads=discovery,
+                    acknowledgement=int(write),
+                )
                 tree_planning.check_split(session, revised, discovery)
                 selected_parts = allocation.decide(
                     session,
@@ -450,6 +481,7 @@ def _complete(
                     parts=len(draft["subtasks"]),
                     readers=revised["sections"] + revised["merges"] + discovery,
                     eligible=qualified,
+                    write=write,
                 )
             except ValueError as exc:
                 if not qualified:
@@ -465,6 +497,8 @@ def _complete(
             suggestions = dict(instructions=draft["instructions"], check=draft.get("check", ""))
             page_terms = r"(?i)\b(?:web\s*(?:page|site|app)|html|interactive app)\b"
             try:
+                if write:
+                    allocation.check_group_fields(destinations, *suggestions.values())
                 selected_files = sources.selection(session)
                 sources.child_selection(
                     session.files,
@@ -504,6 +538,7 @@ def _complete(
             parts=len(body.get("subtasks", [])),
             readers=readers,
             browser=page,
+            write=write,
         )
         if page and not selected_parts:
             body["subtasks"] = []

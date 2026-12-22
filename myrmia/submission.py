@@ -89,9 +89,9 @@ def recover(store):
                 # Other processes may still be submitting through the CLI.
                 continue
             item.event("interrupted", calls=item.used, reason="Controller restarted before handoff")
-            item.finish(
-                "draft_failed" if item.events("selected") and item.events("limits") else "stopped"
-            )
+            linked = not item.request["options"].get("draft_id") or item.events("prior")
+            resumable = linked and item.events("selected") and item.events("limits")
+            item.finish("draft_failed" if resumable else "stopped")
 
 
 @contextmanager
@@ -364,6 +364,12 @@ class Submission:
                 )
             ):
                 raise ValueError("Draft unavailable or inputs changed. Request a new draft.")
+            previous = allocation.targets(prior)
+            current_names = allocation.targets(self)
+            if (
+                allocation.grouped(previous) or allocation.grouped(current_names)
+            ) and previous != current_names:
+                raise ValueError("Draft file set changed. Start a new request.")
             before = prior.events("selected")[-1]["data"]
             after = self.events("selected")[-1]["data"]
             if before.get("reasoning", "auto") != after.get("reasoning", "auto") or any(

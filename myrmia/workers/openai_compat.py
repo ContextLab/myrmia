@@ -154,6 +154,31 @@ def _request_bytes(messages, payload):
     )
 
 
+def _fit_ack(messages, payload, pages, window, origin):
+    """Only discard whole older exchanges. Keep the triggering write group intact."""
+    before = used = _request_bytes(messages, payload)
+    reserve = 144 + 128
+    start = len(messages) - sum(map(len, pages))
+    removed = 0
+    end = start
+    while used + reserve > window and removed + 1 < len(pages):
+        end += len(pages[removed])
+        removed += 1
+        used = _request_bytes(messages[:start] + messages[end:], payload)
+    if not removed and used + reserve <= window:
+        return messages, {}
+    return messages[:start] + messages[end:], dict(
+        ack_context=dict(
+            write_call=origin,
+            removed_exchanges=removed,
+            before=before,
+            after=used,
+            window=window,
+            reserve=reserve,
+        )
+    )
+
+
 def _shorter(answer):
     """Trim a text range without losing its absolute continuation position."""
     part = json.loads(answer)
@@ -624,6 +649,7 @@ class OpenAICompatWorker(Worker):
         base_evidence = evidence_tokens
         output_key = "max_completion_tokens" if self.provider == "openai" else "max_tokens"
         wrote_file = False
+        ack_fit = {}
         rounds = 0
         calls = 0
         retry_limit = None
@@ -645,6 +671,7 @@ class OpenAICompatWorker(Worker):
                             used=used,
                             reserve=144,
                             minimum_reply=128,
+                            **ack_fit,
                         )
                     return WorkerResult(
                         ok=False,
@@ -678,7 +705,7 @@ class OpenAICompatWorker(Worker):
                         payload["stop"] = ["\n\n"]
             # Page selection, framing and generation have priority over old answers.
             outgoing = payload
-            extra = {}
+            extra = dict(ack_fit)
             if sent_hint:
                 if "planner_evidence" in sent_hint or "source_evidence" in sent_hint:
                     extra.update(sent_hint)
@@ -766,7 +793,10 @@ class OpenAICompatWorker(Worker):
                         if active_window < project_window:
                             if record:
                                 record(
-                                    "context_stop", window=active_window, previous=project_window
+                                    "context_stop",
+                                    window=active_window,
+                                    previous=project_window,
+                                    **ack_fit,
                                 )
                             return WorkerResult(
                                 ok=False,
@@ -1245,6 +1275,13 @@ class OpenAICompatWorker(Worker):
             required_write = bool(request.meta.get("write_required"))
             page_limit = max_rounds + int(required_write and wrote_file)
             tool_calls = msg.get("tool_calls")
+            awaiting_ack = wrote_file and request.meta.get("file_set")
+            if awaiting_ack and tool_calls:
+                return WorkerResult(
+                    ok=False,
+                    error="Expected a final acknowledgement after the file set",
+                    meta={"retryable": False},
+                )
             if not tool_calls:
                 content = msg.get("content") or ""
                 if content.strip().startswith("MYRMIA") and (
@@ -1276,6 +1313,12 @@ class OpenAICompatWorker(Worker):
                             error="Decision required: " + obj["question"],
                             meta={"retryable": False, "question": obj["question"], "call": cid},
                         )
+                if awaiting_ack and re.match(r"^(?:MYRMIA|LOOKUP)\b", content.strip()):
+                    return WorkerResult(
+                        ok=False,
+                        error="Expected a final acknowledgement after the file set",
+                        meta={"retryable": False},
+                    )
                 native = bool(
                     pool
                     and (request.lookup or request.scan)
@@ -1682,6 +1725,12 @@ class OpenAICompatWorker(Worker):
                 )
             if exchange:
                 project_pages.append(messages[group_start:])
+                if targets and planned and wrote_file and project_window and not (meter or budget):
+                    messages, ack_fit = _fit_ack(
+                        messages, payload, project_pages, project_window, cid
+                    )
+                    if ack_fit:
+                        payload = dict(payload, messages=messages)
 
         return WorkerResult(
             ok=False,

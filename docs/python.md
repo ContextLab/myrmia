@@ -44,9 +44,31 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait()` drives the queue. Without a background board, `run.wait(only=True)` steps just this run and can stop if an earlier timed job still needs the queue, even on another endpoint. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.
 
-`run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. A pending question stops new work. An answer starts a recorded interactive segment within the original limits. If the reply asks for a different deliverable that this route cannot produce, the question stays open and Myrmia explains how to submit the changed request. The answer includes the originating task and question version. Reopened branches and their reviewers see it, so a correction can apply across tasks. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. This grants four more calls and two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
+`run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. A pending question stops new work. An answer starts a recorded interactive segment within the original limits. If the reply asks for a different deliverable that this route cannot produce, the question stays open and Myrmia explains how to submit the changed request. The answer includes the originating task and question version. Reopened branches and their reviewers see it, so a correction can apply across tasks. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. The new ceiling is the calls already reserved plus four. The new deadline is two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
 
 For the local llama-server project option, see [Count project tokens locally](prompt.md#count-project-tokens-locally). The option is saved with the submission and checked again on continuation.
+
+### Request several files
+
+Use a chat worker that accepts native file tools. With a registered worker ID and a folder of source material, try this request.
+
+```python
+run = client.submit_prompt(
+    "Use orders.csv to calculate totals by region. Write report.md and tables/totals.csv.",
+    worker=worker,
+    project=folder,
+    sole_model=True,
+)
+print(run.id)
+run.wait(only=True)
+print(run.status)
+for path in run.artifacts():
+    print(path, path.stat().st_size)
+```
+
+Give an explicit list of new relative paths. Quote names with spaces. The grouped route handles several names or one nested path ending in `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.xml`, `.py`, `.css` or `.js`. Use automatic format and an optional `project` directory. Keep new names distinct from each other and all inputs. The document tree for `files`, local project token counting, exact checks, in-place changes, patches, pages and binary outputs use other routes. A single flat name can use a checked text reply. Synchronous `ask` returns a string and cannot deliver a group.
+
+The final worker must write all members together, acknowledge the result and pass one review covering every file. Allow at least three calls plus any planning, required reads and two calls per reviewed subtask. Myrmia may choose one writer. Each child supplies analysis to the writer. A refusal of native tools stops the attempt. If the acknowledgement would overflow the context, Myrmia can omit older read exchanges from that call. It keeps the complete write group and tool replies together. Look for `ack_context` on the recorded send or stop. A group that still cannot fit remains unpublished. Inspect the recorded paths before relying on a result. Free text can leave a destination unrecognized.
 
 ### Check what a run delivered
 
@@ -62,7 +84,7 @@ if report["publication"]:
         print(run.file(path))
 ```
 
-When a request names several files explicitly, Myrmia records recognized destinations in first-mention order. For example, an unsupported request to write `a/report.md` and `b/report.md` can show two `not_started` items even if it stops during intake. A recorded target describes a request. Use only file references supplied by a saved version.
+When a request names several files explicitly, Myrmia records recognized destinations in first-mention order. For example, a stopped request to write `a/report.md` and `b/report.md` can show two `not_started` items even if it stops during intake. A recorded target describes a request. Use only file references supplied by a saved version.
 
 The version 1 manifest lists the output requirements Myrmia recorded. `contract_recorded` is false when none were saved. The `items` list can include a source edit and its named output pointing to the same file. `source` is the input path and `target` is the requested result path. Use `publication.files` for the complete current set, including additional files. Each candidate contains an attempt ID in `version` and its own list of files. A previously published version can still have a candidate copy. Check `candidate_versions` to see which root attempts saved a matching path.
 
@@ -74,7 +96,7 @@ The version 1 manifest lists the output requirements Myrmia recorded. `contract_
 | `not_started` | A requirement was recorded before a run existed. |
 | `unassessed` | The recorded requirement has no bound path to compare. |
 
-The manifest is rebuilt from committed records. It does not check file contents, verify bytes on disk or infer whether the original request was fully understood. The overall `fulfillment` remains `unassessed`. Reopening completed work clears the current publication until it finishes again. Use `client.trace(submission_id)["result_manifest"]` after an intake error. Older runs with no linked submission keep their file APIs.
+The manifest uses committed records. For grouped deliveries Myrmia also checks every published path and byte against the reviewed version. A missing or changed file removes the entire group from current downloads. Older publications may have no byte checks. Review requires a matching quotation from each file. It cannot prove that the contents are correct or that generated code runs. The overall `fulfillment` remains `unassessed`. Reopening completed work clears the current publication until it finishes again. Use `client.trace(submission_id)["result_manifest"]` after an intake error. Older runs with no linked submission keep their file APIs.
 
 `run.candidates()` lists saved versions, including failed ones. `run.artifacts()` returns the current accepted files only. Review the checks and delivery separately. See [budget accounting](prompt.md#how-the-budget-works).
 

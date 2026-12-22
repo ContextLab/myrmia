@@ -254,6 +254,44 @@ def main():
                         == reopened.run(run.id).file(path).read_bytes()
                     )
                 page.close()
+        from tests.test_file_sets import tool
+
+        with Client(Path(tmp) / "deliveries") as client:
+            worker = client.add_worker("fixture")
+            outputs = {"a/report.md": "first report\r\n", "b/report.md": "second report"}
+            replies = [
+                reply(tools=[tool(k, k, v) for k, v in outputs.items()]),
+                reply(None),
+                reply("PASS " + json.dumps(outputs)),
+            ]
+            with (
+                patch("myrmia.documents._get_json", return_value={}),
+                patch("myrmia.workers.openai_compat._post_json", side_effect=replies),
+            ):
+                queued = client.submit_prompt(
+                    "Write a/report.md and b/report.md.", worker=worker, max_calls=3
+                ).wait(5)
+                assert queued.status == "completed"
+        with (
+            Client(Path(tmp) / "deliveries") as reopened,
+            closing(chromium(engine)) as browser,
+            reopened.board() as url,
+        ):
+            pub = reopened.run(queued.id).result_manifest()["publication"]
+            for width in (390, 1120):
+                page = browser.new_page(viewport={"width": width, "height": 850})
+                page.set_default_timeout(8000)
+                page.goto(url + "/#board")
+                page.locator('[data-action="history"]').first.click()
+                page.locator('[data-action="submissions"]').click()
+                page.locator("summary").filter(has_text="Current publication ·").first.focus()
+                page.keyboard.press("Enter")
+                for name, ref in zip(outputs, pub["files"], strict=True):
+                    assert ref.endswith("/" + name)
+                    with page.expect_download() as download:
+                        page.get_by_role("link", name=ref, exact=True).click()
+                    assert download.value.path().read_bytes() == outputs[name].encode()
+                page.close()
     print("Verified folder intake, draft payloads, budgets and local history at two widths.")
 
 

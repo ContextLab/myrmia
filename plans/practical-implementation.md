@@ -2,7 +2,7 @@
 
 **Stage 0 observed. Intake and allocation tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. Published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
 
-[Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. These changes leave automatic multi-file delivery, full Stage 1 acceptance and the paper pilot open.
+[Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. The [queued delivery controls](queued-delivery.md) exercise grouped writes through the public interfaces. The [first customer trial](allocation/queued-trial.md), full Stage 1 acceptance and the paper pilot remain open.
 
 The [first autonomous access attempt](allocation/autonomous-access-results/README.md) stopped when Direct Llama 3.2 3B repeated the tool instructions and hit its output limit. Zero operations ran. Myrmia did not start and the paper comparison remains closed.
 

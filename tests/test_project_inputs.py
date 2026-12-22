@@ -100,7 +100,7 @@ class ProjectTests(unittest.TestCase):
     def test_rejected_route_preserves_attachments(self):
         ids = []
         for goal, inputs in (
-            ("Write report.md and results.csv.", dict(project=self.root)),
+            ("Write report.md and results.csv.", dict(project=self.root, max_calls=2)),
             ("Build a single HTML page from the attached data.", dict(project=self.root)),
             ("What was charged?", dict(files={"charge.txt": "$2"}, max_calls=1)),
         ):
@@ -2221,10 +2221,15 @@ with Client(sys.argv[1]) as client:
             self.client.ask(
                 "Could you write a short explanation and a patch?", worker=self.worker, max_calls=2
             )
-        for goal in ("Write report.md and results.csv.", "Return a patch and an updated PDF."):
-            for action in (self.client.preview, self.client.submit):
-                with self.assertRaisesRegex(ValueError, "Multiple requested|Unmet requirement"):
-                    action(Job(goal, self.worker, "Correct", max_calls=2))
+        job = Job("Write report.md and results.csv.", self.worker, "Correct", max_calls=2)
+        self.assertEqual(self.client.preview(job)["minimum"], 3)
+        with self.assertRaises(ValueError):
+            self.client.submit(job)
+        for action in (self.client.preview, self.client.submit):
+            with self.assertRaisesRegex(ValueError, "Unmet requirement"):
+                action(
+                    Job("Return a patch and an updated PDF.", self.worker, "Correct", max_calls=2)
+                )
         self.post.assert_not_called()
         self.post.side_effect = [reply("Summary"), reply("PASS")]
         self.assertEqual(

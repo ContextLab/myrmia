@@ -120,6 +120,42 @@ class Writes(unittest.TestCase):
             ack["choices"][0]["message"] = msg
             self.assertFalse(self.run_with(reply(tools=self.group), ack).ok)
 
+    def test_only_ack_after_group(self):
+        self.request.meta.update(clarify=True)
+        for answer in [
+            reply(tools=[tool("r", "input")]),
+            reply('MYRMIA {"read":0}'),
+            reply('LOOKUP {"read":0}'),
+        ]:
+            result = self.run_with(reply(tools=self.group), answer)
+            self.assertFalse(result.ok)
+            self.assertIn("acknowledgement", result.error)
+        result = self.run_with(reply(tools=self.group), reply('MYRMIA {"question":"What units?"}'))
+        self.assertEqual(result.meta["question"], "What units?")
+
+    def test_retain_newest_exchange(self):
+        from myrmia.workers.openai_compat import _fit_ack, _request_bytes
+
+        prefix = [dict(role="user", content="original")]
+        pages = [
+            [dict(role="assistant", content=k), dict(role="user", content="x" * 200)]
+            for k in ("first", "second")
+        ]
+        pages.append(
+            [
+                dict(role="assistant", tool_calls=self.group),
+                dict(role="tool", content="first"),
+                dict(role="tool", content="second"),
+            ]
+        )
+        full = prefix + sum(pages, [])
+        expected = prefix + sum(pages[1:], [])
+        window = _request_bytes(expected, {}) + 272
+        fitted, log = _fit_ack(full, {}, pages, window, "origin")
+        self.assertEqual(fitted, expected)
+        self.assertEqual(full, prefix + sum(pages, []))
+        self.assertEqual(log["ack_context"]["removed_exchanges"], 1)
+
     def test_tools_rejected(self):
         error = HTTPError("local", 400, "No tools", {}, BytesIO(b"unsupported tools"))
         result = self.run_with(error)
@@ -144,13 +180,16 @@ class Versions(unittest.TestCase):
         self.approval = "PASS " + json.dumps(dict(zip(self.names, self.values)))
 
     def submit(self, post, **inputs):
-        from myrmia import Job, submission
+        from myrmia import Job
 
-        # Exercise the new safeguards before enabling automatic dispatch.
-        job = Job("Create an app.", self.worker, "Check the app.", max_calls=3, **inputs)
+        job = Job(
+            "Write a/main.py and b/main.py.",
+            self.worker,
+            "Check both files.",
+            max_calls=3,
+            **inputs,
+        )
         run = self.client.submit(job)
-        sess = submission.load(self.client._store, run.id)
-        sess.event("file_set", version=1, filenames=self.names)
         run.wait(5)
         return run
 
@@ -266,9 +305,8 @@ files={"a/main.py":"print(1)","b/main.py":"print(2)"}
 group=[tool(k,k,v) for k,v in files.items()]
 client._controller._finish_check=lambda *args,**kw:os._exit(43)
 with patch.object(client._store,"transport_slot",return_value=nullcontext()),patch("myrmia.documents._get_json",return_value={}),patch("myrmia.workers.openai_compat._post_json",side_effect=[reply(tools=group),reply(None),reply("PASS "+json.dumps(files))]):
-    run=client.submit(Job("Create an app.",worker,"Check the app.",project=source,max_calls=3))
+    run=client.submit(Job("Write a/main.py and b/main.py.",worker,"Check both files.",project=source,max_calls=3))
     session=submission.load(client._store,run.id)
-    session.event("file_set",version=1,filenames=list(files))
     Path(state,"ids").write_text(json.dumps([run.id,session.id]))
     run.wait(6)
 """

@@ -194,6 +194,11 @@ def cmd_submit(args):
             input_paths=args.input,
         )["run_id"]
     else:
+        if not args.check_cmd and not args.plan:
+            from . import allocation
+
+            if allocation.grouped(allocation.destinations(args.goal, args.check)):
+                raise ValueError("Use an ordinary chat worker for a file set")
         run_id = create_run_tree(
             store,
             args.goal,

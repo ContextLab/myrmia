@@ -43,6 +43,14 @@ python3 -m myrmia submit "Merge both inputs into report.csv in chronological ord
 
 For unlimited calls use `--unlimited-calls` in place of `--max-calls`. Omit `--deadline` for no deadline. A plain submission with a pinned chat worker and UTF-8 inputs uses the same automatic document planning as the board. For `ask` and reviewed chat submissions, reading the text files counts toward the deadline. Check `myrmia trace` for requests that expired before the first model call. Explicit CLI plans and shell checks retain their own workspace and input rules.
 
+To request [several new text files](python.md#request-several-files), use a chat worker with native tools. For example, put `orders.csv` in `inputs/` and substitute your saved worker ID. Use the ID printed by the first command in both following commands.
+
+```sh
+myrmia ask 'Use orders.csv to calculate totals by region. Write report.md and tables/totals.csv.' --project inputs --worker WORKER_ID --queue
+myrmia wait RUN_ID
+myrmia results RUN_ID
+```
+
 For `ask` and linked reviewed jobs, use `myrmia results RUN_ID` to see the current publication. Use the submission ID printed on an intake failure if no run exists. Explicit plans, shell checks such as the one above, offline demos and some older runs have no linked submission. Use `myrmia artifacts RUN_ID` for their full file inventory. This can include incomplete work.
 
 `submit` queues work. With `--wait` it also drives the controller if no server is running. Use `status RUN_ID`, `artifacts RUN_ID`, `guide RUN_ID --note "…"` or `halt RUN_ID`. Both guide and halt accept `--task TASK_ID`. Guidance goes into the next prompt and can reopen completed local work within its original limits. On linked runs, the CLI and board both check root guidance against the requested output. If a revision and its checks cannot fit, Myrmia leaves the publication in place. Scripted workers acknowledge notes but follow their fixed script. Halt blocks further dispatch and publication. Already running calls may finish and incur charges.

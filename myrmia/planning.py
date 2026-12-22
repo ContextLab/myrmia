@@ -121,7 +121,18 @@ Use [] when one writer can read and answer directly. Only split genuinely indepe
 with usable intermediate results. Give each part goal and check strings, naming source ranges,
 uncertainties and what the parent needs. Distinguish hypotheses from instructions."""
             )
-        if independent:
+        if session.events("file_set"):
+            from .allocation import targets
+
+            request.system = request.system.replace(
+                "two calls per task including the final owner",
+                "two calls per subtask and three for the final owner (write, acknowledgement and review)",
+            )
+            request.system += (
+                "\nThe root writes all requested files in one tool group. Each subtask may return only a text analysis for the root. Never reassign or rename the required paths: "
+                + json.dumps(targets(session))
+            )
+        elif independent:
             request.system += TEXT_GUIDANCE
         if resources.html_output(page_name):
             request.system = request.system.replace("index.html", page_name)
@@ -141,7 +152,9 @@ uncertainties and what the parent needs. Distinguish hypotheses from instruction
     try:
         return parse_draft(result.content)
     except (ValueError, RecursionError):
-        if not text_only:
+        if not text_only and not (
+            session and session.request["origin"] == "ask" and session.events("file_set")
+        ):
             raise
         # A failed optional split cannot authorize more calls or alter the user request.
         return None

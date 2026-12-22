@@ -14,19 +14,21 @@ from . import document_time, resources
 # following a request for analysis. Keep the complete original for the model.
 _DELIVER = r"give|include|deliver|provide|return|create|generate|produce|build|send|write|supply|save|output|make"
 _EDIT = r"apply(?=[^;\n]*\b(?:patch|diff)\b)|implement|patch|modify|fix|update|refactor|migrate|add|remove|change|edit|revise"
+_MODIFIERS = r"(?:(?!(?:for|to|from|on|in|of|about|with|by|as|using|how|that|which|into|without|like|and|or)\b)[\w-]+\s+){0,8}?"
 _OUTPUT = re.compile(
     # Match modifiers of the requested object, stopping at a new phrase
     # such as "a summary of the app" or "suggestions for a patch".
     rf"(?i)\b(?:{_DELIVER})\s+"
-    r"(?:(?!(?:for|to|from|on|in|of|about|with|by|as|using|how|that|which|into|without|like|and|or)\b)[\w-]+\s+){0,8}?"
+    rf"{_MODIFIERS}"
     r"(patch|diff|pull request|workbook|spreadsheet|pdf|zip|project folder|application|app|web ?site)\b"
 )
 _PATH = resources.FILE_TOKEN
+_QUOTED_PATH = re.compile(r"""(?<!\w)([`'"])((?:(?!\1)[^\n])+?\.\w+)\1""")
 _NAME = re.compile(
-    rf"""(?i)\b(?:{_DELIVER})\s+(?:(?:(?:the following|the|two|three|four|five|\d+)\s+)?files?(?:\s*:\s*|\s+)|[^\n]*?\b(?:as|to|named|called)\s+)??[`'"]?({_PATH})"""
+    rf"""(?i)\b(?:{_DELIVER})\s+(?:both\s+)?(?:(?:an?|the)\s+|(?:(?:the following|these|the|another|an?|two|three|four|five|\d+)\s+)?(?:new\s+)?files?(?:\s*:\s*|\s+)|[^\n]*?\b(?:as|to|named|called)\s+)??[`'"]?({_PATH})"""
 )
 _MORE_NAMES = re.compile(
-    rf"""(?i),\s*(?:and\s+)?(?=[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
+    rf"""(?i)(?:,\s*(?:(?:and|plus)\s+)?|\s+plus\s+)(?=[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
 )
 _EXPORT = re.compile(
     r"(?i)(?<![\w./-])(?:buttons?|export|click|controls?|download|user can|allow\w* users?|let\w* users?)(?![\w./-])"
@@ -74,7 +76,7 @@ def _requirements(goal, files):
         quoted[key] = name
         return key
 
-    goal = re.sub(r"""([`'"])([^\n`'"]+?\.\w+)\1""", protect, goal)
+    goal = _QUOTED_PATH.sub(protect, goal)
     goal = re.sub(r"(?i)(\bfiles?\s*:)[ \t]*\r?\n", r"\1 ", goal)
     goal = _MORE_NAMES.sub(" and ", goal)
     for part in resources.instructions(goal, shared=_DELIVER):
@@ -529,7 +531,12 @@ def record_targets(session, *, validate=True):
         "requested_files",
         version=1,
         filenames=names,
-        in_place=any(re.search(r"(?i)\bin[ -]place\b", v) for v in fields),
+        in_place=any(
+            re.search(r"(?i)(?<![\w./-])in[ -]place(?![\w./-]|\.\w)", part)
+            for field in fields
+            for part in resources.instructions(_QUOTED_PATH.sub("filename", field))
+            if not re.match(r"(?i)^no\s+", part)
+        ),
         outputs=required + ["named file"],
         edit_targets=edit_targets(fields, session.files) if "project change" in required else [],
     )
@@ -541,6 +548,22 @@ def validate_destinations(names):
     from .project import validate_paths
 
     validate_paths(names)
+    # A case-insensitive filesystem can merge distinct directory spellings
+    # even when the leaf filenames differ. Publication needs exact paths.
+    import unicodedata
+
+    folders = {}
+    for name in names:
+        parts = name.split("/")
+        if name != name.strip():
+            raise ValueError("Remove leading and trailing spaces from the project path")
+        if any(len(part.encode()) > 255 for part in parts):
+            raise ValueError("Use a shorter project path component")
+        for end in range(1, len(parts)):
+            prefix = "/".join(parts[:end])
+            key = unicodedata.normalize("NFC", prefix).casefold()
+            if folders.setdefault(key, prefix) != prefix:
+                raise ValueError("Use consistent directory names in each project path")
     if any(
         part.startswith(".") or part.casefold().startswith("child-")
         for name in names
@@ -549,7 +572,92 @@ def validate_destinations(names):
         raise ValueError("Choose a distinct, supported text output filename")
 
 
-def outputs(goal, files, instructions=None, check=None):
+def targets(session):
+    events = session.events("requested_files")
+    return events[-1]["data"]["filenames"] if events else []
+
+
+def grouped(names):
+    return len(names) > 1 or any("/" in name for name in names)
+
+
+def destinations(*fields):
+    return list(
+        dict.fromkeys(
+            n for field in fields if isinstance(field, str) for n in _requirements(field, [])[0]
+        )
+    )
+
+
+def check_group_fields(names, *fields):
+    """Reject explicit directions to remove or replace a promised output."""
+    paths = "|".join(re.escape(n) for n in names)
+    dest = rf"""\s+(?:the\s+)?(?:file\s+)?[`'"]?(?:{paths})(?![\w/-]|\.\w)"""
+    for text in fields:
+        if not text:
+            continue
+        for part in resources.instructions(_MORE_NAMES.sub(" and ", text), shared=_DELIVER):
+            if re.match(
+                rf"(?i)^(?:{_DELIVER})\s+{_MODIFIERS}(?:html (?:page|file)|web ?page)\b(?![./-]\w)",
+                part,
+            ):
+                raise ValueError("Unmet requirement: separate HTML page in a text file set.")
+        for clause in re.split(r"[.!?;]+(?=\s|$)|\n", text):
+            if re.match(
+                rf"""(?i)^add\s+(?:(?:another|an?|new|file)\s+)*[`'"]?{_PATH}""",
+                resources.lead(clause),
+            ):
+                raise ValueError("Start a new request to add to a file set.")
+            if not any(name.casefold() in clause.casefold() for name in names):
+                continue
+            if re.search(
+                rf"(?i)\b(?:(?:omit|skip|exclude|drop|leave out|avoid)(?:\s+(?:writing|making|creating|returning|including|delivering))?|rename|delete|remove|replace|instead of|not|(?:do not|don['’]t|never)\s+(?:{_DELIVER})){dest}",
+                clause,
+            ) or (
+                re.search(
+                    rf"(?i)\b(?:(?:only|just) (?:{_DELIVER}|keep)|(?:{_DELIVER}|keep) (?:only|just)){dest}",
+                    clause,
+                )
+                and not all(name.casefold() in clause.casefold() for name in names)
+            ):
+                raise ValueError("Conflicting instructions for the requested file set.")
+
+
+def select_group(session, worker, *, documents=False):
+    names = targets(session)
+    if not grouped(names):
+        return False
+    options = session.request["options"]
+    check_group_fields(
+        names, session.request["goal"], options.get("instructions"), options.get("check")
+    )
+    recorded = session.events("requested_files")[-1]["data"]
+    if (
+        documents
+        or options.get("mode") in ("page", "exact")
+        or options.get("project_tokenizer")
+        or options.get("accounting")
+        or worker["kind"] != "openai"
+        or recorded["in_place"]
+        or recorded["outputs"] != ["named file"]
+        or any(
+            not name.lower().endswith(
+                (".txt", ".md", ".csv", ".json", ".py", ".css", ".js", ".xml", ".tsv")
+            )
+            for name in names
+        )
+    ):
+        raise ValueError(
+            "Unmet requirement: use a reviewed group of new text files with a chat worker and an optional project directory."
+        )
+    from .project import validate_paths
+
+    validate_paths([*names, *(f["path"] for f in session.originals)])
+    session.event("file_set", version=1, filenames=names)
+    return True
+
+
+def outputs(goal, files, instructions=None, check=None, *, allowed=None):
     """A filename is independent of the requested content and acceptance check."""
     fields = [goal] + [v for v in (instructions, check) if v and v != goal]
     if any(not isinstance(v, str) for v in fields):
@@ -562,7 +670,11 @@ def outputs(goal, files, instructions=None, check=None):
     requests = [_classify(v, files, names, items) for v, (names, items) in zip(fields, requested)]
     names = list(dict.fromkeys(name for paths, _ in requested for name in paths))
     validate_destinations(names)
-    if len(names) > 1:
+    if allowed is not None:
+        check_group_fields(allowed, *fields)
+    if allowed is not None and names != allowed:
+        raise ValueError("Unmet requirement: the requested file set changed.")
+    if len(names) > 1 and allowed is None:
         raise ValueError("Multiple requested output names. Specify the primary output.")
     required = list(dict.fromkeys(item for _, items in requested for item in items))
     if names:
@@ -576,7 +688,7 @@ def outputs(goal, files, instructions=None, check=None):
         return (
             "artifact",
             next((v for v in required if v != "named file"), required[0]),
-            next(iter(names), None),
+            None if allowed is not None else next(iter(names), None),
             required,
         )
     return *requests[0], None, required
@@ -584,7 +696,11 @@ def outputs(goal, files, instructions=None, check=None):
 
 def contract(session, *, text_only, instructions=None, check=None):
     kind, output, filename, required = outputs(
-        session.request["goal"], session.files, instructions, check
+        session.request["goal"],
+        session.files,
+        instructions,
+        check,
+        allowed=targets(session) if session.events("file_set") else None,
     )
     options = session.request["options"]
     exact = options.get("mode") == "exact"
@@ -682,6 +798,12 @@ def check_revision(session, text, task_id=None):
     if not specs:
         return
     original = specs[-1]["data"]
+    if session.events("file_set"):
+        check_group_fields(targets(session), text)
+    if session.events("file_set") and (
+        _requirements(text, session.files)[0] or resources.page_request(text)
+    ):
+        raise ValueError("Start a new request to change a file set.")
     kind, _, filename, requested = outputs(text, session.files)
     if kind == "binary":
         raise ValueError(
@@ -1290,7 +1412,7 @@ def protect_plan(session, *, readers=0, parts=0, exact=False, browser=False, wri
     session.minimum = resources.minimum(**session.work)
 
 
-def protect_execution(session, worker, readers, browser, *, adaptive=False):
+def protect_execution(session, worker, readers, browser, *, adaptive=False, write=False):
     """Before optional routing or drafting, price the smallest supported route."""
     remaining = session.remaining()
     if earlier_work(session):
@@ -1303,7 +1425,9 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
         session.store, identity(worker, session.store.service_slots, session), bounds=bounds
     )
     roles = (
-        _reader_roles(session, readers, history) + ["solve", "verify"] + ["verify"] * int(browser)
+        _reader_roles(session, readers, history)
+        + _owner_roles(write)
+        + ["verify"] * (1 + int(browser))
     )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     if session.document_roles:
@@ -1331,6 +1455,7 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False):
             reader_roles=roles[:readers],
             reader_dependencies=dependencies,
             browser=browser,
+            write=write,
             profile=dict(profile, save=resources.save_allowance(remaining)),
         )
         execution = resources.schedule(steps, session.store.service_slots).finish

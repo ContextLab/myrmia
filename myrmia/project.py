@@ -599,7 +599,20 @@ def command(session, role, obj, selected):
                 return dict(id=i, found=False)
         return dict(id=i, path=entry["path"], **meta, **page(raw, start))
     if "note" in obj:
+        from .submission import Submission
+
         note = valid_note(obj["note"])
+        if isinstance(session, Submission) and session.events("file_set"):
+            from . import allocation
+
+            names = allocation.targets(session)
+            try:
+                allocation.check_group_fields(names, note)
+                if set(allocation.destinations(note)) - set(names):
+                    raise ValueError("A note cannot change the requested file set.")
+            except ValueError as exc:
+                session.event("discarded_note", author=role, reason=str(exc))
+                return dict(shared=False, reason=str(exc))
         session.event("note", author=role, note=note, scope=sorted(selected) if selected else None)
         return dict(shared=True)
     if "notes" in obj:

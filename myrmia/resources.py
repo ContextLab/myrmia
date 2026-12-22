@@ -56,6 +56,19 @@ FILE_TOKEN = (
 
 def instructions(goal, *, shared=None):
     """Keep coordinated infinitives under a how-to question in the same scope."""
+    # Retain the scope of a how-to question over a sequence of steps.
+    goal = re.sub(
+        r"(?im)(?:^|(?<=[.!?;]))[ \t]*(?:please )?(?:write|give|provide) "
+        r"(?:me )?(?:instructions|a guide|advice) (?:on |about )?how to\b",
+        " Explain how to",
+        goal,
+    )
+    goal = re.sub(
+        r"(?im)(?:^|(?<=[.!?;]))[ \t]*(?:please )?(?:explain |describe |show me |tell me )?"
+        r"how (?:to|(?:do|can|would|should|could) (?:i|we|one))\b.*?(?=[.!?;](?:\s|$)|$)",
+        lambda m: re.sub(r"(?i),?\s+then\s+|,\s+", " and ", m[0]),
+        goal,
+    )
     for sentence in re.split(r"(?i)(?:[.!?;]+(?=\s|$)|\n|,\s+|(?<!\S)then(?=\s))\s*", goal):
         sentence = lead(sentence)
         how_to = ADVICE.match(sentence) and re.search(
@@ -100,7 +113,15 @@ def instructions(goal, *, shared=None):
                         noun
                         and not filename
                         and not (input_list and part.lower().startswith("the "))
-                    ) or (filename and not input_list):
+                    ) or (
+                        filename
+                        and (
+                            not input_list
+                            or re.match(
+                                r"(?i)\s+(?:from|using|based on)\s+", part[filename.end() :]
+                            )
+                        )
+                    ):
                         part = verb + " " + part
                     elif (
                         input_list
@@ -128,6 +149,11 @@ def instructions(goal, *, shared=None):
                                 r"(?i)(?:according|references|referring) $", part[: marker.start()]
                             )
                         ):
+                            continue
+                        if marker[1].lower() == "with" and not re.search(
+                            FILE_TOKEN, part[marker.end() :], re.I
+                        ):
+                            # A description of the first file need not end the list.
                             continue
                         input_list = marker[1].lower() not in {"as", "to", "named", "called"}
                     if re.search(
