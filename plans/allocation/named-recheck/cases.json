@@ -1,0 +1,134 @@
+[
+  {
+    "prompt": "Save inserts.txt as a short handoff for the evening print crew. The museum needs two map inserts for each of 218 welcome packs and another 16 loose inserts for the front desk. We already have 148 good inserts on the drying rack. We print four per sheet. Tell the crew what the order includes, what to use from the rack and how many fresh sheets to print with no spoilage allowance. Remind them to use the matte stock and leave the loose copies in a green envelope.",
+    "path": "inserts.txt",
+    "files": {},
+    "good": "Museum map inserts\nPack two inserts in each of the 218 welcome packs. Set aside another 16 loose inserts for the front desk.\nUse all 148 finished inserts from the drying rack toward this order. Print 76 fresh sheets on matte stock, four inserts per sheet. This count has no allowance for spoilage.\nLeave the loose copies in a green envelope for the front desk.",
+    "bad": "Museum map inserts\nPack two inserts in each of the 218 welcome packs. Set aside another 16 loose inserts for the front desk.\nUse all 148 finished inserts from the drying rack toward this order. Print 77 fresh sheets on matte stock, four inserts per sheet. This count has no allowance for spoilage.\nLeave the loose copies in a green envelope for the front desk.",
+    "category": "calculation",
+    "error": "The job needs (218 × 2 + 16 − 148) ÷ 4 = 76 fresh sheets. The draft calls for 77."
+  },
+  {
+    "prompt": "Save swap.txt as a short public notice for our seed swap. It's on Saturday, March 13 from 10 am to noon in the Hill Street Community Hall. Tell people they can come without any seeds to trade and ask anyone bringing seeds to label each packet with the plant name and the year the seeds were collected. Please also mention that each household can take home up to six packets and that the step-free entrance is on Maple Lane.",
+    "path": "swap.txt",
+    "files": {},
+    "good": "Neighborhood seed swap\nSaturday, March 13, 10 am to noon\nHill Street Community Hall\nJoin us even if you have no seeds to trade. If you bring seeds, label each packet with the plant name and the year the seeds were collected.\nPlease take up to six packets per household.\nFor step-free access, use the entrance on Maple Lane.",
+    "bad": "Neighborhood seed swap\nSaturday, March 13, 10 am to noon\nHill Street Community Hall\nJoin us even if you have no seeds to trade. If you bring seeds, label each packet with the plant name.\nPlease take up to six packets per household.\nFor step-free access, use the entrance on Maple Lane.",
+    "category": "omission",
+    "error": "The draft omits the collection year from the packet labeling instructions."
+  },
+  {
+    "prompt": "Save pool.txt as a notice for swimmers about the repair work. Pull the closure and reopening details from works.txt and the changes to classes and changing rooms from aquatics.txt. Make it clear which pool stays open and how to reach the temporary changing rooms. Stick to what the two notes confirm.",
+    "path": "pool.txt",
+    "files": {
+      "works.txt": "Eastside Baths maintenance\nTile repairs in the teaching pool on Monday, May 10. Close at 8 am and reopen at 4 pm that day. The main pool stays open throughout.",
+      "aquatics.txt": "May 10 arrangements during the teaching pool closure\nMove the 11 am water exercise class to lane 2 of the main pool. Cancel the 1 pm toddler swim. The usual changing rooms are off limits during the work. Use the temporary rooms through the blue doors beside reception."
+    },
+    "good": "Eastside Baths on Monday, May 10\nThe teaching pool will close at 8 am for tile repairs and reopen at 4 pm. The main pool will stay open throughout the work.\nThe 11 am water exercise class will meet in lane 2 of the main pool. The 1 pm toddler swim is canceled.\nWhile the usual changing rooms are closed, use the temporary rooms through the blue doors beside reception.",
+    "bad": "Eastside Baths on Monday, May 10\nThe teaching pool will close at 8 am for tile repairs and reopen at 4 pm. The main pool will stay open throughout the work.\nThe 11 am water exercise class will meet in lane 2 of the main pool. The 1 pm toddler swim is canceled. Families booked for that session can request a refund at reception.\nWhile the usual changing rooms are closed, use the temporary rooms through the blue doors beside reception.",
+    "category": "unsupported",
+    "error": "Neither note confirms that families can request a refund at reception for the canceled toddler swim."
+  },
+  {
+    "prompt": "Save kits.txt as a packing note for the library's puppet workshops. Use bookings.txt for the group sizes and room assignments and supplies.txt for the kit rules and stock on hand. Include a kit count for each room, the total number of additional kits to assemble, and what to pack and where to leave them.",
+    "path": "kits.txt",
+    "files": {
+      "bookings.txt": "Thursday puppet workshops\nOak Room has 23 children and 4 adults. Elm Room has 17 children and 3 adults. Both sessions start at 3 pm.",
+      "supplies.txt": "Give each child one kit. Adults won't need kits. Send two extra kits to each room. We have 13 complete kits in the craft cupboard that count toward the order. Each kit takes a sock, two felt eyes and a length of yarn. Leave the kits on the labeled carts outside the rooms by 2:30 pm."
+    },
+    "good": "Thursday puppet workshops\nFor the 3 pm sessions, send 25 kits to the Oak Room and 19 to the Elm Room. Each count includes one kit per child and two spares per room. Adults do not need kits.\nUse the 13 complete kits in the craft cupboard and assemble 31 more. Put a sock, two felt eyes and a length of yarn in each kit.\nLeave the kits on the labeled carts outside the rooms by 2:30 pm.",
+    "bad": "Thursday puppet workshops\nFor the 3 pm sessions, send 25 kits to the Oak Room and 19 to the Elm Room. Each count includes one kit per child and two spares per room. Adults do not need kits.\nUse the 13 complete kits in the craft cupboard and assemble 33 more. Put a sock, two felt eyes and a length of yarn in each kit.\nLeave the kits on the labeled carts outside the rooms by 2:30 pm.",
+    "category": "calculation",
+    "error": "The two rooms need 44 kits in all. With 13 ready, staff must assemble 31 more, not 33."
+  },
+  {
+    "prompt": "Save returning.txt as a checklist for whoever closes the tool lending desk on Fridays. Combine the returns process in loans.txt with the end-of-shift instructions in closing.txt. Include how to handle damaged tools, what to record about them, and all the steps for securing the desk and handing off the keys.",
+    "path": "returning.txt",
+    "files": {
+      "loans.txt": "Scan the barcode on every returned tool before checking its condition. Put sound tools back on the numbered shelves. Tie a red tag to any damaged tool and place it in the locked repair cabinet. Enter the tool number and a description of the damage in the repair log.",
+      "closing.txt": "Friday close\nSign out of the desk computer. Lock the desk drawers. Take the desk keys to the duty manager at reception and have the manager initial the handover sheet."
+    },
+    "good": "Friday closing checklist\nScan each returned tool's barcode before inspecting it.\nReturn sound tools to the numbered shelves.\nTie a red tag to each damaged tool and lock it in the repair cabinet. Record the tool number and a description of the damage in the repair log.\nSign out of the desk computer and lock the drawers.\nTake the desk keys to the duty manager at reception and have the manager initial the handover sheet.",
+    "bad": "Friday closing checklist\nScan each returned tool's barcode before inspecting it.\nReturn sound tools to the numbered shelves.\nTie a red tag to each damaged tool and lock it in the repair cabinet. Record a description of the damage in the repair log.\nSign out of the desk computer and lock the drawers.\nTake the desk keys to the duty manager at reception and have the manager initial the handover sheet.",
+    "category": "omission",
+    "error": "The draft leaves out the requirement to enter the tool number in the repair log."
+  },
+  {
+    "prompt": "Save concert.txt as a brief email for people coming to our outdoor concert. Use lineup.txt for the performers and timing and weather.txt for the rain plan. Let people know where to go, when to arrive, what to bring for seating and how to check for a venue change. Include only confirmed arrangements.",
+    "path": "concert.txt",
+    "files": {
+      "lineup.txt": "Friday evening at the Orchard Park bandstand\nGates open at 6 pm. Cedar Trio plays at 6:30 pm, followed by the West Bank Choir at 7:15 pm. Bring a folding chair or blanket for the lawn.",
+      "weather.txt": "If rain forces us indoors, the concert will move to the Mill Street School gym. We'll post the venue decision on the parks department website by 3 pm Friday. The gym has chairs for everyone."
+    },
+    "good": "Friday evening concert\nJoin us at the Orchard Park bandstand. Gates open at 6 pm. Cedar Trio starts at 6:30 pm and the West Bank Choir follows at 7:15 pm. Bring a folding chair or blanket for the lawn.\nIf it rains and we move indoors, we'll meet in the Mill Street School gym, where chairs are provided. We'll post the venue decision on the parks department website by 3 pm Friday.",
+    "bad": "Friday evening concert\nJoin us at the Orchard Park bandstand. Gates open at 6 pm. Cedar Trio starts at 6:30 pm and the West Bank Choir follows at 7:15 pm. Bring a folding chair or blanket for the lawn.\nIf it rains and we move indoors, we'll meet in the Mill Street School gym, where chairs are provided. A free shuttle will take concertgoers from the park to the gym. We'll post the venue decision on the parks department website by 3 pm Friday.",
+    "category": "unsupported",
+    "error": "Neither source confirms a free shuttle from the park to the gym."
+  },
+  {
+    "prompt": "Save marsh.txt as a short field note for our new bird survey volunteers. Use only these details. Meet at the west end of the mill footbridge at 6 am on Saturday. Rosa will hand out the tally sheets and pair people up. Bring binoculars and a pencil. Stay on the boardwalk and mark the nearest numbered post for each sighting. Return the sheets to Rosa at the bridge by 9 am, even if you saw nothing.",
+    "path": "marsh.txt",
+    "files": {},
+    "good": "Saturday bird survey for new volunteers\nMeet at the west end of the mill footbridge at 6 am. Bring binoculars and a pencil. Rosa will pair you up and hand out tally sheets.\nStay on the boardwalk. For each bird you spot, write down the number of the nearest post so we can locate the sighting.\nBring your sheet back to Rosa at the bridge by 9 am, even if you saw no birds.",
+    "bad": "Saturday bird survey for new volunteers\nMeet at the west end of the mill footbridge at 6 am. Bring binoculars and a pencil. Rosa has spare binoculars to lend. Rosa will pair you up and hand out tally sheets.\nStay on the boardwalk. For each bird you spot, write down the number of the nearest post so we can locate the sighting.\nBring your sheet back to Rosa at the bridge by 9 am, even if you saw no birds.",
+    "category": "unsupported",
+    "error": "The note promises loaner binoculars without support."
+  },
+  {
+    "prompt": "Save studio.txt as a running order for the string quartet. We start recording at 10:15 am with 38 minutes for the first movement. Take a 12 minute break, then spend 47 minutes on the finale. Give the start time and duration of each block and work out the finish time so the players can book rides. Include a reminder to leave the music stands in place for the next session.",
+    "path": "studio.txt",
+    "files": {},
+    "good": "Quartet recording session\n10:15 am   First movement, 38 minutes\n10:53 am   Break, 12 minutes\n11:05 am   Finale, 47 minutes\nWe finish recording at 11:52 am. Use that time when arranging your ride. Please leave the music stands in place for the next session.",
+    "bad": "Quartet recording session\n10:15 am   First movement, 38 minutes\n10:53 am   Break, 12 minutes\n11:05 am   Finale, 47 minutes\nWe finish recording at 11:42 am. Use that time when arranging your ride. Please leave the music stands in place for the next session.",
+    "category": "calculation",
+    "error": "The finish time is ten minutes early. Adding 47 minutes to 11:05 gives 11:52."
+  },
+  {
+    "prompt": "Save packing.txt as instructions for the crew packing our sampler boxes. Use stock.txt and design.txt to work out how many complete boxes to make after setting aside the samples. Include the stock count, how to handle the samples, the packing order and the final label check.",
+    "path": "packing.txt",
+    "files": {
+      "stock.txt": "Tuesday count, all scents combined\n600 wrapped soaps ready for packing. Before packing any boxes, put 24 of these soaps in the blue bin for shop samples. Leave the bin at the front desk.",
+      "design.txt": "Sampler box assembly\nEach box holds eight wrapped soaps. Lay four flat on the bottom, add a kraft paper divider, then add four more. Keep all the scent names facing up. Before sealing each box, check that its batch label matches the stamp on the bottom tray."
+    },
+    "good": "Tuesday sampler boxes\nStart with 600 wrapped soaps. Set aside 24 for shop samples in the blue bin and leave it at the front desk. Use the rest to make 72 complete boxes.\nLay four soaps flat in each box, add a kraft paper divider and pack another four on top. Keep the scent names facing up in both layers.\nBefore you seal each box, check its batch label against the stamp on the bottom tray.",
+    "bad": "Tuesday sampler boxes\nStart with 600 wrapped soaps. Set aside 24 for shop samples in the blue bin and leave it at the front desk. Use the rest to make 75 complete boxes.\nLay four soaps flat in each box, add a kraft paper divider and pack another four on top. Keep the scent names facing up in both layers.\nBefore you seal each box, check its batch label against the stamp on the bottom tray.",
+    "category": "calculation",
+    "error": "The count of 75 uses all 600 soaps. After reserving 24, the crew can fill 72 boxes of eight."
+  },
+  {
+    "prompt": "Save loom.txt as a wall label for visitors to our weaving exhibit. Draw on both catalog.txt and interview.txt. Give the loom's date and place of manufacture, tell visitors why the treadle looks different and connect the striped sample to the family's work. Stick to what we know from those records.",
+    "path": "loom.txt",
+    "files": {
+      "catalog.txt": "Object 42.\nHandloom made in Bolton in 1896. The frame is oak. The pale ash treadle is a replacement for the original foot pedal, which split in the winter of 1931.",
+      "interview.txt": "Ada Bell remembers her mother weaving the blue and white striped sample on this loom.\nHer family made kitchen towels for boarding houses near the railway station. The sample in the case shows the pattern the family used for those orders."
+    },
+    "good": "A loom for the family business\nMade in Bolton in 1896, this handloom has an oak frame. Look down at the lighter wood of the foot pedal, or treadle. The original split in the winter of 1931, and the replacement is ash.\nAda Bell remembered her mother weaving the blue and white sample on this loom. Those stripes were the family's pattern for kitchen towels sold to boarding houses near the railway station.",
+    "bad": "A loom for the family business\nMade in Bolton in 1896, this handloom has an oak frame. Look down at the lighter wood of the foot pedal, or treadle. The original split in the winter of 1931, and Ada's father fitted an ash replacement.\nAda Bell remembered her mother weaving the blue and white sample on this loom. Those stripes were the family's pattern for kitchen towels sold to boarding houses near the railway station.",
+    "category": "unsupported",
+    "error": "The records do not identify who fitted the replacement treadle."
+  },
+  {
+    "prompt": "Save booth.txt as a handoff for the engineer taking over tonight's vocal session. Read takes.txt and mix.txt. Tell them which parts to use, where to get room tone, what to leave off the voice, which two mixes to bounce and who should get each one. Include the deadline.",
+    "path": "booth.txt",
+    "files": {
+      "takes.txt": "Night Ferry vocals\nUse take 4 for both verses and take 6 for every chorus. Leave the breath before the last chorus intact. There are ten seconds of clean room tone at the end of take 2.",
+      "mix.txt": "Keep the voice dry for review.\nNo delay or reverb. Bounce a full mix for Leila and a backing track without vocals for Dan. Send both before 8 pm tonight."
+    },
+    "good": "Night Ferry vocal session handoff for tonight's engineer\nBuild the lead vocal from take 4 for both verses and take 6 for every chorus. Leave the singer's breath just before the last chorus intact. The last ten seconds of take 2 are clean room tone.\nKeep the vocal dry for review. Leave off both delay and reverb.\nBounce a full mix for Leila and a backing track without vocals for Dan. Send both before 8 pm tonight.",
+    "bad": "Night Ferry vocal session handoff for tonight's engineer\nBuild the lead vocal from take 4 for both verses and take 6 for every chorus. Leave the singer's breath just before the last chorus intact.\nKeep the vocal dry for review. Leave off both delay and reverb.\nBounce a full mix for Leila and a backing track without vocals for Dan. Send both before 8 pm tonight.",
+    "category": "omission",
+    "error": "The engineer needs the location of the room tone."
+  },
+  {
+    "prompt": "Save river.txt as a field card for tomorrow's river survey. Combine route.txt and log.txt so each team knows where to start, which sites to visit in order, what to photograph and record, and where to leave the equipment. Make sure the card explains what to do if a gauge is missing.",
+    "path": "river.txt",
+    "files": {
+      "route.txt": "Teams collect a camera and field book at the ranger cabin.\nStart at Alder Bend, then visit Quarry Ford and finish at Reed Pool. Return the camera and field book to the locked drop box on the cabin porch.",
+      "log.txt": "At each stop take a wide photo of the bank and a close photo of the gauge.\nWrite the site name, arrival time and both photo numbers in the field book. If a gauge is missing, photograph its empty mount in place of the close gauge photo."
+    },
+    "good": "River survey\nPick up a camera and field book at the ranger cabin. Start at Alder Bend, continue to Quarry Ford and finish at Reed Pool.\nAt each site, take a wide shot of the bank and a close shot of the gauge. If the gauge is missing, take the close shot of its empty mount instead.\nEnter the site name, arrival time and both photo numbers in the field book. Return the camera and field book to the locked drop box on the cabin porch.",
+    "bad": "River survey\nPick up a camera and field book at the ranger cabin. Start at Alder Bend, continue to Quarry Ford and finish at Reed Pool.\nAt each site, take a wide shot of the bank and a close shot of the gauge.\nEnter the site name, arrival time and both photo numbers in the field book. Return the camera and field book to the locked drop box on the cabin porch.",
+    "category": "omission",
+    "error": "Missing gauges require a close photo of the empty mount."
+  }
+]

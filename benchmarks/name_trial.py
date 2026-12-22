@@ -111,6 +111,18 @@ def check(raw_bytes, body, *, verifier=False):
     """A length stop can be measured but never supplies a decision."""
     raw = intent.envelope(raw_bytes)
     [choice] = raw["choices"]
+    if verifier:
+        require(
+            type(choice.get("index", 0)) is int
+            and choice.get("index", 0) == 0
+            and raw.get("object", "chat.completion") == "chat.completion"
+            and type(raw.get("created", 0)) is int
+            and raw.get("created", 0) >= 0
+            and isinstance(raw.get("id", "-"), str)
+            and raw.get("id", "-").strip()
+            and isinstance(raw.get("system_fingerprint", ""), str),
+            "Malformed response metadata",
+        )
     msg = choice["message"]
     text = msg["content"]
     finish = choice["finish_reason"]
@@ -246,12 +258,26 @@ def frozen_input(out, record):
     return record
 
 
-def observe(out, name, body, deadline, *, verifier=False):
+def observe(out, name, body, deadline, *, verifier=False, frozen=None):
     before = snapshot(out, name + " before", verifier)
     encoded = service.encoded(body)
     with (out / (name + ".request")).open("xb") as f:
         f.write(encoded)
+    if frozen is not None:
+        frozen_input(out, frozen)
+        intent.clean(frozen["head"])
+        require(
+            all(
+                trial.digest(Path(path).read_bytes()) == digest
+                for path, digest in frozen["inputs"].items()
+            )
+            and (out / (name + ".request")).read_bytes() == encoded
+            and frozen["wire"][name] == trial.digest(encoded),
+            "Diagnostic input changed",
+        )
     at = time.monotonic()
+    if frozen is not None:
+        require(deadline - at >= 30, "Insufficient diagnostic time")
     cutoff = min(deadline, at + 30)
     trial.save(
         out / (name + "-intent.json"), dict(when=time.time(), service=before, remaining=cutoff - at)
@@ -280,10 +306,10 @@ def observe(out, name, body, deadline, *, verifier=False):
     )
 
 
-def run(out, *, register=None, verifier=False):
+def run(out, *, register=None, verifier=False, seconds=1800):
     register = register or registration
     start = time.monotonic()
-    deadline = start + 1800
+    deadline = start + seconds
     name = "preflight"
     finished = []
     with (out / "attempt").open("x"):
@@ -295,8 +321,12 @@ def run(out, *, register=None, verifier=False):
                 if idle(info):
                     preload(out, deadline)
                 trial.save(out / "ready.json", snapshot(out, "ready", verifier))
+                extra = {}
+                if "wire" in record:
+                    require(seconds == record["seconds"], "Changed deadline")
+                    extra["frozen"] = record
                 for name in record["order"]:
-                    observe(out, name, record["calls"][name], deadline, verifier=verifier)
+                    observe(out, name, record["calls"][name], deadline, verifier=verifier, **extra)
                     finished.append(name)
                     print(name, round(time.monotonic() - start, 2), flush=True)
                 name = "postflight"
@@ -333,7 +363,8 @@ def verified(out, *, register=None, verifier=False):
     )
     frozen = frozen_input(out, (register or registration)())
     require(
-        done["finished"] == frozen["order"] and 0 < done["elapsed"] <= 1800,
+        done["finished"] == frozen["order"]
+        and 0 < done["elapsed"] <= min(1800, frozen.get("seconds", 1800)),
         "Batch did not reconcile",
     )
     before = load(out / "before.json")
@@ -376,7 +407,11 @@ def verified(out, *, register=None, verifier=False):
             and trial.digest(sent) == record["request"]
             and trial.digest(raw) == record["response"]
             and load(out / (name + "-status.json")) == dict(status=200)
-            and 0 < record["elapsed"] <= intent_record["remaining"] <= 30,
+            and 0 < record["elapsed"] <= intent_record["remaining"] <= 30
+            and (
+                "wire" not in frozen
+                or (intent_record["remaining"] == 30 and frozen["wire"][name] == trial.digest(sent))
+            ),
             "Invalid exchange",
         )
         if verifier:
