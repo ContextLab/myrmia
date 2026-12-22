@@ -46,3 +46,15 @@ python3.12 -m venv .benchmarks/observer
 ```
 
 Check `complete.json` or `stop.json`, the raw wire records and `server.log`. A partial directory is an incomplete attempt. The observer inspects only its child process's listeners. This control does not open benchmark questions, compare retrieval or change the historical blocked pilot.
+
+## Compare scripted access without a server
+
+From the repository root, run the observation and guard controls in a new directory. The prompts, replies, traces and source views stay local. This simulation replaces HTTP and the Client transport slot, uses no hosted model and cannot authorize a scored benchmark.
+
+```sh
+mkdir -p .benchmarks
+python3 -m unittest tests.test_scripted_access tests.test_paper_transport
+python3 -m benchmarks.spending.scripted_access .benchmarks/access-check
+```
+
+[Why the comparison stopped](../../plans/allocation/scripted-access-results.md) explains the generation settings, recorded messages and remaining checks. A refused generation remains in the proposed requests with a stop reason. Inspect the separate simulated sends for what actually went through. Never reuse a directory or count a replay as an independent attempt.

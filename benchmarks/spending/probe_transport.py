@@ -121,6 +121,11 @@ def endpoint(process, deadline, folder):
             if data is None:
                 c.request("GET", path)
             else:
+                if path == "/v1/chat/completions":
+                    from myrmia.admission import before_post
+
+                    c.timeout = before_post(deadline - time.monotonic())
+                    require(c.timeout > 0, "Expired before generation")
                 c.request("POST", path, raw, {"Content-Type": "application/json"})
             response = c.getresponse()
             save(prefix.with_suffix(".status"), response.status)

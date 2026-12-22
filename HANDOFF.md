@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Two fresh requests](plans/allocation/shared-identifiers-results/README.md)** · Both versions delivered the correct vehicle schedule. Neither delivered the ticket report. The new list hint did not run. The ticket repair had all six original rows, then the checker lost them. Keep the shared pool opt-in. [Scripted 3B access](plans/allocation/scripted-access-results.md) remains blocked before paper scoring. Stage 1 is open.
+
 **[Planning and delivery](plans/allocation/route-results/README.md)** · Across four development repeats, automatic planning delivered two correct answers in 45 calls. Disabling planning delivered three in 22 calls. The improvement fell short of the decision rule. Keep automatic planning unchanged and the shared pool opt-in. Stage 1 remains open.
 
 **[Which records reached verification?](plans/allocation/record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
