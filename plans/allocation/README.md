@@ -4,9 +4,9 @@
 
 ## Current decision
 
-**Optional delivery question** · [Confirm the complete list once](confirm-delivery.md) before planning. The question and reply stay on one submission and one clock. Automated intake is unchanged. Scripted checks exercise restart, assignment, review, published bytes and downloads. Live paired recovery, independent attached synthesis and the unassisted checkpoint remain open.
+**Paired delivery** · Across [24 attempts](paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.
 
-**Independent result** · [Qwen matched 31/40 new requests](name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](name-independent/walkthrough.html). Keep the classifier disabled. Next, test explicit caller decisions and actual delivery and restart.
+**Independent result** · [Qwen matched 31/40 new requests](name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](name-independent/walkthrough.html). Keep the classifier disabled. The paired study above tested actual delivery and restart.
 
 [Qwen file selection](name-results/README.md) matched 92/94 public requests with a schema requested and 91/94 through instructions alone. The production reader matched 51/94. [All 188 calls](name-results/walkthrough.html) are available offline. Only the schema condition advanced to the [independent check](name-holdout.md). No filenames were assigned in production by this study. Delivery and restart remain open.
 

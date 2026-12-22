@@ -41,3 +41,4 @@ include plans/allocation/reliability-repeat/protocol.txt plans/allocation/reliab
 include benchmarks/spending/README.md benchmarks/spending/rules.md benchmarks/spending/direct.txt
 include plans/allocation/independent-access-results/inputs/question.txt plans/allocation/independent-access-results/inputs/log.txt
 include plans/allocation/reconciliation/freeze.sha256
+include plans/allocation/paired-return/ordinary.txt plans/allocation/paired-return/confirm.txt
