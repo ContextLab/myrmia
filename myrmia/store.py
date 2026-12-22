@@ -218,11 +218,17 @@ def new_id(prefix):
 
 
 class Store:
-    def __init__(self, state_dir):
+    def __init__(self, state_dir, *, read_only=False):
         self.state_dir = os.path.abspath(state_dir)
-        os.makedirs(self.state_dir, exist_ok=True)
         self.db_path = os.path.join(self.state_dir, "myrmia.db")
         self._lock = threading.RLock()
+        if read_only:
+            from pathlib import Path
+
+            self._conn = sqlite3.connect(Path(self.db_path).as_uri() + "?mode=ro", uri=True)
+            self._conn.row_factory = sqlite3.Row
+            return
+        os.makedirs(self.state_dir, exist_ok=True)
         self._conn = sqlite3.connect(self.db_path, timeout=30, check_same_thread=False)
         self._conn.create_function("add_cost", 2, _add_cost)
         self._conn.row_factory = sqlite3.Row
@@ -369,6 +375,9 @@ class Store:
                 self._read_claims.copy(),
                 self._lookup_prior.copy(),
             )
+            # Natural deadline observations still apply when unrelated work fails.
+            # Restore only timers explicitly replaced by a rolled-back extension.
+            self._renewed_clocks = {}
             try:
                 with self._conn:
                     self._conn.execute("BEGIN IMMEDIATE")
@@ -376,9 +385,15 @@ class Store:
                     yield
             except BaseException:
                 self._lookup_offers, self._read_claims, self._lookup_prior = snapshots
+                for key, prior in self._renewed_clocks.items():
+                    if prior is None:
+                        self._countdowns.pop(key, None)
+                    else:
+                        self._countdowns[key] = prior
                 raise
             finally:
                 self._pending = None
+                self._renewed_clocks.clear()
         for event in pending:
             self._publish(event)
 
@@ -471,35 +486,26 @@ class Store:
             rows = self._conn.execute(query + " ORDER BY created_at").fetchall()
         return [dict(r) for r in rows]
 
-    def renew_limits(self, run_id, calls, duration):
-        """Grant additional calls from the existing ledger, retaining all charges."""
-        if calls is not None and (type(calls) is not int or calls < 1):
-            raise ValueError("Enter a positive number of additional calls")
-        if duration is not None and (duration <= 0 or not math.isfinite(duration)):
-            raise ValueError("Enter a positive duration")
-        now = time.time()
+    def renew_limits(self, run_id, calls, duration, *, boundary=None):
+        from .continuation import project
+
         with self.atomic():
+            now = time.time()
             run = self.get_run(run_id)
-            total = None if calls is None else run["calls_reserved"] + calls
-            deadline = None if duration is None else now + duration
+            limits = project(run, calls, duration, now)
+            deadline = limits["deadline"]
             self._conn.execute(
                 "UPDATE runs SET max_calls=?, deadline=?, updated_at=? WHERE id=?",
-                (total, deadline, now, run_id),
+                (limits["max_calls"], deadline, now, run_id),
             )
-            self.remaining_time(run_id, checkpoint=True)
-            self.log_event(
-                run_id,
-                None,
-                "limits_updated",
-                dict(
-                    max_calls=total,
-                    deadline=deadline,
-                    previous_max_calls=run["max_calls"],
-                    previous_deadline=run["deadline"],
-                    additional_calls=calls,
-                    seconds=duration,
-                ),
-            )
+            # An explicit renewal is a new clock even if the wall expiry repeats.
+            self._conn.execute("DELETE FROM time_checkpoints WHERE run_id=?", (run_id,))
+            for key in {(run_id, run["deadline"]), (run_id, deadline)}:
+                self._renewed_clocks.setdefault(key, self._countdowns.pop(key, None))
+            if deadline is not None:
+                self._countdowns[(run_id, deadline)] = time.monotonic() + duration
+                self.remaining_time(run_id, checkpoint=True)
+            self.log_event(run_id, None, "limits_updated", dict(**limits, boundary=boundary))
 
     def attempts_since_continue(self, task_id, kind=None, *, failed_only=False):
         with self._lock:

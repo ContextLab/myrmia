@@ -57,6 +57,8 @@ For `ask` and linked reviewed jobs, use `myrmia results RUN_ID` to see the curre
 
 ## Command reference
 
+Use `myrmia resume RUN_ID --additional-calls 4 --deadline 2m --preview` for a read-only projection. This prints both ceilings and the estimated expiry for a linked run. It does not evaluate revision instructions, recover interrupted work or reserve the limits. The controller rechecks eligibility and unfinished calls when you apply. Omit `--preview` only when ready to grant the allowance. For unlimited calls use `--unlimited` in place of `--additional-calls N`. Use `--untimed` in place of `--deadline DURATION` to remove the deadline. The [Python example](python.md#preview-a-continuation) explains the arithmetic.
+
 Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcommand accepts `--help`.
 
 | Command | Options and behavior |
@@ -64,7 +66,7 @@ Use `myrmia --state-dir PATH COMMAND` to select a state directory. Each subcomma
 | `ask PROMPT --queue` | Plan and print a Run ID. Use `wait RUN_ID` to drive just this run under the same limits. |
 | `trace [ID]` | List submissions or print a private trace including pending questions, saved versions, calls and checks. |
 | `respond RUN_ID QUESTION_ID REPLY` | Record an interactive reply. Use `--deny` to decline. Use `wait` again after answering. |
-| `resume RUN_ID --additional-calls N --deadline DURATION` | Grant additional calls and a new deadline. Pending questions stay open. For a changed request use `--note TEXT` on a stopped run without a pending question. Cloud work requires `--allow-cloud`. |
+| `resume RUN_ID --additional-calls N --deadline DURATION` | Replace unused calls and set a deadline from confirmation. Use `--preview` to inspect without continuing. Pending questions stay open. For a changed request use `--note TEXT` on a stopped run without a pending question. Cloud work requires `--allow-cloud`. |
 | `serve` | `--host` accepts localhost or 127.0.0.1. `--port` defaults to 8377. |
 | `demo [feedback]` | Rank customer issues. Uses offline Python workers and an 18-call limit. Specify `--max-calls` to change it. `--workers auto` tries local models first. |
 | `demo merge-csv` | `--workers scripted` is offline. Alternatives are `auto`, `lmstudio` and `ollama`. The demo waits and defaults to eight calls. |

@@ -126,6 +126,6 @@ If the submission stopped early, it can have saved candidates or no recorded out
 
 ## Continue work
 
-Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. The call allowance is additional and the new deadline runs from now. Remote continuations require fresh consent.
+Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. **Calls from now** replaces unused calls. The preview includes the run limit, the submission total including planning, and the estimated expiry. The clock starts on confirmation. If work is waiting on a question, extend without guidance and then answer separately. Remote continuations require fresh consent.
 
 **Unlimited calls** and **No deadline** are independent choices on new and continued runs. The repair limit still applies to repeated acceptance failures. Choose **Halt** to stop work sooner. Individual requests still time out. Worker errors, missing evidence or failed dependencies can stop a run. Cloud providers may charge for every request.

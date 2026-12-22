@@ -1030,6 +1030,7 @@ with Client(sys.argv[1]) as client:
             self.assertEqual(history["run"]["deadline"], first["run"]["deadline"])
             self.assertEqual(history["run"]["calls_made"], 3)
             self.assertEqual(history["pending"], [])
+            self.assertEqual([s["kind"] for s in history["segments"]], ["initial", "response"])
             for turn in self.post.call_args_list[1:]:
                 self.assertIn("Which county?", str(turn))
                 self.assertIn("County Alpha", str(turn))
@@ -2062,7 +2063,13 @@ with Client(sys.argv[1]) as client:
         with self.assertRaisesRegex(ValueError, "needs 4 calls"):
             run.resume("Use only b.txt instead.", max_calls=2)
         self.assertEqual(run.artifacts()[0].read_text(), "ALPHAMARKER")
+        old = run.submission_trace()["events"][-1]["id"]
         run.resume("Use only b.txt instead.", max_calls=4).wait(4)
+        history = run.submission_trace()
+        self.assertEqual(history["segments"][-1]["boundary"]["previous_submission_event"], old)
+        self.assertTrue(
+            any(e["kind"] == "source_selection" and e["id"] > old for e in history["events"])
+        )
         self.assertEqual(run.status, "completed")
         self.assertEqual(self.post.call_count, 8)
         for call in self.post.call_args_list[4:]:
@@ -5036,6 +5043,9 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         self.assertEqual(run.wait(5).status, "completed", run.snapshot()["run"])
         self.assertEqual(self.post.call_count, 3)
         self.assertFalse(run.submission_trace()["pending"])
+        history = run.submission_trace()
+        self.assertEqual([len(s["calls"]) for s in history["segments"]], [1, 2])
+        self.assertEqual(history["balance"]["discrepancies"], [])
 
     def test_hold_concurrent_revisions(self):
         from myrmia import Job
@@ -5482,6 +5492,9 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
                 run.wait(5)
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
             self.assertEqual(run.snapshot()["run"]["calls_made"], position + 2)
+            history = run.submission_trace()
+            self.assertEqual([len(s["calls"]) for s in history["segments"]], [position, 2])
+            self.assertEqual(history["balance"]["discrepancies"], [])
             for call in self.post.call_args_list[-2:]:
                 self.assertIn("Only towns in Somerset", str(call.args[1]))
 
@@ -5566,6 +5579,7 @@ with patch("myrmia.workers.openai_compat._post_json", side_effect=[reply("ALPHA"
         row = run.snapshot()["run"]
         self.assertEqual((row["calls_made"], row["calls_reserved"]), (0, 0))
         self.assertTrue(any(e["kind"] == "not_sent" for e in run.submission_trace()["events"]))
+        self.assertEqual(run.submission_trace()["segments"][0]["calls"], [])
         self.assertFalse(any(p.stat().st_size for p in capacity.directory.iterdir()))
         with patch.object(capacity, "_idle", return_value=None):
             self.post.side_effect = [reply("A"), reply("PASS")]

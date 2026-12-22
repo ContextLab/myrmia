@@ -61,13 +61,20 @@ def guide(store, rid, note, task_id=None):
         run = store.get_run(rid)
         if run:
             item = load(store, rid)
+            from .continuation import boundary
+
+            mark = boundary(store, run, item, task_id)
             before = item.source_version() if item else 0
             allocation.check_revision(item, note, task_id)
             if item and item.source_version() != before and store.list_attempts(rid):
                 raise ValueError(
                     "Use resume on a stopped run to change sources and recheck all assignments."
                 )
-        return store.add_guidance(rid, note, task_id)
+        gid = store.add_guidance(rid, note, task_id)
+        store.log_event(
+            rid, task_id, "intervention", dict(kind="guidance", guidance=gid, boundary=mark)
+        )
+        return gid
 
 
 def recover(store):
@@ -232,18 +239,27 @@ class Submission:
             current_row = self if row == self.row else Submission(self.store, row)
             return current_row._snapshot()
 
-    def _snapshot(self):
+    def history(self):
         lineage = [self]
         previous = self
+        seen = {self.id}
         while links := previous.events("prior"):
-            previous = load(self.store, links[0]["data"]["id"])
+            key = links[0]["data"].get("id")
+            previous = load(self.store, key)
+            if len(links) != 1 or not previous or previous.id != key or key in seen:
+                raise ValueError("Incomplete or repeated draft history")
+            seen.add(key)
             lineage.append(previous)
         events = sorted(
             (dict(event, submission=item.id) for item in lineage for event in item.events()),
             key=lambda event: event["id"],
         )
+        return lineage, events
+
+    def _snapshot(self):
         from .balances import reconcile
 
+        lineage, events = self.history()
         rid = self.row["run_id"]
         run = self.store.get_run(rid) if rid else None
         tasks = self.store.list_tasks(run_id=rid) if rid else []
@@ -290,7 +306,10 @@ class Submission:
             run=run,
         )
 
+        from .continuation import segments
+
         trace["balance"] = reconcile(trace)
+        trace["segments"] = segments(trace)
         return trace
 
     def cli_files(self, paths):

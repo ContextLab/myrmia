@@ -334,7 +334,7 @@ function dialog(title, body, label, handler) {
 const tierField = (value) =>
   `<label>Tier<input name="tier" type="number" required min="1" max="99" value="${value}"></label>`;
 function limitFields(continuing = false) {
-  return `<div class="fields limits"><div><label><span>${continuing ? "Additional calls" : "Max calls"}<span id="minimum"></span></span><input type="number" name="max_calls" required min="${continuing ? 1 : 2}" value="8"></label>
+  return `<div class="fields limits"><div><label><span>${continuing ? "Calls from now" : "Max calls"}<span id="minimum"></span></span><input type="number" name="max_calls" required min="${continuing ? 1 : 2}" value="8"></label>
  <label class="consent"><input type="checkbox" name="unlimited"> Unlimited calls</label></div>
  <div><label>${continuing ? "Time from now" : "Deadline"}<input name="deadline" value="10m" required></label>
  <label class="consent"><input type="checkbox" name="untimed"> No deadline</label></div></div>
@@ -353,6 +353,57 @@ function setupLimits(form, prior) {
     fields.untimed.checked = !prior.deadline;
   }
   sync();
+}
+function showRenewal(form, target) {
+  const output = form.querySelector("#renewal");
+  const submit = form.querySelector("[type=submit]");
+  const when = (value) => value ? new Date(value * 1000).toLocaleString() : "no deadline";
+  let revision = 0;
+  let confirmation;
+  async function update() {
+    const current = ++revision;
+    confirmation = null;
+    submit.disabled = true;
+    output.textContent = "Checking new limits…";
+    const fields = form.elements;
+    try {
+      const result = await api("preview-resume", {
+        ...target,
+        max_calls: fields.unlimited.checked ? null : fields.max_calls.value,
+        deadline: fields.untimed.checked ? null : fields.deadline.value,
+      });
+      if (current !== revision || !form.isConnected) return;
+      const c = result.current;
+      const money = (n) => n === null ? "unknown" : "$" + n;
+      const caps = result.call_labels;
+      const allowance = result.additional_calls === null ? "Unlimited" : caps.allowance;
+      output.textContent = [
+        allowance + " calls from confirmation. Estimated expiry " + when(result.deadline) + ".",
+        "Run limit " + caps.previous + " → " + caps.updated +
+          ". Previous expiry " + (result.previous_expiry ?? "no deadline") + ".",
+        result.linked ? "Submission limit " + caps.current + " → " + caps.new +
+          " including " + c.planning + " planning calls. Initial limit " + caps.initial +
+          ", handoff " + caps.handoff + "." : "",
+        c.dispatched + " calls already sent. " + c.held + " held.",
+        "Charged " + money(c.charged) + ", held " + money(c.committed) +
+          ", spending cap " + (c.budget === null ? "unlimited" : money(c.budget)) + ".",
+        "Previewed " + when(result.projected_at) + ". " + result.notice,
+        result.awaits_response ? "Extend without a note. Work stays stopped until you answer the pending question." : "",
+      ].filter(Boolean).join(" ");
+      confirmation = result.confirmation;
+      submit.disabled = false;
+    } catch (error) {
+      if (current === revision) output.textContent = error.message;
+    }
+  }
+  form.addEventListener("input", (event) => {
+    if (event.target.closest(".limits")) update();
+  });
+  update();
+  return () => {
+    if (!confirmation) throw new Error("Wait for a valid preview.");
+    return confirmation;
+  };
 }
 function readLimits(data) {
   if (data.unlimited) data.max_calls = null;
@@ -587,6 +638,7 @@ function traceLink(form, key) {
         ...(trace.run
           ? [
               { kind: "Run", run: trace.run },
+              { kind: "Segments", segments: trace.segments },
               { kind: "Attempts", attempts: trace.attempts },
               { kind: "Run events", events: trace.run_events },
             ]
@@ -1561,16 +1613,20 @@ async function act(action, button) {
       const prior = run;
       const remote = prior.cloud_budget === null;
       const completed = prior.status === "completed";
+      let preview;
       dialog(
         task ? "Continue task" : "Continue run",
         `<p>Keep the same files, history and completed dependencies. Resume unfinished work and recheck the result.</p>
          <label>What should change?${completed ? "" : " · optional"}<textarea name="note" maxlength="4000" rows="3" ${completed ? "required" : ""}></textarea></label>
          ${limitFields(true)}
+         <p id="renewal" role="status"></p>
          ${remote ? '<label class="consent inset"><input type="checkbox" required name="allow_cloud"><span>Send work to the original remote worker and authorize any charges without a dollar cap.</span></label>' : ""}`,
         "Continue",
-        (data) => api("continue", { ...target, ...readLimits(data) }),
+        (data) => api("continue", { ...target, ...readLimits(data), confirmation: preview() }),
       );
-      setupLimits(modal.querySelector("form"), prior);
+      const form = modal.querySelector("form");
+      setupLimits(form, prior);
+      preview = showRenewal(form, target);
       return;
     }
     case "retry": {

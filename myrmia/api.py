@@ -292,6 +292,20 @@ class Run:
         """Stop the run or one branch. In-flight calls can still incur charges."""
         self._client._controller.halt(self.id, task)
 
+    def preview_resume(
+        self,
+        *,
+        task: str | None = None,
+        max_calls: int | None = 8,
+        deadline: str | int | None = "10m",
+    ) -> dict:
+        """Project a replacement allowance without applying guidance or resuming."""
+        if max_calls is not None and type(max_calls) is not int:
+            raise ValueError("max_calls must be an integer or None")
+        return self._client._change(
+            "preview-resume", run_id=self.id, task_id=task, max_calls=max_calls, deadline=deadline
+        )
+
     def resume(
         self,
         note: str = "",
@@ -300,8 +314,9 @@ class Run:
         max_calls: int | None = 8,
         deadline: str | int | None = "10m",
         allow_cloud: bool = False,
+        confirmation: dict | None = None,
     ) -> Run:
-        """Continue with additional calls and a fresh deadline. Completed work needs a note."""
+        """Replace unused calls and deadline. Pass preview_resume()['confirmation'] to reject a stale preview."""
         if max_calls is not None and type(max_calls) is not int:
             raise ValueError("max_calls must be an integer or None")
         self._client._change(
@@ -312,6 +327,7 @@ class Run:
             max_calls=max_calls,
             deadline=deadline,
             allow_cloud=allow_cloud,
+            confirmation=confirmation,
         )
         return self
 

@@ -48,6 +48,26 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 For the local llama-server project option, see [Count project tokens locally](prompt.md#count-project-tokens-locally). The option is saved with the submission and checked again on continuation.
 
+### Preview a continuation
+
+For a stopped run, check the allowance before granting it. Suppose a submission started with 16 calls, spent one on planning and two on execution. Four calls from now will set the run ceiling to six and the submission ceiling to seven. The 13 unused calls from the old limit expire on confirmation. The proposed deadline is an estimate until then.
+
+```python
+limits = dict(max_calls=4, deadline="2m")
+view = run.preview_resume(**limits)
+print(view["current"], view["submission_ceiling"], view["estimated_expiry"])
+```
+
+If you choose to proceed, use the same limits and pass the confirmation record to detect stale state. For example, on a completed local run you could ask for a revision.
+
+```python
+run.resume("Show the calculations.", **limits, confirmation=view["confirmation"])
+```
+
+For a pending question, omit the note and use `run.respond` separately. Pass `None` for an unlimited call or time allowance. A preview grants no permission and cannot guarantee that a revision fits. Existing spending restrictions and approval rules still apply. Passing explicit limits to `run.resume` directly remains supported.
+
+For a linked submission, `run.submission_trace()["segments"]` groups recorded sends by their original dispatch, including calls that settled after guidance. Match the call IDs to replies in `events`. The segments exclude canceled send attempts marked `not_sent`. Each extension, reply or public guidance action has a boundary in `run_events`. A renewal can precede an answer without sending any calls. An older renewal without saved boundaries leaves attribution unknown. Older records may lack interactive boundaries. The balance reports the first ceiling and the current one. The preview also reports the effective ceiling at handoff after any draft reduction.
+
 ### Request several files
 
 Use a chat worker that accepts native file tools. With a registered worker ID and a folder of source material, try this request.
@@ -133,7 +153,7 @@ A running Python worker can use `request.lookup` with the same arguments when it
 - `run.status` is one of `running`, `completed`, `halted`, `failed` or `needs_test`. A wait timeout raises `TimeoutError` without halting work. An ordinary failure returns the handle. Inspect `run.snapshot()["run"]["error"]`.
 - `snapshot()` includes the run row plus tasks, attempts, events and guidance. The run row includes `root_task_id`, `calls_made`, `calls_reserved`, `budget_charged` and the absolute deadline. Stored event details are JSON strings. For decoded dictionaries use `run.events(since=last_id)`, ordered by increasing event ID.
 - `run.artifacts()` lists paths for the completed owner. Pass a full task ID for one child. For an earlier candidate or its evidence pass a relative path from a check event to `run.file`. Copy files elsewhere before deleting temporary state.
-- `run.guide(note, task=...)` queues guidance. `run.halt()` stops dispatch. `run.resume(note, task=..., max_calls=..., deadline=...)` adds a fresh allowance and revisits consumers of changed results. Continuation requires enabled, pinned model or scripted workers for all reopened tasks. Start a new plan for shell checks, CLI workers or unpinned tasks. Reauthorize remote work explicitly. Use the latest `test_requested` event’s attempt field with `run.retest` or `run.record_test` for pending browser checks.
+- `run.guide(note, task=...)` queues guidance. `run.halt()` stops dispatch. `run.resume(note, task=..., max_calls=..., deadline=...)` replaces unused calls and the prior deadline and revisits consumers of changed results. Continuation requires enabled, pinned model or scripted workers for all reopened tasks. Start a new plan for shell checks, CLI workers or unpinned tasks. Reauthorize remote work explicitly. Use the latest `test_requested` event’s attempt field with `run.retest` or `run.record_test` for pending browser checks.
 
 See the [generated API](api.rst) for full signatures.
 

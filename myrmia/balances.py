@@ -151,13 +151,14 @@ def reconcile(trace):
         current.get(k) is not None and current[k] < 0 for k in ("held", "uncommitted", "remaining")
     ):
         problems.append("negative balance")
-    if (
-        run
-        and limits
-        and limits[-1] != current["ceiling"]
-        and not any(e["type"] == "limits_updated" for e in trace["run_events"])
-    ):
-        problems.append("run and submission ceilings differ")
+    expected = {*trace.get("prior", [])}
+    if trace.get("id"):
+        expected.add(trace["id"])
+    observed = {e["submission"] for e in events if e["kind"] == "limits"}
+    if run and (not limits or not expected.issubset(observed)):
+        problems.append("missing submission limits")
+    elif run:
+        _check_renewals(trace, limits[-1], planning, problems)
     return dict(
         **current,
         planning=planning,
@@ -167,3 +168,38 @@ def reconcile(trace):
         cancelled=len(cancelled),
         discrepancies=problems,
     )
+
+
+def _check_renewals(trace, initial, planning, problems):
+    """A reduction at draft acceptance precedes the run and its later extensions."""
+    cap = None if initial is None else initial - planning
+    previous = None
+    for event in trace["run_events"]:
+        if event["type"] == "run_created":
+            if json.loads(event["detail"]).get("max_calls") != cap:
+                problems.append("initial run and submission ceilings differ")
+        if event["type"] != "limits_updated":
+            continue
+        change = json.loads(event["detail"])
+        if change.get("previous_max_calls") != cap or (
+            previous and change.get("previous_deadline") != previous.get("deadline")
+        ):
+            problems.append("renewal does not follow previous limits")
+        cap = change.get("max_calls")
+        if observed := change.get("balance"):
+            requested = change["additional_calls"]
+            if (
+                cap != observed["ceiling"]
+                or (
+                    requested is not None
+                    and cap != observed["dispatched"] + observed["held"] + requested
+                )
+                or (requested is None and cap is not None)
+            ):
+                problems.append("renewal differs from recorded allowance")
+        previous = change
+    run = trace["run"]
+    if cap != run["max_calls"]:
+        problems.append("run and submission ceilings differ")
+    if previous and run["deadline"] != previous["deadline"]:
+        problems.append("run and renewed deadline differ")

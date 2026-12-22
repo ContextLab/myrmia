@@ -408,6 +408,9 @@ class Controller:
                     "Original allowance expired. Use an explicit extension before answering."
                 )
             q = pending[question]
+            from .continuation import boundary
+
+            mark = boundary(self.store, run, item, q["task"])
             if not deny:
                 from .allocation import check_revision
 
@@ -421,6 +424,18 @@ class Controller:
                 answer=reply,
                 denied=deny,
                 segment="interactive",
+            )
+            self.store.log_event(
+                rid,
+                q["task"],
+                "intervention",
+                dict(
+                    kind="response",
+                    question=question,
+                    version=q["version"],
+                    denied=deny,
+                    boundary=mark,
+                ),
             )
             if deny or item.pending() or any(e["data"]["denied"] for e in item.events("response")):
                 return
@@ -439,7 +454,16 @@ class Controller:
                 item.event("applied", id=data["id"], guidance=guidance)
 
     def continue_run(
-        self, rid, task_id, note, calls, duration, allow_cloud=False, *, interactive=False
+        self,
+        rid,
+        task_id,
+        note,
+        calls,
+        duration,
+        allow_cloud=False,
+        *,
+        interactive=False,
+        confirmation=None,
     ):
         """Resume unfinished work, optionally revising a finished task and its owners."""
         note = note.strip()
@@ -468,8 +492,17 @@ class Controller:
             from . import submission, allocation
 
             item = submission.load(self.store, rid)
-            if item and not interactive:
-                allocation.check_revision(item, note, target)
+            if not interactive:
+                from . import continuation
+
+                mark = continuation.boundary(self.store, run, item, target)
+                fresh = continuation.preview(
+                    self.store, rid, target, calls, duration, controller=self
+                )
+                if confirmation is not None and confirmation != fresh["confirmation"]:
+                    raise ValueError("The run or allowance changed. Preview the extension again.")
+                if item:
+                    allocation.check_revision(item, note, target)
             refreshed = item.events("source_workspaces") if item else []
             changed = item and item.source_version() > (refreshed[-1]["id"] if refreshed else 0)
             # Preserve completed work unless it consumes an input we are revising.
@@ -498,7 +531,7 @@ class Controller:
                 waiting = item and item.pending()
                 if waiting and note:
                     raise ValueError("Extend without guidance, then answer the pending question.")
-                self.store.renew_limits(rid, calls, duration)
+                self.store.renew_limits(rid, calls, duration, boundary=mark)
                 if waiting:
                     return
             self.store.set_run_status(rid, st.RUN_ACTIVE)

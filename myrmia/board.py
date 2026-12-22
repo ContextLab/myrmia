@@ -822,6 +822,12 @@ def change(controller, path, body):
     if path == "/api/respond":
         controller.respond(body["run_id"], body["question"], body["reply"], body.get("deny", False))
         return {"saved": True}
+    if path == "/api/preview-resume":
+        from .continuation import preview
+
+        return preview(
+            store, body["run_id"], body.get("task_id"), *limits(body), controller=controller
+        )
     if path == "/api/continue":
         controller.continue_run(
             body["run_id"],
@@ -829,6 +835,7 @@ def change(controller, path, body):
             body.get("note", ""),
             *limits(body),
             allow_cloud=body.get("allow_cloud"),
+            confirmation=body.get("confirmation"),
         )
         return {"continued": body["run_id"]}
     if path == "/api/browser-test":

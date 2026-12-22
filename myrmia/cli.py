@@ -97,6 +97,25 @@ def cmd_wait(args):
 def cmd_resume(args):
     from .api import Client
 
+    if args.preview:
+        import sqlite3
+        from contextlib import closing
+        from . import board, continuation
+
+        try:
+            with closing(
+                Store(os.path.expanduser(args.state_dir or default_state_dir()), read_only=True)
+            ) as store:
+                limits = board.limits(dict(max_calls=args.additional_calls, deadline=args.deadline))
+                result = continuation.preview(store, args.run_id, None, *limits)
+        except (sqlite3.Error, KeyError) as exc:
+            raise ValueError(
+                "Cannot preview this profile. Check the state directory and database version."
+            ) from exc
+        result["cleanup_notice"] = "The controller checks for unfinished cleanup at confirmation."
+        print(json.dumps(result, indent=2))
+        return
+
     with Client(args.state_dir) as client:
         run = client.run(args.run_id)
         run.resume(
@@ -519,8 +538,21 @@ def build_parser():
         "resume", help="Explicitly grant additional calls with a fresh deadline"
     )
     resume.add_argument("run_id")
-    resume.add_argument("--additional-calls", type=int, required=True)
-    resume.add_argument("--deadline", required=True)
+    calls = resume.add_mutually_exclusive_group(required=True)
+    calls.add_argument(
+        "--additional-calls",
+        type=int,
+        help="Calls available from now, replacing any unused allowance",
+    )
+    calls.add_argument("--unlimited", action="store_true", help="Remove the call ceiling")
+    expiry = resume.add_mutually_exclusive_group(required=True)
+    expiry.add_argument("--deadline")
+    expiry.add_argument("--untimed", action="store_true", help="Remove the deadline")
+    resume.add_argument(
+        "--preview",
+        action="store_true",
+        help="Show proposed limits without continuing or granting permission",
+    )
     resume.add_argument("--note", default="")
     resume.add_argument("--allow-cloud", action="store_true")
     resume.set_defaults(func=cmd_resume)
