@@ -234,11 +234,48 @@ def ordinary_stop(reason):
 LIMIT = "Tool loop stopped by run limits"
 
 
-def task_stops(trace, stop, result, observer):
+def route_stop(trace, observer):
+    """Confirm the planner's refusal against every offered route."""
+    events = [e for e in trace["events"] if e["kind"] != "clock"]
+    require(
+        [e["kind"] for e in events[-2:]] == ["allocation", "error"] and not observer.measurements,
+        "Missing terminal allocation",
+    )
+    allocation = events[-2]["data"]
+    available = trace["balance"]["uncommitted"]
+    options = allocation["options"]
+    insufficient = "insufficient calls for required work and checks"
+    require(
+        allocation["selected"] is None
+        and allocation["remaining_s"] > 0
+        and allocation["available_calls"] == available
+        and options[0]["rejected"] == insufficient
+        and [o["parts"] for o in options] == list(dict.fromkeys((options[0]["parts"], 0)))
+        and all(
+            (o["rejected"] == insufficient and o["minimum"] > available)
+            or (
+                o["parts"] == 0
+                and options[0]["parts"] > 0
+                and o["rejected"] == "required split or unqualified direct route"
+            )
+            for o in options
+        ),
+        "Unconfirmed allocation stop",
+    )
+
+
+def task_stops(trace, stop, result, observer, rejection=None):
     error = "Unconfirmed project operation stop"
     causes = {diagnostics.PROJECT_STOP, "verifier failed: " + diagnostics.VERIFIER_STOP}
     run = trace["run"]
     if not run:
+        if (
+            rejection
+            and stop == "No admissible route: insufficient calls for required work and checks"
+            and result.get("error") == "ValueError"
+        ):
+            route_stop(trace, observer)
+            return True
         if stop == LIMIT and result.get("error") == "ValueError":
             check_limit(trace, observer, None)
             return True
@@ -256,7 +293,16 @@ def task_stops(trace, stop, result, observer):
         for task, reason in blocked.items()
         if reason.removeprefix("verifier failed: ") == LIMIT
     }
-    if not causes.intersection(blocked.values()) and not limits:
+    dependencies = {k for k, v in blocked.items() if v == "A dependency did not finish"}
+    if rejection and dependencies:
+        require(
+            all(
+                any(t["parent_id"] == d and t["id"] in blocked for t in trace["tasks"])
+                for d in dependencies
+            ),
+            error,
+        )
+    elif not causes.intersection(blocked.values()) and not limits:
         return False
     # The controller gives a question priority over all blocked siblings.
     question = any(
@@ -277,10 +323,19 @@ def task_stops(trace, stop, result, observer):
             final_limit |= check_limit(trace, observer, task)
             continue
         if reason not in causes:
+            last = next(
+                (
+                    e["data"]
+                    for e in reversed(trace["events"])
+                    if e["kind"] == "receive" and e["data"]["role"].get("task") == task
+                ),
+                None,
+            )
             require(
                 reason == "A dependency did not finish"
                 or (question and reason in (stop, "Waiting for clarification"))
-                or ordinary_stop(reason),
+                or ordinary_stop(reason)
+                or (rejection and last and rejection(reason, last)),
                 error,
             )
             continue
@@ -332,7 +387,7 @@ def check_limit(trace, observer, task):
     return final
 
 
-def verify(case, observer, *, fixture=sim.BAY):
+def verify(case, observer, *, fixture=sim.BAY, rejection=None):
     observer.check()
     n = len(observer.sent)
     require(
@@ -433,7 +488,7 @@ def verify(case, observer, *, fixture=sim.BAY):
             "Unconfirmed planning stop",
         )
         return
-    if task_stops(trace, stop, result, observer):
+    if task_stops(trace, stop, result, observer, rejection):
         return
     require(not observer.measurements, "Unused measurements")
     if "text" in case["result"]:
@@ -444,7 +499,10 @@ def verify(case, observer, *, fixture=sim.BAY):
         case["result"].get("error") == "PromptError"
         and run.get("status") == "failed"
         and (
-            "question" in kinds and reason.startswith("Decision required:") or ordinary_stop(reason)
+            "question" in kinds
+            and reason.startswith("Decision required:")
+            or ordinary_stop(reason)
+            or (rejection is not None and rejection(reason, events[-1][1]))
         ),
         "Client protocol stop",
     )

@@ -542,6 +542,11 @@ class ScriptedBatch(unittest.TestCase):
     def setUp(self):
         from benchmarks.spending import compact_access as study
 
+        # Reconstruct the archived version-zero control on either build.
+        guide = patch("myrmia.project.GUIDE_VERSION", 0)
+        self.addCleanup(guide.stop)
+        guide.start()
+
         self.study = study
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

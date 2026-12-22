@@ -139,10 +139,31 @@ python3 -m benchmarks.spending.compact_access run .benchmarks/guide-control
 
 The service supplies metadata, template formatting and tokenization only. The observer returns the scripted replies, including a planner reply that lacks required fields and triggers the ordinary fallback. Compare `results.json` with `freeze.json`. For each path, inspect `case.json` and `history.json` for messages, read receipts, sample positions, rendered input tokens, caller limits and effective limits. Each fake response charges one simulated completion token. Count no generated tokens. Inspect `server.log` for unexpected inference. The four negative cases must reject an approval that omits a necessary read. A recorded failure stops the batch. Keep the partial evidence and do not restart into that folder. No benchmark question or answer key is needed.
 
-This command covers the scripted comparison only. The shared workflow and verification functions accept a separate source and question. The archived `autonomous_access` entry point still uses Bay and its original opening hashes. Leave that attempt closed. A separate entry point for the independent log, with its own opening checks, deadlines and dispatch review, remains pending before any live use of this guide.
+This command covers the scripted comparison only. The shared workflow and verification functions accept a separate source and question. The archived `autonomous_access` entry point still uses Bay and its original opening hashes. Leave that attempt closed. The [independent protocol](#independent-access-protocol) has its own opening checks, deadlines and dispatch review.
 
 ## Replay the guide comparison
 
 The [guide measurements](../../plans/allocation/compact-access-results/README.md) are complete. Open the [walkthrough](../../plans/allocation/compact-access-results/walkthrough.html) locally or run `python3 -m benchmarks.spending.guide_report` to verify the public trace offline. The script checks the stored inputs, outputs and accounting without model calls.
 
 To verify the export against the original private folder, pass that folder to `python3 -m benchmarks.spending.guide_report` as the only argument. It reads the fixed freeze and existing captures, uses the public page as the template and creates `guide-copy.html` exclusively in the current directory. Compare that file byte for byte with the published page. It cannot recreate private originals from public data. Keep the original trial closed.
+
+## Independent access protocol
+
+The [independent study](../../plans/allocation/independent-access.md) separates a one-time non-send check from the later one-time live comparison. The default build refuses both. The experiment requires the clean, reviewed candidate, pinned local server and Python environment, the registered original files and independent approval of each freeze. Only `inputs/question.txt` and `inputs/log.txt` enter the workflows. The key stays outside `inputs`. The study directory holds private absolute paths and raw traces. Keep it out of version control. Do not repeat either batch.
+
+Run the offline tests with `python3 -m unittest tests.test_independent_access`. These use a different synthetic log. The opening gate exercises the real lease, records the proposed call, checks both measurements and stops at the dispatch boundary. The following commands document separate steps. Inspect each freeze before the matching execution. Wait for the source, code and opening reviews at the points in the plan.
+
+```sh
+export MYRMIA_OPENJEV=off
+python3 -m benchmarks.spending.access_trial freeze-opening "$study"
+python3 -m benchmarks.spending.access_trial opening "$study"
+```
+
+After a clean independent review of the exact opening, create the live freeze on the same build. Compare both arm signatures including service-added headers before allowing any generation. The last command enables local inference and takes up to 20 minutes plus the file checks.
+
+```sh
+python3 -m benchmarks.spending.access_trial freeze-trial "$study"
+python3 -m benchmarks.spending.access_trial trial "$study"
+```
+
+The original files and registration, both private freeze files and raw attempts are separate. Preserve `stop.json`, all partial files and the unstarted assignment on failure. Never send model traffic from a scoring script. Restore the default guide on closure.

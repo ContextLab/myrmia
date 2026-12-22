@@ -147,7 +147,7 @@ def endpoint(process, deadline, folder):
 
 
 @contextmanager
-def service(folder, deadline):
+def service(folder, deadline, *, transport=endpoint):
     """One pinned, exclusive local service shared by the two diagnostics."""
     pressure = subprocess.check_output(["memory_pressure", "-Q"], text=True, timeout=10)
     free = shutil.disk_usage(folder).free
@@ -162,11 +162,12 @@ def service(folder, deadline):
             stdout=stream,
             stderr=stream,
         )
-        timer = threading.Timer(max(0, deadline - time.monotonic()), process.kill)
-        timer.start()
+        timer = None
         try:
+            timer = threading.Timer(max(0, deadline - time.monotonic()), process.kill)
+            timer.start()
             save(folder / "start.json", dict(pid=process.pid, pressure=pressure, free=free))
-            rpc = endpoint(process, deadline, folder)
+            rpc = transport(process, deadline, folder)
             while "listening on" not in log.read_text(errors="replace"):
                 require(process.poll() is None and time.monotonic() < deadline, "Load failed")
                 time.sleep(0.2)
@@ -177,13 +178,48 @@ def service(folder, deadline):
 
             yield rpc, log
         finally:
-            timer.cancel()
-            process.terminate()
+            prior = sys.exc_info()[1]
+            problems = _reap(process, timer)
+            save(folder / "exit.json", dict(returncode=process.returncode))
+            if problems:
+                save(
+                    folder / "cleanup-errors.json",
+                    [dict(error=type(e).__name__, reason=str(e)) for e in problems],
+                )
+                if prior is None:
+                    raise problems[0]
+
+
+def _reap(process, timer):
+    """A deadline may fire during normal cleanup. Reap before disarming."""
+    problems = []
+    try:
+        if process.poll() is not None:
+            problems.append(ValueError("Service exited before shutdown"))
+        process.terminate()
+        status = process.wait(10)
+        if status not in (0, -15):
+            problems.append(ValueError(f"Service exit status {status}"))
+    except BaseException as exc:
+        problems.append(exc)
+        try:
+            process.kill()
+            process.wait(10)
+        except BaseException as retry:
+            problems.append(retry)
+    finally:
+        if timer is not None:
             try:
-                process.wait(10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+                timer.cancel()
+                timer.join()
+            except BaseException as exc:
+                problems.append(exc)
+                try:
+                    timer.cancel()
+                    timer.join()
+                except BaseException as retry:
+                    problems.append(retry)
+    return problems
 
 
 def run(folder):

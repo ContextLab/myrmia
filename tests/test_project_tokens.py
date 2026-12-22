@@ -111,6 +111,7 @@ class ProjectMeter(unittest.TestCase):
             with self.assertRaises(tokens.MeterError):
                 tokens.validate(dict(reply, **changes), "one", size, 512)
 
+    @patch("myrmia.project.GUIDE_VERSION", 0)
     def test_tool_sequences(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "cases"

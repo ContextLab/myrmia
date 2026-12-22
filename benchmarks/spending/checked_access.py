@@ -288,9 +288,11 @@ def workflow(
                         project_tokenizer="llama.cpp",
                     )
                 )
-            except Exception as exc:
+            except BaseException as exc:
                 if on_error:
                     on_error(exc)
+                if not isinstance(exc, Exception) or not client.submissions():
+                    raise
                 result = dict(error=type(exc).__name__, detail=str(exc))
             [sub] = client.submissions()
             trace = client.trace(sub["id"])

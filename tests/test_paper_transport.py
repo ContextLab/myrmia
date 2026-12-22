@@ -197,11 +197,13 @@ class ServerControl(unittest.TestCase):
             p.save(folder / "freeze.json", {})
             proc.return_value.pid = 12
             proc.return_value.poll.return_value = 1
+            proc.return_value.returncode = proc.return_value.wait.return_value = 1
             with self.assertRaises(ValueError):
                 p.main("run", folder)
             proc.return_value.terminate.assert_called_once()
             proc.return_value.wait.assert_called_once()
             self.assertTrue((folder / "stop.json").exists())
+            self.assertEqual((folder / "exit.json").read_text().strip(), '{\n  "returncode": 1\n}')
             with self.assertRaises(FileExistsError):
                 p.main("run", folder)
             proc.assert_called_once()

@@ -14,6 +14,10 @@ from myrmia import admission
 
 class ScriptedMeter(unittest.TestCase):
     def setUp(self):
+        # Reconstruct the archived version-zero control on either build.
+        guide = patch("myrmia.project.GUIDE_VERSION", 0)
+        self.addCleanup(guide.stop)
+        guide.start()
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)

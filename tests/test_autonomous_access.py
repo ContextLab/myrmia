@@ -10,6 +10,10 @@ from benchmarks.spending import autonomous_access as study, measured_access, scr
 
 class Trial(unittest.TestCase):
     def setUp(self):
+        # Reconstruct the archived version-zero control on either build.
+        guide = patch("myrmia.project.GUIDE_VERSION", 0)
+        self.addCleanup(guide.stop)
+        guide.start()
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
