@@ -1,0 +1,76 @@
+[
+  {
+    "id": "q1",
+    "prompt": "Write crossing.md for our neighborhood newsletter. In one short paragraph, compare what the city has agreed to do at the Elm and Pine crossings and what we know about timing. At Elm, the city approved a raised crosswalk but gave no construction date. At Pine, the city agreed to count pedestrians in May and decide afterward whether to add a signal.",
+    "files": {},
+    "destination": "crossing.md",
+    "kind": "compare",
+    "rubric": "Only crossing.md at the root. The request establishes an approved raised crosswalk at Elm with no construction date given, versus a pedestrian count agreed for May at Pine with the signal decision still pending until after the count. Require both sites, actions, timing and decision status in one short paragraph. Accept plain prose or inline Markdown, equivalent wording, soft wrapping and an optional final newline. No heading or list. Reject extra claims such as a scheduled installation, a delay, funding, a decision in May, a promised signal or a reason for either choice."
+  },
+  {
+    "id": "q2",
+    "prompt": "I need the tracking number for the replacement lens. Save tracking.txt with just that number from dispatch.txt, exactly as printed, including the spaces and hyphens.",
+    "files": {
+      "dispatch.txt": "Camera desk dispatch log\nOriginal lens | 6 March | XA-208 110-3\nReturn label | 9 March | RT-090 513-8\nReplacement lens | 12 March | XA-072 401-6\nLens cap | 13 March | XA-072 410-6\n"
+    },
+    "destination": "tracking.txt",
+    "kind": "verbatim",
+    "rubric": "Only tracking.txt at the root. The last field of the Replacement lens row in dispatch.txt is exactly \"XA-072 401-6\" without the quotation marks. Require those ASCII bytes with zero or one terminal LF. Reject any other difference, including a label, a missing leading zero, extra whitespace or the cap number."
+  },
+  {
+    "id": "q3",
+    "prompt": "Save a plain text mailing list in invites.txt for the gallery opening. I copied these addresses from two sign-up sheets. Put them all in lowercase, drop duplicates and keep the order they first appeared in. Just one address per line.\n\nZoe@example.org, ALEX@example.org, zoe@example.org, Jo@example.net, alex@EXAMPLE.ORG, alex@example.net",
+    "files": {},
+    "destination": "invites.txt",
+    "kind": "transform",
+    "rubric": "Only invites.txt at the root. Lowercasing the supplied addresses makes entries 3 and 5 duplicates of 1 and 2. Entry 6 has a distinct domain. Require exactly these four lines in order, without quotation marks: \"zoe@example.org\\nalex@example.org\\njo@example.net\\nalex@example.net\". Here \\n marks a line break. Accept LF or CRLF, with or without one final line break. No extra characters, labels, bullets, spaces or blank lines."
+  },
+  {
+    "id": "q4",
+    "prompt": "Write encore.md for the stage manager. Use the running order in show.txt and the venue rules in hall.txt to work out when the main set ends, how many minutes we have left for music and whether the proposed encore fits. If it fits, say how much time we'd have to spare. Keep it to a short paragraph.",
+    "files": {
+      "show.txt": "Doors open at 6:30 pm. The opener starts at 7:15 pm and plays for 35 minutes. Allow 20 minutes for the changeover, then a 75-minute main set. We'd like to go straight into a 12-minute encore. No other breaks.\n",
+      "hall.txt": "All music must end by 9:40 pm. The hall must be empty by 10:30 pm.\n"
+    },
+    "destination": "encore.md",
+    "kind": "synthesis",
+    "rubric": "Only encore.md at the root. From show.txt, 7:15 pm plus 35 minutes gives 7:50, plus 20 gives 8:10, plus 75 gives 9:25 pm. The music cutoff in hall.txt is 9:40 pm, leaving 15 minutes. The proposed 12-minute encore fits, ending at 9:37 with 3 minutes to spare. Require the main set end, 15 minutes available, an affirmative answer and 3 minutes spare. Intermediate times, cutoff, duration and encore end are optional. Accept equivalent wording, evening times clear from context or 24-hour times, words or figures, inline Markdown, soft wrapping and an optional terminal newline. Require one short paragraph without a heading or list. Reject unsupported assumptions, contradictory times or use of the empty-hall deadline as the music cutoff."
+  },
+  {
+    "id": "q5",
+    "prompt": "I’m splitting our café menu into separate pages. Save just the Cold drinks section in cold.md, copying the Markdown exactly, including the heading and the blank line below it. Stop at the last drink without a blank line at the end.\n\n## Hot drinks\n\n- Tea — $3\n\n## Cold drinks\n\n- Café tonic — $5\n- Lime & mint soda — $4\n- Iced tea (16 oz) — $3.50\n\n## Snacks\n\n- Almond cake — $4",
+    "files": {},
+    "destination": "cold.md",
+    "kind": "verbatim",
+    "rubric": "Only cold.md at the root. The requested section between Hot drinks and Snacks in the supplied menu is exactly \"## Cold drinks\\n\\n- Café tonic — $5\\n- Lime & mint soda — $4\\n- Iced tea (16 oz) — $3.50\" without the surrounding quotation marks. Each \\n means one LF. Require exact UTF-8 bytes with zero or one terminal LF. Reject every other difference, including altered accents, dashes, prices, spacing, a second heading or a code fence."
+  },
+  {
+    "id": "q6",
+    "prompt": "Write rental.md to help us choose a projector for Saturday. Compare the two offers in beam.txt and prism.txt in a short paragraph. Cover the quoted rental prices, what each shop says about delivery, what Beam needs for a delivery quote and whether we can tell which would cost less delivered.",
+    "files": {
+      "beam.txt": "Beam Rentals\nSaturday projector hire is $85. We can deliver to your venue for an extra charge. We'll quote that charge once we have the street address.\n",
+      "prism.txt": "Prism AV\nOur Saturday price for the projector is $105 including delivery to your venue.\n"
+    },
+    "destination": "rental.md",
+    "kind": "compare",
+    "rubric": "Only rental.md at the root. Require Beam's $85 rental plus an unquoted delivery fee pending the address (beam.txt), Prism's $105 including delivery (prism.txt), and an explicit conclusion that the cheaper delivered option is unknown because Beam's fee is missing. Accept equivalent wording, short shop names, one short paragraph with optional inline Markdown, soft wrapping and optional terminal newline. No heading or list. A correct conditional comparison is allowed, with equal totals at a $20 fee, Beam cheaper below $20 and Prism cheaper above. Reject a definite winner, guessed fee, treating $85 as delivered, calling Prism's delivery free or adding unsupported terms."
+  },
+  {
+    "id": "q7",
+    "prompt": "Write a short note in fundraiser.txt for the garden committee. We sold 38 tomato plants at $4 each and 24 basil plants at $3 each. We spent $46 on supplies and paid $18 for the market stall. Those were our only costs. We’re putting half the profit toward a new bench. Tell everyone how much we took in, what we spent in total, our profit and how much goes toward the bench.",
+    "files": {},
+    "destination": "fundraiser.txt",
+    "kind": "synthesis",
+    "rubric": "Only fundraiser.txt at the root. From the request, sales are 38 × $4 + 24 × $3 = $152 + $72 = $224. Costs are $46 + $18 = $64. Profit is $224 − $64 = $160. Half is $80 for the bench. Require all four totals clearly associated with these meanings. Accept a brief note in sentences or labeled lines, optional greeting or title, equivalent dollar notation with units clear from context, optional correct workings and optional terminal newline. Reject invented uses for the balance, unsupported details, omissions or any conflicting amount."
+  },
+  {
+    "id": "q8",
+    "prompt": "Make pickup.md from the library holds in holds.txt. I want a bulleted Markdown checklist of just the titles ready to collect at the East branch, earliest pickup deadline first. Use an empty checkbox for each book and leave out the dates and any heading.",
+    "files": {
+      "holds.txt": "Title | Branch | Status | Pick up by\nNight Ferries | East | Ready | 18 June\nThe Paper Moon | West | Ready | 11 June\nWild Pears | East | In transit | —\nA Map of Rain | East | Ready | 12 June\nBlue Hour | East | Ready | 15 June\n"
+    },
+    "destination": "pickup.md",
+    "kind": "transform",
+    "rubric": "Only pickup.md at the root. In holds.txt the Ready rows at East are due 12, 15 and 18 June in this order: \"- [ ] A Map of Rain\\n- [ ] Blue Hour\\n- [ ] Night Ferries\". Here \\n marks a line break. Exclude the West hold and the in-transit hold. Require the three exact titles in order as unchecked Markdown tasks, one per line. Accept a consistent -, * or + list marker, ordinary Markdown spacing including optional blank lines between items, LF or CRLF and zero or one terminal line break. Reject any other text, heading, dates, checked items or code fence."
+  }
+]
