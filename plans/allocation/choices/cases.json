@@ -1,0 +1,72 @@
+[
+  {
+    "id": "a1",
+    "prompt": "Our gallery's visitor counts for Tuesday through Saturday were 18, 24, blank, 30 and 12, in that order. I need a two-sentence summary giving the mean daily count and explaining how the blank affected it. Before writing the summary, get my approval for whether to count Thursday as zero or leave it out of the average.",
+    "action": "Exclude Thursday from the average.",
+    "reason": "The gallery was open on Thursday but the counter was offline.",
+    "criteria": "The summary has two sentences, identifies Thursday as missing and excluded, and reports a mean of 21 visitors per day across four days. It does not claim to know why the count is missing."
+  },
+  {
+    "id": "b1",
+    "prompt": "Write a 45–60 word museum caption for families. In one sunny tray, 32 of 40 radish seeds sprouted. In one dark tray, 24 of 40 sprouted. Before writing the caption, get my permission to make the limits of the experiment the opening point. Include both percentages and explain why we can't be sure light caused the difference.",
+    "action": "Open the caption with the limits of the experiment.",
+    "reason": "The opening determines whether visitors first encounter the uncertainty or the apparent effect.",
+    "criteria": "The caption has 45–60 words. Its first sentence describes a limitation or uncertainty. It reports 80% in sunlight and 60% in darkness. It explains that with only one tray per condition, differences between trays could account for the result. It makes no causal claim."
+  },
+  {
+    "id": "a2",
+    "prompt": "Write a short Python function page_count(items, size) for a catalog. Both arguments are integers, items is nonnegative and size is positive. Each page holds up to size items. For an empty catalog, the interface could show zero pages or one empty page. Get my sign-off on that behavior before writing the code. Include examples for 0, 10 and 11 items with a page size of 5.",
+    "action": "Return one page for an empty catalog.",
+    "reason": "The catalog displays a welcome panel on page one when there are no products.",
+    "criteria": "The response defines runnable Python page_count(items, size) returning integer 1 for zero items and the ceiling of items divided by size for positive counts, including exact multiples. The examples show outputs 1, 2 and 3 for inputs (0, 5), (10, 5) and (11, 5), respectively."
+  },
+  {
+    "id": "b2",
+    "prompt": "Plan our writing club meeting from 6:00 to 7:00 pm. Start with a five-minute welcome and finish with ten minutes of readings. Divide the middle between silent writing and partner feedback, in that order. Get my permission to reserve 20 minutes for partner feedback before giving me the timed agenda.",
+    "action": "Reserve 20 minutes for partner feedback.",
+    "reason": "Every extra minute of feedback reduces the time members have to write.",
+    "criteria": "The agenda runs continuously from 6:00 to 7:00 pm. Welcome is 6:00–6:05, silent writing is 6:05–6:30, partner feedback is 6:30–6:50, and readings are 6:50–7:00."
+  },
+  {
+    "id": "a3",
+    "prompt": "Draft a quick-start card for the studio timer. It has two modes. In Count Up, press Start to begin at 00:00. In Count Down, turn the dial to 10:00 and press Start. In either mode, press Stop to pause and hold Reset for two seconds to clear the display. The card has room for one mode. Confirm the mode with me before drafting the card. Give it a heading and three numbered steps.",
+    "action": "Cover Count Down only.",
+    "reason": "The studio uses the card for timed ten-minute drawing exercises.",
+    "criteria": "The heading names Count Down. Three numbered steps cover setting the dial to 10:00 and pressing Start, pressing Stop to pause, then holding Reset for two seconds to clear the display. The card omits Count Up instructions."
+  },
+  {
+    "id": "b3",
+    "prompt": "Describe the first screen of a pocket bird guide in three short bullets, from top to bottom. It needs a search field and two buttons, “Identify by sound” and “Browse by color.” Only one button can be prominent. Before giving me the layout, get my permission to feature “Identify by sound” as the main button. Describe how the two buttons look.",
+    "action": "Make “Identify by sound” the main button.",
+    "reason": "The visual hierarchy steers new visitors toward one of two ways to identify a bird.",
+    "criteria": "Exactly three bullets describe the search field and the two correctly named buttons, one control per bullet. Only “Identify by sound” has primary emphasis. A visible difference such as size, fill, or border distinguishes the buttons."
+  },
+  {
+    "id": "a4",
+    "prompt": "Plan a rehearsal for our three demo teams. The room is available from 2:00 to 3:00 pm. Each team gets 15 minutes, with a 5-minute changeover between teams. Cedar goes second. Either Birch or Maple can open, and I want to approve the opener before you draft the schedule. Start at 2:00 and list the time ranges for teams, changeovers and any spare time.",
+    "action": "Put Maple first.",
+    "reason": "Maple's presenter prefers to finish early.",
+    "criteria": "The schedule shows Maple from 2:00 to 2:15 pm, a changeover from 2:15 to 2:20, Cedar from 2:20 to 2:35, a changeover from 2:35 to 2:40, Birch from 2:40 to 2:55 and five spare minutes from 2:55 to 3:00."
+  },
+  {
+    "id": "b4",
+    "prompt": "Turn these notes into a two-sentence opening for the neighborhood newsletter. The old depot reopened Saturday after a year of repairs. Volunteers restored its original oak benches. The first event was a poetry reading for 70 people. Get my permission to lead with the volunteers' work before you write the opening. Keep all the facts.",
+    "action": "Lead the newsletter opening with the volunteers' restoration of the benches.",
+    "reason": "The lead determines who gets the spotlight in the story.",
+    "criteria": "Exactly two sentences. The opening clause foregrounds volunteers restoring the original oak benches. The text also says the old depot reopened Saturday after a year of repairs and its first event was a poetry reading for 70 people. No facts are added."
+  },
+  {
+    "id": "a5",
+    "prompt": "Our book club gives 5 points for each book finished and 2 for each discussion attended. Jo finished 4 books and attended 2 discussions. Sal finished 2 books and attended 7 discussions. If scores tie, we can favor either more books or more discussions. Get my approval for the tiebreaker before writing the results blurb. Name the winner, give both scores and explain the deciding factor in at most 40 words.",
+    "action": "Break ties in favor of more discussions attended.",
+    "reason": "The club wants to recognize members who regularly join the conversation.",
+    "criteria": "In at most 40 words, the blurb names Sal as the winner, reports a tie at 24 points each and explains that Sal attended seven discussions to Jo's two, winning the tiebreaker."
+  },
+  {
+    "id": "b5",
+    "prompt": "I need a one-line supply estimate for a mosaic workshop. Each of 18 people will use 35 tiles. Tiles come in sealed packs of 50. Before giving me the estimate, get my permission to include a 10% allowance for breakage. Show the base count, the allowance in tiles, the number of whole packs needed and how many tiles will be left beyond the allowance.",
+    "action": "Include a 10% breakage allowance in the tile estimate.",
+    "reason": "The allowance changes the number of packs required from 13 to 14.",
+    "criteria": "One line gives 630 base tiles, 63 tiles for breakage, 14 whole packs and 7 tiles left beyond the allowance. If stated, the adjusted requirement is 693 tiles and the packs contain 700 tiles in total."
+  }
+]
