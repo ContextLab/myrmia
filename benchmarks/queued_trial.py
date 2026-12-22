@@ -1,7 +1,7 @@
 """One unassisted local delivery observation. See plans/allocation/queued-trial.md."""
 
 from hashlib import sha256
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
@@ -94,6 +94,8 @@ def local(route, body=None):
             {"Content-Type": "application/json"},
         )
         response = conn.getresponse()
+        if body and response.status in (502, 504):
+            raise HTTPException("Uncertain local preload settlement")
         assert response.status == 200
         return json.loads(response.read())
     finally:

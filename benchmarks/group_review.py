@@ -1,7 +1,7 @@
 """Run one eight-call reviewer comparison. See plans/allocation/effort-replication.md."""
 
 from copy import deepcopy
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
@@ -220,7 +220,10 @@ def request(payload, out, name, seconds=60):
         with (out / (name + ".raw")).open("xb") as raw:
             while chunk := result.read1(65536):
                 raw.write(chunk)
-        assert result.length in (None, 0), "Incomplete HTTP response"
+        if result.length not in (None, 0):
+            raise HTTPException("Incomplete HTTP response")
+        if result.status in (502, 504):
+            raise HTTPException("Uncertain local chat settlement")
         assert result.status == 200
         return json.loads((out / (name + ".raw")).read_bytes())
     finally:

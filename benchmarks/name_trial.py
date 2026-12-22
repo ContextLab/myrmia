@@ -1,6 +1,6 @@
 """Single-use, local-only filename role study. See plans/allocation/names-by-role.md."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import os
 from pathlib import Path
@@ -306,7 +306,7 @@ def observe(out, name, body, deadline, *, verifier=False, frozen=None, validator
     )
 
 
-def run(out, *, register=None, verifier=False, seconds=1800, validator=check):
+def run(out, *, register=None, verifier=False, seconds=1800, validator=check, admit=nullcontext):
     register = register or registration
     start = time.monotonic()
     deadline = start + seconds
@@ -319,22 +319,24 @@ def run(out, *, register=None, verifier=False, seconds=1800, validator=check):
                 info = snapshot(out, "preflight", verifier, initial=True)
                 trial.save(out / "before.json", info)
                 if idle(info):
-                    preload(out, deadline)
+                    with admit("preload"):
+                        preload(out, deadline)
                 trial.save(out / "ready.json", snapshot(out, "ready", verifier))
                 extra = {}
                 if "wire" in record:
                     require(seconds == record["seconds"], "Changed deadline")
                     extra["frozen"] = record
                 for name in record["order"]:
-                    observe(
-                        out,
-                        name,
-                        record["calls"][name],
-                        deadline,
-                        verifier=verifier,
-                        validator=validator,
-                        **extra,
-                    )
+                    with admit(name):
+                        observe(
+                            out,
+                            name,
+                            record["calls"][name],
+                            deadline,
+                            verifier=verifier,
+                            validator=validator,
+                            **extra,
+                        )
                     finished.append(name)
                     print(name, round(time.monotonic() - start, 2), flush=True)
                 name = "postflight"

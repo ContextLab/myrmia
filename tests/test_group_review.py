@@ -54,7 +54,7 @@ class Paired(unittest.TestCase):
         self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
 
     def test_incomplete_transport(self):
-        from http.client import HTTPResponse
+        from http.client import HTTPException, HTTPResponse
         from io import BytesIO
         from tempfile import TemporaryDirectory
         from unittest.mock import Mock, patch
@@ -65,7 +65,7 @@ class Paired(unittest.TestCase):
         response.begin()
         with TemporaryDirectory() as root, patch.object(group_review, "HTTPConnection") as conn:
             conn.return_value.getresponse.return_value = response
-            with self.assertRaisesRegex(AssertionError, "Incomplete HTTP"):
+            with self.assertRaisesRegex(HTTPException, "Incomplete HTTP"):
                 group_review.request({}, Path(root), "fixture")
             self.assertEqual((Path(root) / "fixture.raw").read_bytes(), b"{}")
 
