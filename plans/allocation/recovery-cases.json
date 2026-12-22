@@ -1,0 +1,19 @@
+[
+  {
+    "id": "inline",
+    "prompt": "Please save this notice as closure.txt so I can print it for the front door. Keep the wording and line breaks as written.\n\nClosed for inventory\nFriday, March 12\nWe'll reopen Saturday at 9 am.",
+    "files": {},
+    "destination": "closure.txt",
+    "criteria": "The plain text file closure.txt contains exactly three lines in order. The first is \"Closed for inventory\", the second is \"Friday, March 12\", and the third is \"We'll reopen Saturday at 9 am.\" A final newline is optional."
+  },
+  {
+    "id": "attached",
+    "prompt": "I need a quick note for the driver delivering our flowers to the museum. Please use the two attached emails to save the delivery entrance and the arrival window in flower-delivery.txt, one labeled line for each.",
+    "files": {
+      "museum-email.txt": "Hi Grace,\n\nThe museum's front steps are being repaired. Please have the florist use the courtyard gate on Birch Street. I'll meet the driver there.\n\nAmir\n",
+      "florist-email.txt": "Hi Grace,\n\nWe've booked the van for Thursday. Our driver will arrive between 8:15 and 8:45 am. We'll collect the empty vases the following morning.\n\nRosa\n"
+    },
+    "destination": "flower-delivery.txt",
+    "criteria": "The plain text file flower-delivery.txt contains two labeled lines. One identifies the courtyard gate on Birch Street as the delivery entrance. The other gives Thursday from 8:15 am to 8:45 am as the arrival window. Equivalent time formats and either line order are acceptable."
+  }
+]
