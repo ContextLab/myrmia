@@ -1,0 +1,73 @@
+{
+  "freeze": "70cfb1809479ea7d91ea180a04ad344aa35ac10ca8adb6517007b850eb7397e7",
+  "results": [
+    {
+      "case": "rooms",
+      "condition": "before",
+      "wrong": true,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2997,
+        "prompt_tokens_details": {
+          "cached_tokens": 1796
+        },
+        "completion_tokens": 64,
+        "total_tokens": 3061
+      },
+      "seconds": 3.838633583000046,
+      "eligible": true
+    },
+    {
+      "case": "rooms",
+      "condition": "before",
+      "wrong": false,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2991,
+        "prompt_tokens_details": {
+          "cached_tokens": 1790
+        },
+        "completion_tokens": 208,
+        "total_tokens": 3199
+      },
+      "seconds": 5.920490667002014,
+      "eligible": true
+    },
+    {
+      "case": "workshops",
+      "condition": "boundary",
+      "wrong": false,
+      "verdict": true,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1490,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 93,
+        "total_tokens": 1583
+      },
+      "seconds": 3.7323278750009194,
+      "eligible": true
+    },
+    {
+      "case": "workshops",
+      "condition": "boundary",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 1490,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 58,
+        "total_tokens": 1548
+      },
+      "seconds": 3.4985823329989216,
+      "eligible": true
+    }
+  ]
+}

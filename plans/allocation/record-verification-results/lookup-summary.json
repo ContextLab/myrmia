@@ -1,0 +1,75 @@
+{
+  "freeze": "b293402c8c8d398cf9dee3ee1084ae0bd04ca263a262ddcb91a93f10a69097a0",
+  "results": [
+    {
+      "case": "rooms",
+      "condition": "before",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2928,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        },
+        "completion_tokens": 149,
+        "total_tokens": 3077
+      },
+      "problem": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "seconds": 7.0921417089994065,
+      "eligible": true
+    },
+    {
+      "case": "rooms",
+      "condition": "after",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2934,
+        "prompt_tokens_details": {
+          "cached_tokens": 58
+        },
+        "completion_tokens": 188,
+        "total_tokens": 3122
+      },
+      "seconds": 8.348309208999126,
+      "eligible": true
+    },
+    {
+      "case": "rooms",
+      "condition": "before",
+      "wrong": true,
+      "verdict": false,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2934,
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        },
+        "completion_tokens": 152,
+        "total_tokens": 3086
+      },
+      "seconds": 8.075832292000996,
+      "eligible": true
+    },
+    {
+      "case": "rooms",
+      "condition": "after",
+      "wrong": false,
+      "verdict": null,
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2928,
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        },
+        "completion_tokens": 202,
+        "total_tokens": 3130
+      },
+      "problem": "Review quoted text absent from the output. Inspect the candidate or continue with more guidance.",
+      "seconds": 8.203160999997635,
+      "eligible": true
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**[Writer lookup experiments](writer-passages.md)** · Adding two source passages helped identify a wrong capacity, but a later format reminder led to a false approval. Neither change passed the diagnostic.
+
 **[Which records reached verification?](record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
 
 **[Resuming a completed run](resume-cleanup.md)** · An intermittent test failure exposed a delay between returning an answer and releasing a worker. The follow-up covers immediate resume and timeouts.
