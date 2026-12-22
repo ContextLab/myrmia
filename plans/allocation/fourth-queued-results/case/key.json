@@ -1,0 +1,30 @@
+{
+  "expected_files": {
+    "pull.txt": {
+      "Birch": 5,
+      "Cedar": 8
+    },
+    "closet.txt": {
+      "take_from_closet": 13,
+      "left_in_closet": 11
+    }
+  },
+  "grading": [
+    "Require both exact paths at the project root and readable plain text in each.",
+    "Require one line per listed room giving its name and the correct additional apron count. Exclude Maple and Pine. Either order is fine.",
+    "Require both closet counts in closet.txt with wording that makes clear which is taken and which remains.",
+    "Accept equivalent wording, numbers in words, capitalization of room names, headings and punctuation. Reject contradictory information."
+  ],
+  "calculation": {
+    "required_by_room": {
+      "Birch": 14,
+      "Maple": 10,
+      "Cedar": 17,
+      "Pine": 13
+    },
+    "surplus_that_stays_in_place": {
+      "Pine": 3
+    },
+    "closet_start": 24
+  }
+}

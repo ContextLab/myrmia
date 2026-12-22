@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Apron lists](allocation/fourth-queued-results/README.md) also failed. Correct contents appeared in 14 writer replies. The text route gave the writer no file tools. [Inspect all 15 calls](allocation/fourth-queued-results/walkthrough.html).
+
 [Print shop delivery](allocation/third-queued-results/README.md) failed before grouped verification. Intake missed a named note. The single-file checker spent 13 calls repeating invalid commands. [Inspect all 16 calls](allocation/third-queued-results/walkthrough.html).
 
 [Continuation limits](allocation/continuation.md) can now be previewed from Python, the CLI and the board. A renewal replaces unused calls. See the [example](../docs/python.md#preview-a-continuation). Typed permission decisions remain open. The [opt-in local verification plan](allocation/ollama-file-review.md) follows the two controlled comparisons below.

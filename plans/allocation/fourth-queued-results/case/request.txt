@@ -1,0 +1,11 @@
+We’re setting up four rooms for Saturday’s printmaking classes. Each room needs one apron per participant plus two more for helpers. Leave all the aprons already in each room there, even if there are extras. We have 24 clean aprons in the supply closet to cover any shortages.
+
+Please save two plain text files at the top level of the project. In pull.txt, give the setup crew one line per room that needs more aprons, with the room name and how many aprons to bring from the closet. Skip rooms that have enough. In closet.txt, tell me how many aprons to take from the closet in total and how many will be left in the closet afterward. Label both numbers.
+
+Here’s the full list from input.csv.
+
+room,participants,aprons_in_room
+Birch,12,9
+Maple,8,10
+Cedar,15,9
+Pine,11,16
