@@ -2,6 +2,8 @@
 
 ## Current decision
 
+[Qwen file selection](name-results/README.md) matched 92/94 public requests with a schema requested and 91/94 through instructions alone. The production reader matched 51/94. [All 188 calls](name-results/walkthrough.html) are available offline. Only the schema condition advances to the [independent check](name-holdout.md). No filenames were assigned in production by this study. Delivery and restart remain open.
+
 [Willow Street](independent-access-results/README.md) ended with an incorrect Direct answer and a Myrmia startup failure. [Inspect both previews and five live calls](independent-access-results/walkthrough.html). The ordinary guide is restored. The separate socket check passed. Keep this trial closed.
 
 [Filename reconciliation](reconciliation/README.md) improved public intake from 41 to 44 exact lists out of 70. Both builds got 10 of 24 independent requests right. Both assigned filenames on five requests that authorized no new file. Keep the experiment disabled. The interrupted-assignment fix is active.

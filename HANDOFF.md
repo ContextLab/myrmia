@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Qwen file selection](plans/allocation/name-results/README.md) matched 92/94 public requests with a schema requested and 91/94 through instructions alone. The production reader matched 51/94. [All 188 calls](plans/allocation/name-results/walkthrough.html) are available offline. Only the schema condition advances to the [independent check](plans/allocation/name-holdout.md). No filenames were assigned in production by this study. Delivery and restart remain open.
+
 [Willow Street](plans/allocation/independent-access-results/README.md) is closed. Direct missed the correction. The live Myrmia path stopped before startup. [Eight observed steps](plans/allocation/independent-access-results/walkthrough.html) separate both previews from five live calls and the bind failure. A disposable socket verified the new handoff wait. Keep the guide disabled and the paper pilot closed. Continue Stage 1C with [missing and unrequested destinations](plans/allocation/reconciliation/README.md) and [independent delivery](plans/allocation/recovery.md).
 
 [Controller cleanup](plans/allocation/drive-cleanup.md) fixes the immediate revision race on the lower-level local wait. The original reader regression failed twice in twelve repetitions before the change and passed 32 after it. A cleanup timeout leaves a completed publication intact.
