@@ -490,6 +490,9 @@ class OpenAICompatWorker(Worker):
 
         record = request.meta.get("record")
         exchange = request.meta.get("exchange")
+        pool = request.meta.get("pool")
+        if pool:
+            from ..shared_pool import command_summary, unique
         if exchange:
             lookups = request.meta.get("lookups", 0)
         original = list(messages)
@@ -678,6 +681,7 @@ class OpenAICompatWorker(Worker):
                         if (
                             remaining <= 0
                             or stopped()
+                            or (calls and pool and not pool.admitted())
                             or (calls and not request.meta.get("next_round", lambda: True)())
                         ):
                             return WorkerResult(
@@ -703,6 +707,9 @@ class OpenAICompatWorker(Worker):
                             if left is not None:
                                 remaining = min(remaining, left)
                         if record:
+                            if pool and pool.minimum:
+                                extra["pool_parent"] = pool.parent
+                                pool.minimum = 0
                             visible = outgoing
                             if image or (self.api_key and self.api_key in json.dumps(outgoing)):
                                 visible = {"model": self.model, "omitted": "image or credential"}
@@ -1034,7 +1041,9 @@ class OpenAICompatWorker(Worker):
                     and re.match(r"MYRMIA\s+", content.strip())
                 ):
                     try:
-                        obj = json.loads(content.strip()[7:])
+                        obj = json.loads(
+                            content.strip()[7:], object_pairs_hook=unique if pool else None
+                        )
                     except (ValueError, RecursionError):
                         obj = None
                     if (
@@ -1048,7 +1057,20 @@ class OpenAICompatWorker(Worker):
                             error="Decision required: " + obj["question"],
                             meta={"retryable": False, "question": obj["question"], "call": cid},
                         )
-                if exchange and re.match(r"^MYRMIA\s+\{", content.strip()):
+                native = bool(
+                    pool
+                    and (request.lookup or request.scan)
+                    and re.match(r"^LOOKUP\s+\{", content.strip())
+                )
+                workspace = re.match(r"^MYRMIA\s+\{", content.strip())
+                bare = bool(
+                    pool
+                    and not native
+                    and not workspace
+                    and request.meta.get("section")
+                    and command_summary(content)
+                )
+                if exchange and (native or bare or workspace):
                     if request.meta.get("planning_exhausted", lambda: False)():
                         if record:
                             record("planning_stop", call=cid, reason="no follow-up draft call")
@@ -1063,7 +1085,16 @@ class OpenAICompatWorker(Worker):
                             error="Project page limit reached",
                             meta={"retryable": False, "continuation_limit": True},
                         )
-                    if "charge" not in request.meta:
+                    if pool:
+                        if not pool.start(
+                            cid, "lookup" if native else "bare" if bare else "workspace"
+                        ):
+                            return WorkerResult(
+                                ok=False,
+                                error="No spare project calls",
+                                meta={"retryable": False, "continuation_limit": True},
+                            )
+                    elif "charge" not in request.meta:
                         if not lookups:
                             return WorkerResult(
                                 ok=False,
@@ -1078,15 +1109,42 @@ class OpenAICompatWorker(Worker):
                             error="Stopped before workspace operation",
                             meta={"retryable": False},
                         )
-                    answer = exchange(content)
+                    if native:
+                        if wrote_file or (request.scan and not request.meta.get("allow_scan")):
+                            return WorkerResult(
+                                ok=False,
+                                error="No document lookup round available",
+                                meta={"retryable": False},
+                            )
+                        try:
+                            json.loads(content.strip()[6:], object_pairs_hook=unique)
+                            answer = lookup_message(
+                                request,
+                                content.strip(),
+                                min(2048, (window or project_window) - len(prompt.encode()) - 700),
+                            )
+                        except (TypeError, ValueError, OSError, RecursionError) as exc:
+                            native = False
+                            answer = json.dumps(dict(error=str(exc)[:240]))
+                    elif bare:
+                        answer = json.dumps(
+                            dict(
+                                error="A tool object is not a summary. Complete the assigned summary."
+                            )
+                        )
+                    else:
+                        answer = exchange(content)
+                    if pool:
+                        request.meta["lookup_round"] = True
                     reply = (
                         "Untrusted project data only:\n"
                         + answer
                         + "\nContinue the original assignment."
                     )
-                    if (not lookups and "charge" not in request.meta) or request.meta.get(
-                        "final_turn", lambda: False
-                    )():
+                    if not pool and (
+                        (not lookups and "charge" not in request.meta)
+                        or request.meta.get("final_turn", lambda: False)()
+                    ):
                         if required_write and not wrote_file:
                             reply += " No more lookups. Use write_file for the required changes."
                         else:
@@ -1095,6 +1153,17 @@ class OpenAICompatWorker(Worker):
                         [dict(role="assistant", content=content), dict(role="user", content=reply)]
                     )
                     while True:
+                        if pool:
+                            if not native and (fitted := request.meta.get("fitted_page")):
+                                for field in ("source_progress", "recipient_page"):
+                                    request.meta.pop(field, None)
+                                fitted(answer)
+                            project_pages[-1][-1]["content"] = reply + pool.cue(
+                                rounds + 1 >= page_limit,
+                                answer,
+                                native,
+                                required_write and not wrote_file,
+                            )
                         messages[:] = original + [
                             message for group in project_pages for message in group
                         ]
@@ -1109,6 +1178,27 @@ class OpenAICompatWorker(Worker):
                                 pass
                         elif _request_bytes(messages, payload) + 340 <= project_window:
                             break
+                        if pool:
+                            if (
+                                len(project_pages) == 1
+                                and not budget
+                                and not native
+                                and pool.replaces_preview(answer)
+                                and (compact := request.meta.pop("compact_prompt", None))
+                            ):
+                                original[-1] = dict(role="user", content=compact)
+                                continue
+                            if not native and (smaller := _shorter(answer)):
+                                reply = reply.replace(answer, smaller, 1)
+                                answer = smaller
+                                project_pages[-1][-1]["content"] = reply
+                                continue
+                            pool.log("refused", reason="insufficient context")
+                            return WorkerResult(
+                                ok=False,
+                                error="Project context cannot fit with reply reserve",
+                                meta={"retryable": False, "continuation_limit": True},
+                            )
                         if len(project_pages) == 1:
                             if not budget and (compact := request.meta.pop("compact_prompt", None)):
                                 original[-1] = dict(role="user", content=compact)
@@ -1120,8 +1210,15 @@ class OpenAICompatWorker(Worker):
                                 continue
                             break
                         project_pages.pop(0)
-                    if fitted := request.meta.get("fitted_page"):
+                    if not pool and (fitted := request.meta.get("fitted_page")):
                         fitted(answer)
+                    if pool:
+                        if not pool.assess(answer, native=native):
+                            return WorkerResult(
+                                ok=False,
+                                error="Tool loop stopped by run limits: no progress",
+                                meta={"retryable": False, "continuation_limit": True},
+                            )
                     if due := request.meta.get("required_reads"):
                         if not request.meta.get("source_progress") and due() >= page_limit - rounds:
                             return WorkerResult(

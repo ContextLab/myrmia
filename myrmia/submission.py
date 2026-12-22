@@ -9,7 +9,7 @@ import shutil
 import uuid
 
 from .balances import TERMINAL
-from . import project, allocation, source_views, review_history, answer_checks
+from . import project, allocation, source_views, review_history, answer_checks, shared_pool
 
 current = ContextVar("submission", default=None)
 
@@ -607,6 +607,15 @@ class Submission:
                     else ("match" if reported == worker["model"] else "different")
                 )
             self.event(event, role=role, **data)
+            if event == "receive" and (pool := req.meta.get("pool")):
+                pool.publish(
+                    data["call"],
+                    (
+                        data["identity"] == "match"
+                        or (data["identity"] == "missing" and not req.meta.get("sole_model"))
+                    )
+                    and data.get("finish") == "stop",
+                )
 
         req.meta["record"] = record
         req.meta["admission"] = self.admission
@@ -739,7 +748,7 @@ class Submission:
             req.meta["charge"] = self.charge
             req.meta["final_turn"] = self.last_planning_turn
             req.meta["next_round"] = self.can_plan
-            if self.planning_margin:
+            if self.planning_margin or self.request["options"].get("shared_pool"):
                 req.meta["planning_exhausted"] = lambda: not self.can_plan()
             req.meta["remaining"] = self.remaining
         if (
@@ -840,6 +849,14 @@ class Submission:
             raise ValueError("Active window is smaller than the paged document budget")
         req.meta["project_window"] = size
         req.meta["max_tool_rounds"] = 16
+        pool = None
+        if options.get("shared_pool") and worker["kind"] == "openai":
+            pool = shared_pool.Pool(self, role, req.meta, planning)
+            req.meta["pool"] = pool
+            if not planning:
+                spare = self.store.document_spare_calls(rid, tid)
+                req.meta["lookups"] = 15 if spare is None else min(15, spare)
+            pool.log("enabled")
         self.event("context", role=role, window=size, files=len(self.files))
         # Keep the authorized brief and fit a source index before including samples.
         # Document tasks already have their own hierarchical excerpts.
@@ -1125,6 +1142,13 @@ class Submission:
                     )
                     break
             context += "\nNo spare calls. Answer now or report missing evidence."
+        if pool and context.strip() and not (planning and self.last_planning_turn()):
+            hint = pool.hint()
+            if (
+                len((req.prompt + req.system + context + hint + feedback).encode()) + tools + 2048
+                < size
+            ):
+                context += "\n" + hint
         if context.strip():
             req.prompt += "\n\n" + context
         # The original goal and check remain authoritative. Suggestions
@@ -1192,7 +1216,7 @@ class Submission:
 
         def exchange(content):
             try:
-                obj = json.loads(content.strip()[7:])
+                obj = (shared_pool.parse if pool else json.loads)(content.strip()[7:])
                 fingerprint = json.dumps(obj, sort_keys=True)
                 if fingerprint in previous:
                     raise ValueError(
@@ -1200,7 +1224,9 @@ class Submission:
                     )
                 if isinstance(obj, dict) and "notes" not in obj:
                     previous.add(fingerprint)
-                if isinstance(obj, dict) and "note" in obj and not planning:
+                if pool and "note" in obj:
+                    answer = pool.note(obj, selected_files)
+                elif isinstance(obj, dict) and "note" in obj and not planning:
                     with self.store.atomic():
                         if not current_inputs():
                             raise ValueError("Assignment changed before the note could be shared")
@@ -1293,6 +1319,14 @@ class Submission:
 
 def prepare(req, store, attempt, worker):
     session = load(store, attempt["run_id"])
+    if (
+        worker["kind"] == "openai"
+        and (req.lookup or req.scan)
+        and not (session and session.request["options"].get("shared_pool"))
+    ):
+        req.meta["lookups"] = store.offer_lookups(
+            attempt["id"], attempt["run_id"], 1 if req.meta.get("section") else 3
+        )
     if session:
         session.attach(
             req,

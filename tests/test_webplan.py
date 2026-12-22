@@ -18,6 +18,15 @@ PLAN = json.dumps(dict(functions=[PART], checks="Click Go and check meters."))
 
 class WebPlanTests(unittest.TestCase):
     def test_planner_notes_leave_page_budget(self):
+        self.check_page_budget(False)
+
+    def test_pooled_page_budget(self):
+        self.check_page_budget(True)
+
+    def test_pooled_page_budget_tight_context(self):
+        self.check_page_budget(True, tight=True)
+
+    def check_page_budget(self, pooled, tight=False):
         from myrmia import browser
 
         def check(source, criterion, ask, *args, **kw):
@@ -31,14 +40,32 @@ class WebPlanTests(unittest.TestCase):
             self.model.side_effect = [
                 reply(f'MYRMIA {{"note":"note {i}"}}') for i in range(limit - 3)
             ] + [reply(PAGE), reply("actions"), reply("PASS")]
-            with patch("myrmia.documents._get_json", return_value={}):
-                run = self.client.submit_prompt(BRIEF, worker=self.worker, max_calls=12)
+            server = (
+                {}
+                if not pooled or tight
+                else dict(models=[dict(name="local", model="local", context_length=32768)])
+            )
+            with patch("myrmia.documents._get_json", return_value=server):
+                run = self.client.submit_prompt(
+                    BRIEF, worker=self.worker, max_calls=12, shared_pool=pooled
+                )
                 if limit == 4:
                     run.halt()
                     run.resume(max_calls=limit, deadline=60)
                 run.wait(6)
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
             self.assertEqual(self.model.call_count, limit)
+            if tight and limit == 12:
+                # Full history hits the fallback window before the call ceiling.
+                trace = run.submission_trace()
+                self.assertTrue(
+                    any(
+                        e["kind"] == "pool" and e["data"].get("reason") == "insufficient context"
+                        for e in trace["events"]
+                    )
+                )
+                self.assertTrue(any(e["type"] == "plan_fallback" for e in trace["run_events"]))
+                continue
             self.assertEqual(
                 sum(
                     e["kind"] == "send" and e["data"]["role"]["kind"] == "plan"

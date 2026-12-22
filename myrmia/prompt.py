@@ -164,7 +164,10 @@ def _complete(
     queue_only=False,
     preserve_recheck=False,
     protect_tree_recheck=False,
+    shared_pool=False,
 ):
+    if type(shared_pool) is not bool:
+        raise ValueError("Use a boolean shared_pool setting")
     if type(protect_tree_recheck) is not bool:
         raise ValueError("Use a boolean protect_tree_recheck setting")
     if type(preserve_recheck) is not bool:
@@ -349,7 +352,7 @@ def _complete(
             readers=readers,
         ):
             plan = False
-    if protect_tree_recheck and tree_planning.configure(
+    if (shared_pool or protect_tree_recheck) and tree_planning.configure(
         session,
         selected,
         planning=plan,
@@ -557,6 +560,7 @@ def ask(
     plan: bool = True,
     preserve_recheck: bool = False,
     protect_tree_recheck: bool = False,
+    shared_pool: bool = False,
     router: Router | None = None,
     page_data: dict[str, object] | None = None,
 ) -> str:
@@ -581,6 +585,7 @@ def ask(
             plan=plan,
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
+            shared_pool=shared_pool,
             router=router,
             page_data=page_data,
         )

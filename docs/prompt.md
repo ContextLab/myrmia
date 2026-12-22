@@ -158,6 +158,16 @@ Try this only on ordinary text attachments with a measured document hierarchy, a
 Inspect `tree_planning` for eligibility, the preview minimum and draft limit. When the setting applies, `tree_handoff` records actual remaining and required calls. A changed document tree may leave fewer than two spare. The margin applies only during planning. Readers can use it, and it does not guarantee enough time for a second answer and review. An incorrect approval may leave both calls unused.
 
 
+### Share optional calls across agents
+
+Pass `shared_pool=True` to Python `Client.ask` or `Client.submit_prompt` to try on-demand allocation. It is off by default. On linked OpenAI-compatible prompts it includes the planning protection above when eligible. Even when planning is skipped or the output type is uncertain, readers, merges, writers, child tasks and reviewers can draw from the same run for permitted workspace or document lookups. This does not change file access or enable new tools. Other entry points and adapters keep their usual rules.
+
+For example, if eleven calls remain and eight are required, a reader can use two of the three spare calls. That leaves only one spare, too few for a repair and a fresh review. The harness warns about this tradeoff and asks the model to finish on the last call. The displayed balance can change while waiting. The actual send must fit the current call and cost limits, clock and context. It cannot take a call committed to another task. The usual tool loop limit applies even with unlimited calls.
+
+Repeated results, unsuccessful searches and malformed requests can receive one correction per attempt if at least two spare calls remain. A further miss stops that attempt. The model can still ignore a finish instruction. A shared note becomes visible only after the follow-up returns normally with current inputs and no model identity conflict. Sole-model runs also require a reported match.
+
+In a trace, `pool` events show the available estimate and decisions. A proposal can still be refused. Follow `pool_parent` on a `send` back to the call requesting it and check the transport receipts for actual spending. Read `workspace` for the operation and the next payload for the page the model actually saw.
+
 ## How the budget works
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.

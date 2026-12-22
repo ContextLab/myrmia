@@ -990,12 +990,6 @@ class Controller:
 
         attempt = self.store.get_attempt(attempt_id)
         try:
-            if attempt and worker_row["kind"] == "openai" and (req.lookup or req.scan):
-                req.meta["lookups"] = self.store.offer_lookups(
-                    attempt_id,
-                    attempt["run_id"],
-                    1 if req.meta.get("section") else 3,
-                )
             if attempt:
                 submission.prepare(req, self.store, attempt, worker_row)
             worker = worker_from_row(worker_row, self.scripted_responders)
@@ -1028,7 +1022,9 @@ class Controller:
             req.meta["next_round"] = lambda: self.store.next_round(
                 attempt_id,
                 worker_row["est_cost_per_call"],
-                lookup=bool(req.lookup or req.scan) and req.meta.get("lookup_round", False),
+                lookup=bool(req.lookup or req.scan)
+                and not req.meta.get("pool")
+                and req.meta.get("lookup_round", False),
                 discovery=req.meta.get("source_progress"),
                 review=req.meta.get("review_round"),
             )

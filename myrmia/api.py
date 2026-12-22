@@ -522,6 +522,7 @@ class Client:
         plan: bool = True,
         preserve_recheck: bool = False,
         protect_tree_recheck: bool = False,
+        shared_pool: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> str:
@@ -564,6 +565,7 @@ class Client:
             plan=plan,
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
+            shared_pool=shared_pool,
             router=router,
             page_data=page_data,
         )
@@ -585,6 +587,7 @@ class Client:
         plan: bool = True,
         preserve_recheck: bool = False,
         protect_tree_recheck: bool = False,
+        shared_pool: bool = False,
         router: Router | None = None,
         page_data: dict[str, object] | None = None,
     ) -> Run:
@@ -613,6 +616,7 @@ class Client:
             plan=plan,
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
+            shared_pool=shared_pool,
             router=router,
             page_data=page_data,
         )

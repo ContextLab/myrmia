@@ -1713,10 +1713,13 @@ with Client(sys.argv[1]) as client:
         raw = "data " * 172 + "MARKER"
         (folder / "src").write_text(raw)
         self.get.return_value["default_generation_settings"]["n_ctx"] = 4096
-        for command, expected in [
-            ('{"read":0,"offset":0}', True),
-            ('{"read":0,"offset":858}', False),
-            ('{"list":0}', False),
+        for command, expected, pooled in [
+            ('{"read":0,"offset":0}', True, False),
+            ('{"read":0,"offset":0}', True, True),
+            ('{"read":0,"offset":858}', False, False),
+            ('{"list":0}', False, False),
+            ('{"read":0,"offset":858}', False, True),
+            ('{"list":0}', False, True),
         ]:
             with self.subTest(command=command):
                 self.post.side_effect = [reply(t) for t in (raw * 2, "MYRMIA " + command, "PASS")]
@@ -1726,6 +1729,7 @@ with Client(sys.argv[1]) as client:
                     project=folder,
                     plan=False,
                     max_calls=5,
+                    shared_pool=pooled,
                 ).wait(4)
                 self.assertEqual(bool(run.artifacts()), expected, run.snapshot()["run"])
 
@@ -2295,7 +2299,7 @@ with Client(sys.argv[1]) as client:
         folder = self.root.parent / "values"
         folder.mkdir()
         (folder / "values.txt").write_text("x" + "".join("x" * 2999 + letter for letter in "ABCD"))
-        for required in (False, True):
+        for required, pooled in ((False, False), (True, False), (False, True), (True, True)):
             self.post.reset_mock()
             goal = "Which four letters are hidden in values.txt?"
             turns = []
@@ -2306,10 +2310,25 @@ with Client(sys.argv[1]) as client:
             turns += ["ABCD", "PASS"]
             self.post.side_effect = [reply(t) for t in turns]
             run = self.client.submit_prompt(
-                goal, worker=self.worker, project=folder, plan=False, max_calls=len(turns)
+                goal,
+                worker=self.worker,
+                project=folder,
+                plan=False,
+                max_calls=len(turns),
+                shared_pool=pooled,
             ).wait(5)
             self.assertEqual(run.status, "completed", run.snapshot()["run"])
             self.assertEqual(self.post.call_count, len(turns))
+            if pooled and required:
+                messages = [
+                    e["data"]["payload"]["messages"][-1]["content"]
+                    for e in run.submission_trace()["events"]
+                    if e["kind"] == "send"
+                ]
+                for message in messages[1:5]:
+                    self.assertIn("outstanding required evidence", message)
+                    self.assertNotIn("Final call", message)
+                self.assertIn("Final call", messages[5])
 
     def test_write_at_page_limit(self):
         from myrmia import Job

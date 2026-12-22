@@ -542,6 +542,12 @@ def visible_notes(session, selected):
     return notes
 
 
+def valid_note(note):
+    if not isinstance(note, str) or not note.strip() or len(note.encode()) > 768:
+        raise ValueError("Use 1 to 768 bytes per note")
+    return note
+
+
 def command(session, role, obj, selected):
     if not isinstance(obj, dict):
         raise ValueError("Expected one project operation")
@@ -587,9 +593,7 @@ def command(session, role, obj, selected):
                 return dict(id=i, found=False)
         return dict(id=i, path=entry["path"], **meta, **page(raw, start))
     if "note" in obj:
-        note = obj["note"]
-        if not isinstance(note, str) or not note.strip() or len(note.encode()) > 768:
-            raise ValueError("Use 1 to 768 bytes per note")
+        note = valid_note(obj["note"])
         session.event("note", author=role, note=note, scope=sorted(selected) if selected else None)
         return dict(shared=True)
     if "notes" in obj:
