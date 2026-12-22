@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [bakery trial](plans/allocation/queued-trial-results/README.md) delivered neither CSV. Both saved candidates were correct. The reviewer counted superseded orders and the parser misread its rejection. The [walkthrough](plans/allocation/queued-trial-results/walkthrough.html) preserves all four calls. Stage 1 remains open.
+
 [Queued delivery](plans/queued-delivery.md) now accepts explicit lists of new text files with a native chat worker. Offline controls cover grouped writes, checks, interruption and reopening. The [live trial](plans/allocation/queued-trial.md) measures one fresh request under ordinary limits. Keep its first outcome and check the contents independently.
 
 The [first autonomous access attempt](plans/allocation/autonomous-access-results/README.md) stopped when Direct Llama 3.2 3B repeated the tool instructions and hit its output limit. Zero operations ran. Myrmia did not start and the paper comparison remains closed.

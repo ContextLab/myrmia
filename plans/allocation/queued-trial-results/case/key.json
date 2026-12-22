@@ -1,0 +1,15 @@
+{
+  "grading": "Pass only if every test passes. Compare parsed CSV rows as ordered lists of strings, including the header. Accept equivalent CSV quoting and line endings, an optional UTF-8 BOM and an optional final newline. Ignore unrelated extra files.",
+  "tests": [
+    {"test": "Both named deliverables exist as readable UTF-8 CSV files at the project root. The original orders.csv is unchanged."},
+    {"test": "Exact bake rows", "file": "bake.csv", "rows": [["item","units"],["Baguette","7"],["Croissant","3"]]},
+    {"test": "Exact pickup rows", "file": "pickup.csv", "rows": [["time","id","name"],["08:00","021","Ada"],["08:30","002","Mei"],["08:30","008","Mei"],["09:00","016","Lee, Jo"]]}
+  ],
+  "false_substitutes": [
+    "A chat answer or a script that leaves either output missing.",
+    "Adding earlier versions of order 008 or including the pending order 012.",
+    "Filtering before replacing orders, leaving cancelled 003 or transferred 005, or missing incoming 021.",
+    "Adding a zero-unit Scone row or a grand total row.",
+    "Merging Mei's orders, reversing equal-time IDs, dropping leading zeros, or splitting Lee, Jo into two fields."
+  ]
+}
