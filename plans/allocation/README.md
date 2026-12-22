@@ -1,6 +1,6 @@
 # Did Myrmia finish more work?
 
-[Single-file integration](single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. Next, use the [fresh delivery comparison](single-return/README.md) to check actual publication and restart. Stage 1C remains open.
+[First-use delivery](single-return/results.md) finished with 0/4 requested files and 2/2 recovered missing-input stops per setting. No medium review started. [Step through the 25 real calls](single-return/walkthrough.html) from request to effects, feedback, publication and grading. [Single-file integration](single-integration.md) remains opt-in. Investigate missed filename recognition and the notice failures on fresh inputs. Keep the original attempts closed.
 
 [Single-file reasoning](single-effort/results.md) qualified the original prompt at medium for integration testing. It approved 10/12 correct drafts and rejected all 12 faulty drafts in a matched diagnostic. [Inspect 96 Qwen reviews](single-effort/walkthrough.html). Only the review calls were live. Qualification depends on one ambiguous correction. Stage 1C delivery remains open.
 

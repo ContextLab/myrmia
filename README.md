@@ -26,7 +26,10 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 
 [Choose a default model](https://myrmia.readthedocs.io/en/latest/workers.html#how-myrmia-chooses-a-worker), [connect a chat client](https://myrmia.readthedocs.io/en/latest/prompt.html#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://myrmia.readthedocs.io/en/latest/gallery.html).
 
-To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download the [offline Qwen walkthrough](plans/allocation/paired-return/walkthrough.html) and open it in a browser.
+To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download an offline replay and open it in your browser.
+
+* [Trace a lunch recommendation](plans/allocation/single-return/walkthrough.html) by choosing **Lunch recommendation → Maintainer · default**. Follow the exact prompt, rejected write, feedback and downloaded file. [See how the 12 attempts scored](plans/allocation/single-return/results.md).
+* [Follow two child nodes](plans/allocation/paired-return/walkthrough.html) by choosing **Volunteer notes → Ordinary · Fresh**. Compare their messages and shared notes.
 
 ## Try the board
 
