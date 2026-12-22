@@ -107,7 +107,7 @@ def registration():
     )
 
 
-def check(raw_bytes, body):
+def check(raw_bytes, body, *, verifier=False):
     """A length stop can be measured but never supplies a decision."""
     raw = intent.envelope(raw_bytes)
     [choice] = raw["choices"]
@@ -119,19 +119,20 @@ def check(raw_bytes, body):
         raw["model"] == trial.MODEL
         and msg["role"] == "assistant"
         and isinstance(text, str)
-        and text.strip()
+        and (verifier or text.strip())
         and finish in ("stop", "length"),
         "Unexpected reply",
     )
     require(
         all(type(usage[k]) is int for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
         and 0 < usage["completion_tokens"] <= body["max_tokens"]
-        and 0 < usage["prompt_tokens"]
+        and 0 < usage["prompt_tokens"] <= 262144 - body["max_tokens"]
         and usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"],
         "Invalid usage",
     )
     if finish == "stop":
-        service.public_result(raw, body)
+        if text.strip():
+            service.public_result(raw, body)
     else:
         require(
             usage["completion_tokens"] == body["max_tokens"], "Incomplete generation accounting"
@@ -144,6 +145,9 @@ def check(raw_bytes, body):
     visible = re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), text).replace(r"\/", "/")
     require(not ollama_review.MARKER.search(visible), "Unexpected reasoning")
     feature = r"(?:schema|structured[ _-]outputs?|response[ _-]format|reasoning|thinking)"
+    if verifier:
+        # A correction may legitimately describe the draft's reasoning as invalid.
+        feature = r"(?:schema|structured[ _-]outputs?|response[ _-]format|reasoning[ _-]effort|thinking[ _-]mode)"
     error = r"(?:unknown|unrecognized|unsupported|unavailable|invalid|not (?:support|allow|available|implemented|recogniz)|(?:doesn|isn|can)['’]t (?:support|allow)|cannot (?:support|use))"
     require(
         not re.search(
@@ -214,8 +218,36 @@ def ready():
     return validate_service(service.verify_service())
 
 
-def observe(out, name, body, deadline):
-    before = ready()
+def snapshot(out, phase, verifier, *, initial=False):
+    if not verifier:
+        return service.verify_service() if initial else ready()
+    info = None
+    try:
+        info = trial.service()
+        require(
+            info["installed"]["digest"] == trial.DIGEST
+            and info["version"] == {"version": "0.40.25"},
+            "Service changed",
+        )
+        if initial and idle(info):
+            return info
+        return validate_service(info)
+    except BaseException:
+        trial.save(out / "failed-service.json", dict(phase=phase, when=time.time(), service=info))
+        raise
+
+
+def frozen_input(out, record):
+    require(
+        (out / "freeze.json").read_bytes()
+        == json.dumps(record, ensure_ascii=False, indent=2).encode(),
+        "Freeze mismatch",
+    )
+    return record
+
+
+def observe(out, name, body, deadline, *, verifier=False):
+    before = snapshot(out, name + " before", verifier)
     encoded = service.encoded(body)
     with (out / (name + ".request")).open("xb") as f:
         f.write(encoded)
@@ -224,13 +256,17 @@ def observe(out, name, body, deadline):
     trial.save(
         out / (name + "-intent.json"), dict(when=time.time(), service=before, remaining=cutoff - at)
     )
-    with limit(cutoff):
-        r = service.request(body, out, name, cutoff - time.monotonic())
-    elapsed = time.monotonic() - at
+    try:
+        with limit(cutoff):
+            r = service.request(body, out, name, cutoff - time.monotonic())
+    finally:
+        elapsed = time.monotonic() - at
+        if verifier:
+            trial.save(out / (name + "-duration.json"), dict(elapsed=elapsed))
     raw = (out / (name + ".raw")).read_bytes()
-    result = check(raw, body)
+    result = check(raw, body, verifier=verifier)
     require(r == json.loads(raw) and service.encoded(body) == encoded, "Changed exchange")
-    after = ready()
+    after = snapshot(out, name + " after", verifier)
     trial.save(
         out / (name + ".json"),
         dict(
@@ -244,7 +280,7 @@ def observe(out, name, body, deadline):
     )
 
 
-def run(out, *, register=None):
+def run(out, *, register=None, verifier=False):
     register = register or registration
     start = time.monotonic()
     deadline = start + 1800
@@ -253,19 +289,18 @@ def run(out, *, register=None):
     with (out / "attempt").open("x"):
         try:
             with limit(deadline):
-                record = register()
-                require(json.loads((out / "freeze.json").read_bytes()) == record, "Freeze mismatch")
-                info = service.verify_service()
+                record = frozen_input(out, register())
+                info = snapshot(out, "preflight", verifier, initial=True)
                 trial.save(out / "before.json", info)
                 if idle(info):
                     preload(out, deadline)
-                trial.save(out / "ready.json", ready())
+                trial.save(out / "ready.json", snapshot(out, "ready", verifier))
                 for name in record["order"]:
-                    observe(out, name, record["calls"][name], deadline)
+                    observe(out, name, record["calls"][name], deadline, verifier=verifier)
                     finished.append(name)
                     print(name, round(time.monotonic() - start, 2), flush=True)
                 name = "postflight"
-                trial.save(out / "after.json", ready())
+                trial.save(out / "after.json", snapshot(out, "postflight", verifier))
                 require(register() == record, "Changed registration")
                 seal = trial.files(out)
             trial.save(
@@ -285,7 +320,7 @@ def run(out, *, register=None):
             raise
 
 
-def verified(out, *, register=None):
+def verified(out, *, register=None, verifier=False):
     """Require the complete frozen batch, including postflight, before any verdict."""
     require(
         not (out / "stop.json").exists() and (out / "complete.json").is_file(),
@@ -296,11 +331,9 @@ def verified(out, *, register=None):
         done["files"] == {k: v for k, v in trial.files(out).items() if k != "complete.json"},
         "Capture changed",
     )
-    frozen = load(out / "freeze.json")
+    frozen = frozen_input(out, (register or registration)())
     require(
-        frozen == (register or registration)()
-        and done["finished"] == frozen["order"]
-        and 0 < done["elapsed"] <= 1800,
+        done["finished"] == frozen["order"] and 0 < done["elapsed"] <= 1800,
         "Batch did not reconcile",
     )
     before = load(out / "before.json")
@@ -346,7 +379,12 @@ def verified(out, *, register=None):
             and 0 < record["elapsed"] <= intent_record["remaining"] <= 30,
             "Invalid exchange",
         )
-        reply = check(raw, body)
+        if verifier:
+            require(
+                load(out / (name + "-duration.json")) == dict(elapsed=record["elapsed"]),
+                "Duration changed",
+            )
+        reply = check(raw, body, verifier=verifier)
         require(reply.items() <= record.items(), "Reply mismatch")
         replies[name] = reply
     return frozen, replies

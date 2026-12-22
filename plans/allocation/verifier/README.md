@@ -41,3 +41,25 @@ Use effective approvals and parsed actionable failures only for the gate. An alt
 Before inference, review this plan and keys to clean, implement the comparison, then review code, controls and the frozen inputs to clean. Exercise truncation, duplicate fields, reordered or missing evidence, invented quotes, commands, unreadable receipts, altered budgets, accounting and no-send failures. Publish a local click-through with requests, actual model messages, raw visible receipts, verdicts, optional interpretation and replay. Label the scripted exchanges and caller selection separately from the 84 real verifier sends. Verify it against the captures and have independent reviewers check the result.
 
 Return to actual unassisted delivery after this comparison. A qualifying protocol needs a separately reviewed integration and fresh evaluation including wrong candidates, tool access, restart and the same full budget. If neither qualifies, separate explicit file routing from content checks and prioritize a reproducible ordinary delivery and a recorded failure. Do not run another wording search on these tasks. Retain the planned Stage 1C before-and-after walkthroughs and first-use checkpoint. No change to the shared pool, protected evaluations, published benchmark commitments or later practical stages.
+
+## Reproduction
+
+Use Python 3.12 from the clean study revision at the repository root. Leave assertions on. Start with the offline tests. The freeze command builds all requests with simulated transport, creates a new private directory and records the revision and interpreter. Only run contacts the pinned Ollama service. Reserve that service for the study. A completed run can be verified and graded offline at the same revision. Keep grade sheets and terminal logs outside the capture directory.
+
+```sh
+python3.12 -m unittest tests.test_verifier_trial tests.test_name_roles tests.test_name_holdout
+mkdir -p .benchmarks
+out=.benchmarks/first-review
+python3.12 -m benchmarks.verifier_trial freeze "$out"
+python3.12 -m benchmarks.verifier_trial run "$out"
+python3.12 -m benchmarks.verifier_trial verify "$out"
+python3.12 -m benchmarks.verifier_trial ballots "$out" > .benchmarks/checks.json
+```
+
+Give each independent grader only the resulting packet and the correction criterion. Each returns a JSON object mapping every item ID to a boolean. Save the two sheets separately and run the following command.
+
+```sh
+python3.12 -m benchmarks.verifier_trial grade "$out" .benchmarks/first.json .benchmarks/second.json
+```
+
+The capture retains failed service observations locally when available. A missing service can leave just a phase and error category. A syntactic file or scratch request records a request only. The diagnostic never executes it and cannot establish whether the address exists. The live server may honor or ignore a requested response format.
