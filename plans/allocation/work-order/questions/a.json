@@ -1,0 +1,76 @@
+[
+  {
+    "id": "a01",
+    "goal": "The library is lending us 40 folding chairs for story night. Looking at families.csv, will we have enough if every child and grown-up gets a seat and we keep two more for the readers? Just tell me how many we're over or under in the chat.",
+    "files": {
+      "families.csv": "booking,children,adults\nHayes,3,2\nOrtiz,4,2\nRoy,2,1\nBell,3,1\nPark,2,2\nLin,4,3\nFox,2,1\nAli,3,2\n"
+    }
+  },
+  {
+    "id": "a02",
+    "goal": "Could you make a new file called \"Café Hours.txt\" for the sign on our doors? During the street fair this Saturday we're serving coffee from 8 am to noon and soup from 11 am to 2 pm. Remind people to bring a mug for 50 cents off coffee. Keep it to four short lines so I can print it big.",
+    "files": {}
+  },
+  {
+    "id": "a03",
+    "goal": "I'm handing off the seed swap. Please match the offers in seeds.csv to the table numbers in tables.txt and make a new Labels.csv with one row per offer, sorted by table number. Use the headings table, variety, donor. Then write a separate welcome.md with a short greeting and directions to the three tables by crop. Leave donor names off the welcome sign.",
+    "files": {
+      "seeds.csv": "donor,crop,variety\nJo,tomato,Sun Gold\nMike,bean,Blue Lake\nTess,squash,Delicata\nLee,bean,Scarlet Runner\n",
+      "tables.txt": "Table 1 by the entrance is for beans. Table 2 under the clock is for squash. Table 3 at the far window is for tomatoes.\n"
+    }
+  },
+  {
+    "id": "a04",
+    "goal": "Last year we put 'Get ready to rumble!' at the top of parade.md. This time it's a quiet lantern walk for families along the river, and I want something gentler. Give me three possible opening lines here, each under ten words. No files needed.",
+    "files": {}
+  },
+  {
+    "id": "a05",
+    "goal": "Our neighborhood cleanup starts at 9 and ends at 11. We have 24 volunteers, six litter grabbers and plenty of gloves. Each volunteer should get equal time with a grabber and spend the rest of the morning sorting recyclables. I was going to ask you to make shifts.csv, but scratch that. Just explain a simple rotation here that I can announce at the start.",
+    "files": {}
+  },
+  {
+    "id": "a06",
+    "goal": "Can you turn the notes in backstage.txt into a new \"Stage cues.md\" for the person running our talent show? Put the acts in performance order and give each one a checkbox with its microphone and music needs. The old file cues.md was hard to read in the dark, so please keep each cue to one line.",
+    "files": {
+      "backstage.txt": "The closing act is Ana singing with one handheld mic over track 3. The first act is the step team, track 1 and no mics. In between we have Dev and Jay doing stand-up with two handheld mics and no music, then the ribbon dancers with track 2 and no mics.\n"
+    }
+  },
+  {
+    "id": "a07",
+    "goal": "We promised the food pantry all the unopened cans from the block party. Please compare deliveries.csv with used.csv and tell me here how many cans of each item we can donate. Every can that wasn't used is still sealed. I'll fill in the pantry's donation.csv myself.",
+    "files": {
+      "deliveries.csv": "item,cans\nbeans,24\npeas,18\ncorn,12\nbeans,12\n",
+      "used.csv": "item,cans\ncorn,5\nbeans,27\npeas,18\n"
+    }
+  },
+  {
+    "id": "a08",
+    "goal": "For the repair fair I'd like two new files. First put a volunteer call in fixers.txt asking bike mechanics and people who can mend clothing to sign up at the tool library by May 3. Also make \"Visitor FAQ.md\" with three questions and answers covering when and where to come, cost, and what to bring. The fair runs May 10 from 1 to 4 pm in the East Hall courtyard. Admission and help are free. Visitors can bring one bike or one piece of clothing and should supply any replacement parts.",
+    "files": {}
+  },
+  {
+    "id": "a09",
+    "goal": "The community garden tour needs a list for the shuttle driver. From bookings.csv, count riders by pickup stop, leaving out cancellations. Save the totals as a new Shuttle.csv with columns stop and riders, in the order the bus goes through town (Mill, Pool, Depot). Don't include passenger names.",
+    "files": {
+      "bookings.csv": "name,stop,riders,status\nKelly,Depot,3,confirmed\nNoor,Mill,1,confirmed\nAri,Pool,2,cancelled\nJo,Mill,4,confirmed\nMo,Pool,3,confirmed\nPat,Depot,2,confirmed\n"
+    }
+  },
+  {
+    "id": "a10",
+    "goal": "I keep the outdoor movie poll in votes.csv. Before I set it up, what column headings would you suggest if each household can pick one film, request up to four chairs and opt in to rain alerts by email? Give me the headings and one made-up example row in your reply. I'll create the file later.",
+    "files": {}
+  },
+  {
+    "id": "a11",
+    "goal": "We're moving the chess picnic from Oak Park to the upstairs room at Maple Library because of rain. It's still on Sunday at 2 pm, boards are provided and beginners are welcome. Please write a new relocation.txt that I can paste into the club group chat. Lead with the venue change and stay under 50 words.",
+    "files": {}
+  },
+  {
+    "id": "a12",
+    "goal": "The hall manager wants us completely packed up by 8 pm after the craft market. According to closing.txt, when is the latest we can stop selling if we also want a ten-minute cushion at the very end? Walk me through the timing in a reply and leave the files alone.",
+    "files": {
+      "closing.txt": "Once sales close, vendors need 25 minutes to box up. At the same time the treasurer takes 15 minutes to count cash. When both jobs are done it takes 20 minutes to fold and stack tables, followed by 15 minutes to sweep the hall.\n"
+    }
+  }
+]

@@ -1,0 +1,76 @@
+[
+  {
+    "id": "b01",
+    "goal": "I'm calling the florist in five minutes. Looking at stems.csv, how many more bunches of each flower do we need for 18 identical table arrangements? Each table gets 3 roses, 2 snapdragons and 1 fern stem. They only sell full bunches. Just give me the order here.",
+    "files": {
+      "stems.csv": "flower,usable_stems_on_hand,stems_per_bunch\nrose,17,12\nsnapdragon,16,10\nfern,25,8\n"
+    }
+  },
+  {
+    "id": "b02",
+    "goal": "Would you make a little sign for the coffee shop door and save it as \"Café Hours.txt\"? We're closing at noon on Saturday for a private party, closed all day Sunday as usual and back at 7 am Monday. Keep it friendly and short enough to read from the sidewalk.",
+    "files": {}
+  },
+  {
+    "id": "b03",
+    "goal": "We have three interns logging frog calls this summer. Last year's files had names like calls1.csv and calls2.csv, which made it hard to find a particular night. What naming convention would you recommend? Show me a sample name here for the second recording at Reed Pond on June 8, 2026.",
+    "files": {}
+  },
+  {
+    "id": "b04",
+    "goal": "I need two things for tomorrow's bike deliveries. Use dispatch.csv and updates.txt to make \"Van List.csv\" with one row per confirmed stop in time order, keeping the original columns. Then write a short note for the mechanic in bench.txt listing only the bikes that still need work and what's left to do. Leave the originals alone.",
+    "files": {
+      "dispatch.csv": "time,stop,bike,work_left\n13:30,Hill School,B44,adjust saddle\n09:00,Mill Wharf,B12,none\n11:15,Park Gate,B20,fit basket\n14:00,East Lodge,B31,fit lights\n",
+      "updates.txt": "All stops confirmed except Park Gate, which has been cancelled. Hill School moved up to 08:30. B31 now has its lights fitted. B20 still needs the basket for the next delivery run.\n"
+    }
+  },
+  {
+    "id": "b05",
+    "goal": "Could you turn the notes in transect.txt into a table for our vegetation survey? Save it as Cover.csv with columns plot, species, percent_cover. Use one line per species per plot and plain numbers for the percentages. Skip any plot we couldn't visit.",
+    "files": {
+      "transect.txt": "Plot A1: sedge 35%, rush 10%.\nPlot A2: flooded, no access.\nPlot A3: rush 20%, sedge 5%, moss 30%.\n"
+    }
+  },
+  {
+    "id": "b06",
+    "goal": "Forget my earlier idea of making a file called refund.md. I just need a two-sentence reply here that I can paste into a text to Mo. Her pottery class was cancelled because the kiln broke, and we've already refunded the full $48 to her card. It may take three business days to show up.",
+    "files": {}
+  },
+  {
+    "id": "b07",
+    "goal": "Are any of the bat detectors in pickups.csv still out in the field according to returns.csv? Tell me their tag numbers and sites in chat so I can radio the crew. The team sometimes brings a unit back to a different station, so match on tag alone.",
+    "files": {
+      "pickups.csv": "tag,site\nBD14,North Bluff\nBD17,Willow Ford\nBD21,Stone Barn\nBD23,Beech Hollow\n",
+      "returns.csv": "tag,station\nBD21,Field Office\nBD14,South Shed\n"
+    }
+  },
+  {
+    "id": "b08",
+    "goal": "Our farm stand is trying prepaid fruit boxes. Please put the packing totals by fruit in pack.csv with columns fruit,count, and save a separate customer pickup list in \"Saturday Pickup.md\" showing each name and how many boxes they paid for. Ana paid for 2, Ben reserved 3 but hasn't paid yet, and Ruth paid for 4. Pack only paid orders. Each box takes 6 apples, 4 pears and 2 plums.",
+    "files": {}
+  },
+  {
+    "id": "b09",
+    "goal": "The last crew used winter.txt for their handover. For this trip please create spring.md from the details below. Give the team a checklist in the order they'll do things. Pick up the canoe key from Jo at 6:45 am, meet at the west ramp by 7, photograph the water gauge before launching, and return the key to the office after hauling out.",
+    "files": {}
+  },
+  {
+    "id": "b10",
+    "goal": "My print shop is quoting 250 menus. Can you check the arithmetic in quote.txt and tell me here which line, if any, needs correcting and what the final price should be? The setup fee applies once and there's no tax on this job.",
+    "files": {
+      "quote.txt": "Setup: $30.00\nPrinting: 250 at $0.42 each = $105.00\nFolding: 250 at $0.08 each = $20.00\nTotal due: $175.00\n"
+    }
+  },
+  {
+    "id": "b11",
+    "goal": "I'm looking at a row from nest_log.csv that reads \"N07,June 10,0,not visited\" under nest, date, chicks_seen, notes. We use zero for a nest we checked and found empty. How should I record a missed visit so it doesn't bring down our average? Show the corrected row in your answer and explain the choice in plain English.",
+    "files": {}
+  },
+  {
+    "id": "b12",
+    "goal": "Please prepare \"Late Orders.txt\" for the morning shift using orders.csv. It's May 14, 2026. List open orders whose promised date has already passed, oldest first, with the order number, customer's first name and number of days overdue. The report we called backlog.csv last month included finished orders by mistake.",
+    "files": {
+      "orders.csv": "order,customer,promised,status\nR81,Dee,2026-05-12,open\nR82,Ian,2026-05-09,finished\nR83,Pat,2026-05-14,open\nR84,Kim,2026-05-10,open\nR85,Luis,2026-05-16,open\n"
+    }
+  }
+]

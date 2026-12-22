@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Inside a work order · Myrmia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#18342f;font:17px/1.54 system-ui,sans-serif}
+header{background:#123f39;color:#fff}header div,main{margin:auto;max-width:1040px;padding:17px 28px}
+header div,nav,.top,.row,.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header strong,.cap,label,small{font-size:13px;letter-spacing:1px;font-weight:700;text-transform:uppercase}
+header span{font-size:14px;color:#d5e8e4}
+main{padding-bottom:5rem}.pick{margin:8px 0 18px;align-items:end}.pick label:first-child{flex:3 1 350px}.pick label:nth-child(2){flex:1 1 180px}
+select,button{appearance:auto;color:inherit;background:white;font:600 16px/1.3 system-ui;border:1px solid #aac0b9;border-radius:7px;padding:10px 13px;min-height:44px;cursor:pointer}
+select{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}label{min-width:0}
+button:hover,summary:hover{background:#e3f3ea}button.primary{background:#10645c;color:white;border-color:#10645c}
+button.primary:hover{background:#12453e}button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid #ce6c19;outline-offset:3px}
+article{border:1px solid #ced9d2;border-radius:12px;background:white;padding:26px 32px;overflow-wrap:anywhere}
+h1{font:600 32px/1.22 Georgia,serif;margin:10px 0 14px;letter-spacing:-.5px}h2{font-size:20px;line-height:1.34;margin:1.25em 0 10px}p{margin:.6em 0}
+.cap,small{color:#2c6559}.cap{font-variant-numeric:tabular-nums}.hint{color:#495e58;font-size:15px}
+pre{font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:6px 0 0;padding:12px 14px;background:#f4f7f5;border-radius:5px}
+pre.message{font:16px/1.52 system-ui;white-space:pre-wrap}
+pre.original{font:19px/1.55 Georgia,serif;border-left:4px solid #198072;background:#f1f7f4}
+details{margin:9px 0;border:1px solid #dae4de;border-radius:7px;padding:10px 15px}summary{font-weight:600;cursor:pointer;color:#136058}
+.row{justify-content:start}.row button{min-height:37px;font-size:14px}
+dl{margin:0}.fact{display:grid;grid-template-columns:190px 1fr;border-top:1px solid #e1ebe6;padding:9px 0;gap:8px}
+dt{color:#526961;font-weight:600;font-size:15px}dd{margin:0;min-width:0}
+.note{background:#fff6e2;border-left:4px solid #c98736;padding:12px 14px;margin:15px 0 0}
+nav{margin:18px 0 0}.top nav{margin:0}.top button{font-size:14px;min-height:38px}
+.progress{display:flex;gap:6px;margin:0 0 10px}.progress div{height:4px;flex:1;border-radius:4px;background:#d7dfda}.progress .done{background:#248778}
+footer{margin-top:16px;font-size:14px;color:#536760}
+@media(max-width:650px){main,header div{padding:14px 12px}article{padding:15px}.fact{grid-template-columns:1fr;gap:1px}h1{font-size:26px}.top{display:block}pre{padding:9px}pre.original{font-size:18px}.top nav{margin-top:8px}select{max-width:calc(100vw - 24px)}}
+</style>
+<header><div><strong>Myrmia &nbsp; / &nbsp; Planning</strong><span>Offline replay · First planner calls only</span></div></header>
+<main>
+<div class="pick"><label>Original request<select id="cases"></select></label><label>Jump to step<select id="steps"></select></label><button id="save">Save record</button></div>
+<div class="progress" aria-hidden="true"></div>
+<article tabindex="-1" aria-labelledby="title"></article>
+<footer>Local Qwen4 35B · A uses the ordinary planner messages. B adds a request for paths and supporting text. The calls are independent. Neither response was sent to a worker. The saved JSON contains the study record for all requests.</footer>
+</main>
+<script id="study" type="application/json">@@DATA@@</script>
+<script>
+@@CODE@@
+</script>
+</html>

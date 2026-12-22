@@ -1,6 +1,8 @@
 # Implementing Myrmia for real projects
 
-[Single-file integration](allocation/single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. Next, use the [fresh delivery comparison](allocation/single-return/README.md) to check actual publication and restart. Stage 1C remains open.
+[First planner comparison](allocation/work-order/results.md) scored 15/24 at intake, 19/24 from ordinary plan text and 21/24 with an explicit filename field. Neither passed. [Step through 48 Qwen calls](allocation/work-order/walkthrough.html#a03/0) with the user request, file contents, command access, exact replies and recorded effects. The study stopped at planning. Keep these cases closed and defaults unchanged.
+
+[Single-file integration](allocation/single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. The [fresh delivery comparison](allocation/single-return/results.md) recovered the missing-input stops but delivered none of the requested files. Stage 1C remains open.
 
 [Single-file reasoning](allocation/single-effort/results.md) qualified the original prompt at medium for integration testing. It approved 10/12 correct drafts and rejected all 12 faulty drafts in a matched diagnostic. [Inspect 96 Qwen reviews](allocation/single-effort/walkthrough.html). Only the review calls were live. Qualification depends on one ambiguous correction. Stage 1C delivery remains open.
 
