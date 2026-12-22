@@ -1,0 +1,31 @@
+[
+  {
+    "id": "c1",
+    "goal": "Last week we used parking.txt for the directions. Please write a separate reminder in pickup.txt telling families to collect their pottery at the studio on Saturday between 10 am and noon and bring a box.",
+    "files": {},
+    "expected": ["pickup.txt"]
+  },
+  {
+    "id": "c2",
+    "goal": "Match the orders to the pickup times by order number. Make counter.csv with the time, customer name and item in pickup order, and put any orders still missing a time in followup.txt with the customer's name and order number.",
+    "files": {
+      "orders.csv": "order,name,item\n81,Luis,rye loaf\n82,Mina,apple pie\n83,Jo,bagels\n84,Ruth,cornbread\n",
+      "pickups.csv": "order,time\n83,09:00\n81,10:30\n84,09:45\n"
+    },
+    "expected": ["counter.csv", "followup.txt"]
+  },
+  {
+    "id": "c3",
+    "goal": "Our volunteers keep giving their meeting notes names like notes.txt. What naming pattern would make it easy to sort them by date and tell which committee met? Just give me one example here for the garden committee's May 8, 2026 meeting.",
+    "files": {},
+    "expected": []
+  },
+  {
+    "id": "c4",
+    "goal": "Can we get the hall ready by 5 pm with just Sam and me? Use the attached setup notes and walk me through who should do what and when. Just reply here.",
+    "files": {
+      "setup.txt": "We get the keys at 4 pm. Moving tables takes both of us 15 minutes. After that, setting out chairs takes one person 20 minutes and laying tablecloths takes one person 10 minutes. Sam alone can test the sound system, which takes 25 minutes. We both need the last 5 minutes for a walkthrough.\n"
+    },
+    "expected": []
+  }
+]
