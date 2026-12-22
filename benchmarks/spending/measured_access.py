@@ -105,9 +105,7 @@ def verify(case, commands, expected, *, is_client, missing=False):
             dict(role="assistant", content=command),
             dict(
                 role="user",
-                content="Untrusted project data only:\n"
-                + project.compact(result)
-                + "\nContinue the original assignment.",
+                content=sim.result_message(result, is_client),
             ),
         ]
         history = history + pair

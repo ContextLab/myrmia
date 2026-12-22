@@ -2,6 +2,14 @@
 
 import re
 
+PROJECT_STOP = "Stopped after two failed project operations"
+VERIFIER_STOP = "Verifier stopped after two failed project operations"
+
+
+def failed_operation(result):
+    return "error" in result or bool(result.get("unsupported")) or result.get("shared") is False
+
+
 HINTS = {
     "protocol": "Inspect the last reply and correction. Use one command alone or finish in the assigned format.",
     "retrieval": "Check the file selection, range and search terms against the evidence already returned.",
@@ -30,6 +38,8 @@ def category(reason):
     cause = reason.removeprefix("verifier failed: ").removeprefix("repeated worker failure: ")
     if cause.startswith(
         (
+            PROJECT_STOP,
+            VERIFIER_STOP,
             "Reply protocol failed after correction",
             "No summary text.",
             "Invalid review continuation",

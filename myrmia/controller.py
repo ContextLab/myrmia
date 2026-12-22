@@ -1308,7 +1308,11 @@ class Controller:
             and (
                 (result.meta.get("context_stop") and att["status"] == st.ATTEMPT_RESERVED)
                 or (
-                    (result.meta.get("local_timeout") or result.meta.get("continuation_limit"))
+                    (
+                        result.meta.get("local_timeout")
+                        or result.meta.get("continuation_limit")
+                        or result.meta.get("project_protocol_stop")
+                    )
                     and att["status"] == st.ATTEMPT_DISPATCHED
                 )
             )

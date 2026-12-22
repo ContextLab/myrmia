@@ -49,6 +49,8 @@ Check `complete.json` or `stop.json`, the raw wire records and `server.log`. A p
 
 ## Compare scripted access without a server
 
+For the historical protocol use revision `e5b2a02` and its original captures together. For fresh offline runs use the current revision throughout. The [new Client measurements](../../plans/allocation/role-errors-client.json) include the writer correction. The guarded and unguarded controls still compare all Direct fields with the [original baseline](../../plans/allocation/scripted-access-results.json). See [the differences](../../plans/allocation/role-errors.md). Do not combine historical captures and current code or infer parity from these controls.
+
 From the repository root, run the observation and guard controls in a new directory. The prompts, replies, traces and source views stay local. This simulation replaces HTTP and the Client transport slot, uses no hosted model and cannot authorize a scored benchmark.
 
 ```sh
@@ -82,6 +84,8 @@ python3 -m benchmarks.spending.measured_access .benchmarks/measured-project
 
 ## Check scripted exchanges on the local service
 
+**Historical live commands only.** Both this and the following live procedure describe the previous protocol, last compatible at `e5b2a02`. The original live runs used `7dea39f` for metadata and `e387e62` for autonomous access. Keep each revision with its own captures. Current offline tests still run. Current live validation requires a separate freeze and a new measured baseline before either comparison can proceed. The old hash checks remain in force.
+
 The [metadata protocol](../../plans/allocation/checked-project-access.md) requires the original private access and fit captures, their exact hashes, the pinned CPU service and a fresh output directory. Run from the repository root on a clean revision. The script checks live token counts, process identity, leases and receipt validation. It supplies scripted replies. No model answers are generated. Preserve a stop record if any check fails.
 
 ```sh
@@ -90,7 +94,7 @@ python3 -m unittest tests.test_checked_access
 .benchmarks/observer/bin/python -m benchmarks.spending.checked_access run .benchmarks/access-check .benchmarks/fit .benchmarks/checked
 ```
 
-## Compare unassisted access to a synthetic field log
+## Compare unassisted access to a synthetic field log (historical revision only)
 
 Use the [autonomous protocol](../../plans/allocation/autonomous-access.md) only after validating the scripted controls. This local experiment starts a fresh service for each assignment and **generates real answers**. It requires the reviewed private opening views, matching software and resources. Reserve up to 20 minutes. The first command below runs offline tests only.
 

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
@@ -98,23 +99,176 @@ slot release: id  0 | task {key} | truncated = 0
         self.assertEqual(case["trace"]["run"]["error"], "verifier failed: No spare project calls")
         study.verify(case, obs)
 
+    def test_repeated_planner(self):
+        self.repeated([], 3)
+
+    def test_both_writers_fail(self):
+        self.check_split("both")
+
+    def test_sibling_finishes_after_writer_failure(self):
+        self.check_split("writer")
+
+    def test_sibling_finishes_after_verifier_failure(self):
+        self.check_split("verifier")
+
+    def test_sibling_needs_decision(self):
+        self.check_split("question")
+
+    def test_sibling_lacks_evidence(self):
+        self.check_split("evidence")
+
+    def test_sibling_exhausts_budget(self):
+        self.check_split("limit")
+
+    def test_limit_before_sibling(self):
+        self.check_split("earlier-limit")
+
+    def test_both_siblings_limited(self):
+        self.check_split("both-limited")
+
+    def check_split(self, failure):
+        draft = json.dumps(
+            dict(
+                title="Analyze",
+                instructions="Identify both counts.",
+                check="All requested counts",
+                subtasks=[
+                    dict(goal=f"Read log.txt for July {i}.", check="Find the entry.")
+                    for i in (1, 19)
+                ],
+            )
+        )
+        bad = ['MYRMIA {"write":0}'] * 2
+        answer = [sim.TOOLS[3], sim.ANSWER, sim.APPROVE]
+        first = answer[:-1] + bad if failure == "verifier" else bad
+        second = {
+            "both": bad,
+            "question": ['MYRMIA {"question":"What context?"}'],
+            "evidence": ["No info"],
+            "limit": ['MYRMIA {"read":0,"find":"room %d"}' % i for i in range(22)],
+        }.get(failure, answer)
+        if failure in ("earlier-limit", "both-limited"):
+            first = ['MYRMIA {"read":0,"find":"room %d"}' % i for i in range(8)]
+            second = bad if failure == "earlier-limit" else first
+        obs, _ = self.observe(True, [draft, *first, *second])
+        with measured_access.metadata(self.server):
+            case = study.control.workflow(obs, None, None, None)
+        trace = case["trace"]
+        self.assertEqual(case["sent"], [h["request"]["wire"] for h in case["requests"]])
+        if failure == "question":
+            self.assertEqual(trace["run"]["error"], "Decision required: What context?")
+        else:
+            self.assertTrue(trace["run"]["error"].startswith("A dependency did not finish."))
+        if failure in ("earlier-limit", "both-limited"):
+            self.assertIn("Tool loop stopped by run limits", trace["run"]["error"])
+            self.assertGreater(len(obs.history[9]["measurements"]), 1)
+            self.assertEqual(bool(obs.measurements), failure == "both-limited")
+        if failure == "limit":
+            self.assertIn("Tool loop stopped by run limits", trace["run"]["error"])
+            self.assertTrue(obs.measurements)
+            self.assertEqual(trace["balance"]["uncommitted"], 4)
+        if failure == "evidence":
+            self.assertIn("Required project evidence was not retrieved.", trace["run"]["error"])
+        self.assertEqual(
+            sum(task["status"] == "done" for task in trace["tasks"]),
+            int(failure in ("writer", "verifier")),
+        )
+        study.verify(case, obs)
+
+    def test_repeated_writer(self):
+        self.repeated([sim.DRAFT], 4)
+
+    def repeated(self, prefix, n):
+        obs, _ = self.observe(True, prefix + [sim.TOOLS[0]] * 20)
+        with measured_access.metadata(self.server):
+            case = study.control.workflow(obs, None, None, None)
+        t = case["trace"]
+        self.assertEqual(t["balance"]["dispatched"], n)
+        self.assertIn("two failed", case["result"]["detail"])
+        if t["run"]:
+            reason = t["run"]["error"]
+            with (
+                patch.dict(case["result"], detail="verifier failed: " + reason),
+                self.assertRaisesRegex(ValueError, "Client protocol stop"),
+            ):
+                study.verify(case, obs)
+            with (
+                patch.dict(t["run"], error="No spare project calls"),
+                self.assertRaisesRegex(ValueError, "Client protocol stop"),
+            ):
+                study.verify(case, obs)
+            error = next(e["data"] for e in t["events"] if e["kind"] == "error")
+            for variant in (
+                "verifier failed: " + reason,
+                reason + ". A dependency did not finish",
+                "repeated worker failure: " + reason,
+            ):
+                with (
+                    patch.dict(t["run"], error=variant),
+                    patch.dict(case["result"], detail=f"{t['run']['id']} (failed) — {variant}"),
+                    patch.dict(error, message=case["result"]["detail"]),
+                    self.assertRaisesRegex(ValueError, "Unconfirmed project"),
+                ):
+                    study.verify(case, obs)
+        study.verify(case, obs)
+        with (
+            patch.object(obs, "measurements", [("extra", 1)]),
+            self.assertRaisesRegex(ValueError, "Unused measurements"),
+        ):
+            study.verify(case, obs)
+        first, last = [e["data"] for e in t["events"] if e["kind"] == "workspace"][-2:]
+        with (
+            patch.dict(first, result={"error": "different from the actual correction"}),
+            self.assertRaisesRegex(ValueError, "Unconfirmed project"),
+        ):
+            study.verify(case, obs)
+        for changes in [dict(command="different"), dict(result={}), dict(role={"kind": "solve"})]:
+            with (
+                patch.dict(last, **changes),
+                self.assertRaisesRegex(ValueError, "Unconfirmed project"),
+            ):
+                study.verify(case, obs)
+        with (
+            patch.dict(t, events=[e for e in t["events"] if e["data"] is not last]),
+            self.assertRaisesRegex(ValueError, "Unconfirmed project"),
+        ):
+            study.verify(case, obs)
+
     def test_planner_limit(self):
-        obs, _ = self.observe(True, [sim.TOOLS[0]] * 20)
+        obs, _ = self.observe(True, ['MYRMIA {"read":0,"offset":%d}' % i for i in range(20)])
         with measured_access.metadata(self.server):
             case = study.control.workflow(obs, None, None, None)
         self.assertIsNone(case["trace"]["run"])
+        trace = case["trace"]
+        self.assertEqual(trace["balance"]["dispatched"], 13)
+        self.assertEqual(trace["balance"]["uncommitted"], 3)
+        self.assertEqual(sum(e["kind"] == "workspace" for e in trace["events"]), 12)
         study.verify(case, obs)
 
     def test_writer_limit(self):
-        obs, _ = self.observe(True, [sim.DRAFT] + [sim.TOOLS[0]] * 22)
+        obs, _ = self.observe(
+            True, [sim.DRAFT] + ['MYRMIA {"read":0,"find":"room %d"}' % i for i in range(22)]
+        )
         with measured_access.metadata(self.server):
             case = study.control.workflow(obs, None, None, None)
         self.assertEqual(case["trace"]["run"]["error"], "Tool loop stopped by run limits")
+        trace = case["trace"]
+        self.assertEqual(trace["balance"]["dispatched"], 14)
+        self.assertEqual(trace["balance"]["uncommitted"], 2)
+        self.assertEqual(sum(e["kind"] == "workspace" for e in trace["events"]), 13)
         study.verify(case, obs)
         last = [e["data"] for e in case["trace"]["events"] if e["kind"] == "allowance"][-1]
         last["remaining_s"] = 0
         with self.assertRaisesRegex(ValueError, "Unconfirmed call limit"):
             study.verify(case, obs)
+
+    def test_question_about_error(self):
+        obs, _ = self.observe(
+            True, [sim.DRAFT, 'MYRMIA {"question":"Stopped after two failed project operations"}']
+        )
+        with measured_access.metadata(self.server):
+            case = study.control.workflow(obs, None, None, None)
+        study.verify(case, obs)
 
     def test_question_and_unexpected_stop(self):
         obs, _ = self.observe(True, [sim.DRAFT, 'MYRMIA {"question":"What context?"}'])

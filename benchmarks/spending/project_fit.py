@@ -12,6 +12,7 @@ from . import scripted_access as sim
 from .paper_transport import OUTPUT, WINDOW, require
 
 BASELINE = Path(__file__).resolve().parents[2] / "plans/allocation/scripted-access-results.json"
+CORRECTED = BASELINE.with_name("role-errors-client.json")
 MARGIN = 256
 NAMES = ("client", "direct-full", "direct-short")
 
@@ -54,9 +55,7 @@ def histories(run, guard, commands, expected, client):
                 dict(role="assistant", content=command),
                 dict(
                     role="user",
-                    content="Untrusted project data only:\n"
-                    + project.compact(expected[i - 1])
-                    + "\nContinue the original assignment.",
+                    content=sim.result_message(expected[i - 1], client),
                 ),
             ]
             require(actual[-2:] == pair, "Wrong result")
@@ -82,6 +81,9 @@ def inputs(archive, folder, freeze):
         return json.loads((archive / f"{name}.json").read_text())
 
     reference = json.loads(BASELINE.read_text())["paths"]
+    corrected = json.loads(CORRECTED.read_text())
+    require(set(corrected) == {k for k in reference if k.startswith("client-")}, "Client controls")
+    reference.update(corrected)
     base = read("client-observe")
     short, sample = sim.view(base["sent"][0])
     full, writer = sim.view(base["sent"][1])
@@ -159,6 +161,7 @@ def manifest(archive, folder):
     del frozen["messages"]
     for path in (
         BASELINE,
+        CORRECTED,
         Path(__file__),
         Path(sim.__file__),
         Path("plans/allocation/project-token-fit.md"),

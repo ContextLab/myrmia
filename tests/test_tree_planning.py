@@ -24,6 +24,10 @@ DRAFT = (
 )
 
 
+def distinct_reads(n):
+    return ['MYRMIA {"read":0,"offset":%d}' % i for i in range(n)]
+
+
 def rows(trace, kind):
     return [e["data"] for e in trace["events"] if e["kind"] == kind]
 
@@ -69,7 +73,7 @@ class TreePlanning(unittest.TestCase):
         for n in range(11, 19):
             cap = max(0, n - 13)
             with self.subTest(n=n):
-                t = self.submit([LIST] * (cap - 1) + [NOTE], n=n)
+                t = self.submit(distinct_reads(cap - 1) + [NOTE], n=n)
                 self.assertEqual(rows(t, "preview")[0]["estimate"]["minimum"], 11)
                 self.assertEqual(len(rows(t, "send")), cap)
                 self.assertEqual(len(rows(t, "workspace")), max(0, cap - 1))
@@ -112,11 +116,20 @@ class TreePlanning(unittest.TestCase):
         self.assertEqual(t["balance"]["uncommitted"], 0)
 
     def test_existing_behavior_without_switch(self):
-        t = self.submit([LIST] * 5, enabled=False)
+        t = self.submit(distinct_reads(5), enabled=False)
         self.assertFalse(rows(t, "tree_planning"))
         self.assertEqual(len(rows(t, "send")), 5)
-        self.assertEqual(len(rows(t, "workspace")), 5)
+        self.assertEqual(len(rows(t, "workspace")), 4)
+        self.assertEqual(rows(t, "planning_stop")[0]["call"], rows(t, "send")[-1]["call"])
         self.assertEqual(rows(t, "assignment")[0]["fields"]["max_calls"], 11)
+
+    def test_failed_listings_preserve_extra_slots(self):
+        for enabled, n in [(False, 16), (True, 18)]:
+            trace = self.submit([LIST] * 5, n=n, enabled=enabled)
+            self.assertEqual(len(rows(trace, "send")), 3)
+            self.assertEqual(len(rows(trace, "workspace")), 3)
+            self.assertEqual(rows(trace, "assignment")[0]["fields"]["max_calls"], n - 3)
+            self.assertIn("two failed", rows(trace, "discarded_plan")[0]["reason"])
 
     def test_reader_repair_spends_one_of_the_spare_calls(self):
         t = self.submit(

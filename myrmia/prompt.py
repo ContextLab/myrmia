@@ -429,7 +429,7 @@ def _complete(
             )
         except ValueError as exc:
             session.remaining()
-            recoverable = any(
+            recoverable = str(exc) == diagnostics.PROJECT_STOP or any(
                 reason in str(exc)
                 for reason in (
                     "Project context cannot fit with reply reserve",

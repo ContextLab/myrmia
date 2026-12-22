@@ -103,6 +103,28 @@ class WebPlanTests(unittest.TestCase):
             1,
         )
 
+    def test_optional_plan_protocol_stop(self):
+        from myrmia import browser, diagnostics
+
+        def check(source, criterion, ask, *args, **kw):
+            ask(browser.PLAN, "actions")
+            ask(browser.JUDGE, "Clicked Go")
+            return True, "Tested"
+
+        self.review.side_effect = check
+        bad = reply('MYRMIA {"write":"x"}')
+        self.model.side_effect = [bad, bad, reply(PAGE), reply("actions"), reply("PASS")]
+        with patch("myrmia.documents._get_json", return_value={}):
+            run = self.client.submit_prompt(BRIEF, worker=self.worker, max_calls=12).wait(6)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"])
+        self.assertEqual(self.model.call_count, 5)
+        self.assertTrue(
+            any(
+                e["type"] == "plan_fallback" and e["detail"]["reason"] == diagnostics.PROJECT_STOP
+                for e in run.events()
+            )
+        )
+
     def test_optional_plan_timeout(self):
         from myrmia import browser
         from pathlib import Path

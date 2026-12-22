@@ -1,6 +1,7 @@
 """One unassisted pair on the Bay field log. Do not run on any benchmark paper."""
 
 from contextlib import contextmanager
+from copy import deepcopy
 from pathlib import Path
 import signal
 import sys
@@ -178,9 +179,157 @@ class Live(control.Observer):
             and data == dict(original, temperature=0, max_tokens=512),
             "Changed settings",
         )
+        # Another task may have been refused a continuation between sends.
+        self.history[-1]["measurements"] = list(self.measurements)
         self.measurements.clear()
-        self.sent.append(data)
+        self.sent.append(deepcopy(data))
         return self.guard_rpc(path, data)
+
+
+def check_failed_turns(events, reviewer):
+    """Follow one invocation even when a sibling finishes after its failure."""
+    turns = [e for e in events if e["kind"] in ("send", "receive", "workspace")][-6:]
+    error = "Unconfirmed project operation stop"
+    require([e["kind"] for e in turns] == ["send", "receive", "workspace"] * 2, error)
+    role = turns[-1]["data"]["role"]
+    history = turns[3]["data"]["payload"]["messages"]
+    require(
+        all(e["data"]["role"] == role for e in turns)
+        and (role["kind"] == "verify") == reviewer
+        and len(history) >= 2
+        and history[-2] == dict(role="assistant", content=turns[2]["data"]["command"])
+        and history[-1]["role"] == "user"
+        and history[-1]["content"].startswith(
+            sim.result_message(turns[2]["data"]["result"], False)
+            + " A MYRMIA text command must stand alone and cannot write files."
+        )
+        and all(
+            turns[i + 1]["data"]["content"] == turns[i + 2]["data"]["command"]
+            and diagnostics.failed_operation(turns[i + 2]["data"]["result"])
+            for i in (0, 3)
+        ),
+        error,
+    )
+
+
+def ordinary_stop(reason):
+    cause = reason.removeprefix("verifier failed: ").removeprefix("repeated worker failure: ")
+    if cause.startswith((diagnostics.PROJECT_STOP, diagnostics.VERIFIER_STOP)):
+        return False  # Only task_stops can confirm these from the model exchanges.
+    return diagnostics.category(reason) in {
+        "retrieval",
+        "verification",
+        "protocol",
+    } or reason.removeprefix("verifier failed: ").startswith(
+        (
+            "Required project evidence was not retrieved.",
+            "No remaining calls for a retry",
+            "No spare project calls",
+            "Insufficient optional calls",
+            "Project page limit",
+        )
+    )
+
+
+LIMIT = "Tool loop stopped by run limits"
+
+
+def task_stops(trace, stop, result, observer):
+    error = "Unconfirmed project operation stop"
+    causes = {diagnostics.PROJECT_STOP, "verifier failed: " + diagnostics.VERIFIER_STOP}
+    run = trace["run"]
+    if not run:
+        if stop == LIMIT and result.get("error") == "ValueError":
+            check_limit(trace, observer, None)
+            return True
+        if stop != diagnostics.PROJECT_STOP:
+            return False
+        require(result.get("error") == "ValueError", error)
+        check_failed_turns(
+            [e for e in trace["events"] if e["data"].get("role", {}).get("kind") == "draft"], False
+        )
+        require(not observer.measurements, "Unused measurements")
+        return True
+    blocked = {t["id"]: t["error"] or t["status"] for t in trace["tasks"] if t["status"] != "done"}
+    limits = {
+        task
+        for task, reason in blocked.items()
+        if reason.removeprefix("verifier failed: ") == LIMIT
+    }
+    if not causes.intersection(blocked.values()) and not limits:
+        return False
+    # The controller gives a question priority over all blocked siblings.
+    question = any(
+        e["kind"] == "question"
+        and stop == "Decision required: " + e["data"]["question"]
+        and blocked.get(e["data"]["task"]) == stop
+        for e in trace["events"]
+    )
+    require(
+        run["status"] == "failed"
+        and result.get("error") == "PromptError"
+        and (question or stop == ". ".join(dict.fromkeys(blocked.values()))),
+        error,
+    )
+    final_limit = False
+    for task, reason in blocked.items():
+        if task in limits:
+            final_limit |= check_limit(trace, observer, task)
+            continue
+        if reason not in causes:
+            require(
+                reason == "A dependency did not finish"
+                or (question and reason in (stop, "Waiting for clarification"))
+                or ordinary_stop(reason),
+                error,
+            )
+            continue
+        failed = {
+            a["id"]
+            for a in trace["attempts"]
+            if a["task_id"] == task
+            and a["status"] == "failed"
+            and a["error"] == reason.removeprefix("verifier failed: ")
+        }
+        require(failed, error)
+        for attempt in failed:
+            turns = [
+                e for e in trace["events"] if e["data"].get("role", {}).get("attempt") == attempt
+            ]
+            check_failed_turns(turns, reason != diagnostics.PROJECT_STOP)
+    require(final_limit or not observer.measurements, "Unused measurements")
+    return True
+
+
+def check_limit(trace, observer, task):
+    """Check the refused dispatch at its own position in the shared ledger."""
+    count = 0
+    available = None
+    last_role = None
+    for e in trace["events"]:
+        kind, data = e["kind"], e["data"]
+        if kind == "send":
+            count += 1
+        if kind not in ("send", "receive", "allowance") or data["role"].get("task") != task:
+            continue
+        if kind == "receive":
+            last_role = data["role"]
+        available = (count, data) if kind == "allowance" else None
+    error = "Unconfirmed call limit"
+    require(available, error)
+    n, offer = available
+    final = n == len(observer.sent)
+    # When the next task ran, its own final measurement funded its send.
+    pending = observer.measurements if final else observer.history[n]["measurements"][:-1]
+    require(
+        offer["role"] == last_role
+        and offer["remaining_calls"] == trace["balance"]["ceiling"] - n < offer["mandatory"]
+        and offer["remaining_s"] > 0
+        and offer["seconds"] > 0
+        and pending,
+        error,
+    )
+    return final
 
 
 def verify(case, observer):
@@ -195,6 +344,9 @@ def verify(case, observer):
         and not observer.pending
         and (observer.client or not observer.measurements),
         "Incomplete transport",
+    )
+    require(
+        observer.sent == [h["request"]["wire"] for h in observer.history], "Wire capture mismatch"
     )
     reconcile(observer.log.read_text(errors="replace"), observer.guard.receipts)
     if not observer.client:
@@ -256,24 +408,32 @@ def verify(case, observer):
     )
     result = case["result"]
     run = trace["run"] or {}
-    limit = "Tool loop stopped by run limits"
-    if (not run and result == dict(error="ValueError", detail=limit)) or (
-        run.get("status") == "failed"
-        and run.get("error") == limit
-        and result.get("error") == "PromptError"
-    ):
-        final = [e for e in trace["events"] if e["kind"] in ("allowance", "send", "receive")][-1]
-        available = final["data"]
+    stop = run.get("error") if run else result.get("detail")
+    if "text" not in result:
+        errors = [e["data"] for e in trace["events"] if e["kind"] == "error"]
         require(
-            final["kind"] == "allowance"
-            and available["role"] == events[-1][1]["role"]
-            and available["remaining_calls"] == balance["uncommitted"] < available["mandatory"]
-            and available["remaining_s"] > 0
-            and available["seconds"] > 0
-            and observer.measurements
-            and "error" in kinds,
-            "Unconfirmed call limit",
+            errors == [dict(type=result.get("error"), message=result.get("detail"))]
+            and (not run or result.get("detail") == f"{run['id']} (failed) — {stop}"),
+            "Client protocol stop disagrees with the recorded error",
         )
+    if stop == "No planning calls left after reserving execution and review":
+        ends = [
+            e
+            for e in trace["events"]
+            if e["kind"] in ("send", "receive", "workspace", "planning_stop")
+        ]
+        require(
+            not run
+            and result.get("error") == "ValueError"
+            and [e["kind"] for e in ends[-3:]] == ["send", "receive", "planning_stop"]
+            and ends[-1]["data"]["call"] == events[-1][1]["call"]
+            and events[-1][1]["role"]["kind"] == "draft"
+            and not observer.measurements
+            and balance["uncommitted"] == 3,
+            "Unconfirmed planning stop",
+        )
+        return
+    if task_stops(trace, stop, result, observer):
         return
     require(not observer.measurements, "Unused measurements")
     if "text" in case["result"]:
@@ -284,19 +444,7 @@ def verify(case, observer):
         case["result"].get("error") == "PromptError"
         and run.get("status") == "failed"
         and (
-            "question" in kinds
-            and reason.startswith("Decision required:")
-            or diagnostics.category(reason) in {"retrieval", "verification", "protocol"}
-            or reason == "verifier failed: Verifier stopped after two failed project operations"
-            or reason.removeprefix("verifier failed: ").startswith(
-                (
-                    "Required project evidence was not retrieved.",
-                    "No remaining calls for a retry",
-                    "No spare project calls",
-                    "Insufficient optional calls",
-                    "Project page limit",
-                )
-            )
+            "question" in kinds and reason.startswith("Decision required:") or ordinary_stop(reason)
         ),
         "Client protocol stop",
     )

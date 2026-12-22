@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Project command failures](allocation/role-errors.md) now trigger one correction and a stop on the second consecutive error. The offline apron replay used 3 calls instead of 15 and still delivered neither file. Identifying the requested outputs remains a separate problem.
+
 [File recognition](allocation/intent/README.md) failed the predeclared diagnostic on call eight. No new classifier is enabled. The reserved requests stayed sealed.
 
 [Apron lists](allocation/fourth-queued-results/README.md) also failed. Correct contents appeared in 14 writer replies. The text route gave the writer no file tools. [Inspect all 15 calls](allocation/fourth-queued-results/walkthrough.html).

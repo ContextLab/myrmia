@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
-from .. import file_sets, ollama_review
+from .. import diagnostics, file_sets, ollama_review
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -25,6 +25,33 @@ from . import anthropic
 
 
 REASONING = {"none": 0, "low": 256, "medium": 1024, "high": 2048}
+
+
+class _ToolError(str):
+    """A failed operation, distinct from the contents of a native file read."""
+
+
+def project_correction(role, native, can_read, *, pending, written, final):
+    if role in ("draft", "plan"):
+        action = "Return the requested plan."
+    elif role == "verify":
+        action = "You are reviewing the candidate. Do not write files. Return the required verdict."
+    elif native and pending:
+        action = "Use the native write_file tool for required files."
+    elif native and written:
+        action = "Acknowledge the completed write."
+    elif native:
+        action = "Return the assigned answer directly."
+        if not final:
+            action += " Use native tools only if needed."
+    else:
+        action = (
+            "Return the assigned answer directly. No file tools are available. "
+            "Report missing capabilities without claiming files were saved."
+        )
+    if can_read:
+        action += " If needed, send one valid source read alone."
+    return " A MYRMIA text command must stand alone and cannot write files. " + action
 
 
 def inline_thinking(text):
@@ -548,7 +575,7 @@ class OpenAICompatWorker(Worker):
             payload["tool_choice"] = "auto"
 
         record = request.meta.get("record")
-        failed_checks = 0
+        failed_operations = 0
         exchange = request.meta.get("exchange")
         if pool:
             from ..shared_pool import command_summary, unique
@@ -1213,12 +1240,14 @@ class OpenAICompatWorker(Worker):
                     )
                 # Some servers reject the tools parameter; fall back to plain chat.
                 if use_tools and rounds == 1 and exc.code in (400, 404, 422):
-                    if request.meta.get("file_set"):
+                    if request.meta.get("file_set") or request.meta.get("write_required"):
                         return WorkerResult(
                             ok=False,
                             error=f"HTTP {exc.code}: required file tools rejected",
                             meta={"retryable": False, "http_status": exc.code},
                         )
+                    if exchange and not pool and "charge" not in request.meta:
+                        lookups = max(0, lookups - 1)
                     use_tools = False
                     payload.pop("tools", None)
                     payload.pop("tool_choice", None)
@@ -1425,9 +1454,7 @@ class OpenAICompatWorker(Worker):
                     and re.match(r"MYRMIA\s+", content.strip())
                 ):
                     try:
-                        obj = json.loads(
-                            content.strip()[7:], object_pairs_hook=unique if pool else None
-                        )
+                        obj = json.loads(content.strip()[7:], object_pairs_hook=file_sets.unique)
                     except (ValueError, RecursionError):
                         obj = None
                     if (
@@ -1524,24 +1551,27 @@ class OpenAICompatWorker(Worker):
                         )
                     else:
                         answer = exchange(content)
-                        if medium or (role == "verify" and not pool):
-                            page = json.loads(answer)
-                            failed = (
-                                "error" in page
-                                or page.get("unsupported")
-                                or page.get("shared") is False
-                            )
-                            failed_checks = failed_checks + 1 if failed else 0
-                            # A failed medium read invalidates its receipt immediately.
-                            if failed_checks >= (1 if medium else 2):
+                        if medium or (role and not pool):
+                            failed = diagnostics.failed_operation(json.loads(answer))
+                            failed_operations = failed_operations + 1 if failed else 0
+                            if medium and failed:
                                 return WorkerResult(
                                     ok=False,
-                                    error=(
-                                        "Local review could not read the requested evidence"
-                                        if medium
-                                        else "Verifier stopped after two failed project operations"
-                                    ),
+                                    error="Local review could not read the requested evidence",
                                     meta={"retryable": False},
+                                )
+                            # Let the existing call-limit check report exhausted
+                            # optional capacity when only a source read was funded.
+                            if (
+                                failed_operations >= 2
+                                and request.meta.get("optional_project_call", lambda: True)()
+                            ):
+                                return WorkerResult(
+                                    ok=False,
+                                    error=diagnostics.VERIFIER_STOP
+                                    if role == "verify"
+                                    else diagnostics.PROJECT_STOP,
+                                    meta={"retryable": False, "project_protocol_stop": True},
                                 )
                     if pool:
                         request.meta["lookup_round"] = True
@@ -1554,14 +1584,17 @@ class OpenAICompatWorker(Worker):
                         (not lookups and "charge" not in request.meta)
                         or request.meta.get("final_turn", lambda: False)()
                     )
-                    if failed_checks and not pool:
-                        reply += " You are reviewing the candidate. Do not write files."
-                        if final_turn or rounds + 1 >= page_limit:
-                            reply += " Return the required verdict."
-                        else:
-                            reply += (
-                                " Return the required verdict or request one valid source read."
-                            )
+                    if failed_operations and not pool:
+                        reply += project_correction(
+                            role,
+                            use_tools,
+                            not final_turn
+                            and rounds + 1 < page_limit
+                            and request.meta.get("project_sources"),
+                            pending=required_write and not wrote_file,
+                            written=wrote_file,
+                            final=final_turn or rounds + 1 >= page_limit,
+                        )
                     if final_turn:
                         if required_write and not wrote_file:
                             reply += " No more lookups. Use write_file for the required changes."
@@ -1829,6 +1862,7 @@ class OpenAICompatWorker(Worker):
                     return WorkerResult(
                         ok=False, error=f"Invalid file set: {exc}", meta={"retryable": False}
                     )
+            write_pending = required_write and not wrote_file
             group_start = len(messages)
             messages.append(_visible(msg) if tunable else msg)
             for tc in tool_calls:
@@ -1839,6 +1873,8 @@ class OpenAICompatWorker(Worker):
                         meta={"retryable": False},
                     )
                 result = self._exec_tool(tc, request)
+                if not isinstance(result, _ToolError):
+                    failed_operations = 0
                 receipt = None
                 if isinstance(result, file_sets.Write):
                     result_text = result.label
@@ -1880,6 +1916,9 @@ class OpenAICompatWorker(Worker):
                     meta={"retryable": False},
                 )
             if exchange:
+                # Only the first completed mandatory write has a dedicated follow-up.
+                if not pool and not (write_pending and wrote_file) and "charge" not in request.meta:
+                    lookups = max(0, lookups - 1)
                 project_pages.append(messages[group_start:])
                 if targets and planned and wrote_file and project_window and not (meter or budget):
                     messages, ack_fit = _fit_ack(
@@ -1900,9 +1939,9 @@ class OpenAICompatWorker(Worker):
             name = tool_call["function"]["name"]
             args = json.loads(tool_call["function"].get("arguments") or "{}")
             if not isinstance(args, dict) or not isinstance(args.get("path", ""), str):
-                return "ERROR: malformed tool arguments"
+                return _ToolError("ERROR: malformed tool arguments")
         except (KeyError, TypeError, json.JSONDecodeError) as exc:
-            return f"ERROR: malformed tool call: {exc}"
+            return _ToolError(f"ERROR: malformed tool call: {exc}")
         ws = request.workspace
         try:
             if name == "write_file":
@@ -1921,18 +1960,18 @@ class OpenAICompatWorker(Worker):
             if name == "read_file":
                 path = _safe_workspace_path(ws, args.get("path"))
                 if not os.path.isfile(path):
-                    return f"ERROR: no such file: {args.get('path')}"
+                    return _ToolError(f"ERROR: no such file: {args.get('path')}")
                 with open(path, encoding="utf-8", newline="") as f:
                     return f.read()[:20000]
             if name == "list_dir":
                 rel = args.get("path") or ""
                 path = _safe_workspace_path(ws, rel) if rel else ws
                 if not os.path.isdir(path):
-                    return f"ERROR: no such directory: {rel}"
+                    return _ToolError(f"ERROR: no such directory: {rel}")
                 entries = sorted(os.listdir(path))
                 return ", ".join(entries) if entries else "(empty)"
-            return f"ERROR: unknown tool {name!r}"
+            return _ToolError(f"ERROR: unknown tool {name!r}")
         except ValueError as exc:
-            return f"ERROR: {exc}"
+            return _ToolError(f"ERROR: {exc}")
         except OSError as exc:
-            return f"ERROR: {type(exc).__name__}: {exc}"
+            return _ToolError(f"ERROR: {type(exc).__name__}: {exc}")

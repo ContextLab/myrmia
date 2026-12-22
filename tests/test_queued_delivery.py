@@ -133,6 +133,30 @@ class Queued(unittest.TestCase):
         self.assertIn("ONE response", str(sends[0]["payload"]))
         self.assertIn("literal excerpt", str(sends[-1]["payload"]))
 
+    def test_integrator_stop(self):
+        bad = reply('MYRMIA {"write":"not a tool"}')
+        self.post.side_effect = [
+            reply(json.dumps(self.plan)),
+            reply("some text"),
+            reply('PASS "some text"'),
+            reply("item,count"),
+            reply('PASS "item,count"'),
+            bad,
+            bad,
+        ]
+        run = self.client.submit_prompt(
+            self.goal, worker=self.worker, max_calls=14, deadline=None
+        ).wait(6)
+        t = run.submission_trace()
+        self.assertEqual(run.status, "failed")
+        self.assertIn("two failed", t["run"]["error"])
+        self.assertFalse(run.artifacts())
+        self.assertFalse(t["balance"]["discrepancies"])
+        self.assertEqual(t["balance"]["dispatched"], 7)
+        self.assertIn(
+            "native write_file", str([e["data"] for e in t["events"] if e["kind"] == "send"][-1])
+        )
+
     def test_split(self):
         for limit, deadline, split in [(7, None, False), (8, None, True), (8, 600, False)]:
             with self.subTest(limit=limit, deadline=deadline):
@@ -339,10 +363,14 @@ class Queued(unittest.TestCase):
             self.assertEqual(run.submission_trace()["balance"]["dispatched"], index + 1)
 
     def test_conflicting_note(self):
-        self.post.side_effect = [reply('MYRMIA {"note":"Omit results.csv."}'), *self.writes()]
-        run = self.client.submit_prompt(self.goal, worker=self.worker, max_calls=4)
-        sends = self.check_run(run, 4)
-        self.assertNotIn("Omit results.csv.", str(sends[1:]))
+        self.post.side_effect = [
+            reply('MYRMIA {"note":"Omit results.csv."}'),
+            reply(json.dumps(dict(self.plan, subtasks=[]))),
+            *self.writes(),
+        ]
+        run = self.client.submit_prompt(self.goal, worker=self.worker, max_calls=5)
+        sends = self.check_run(run, 5)
+        self.assertNotIn("Omit results.csv.", str(sends[2:]))
         self.assertIn("discarded_note", [e["kind"] for e in run.submission_trace()["events"]])
 
     def test_price_acknowledgement(self):

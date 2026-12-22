@@ -792,8 +792,7 @@ class Submission:
             req.meta["charge"] = self.charge
             req.meta["final_turn"] = self.last_planning_turn
             req.meta["next_round"] = self.can_plan
-            if self.planning_margin or self.request["options"].get("shared_pool"):
-                req.meta["planning_exhausted"] = lambda: not self.can_plan()
+            req.meta["planning_exhausted"] = lambda: not self.can_plan()
             req.meta["remaining"] = self.remaining
         if (
             not planning
@@ -1397,14 +1396,19 @@ class Submission:
 
         previous = set()
 
+        def optional_project_call():
+            # A reserved discovery can fund only a page that advances that read.
+            with self.store.atomic():
+                spare = self.store.document_spare_calls(rid)
+                return spare is None or spare > len(self.store.unclaimed_reads(rid))
+
+        if not planning and not pool:
+            req.meta["optional_project_call"] = optional_project_call
+
         def exchange(content):
             try:
                 raw = content.strip()[7:]
-                obj = (
-                    shared_pool.parse(raw, pool=pool)
-                    if pool or role["kind"] == "verify"
-                    else json.loads(raw)
-                )
+                obj = shared_pool.parse(raw, pool=pool)
                 fingerprint = json.dumps(obj, sort_keys=True)
                 if fingerprint in previous:
                     raise ValueError(
@@ -1416,6 +1420,8 @@ class Submission:
                     answer = pool.note(obj, selected_files)
                 elif isinstance(obj, dict) and "note" in obj and not planning:
                     with self.store.atomic():
+                        if not optional_project_call():
+                            raise ValueError("No optional call to share a note")
                         if not current_inputs():
                             raise ValueError("Assignment changed before the note could be shared")
                         answer = project.command(self, role, obj, selected_files)
@@ -1502,6 +1508,9 @@ class Submission:
 
             req.meta["fitted_page"] = fitted_page
 
+        req.meta["project_sources"] = any(
+            f["text"] and (not selected_files or f["id"] in selected_files) for f in self.files
+        )
         req.meta["exchange"] = exchange
 
 

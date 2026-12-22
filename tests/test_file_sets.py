@@ -156,6 +156,27 @@ class Writes(unittest.TestCase):
         self.assertEqual(full, prefix + sum(pages, []))
         self.assertEqual(log["ack_context"]["removed_exchanges"], 1)
 
+    def test_optional_tool_fallback(self):
+        exchange = []
+        self.request.meta.update(
+            file_set=None,
+            write_required=False,
+            project_sources=True,
+            exchange=lambda content: exchange.append(content) or '{"error":"unknown"}',
+            submission_role="solve",
+            lookups=2,
+            project_window=8192,
+        )
+        error = HTTPError("local", 400, "No tools", {}, BytesIO(b"unsupported tools"))
+        bad = 'MYRMIA {"write":0}'
+        result = self.run_with(error, reply(bad), reply('MYRMIA {"note":"unfunded"}'))
+        self.assertEqual(exchange, [bad])
+        self.assertEqual(result.error, "No spare project calls")
+        last = [e["payload"] for k, e in self.events if k == "send"][-1]
+        self.assertNotIn("tools", last)
+        self.assertIn("No file tools", str(last))
+        self.assertNotIn("valid source read", str(last))
+
     def test_tools_rejected(self):
         error = HTTPError("local", 400, "No tools", {}, BytesIO(b"unsupported tools"))
         result = self.run_with(error)
