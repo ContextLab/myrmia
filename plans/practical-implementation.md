@@ -1,6 +1,8 @@
 # Implementing Myrmia for real projects
 
-[After approval](allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed. Next, check independent first-user delivery and recovery with the public guides.
+[First use and recovery](allocation/first-use-results/README.md) found 0/2 requested files for each operator. Both recovered the deliberate intake error. Only the maintainer recovered a usable answer, published under the wrong name. [Explore all nine calls](allocation/first-use-results/walkthrough.html). Stage 1C remains open.
+
+[After approval](allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed.
 
 [Explicit user decisions](allocation/decision-results/README.md) now distinguish clarification, consent and a changed brief. In the [live walkthrough](allocation/decision-results/walkthrough.html) Qwen asked before combining two labels and then asked again after the one permitted simulated approval. No report was delivered. Thirteen calls remained. The paired test above followed this observation.
 
