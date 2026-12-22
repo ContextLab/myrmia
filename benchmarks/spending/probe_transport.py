@@ -1,5 +1,6 @@
 """Two local synthetic probes. No papers or answer keys are loaded."""
 
+from contextlib import contextmanager
 import hashlib
 import http.client
 import json
@@ -145,9 +146,9 @@ def endpoint(process, deadline, folder):
     return rpc
 
 
-def run(folder):
-    deadline = time.monotonic() + 600
-    require(manifest() == json.loads((folder / "freeze.json").read_text()), "Freeze mismatch")
+@contextmanager
+def service(folder, deadline):
+    """One pinned, exclusive local service shared by the two diagnostics."""
     pressure = subprocess.check_output(["memory_pressure", "-Q"], text=True, timeout=10)
     free = shutil.disk_usage(folder).free
     require(free >= 20 * 2**30 and int(re.search(r"(\d+)%", pressure)[1]) >= 15, "Resources")
@@ -174,20 +175,7 @@ def run(folder):
             require(model["id"] == str(MODEL), "Wrong model")
             save(folder / "props.json", rpc("/props"))
 
-            def record(number, name, data):
-                save(folder / f"{number}-{name}.json", data)
-
-            guard = Guard(str(MODEL), deadline, record)
-            for n, messages in enumerate(PROBES, 1):
-                original = dict(
-                    model=str(MODEL),
-                    messages=messages,
-                    stream=False,
-                    max_tokens=1800,
-                    temperature=0 if n == 1 else 0.2,
-                )
-                guard.send(n, original, rpc)
-                reconcile(log.read_text(errors="replace"), guard.receipts)
+            yield rpc, log
         finally:
             timer.cancel()
             process.terminate()
@@ -196,6 +184,27 @@ def run(folder):
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
+
+
+def run(folder):
+    deadline = time.monotonic() + 600
+    require(manifest() == json.loads((folder / "freeze.json").read_text()), "Freeze mismatch")
+    with service(folder, deadline) as (rpc, log):
+
+        def record(number, name, data):
+            save(folder / f"{number}-{name}.json", data)
+
+        guard = Guard(str(MODEL), deadline, record)
+        for n, messages in enumerate(PROBES, 1):
+            original = dict(
+                model=str(MODEL),
+                messages=messages,
+                stream=False,
+                max_tokens=1800,
+                temperature=0 if n == 1 else 0.2,
+            )
+            guard.send(n, original, rpc)
+            reconcile(log.read_text(errors="replace"), guard.receipts)
     require(len(guard.receipts) == 2 and time.monotonic() < deadline, "Incomplete trial")
     reconcile(log.read_text(errors="replace"), guard.receipts)
     save(folder / "complete.json", dict(usage=guard.receipts, server_sha256=sha(log)))

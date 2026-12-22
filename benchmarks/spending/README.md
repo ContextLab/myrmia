@@ -58,3 +58,15 @@ python3 -m benchmarks.spending.scripted_access .benchmarks/access-check
 ```
 
 [Why the comparison stopped](../../plans/allocation/scripted-access-results.md) explains the generation settings, recorded messages and remaining checks. A refused generation remains in the proposed requests with a stop reason. Inspect the separate simulated sends for what actually went through. Never reuse a directory or count a replay as an independent attempt.
+
+## Measure discarded project history
+
+Use the same isolated observer, pinned server and model as the two transport probes. The original measurement uses the archived corrected spacing run. To reproduce it, start with a fresh scripted access archive at the reviewed revision. Keep both directories private. The first argument after the action is the scripted archive and the second is a new local measurement directory.
+
+```sh
+.benchmarks/observer/bin/python -m unittest tests.test_project_fit
+.benchmarks/observer/bin/python -m benchmarks.spending.project_fit freeze .benchmarks/access-check .benchmarks/fit
+.benchmarks/observer/bin/python -m benchmarks.spending.project_fit run .benchmarks/access-check .benchmarks/fit
+```
+
+The [protocol](../../plans/allocation/project-token-fit.md) compares each observed exchange with the same history before eviction. The tool validates the archived observations against the published scripted results. It generates three additional offline captures with spaced JSON, freezes the input hashes, then uses the local template and tokenizer to write `counts.json`. No message is sent to a generation endpoint. A successful command establishes that the measurement finished. Inspect the fit and evidence columns separately. Treat the cumulative histories as hypothetical.
