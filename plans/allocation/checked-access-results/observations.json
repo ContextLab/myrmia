@@ -1,0 +1,376 @@
+{
+  "simulated_replies": true,
+  "leases": 26,
+  "paths": {
+    "client": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 29718,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          3176,
+          3128,
+          3088,
+          2655,
+          2587,
+          2153,
+          1024,
+          1024
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_sends": 9
+      },
+      "rendered": [
+        604,
+        663,
+        711,
+        751,
+        1184,
+        1252,
+        1686,
+        839,
+        1272
+      ],
+      "metadata": 85
+    },
+    "direct-full": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 18549,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          1800,
+          1800,
+          1800,
+          1800,
+          1800
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_sends": 6
+      },
+      "rendered": [
+        592,
+        640,
+        680,
+        1113,
+        1181,
+        1615
+      ],
+      "metadata": 42
+    },
+    "direct-short": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 14199,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          1800,
+          1800,
+          1800,
+          1800,
+          1800
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_sends": 6
+      },
+      "rendered": [
+        431,
+        479,
+        519,
+        952,
+        1020,
+        1454
+      ],
+      "metadata": 42
+    },
+    "client-spaced": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 29756,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          3176,
+          3127,
+          3084,
+          2648,
+          2577,
+          2140,
+          1024,
+          1024
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1,
+          3
+        ],
+        "simulated_sends": 9
+      },
+      "rendered": [
+        604,
+        663,
+        712,
+        755,
+        1191,
+        1262,
+        1699,
+        839,
+        1275
+      ],
+      "metadata": 84
+    },
+    "direct-full-spaced": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 18584,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          1800,
+          1800,
+          1800,
+          1800,
+          1800
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_sends": 6
+      },
+      "rendered": [
+        592,
+        641,
+        684,
+        1120,
+        1191,
+        1628
+      ],
+      "metadata": 42
+    },
+    "direct-short-spaced": {
+      "summary": {
+        "outcome": "text",
+        "message_bytes": 14234,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          1800,
+          1800,
+          1800,
+          1800,
+          1800
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "simulated_sends": 6
+      },
+      "rendered": [
+        431,
+        480,
+        523,
+        959,
+        1030,
+        1467
+      ],
+      "metadata": 42
+    },
+    "missing": {
+      "summary": {
+        "outcome": "PromptError",
+        "message_bytes": 25703,
+        "correction_visible": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "ceilings": [
+          1800,
+          3176,
+          3128,
+          3088,
+          2655,
+          2587,
+          2153,
+          1024
+        ],
+        "stops": [],
+        "next_result_visible": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "history_lengths": [
+          2,
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          1
+        ],
+        "simulated_sends": 8
+      },
+      "rendered": [
+        604,
+        663,
+        711,
+        751,
+        1184,
+        1252,
+        1686,
+        839
+      ],
+      "metadata": 74
+    }
+  }
+}

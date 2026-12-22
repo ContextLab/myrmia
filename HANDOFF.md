@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [local service experiment](plans/allocation/checked-access-results/README.md) measured all 50 scripted calls and 26 Client reservations. The longest input fit with 2,140 tokens left after the margin. Autonomous retrieval and paper scoring remain open.
+
 **[Scripted project access](plans/allocation/measured-access-results/README.md)** · The new local counting option retained the original and corrected entry in both command formats. The checker had to reopen a page. This used simulated replies and counts. Real access and paper scoring remain open.
 
 **[Project results](plans/project-results.md)** · On copies of four saved submissions the new results view found one current publication in each success and none in either failure. The [local tokenizer](plans/allocation/project-token-fit-results/README.md) fit all five exchanges in 1,699 tokens or fewer. Keep the 3B comparison blocked pending equal access. Stage 1 is open.

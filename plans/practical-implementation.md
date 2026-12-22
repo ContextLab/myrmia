@@ -4,6 +4,8 @@
 
 [Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. These changes leave automatic multi-file delivery, full Stage 1 acceptance and the paper pilot open.
 
+The [local service experiment](allocation/checked-access-results/README.md) measured all 50 scripted calls and 26 Client reservations. The longest input fit with 2,140 tokens left after the margin. Autonomous retrieval and paper scoring remain open.
+
 The [project token control](allocation/measured-access-results/README.md) checks evidence retention and independent reviewer access using scripted responses. No paper score follows from this check.
 
 ## One-minute decision
