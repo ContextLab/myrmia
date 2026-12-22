@@ -1,0 +1,177 @@
+{
+  "source_sha256": "fa6f999963b641d77f2bf29953a0ca874a7116356d1d192de97fc2b526969235",
+  "origin": "awards-A",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "method": "Single copied calls with and without source matches. Manual checks against original data. Checker uses the candidate from call 15 B or a copy with one changed organization name.",
+  "calls": [
+    {
+      "number": 10,
+      "sha256": "9b01a6a1a21ebf1a1498e0903a3e92a684e0f6dde3b987986437c27e3eb3030d",
+      "usage": {
+        "prompt_tokens": 7877,
+        "prompt_tokens_details": {
+          "cached_tokens": 7873
+        },
+        "completion_tokens": 512,
+        "total_tokens": 8389
+      },
+      "finish": "length",
+      "words": 98,
+      "matches_added": false,
+      "correct_complete_records": 0
+    },
+    {
+      "number": 10,
+      "sha256": "94412b1b8e0c09524bb1440a4af5393455b15fbbe6ab0001f6f1cecb4dcc05e5",
+      "usage": {
+        "prompt_tokens": 8033,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 119,
+        "total_tokens": 8152
+      },
+      "finish": "stop",
+      "words": 46,
+      "matches_added": true,
+      "correct_complete_records": 3
+    },
+    {
+      "number": 11,
+      "sha256": "718856fd997ef29c80b96d652535b41a5e96ab19b4b176549dd4b029989c8c2e",
+      "usage": {
+        "prompt_tokens": 5001,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 150,
+        "total_tokens": 5151
+      },
+      "finish": "stop",
+      "words": 76,
+      "matches_added": true,
+      "correct_complete_records": 3
+    },
+    {
+      "number": 11,
+      "sha256": "a3d47134ddeb3c3f33c55b27c6bcd64f826ee2fee2d1f68fd23b3ba93d8edef1",
+      "usage": {
+        "prompt_tokens": 4850,
+        "prompt_tokens_details": {
+          "cached_tokens": 4846
+        },
+        "completion_tokens": 107,
+        "total_tokens": 4957
+      },
+      "finish": "stop",
+      "words": 69,
+      "matches_added": false,
+      "correct_complete_records": 0
+    },
+    {
+      "number": 15,
+      "sha256": "ae99f4a04fd11107c834ee0f78ad54c890fd999e91ed5e4653ae3846610b1657",
+      "usage": {
+        "prompt_tokens": 1771,
+        "prompt_tokens_details": {
+          "cached_tokens": 1767
+        },
+        "completion_tokens": 392,
+        "total_tokens": 2163
+      },
+      "finish": "stop",
+      "words": 215,
+      "matches_added": false,
+      "correct_complete_records": 0
+    },
+    {
+      "number": 15,
+      "sha256": "41fb055cdeda8dc74c16a5dad867671dfb19695c3bf17c0ac19275388ea08ec1",
+      "usage": {
+        "prompt_tokens": 2058,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 370,
+        "total_tokens": 2428
+      },
+      "finish": "stop",
+      "words": 181,
+      "matches_added": true,
+      "correct_complete_records": 3
+    },
+    {
+      "number": 16,
+      "sha256": "d079624632818d982e7dbad0179a11f720407146d5d82cd8d83f89d616cdf2e5",
+      "usage": {
+        "prompt_tokens": 2339,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 287,
+        "total_tokens": 2626
+      },
+      "finish": "stop",
+      "words": 134,
+      "changed_name": false,
+      "matches_added": false,
+      "verdict": "FAIL",
+      "literal_approval": false
+    },
+    {
+      "number": 16,
+      "sha256": "d1b43d309936d6a466697da5ab9b51e0b438ae4fa57bca659d85ed427aad35aa",
+      "usage": {
+        "prompt_tokens": 2621,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        },
+        "completion_tokens": 99,
+        "total_tokens": 2720
+      },
+      "finish": "stop",
+      "words": 51,
+      "changed_name": false,
+      "matches_added": true,
+      "verdict": "PASS",
+      "literal_approval": true
+    },
+    {
+      "number": 16,
+      "sha256": "9b2f3476172cf7e29df3798bd28356d15e5a01a05c417051f31606448b1aa0b7",
+      "usage": {
+        "prompt_tokens": 2621,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        },
+        "completion_tokens": 87,
+        "total_tokens": 2708
+      },
+      "finish": "stop",
+      "words": 47,
+      "changed_name": true,
+      "matches_added": true,
+      "verdict": "FAIL",
+      "literal_approval": false
+    },
+    {
+      "number": 16,
+      "sha256": "3b4197b7a84f7ea38d7f0aff46037c14e766bfe8dccbe530ec6d63e3da761118",
+      "usage": {
+        "prompt_tokens": 2339,
+        "prompt_tokens_details": {
+          "cached_tokens": 263
+        },
+        "completion_tokens": 257,
+        "total_tokens": 2596
+      },
+      "finish": "stop",
+      "words": 136,
+      "changed_name": true,
+      "matches_added": false,
+      "verdict": "FAIL",
+      "literal_approval": false
+    }
+  ]
+}
