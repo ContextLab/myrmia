@@ -44,6 +44,53 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `run = client.submit_prompt(goal, worker=worker, project=folder)` takes the same prompt options as `client.ask`. Intake and planning are synchronous. Keep `run.id` to reopen with `client.run(run_id)`. A board session or `run.wait()` drives the queue. Without a background board, `run.wait(only=True)` steps just this run and can stop if an earlier timed job still needs the queue, even on another endpoint. Use `run.halt()` to stop it. For a failure before a Run exists, inspect `client.submissions()` and `client.trace(submission_id)`.
 
+### Save one text file
+
+Use `submit_prompt` with automatic format for a named text result. Keep the input directory separate from the state directory. Use `project="inputs"` for source material. A flat `files=` mapping is for document answers and can prevent delivery under a new name. This example assumes a local chat worker registered as `local` in `state`, as in the [CLI example](cli.md#save-one-text-file).
+
+```python
+from myrmia import Client
+
+with Client("state") as client:
+    run = client.submit_prompt(
+        "Save status.txt with the color blue.",
+        worker="local",
+        sole_model=True,
+    )
+    print(run.id)
+    run.wait(only=True)
+    print(run.status)
+```
+
+To inspect the result later, even after using the CLI, open the same state directory. Replace the ID with your run or submission ID. Wait for all jobs there to finish or stop and close the board first. This example submits no new request. Opening a client can reconcile interrupted work, including pending checks.
+
+```python
+from hashlib import sha256
+from myrmia import Client
+
+with Client("state") as client:
+    record = client.trace("RUN_OR_SUBMISSION_ID")
+    print(record["request"]["goal"], record["balance"])
+    print(record["run"]["status"] if record["run"] else record["status"])
+    for event in record["events"]:
+        if event["kind"] == "error":
+            print(event["data"])
+    manifest = record["result_manifest"]
+    for item in manifest["items"]:
+        print(item["target"], item["status"], item["path"])
+    publication = manifest["publication"]
+    if publication and publication["current"]:
+        run = client.run(record["run_id"])
+        for name in publication["files"]:
+            data = run.file(name).read_bytes()
+            print(name, len(data), sha256(data).hexdigest())
+            print(data.decode("utf-8"))
+    else:
+        print("No current publication")
+```
+
+Look for the exact relative target (here, `status.txt`) with status `published`. Use the full stored path, such as `artifacts/att-123/status.txt`, with `run.file`. A published `response.txt` or `notes/status.txt` would miss the requested path. Check the contents separately. For an original input use `client.original(record["id"], "station.txt")` inside the client block, replacing the filename with its relative path. An intake failure can have an ID but no stored input bytes or run. For non-text results, skip the text decoding step.
+
 ### Answer a pending question
 
 A worker can stop the run to ask you for a decision. Inspect the exact question, its task and version before replying. A blocking `ask` raises `PromptError`. Reopen the same run with `client.run(run_id)` or keep the handle from `submit_prompt`.

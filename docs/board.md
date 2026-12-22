@@ -118,7 +118,11 @@ A request such as “Save a file as report.md” can use a direct text reply sav
 
 ## Find the delivered files
 
+To reopen a [named file](prompt.md#ask-for-a-named-text-file), close any client using that directory. For a directory named `state`, run `myrmia --state-dir state serve` and visit the displayed address. Keep the same directory after a restart. Starting the server can advance queued work. For inspection alone, wait for the original run to stop or complete first.
+
 Open **Runs** and choose **Inspect submissions and drafts**. Select the submission and expand **Request and model calls** if needed. Check the recorded output paths. For a renamed edit, the arrow points from the source to its output. Expand **Current publication** to download the delivered files. An earlier publication, a child task or a candidate may have the same filename. Compare full paths and version labels. Open a summary with Enter when using the keyboard.
+
+Under **Recorded outputs**, look for the exact requested path marked **published**. Follow the full storage link in **Current publication** to save the file. The suggested download name includes only the final part of that path, so two different paths can give the same name. Open the download and compare the actual filename and contents with the request. A generic response may have a different name. Use **Download private trace** to keep the submission history locally. A failed intake can appear here without a run. Select the submission, check its request and error, and look for the absence of a current publication. If needed, [reopen by submission ID](cli.md#save-one-text-file).
 
 For [a group of new text files](python.md#request-several-files), use a reviewed chat job and give the exact paths in the goal. Keep them unchanged when accepting a draft. Download all files from the same publication. Changing a published member on disk can make the entire set unavailable.
 

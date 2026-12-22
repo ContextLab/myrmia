@@ -44,6 +44,12 @@ with Client() as client:
 
 North took 1,500 ms. South was 550 ms faster. Change the second measurement and verify the result again. [Large inputs](document-processing.md) use the same reading tree as jobs on the board. Supply text by basename. Reserve `response.txt` for the answer, `index.html` for a page and `child-` prefixes for handoffs.
 
+## Ask for a named text file
+
+For a reviewed answer in chat, use `ask`. For a new file with a specific name, use [queued Python](python.md#save-one-text-file) or [the queued CLI](cli.md#save-one-text-file). Keep automatic format. Give a direct instruction such as “Save status.txt with the color blue.” Check that Myrmia recognized the name. It can miss an indirect request or return a generic `response.txt`.
+
+For this single-file route, put any sources in a separate folder and pass it as `project` or `--project`. A flat `files=` mapping or `--input` selects the document route, which can reject a named output. A blocking text call can also stop before inference. Keep the state directory outside the sources. Myrmia saves the result in its own state. [Download it from the board](board.md#find-the-delivered-files) or reopen the saved version in Python.
+
 ## Give it a project folder
 
 Choose a private state directory outside the project. The following request goes through the ordinary planner and returns a reviewed text answer or an explicit failure.

@@ -43,6 +43,29 @@ python3 -m myrmia submit "Merge both inputs into report.csv in chronological ord
 
 For unlimited calls use `--unlimited-calls` in place of `--max-calls`. Omit `--deadline` for no deadline. A plain submission with a pinned chat worker and UTF-8 inputs uses the same automatic document planning as the board. For `ask` and reviewed chat submissions, reading the text files counts toward the deadline. Check `myrmia trace` for requests that expired before the first model call. Explicit CLI plans and shell checks retain their own workspace and input rules.
 
+## Save one text file
+
+Use a new state directory or an existing private one. The example assumes you have saved a local chat worker called **local** in that state. To register one, replace MODEL_ID with your installed Ollama model name in the first command. Omit that command if the worker is already saved.
+
+```sh
+myrmia --state-dir state workers add --id local --kind openai --endpoint http://127.0.0.1:11434/v1 --model MODEL_ID --cost 0
+myrmia --state-dir state ask 'Save status.txt with the color blue.' --queue --worker local --sole-model
+```
+
+The second command plans the work and prints a run ID if intake succeeds. For source files add `--project inputs` to that command with just the intended files in `inputs/`. Keep the default automatic format. The blocking form of `ask` returns text. Supplying individual files with `--input` can prevent delivery under a specific new name.
+
+Replace RUN_ID below. Run the inspection commands even if waiting reports a stop.
+
+```sh
+myrmia --state-dir state wait RUN_ID
+myrmia --state-dir state results RUN_ID
+myrmia --state-dir state trace RUN_ID
+```
+
+In the results listing look for an item with the exact requested `target` and status `published`. Its `path` is the full storage reference for that version. Open the bytes in [Python](python.md#save-one-text-file) or use [the board](board.md#find-the-delivered-files). If intake failed, use the submission ID with `trace` and `results` and skip `wait`. If you lost the ID, `myrmia --state-dir state trace` lists submissions. A rejected attachment can leave a saved error without a run or any model calls.
+
+## Save a set of files
+
 To request [several new text files](python.md#request-several-files), use a chat worker with native tools. For example, put `orders.csv` in `inputs/` and substitute your saved worker ID. Use the ID printed by the first command in both following commands.
 
 ```sh
