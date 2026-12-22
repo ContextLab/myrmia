@@ -32,7 +32,7 @@ def codes(text):
     )
 
 
-def table(raw, delimiter):
+def table(raw, delimiter, *, retain_rows=False):
     """Keep byte locations and physical row numbers. Decline multiline records."""
     if raw.count(b"\n") > 10000:
         return None
@@ -69,7 +69,7 @@ def table(raw, delimiter):
             return None
         else:
             ids = [x for x in fields if is_code(x)]
-            if ids:
+            if ids or retain_rows:
                 records.append((number, position, text, ids))
         position += len(line) + 1
     return header, records

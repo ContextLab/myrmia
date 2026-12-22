@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from . import project, record_excerpts, record_links, record_receipts
+from . import communication, project, record_excerpts, record_links, record_receipts
 
 
 EXCLUSION = re.compile(
@@ -38,6 +38,15 @@ def ambiguous(goal):
     return False
 
 
+def _named_lists(session, goal):
+    names = project.named(session.files, goal)
+    return [
+        e
+        for e in session.files
+        if e["id"] in names and Path(e["path"]).suffix.lower() in {".txt", ".md"}
+    ]
+
+
 def targets(session):
     """Select codes from the question or a single named list, never a discarded draft."""
     if ambiguous(session.request["goal"]):
@@ -46,12 +55,7 @@ def targets(session):
     direct = list(record_links.codes(goal))
     if direct:
         return (direct, {"origin": "question"}) if len(direct) <= 8 else None
-    names = project.named(session.files, goal)
-    lists = [
-        e
-        for e in session.files
-        if e["id"] in names and Path(e["path"]).suffix.lower() in {".txt", ".md"}
-    ]
+    lists = _named_lists(session, goal)
     if len(lists) != 1 or lists[0]["size"] > 8192:
         return None
     entry = lists[0]
@@ -88,10 +92,19 @@ class Table:
     rows: dict
 
 
-def index(session, entry):
+def _identifier_column(header):
+    return bool(re.search(r"(?i)(?:^|[_ -])id$", header))
+
+
+def _month_key(value):
+    # A three-digit suffix is neither a normal day nor a four-digit year.
+    return re.fullmatch(r"[A-Z]{3}-[0-9]{3}", value) and record_excerpts.MONTH.fullmatch(value)
+
+
+def index(session, entry, *, structured=False):
     raw = project.read(session.root, entry)
     delimiter = record_links.DELIMITERS[Path(entry["path"]).suffix.lower()]
-    parsed = record_links.table(raw, delimiter)
+    parsed = record_links.table(raw, delimiter, retain_rows=structured)
     if not parsed or not parsed[0]:
         raise ValueError("No usable table header")
     header, records = parsed
@@ -99,13 +112,15 @@ def index(session, entry):
     def split(line):
         return next(csv.reader([line], delimiter=delimiter, strict=True))
 
+    columns = split(header)
+    allow_month = structured and _identifier_column(columns[0])
     rows = {}
     for number, start, line, _ in records:
         fields = split(line)
         key = fields[0]
-        if record_links.is_code(key):
+        if record_links.is_code(key) or (allow_month and _month_key(key)):
             rows[key] = None if key in rows else (number, start, line, fields)
-    return Table(entry["id"], entry["path"], raw, header, split(header), rows)
+    return Table(entry["id"], entry["path"], raw, header, columns, rows)
 
 
 @dataclass
@@ -200,7 +215,10 @@ def match(session, selection):
         if len(entries) < 2 or not (found := targets(session)):
             return None
         keys, origin = found
-        tables = [index(session, e) for e in entries]
+        structured = (
+            session.request["options"].get("communication_version") == communication.VERSION
+        )
+        tables = [index(session, e, structured=structured) for e in entries]
     except (OSError, ValueError, csv.Error):
         return None
     primary = [t for t in tables if any(k in t.rows for k in keys)]
@@ -215,4 +233,24 @@ def match(session, selection):
     links = {k: first.rows[k][3][column] for k in keys}
     if not all(second.rows.get(v) for v in links.values()):
         return None
+    expanded = {v for v in links.values() if _month_key(v)}
+    if expanded:
+        goal = session.request["goal"]
+        # Another named list could qualify the requested identifiers,
+        # including one removed with an owner-only instruction.
+        text = goal.casefold()
+        names = project.named(session.files, goal)
+        for entry in session.files:
+            path = Path(entry["path"])
+            if path.suffix.lower() not in {".md", ".txt"}:
+                continue
+            if entry["id"] == origin.get("file"):
+                try:
+                    text += "\n" + project.read(session.root, entry).decode().casefold()
+                except (ValueError, OSError):
+                    return None
+            elif entry["id"] in names or path.name.casefold() in goal.casefold():
+                return None
+        if any(v.casefold() in text for v in expanded):
+            return None
     return Matches(origin, first, second, keys, links)

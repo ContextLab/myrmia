@@ -98,6 +98,9 @@ class TargetDelivery(TestCase):
         self.assertTrue(rows(t, "send")[-1]["review_of"])
 
     def test_lookup_keeps_affordable_planner_evidence(self):
+        self.check_lookup_fallback()
+
+    def check_lookup_fallback(self):
         original = openai_compat._request_bytes
 
         def tight(messages, payload):
@@ -135,6 +138,89 @@ class TargetDelivery(TestCase):
             self.assertFalse(rows(t, "source_candidates"))
             self.assertFalse(rows(t, "record_candidates"))
             self.assertNotIn("record_hint", str(rows(t, "send")))
+
+    def test_linked_key_delivery_and_queued_v6(self):
+        files = {
+            n: text.replace("part,", "room_id,")
+            .replace(",part\n", ",room_id\n")
+            .replace("ZZ-73", "MAR-205")
+            for n, text in FILES.items()
+        }
+        intake = submission.intake
+
+        def old(store, origin, goal, **options):
+            options["communication_version"] = 6
+            return intake(store, origin, goal, **options)
+
+        with patch.dict(FILES, files):
+            trace = self.run_case([tree.DRAFT])
+            with patch.object(submission, "intake", old):
+                before = self.run_case([tree.DRAFT])
+        self.assertFalse(rows(before, "source_candidates"))
+        sends = rows(trace, "send")
+        self.assertEqual(sends[1]["record_hint"]["identifiers"], ["ZZ-82", "MAR-205"])
+        for s in sends[-2:]:
+            self.assertIn({"file": 0, "row": 2}, s["source_evidence"]["rows"])
+            self.assertIn("MAR-205,Blue,15", s["payload"]["messages"][-1]["content"])
+        with patch.object(submission, "intake", old):
+            self.check_lookup_fallback()
+
+    def test_checker_receives_wrong_answer_unchanged(self):
+        wrong = "Blue 41"
+        trace = self.run_case(
+            [tree.DRAFT], replies=GOOD[:-2] + [wrong, "FAIL Correct count", *GOOD[-2:]]
+        )
+        writer, checker, repair, final = rows(trace, "send")[-4:]
+        self.assertEqual(
+            [s["role"]["kind"] for s in (writer, checker, repair, final)],
+            ["integrate", "verify", "repair", "verify"],
+        )
+        message = checker["payload"]["messages"][-1]["content"]
+        self.assertIn(wrong, message)
+        self.assertIn("ZZ-73,Blue,15", message)
+        self.assertNotIn(wrong, str(writer["payload"]))
+        self.assertIn("Correct count", str(repair["payload"]))
+
+    def test_v7_does_not_forward_an_unrelated_lookup(self):
+        # Preserve the baseline for testing future lookup handoffs.
+        intake = submission.intake
+
+        def v7(store, origin, goal, **options):
+            options["communication_version"] = 7
+            return intake(store, origin, goal, **options)
+
+        for extra in (
+            "JL-523,Apex,40\n",
+            "JL-523,Apex,40\nJL-523,Apex,70\n",
+            "JL-523," + "x" * 2800 + ",30\n",
+        ):
+            files = dict(FILES)
+            files["stock.csv"] = (
+                files["stock.csv"]
+                .replace("part,label,count", "part,label,vendor_id")
+                .replace("ZZ-73,Blue,15", "ZZ-73,Blue,JL-523")
+            )
+            files["details.txt"] = (
+                "vendor_id,company,stock\n"
+                + extra
+                + "JL-904,Test,1\n" * (650 if len(extra) > 1024 else 850)
+            )
+            answers = GOOD[:-2] + [
+                'LOOKUP {"query":"JL-523"}',
+                "Blue 40",
+                "FAIL Check count",
+                "Blue 40",
+                'PASS "Blue" "40"',
+            ]
+            with patch.dict(FILES, files), patch.object(submission, "intake", v7):
+                trace = self.run_case([tree.DRAFT], replies=answers)
+            writer, check, repair, last = rows(trace, "send")[-4:]
+            snippet = writer["payload"]["messages"][-1]["content"]
+            self.assertIn("JL-523,", snippet)
+            for line in extra.splitlines():
+                self.assertEqual(line in snippet, len(extra) < 1024)
+            for recipient in (check, repair, last):
+                self.assertNotIn("JL-523,", str(recipient["payload"]))
 
     def test_previous_version(self):
         intake = submission.intake
@@ -200,12 +286,15 @@ class MatchScope(TestCase):
         selection=None,
         changed=False,
         split=False,
+        version=7,
     ):
         files = {"roster.txt": roster, "link.csv": mapping, "stock.csv": table}
         files.update(other or {})
         with TemporaryDirectory() as tmp:
             root = Path(tmp) / "files"
-            session = Mock(root=root, request={"goal": goal, "options": {}})
+            session = Mock(
+                root=root, request={"goal": goal, "options": {"communication_version": version}}
+            )
             session.files = project.snapshot(root, [(k, v.encode()) for k, v in files.items()])
             session.current_source_events.return_value = []
             session.events.side_effect = lambda k: {
@@ -235,6 +324,47 @@ class MatchScope(TestCase):
         )
         self.assertIsNone(self.select(goal="LOOKUP roster.txt for the owner. Summarize records."))
         self.assertIsNone(self.select(goal="Use tables without roster.txt."))
+
+    def test_month_like_id_only_at_the_end_of_a_validated_link(self):
+        mapping = MAP.replace("part", "room_id").replace("ZZ-73", "MAR-205")
+        table = STOCK.replace("part", "room_id").replace("ZZ-73", "MAR-205")
+
+        def linked(code="MAR-205", header="room_id", extra="", **kw):
+            def adapt(text):
+                return text.replace("MAR-205", code).replace("room_id", header)
+
+            return self.select(mapping=adapt(mapping), table=adapt(table + extra), **kw)
+
+        self.assertEqual(linked().links["BX-40"], "MAR-205")
+        self.assertEqual(linked(header="ID").links["BX-40"], "MAR-205")
+        self.assertIsNone(linked(version=6))
+        self.assertIsNone(linked(goal="Find BX-40. Exclude MAR-205."))
+        self.assertIsNone(linked(goal="Find BX-40. LOOKUP mar-205."))
+        self.assertIsNone(linked(goal="Find MAR-205."))
+        for note in ("Closed: _MAR-205_", "1.MAR-205"):
+            self.assertIsNone(linked(roster="BX-40\n" + note))
+        self.assertIsNone(
+            linked(
+                goal="Use roster.txt. LOOKUP _excludes.md_.", other={"excludes.md": "Skip MAR-205"}
+            )
+        )
+        self.assertIsNone(
+            linked(
+                goal="Use roster.txt. LOOKUP exclusions.txt.",
+                other={"exclusions.txt": "Skip MAR-205"},
+            )
+        )
+        self.assertIsNone(linked(roster="BX-20\nBX-40\nSkip MAR-205"))
+        for roster in ("Skip MAR-205", "BX-40\nExclude MAR-205", "LOOKUP MAR-205", "x" * 8193):
+            self.assertIsNone(linked(goal="Find BX-40 per roster.txt.", roster=roster))
+        self.assertEqual(linked(goal="Find BX-40.").links["BX-40"], "MAR-205")
+        self.assertIsNotNone(self.select(goal="Find BX-40 per roster.txt."))
+        for field in ("room", "month", "fluid"):
+            self.assertIsNone(linked(header=field))
+        for value in ("MAR-12", "MAR-2026", "Mar-205", "MAR205", "MAR-205.x"):
+            self.assertIsNone(linked(code=value))
+        for other in ("MAR-205,Other,8", "MAR-205,ZZ-71,8"):
+            self.assertIsNone(linked(extra=other + "\n"))
 
     def test_separate_instructions_preserve_valid_targets(self):
         for goal in ("Do not round. Find BX-40.", "Find BX-40. LOOKUP stock.csv for ZZ-73.\n"):

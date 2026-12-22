@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+The [pooled communication comparison](allocation/source-targets-results/README.md) delivered one complete answer, one partial answer and two errors. The [verification experiment](allocation/record-verification.md) ruled out an extra retry for a copied plan. Version 7 addresses narrow links between matching identifier columns. The first delivery checkpoint and controlled published benchmark comparisons remain open.
+
 **[Prompt timing and recovery](allocation/cold-results/README.md)** · The [plan](allocation/cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
 
 **[Document timing](allocation/tree-results/README.md)** · The [plan](allocation/tree-time.md) covers the whole document tree, protected checks and remaining worker time. Stage 1 remains open.

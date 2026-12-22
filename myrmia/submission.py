@@ -579,7 +579,7 @@ class Submission:
             if (
                 event == "send"
                 and planning
-                and options.get("communication_version") in (5, communication.VERSION)
+                and options.get("communication_version") in (5, 6, communication.VERSION)
             ):
                 from .record_receipts import delivered
 
@@ -926,7 +926,11 @@ class Submission:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
         source_allowed = True
-        if pool and not planning and options.get("communication_version") == communication.VERSION:
+        if (
+            pool
+            and not planning
+            and options.get("communication_version") in (6, communication.VERSION)
+        ):
             from . import source_targets
 
             source_allowed = not source_targets.ambiguous(self.request["goal"])
@@ -941,11 +945,11 @@ class Submission:
             and req.meta.get("section")
             and passage in req.prompt
         ):
-            if options.get("communication_version") in (4, 5, communication.VERSION):
+            if options.get("communication_version") in (4, 5, 6, communication.VERSION):
                 from . import record_links
 
                 matches = None
-                if options.get("communication_version") == communication.VERSION and not notes:
+                if options.get("communication_version") in (6, communication.VERSION) and not notes:
                     from . import source_targets
 
                     matches = source_targets.match(self, selected_files)
@@ -1241,7 +1245,7 @@ class Submission:
                 if (
                     fits
                     and pool
-                    and options.get("communication_version") in (5, communication.VERSION)
+                    and options.get("communication_version") in (5, 6, communication.VERSION)
                     and source_allowed
                     and document
                     and not req.meta.get("section")
@@ -1258,7 +1262,7 @@ class Submission:
                     )
             if (
                 pool
-                and options.get("communication_version") == communication.VERSION
+                and options.get("communication_version") in (6, communication.VERSION)
                 and source_allowed
                 and document
                 and role["kind"] in ("integrate", "verify")
