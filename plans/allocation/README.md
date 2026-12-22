@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+**[Which records reached verification?](record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
+
 **[Resuming a completed run](resume-cleanup.md)** · An intermittent test failure exposed a delay between returning an answer and releasing a worker. The follow-up covers immediate resume and timeouts.
 
 **[Source records and verification](source-targets-results/README.md)** · Version 5 delivered one of two complete answers. Version 6 delivered one partial answer and no complete ones. A checker echoed the planning instructions. Another missed evidence the writer recovered through a lookup. Keep the pool opt-in. Stage 1 remains open.

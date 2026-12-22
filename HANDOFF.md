@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Which records reached verification?](plans/allocation/record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
+
 **[Source records and verification](plans/allocation/source-targets-results/README.md)** · Version 5 delivered one of two complete answers. Version 6 delivered one partial answer and no complete ones. A checker echoed the planning instructions. Another missed evidence the writer recovered through a lookup. Keep the pool opt-in. Stage 1 remains open.
 
 **[Passing records between agents](plans/allocation/record-links-results/README.md)** · All four user requests failed. The revised repair writer produced the exact CSV, but the checker lacked stock data. In [follow-up tests](plans/allocation/record-receipts.md) the checker received original rows from successful planner searches. Version 5 needs fresh delivery testing. In both grants runs the planning split was declined and the table readers lost the shortlist. Test source-backed target selection when planning is skipped or declined. Keep the pool opt-in. Stage 1 remains open.

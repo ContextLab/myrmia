@@ -4,6 +4,8 @@
 
 ## One-minute decision
 
+**[Which records reached verification?](allocation/record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
+
 The [pooled communication comparison](allocation/source-targets-results/README.md) delivered one complete answer, one partial answer and two errors. The [verification experiment](allocation/record-verification.md) ruled out an extra retry for a copied plan. Version 7 addresses narrow links between matching identifier columns. The first delivery checkpoint and controlled published benchmark comparisons remain open.
 
 **[Prompt timing and recovery](allocation/cold-results/README.md)** · The [plan](allocation/cold-service.md) separates input timing from completed answers and budgets a wait after a local planner timeout. The interrupted service study and controlled comparisons leave real task delivery open.
