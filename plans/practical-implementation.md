@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Single-file integration](allocation/single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. Next, use the [fresh delivery comparison](allocation/single-return/README.md) to check actual publication and restart. Stage 1C remains open.
+
 [Single-file reasoning](allocation/single-effort/results.md) qualified the original prompt at medium for integration testing. It approved 10/12 correct drafts and rejected all 12 faulty drafts in a matched diagnostic. [Inspect 96 Qwen reviews](allocation/single-effort/walkthrough.html). Only the review calls were live. Qualification depends on one ambiguous correction. Stage 1C delivery remains open.
 
 [Walk through a submission on the board](stage-1/board-walkthrough.md). The private inspector now steps from the original request through individual sends to the saved outcome. Browser replay matched 47 calls from 24 snapshots. No change to model behavior or delivery policy. Stage 1C remains open.

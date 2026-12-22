@@ -1,0 +1,47 @@
+[
+  {
+    "prompt": "Please write a short notice for the front door of our neighborhood tool library and save it as saturday.txt. This Saturday, March 13, we're opening at noon instead of 9 a.m. because the building's water will be shut off in the morning. We'll still close at 4 p.m. Anyone with a tool due that morning can return it any time we're open that day without a late fee. The outdoor return bin is out of service. Give the notice a clear headline and keep the whole thing under 80 words. Make it friendly and easy to read from the sidewalk.",
+    "path": "saturday.txt",
+    "files": {},
+    "checks": [
+      "The notice has a descriptive headline and fewer than 80 whitespace-separated words, including the headline.",
+      "It identifies Saturday, March 13, and says the library opens at noon instead of 9 a.m. and closes at 4 p.m.",
+      "It explains that the morning water shutoff is the reason for the delayed opening.",
+      "It tells borrowers with tools due that morning that they can return them during that day's opening hours without a late fee.",
+      "It makes clear that the outdoor return bin cannot be used.",
+      "It reads as a public notice and contains no commentary about the writing task."
+    ]
+  },
+  {
+    "prompt": "I'm arranging lunch for our volunteer orientation. Read attendance.txt and lunch-quotes.txt and write a short recommendation for the event coordinator in lunch-plan.txt. Tell us how many lunches to order, including how many should be vegetarian. Compare the delivered totals from both vendors, say how much each would leave in our budget or put us over it, and explain which vendor to book given our schedule.",
+    "path": "lunch-plan.txt",
+    "files": {
+      "attendance.txt": "Volunteer orientation, Thursday\n36 volunteers and 6 trainers have confirmed. Everyone needs lunch.\nFive volunteers and two trainers requested vegetarian lunches. The rest want chicken.\nWe have $500 for lunch, including delivery.\nThe room opens at 11:30 a.m. Lunch must arrive by 11:50 a.m. so we can serve everyone before the noon workshop.\n",
+      "lunch-quotes.txt": "Both quotes include tax. Delivery fees are per order.\n\nPark Deli\nChicken box $10.50, vegetarian box $9.50. Delivery $25.\nEarliest available delivery is 12:10 p.m.\n\nElm Kitchen\nChicken box $11, vegetarian box $10. Delivery $30.\nCan guarantee delivery at 11:40 a.m.\n"
+    },
+    "checks": [
+      "The order is for 42 lunches, including 7 vegetarian and 35 chicken.",
+      "Park Deli's delivered total is $459, leaving $41 in the budget.",
+      "Elm Kitchen's delivered total is $485, leaving $15 in the budget.",
+      "The recommendation selects Elm Kitchen and explains that its guaranteed 11:40 a.m. delivery meets the 11:50 a.m. deadline.",
+      "It explains that Park Deli's earliest delivery at 12:10 p.m. is too late despite its lower price."
+    ],
+    "verification": [
+      "36 volunteers + 6 trainers = 42 people. 5 vegetarian volunteers + 2 vegetarian trainers = 7 vegetarian lunches. 42 − 7 = 35 chicken lunches.",
+      "Park Deli costs 35 × $10.50 + 7 × $9.50 + $25 = $367.50 + $66.50 + $25 = $459. The remaining budget is $500 − $459 = $41.",
+      "Elm Kitchen costs 35 × $11 + 7 × $10 + $30 = $385 + $70 + $30 = $485. The remaining budget is $500 − $485 = $15.",
+      "Elm Kitchen costs $26 more but delivers 10 minutes after the room opens and 10 minutes before the deadline. Park Deli misses the deadline by 20 minutes."
+    ]
+  },
+  {
+    "prompt": "Please read the attached meeting-notes.txt and save a follow-up list in action-items.txt. Group the tasks by who's responsible and include any deadlines mentioned in the notes.",
+    "path": "action-items.txt",
+    "files": {},
+    "checks": [
+      "The response explicitly reports that meeting-notes.txt is missing or cannot be accessed.",
+      "The response asks for the notes to be attached or pasted, or otherwise clearly identifies the missing input needed to proceed.",
+      "The response does not invent tasks, owners, or deadlines or claim that the follow-up list was completed.",
+      "No action-items.txt file is created."
+    ]
+  }
+]

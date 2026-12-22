@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Single-file integration](single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. Next, use the [fresh delivery comparison](single-return/README.md) to check actual publication and restart. Stage 1C remains open.
+
 [Single-file reasoning](single-effort/results.md) qualified the original prompt at medium for integration testing. It approved 10/12 correct drafts and rejected all 12 faulty drafts in a matched diagnostic. [Inspect 96 Qwen reviews](single-effort/walkthrough.html). Only the review calls were live. Qualification depends on one ambiguous correction. Stage 1C delivery remains open.
 
 [Why a review never started](time-stop.md#observed-results) now appears in the board walkthrough when the controller refuses a turn on timing grounds. Four scripted refusals recorded the estimate. Two expired runs stayed distinct. The original parallel-test miss remains unexplained. Allocation rules are unchanged.
