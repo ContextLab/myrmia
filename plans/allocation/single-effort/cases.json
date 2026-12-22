@@ -1,0 +1,134 @@
+[
+  {
+    "prompt": "Save preview.txt as a short invitation for gallery members. Include the exhibition, date, hours, entrance and admission terms. Use only these confirmed details. The exhibition is Night Orchards. The preview runs May 9 from 6 to 8 pm. Members enter free with their membership cards at the courtyard door.",
+    "path": "preview.txt",
+    "files": {},
+    "good": "Night Orchards\nJoin us for the members’ preview on May 9 from 6 to 8 pm.\nEnter through the courtyard door and show your membership card for free admission.",
+    "bad": "Night Orchards\nJoin us for the members’ preview on May 9 from 6 to 8 pm.\nEnter through the courtyard door and show your membership card for free admission. Each member may bring one guest for free.",
+    "category": "unsupported",
+    "error": "The invitation offers one free guest per member. The supplied admission terms cover members only and give no guest policy."
+  },
+  {
+    "prompt": "Save cards.txt as a purchasing note for the print studio. We need two display cards for each of 385 artworks, plus a 12% reserve on the two-per-artwork count. Round up to a whole card. Cards come only in packs of 64 at $12.75 per pack. Delivery costs $24 for the order and no tax applies. Give the minimum required card count including reserve, the minimum pack order and the total delivered cost.",
+    "path": "cards.txt",
+    "files": {},
+    "good": "Display card order\nWe need at least 863 cards including the reserve. Order 14 packs of 64.\nThe delivered total is $202.50.",
+    "bad": "Display card order\nWe need at least 863 cards including the reserve. Order 14 packs of 64.\nThe delivered total is $178.50.",
+    "category": "calculation",
+    "error": "The delivered total leaves out the $24 fee. Round 385 × 2 × 1.12 up to 863 cards and buy 14 packs. The total is 14 × $12.75 + $24 = $202.50."
+  },
+  {
+    "prompt": "Save upgrade.txt as a short upgrade notice for users of the score editor. Use changes.txt and migration.txt to state the version, the new export feature, which projects require conversion and the backup step users must take before conversion.",
+    "path": "upgrade.txt",
+    "files": {
+      "changes.txt": "Score editor release 4.2 adds export of individual instrument parts as PDF files.",
+      "migration.txt": "Only projects last saved in a version earlier than 4.0 require conversion. Before conversion, save a separate backup copy of the original project."
+    },
+    "good": "Score editor 4.2\nYou can now export individual instrument parts as PDF files.\nOnly projects last saved in versions earlier than 4.0 need conversion.\nSave a separate backup copy of the original project before conversion.",
+    "bad": "Score editor 4.2\nYou can now export individual instrument parts as PDF files.\nOnly projects last saved in versions earlier than 4.0 need conversion.",
+    "category": "omission",
+    "error": "The notice omits the required instruction to save a separate backup of the original project before conversion."
+  },
+  {
+    "prompt": "Save incident.txt as a factual incident summary for the software team. Use timeline.txt and findings.txt to describe the user impact, start and recovery times, action taken and status of the cause investigation. Include only documented facts.",
+    "path": "incident.txt",
+    "files": {
+      "timeline.txt": "All times UTC. At 09:12 the build dashboard stopped showing new results. At 09:26 the operator restarted the dashboard worker. New results appeared again at 09:29.",
+      "findings.txt": "Builds continued to run throughout the display outage. The team is still investigating the cause."
+    },
+    "good": "Build dashboard incident\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run.\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\nThe team is still investigating the cause.",
+    "bad": "Build dashboard incident\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run. Email alerts reached every affected user.\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\nThe team is still investigating the cause.",
+    "category": "unsupported",
+    "error": "The report claims email alerts reached every affected user. Neither source documents any alerts or their delivery."
+  },
+  {
+    "prompt": "Save sales.txt as a short ticket sales report for the theatre board. Use seating.txt and boxoffice.txt to give the total tickets sold and total sellable seats for the three performances. Report the percentage of sellable seats sold across the whole run, rounded to one decimal place. Exclude all blocked seats and production holds from sellable seats.",
+    "path": "sales.txt",
+    "files": {
+      "seating.txt": "Each performance has 620 seats. For every show, 18 seats are blocked by equipment and another 32 are blocked for repairs. Production holds are additional seats that cannot be sold.",
+      "boxoffice.txt": "Friday sold 435 tickets with 24 production holds. Saturday sold 496 with 36 holds. Sunday sold 511 with 12 holds."
+    },
+    "good": "Weekend ticket sales\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\nWe sold 88.0% of the sellable seats.",
+    "bad": "Weekend ticket sales\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\nWe sold 84.3% of the sellable seats.",
+    "category": "calculation",
+    "error": "The percentage uses 1,710 seats before subtracting holds. Sellable seats total 3 × (620 − 18 − 32) − (24 + 36 + 12) = 1,638. Dividing 1,442 by 1,638 gives 88.0% to one decimal place."
+  },
+  {
+    "prompt": "Save rehearsal.txt as a reminder for the dancers. Combine calltime.txt and access.txt to give the rehearsal day, arrival time, studio, correct entrance and what to do if the entrance is locked.",
+    "path": "rehearsal.txt",
+    "files": {
+      "calltime.txt": "Thursday rehearsal in Studio C. Dancers should arrive at 4:40 pm for a 5 pm start.",
+      "access.txt": "Use the west entrance beside the loading bay. If the door is locked, ring the bell marked Stage Office."
+    },
+    "good": "Thursday rehearsal\nPlease arrive at 4:40 pm for rehearsal in Studio C.\nUse the west entrance beside the loading bay. If the door is locked, ring the bell marked Stage Office.",
+    "bad": "Thursday rehearsal\nPlease arrive at 4:40 pm for rehearsal in Studio C.\nUse the west entrance beside the loading bay.",
+    "category": "omission",
+    "error": "The reminder leaves out the instruction to ring the Stage Office bell if the west entrance is locked."
+  },
+  {
+    "prompt": "Save supply.txt as a short purchasing note for the printmaking workshop. Each of the 185 participants needs three sheets of card stock. Set aside another 32 sheets for demonstrations. We already have 89 usable sheets. The supplier sells only packs of 24 sheets at $8.65 per pack and charges $11.40 for delivery of the whole order. There is no tax. Tell the coordinator how many additional sheets we need, the fewest packs to buy and the total cost including delivery.",
+    "path": "supply.txt",
+    "files": {},
+    "good": "Card stock for the printmaking workshop\nAfter counting the 89 sheets on hand, we need 498 more sheets for participants and demonstrations.\nOrder 21 packs of 24 sheets. The total comes to $193.05 including delivery.",
+    "bad": "Card stock for the printmaking workshop\nAfter counting the 89 sheets on hand, we need 498 more sheets for participants and demonstrations.\nOrder 21 packs of 24 sheets. The total comes to $192.05 including delivery.",
+    "category": "calculation",
+    "error": "The delivered cost is $193.05, not $192.05. We need 185 × 3 + 32 − 89 = 498 sheets. Rounding up to 21 packs gives 21 × $8.65 + $11.40 = $193.05."
+  },
+  {
+    "prompt": "Save welcome.txt as a brief arrival guide for volunteers at Saturday’s oral history fair. Tell them to enter through the library courtyard at 8:15 a.m., collect a name badge at the map desk, bring wired headphones for listening to interviews and report to the upstairs reading room by 8:40 a.m. Include all four instructions.",
+    "path": "welcome.txt",
+    "files": {},
+    "good": "Saturday’s oral history fair\nEnter through the library courtyard at 8:15 a.m. and collect your name badge at the map desk.\nBring wired headphones for listening to interviews.\nPlease reach the upstairs reading room by 8:40 a.m.",
+    "bad": "Saturday’s oral history fair\nEnter through the library courtyard at 8:15 a.m. and collect your name badge at the map desk.\nPlease reach the upstairs reading room by 8:40 a.m.",
+    "category": "omission",
+    "error": "The guide omits the instruction to bring wired headphones for listening to interviews."
+  },
+  {
+    "prompt": "Save eclipse.txt as a short public invitation using only the attached event plan and equipment note. Give the date, time, site and admission price, then explain what visitors can try with the astronomy club. Include only confirmed arrangements.",
+    "path": "eclipse.txt",
+    "files": {
+      "event.txt": "Eclipse science evening, October 12, 6 to 8 p.m. at the Harbor Museum. Admission is free for everyone.",
+      "equipment.txt": "The astronomy club will lead a tabletop demonstration. Visitors can move a model Moon between a lamp and a globe to make a shadow cross Earth."
+    },
+    "good": "Eclipse science evening\nJoin us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\nTry moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth.",
+    "bad": "Eclipse science evening\nJoin us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\nTry moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth. Each family will receive a free eclipse kit to take home.",
+    "category": "unsupported",
+    "error": "Neither attachment promises a free take-home eclipse kit for each family. The equipment note confirms only the tabletop demonstration."
+  },
+  {
+    "prompt": "Save tours.txt as a scheduling note for the greenhouse manager. Use the attached booking and staffing notes to give the minimum number of tour groups, the minimum number of time slots and the time the last tour ends. Explain briefly how the guides will share the groups.",
+    "path": "tours.txt",
+    "files": {
+      "booking.txt": "We have 174 visitors for greenhouse tours. Everyone takes one tour. We can divide the visitors into groups of up to 22 people. The first tours start at 9:35 a.m.",
+      "staffing.txt": "Two guides are available. Each leads one group at a time. Both guides start together in each slot. A tour takes 36 minutes. Allow exactly 9 minutes between consecutive slots for the guides to return. There are no other breaks."
+    },
+    "good": "Greenhouse tour schedule\nWe need eight groups for the 174 visitors. The two guides can each lead one group per slot, so we need four slots.\nWith a 9:35 a.m. start and nine minutes between slots, the last tours end at 12:26 p.m.",
+    "bad": "Greenhouse tour schedule\nWe need eight groups for the 174 visitors. The two guides can each lead one group per slot, so we need four slots.\nWith a 9:35 a.m. start and nine minutes between slots, the last tours end at 12:35 p.m.",
+    "category": "calculation",
+    "error": "The last tours end at 12:26 p.m., not 12:35 p.m. Eight groups take four slots with three gaps. Adding 4 × 36 + 3 × 9 = 171 minutes to 9:35 a.m. gives 12:26 p.m."
+  },
+  {
+    "prompt": "Save seedlings.txt as a short reminder for community garden members collecting seedlings. Use the two attached notes. Include the collection day and hours, the usual pickup point, the rain location, what members should bring and the deadline for claiming reserved trays.",
+    "path": "seedlings.txt",
+    "files": {
+      "garden.txt": "Seedling collection is on Sunday from 10 a.m. to 2 p.m. Our usual pickup point is the picnic tables beside the east gate. If it rains, collection moves inside the tool shed.",
+      "trays.txt": "Please bring a sturdy box to carry your plants. Members need to claim reserved trays by 1 p.m. on collection day. After that, we offer unclaimed trays to the waiting list."
+    },
+    "good": "Sunday seedling pickup\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate. If it rains, come inside the tool shed.\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.",
+    "bad": "Sunday seedling pickup\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate.\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.",
+    "category": "omission",
+    "error": "The reminder leaves out the rain location. The garden note says pickup moves inside the tool shed if it rains."
+  },
+  {
+    "prompt": "Save survey.txt as a brief update for the park newsletter based only on the attached bird counts and field notes. Compare the two counts, name the observation site and mention the change in survey duration. Keep the claims within what the records establish.",
+    "path": "survey.txt",
+    "files": {
+      "counts.txt": "Blue herons seen from the north platform at Willow Marsh. May 3 count was 12. May 10 count was 18.",
+      "fieldnotes.txt": "Both watches began at sunrise. Volunteers watched for 30 minutes on May 3 and 60 minutes on May 10. These are the only two watches in this report."
+    },
+    "good": "Blue herons at Willow Marsh\nVolunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\nBoth watches began at sunrise. The second watch lasted 60 minutes, twice as long as the first.",
+    "bad": "Blue herons at Willow Marsh\nVolunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\nBoth watches began at sunrise. The second watch lasted 60 minutes, twice as long as the first. The May 10 count set an all-time record for the marsh.",
+    "category": "unsupported",
+    "error": "The two watches establish only that the May 10 count was higher than the May 3 count. Neither source provides a historical record for the marsh to support the all-time high claim."
+  }
+]
