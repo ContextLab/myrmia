@@ -287,6 +287,7 @@ def verify(case, observer):
             "question" in kinds
             and reason.startswith("Decision required:")
             or diagnostics.category(reason) in {"retrieval", "verification", "protocol"}
+            or reason == "verifier failed: Verifier stopped after two failed project operations"
             or reason.removeprefix("verifier failed: ").startswith(
                 (
                     "Required project evidence was not retrieved.",

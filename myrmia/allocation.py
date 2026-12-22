@@ -27,8 +27,20 @@ _QUOTED_PATH = re.compile(r"""(?<!\w)([`'"])((?:(?!\1)[^\n])+?\.\w+)\1""")
 _NAME = re.compile(
     rf"""(?i)\b(?:{_DELIVER})\s+(?:both\s+)?(?:(?:an?|the)\s+|(?:(?:the following|these|the|another|an?|two|three|four|five|\d+)\s+)?(?:new\s+)?files?(?:\s*:\s*|\s+)|[^\n]*?\b(?:as|to|named|called)\s+)??[`'"]?({_PATH})"""
 )
+# Only a direct writing instruction can turn "in" into a destination.
+# An unrestricted preposition would capture sources like "data in sales.csv".
+_IN_FILE = re.compile(
+    rf"(?i)^(?:write|save|create|produce|generate|output)\s+"
+    r"(?:(?:a|an|the|short|brief|final|new|quick|small|separate|detailed)\s+){0,4}?"
+    r"(?:note|brief|summary|table|report|memo|letter|checklist|list|outline|handoff|file)"
+    r"\s+(?:for\s+(?:(?:the|our|my|your|a)\s+)?"
+    r"(?:(?!(?:each|every|all|any|per|listed|named|using|from|with|about|in|of)\b)[\w-]+\s+){0,2}"
+    r"(?:team|manager|staff|board|committee|client|customer|director|lead|editor|reader|audience|organizer|coordinator)\s+)?"
+    rf"""in\s+[`'"]?({_PATH})"""
+)
+_ALTERNATIVE = re.compile(rf"""(?i)[`'"]?\s+or\s+(?:in\s+)?[`'"]?{_PATH}""")
 _MORE_NAMES = re.compile(
-    rf"""(?i)(?:,\s*(?:(?:and|plus)\s+)?|\s+plus\s+)(?=[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
+    rf"""(?i)(?:,\s*(?:(?:and|plus)\s+)?|\s+plus\s+)(?=(?:in\s+)?[`'"]?{_PATH}|(?:a|an|the)\s+|(?:pdf|zip|patch|diff|workbook|spreadsheet)\b)"""
 )
 _EXPORT = re.compile(
     r"(?i)(?<![\w./-])(?:buttons?|export|click|controls?|download|user can|allow\w* users?|let\w* users?)(?![\w./-])"
@@ -54,7 +66,7 @@ def requested_edit(part, files):
     return None
 
 
-def _requirements(goal, files):
+def _requirements(goal, files, *, locations=None, alternatives=None):
     """Find concrete delivery obligations separately from the name of a file."""
     names, required = [], []
     # Retain a delivery verb over a comma-separated filename list. The
@@ -78,14 +90,22 @@ def _requirements(goal, files):
 
     goal = _QUOTED_PATH.sub(protect, goal)
     goal = re.sub(r"(?i)(\bfiles?\s*:)[ \t]*\r?\n", r"\1 ", goal)
+    goal = re.sub(r"(?i),\s+or\s+", " or ", goal)
     goal = _MORE_NAMES.sub(" and ", goal)
-    for part in resources.instructions(goal, shared=_DELIVER):
+    for part in resources.instructions(goal, shared=_DELIVER, location=_IN_FILE):
         # A name attached to an input noun is not a destination marker.
         part = re.sub(
             r"(?i)(\b(?:of|from|using|with|about|based on|between|compare)\s+(?:(?:the|a|an|source|input|attached|file|files|document|data)\s+)*)(?:named|called)\s+",
             r"\1",
             part,
         )
+        if match := _IN_FILE.match(part):
+            name = quoted.get(match[1], match[1])
+            names.append(name)
+            if locations is not None:
+                locations.append(name)
+            if alternatives is not None and _ALTERNATIVE.match(part, match.end()):
+                alternatives.append(name)
         for match in _NAME.finditer(part):
             prefix = part[: match.start(1)]
             if _EXPORT.search(prefix) or (match.start() and match[0].lower().startswith("output ")):
@@ -104,7 +124,10 @@ def _requirements(goal, files):
                 1
             ].lower().endswith((".patch", ".diff")):
                 continue
-            names.append(quoted.get(match[1], match[1]))
+            name = quoted.get(match[1], match[1])
+            names.append(name)
+            if alternatives is not None and _ALTERNATIVE.match(part, match.end()):
+                alternatives.append(name)
         # An explicit format can follow the object, as in "return the
         # fix as a unified diff". Keep source references out of this rule.
         if re.match(rf"(?i)^(?:{_DELIVER})\b", part) and not _EXPORT.search(part):
@@ -401,6 +424,10 @@ UNSUPPORTED = {"pdf", "workbook", "spreadsheet", "zip", "pull request", "project
 
 def separate_patch_output(text):
     """A filename can name the patch itself or an independently requested output."""
+    locations = []
+    _requirements(text, [], locations=locations)
+    if locations:
+        return True
     for part in resources.instructions(text, shared=_DELIVER):
         if not re.match(rf"(?i)^(?:{_DELIVER})\b", part):
             continue
@@ -478,15 +505,23 @@ def check_source_output(fields, files, name, required):
         if requested_edit(part, files)
     ]
     targets = edit_targets(fields, files)
-    separate = any(re.search(r"(?i)\bin[ -]place\b", part) for part in edits) or any(
-        re.search(
-            r"(?i)\b(report|results?|explanation|summary|analysis|notes)\b", part[: m.start(1)]
+    locations = []
+    for field in fields:
+        if field:
+            _requirements(field, files, locations=locations)
+    separate = (
+        name in locations
+        or any(re.search(r"(?i)\bin[ -]place\b", part) for part in edits)
+        or any(
+            re.search(
+                r"(?i)\b(report|results?|explanation|summary|analysis|notes?)\b", part[: m.start(1)]
+            )
+            for field in fields
+            if field
+            for part in resources.instructions(field)
+            for m in _NAME.finditer(part)
+            if m[1] == name
         )
-        for field in fields
-        if field
-        for part in resources.instructions(field)
-        for m in _NAME.finditer(part)
-        if m[1] == name
     )
     if (
         separate
@@ -518,7 +553,11 @@ def record_targets(session, *, validate=True):
         options.get("check") if options.get("mode") != "exact" else None,
     )
     fields = [v for v in fields if isinstance(v, str)]
-    groups = [_requirements(field, session.files) for field in fields]
+    locations, alternatives = [], []
+    groups = [
+        _requirements(field, session.files, locations=locations, alternatives=alternatives)
+        for field in fields
+    ]
     names = list(dict.fromkeys(name for found, _ in groups for name in found))
     if not names:
         return
@@ -542,6 +581,15 @@ def record_targets(session, *, validate=True):
     )
     if validate:
         validate_destinations(names)
+        if alternatives:
+            raise ValueError("Choose one output path instead of giving alternatives.")
+        if locations:
+            from .project import validate_paths
+
+            try:
+                validate_paths([*dict.fromkeys(locations), *(f["path"] for f in session.originals)])
+            except ValueError as exc:
+                raise ValueError("Choose a new output path distinct from the inputs.") from exc
 
 
 def validate_destinations(names):
@@ -608,6 +656,21 @@ def check_group_fields(names, *fields):
                 resources.lead(clause),
             ):
                 raise ValueError("Start a new request to add to a file set.")
+            # A planner can narrow the set after unrelated instructions in the
+            # same sentence. Check every restricted writing clause.
+            for restriction in re.finditer(
+                rf"(?i)\b(?:(?:(do not|don['’]t|never)|only|just)\s+({_DELIVER})"
+                rf"|({_DELIVER})\s+(?:only|just))\s+",
+                clause,
+            ):
+                verb = restriction[2] or restriction[3]
+                instruction = verb + " " + clause[restriction.end() :]
+                if not _IN_FILE.match(instruction):
+                    continue
+                named = {path.casefold() for path in destinations(instruction)}
+                expected = {path.casefold() for path in names}
+                if named & expected and (restriction[1] or not expected <= named):
+                    raise ValueError("Conflicting instructions for the requested file set.")
             if not any(name.casefold() in clause.casefold() for name in names):
                 continue
             if re.search(

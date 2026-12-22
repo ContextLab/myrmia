@@ -1400,7 +1400,11 @@ class Submission:
         def exchange(content):
             try:
                 raw = content.strip()[7:]
-                obj = shared_pool.parse(raw, pool=pool) if pool else json.loads(raw)
+                obj = (
+                    shared_pool.parse(raw, pool=pool)
+                    if pool or role["kind"] == "verify"
+                    else json.loads(raw)
+                )
                 fingerprint = json.dumps(obj, sort_keys=True)
                 if fingerprint in previous:
                     raise ValueError(

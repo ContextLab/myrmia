@@ -111,6 +111,27 @@ class Observation(unittest.TestCase):
                 self.assertEqual(first["status"], "completed")
                 self.assertEqual(before[2], after[2])
                 if medium:
+                    seen = trial.observations(before)
+                    self.assertTrue(seen["grouped"])
+                    self.assertEqual(seen["dispatched"], calls)
+                    self.assertIn("medium", seen["effort"])
+
+                    def rows(kind):
+                        return [e["data"] for e in before[0]["events"] if e["kind"] == kind]
+
+                    with self.assertRaisesRegex(AssertionError, "No grouped review dispatched"):
+                        trial.check_medium(rows, rows("send")[:1], before[0])
+                    with (
+                        patch.dict(rows("send")[-1]["payload"], reasoning_effort="none"),
+                        self.assertRaises(AssertionError),
+                    ):
+                        trial.check_medium(rows, rows("send"), before[0])
+                    with patch.dict(rows("send")[-1]["payload"], reasoning_effort="none"):
+                        separate = trial.assess(before, worker, request, True)
+                        self.assertEqual(separate["accounting"]["dispatched"], calls)
+                        self.assertTrue(separate["delivery"])
+                        self.assertNotIn("treatment", separate)
+                        self.assertIn("Wrong grouped review effort", separate["errors"][0])
                     with patch.object(trial, "command", side_effect=["revision", ""]):
                         checks = trial.evidence(
                             case,
@@ -121,6 +142,25 @@ class Observation(unittest.TestCase):
                             dict(case=trial.THIRD, head="revision"),
                         )
                     self.assertTrue(checks["delivery"])
+                    self.assertEqual(checks["errors"], [])
+                    with (
+                        patch.dict(rows("send")[-1]["payload"], reasoning_effort="none"),
+                        patch.object(trial, "command", side_effect=["revision", ""]),
+                    ):
+                        bad = trial.evidence(
+                            case,
+                            worker,
+                            request,
+                            before,
+                            after,
+                            dict(case=trial.THIRD, head="revision"),
+                        )
+                    self.assertFalse(bad["comparison"]["trace"])
+                    self.assertIn("Mismatch: trace", bad["errors"])
+                    self.assertIn("initial: treatment", str(bad["errors"]))
+                    self.assertTrue(bad["reopened"]["treatment"])
+                    self.assertTrue(bad["delivery"])
+                    self.assertEqual(bad["ledger"]["dispatched"], calls)
                     with (
                         patch.dict(
                             before[0],
@@ -206,10 +246,39 @@ class Observation(unittest.TestCase):
             with trial.Client(folder / "state") as client, patch.object(trial, "CASE", {}):
                 outcome = trial.observe(client, folder, folder, "missing", "Write a.md and b.csv.")
                 self.assertEqual(outcome["status"], "exception")
-                trace, _, data = trial.snapshot(client, folder, "initial")
+                trace, usage, data = trial.snapshot(client, folder, "initial")
+                seen = trial.assess((trace, usage, data), "missing", trace["request"]["goal"], True)
+                self.assertIn("Missing grouped file route", str(seen["errors"]))
+                self.assertEqual(seen["dispatched"], 0)
+                self.assertEqual(seen["current_files"], {})
                 self.assertIsNone(trace["run_id"])
                 self.assertFalse(data)
                 self.assertFalse(trial.check_delivery(trace, data))
+
+    def test_single_file_despite_requested_set(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name).resolve()
+            with (
+                trial.Client(folder / "state") as client,
+                patch.object(trial, "CASE", {}),
+                patch(
+                    "myrmia.workers.openai_compat._post_json",
+                    side_effect=[dict(reply(x), model="mock") for x in ["abc", "PASS"]],
+                ),
+            ):
+                worker = client.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+                run = client.submit_prompt(
+                    "Save a.csv.", worker=worker, sole_model=True, plan=False, max_calls=2
+                ).wait(5)
+                self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+                capture = trial.snapshot(client, folder, "initial")
+                seen = trial.assess(capture, worker, "Save a.csv.", True)
+                self.assertIn("Missing grouped file route", str(seen["errors"]))
+                self.assertEqual(seen["current_files"], {"a.csv": trial.digest(b"abc")})
+                self.assertEqual(seen["dispatched"], seen["receipts"])
+                self.assertFalse(seen["grouped"])
+                with self.assertRaises(AssertionError):
+                    trial.check_delivery(capture[0], capture[2])
 
     def test_timeout_after_submit(self):
         with TemporaryDirectory() as name, patch.object(trial.Client, "submit_prompt") as submit:

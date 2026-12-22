@@ -81,8 +81,17 @@ slot release: id  0 | task {key} | truncated = 0
         with self.assertRaisesRegex(ValueError, "Ledger"):
             study.verify(case, obs)
 
-    def test_checker_spends_full_budget(self):
+    def test_checker_bounds_repeat_errors(self):
         obs, _ = self.observe(True, [sim.DRAFT, *sim.TOOLS, sim.ANSWER, *([sim.TOOLS[0]] * 9)])
+        with measured_access.metadata(self.server):
+            case = study.control.workflow(obs, None, None, None)
+        self.assertEqual(case["trace"]["balance"]["dispatched"], 10)
+        self.assertIn("two failed project operations", case["trace"]["run"]["error"])
+        study.verify(case, obs)
+
+    def test_checker_spends_full_budget(self):
+        reads = ['MYRMIA {"read":0,"offset":%d}' % i for i in range(9)]
+        obs, _ = self.observe(True, [sim.DRAFT, *sim.TOOLS, sim.ANSWER, *reads])
         with measured_access.metadata(self.server):
             case = study.control.workflow(obs, None, None, None)
         self.assertEqual(case["trace"]["balance"]["dispatched"], 16)

@@ -57,6 +57,71 @@ class Queued(unittest.TestCase):
         self.assertEqual([i["target"] for i in trace["result_manifest"]["items"]], list(self.files))
         return [e["data"] for e in trace["events"] if e["kind"] == "send"]
 
+    def test_location_default(self):
+        self.goal = "Save report.md. Write the final table in results.csv."
+        self.post.side_effect = [dict(r, model="mock") for r in self.writes()]
+        run = self.client.submit_prompt(self.goal, worker=self.worker, max_calls=3, sole_model=True)
+        sends = self.check_run(run, 3)
+        self.assertTrue(all(not s.get("review_window") for s in sends))
+
+    def single(self, responses, *, limit=10):
+        self.post.side_effect = [
+            dict(reply(x), model="mock") for x in ["bad table\nMYRMIA {}", *responses]
+        ]
+        folder = self.root / "project"
+        folder.mkdir(exist_ok=True)
+        (folder / "data.csv").write_text("stock,price\nRED,1.50\n")
+        run = self.client.submit_prompt(
+            "Use data.csv. Save order.csv.",
+            worker=self.worker,
+            project=folder,
+            plan=False,
+            sole_model=True,
+            max_calls=limit,
+        ).wait(6)
+        trace = run.submission_trace()
+        self.assertEqual(trace["balance"]["discrepancies"], [])
+        self.assertFalse(run.artifacts())
+        self.assertEqual(run.status, "failed", run.snapshot()["run"]["error"])
+        self.assertFalse(any(e["kind"] == "note" for e in trace["events"]))
+        return run, trace, [e["data"] for e in trace["events"] if e["kind"] == "send"]
+
+    def test_checker_bounded_errors(self):
+        pair = 'MYRMIA {"write":"order.csv"}\nMYRMIA {"write":"note.md"}'
+        for responses in [
+            [pair, pair],
+            ['MYRMIA {"note":"x","write_file":"b"}', 'MYRMIA {"read":0,"write":"c"}'],
+            ['MYRMIA {"note":"x","note":"y"}', 'MYRMIA {"read":100}'],
+        ]:
+            run, t, sends = self.single(responses)
+            self.assertEqual(len(sends), 3)
+            self.assertIn("Do not write files", sends[-1]["payload"]["messages"][-1]["content"])
+            pages = [e["data"]["result"] for e in t["events"] if e["kind"] == "workspace"]
+            self.assertEqual(len(pages), 2)
+            self.assertTrue(all("error" in p for p in pages))
+            self.assertIn("two failed", run.snapshot()["run"]["error"])
+        self.client.close()
+        with Client(self.state) as client:
+            reopened = client.run(run.id)
+            self.assertFalse(reopened.artifacts())
+            self.assertEqual(reopened.submission_trace()["balance"], t["balance"])
+
+    def test_checker_can_recover(self):
+        bad = 'MYRMIA {"write":"order.csv"}'
+        for valid in ['MYRMIA {"notes":0}', 'MYRMIA {"read":0,"find":"missing"}']:
+            run, t, sends = self.single([bad, valid, bad, "FAIL Incorrect table"])
+            self.assertEqual(len(sends), 5)
+            self.assertNotIn("two failed", run.snapshot()["run"]["error"])
+        run, t, sends = self.single([bad, bad], limit=3)
+        self.assertEqual(len(sends), 3)
+        last = sends[-1]["payload"]["messages"][-1]["content"]
+        self.assertIn("Return the required verdict.", last)
+        self.assertNotIn("request one", last)
+        self.assertEqual(sum(e["kind"] == "workspace" for e in t["events"]), 1)
+        run, t, sends = self.single([bad], limit=2)
+        self.assertEqual(len(sends), 2)
+        self.assertFalse([e for e in t["events"] if e["kind"] == "workspace"])
+
     def test_direct(self):
         with self.assertRaisesRegex(ValueError, "3 calls"):
             self.client.submit_prompt(self.goal, worker=self.worker, max_calls=2)
@@ -181,6 +246,13 @@ class Queued(unittest.TestCase):
         for text in (
             "Rename results.csv to new.csv.",
             "Do not write results.csv.",
+            "Do not write a table in results.csv.",
+            "Check quantities and do not write a table in results.csv.",
+            "Check quantities, then write only a note in report.md.",
+            'Check results.csv then only write a note in "report.md".',
+            "Only write a note in report.md.",
+            "Only write a note in report.md using results.csv.",
+            "Write only a note in report.md.",
             "Omit results.csv.",
             "Return only results.csv.",
             "Write only report.md, not results.csv.",

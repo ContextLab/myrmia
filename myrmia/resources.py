@@ -54,7 +54,7 @@ FILE_TOKEN = (
 )
 
 
-def instructions(goal, *, shared=None):
+def instructions(goal, *, shared=None, location=None):
     """Keep coordinated infinitives under a how-to question in the same scope."""
     # Retain the scope of a how-to question over a sequence of steps.
     goal = re.sub(
@@ -76,6 +76,7 @@ def instructions(goal, *, shared=None):
         )
         verb = None
         input_list = False
+        location_list = False
         for index, clause in enumerate(re.split(r"(?i)(?<!\S)and(?=\s)", sentence)):
             request = re.sub(r"(?i)^(?:(?:also|separately|finally)\s+)+", "", clause.strip())
             if how_to:
@@ -94,6 +95,13 @@ def instructions(goal, *, shared=None):
                     continue
                 how_to = False
             part = lead(request)
+            if (
+                location_list
+                and verb
+                and not input_list
+                and re.match(rf"""(?i)^in\s+['"`]?{FILE_TOKEN}""", part)
+            ):
+                part = part.split(None, 1)[1]
             filename = shared and re.match(rf"""(?i)['"`]?{FILE_TOKEN}""", part)
             if not part or (ADVICE.match(part) and not filename):
                 verb = None
@@ -104,6 +112,7 @@ def instructions(goal, *, shared=None):
                 action = re.match(rf"(?i)^({shared})(?=\s)", part)
                 if action:
                     verb = action[1]
+                    location_list = False
                 elif verb:
                     noun = re.match(
                         r"(?i)^(?:(?:a|an|the)\s+|(?:patch|pdf|diff|zip|workbook|spreadsheet)\b)",
@@ -137,10 +146,20 @@ def instructions(goal, *, shared=None):
                         continue
                 if verb:
                     input_list = False
+                    destination = location.match(part) if location else None
+                    location_list = bool(destination) or (location_list and bool(filename))
                     for marker in re.finditer(
-                        r"(?i)(?<!\S)(of|from|using|between|about|compare|based on|with|as|to|named|called)(?=\s)",
+                        r"(?i)(?<!\S)(of|from|using|between|about|compare|based on|with|as|to|named|called|in)(?=\s)",
                         part,
                     ):
+                        if marker[1].lower() == "in":
+                            if location and re.match(
+                                rf"""(?i)\s+['"`]?{FILE_TOKEN}""", part[marker.end() :]
+                            ):
+                                input_list = not (
+                                    destination and marker.start() < destination.end()
+                                )
+                            continue
                         if marker[1].lower() in {"named", "called"} and input_list:
                             continue
                         if marker[1].lower() == "to" and (

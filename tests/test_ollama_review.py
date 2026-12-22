@@ -177,6 +177,84 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review.sanitized(data)
 
+    def test_print_order_intake(self):
+        case = Path(__file__).resolve().parents[1] / "plans/allocation/third-queued-results/case"
+        goal = (case / "request.txt").read_text()
+        source = (case / "project/paper.csv").read_text()
+        values = {"order.csv": "stock,packs", "handoff.md": "Example receipt"}
+        with self.assertRaises(ValueError):
+            self.submit([], goal, max_calls=2, plan=True, project=case / "project")
+        self.assertFalse(self.post.called)
+        run = self.submit(
+            [*writes(values), response("PASS " + json.dumps(values))],
+            goal,
+            plan=True,
+            project=case / "project",
+        )
+        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        self.assertEqual([p.name for p in run.artifacts()], list(values))
+        self.assertEqual(
+            [s["payload"]["reasoning_effort"] for s in self.sends], ["none", "none", "medium"]
+        )
+        for s in self.sends:
+            messages = s["payload"]["messages"]
+            self.assertTrue(any(goal in m["content"] for m in messages))
+            self.assertTrue(any(json.dumps(source) in m["content"] for m in messages))
+        self.client.close()
+        with Client(self.state) as client:
+            self.assertEqual(
+                [p.read_text() for p in client.run(run.id).artifacts()], list(values.values())
+            )
+
+    def test_distinct_changes(self):
+        folder = self.root / "project"
+        folder.mkdir()
+        (folder / "input.md").write_text("Originaal")
+        for goal in (
+            "Fix the spelling in input.md. Write a separate memo in out.md.",
+            'Fix input.md. Write a note in "a and b.md".',
+        ):
+            with (
+                self.subTest(goal=goal),
+                self.assertRaisesRegex(ValueError, "separate project change"),
+            ):
+                self.submit([], goal, project=folder, max_calls=3)
+        self.assertFalse(self.post.called)
+
+    def test_source_and_alternative(self):
+        folder = self.root / "project"
+        (folder / "docs").mkdir(parents=True)
+        src = folder / "docs/Café note.md"
+        src.write_text("Original")
+        for goal in (
+            'Write a note in "docs/cafe\u0301 note.md".',
+            'Save order.csv. Write a note in "docs/CAFÉ note.md".',
+            "Write a note in handoff.md or report.md.",
+            "Write a note in a.md or in b.md.",
+            "Write a note in a.md, or b.md.",
+            "Write a note in a.md, b.md, or c.md.",
+            "Write a note in a.md and b.md or c.md.",
+            'Write a note in "first note.md" or "second note.md".',
+        ):
+            with self.subTest(goal=goal), self.assertRaisesRegex(ValueError, "Choose"):
+                self.submit([], goal, project=folder, max_calls=4)
+        self.assertFalse(self.post.called)
+        self.assertEqual(src.read_text(), "Original")
+        (folder / "input.csv").write_text("sample")
+        run = self.submit(
+            [dict(reply("one"), model=review.MODEL), dict(reply("PASS"), model=review.MODEL)],
+            "Write a summary for each row in input.csv as summary.md.",
+            project=folder,
+        )
+        self.assertEqual([p.name for p in run.artifacts()], ["summary.md"])
+
+    def test_medium_shared_read_error(self):
+        run = self.submit(
+            [*writes(), response('MYRMIA {"read":999}'), response()], shared_pool=True
+        )
+        self.assertFalse(run.artifacts())
+        self.assertEqual(len(self.sends), 3)
+
     def test_unknown_read(self):
         for command in ('MYRMIA {"read":999}', 'MYRMIA {"notes":-1}'):
             run = self.submit([*writes(), response(command), response()])

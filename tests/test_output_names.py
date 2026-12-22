@@ -9,6 +9,93 @@ from myrmia import Client, Job, allocation, results
 
 
 class Names(unittest.TestCase):
+    def test_in_locations(self):
+        positive = [
+            (
+                Path(__file__)
+                .resolve()
+                .parents[1]
+                .joinpath("plans/allocation/third-queued-results/case/request.txt")
+                .read_text(),
+                ["order.csv", "handoff.md"],
+            ),
+            ("Write a brief in out/brief.md.", ["out/brief.md"]),
+            ('Save the final table in "tables/April results.csv".', ["tables/April results.csv"]),
+            ("Create a report for our board in report.md using notes.txt.", ["report.md"]),
+            (
+                "Write a summary in recap.txt and a table in totals.csv.",
+                ["recap.txt", "totals.csv"],
+            ),
+            ("Write the note in memo.md from data.csv.", ["memo.md"]),
+        ]
+        negative = [
+            "Write about the events in agenda.md.",
+            "Write a summary of entries in records.csv.",
+            "Write a report on the data in input.tsv.",
+            "Write instructions on how to save a note in guide.md.",
+            "Write a note about the totals in report.md.",
+            "Write a note for the people listed in recipients.txt.",
+            "Do not write a report in out.md.",
+            "Write a note in English about file.txt.",
+            "Show a button to save a report in result.md.",
+            "Write a note for attendees named in people.csv.",
+            "Write a note using the facts in reports.md.",
+            "Write a report in the style of style.md.",
+        ]
+
+        for prompt, expected in (
+            positive
+            + [(p, []) for p in negative]
+            + [
+                ("Write a note for the employees listed in a.csv and b.csv.", []),
+                ("Write a summary for each row in input.csv as summary.md.", ["summary.md"]),
+                ("Write a short note for every student in roster.csv.", []),
+                ("Write a note for each team in teams.csv.", []),
+                ("Write a note in a.md and in b.md.", ["a.md", "b.md"]),
+                ('Write a note in "a note.md" and in "b note.md".', ["a note.md", "b note.md"]),
+                ("Write a note for employees listed in a.csv and in b.csv.", []),
+                ("Write a note in a.md and b.md.", ["a.md", "b.md"]),
+                (
+                    'Write a note in "a and b.md" and "more notes.md".',
+                    ["a and b.md", "more notes.md"],
+                ),
+                ("For example, write a note in report.md.", []),
+                ("Write a note in one.md from a.csv and b.csv.", ["one.md"]),
+            ]
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(allocation.destinations(prompt), expected)
+
+    def test_location_in_conflicting_instructions(self):
+        allocation.check_group_fields(
+            ["a.md", "b.csv"], "Only write a note in a.md and a table in b.csv."
+        )
+        with self.assertRaisesRegex(ValueError, "Conflicting instructions"):
+            allocation.check_group_fields(["a.md", "b.csv"], "Do not write a table in b.csv.")
+        self.assertTrue(allocation.separate_patch_output('Write a note in "a and b.md".'))
+
+    def test_location_coordination(self):
+        for first, second in [("a.md", "b.md"), ('"a file.md"', '"b file.md"')]:
+            for join in (" and ", ", ", ", and ", " plus ", ", plus "):
+                for prep in ("", "in "):
+                    prompt = f"Write a note in {first}{join}{prep}{second}"
+                    with self.subTest(prompt=prompt):
+                        self.assertEqual(
+                            allocation.destinations(prompt), [f.strip('"') for f in (first, second)]
+                        )
+                        self.assertEqual(
+                            allocation.destinations(
+                                prompt.replace("a note in", "about the entries in")
+                            ),
+                            [],
+                        )
+                        for alt in (" or ", ", or ", " or in ", ", or in "):
+                            alternatives = []
+                            allocation._requirements(
+                                prompt + alt + "c.md", [], alternatives=alternatives
+                            )
+                            self.assertTrue(alternatives, prompt + alt)
+
     def test_lists(self):
         for prompt, expected in [
             (

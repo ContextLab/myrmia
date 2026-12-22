@@ -548,6 +548,7 @@ class OpenAICompatWorker(Worker):
             payload["tool_choice"] = "auto"
 
         record = request.meta.get("record")
+        failed_checks = 0
         exchange = request.meta.get("exchange")
         if pool:
             from ..shared_pool import command_summary, unique
@@ -1523,13 +1524,23 @@ class OpenAICompatWorker(Worker):
                         )
                     else:
                         answer = exchange(content)
-                        if medium:
-                            # An unsuccessful read cannot support a grouped review receipt.
+                        if medium or (role == "verify" and not pool):
                             page = json.loads(answer)
-                            if "error" in page or page.get("unsupported"):
+                            failed = (
+                                "error" in page
+                                or page.get("unsupported")
+                                or page.get("shared") is False
+                            )
+                            failed_checks = failed_checks + 1 if failed else 0
+                            # A failed medium read invalidates its receipt immediately.
+                            if failed_checks >= (1 if medium else 2):
                                 return WorkerResult(
                                     ok=False,
-                                    error="Local review could not read the requested evidence",
+                                    error=(
+                                        "Local review could not read the requested evidence"
+                                        if medium
+                                        else "Verifier stopped after two failed project operations"
+                                    ),
                                     meta={"retryable": False},
                                 )
                     if pool:
@@ -1539,10 +1550,19 @@ class OpenAICompatWorker(Worker):
                         + answer
                         + "\nContinue the original assignment."
                     )
-                    if not pool and (
+                    final_turn = not pool and (
                         (not lookups and "charge" not in request.meta)
                         or request.meta.get("final_turn", lambda: False)()
-                    ):
+                    )
+                    if failed_checks and not pool:
+                        reply += " You are reviewing the candidate. Do not write files."
+                        if final_turn or rounds + 1 >= page_limit:
+                            reply += " Return the required verdict."
+                        else:
+                            reply += (
+                                " Return the required verdict or request one valid source read."
+                            )
+                    if final_turn:
                         if required_write and not wrote_file:
                             reply += " No more lookups. Use write_file for the required changes."
                         else:

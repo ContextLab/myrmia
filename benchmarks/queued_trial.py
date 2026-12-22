@@ -39,6 +39,13 @@ THIRD = {
 }
 
 
+FOURTH = {
+    "request.txt": "a71bd9c09f141602d4eab748deb3d1c5722d99b0eca73d92662483e3f134e38e",
+    "project/input.csv": "a01fe55bef3d5e1c17a9ee5c371748e46d1f639b7c759404e1fb76ea55386d21",
+    "key.json": "14d7d979a956eb4a173e1c836c4a147aa819a92d93627dcd4809389ad5256538",
+}
+
+
 def save(path, data):
     with path.open("x") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
@@ -158,6 +165,24 @@ def observe(client, folder, case, worker, request):
 
 
 def audit(trace, usage, worker, request, *, medium=False):
+    ledger = accounting(trace, usage, worker, request, medium=medium)
+    treatment(trace, medium)
+    return ledger
+
+
+def treatment(trace, medium):
+    if medium:
+
+        def rows(kind):
+            return [e["data"] for e in trace["events"] if e["kind"] == kind]
+
+        cancelled = {x["call"] for x in rows("not_sent")}
+        check_medium(rows, [s for s in rows("send") if s["call"] not in cancelled], trace)
+    current_grammar(trace)
+    return True
+
+
+def accounting(trace, usage, worker, request, *, medium=False):
     def rows(kind):
         return [e["data"] for e in trace["events"] if e["kind"] == kind]
 
@@ -196,12 +221,12 @@ def audit(trace, usage, worker, request, *, medium=False):
     assert not rows("transport_error") and not any(
         a.get("unknown_occupancy") for a in rows("queue_stop")
     )
-    current_grammar(trace)
     cancelled = {e["call"] for e in rows("not_sent")}
     sends = [e for e in rows("send") if e["call"] not in cancelled]
     assert all(e["payload"]["model"] == MODEL for e in sends)
     ids = [e["call"] for e in sends]
-    assert len(set(ids)) == len(ids) and 0 < len(ids) <= 16
+    assert ids, "No model calls dispatched"
+    assert len(set(ids)) == len(ids) <= 16
     for records in [
         rows("receive"),
         [s for s in rows("service") if s["call"] not in cancelled],
@@ -217,8 +242,6 @@ def audit(trace, usage, worker, request, *, medium=False):
         elif event["kind"] == "receive":
             assert row["call"] in inflight and inflight.pop(row["call"]) == row["role"]
     assert not inflight
-    if medium:
-        check_medium(rows, sends, trace)
     counts = {a["call"]: a for a in usage["calls"]}
     for sent in sends:
         role = sent["role"]
@@ -267,7 +290,10 @@ def check_medium(rows, sends, trace):
     services = {r["call"]: r for r in rows("service")}
     slots = {b["slot"] for b in rows("file_review")}
     assert all(b.get("policy") == "ollama-file-review-v1" for b in rows("file_review"))
-    assert rows("file_set") and trace["run"]
+    assert rows("file_set") and trace["run"], "Missing grouped file route"
+    assert slots and any(s["role"].get("attempt") in slots for s in sends), (
+        "No grouped review dispatched"
+    )
     for s in sends:
         p = s["payload"]
         role = s["role"]
@@ -280,7 +306,9 @@ def check_medium(rows, sends, trace):
             assert not service["service_class"].startswith("medium:")
             continue
         assert "tools" not in p and "tool_choice" not in p
-        assert p["reasoning_effort"] == "medium" and p["max_tokens"] == 4096
+        assert p["reasoning_effort"] == "medium" and p["max_tokens"] == 4096, (
+            "Wrong grouped review effort or limit"
+        )
         assert s["generation"] == ollama_review.generation(1024)
         assert s["review_window"] == dict(
             active=262144, limit=262144, required=_request_bytes(p["messages"], p) + 144 + 4096
@@ -352,7 +380,7 @@ def check_tools(trace):
 
 
 def current_grammar(trace):
-    """Both live cases require the grouped contract and current root reviews."""
+    """All live cases require the grouped contract and current root reviews."""
     pub = trace["result_manifest"]["publication"]
     grouped = [e for e in trace["events"] if e["kind"] == "file_set"]
     if not grouped and not pub and not any(e["kind"] == "file_review" for e in trace["events"]):
@@ -435,23 +463,80 @@ def check_delivery(trace, data):
     return True
 
 
-def evidence(case, worker, request, initial, reopened, freeze):
+def observations(snapshot):
+    """Keep what occurred even when the predeclared route checks fail."""
+    trace, usage, data = snapshot
+    events = trace["events"]
+    cancelled = {e["data"]["call"] for e in events if e["kind"] == "not_sent"}
+    sends = [
+        e["data"] for e in events if e["kind"] == "send" and e["data"]["call"] not in cancelled
+    ]
+    observed = dict(
+        dispatched=len(sends),
+        receipts=sum(e["kind"] == "receive" for e in events),
+        effort=[s["payload"].get("reasoning_effort") for s in sends],
+        grouped=any(e["kind"] == "file_set" for e in events),
+        usage={k: v for k, v in usage.items() if k != "calls"},
+        current_files={k: digest(v) for k, v in data.items()},
+        ledger=trace.get("balance"),
+    )
+    return observed
+
+
+def assess(snapshot, worker, request, medium):
+    trace, usage, data = snapshot
+    report = observations(snapshot)
+    report["errors"] = []
+    for name, check in [
+        ("accounting", lambda: accounting(trace, usage, worker, request, medium=medium)),
+        ("treatment", lambda: treatment(trace, medium)),
+        ("delivery", lambda: check_delivery(trace, data)),
+    ]:
+        try:
+            report[name] = check()
+        except Exception as exc:
+            report["errors"].append(f"{name}: {type(exc).__name__} {exc}")
+    return report
+
+
+def comparisons(case, initial, reopened, freeze):
     trace, usage, data = initial
     final, totals, current = reopened
-    assert (
-        files(case) == freeze["case"]
-        and freeze["head"] == command("git", "rev-parse", "HEAD")
-        and not command("git", "status", "--porcelain")
+    return dict(
+        inputs=files(case) == freeze["case"],
+        revision=freeze["head"] == command("git", "rev-parse", "HEAD"),
+        clean=not command("git", "status", "--porcelain"),
+        usage=usage == totals,
+        trace=trace == final,
+        manifest=trace["result_manifest"] == final["result_manifest"],
+        files=data == current,
     )
-    medium = freeze["case"] == THIRD
-    ledger = audit(trace, usage, worker, request, medium=medium)
-    assert ledger == audit(final, totals, worker, request, medium=medium) and usage == totals
-    if medium:
-        assert trace == final
-    assert trace["result_manifest"] == final["result_manifest"] and data == current
-    delivered = check_delivery(trace, data)
-    assert check_delivery(final, current) == delivered
-    return dict(ledger=ledger, delivery=delivered)
+
+
+def evidence(case, worker, request, initial, reopened, freeze):
+    medium = freeze["case"] in (THIRD, FOURTH)
+    before, after = [assess(snapshot, worker, request, medium) for snapshot in (initial, reopened)]
+    errors = [f"initial: {e}" for e in before["errors"]] + [
+        f"reopened: {e}" for e in after["errors"]
+    ]
+    try:
+        comparison = comparisons(case, initial, reopened, freeze)
+    except Exception as exc:
+        errors.append(f"comparison: {type(exc).__name__} {exc}")
+        comparison = {}
+    errors.extend("Mismatch: " + name for name, ok in comparison.items() if not ok)
+    if before.get("accounting") != after.get("accounting") or before.get("delivery") != after.get(
+        "delivery"
+    ):
+        errors.append("Reopened assessment differs")
+    return dict(
+        initial=before,
+        reopened=after,
+        comparison=comparison,
+        errors=errors,
+        ledger=before.get("accounting"),
+        delivery=before.get("delivery"),
+    )
 
 
 def main(case, folder):
@@ -464,14 +549,15 @@ def main(case, folder):
     assert not folder.resolve().is_relative_to(case.resolve())
     folder.mkdir(mode=0o700)
     manifest = files(case)
-    assert manifest in (CASE, SECOND, THIRD)
+    assert manifest in (CASE, SECOND, THIRD, FOURTH)
     request = (case / "request.txt").read_bytes().decode()
     freeze = dict(
         head=command("git", "rev-parse", "HEAD"),
         launch=digest(Path(__file__).read_bytes()),
         case=manifest,
-        case_id=(CASE, SECOND, THIRD).index(manifest) + 1,
-        worker_setting="medium" if manifest == THIRD else "auto",
+        case_id=(CASE, SECOND, THIRD, FOURTH).index(manifest) + 1,
+        worker_setting="medium" if manifest in (THIRD, FOURTH) else "auto",
+        destination_policy=digest(Path("plans/allocation/destination-review.md").read_bytes()),
         medium_policy=digest(Path("plans/allocation/ollama-file-review.md").read_bytes()),
         utc=time.time(),
         python=sys.version,
@@ -497,7 +583,7 @@ def main(case, folder):
     with Client(folder / "state") as client:
         assert not client.submissions() and MODEL in client.discover(endpoint=ENDPOINT)
         worker = client.add_worker(
-            MODEL, endpoint=ENDPOINT, reasoning="medium" if manifest == THIRD else None
+            MODEL, endpoint=ENDPOINT, reasoning="medium" if manifest in (THIRD, FOURTH) else None
         )
         save(folder / "attempt.json", dict(worker=worker, utc=time.time()))
         outcome = observe(client, folder, case, worker, request)
@@ -528,6 +614,17 @@ def main(case, folder):
             final = capture(reopened, "reopened")
     except Exception as exc:
         checks["errors"].append(f"reopen: {type(exc).__name__} {exc}")
+    try:
+        if initial and final:
+            report = evidence(case, worker, request, initial, final, freeze)
+            checks["errors"].extend(report.pop("errors"))
+            checks.update(report)
+        else:
+            for phase, captured in (("initial", initial), ("reopened", final)):
+                if captured:
+                    checks[phase] = assess(captured, worker, request, manifest in (THIRD, FOURTH))
+    except Exception as exc:
+        checks["errors"].append(f"evidence: {type(exc).__name__} {exc}")
     grade = folder / "blind"
     grade.mkdir()
     try:
@@ -545,7 +642,6 @@ def main(case, folder):
                 assert (
                     submitted["id"] == outcome["id"] == initial[0]["run_id"] == final[0]["run_id"]
                 )
-            checks.update(evidence(case, worker, request, initial, final, freeze))
     except Exception as exc:
         import traceback
 
