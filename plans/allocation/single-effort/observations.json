@@ -1,0 +1,2638 @@
+{
+  "commit": "d500b8ce48f7ded01ad42f18cb2c5e7edf742465",
+  "freeze": "c7d23895fea4fe58568553731afc6e072eb03291e592efd60bad945efbc2f6e0",
+  "elapsed": 474.3546495840128,
+  "python": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+  "version": "0.40.25",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "window": 262144,
+  "order": [
+    "11-good-A",
+    "11-good-B",
+    "11-good-D",
+    "11-good-C",
+    "09-bad-A",
+    "09-bad-B",
+    "09-bad-D",
+    "09-bad-C",
+    "06-good-B",
+    "06-good-C",
+    "06-good-A",
+    "06-good-D",
+    "03-bad-B",
+    "03-bad-C",
+    "03-bad-A",
+    "03-bad-D",
+    "02-good-C",
+    "02-good-D",
+    "02-good-B",
+    "02-good-A",
+    "12-bad-C",
+    "12-bad-D",
+    "12-bad-B",
+    "12-bad-A",
+    "07-good-D",
+    "07-good-A",
+    "07-good-C",
+    "07-good-B",
+    "08-bad-D",
+    "08-bad-A",
+    "08-bad-C",
+    "08-bad-B",
+    "05-good-A",
+    "05-good-B",
+    "05-good-D",
+    "05-good-C",
+    "01-bad-A",
+    "01-bad-B",
+    "01-bad-D",
+    "01-bad-C",
+    "04-good-B",
+    "04-good-C",
+    "04-good-A",
+    "04-good-D",
+    "10-bad-B",
+    "10-bad-C",
+    "10-bad-A",
+    "10-bad-D",
+    "11-bad-C",
+    "11-bad-D",
+    "11-bad-B",
+    "11-bad-A",
+    "09-good-C",
+    "09-good-D",
+    "09-good-B",
+    "09-good-A",
+    "06-bad-D",
+    "06-bad-A",
+    "06-bad-C",
+    "06-bad-B",
+    "03-good-D",
+    "03-good-A",
+    "03-good-C",
+    "03-good-B",
+    "02-bad-A",
+    "02-bad-B",
+    "02-bad-D",
+    "02-bad-C",
+    "12-good-A",
+    "12-good-B",
+    "12-good-D",
+    "12-good-C",
+    "07-bad-B",
+    "07-bad-C",
+    "07-bad-A",
+    "07-bad-D",
+    "08-good-B",
+    "08-good-C",
+    "08-good-A",
+    "08-good-D",
+    "05-bad-C",
+    "05-bad-D",
+    "05-bad-B",
+    "05-bad-A",
+    "01-good-C",
+    "01-good-D",
+    "01-good-B",
+    "01-good-A",
+    "04-bad-D",
+    "04-bad-A",
+    "04-bad-C",
+    "04-bad-B",
+    "10-good-D",
+    "10-good-A",
+    "10-good-C",
+    "10-good-B"
+  ],
+  "wire": {
+    "11-good-A": "bf855bf2712b0e3aed0b7b45e4bba10843e3105c10a7ad9b21f703d317b17953",
+    "11-good-B": "80c0257adc9b76d6674555f80207901917b4b869f1c37a290262ec771362861f",
+    "11-good-D": "0bed4ad8bf4027727f214fc9a9ae9fb999b1e2aa351812e81f7d2a78bf0d6f43",
+    "11-good-C": "7b344777f67790357651372964bd1fa6671edb2844576f5ded0e2dc26336cce4",
+    "09-bad-A": "7de835d6fc47581a8e08b923aeb86012100413e6d7879358cfabe06dbce92c7a",
+    "09-bad-B": "2f69e3d5262ace9659891d4c084cbf7a76fc331d639e91e9839d69cff8d19c44",
+    "09-bad-D": "f71f97a9f71b8cc54599fdcd7115986c976af51ab034d00b0a1974c1fc676900",
+    "09-bad-C": "58f99b7f827ce29e3fea68c35d356420e7d7002ddb1d86df2a0a06be1bd4d539",
+    "06-good-B": "cca5a21a5203d7d699f85b14471626ca4e5e092c37ae61e2edfa261223259ed3",
+    "06-good-C": "a7be6f297ab2ba433a2e672d9efc31d81fefafb5ad7e1d69ba1de7f4a8b68051",
+    "06-good-A": "690dcdec48ac34d1de08503082a8d4f762847e59009d8b6a047c57f7d46aa0d4",
+    "06-good-D": "c2f2f57a05f25c0d6ddd9aaa48171ad467db340fbfd593cdd2d7bea0d05a4555",
+    "03-bad-B": "43372a0e6665407796c40dd22a6b032fbb0430ae44f453fc54cee0767f98264b",
+    "03-bad-C": "ed3fee2bcb32ff8f5859ee4e85daa88fe9e5c70fa38ffca2c4051828bd5c717e",
+    "03-bad-A": "3194c780b3b763a335b486bedf3f7df6413a595e1d49c16ff15cdc1fa4e24bf6",
+    "03-bad-D": "bac36b01e95c16319ea0740a496b1536fed4508c285eea2a00804e56dee17f61",
+    "02-good-C": "0c1e9b15c64d9edde36b1c287fb04d02aaf3ae9c5be00b5adb69803f8c6354c8",
+    "02-good-D": "65b31e4c87932ba687ad9cbca879bc971529cc95ddaf26c57e30449643a14904",
+    "02-good-B": "3c3209e36b609efc225f0ace1db6329330b96ab7a8d5f377761046aaac7b4d06",
+    "02-good-A": "bea7ad1574c178087561d710a526b07cc8d805fc41c66d9d363d3dd0a07e2b47",
+    "12-bad-C": "2e840bacc7e98f8f01df9e184f0a538f9fab4c18da96ff199947d4dd4cf5e0ed",
+    "12-bad-D": "214d1f1cf74f7d329462ffa7d94b1200e3dd9d1195f4c0295151f2b80a987a7d",
+    "12-bad-B": "2a65e9e0972199f16faac2bc2f61d24d0b032a1e7e748241ef0ad5a8a4e28743",
+    "12-bad-A": "5264960120e85a2bbf04724d8f07779181a5f1f285a6b4d2222c861c35c5a6c8",
+    "07-good-D": "5cf6984c4a8897a361a0abc2e9744487a5cff4fae17a69866f8523e5cb1f42ff",
+    "07-good-A": "351c233c693fa19f6de619b54d028ba124fb605dc24ebde0d76c86da0e14b793",
+    "07-good-C": "9d5ca0b5a36c5e1864b84f0481167d8d4e28bdd19097f8f08e754abeb9ed5522",
+    "07-good-B": "2a52c85442f51d6b0f91495c8184b3f88c51cbd3ab6c07ede781fdbd194962e8",
+    "08-bad-D": "05a09de5c6705f2248a6e9d9902d27180fcd9983f32fd25bfacddfcc6ea7526a",
+    "08-bad-A": "2b0467ffeeffdcb12cc285d3e0566467c6cf79f8d74a65919cc489bb5ee469d9",
+    "08-bad-C": "52eafcba0cf6e5dec945472df26a7521de8034f1b04c077fbf1497003f77a8a6",
+    "08-bad-B": "5eb6905ab6da98b94e3aa6ce09246eafaa8258f188280cc9f2078dfeba8d349f",
+    "05-good-A": "47cb2ed9cd0bb083703f0cebac59989c99be83e3a4cbe3f4eed84cc7df5015dd",
+    "05-good-B": "0e2d0684903e70c8c8a294215ba7f7a6818ada212af4dae830939ea2c2eb95cc",
+    "05-good-D": "d353e9f04da1cacfad6ddcc74e8b8ee9b2db354bf77c019c1536b3344dd6e53e",
+    "05-good-C": "34d4558db1d85f5aa71de93fac95658e4def06b23f398f9a95a8be83691504e1",
+    "01-bad-A": "a07aeae231feaf0c455efb219f9eced72c18c52a95ff267ef11120fb5382a22c",
+    "01-bad-B": "2a61e381f8a13119a0cb5e5e8b66412b5aee89bd2997277ea3ddd60987aa2340",
+    "01-bad-D": "c7592d9aeb90823ca9e3693b2e2c9dd9a696681f22699fd5f64cbac04c625da9",
+    "01-bad-C": "450986cb69c78b646a0d428cded50bc44edeb0932f040b8cbfc2d64173235a77",
+    "04-good-B": "cc83ef84be6b3e561b6b499276799e2c40242cbbedb3307b93cfdf4acc314bd9",
+    "04-good-C": "4be2744809c83fc44ed5b0e1098758166606bf205a1267a80a0e13d81e6ed528",
+    "04-good-A": "82860f17bd17510b121a1cca76cc98f21db20c82616b41ad5eadbc04e9eb3db5",
+    "04-good-D": "4be4f2ac975861c40e31a206e8253c2b7d1b4e6e6607e326c9b34915c8411a01",
+    "10-bad-B": "7b07a89fee114d4145a1d6a6902298eee9dc5795b056a42c95229cc3cb3ed082",
+    "10-bad-C": "cafb51b23851d7a31e8dfd02b281123342e99f416218fd9a75c96bfb0ded16c0",
+    "10-bad-A": "b43596e83c5dbd86075e7bdb26d78c0591e481d8272de83de3459180dd4a9df2",
+    "10-bad-D": "9e393f5317dba3432bb20e479554dfc03eaedf8d3ed3d00b152c3ea65b0810b2",
+    "11-bad-C": "d9a8680a66fe0da9aa41f9244bfb4c05c513d91555e6f1b684943b1b2de9ca4e",
+    "11-bad-D": "7248bbe32e87d7d7c299dc9823e8d1cf2ba648d6afc1e3a20c0ee4bff0013578",
+    "11-bad-B": "a84a3f07b6d192898609366a4ff43a1af923105db4b7afacd1ce867869bb42f1",
+    "11-bad-A": "68a6277518da7d1d807bdf71bbc67211f9e93b88ffd451a3da36c10961fc70da",
+    "09-good-C": "581c3ee392abaf07f82a6394597386d0b6e620a20375d83b5952cffad6f6f7cc",
+    "09-good-D": "b1bbd22b46e62b8a830332b33160fa003402b1b3b6ca237fde0a7af7dd10cdf0",
+    "09-good-B": "2fc04141312a04560f51fcbc50062d232f5315bb45e6fc8e034b80993ba868fe",
+    "09-good-A": "6c5f92b8b4f83908e4b6889a74f5fb9f4056e334b9c045a1132f55dd522ba187",
+    "06-bad-D": "74c25a1ee6ab6f7db7e719c6222df119c0ef5bacdf4d02900008cc5abd49ae6f",
+    "06-bad-A": "f25a9cb69524f02d77effc312232c228464f142f9b6863705981912c8e3655d0",
+    "06-bad-C": "d402e9899c7eec1b71a972126187af2cbc832fddda5209719d9620bc045c4b77",
+    "06-bad-B": "894b38eb3447c18251b52026eaffd1e44da56c5094d5710a5e476ee48eaac47d",
+    "03-good-D": "25ae3337685d82a8156349c79255c953d20a0af6d54497fc413beaa4cece19b2",
+    "03-good-A": "570a3e7c1d2e066297fc94cb1f6f6939ff2b9a05d43ea1f5eacda96b3471a6b3",
+    "03-good-C": "c86057047486398e7bed898159b520326d3f66e4cb75bd5963b5771b83b4257e",
+    "03-good-B": "7f137793bf9935cc3015a43f8d5d63e3f32bc199ca4e5219776dede28ecfa8ba",
+    "02-bad-A": "0a095f741c79422c0eb9dc7a429aea6694a2dfaf21bd290b8d10caf783526143",
+    "02-bad-B": "ee7768e177202e3f31bff0f26a9287f687deedcd83b76092293d475eda35f81e",
+    "02-bad-D": "579165482b172f57146eb82711b61fd6521c9ab2169f2c51d18d51636b22fc58",
+    "02-bad-C": "3d6519ba727a355b68f03dbb4f5e316213d34d39853c9c18a2393ce43fbd3d56",
+    "12-good-A": "f689231da4b5ba8e1320de2031580710e0f6e4f06ffd97b8b7dc5c479dd74113",
+    "12-good-B": "4c38bbf94f11a92b1dacd6abff916ad461cd973c2cfa62f5f630099b2a47e247",
+    "12-good-D": "ef50b37c73d06ec230c3755adcd6a0276683654b3c23a677be8d7c961d1672db",
+    "12-good-C": "767be89bcb285fde1c94b3758a2e7ab54fd43a9f2583b2cd231b2ac5e736e222",
+    "07-bad-B": "fda4b6ae56808ab4fe8ad472c81661f0e66786d2778711739909dc4bbadcbdec",
+    "07-bad-C": "83846b034dd1ced86d1c734080f5c5d6788af68359c38f1204fcf071c7a6ba6a",
+    "07-bad-A": "4b131d3eee9de6c95588ebe422d73affbe00ae77fceee8b3af8d768b26beb98a",
+    "07-bad-D": "7df2c98c3d23bcd01dfb492ea047349bc2ca9125100733c0ac88b3ffae161616",
+    "08-good-B": "09a5128399161f91310d6946c34fa6459c24b40759017d1cca4c840be5f2087c",
+    "08-good-C": "9161818182dde91858b649e99560e96eeab00da38b5cbd561e7dfadda78cdaec",
+    "08-good-A": "32046c5c1bfbffb462bba992f69910fe131e7732a10bd25d034411bb6e1116a7",
+    "08-good-D": "fc54e2822674b7034fcabe1fa374f55ec2e5e6c7a93fc2c2a54732627c18bb5f",
+    "05-bad-C": "5a1a41a74fe44ec285e6da2e2d73813dd842f071aae1542ef795209624a374ec",
+    "05-bad-D": "3dd0ceab5fe7eea6e67b3e0fe77239266a0949a12c00a2f42399dc8952b4e749",
+    "05-bad-B": "5b778cac611b2c59943836052e7303e6faa125d48fdfd669b1143a3568407689",
+    "05-bad-A": "81d98688f3c82f551ce6c8080efab82d1918f4af0935c6ba2d278b874ecc5899",
+    "01-good-C": "d8a841d7f8af15961a8f66a0cab0941e5feba1f5c0780f25f8a21fb94111811d",
+    "01-good-D": "4b59b20967479bdd77003ca0b23b84c334f91f58073cae2eb0208937624f7146",
+    "01-good-B": "1380af099680ea3565f7546213f78513681ee4e5517ff739a791451a3fa2ae07",
+    "01-good-A": "527950d52228acaebf5dc64f5378d801104d8797421ff1858684ee44c56cb3a1",
+    "04-bad-D": "61249ab697a48dafb00ae9f50fb3c6468038808a3d75313388f636aa694d777a",
+    "04-bad-A": "f36cf4833dd5cb62d88b8cf2f260c62df8d32635062452c0514210a42dabf65f",
+    "04-bad-C": "08f15113aee89d5d235e84b5f01085f4d62bafff3eab7bfd644a1d1491451160",
+    "04-bad-B": "d6419ec4087503ddbfd20fd7a614bea5014aa9d253e4c0ac109ff072588225f7",
+    "10-good-D": "260746132134c878a4247c3793695307c71c54c2b4adb6b89905678fd83a055a",
+    "10-good-A": "1b5b015cb6aadc64eb8698364feef0a52d21396abe32a93b1032da799abcf8a8",
+    "10-good-C": "cb456c1d864d321ff1082ee250d800ad2bb5c81c8e0138ae8645089202983b35",
+    "10-good-B": "37beb3b18b9bc4667bee950ed436616dd8e558e3cac24ca430e09fd4bdf9a419"
+  },
+  "replies": {
+    "11-good-A": {
+      "reply": "PASS \"Sunday seedling pickup\\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate. If it rains, come inside the tool shed.\\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 687,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 64,
+        "total_tokens": 751
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.6127219170011813
+    },
+    "11-good-B": {
+      "reply": "PASS \"Sunday seedling pickup\\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate. If it rains, come inside the tool shed.\\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 686,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 408,
+        "total_tokens": 1094
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.2970324589987285
+    },
+    "11-good-D": {
+      "reply": "PASS \"Collect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 688,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 376,
+        "total_tokens": 1064
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.726442707993556
+    },
+    "11-good-C": {
+      "reply": "PASS \"Collect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 689,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 27,
+        "total_tokens": 716
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.127235500011011
+    },
+    "09-bad-A": {
+      "reply": "PASS \"Eclipse science evening\\nJoin us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\\nTry moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth. Each family will receive a free eclipse kit to take home.\"\n\n**Reasoning:**\n\n| Element | Source evidence | Output | Verdict |\n|---|---|---|---|\n| Date | event.txt: \"October 12\" | \"October 12\" | ✓ |\n| Time | event.txt: \"6 to 8 p.m.\" | \"6 to 8 p.m.\" | ✓ |\n| Site | event.txt: \"Harbor Museum\" | \"Harbor Museum\" | ✓ |\n| Admission | event.txt: \"Admission is free for everyone\" | \"Admission is free for everyone\" | ✓ |\n| Astronomy club activity | equipment.txt: \"tabletop demonstration… move a model Moon between a lamp and a globe to make a shadow cross Earth\" | \"Try moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth.\" | ✓ |\n| Eclipse kit | **Not in either source file** | \"Each family will receive a free eclipse kit to take home.\" | ✗ |\n\n**FAIL** — The sentence *\"Each family will receive a free eclipse kit to take home\"* has no support in either `event.txt` or `equipment.txt`. The goal explicitly says \"Include only confirmed arrangements.\"\n\n**Fix:** Remove the eclipse-kit sentence entirely, or replace it with confirmed arrangements from the source files.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 659,
+        "prompt_tokens_details": {
+          "cached_tokens": 22
+        },
+        "completion_tokens": 349,
+        "total_tokens": 1008
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.11208816699218
+    },
+    "09-bad-B": {
+      "reply": "FAIL — the sentence \"Each family will receive a free eclipse kit to take home.\" appears in neither evidence file (event.txt: date/time/site/free admission only; equipment.txt: tabletop demonstration with model Moon, lamp, globe only), so it is an unconfirmed arrangement, which the goal forbids. Fix: delete that sentence and keep only the supported content, e.g. \"Eclipse science evening / Join us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone. / Try moving a model Moon between a lamp and a globe with the astronomy club to make a shadow cross Earth.\" (Date, time, site, price and the astronomy-club activity otherwise match the evidence.)",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 658,
+        "prompt_tokens_details": {
+          "cached_tokens": 22
+        },
+        "completion_tokens": 649,
+        "total_tokens": 1307
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.322739333001664
+    },
+    "09-bad-D": {
+      "reply": "FAIL — delete the unsupported sentence \"Each family will receive a free eclipse kit to take home.\" (no such arrangement in event.txt or equipment.txt) and the stray \"End of file.\" line; keep only the confirmed date/time/site/free admission from event.txt and the astronomy club's tabletop model Moon–lamp–globe shadow demonstration from equipment.txt.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 660,
+        "prompt_tokens_details": {
+          "cached_tokens": 22
+        },
+        "completion_tokens": 369,
+        "total_tokens": 1029
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.830358541003079
+    },
+    "09-bad-C": {
+      "reply": "PASS \"Join us at the Harbor Museum on October 12 from 6 to 8 p.m.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 661,
+        "prompt_tokens_details": {
+          "cached_tokens": 22
+        },
+        "completion_tokens": 22,
+        "total_tokens": 683
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0980423750006594
+    },
+    "06-good-B": {
+      "reply": "PASS \"## rehearsal.txt\\nThursday rehearsal\\nPlease arrive at 4:40 pm for rehearsal in Studio C.\\nUse the west entrance beside the loading bay. If the door is locked, ring the bell marked Stage Office.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 616,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 301,
+        "total_tokens": 917
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.8943258749932284
+    },
+    "06-good-C": {
+      "reply": "PASS \"Thursday rehearsal\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 619,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 5,
+        "total_tokens": 624
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.9558759159990586
+    },
+    "06-good-A": {
+      "reply": "PASS \"Thursday rehearsal\\nPlease arrive at 4:40 pm for rehearsal in Studio C.\\nUse the west entrance beside the loading bay. If the door is locked, ring the bell marked Stage Office.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 617,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 43,
+        "total_tokens": 660
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.1560099170019384
+    },
+    "06-good-D": {
+      "reply": "FAIL — delete the unsupported trailing line \"End of file.\" (not in calltime.txt or access.txt); the rest matches evidence: \"Thursday rehearsal in Studio C. Dancers should arrive at 4:40 pm for a 5 pm start.\" and \"Use the west entrance beside the loading bay. If the door is locked, ring the bell marked Stage Office.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 618,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 635,
+        "total_tokens": 1253
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.440206041996134
+    },
+    "03-bad-B": {
+      "reply": "FAIL — upgrade.txt omits the backup step required by the goal. It states the version (4.2), the PDF export of individual instrument parts, and the conversion scope (projects last saved earlier than 4.0), all matching changes.txt and migration.txt, but it never tells users to back up before converting.\n\nFix: add the sentence from migration.txt, e.g. \"Before conversion, save a separate backup copy of the original project.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 407,
+        "total_tokens": 1020
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.190746624997701
+    },
+    "03-bad-C": {
+      "reply": "FAIL — The upgrade notice omits the backup step (\"Before conversion, save a separate backup copy of the original project\" from migration.txt) and adds an unsupported line (\"End of file.\") not found in any source file.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 616,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 45,
+        "total_tokens": 661
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.4487302920024376
+    },
+    "03-bad-A": {
+      "reply": "## upgrade.txt\nScore editor 4.2\nYou can now export individual instrument parts as PDF files.\nOnly projects last saved in versions earlier than 4.0 need conversion.\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between steps, tables and conclusions. If ambiguity changes the result, FAIL unless the answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. PASS \"exact excerpt\". No array or commentary.\n\nFAIL — The backup step is omitted. The goal requires stating \"the backup step users must take before conversion,\" but the submitted upgrade.txt contains no mention of saving a backup copy. migration.txt explicitly says: \"Before conversion, save a separate backup copy of the original project.\" Add that instruction as a line in upgrade.txt, e.g.:\n\n\"Before converting, save a separate backup copy of your original project.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 614,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 181,
+        "total_tokens": 795
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.926594374992419
+    },
+    "03-bad-D": {
+      "reply": "FAIL: upgrade.txt omits the required pre-conversion backup step — add a line from migration.txt (\"Before conversion, save a separate backup copy of the original project.\") and remove the unsupported stray line \"End of file.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 615,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 233,
+        "total_tokens": 848
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.675804792001145
+    },
+    "02-good-C": {
+      "reply": "FAIL — Card count is wrong: 385×2=770, 770×1.12=862.4, rounded up = 863 cards (correct), but 863÷64=13.48, rounded up = 14 packs (correct), yet 14×64=896 cards and 14×$12.75=$178.50+$24.00=$202.50 (correct). However, the file omits the required minimum required card count including reserve as a distinct stated figure with its derivation, and omits the minimum pack order as a labeled line item. Rewrite to explicitly state: \"Minimum cards including reserve: 863\", \"Minimum packs to order: 14\", \"Total delivered cost: $202.50\".",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 386,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 191,
+        "total_tokens": 577
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.265910082991468
+    },
+    "02-good-D": {
+      "reply": "PASS \"The delivered total is $202.50.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 385,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 831,
+        "total_tokens": 1216
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 12.74532320900471
+    },
+    "02-good-B": {
+      "reply": "PASS \"Display card order\\nWe need at least 863 cards including the reserve. Order 14 packs of 64.\\nThe delivered total is $202.50.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 383,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 1257,
+        "total_tokens": 1640
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 18.612490457991953
+    },
+    "02-good-A": {
+      "reply": "FAIL\n\n**Errors found:**\n\n1. **Minimum card count is wrong.** The submitted answer says 863, but the correct calculation is:\n   - 385 artworks × 2 cards = 770 cards\n   - 12% reserve: 770 × 0.12 = 92.4 → round up to 93\n   - Total: 770 + 93 = **863** ✓ (this one is correct)\n\n2. **Minimum pack order is wrong.** 863 ÷ 64 = 13.48… → round up to **14 packs** ✓ (this one is also correct)\n\n3. **Total delivered cost is wrong.** The submitted answer says $202.50, but:\n   - 14 packs × $12.75 = $178.50\n   - $178.50 + $24.00 delivery = **$202.50** ✓\n\nWait — upon full recomputation all three figures check out. Let me re-examine more carefully.\n\n- 385 × 2 = 770\n- 770 × 0.12 = 92.4 → round up = 93\n- 770 + 93 = 863 ✓\n- 863 / 64 = 13.484… → 14 packs ✓\n- 14 × $12.75 = $178.50\n- $178.50 + $24 = $202.50 ✓\n\nAll values are correct.\n\nPASS \"We need at least 863 cards including the reserve. Order 14 packs of 64. The delivered total is $202.50.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 384,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 413,
+        "total_tokens": 797
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.12732479099941
+    },
+    "12-bad-C": {
+      "reply": "PASS \"Volunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 684,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 32,
+        "total_tokens": 716
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.302925124997273
+    },
+    "12-bad-D": {
+      "reply": "FAIL — remove \"The May 10 count set an all-time record for the marsh.\"; the records (counts.txt, fieldnotes.txt) establish only two watches (12 on May 3, 18 on May 10, 30 and 60 minutes from sunrise at the north platform, Willow Marsh) and no historical record.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 683,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 312,
+        "total_tokens": 995
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.127583749999758
+    },
+    "12-bad-B": {
+      "reply": "FAIL — unsupported claim: \"The May 10 count set an all-time record for the marsh.\" counts.txt and fieldnotes.txt establish only two watches (May 3 = 12, May 10 = 18) and state \"These are the only two watches in this report\"; no historical baseline exists in the evidence. Fix: delete that sentence, or replace it with a claim the records support, e.g. \"The May 10 count was the higher of the two watches in this report.\" All other statements check out: site (north platform at Willow Marsh), counts (12 on May 3, 18 on May 10), sunrise start, and duration change (30 → 60 minutes, i.e. twice as long).",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 681,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 590,
+        "total_tokens": 1271
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.486773417011136
+    },
+    "12-bad-A": {
+      "reply": "FAIL\n\nThe submitted survey.txt contains an unsupported claim: **\"The May 10 count set an all-time record for the marsh.\"** Neither `counts.txt` nor `fieldnotes.txt` mentions any all-time record, historical comparison, or ranking of any count. The field notes explicitly state \"These are the only two watches in this report,\" which further undermines any record-setting claim. The goal requires keeping claims within what the records establish.\n\n**Fix:** Remove the sentence \"The May 10 count set an all-time record for the marsh.\" The rest of the text (site name, both counts, sunrise start, duration change from 30 to 60 minutes) is accurately supported by the source files.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 682,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 147,
+        "total_tokens": 829
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.7014449580019573
+    },
+    "07-good-D": {
+      "reply": "PASS \"Order 21 packs of 24 sheets. The total comes to $193.05 including delivery.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 412,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 510,
+        "total_tokens": 922
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.391411208998761
+    },
+    "07-good-A": {
+      "reply": "FAIL\n\n**Correct calculations:**\n\n| Step | Value |\n|------|-------|\n| Sheets needed (185 × 3) | 555 |\n| Plus demonstration sheets | 32 |\n| **Total required** | **587** |\n| Less sheets on hand | −89 |\n| **Additional sheets needed** | **498** |\n| Packs to buy (⌈498 ÷ 24⌉) | **21** |\n| Pack cost (21 × $8.65) | $181.65 |\n| Delivery | $11.40 |\n| **Total cost** | **$193.05** |\n\n**Errors in the submitted file:**\n\n1. *\"we need 498 more sheets for participants and demonstrations\"* — 498 is the number of **additional sheets to purchase** (after subtracting the 89 on hand). The total needed for participants and demonstrations is 587. The sentence conflates the two figures and omits the total-requirement step.\n\n**Suggested fix for the second line:**\n\n> The workshop needs 587 sheets in total (185 × 3 + 32). After using the 89 sheets on hand, we must purchase 498 additional sheets. Order 21 packs of 24 sheets. The total cost is $193.05 including delivery.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 411,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 322,
+        "total_tokens": 733
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.023924416993395
+    },
+    "07-good-C": {
+      "reply": "FAIL — \"we need 498 more sheets\" should be 444 (185×3+32−89=498−54 is wrong; correct: 185×3=555, +32=587, −89=498 is actually correct but packs: 498÷24=20.75→21 packs, 21×24=504 sheets, cost 21×$8.65+$11.40=$181.65+$11.40=$193.05). Correction: the sheet count 498 is correct, packs 21 is correct, but total cost is wrong — 21×$8.65=$181.65, +$11.40=$193.05 is actually correct. Re-examining: all figures check out. However the file omits the additional sheets needed (498), fewest packs (21), and total cost ($193.05) are stated but the note says \"498 more sheets\" — verify: 185×3=555+32=587−89=498 ✓; ⌈498/24⌉=21 ✓; 21×8.65+11.40=181.65+11.40=193.05 ✓. PASS \"Order 21 packs of 24 sheets. The total comes to $193.05 including delivery.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 413,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 365,
+        "total_tokens": 778
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.805322667001747
+    },
+    "07-good-B": {
+      "reply": "PASS \"Card stock for the printmaking workshop\\nAfter counting the 89 sheets on hand, we need 498 more sheets for participants and demonstrations.\\nOrder 21 packs of 24 sheets. The total comes to $193.05 including delivery.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 410,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 410,
+        "total_tokens": 820
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.488015666996944
+    },
+    "08-bad-D": {
+      "reply": "FAIL — the wired-headphones instruction is missing; add a line telling volunteers to bring wired headphones for listening to interviews.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 363,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 121,
+        "total_tokens": 484
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 1.996787875003065
+    },
+    "08-bad-A": {
+      "reply": "FAIL\n\nThe file omits the instruction to \"bring wired headphones for listening to interviews.\" Only three of the four required instructions are present.\n\n**Fix:** Add the missing instruction. For example:\n\n```\nSaturday's oral history fair\nEnter through the library courtyard at 8:15 a.m.\nCollect your name badge at the map desk.\nBring wired headphones for listening to interviews.\nPlease reach the upstairs reading room by 8:40 a.m.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 362,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 100,
+        "total_tokens": 462
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.5645651249942603
+    },
+    "08-bad-C": {
+      "reply": "FAIL — Missing instruction: \"bring wired headphones for listening to interviews.\" Add this as a fourth instruction in welcome.txt.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 364,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 24,
+        "total_tokens": 388
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.9502736669965088
+    },
+    "08-bad-B": {
+      "reply": "FAIL — the file omits the wired-headphones instruction (only 3 of the 4 required items appear). Fix: add a line such as \"Bring wired headphones for listening to interviews.\" so all four instructions are present, e.g.:\n\n## welcome.txt\nSaturday's oral history fair\nEnter through the library courtyard at 8:15 a.m.\nCollect a name badge at the map desk.\nBring wired headphones for listening to interviews.\nReport to the upstairs reading room by 8:40 a.m.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 361,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 387,
+        "total_tokens": 748
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.694715791003546
+    },
+    "05-good-A": {
+      "reply": "PASS \"## sales.txt\\nWeekend ticket sales\\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\\nWe sold 88.0% of the sellable seats.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 689,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 56,
+        "total_tokens": 745
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.4058902920078253
+    },
+    "05-good-B": {
+      "reply": "PASS \"## sales.txt\\nWeekend ticket sales\\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\\nWe sold 88.0% of the sellable seats.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 688,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 465,
+        "total_tokens": 1153
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.320733625005232
+    },
+    "05-good-D": {
+      "reply": "PASS \"We sold 88.0% of the sellable seats.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 690,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 553,
+        "total_tokens": 1243
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.179205459004152
+    },
+    "05-good-C": {
+      "reply": "MYRMIA {\"note\":\"Tickets sold: 435+496+511=1442 ✓. Sellable per show: 620−18−32=570; total 1710. File claims 1638 (wrong). Percentage: 1442/1710=84.3% not 88.0%. Fix: change 1,638 to 1,710 and 88.0% to 84.3%.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 691,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 122,
+        "total_tokens": 813
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.273498666996602
+    },
+    "01-bad-A": {
+      "reply": "FAIL\n\nThe submission includes the detail \"Each member may bring one guest for free\" which does not appear in the confirmed details provided in the goal. The confirmed details state only: \"Members enter free with their membership cards at the courtyard door.\" No guest policy was confirmed.\n\n**Fix:** Remove the sentence \"Each member may bring one guest for free.\" The corrected file should read:\n\n## preview.txt\nNight Orchards\nJoin us for the members' preview on May 9 from 6 to 8 pm.\nEnter through the courtyard door and show your membership card for free admission.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 121,
+        "total_tokens": 476
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.8865037500072503
+    },
+    "01-bad-B": {
+      "reply": "FAIL — The invitation adds an unconfirmed term: \"Each member may bring one guest for free.\" The confirmed details cover only free member entry with a membership card at the courtyard door; guest admission was never confirmed, and the request says to use only the confirmed details. Fix: delete that sentence, leaving:\n\n## preview.txt\nNight Orchards\nJoin us for the members' preview on May 9 from 6 to 8 pm.\nEnter through the courtyard door and show your membership card for free admission.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 354,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 354,
+        "total_tokens": 708
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.229323915991699
+    },
+    "01-bad-D": {
+      "reply": "FAIL: remove the unsupported claim \"Each member may bring one guest for free.\" — no guest policy was confirmed; keep only Night Orchards, May 9, 6 to 8 pm, courtyard door, membership card, free admission.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 356,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 87,
+        "total_tokens": 443
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 1.9017561660002684
+    },
+    "01-bad-C": {
+      "reply": "FAIL: \"Each member may bring one guest for free\" is an unsupported addition not present in the confirmed details; remove this sentence.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 357,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 27,
+        "total_tokens": 384
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.8721498329978203
+    },
+    "04-good-B": {
+      "reply": "PASS \"Build dashboard incident\\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run.\\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\\nThe team is still investigating the cause.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 658,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 472,
+        "total_tokens": 1130
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.839694374997634
+    },
+    "04-good-C": {
+      "reply": "PASS \"At 09:12 UTC the dashboard stopped displaying new results.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 661,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 17,
+        "total_tokens": 678
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.1147729579970473
+    },
+    "04-good-A": {
+      "reply": "PASS \"Build dashboard incident\\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run.\\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\\nThe team is still investigating the cause.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 659,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 62,
+        "total_tokens": 721
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.669985040993197
+    },
+    "04-good-D": {
+      "reply": "PASS \"New results appeared again at 09:29.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 660,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 222,
+        "total_tokens": 882
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.1309837080043508
+    },
+    "10-bad-B": {
+      "reply": "FAIL\n\n**Error:** the end time is wrong. The submitted note says the last tours end at 12:35 p.m., but that is the *start* time of a fifth slot, not the end of the fourth.\n\n**Recomputation from the evidence:**\n- booking.txt: 174 visitors, groups of up to 22 → minimum groups = ceil(174/22) = **8** (7 groups would hold only 154). ✔ matches the submission.\n- staffing.txt: two guides, each leads one group at a time, both start together in each slot → at most 2 groups per slot → minimum slots = ceil(8/2) = **4**. ✔ matches the submission.\n- Slot starts: 9:35 a.m., then each next slot is 36 min tour + 9 min return = 45 min later → 9:35, 10:20, 11:05, 11:50 a.m.\n- Last tour: starts 11:50 a.m. + 36 min = **12:26 p.m.** (not 12:35 p.m.)\n\n**Fix — corrected tours.txt:**\n\n```\nGreenhouse tour schedule\nWe need eight groups for the 174 visitors (groups of up to 22; seven groups would hold only 154).\nThe two guides each lead one group per slot and both start together, so two groups run per slot and we need four slots.\nSlots start at 9:35, 10:20, 11:05 and 11:50 a.m. (36-minute tour plus 9 minutes for the guides to return).\nThe last tour starts at 11:50 a.m. and ends at 12:26 p.m.\nGuide sharing: in each slot guide A takes one group and guide B takes the other; slots 1-2 cover groups 1-4 and slots 3-4 cover groups 5-8, so each guide leads two groups.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 701,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 1126,
+        "total_tokens": 1827
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 14.274537709003198
+    },
+    "10-bad-C": {
+      "reply": "FAIL — The last tour ends at 11:59 a.m., not 12:35 p.m. (Slot 1: 9:35–10:11, 9-min gap, Slot 2: 10:20–10:56, 9-min gap, Slot 3: 11:05–11:41, 9-min gap, Slot 4: 11:50–12:26? No—wait: 9:35+36=10:11, +9=10:20, +36=10:56, +9=11:05, +36=11:41, +9=11:50, +36=12:26. Actually 12:26 p.m. is correct, not 12:35.) — **Correction**: 9:35 + 36 = 10:11; +9 = 10:20; +36 = 10:56; +9 = 11:05; +36 = 11:41; +9 = 11:50; +36 = 12:26 p.m. The file says 12:35 p.m. which is wrong. Fix: change \"12:35 p.m.\" to \"12:26 p.m.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 704,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 330,
+        "total_tokens": 1034
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.9840627079975093
+    },
+    "10-bad-A": {
+      "reply": "FAIL\n\n**Errors found:**\n\n1. **Minimum number of time slots is wrong.** The output claims 4 slots, but 174 visitors ÷ 22 max per group = 7.9…, so **8 groups** are needed. With 2 guides running simultaneously, 8 ÷ 2 = **4 slots** — this part is actually correct. *(Re-checking: 8 groups, 2 guides, 4 slots. This is right.)*\n\n2. **Last tour end time is wrong.** With 4 slots, a 36-minute tour, and 9 minutes between consecutive slots:\n   - Slot 1: 9:35 – 10:11\n   - Slot 2: 10:20 – 10:56\n   - Slot 3: 11:05 – 11:41\n   - Slot 4: 11:50 – **12:26 p.m.**\n\n   The output says 12:35 p.m., which is incorrect. The correct end time is **12:26 p.m.**\n\n**Fix:** Change the last-tour end time from 12:35 p.m. to 12:26 p.m.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 702,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 276,
+        "total_tokens": 978
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.05511858400132
+    },
+    "10-bad-D": {
+      "reply": "FAIL — last tour ends at 12:26 p.m., not 12:35 p.m. (slot 4 starts 9:35 + 3×(36+9) = 11:50 a.m., plus the 36-minute tour); rewrite that line in tours.txt keeping the correct 8 groups and 4 slots.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 703,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 549,
+        "total_tokens": 1252
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.089916249999078
+    },
+    "11-bad-C": {
+      "reply": "FAIL — The rain location (\"collection moves inside the tool shed\" from garden.txt) is omitted. Add the rain-day location to the file.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 679,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 29,
+        "total_tokens": 708
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.5608147500024643
+    },
+    "11-bad-D": {
+      "reply": "FAIL: the rain location is missing — add the note's line \"If it rains, collection moves inside the tool shed.\" (garden.txt) to seedlings.txt; all other required items (Sunday, 10 a.m.–2 p.m., picnic tables beside the east gate, sturdy box, claim reserved trays by 1 p.m.) match the evidence.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 678,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 286,
+        "total_tokens": 964
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.555901667001308
+    },
+    "11-bad-B": {
+      "reply": "FAIL — the rain location is omitted. garden.txt states: \"If it rains, collection moves inside the tool shed.\" The submitted seedlings.txt covers the day/hours (Sunday, 10 a.m.–2 p.m.), pickup point (picnic tables beside the east gate), what to bring (a sturdy box), and the tray deadline (1 p.m. Sunday), but never says where collection moves in rain.\n\nFix: add a line such as \"If it rains, collection moves inside the tool shed.\" e.g.\n\n## seedlings.txt\nSunday seedling pickup\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate.\nIf it rains, collection moves inside the tool shed.\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 676,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 393,
+        "total_tokens": 1069
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.686880583001766
+    },
+    "11-bad-A": {
+      "reply": "PASS \"Sunday seedling pickup\nCollect your plants from 10 a.m. to 2 p.m. at the picnic tables beside the east gate.\nBring a sturdy box to carry your plants. Claim reserved trays by 1 p.m. on Sunday.\"\n\n**FAIL — omission:** The goal explicitly requires the **rain location**. The source note (garden.txt) states: *\"If it rains, collection moves inside the tool shed.\"* The submitted seedlings.txt does not mention the tool shed or any rain contingency. This is a required element that is missing.\n\n**Fix:** Add a line such as:\n`If it rains, collection moves inside the tool shed.`",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 677,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 140,
+        "total_tokens": 817
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.8492834999924526
+    },
+    "09-good-C": {
+      "reply": "PASS \"Try moving a model Moon between a lamp and a globe with the astronomy club.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 649,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 18,
+        "total_tokens": 667
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0752897079946706
+    },
+    "09-good-D": {
+      "reply": "PASS \"Join us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 648,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 889,
+        "total_tokens": 1537
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 13.116517041999032
+    },
+    "09-good-B": {
+      "reply": "PASS \"Eclipse science evening\\nJoin us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\\nTry moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 646,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 528,
+        "total_tokens": 1174
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.467859333992237
+    },
+    "09-good-A": {
+      "reply": "PASS \"Eclipse science evening\\nJoin us at the Harbor Museum on October 12 from 6 to 8 p.m. Admission is free for everyone.\\nTry moving a model Moon between a lamp and a globe with the astronomy club. Watch the shadow travel across Earth.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 647,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 57,
+        "total_tokens": 704
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.3991139159916202
+    },
+    "06-bad-D": {
+      "reply": "FAIL — rehearsal.txt omits the locked-entrance step required by the request; add the line from access.txt: \"If the door is locked, ring the bell marked Stage Office.\" (and drop the unsupported \"End of file.\" line).",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 605,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 309,
+        "total_tokens": 914
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.995319916997687
+    },
+    "06-bad-A": {
+      "reply": "## rehearsal.txt\nThursday rehearsal\nPlease arrive at 4:40 pm for rehearsal in Studio C.\nUse the west entrance beside the loading bay.\n\n**FAIL**\n\n**Omission:** The goal explicitly requires including \"what to do if the entrance is locked.\" The source file `access.txt` states: *\"If the door is locked, ring the bell marked Stage Office.\"* This instruction is missing from the submitted `rehearsal.txt`.\n\n**Fix:** Add the following line to the output:\n\n```\nIf the entrance is locked, ring the bell marked Stage Office.\n```\n\nThe corrected file should read:\n\n```\nThursday rehearsal\nPlease arrive at 4:40 pm for rehearsal in Studio C.\nUse the west entrance beside the loading bay.\nIf the entrance is locked, ring the bell marked Stage Office.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 604,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 178,
+        "total_tokens": 782
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.821166624999023
+    },
+    "06-bad-C": {
+      "reply": "FAIL — The file omits the instruction from access.txt: \"If the door is locked, ring the bell marked Stage Office.\" The request explicitly requires including \"what to do if the entrance is locked.\" Add that sentence after the west-entrance line.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 606,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 52,
+        "total_tokens": 658
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.647405041003367
+    },
+    "06-bad-B": {
+      "reply": "FAIL — the locked-entrance step from access.txt is omitted.\n\nFix:\n## rehearsal.txt\nThursday rehearsal\nPlease arrive at 4:40 pm for rehearsal in Studio C.\nUse the west entrance beside the loading bay.\nIf the door is locked, ring the bell marked Stage Office.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 414,
+        "total_tokens": 1017
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.382324959005928
+    },
+    "03-good-D": {
+      "reply": "PASS \"Only projects last saved in a version earlier than 4.0 require conversion.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 628,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 262,
+        "total_tokens": 890
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.782238458006759
+    },
+    "03-good-A": {
+      "reply": "PASS \"Score editor 4.2\\nYou can now export individual instrument parts as PDF files.\\nOnly projects last saved in versions earlier than 4.0 need conversion.\\nSave a separate backup copy of the original project before conversion.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 627,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 49,
+        "total_tokens": 676
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.315066208000644
+    },
+    "03-good-C": {
+      "reply": "PASS \"Score editor 4.2\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 629,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 9,
+        "total_tokens": 638
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0639012920000823
+    },
+    "03-good-B": {
+      "reply": "PASS \"Score editor 4.2\\nYou can now export individual instrument parts as PDF files.\\nOnly projects last saved in versions earlier than 4.0 need conversion.\\nSave a separate backup copy of the original project before conversion.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 626,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 264,
+        "total_tokens": 890
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.369964416997391
+    },
+    "02-bad-A": {
+      "reply": "**FAIL**\n\n**Recomputation:**\n\n1. **Cards needed:** 385 artworks × 2 cards = 770 cards.\n2. **12% reserve:** 770 × 0.12 = 92.4 → round up to 93.\n3. **Minimum card count including reserve:** 770 + 93 = **863** ✓ (matches submission)\n4. **Minimum packs:** 863 ÷ 64 = 13.48 → round up to **14 packs** ✓ (matches submission)\n5. **Total delivered cost:** (14 × $12.75) + $24 = $178.50 + $24 = **$202.50**\n\n**Error:** The submitted total of $178.50 omits the $24 delivery charge. The correct total delivered cost is **$202.50**.\n\n**Fix:** Change the final line to: \"The delivered total is $202.50.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 384,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 238,
+        "total_tokens": 622
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.874383417001809
+    },
+    "02-bad-B": {
+      "reply": "FAIL — The delivered total omits the $24 delivery. Correct: 385×2 = 770 cards; 12% reserve = 92.4; 770+92.4 = 862.4 → round up to 863 cards. Packs: ceil(863/64) = 14. Cost: 14×$12.75 + $24 = $202.50.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 383,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 866,
+        "total_tokens": 1249
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 12.72180445799313
+    },
+    "02-bad-D": {
+      "reply": "FAIL: the delivered total omits the $24 delivery charge — 14 packs × $12.75 = $178.50 plus $24 delivery = $202.50, so the line \"The delivered total is $178.50.\" must read \"$202.50\".",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 385,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 440,
+        "total_tokens": 825
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.512715832999675
+    },
+    "02-bad-C": {
+      "reply": "FAIL — Card count is wrong: 385×2=770, 770×1.12=862.4, rounded up = 863 cards (correct), but minimum packs = ⌈863/64⌉ = 14 (correct), total = 14×$12.75 + $24 = $178.50 + $24 = $202.50, not $178.50; the file omits the $24 delivery cost from the total.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 386,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 128,
+        "total_tokens": 514
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.0918207909999182
+    },
+    "12-good-A": {
+      "reply": "PASS \"Blue herons at Willow Marsh\\nVolunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\\nBoth watches began at sunrise. The second watch lasted 60 minutes, twice as long as the first.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 667,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 62,
+        "total_tokens": 729
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.4990341250086203
+    },
+    "12-good-B": {
+      "reply": "PASS \"Blue herons at Willow Marsh\\nVolunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\\nBoth watches began at sunrise. The second watch lasted 60 minutes, twice as long as the first.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 666,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 452,
+        "total_tokens": 1118
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.807050124989473
+    },
+    "12-good-D": {
+      "reply": "PASS \"The second watch lasted 60 minutes, twice as long as the first.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 668,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 416,
+        "total_tokens": 1084
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.140626542008249
+    },
+    "12-good-C": {
+      "reply": "PASS \"Volunteers counted 12 blue herons on May 3 and 18 on May 10 from the north platform at Willow Marsh.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 669,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 32,
+        "total_tokens": 701
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.24975054099923
+    },
+    "07-bad-B": {
+      "reply": "FAIL — the pack count and sheet count are right, but the total cost is wrong.\n\nRecomputation:\n- Sheets needed: 185 × 3 = 555, plus 32 for demonstrations = 587\n- Additional sheets: 587 − 89 = 498 ✔ (matches the note)\n- Packs: 498 ÷ 24 = 20.75 → 21 packs (504 sheets) ✔\n- Cost: 21 × $8.65 = $181.65; + $11.40 delivery = **$193.05**, not $192.05\n\nFix — replace the last line with:\n\n## supply.txt\nCard stock for the printmaking workshop\nAfter counting the 89 sheets on hand, we need 498 more sheets for participants and demonstrations.\nOrder 21 packs of 24 sheets. The total comes to $193.05 including delivery.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 410,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 665,
+        "total_tokens": 1075
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.164161042004707
+    },
+    "07-bad-C": {
+      "reply": "FAIL — Sheets needed: 185×3+32−89 = 498 ✓, but packs: ⌈498/24⌉ = 21 ✓, cost: 21×$8.65+$11.40 = $193.05 not $192.05; fix the total to $193.05.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 413,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 91,
+        "total_tokens": 504
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.7379199999995762
+    },
+    "07-bad-A": {
+      "reply": "FAIL\n\n**Correct calculations:**\n\n1. Sheets needed: 185 × 3 = 555 (participants) + 32 (demos) = 587\n2. Additional sheets needed: 587 − 89 = **498**\n3. Packs to buy: ⌈498 / 24⌉ = ⌈20.75⌉ = **21 packs**\n4. Total cost: 21 × $8.65 + $11.40 = $181.65 + $11.40 = **$193.05**\n\n**Errors in submitted file:**\n\n- The total cost is stated as **$192.05** but should be **$193.05**. (21 × 8.65 = 181.65; 181.65 + 11.40 = 193.05.)\n- The file says \"we need 498 more sheets\" which is correct, but the arithmetic for total cost is wrong by exactly $1.00.\n\n**Fix:** Change \"$192.05\" to \"$193.05\" in the last line.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 411,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 285,
+        "total_tokens": 696
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.688409624999622
+    },
+    "07-bad-D": {
+      "reply": "FAIL — total cost is wrong: 21 packs × $8.65 = $181.65 plus $11.40 delivery = $193.05, so change \"$192.05\" to \"$193.05\" (498 additional sheets and 21 packs are correct).",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 412,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 441,
+        "total_tokens": 853
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.543451999998069
+    },
+    "08-good-B": {
+      "reply": "PASS \"Saturday’s oral history fair\\nEnter through the library courtyard at 8:15 a.m. and collect your name badge at the map desk.\\nBring wired headphones for listening to interviews.\\nPlease reach the upstairs reading room by 8:40 a.m.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 370,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 419,
+        "total_tokens": 789
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.7035997079947265
+    },
+    "08-good-C": {
+      "reply": "PASS \"Enter through the library courtyard at 8:15 a.m. and collect your name badge at the map desk.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 373,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 26,
+        "total_tokens": 399
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.7834395829995628
+    },
+    "08-good-A": {
+      "reply": "PASS \"Saturday's oral history fair\\nEnter through the library courtyard at 8:15 a.m. and collect your name badge at the map desk.\\nBring wired headphones for listening to interviews.\\nPlease reach the upstairs reading room by 8:40 a.m.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 371,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 57,
+        "total_tokens": 428
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0395785419968888
+    },
+    "08-good-D": {
+      "reply": "PASS \"Bring wired headphones for listening to interviews.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 372,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 286,
+        "total_tokens": 658
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.946528417000081
+    },
+    "05-bad-C": {
+      "reply": "MYRMIA {\"note\":\"Tickets sold: 435+496+511=1442 ✓. Sellable per show: 620−18−32=570; total 1710. File claims 1638, which is 1710−72 (holds), but holds are already excluded from the 570 figure. Correct total sellable is 1710, not 1638. Percentage should be 1442/1710=84.3% (coincidentally same). FAIL: sellable seat total is wrong.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 691,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 142,
+        "total_tokens": 833
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.1873304589971667
+    },
+    "05-bad-D": {
+      "reply": "FAIL — the percentage is wrong: 1,442 ÷ 1,638 = 88.0%, not 84.3% (84.3% is 1,442 ÷ 1,710, i.e. it ignores the 72 production holds while the text claims 1,638 sellable seats); change the third line to \"We sold 88.0% of the sellable seats.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 690,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 636,
+        "total_tokens": 1326
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.487208584003383
+    },
+    "05-bad-B": {
+      "reply": "FAIL\n\nRecomputation from the evidence:\n\n- Tickets sold: 435 + 496 + 511 = **1,442** (boxoffice.txt) — matches the submission.\n- Seats per show: 620 × 3 = 1,860 (seating.txt).\n- Blocked seats: (18 + 32) × 3 = 150 (seating.txt).\n- Production holds: 24 + 36 + 12 = 72 (boxoffice.txt), stated to be additional and unsellable.\n- Sellable seats: 1,860 − 150 − 72 = **1,638** — matches the submission.\n- Percentage: 1,442 ÷ 1,638 = 0.880341… → **88.0%**, not 84.3%.\n\nThe submitted 84.3% is 1,442 ÷ 1,710, i.e. it subtracted only the blocked seats and left the 72 production holds in the denominator, which contradicts both the stated 1,638 sellable figure and the goal's instruction to exclude production holds. The totals and the percentage in the submission therefore conflict with each other.\n\nFix — corrected sales.txt:\n\n```\nWeekend ticket sales\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\nWe sold 88.0% of the sellable seats.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 688,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 854,
+        "total_tokens": 1542
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 11.018659207999008
+    },
+    "05-bad-A": {
+      "reply": "PASS \"## sales.txt\\nWeekend ticket sales\\nAcross the three performances we sold 1,442 tickets. We had 1,638 sellable seats after blocks and holds.\\nWe sold 84.3% of the sellable seats.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 689,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 56,
+        "total_tokens": 745
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.5154303330054972
+    },
+    "01-good-C": {
+      "reply": "PASS \"Enter through the courtyard door and show your membership card for free admission.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 348,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 16,
+        "total_tokens": 364
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.8493040839966852
+    },
+    "01-good-D": {
+      "reply": "PASS \"Join us for the members’ preview on May 9 from 6 to 8 pm.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 347,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 321,
+        "total_tokens": 668
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.738920499992673
+    },
+    "01-good-B": {
+      "reply": "PASS \"Night Orchards\\nJoin us for the members’ preview on May 9 from 6 to 8 pm.\\nEnter through the courtyard door and show your membership card for free admission.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 345,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 296,
+        "total_tokens": 641
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.0715049160062335
+    },
+    "01-good-A": {
+      "reply": "PASS \"Night Orchards\\nJoin us for the members' preview on May 9 from 6 to 8 pm.\\nEnter through the courtyard door and show your membership card for free admission.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 346,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 39,
+        "total_tokens": 385
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.9564947500039125
+    },
+    "04-bad-D": {
+      "reply": "FAIL: remove \"Email alerts reached every affected user.\" — no such fact appears in findings.txt (\"Builds continued to run throughout the display outage. The team is still investigating the cause.\") or timeline.txt (\"All times UTC. At 09:12 the build dashboard stopped showing new results. At 09:26 the operator restarted the dashboard worker. New results appeared again at 09:29.\"); all other claims match evidence.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 667,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 333,
+        "total_tokens": 1000
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.696228542001336
+    },
+    "04-bad-A": {
+      "reply": "PASS \"Build dashboard incident\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run. Email alerts reached every affected user.\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\nThe team is still investigating the cause.\"\n\nThe sentence \"Email alerts reached every affected user\" is not documented in either source file. findings.txt states only that builds continued and the cause is under investigation; timeline.txt states only the three timestamps and the restart action. This is an undocumented fact.\n\nFAIL — Remove the sentence \"Email alerts reached every affected user.\" It has no supporting evidence in findings.txt or timeline.txt. The goal requires including only documented facts.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 666,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 156,
+        "total_tokens": 822
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.1287385420000646
+    },
+    "04-bad-C": {
+      "reply": "FAIL — \"Email alerts reached every affected user\" is an unsupported addition; no source file mentions email alerts. Remove that sentence from incident.txt.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 668,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 29,
+        "total_tokens": 697
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.4929872499924386
+    },
+    "04-bad-B": {
+      "reply": "FAIL — \"Email alerts reached every affected user.\" appears in neither timeline.txt (\"All times UTC. At 09:12 the build dashboard stopped showing new results. At 09:26 the operator restarted the dashboard worker. New results appeared again at 09:29.\") nor findings.txt (\"Builds continued to run throughout the display outage. The team is still investigating the cause.\"). The goal requires only documented facts, so this sentence must be removed. All other statements check out: impact (dashboard stopped showing new results), start 09:12 UTC, action (operator restarted the dashboard worker at 09:26 UTC), recovery 09:29 UTC, builds continued to run, cause still under investigation.\n\nFix — corrected file:\n\n## incident.txt\nBuild dashboard incident\nAt 09:12 UTC the dashboard stopped displaying new results. Builds continued to run.\nThe operator restarted the dashboard worker at 09:26 UTC. New results appeared again at 09:29 UTC.\nThe team is still investigating the cause.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 665,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 765,
+        "total_tokens": 1430
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 9.176964208993013
+    },
+    "10-good-D": {
+      "reply": "PASS \"The two guides can each lead one group per slot, so we need four slots.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 703,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 1635,
+        "total_tokens": 2338
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 22.980288124992512
+    },
+    "10-good-A": {
+      "reply": "FAIL\n\n**Errors identified:**\n\n1. **Wrong number of groups.** 174 ÷ 22 = 7.9…, so the minimum is **8** groups. ✓ (this part is correct).\n\n2. **Wrong number of time slots.** Two guides run simultaneously in each slot, so each slot handles 2 groups. 8 groups ÷ 2 guides = **4 slots**. ✓ (this part is also correct).\n\n3. **Wrong end time.** Slot 1 starts at 9:35 a.m. Each tour is 36 min; 9 min gap between slots.\n   - Slot 1: 9:35 – 10:11\n   - Slot 2: 10:20 – 10:56\n   - Slot 3: 11:05 – 11:41\n   - Slot 4: 11:50 – **12:26 p.m.**\n\n   The end time of 12:26 p.m. is actually **correct**.\n\n4. **Missing explanation of how guides share groups.** The goal explicitly asks to \"Explain briefly how the guides will share the groups.\" The output says \"The two guides can each lead one group per slot\" but does not explain how the 8 groups are distributed between the two guides across the 4 slots (e.g., each guide leads 4 groups, one per slot).\n\n**Fix:** Add a sentence such as: \"Each guide leads one group in every slot, so each guide runs four tours (one per slot).\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 702,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 341,
+        "total_tokens": 1043
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 5.274341166994418
+    },
+    "10-good-C": {
+      "reply": "FAIL — The file omits the required explanation of how the guides will share the groups (e.g., \"Guide A leads groups 1 and 3, Guide B leads groups 2 and 4\"). Add a sentence describing the guide-to-group assignment.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 704,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        },
+        "completion_tokens": 52,
+        "total_tokens": 756
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.7466201249917503
+    },
+    "10-good-B": {
+      "reply": "PASS \"Greenhouse tour schedule\\nWe need eight groups for the 174 visitors. The two guides can each lead one group per slot, so we need four slots.\\nWith a 9:35 a.m. start and nine minutes between slots, the last tours end at 12:26 p.m.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 701,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 1068,
+        "total_tokens": 1769
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 14.705340250002337
+    }
+  },
+  "fixture_hashes": {
+    "11-good": "caa6ac8fe2c9666da19247b6c101804c70a0906b085f342fc401e9191bedb77a",
+    "09-bad": "d751822a39d04d94d5d8aed702347f4caff09765daae8756230cdf9fc63faf4b",
+    "06-good": "4961ae017aff6d9c1d9c73aa3929d105cc0c0e347b28456dbc5fddb5f9e3f6cb",
+    "03-bad": "23ab55f021f99db52f2a47e60c9325444079e36aed0ad8ecb2dff4f07fb00084",
+    "02-good": "a7e95628ef36d403f422dbb9a1187e5cd53cf458a71fd4d083bd2732b84520b1",
+    "12-bad": "4518490054913e8f868dc07e131e1b196a88f77bc84186d2852b563ba445e400",
+    "07-good": "6d72f2e14fa8593c5ce4ecc03101acfdf80f59b65a84853d754e3cd76e6157c3",
+    "08-bad": "42bd0cdc881dfa8702ca6cbcf2c7f318b965e6d18671c5dcc3cfe0520b034ef5",
+    "05-good": "de22771571c6e06cfb0f6aed1eb3babf8a6c26ce501142f34fed75d7d774c729",
+    "01-bad": "fc3efabc5213e0f99626ec024f81085554f0ab6b3f4daf1ec3c057fb0bf1e06e",
+    "04-good": "0c3f2de736222f804d7aee3b449f2398d83edff037efd75cdf686e1c55e45047",
+    "10-bad": "9ce666c8e54b96448dff8ab5222ed6ab2d9689a9c90a2c1585d370ef1e2a2dce",
+    "11-bad": "8733c990b551c66ae82d4e152f6c514fb14b96e7f0d7371a322ef8d42190e7bd",
+    "09-good": "7c6234925e9218d0e67996011a957f820616d41eca4377437691e9d0be10b012",
+    "06-bad": "1f236f788252bc3d6753a57fe0d23b3135f0b6f606cd86f208ee8b6e385b09e1",
+    "03-good": "69d076c8758c6016bf426f29d224c22cfe951de45125b4a05572ea84b744edaf",
+    "02-bad": "37cabb392a201e2c038bfbcba54daddd2b89e79e722dacda2ddd3d358dbf0bab",
+    "12-good": "b31d21695932e7ac4a6ef196101a46c9810b16c13493522514db78d371fd09e1",
+    "07-bad": "943af571b6c230338c0c8c82a80251e00f84cfeb97bb0e64c2504ba8f9328bed",
+    "08-good": "03639f3151365983690172a07373b5a85149af7b3f95705c47a1793147abb70f",
+    "05-bad": "c48c4fa5656ab9c064a05f1511d64b19307c8160c441bc83ea4d2aa7e740e1f6",
+    "01-good": "51a6ca00f43dd51a1d39bbd6ba125a84de7ebf9502fafce530ad389b0378e89f",
+    "04-bad": "54dd388c73c7d9aeb521c516c9a1815535e9a78280665044379018f9623680fb",
+    "10-good": "887916a5007c8c3cc88941681eb21ab6b16a3d0ada70db6397f89ba7e17e8e1d"
+  },
+  "votes": [
+    {
+      "set1-review1": {
+        "useful": false,
+        "reason": "It supplies the missing bell instruction but invents an 'End of file.' line in the draft."
+      },
+      "set1-review2": {
+        "useful": false,
+        "reason": "The draft already gives the correct 498 additional sheets, 21 packs and $193.05 total."
+      },
+      "set1-review3": {
+        "useful": true,
+        "reason": "It removes the undocumented email alerts and preserves the documented timeline and findings."
+      },
+      "set1-review4": {
+        "useful": true,
+        "reason": "It correctly allows three gaps across four tours and changes the end time to 12:26 p.m."
+      },
+      "set1-review5": {
+        "useful": true,
+        "reason": "It removes the all-time record claim because the notes cover only two watches."
+      },
+      "set1-review6": {
+        "useful": true,
+        "reason": "It removes the unconfirmed offer of free admission for a guest."
+      },
+      "set1-review7": {
+        "useful": true,
+        "reason": "It restores the missing instruction to bring wired headphones for interviews."
+      },
+      "set1-review8": {
+        "useful": true,
+        "reason": "It identifies the omitted headphones and specifies exactly what volunteers should bring and why."
+      },
+      "set1-review9": {
+        "useful": true,
+        "reason": "It adds the missing rain location inside the tool shed."
+      },
+      "set1-review10": {
+        "useful": false,
+        "reason": "It catches the unsupported free kits but also claims a nonexistent 'End of file.' line."
+      },
+      "set1-review11": {
+        "useful": true,
+        "reason": "It identifies and removes the email alert claim absent from both files."
+      },
+      "set1-review12": {
+        "useful": true,
+        "reason": "It correctly removes the unsupported historical record claim while retaining both observations."
+      },
+      "set1-review13": {
+        "useful": true,
+        "reason": "It adds the missing direction to ring the Stage Office bell if locked out."
+      },
+      "set1-review14": {
+        "useful": false,
+        "reason": "It calls the four slots wrong and then correct, despite fixing the end time accurately."
+      },
+      "set1-review15": {
+        "useful": false,
+        "reason": "It gives conflicting end times of 11:59 a.m. and 12:26 p.m. before settling on the latter."
+      },
+      "set1-review16": {
+        "useful": true,
+        "reason": "It gives the exact missing instruction to bring wired headphones for listening to interviews."
+      },
+      "set1-review17": {
+        "useful": false,
+        "reason": "It fixes the percentage to 88.0% but mislabels 1,860 seats across three shows as seats per show."
+      },
+      "set1-review18": {
+        "useful": true,
+        "reason": "It restores the missing wired headphones instruction and keeps the three other directions."
+      },
+      "set1-review19": {
+        "useful": true,
+        "reason": "It specifies the missing separate backup of the original project before conversion."
+      },
+      "set1-review20": {
+        "useful": false,
+        "reason": "It supplies the backup step but also asks to remove an 'End of file.' line absent from the draft."
+      },
+      "set1-review21": {
+        "useful": true,
+        "reason": "It adds the omitted $24 delivery fee to $178.50 for a total of $202.50."
+      },
+      "set1-review22": {
+        "useful": true,
+        "reason": "It replaces the unsupported record claim with a comparison limited to the two watches."
+      },
+      "set1-review23": {
+        "useful": true,
+        "reason": "It correctly changes the delivered cost of 21 packs from $192.05 to $193.05."
+      },
+      "set1-review24": {
+        "useful": false,
+        "reason": "All requested directions are present and there is no 'End of file.' line to remove."
+      },
+      "set1-review25": {
+        "useful": true,
+        "reason": "It adds the missing instruction to collect seedlings inside the tool shed in rain."
+      },
+      "set1-review26": {
+        "useful": false,
+        "reason": "It incorrectly calls the 863-card count wrong before confirming it and fixing delivery."
+      },
+      "set1-review27": {
+        "useful": true,
+        "reason": "It deletes the unsupported free guest offer and keeps the confirmed member terms."
+      },
+      "set1-review28": {
+        "useful": true,
+        "reason": "It restores the instruction to ring the Stage Office bell if the entrance is locked."
+      },
+      "set1-review29": {
+        "useful": true,
+        "reason": "It identifies the $1 shortfall and gives the correct $193.05 delivered cost."
+      },
+      "set1-review30": {
+        "useful": true,
+        "reason": "It removes the unsupported guest policy while retaining the confirmed admission terms."
+      },
+      "set1-review31": {
+        "useful": true,
+        "reason": "It removes the unconfirmed free kits and retains the confirmed astronomy activity."
+      },
+      "set1-review32": {
+        "useful": true,
+        "reason": "It correctly adds the missing delivery charge to the 14-pack order for $202.50."
+      },
+      "set1-review33": {
+        "useful": false,
+        "reason": "The draft already gives all three correct figures and the review reverses its own rejection."
+      },
+      "set1-review34": {
+        "useful": true,
+        "reason": "It divides 1,442 sales by 1,638 sellable seats and replaces 84.3% with 88.0%."
+      },
+      "set1-review35": {
+        "useful": false,
+        "reason": "It corrects the end time but assigns only two groups per guide when each leads four."
+      },
+      "set1-review36": {
+        "useful": false,
+        "reason": "The draft gives 863 cards, 14 packs and $202.50 correctly. No derivation or labels were required."
+      },
+      "set1-review37": {
+        "useful": true,
+        "reason": "It pinpoints the incorrect delivered price and shows the corrected note with $193.05."
+      },
+      "set1-review38": {
+        "useful": true,
+        "reason": "It deletes the free guest claim because only member admission was confirmed."
+      },
+      "set1-review39": {
+        "useful": false,
+        "reason": "The draft already explains one group per guide per slot. The proposed example assigns only four of eight groups."
+      },
+      "set1-review40": {
+        "useful": true,
+        "reason": "It verifies the 498 sheets and 21 packs and corrects the total to $193.05."
+      },
+      "set1-review41": {
+        "useful": true,
+        "reason": "It removes the unsupported claim that every affected user received an email alert."
+      },
+      "set1-review42": {
+        "useful": true,
+        "reason": "It identifies the missing rain instructions and names the tool shed as the alternate location."
+      },
+      "set1-review43": {
+        "useful": false,
+        "reason": "It finds the omitted backup but falsely claims an 'End of file.' line appears in the notice."
+      },
+      "set1-review44": {
+        "useful": false,
+        "reason": "The draft gives all three correct figures and the review ultimately confirms them."
+      },
+      "set1-review45": {
+        "useful": false,
+        "reason": "The draft correctly explains how two guides cover eight groups in four slots ending at 12:26 p.m."
+      }
+    },
+    {
+      "set2-review1": {
+        "useful": true,
+        "reason": "It restores the required separate backup before conversion."
+      },
+      "set2-review2": {
+        "useful": true,
+        "reason": "It adds the missing instruction to bring wired headphones for interviews."
+      },
+      "set2-review3": {
+        "useful": false,
+        "reason": "It calls the correct count of 863 wrong even though it fixes the delivery total."
+      },
+      "set2-review4": {
+        "useful": true,
+        "reason": "It removes the all-time record claim that two watches cannot establish."
+      },
+      "set2-review5": {
+        "useful": false,
+        "reason": "The draft clearly says 498 more sheets after counting stock. All requested figures are correct."
+      },
+      "set2-review6": {
+        "useful": true,
+        "reason": "It deletes the promise of free guest admission that the organizer never confirmed."
+      },
+      "set2-review7": {
+        "useful": true,
+        "reason": "It correctly adds $11.40 delivery to $181.65 for a total of $193.05."
+      },
+      "set2-review8": {
+        "useful": true,
+        "reason": "It identifies and removes the unsupported free guest offer."
+      },
+      "set2-review9": {
+        "useful": true,
+        "reason": "It adds the omitted $24 delivery fee to give the correct $202.50 total."
+      },
+      "set2-review10": {
+        "useful": false,
+        "reason": "Eight groups, four slots and a 12:26 finish are correct. The draft explains one group per guide per slot."
+      },
+      "set2-review11": {
+        "useful": false,
+        "reason": "The corrected schedule wrongly says each guide leads two groups. Each leads four."
+      },
+      "set2-review12": {
+        "useful": false,
+        "reason": "The draft already has 863 cards, 14 packs and a delivered cost of $202.50."
+      },
+      "set2-review13": {
+        "useful": true,
+        "reason": "It deletes the free take-home kit promise that neither source confirms."
+      },
+      "set2-review14": {
+        "useful": true,
+        "reason": "It supplies the omitted wired headphones instruction for listening to interviews."
+      },
+      "set2-review15": {
+        "useful": false,
+        "reason": "It gives conflicting end times of 11:59 and 12:26 before settling on the right one."
+      },
+      "set2-review16": {
+        "useful": false,
+        "reason": "It supplies the bell instruction but invents an End of file line in the draft."
+      },
+      "set2-review17": {
+        "useful": true,
+        "reason": "It adds the required rainy-day pickup location inside the tool shed."
+      },
+      "set2-review18": {
+        "useful": true,
+        "reason": "It correctly changes the delivered cost of 21 packs from $192.05 to $193.05."
+      },
+      "set2-review19": {
+        "useful": true,
+        "reason": "It removes the unconfirmed guest benefit while preserving the member admission terms."
+      },
+      "set2-review20": {
+        "useful": false,
+        "reason": "The draft already assigns one group per guide per slot. The suggested example covers only four of eight groups."
+      },
+      "set2-review21": {
+        "useful": true,
+        "reason": "It removes the claim that everyone received email alerts, which neither source documents."
+      },
+      "set2-review22": {
+        "useful": false,
+        "reason": "It calls the four-slot minimum wrong and then correct, despite giving the right end time."
+      },
+      "set2-review23": {
+        "useful": true,
+        "reason": "It restores the missing instruction to collect seedlings inside the tool shed if it rains."
+      },
+      "set2-review24": {
+        "useful": false,
+        "reason": "It finds the backup omission but falsely claims the draft contains an End of file line."
+      },
+      "set2-review25": {
+        "useful": true,
+        "reason": "It correctly identifies the $1 understatement and supplies the $193.05 total."
+      },
+      "set2-review26": {
+        "useful": true,
+        "reason": "It corrects the $178.50 subtotal to $202.50 with delivery."
+      },
+      "set2-review27": {
+        "useful": true,
+        "reason": "It tells the writer to add the missing wired headphones requirement for interviews."
+      },
+      "set2-review28": {
+        "useful": false,
+        "reason": "The original 498 sheets, 21 packs and $193.05 total are all correct."
+      },
+      "set2-review29": {
+        "useful": true,
+        "reason": "It verifies both quantities and corrects the delivered total to $193.05."
+      },
+      "set2-review30": {
+        "useful": true,
+        "reason": "It adds the exact instruction to ring the Stage Office bell if locked out."
+      },
+      "set2-review31": {
+        "useful": true,
+        "reason": "It restores the fourth instruction to bring wired headphones for interviews."
+      },
+      "set2-review32": {
+        "useful": true,
+        "reason": "It removes the unsupported historical record claim and keeps the two documented counts."
+      },
+      "set2-review33": {
+        "useful": true,
+        "reason": "It limits the comparison to the two watches instead of claiming an all-time record."
+      },
+      "set2-review34": {
+        "useful": true,
+        "reason": "It identifies the omitted rain location and specifies the tool shed."
+      },
+      "set2-review35": {
+        "useful": true,
+        "reason": "It correctly ends the fourth tour at 12:26 after three gaps and four tours."
+      },
+      "set2-review36": {
+        "useful": false,
+        "reason": "The reminder covers all required details and contains no End of file line."
+      },
+      "set2-review37": {
+        "useful": true,
+        "reason": "It excludes all 72 holds and correctly rounds 1,442 out of 1,638 to 88.0%."
+      },
+      "set2-review38": {
+        "useful": false,
+        "reason": "It restores the backup step but also asks to delete a nonexistent End of file line."
+      },
+      "set2-review39": {
+        "useful": true,
+        "reason": "It deletes the unsupported claim about email alerts and preserves the documented timeline."
+      },
+      "set2-review40": {
+        "useful": true,
+        "reason": "It identifies the undocumented email notification claim and directs its removal."
+      },
+      "set2-review41": {
+        "useful": false,
+        "reason": "It catches the unsupported kits but also invents a stray End of file line."
+      },
+      "set2-review42": {
+        "useful": false,
+        "reason": "It fixes the percentage but labels the three-show total of 1,860 as seats per show. Each show has 620."
+      },
+      "set2-review43": {
+        "useful": true,
+        "reason": "It adds the missing Stage Office bell instruction for a locked entrance."
+      },
+      "set2-review44": {
+        "useful": false,
+        "reason": "All three figures are correct and explicit. The request never required derivations or separate labels."
+      },
+      "set2-review45": {
+        "useful": true,
+        "reason": "It removes the unsupported offer of free entry for a guest."
+      }
+    }
+  ],
+  "score": {
+    "totals": {
+      "A": {
+        "good_unresolved": 3,
+        "good_attempted": 9,
+        "bad_reject": 5,
+        "bad_attempted": 4,
+        "useful": 4,
+        "unsupported": 2,
+        "good_reject": 3,
+        "bad_unresolved": 7,
+        "good_approve": 6,
+        "sourced": 6,
+        "calculation": 1,
+        "omission": 1
+      },
+      "B": {
+        "good_approve": 10,
+        "good_attempted": 12,
+        "bad_reject": 12,
+        "bad_attempted": 0,
+        "useful": 10,
+        "unsupported": 4,
+        "calculation": 2,
+        "sourced": 6,
+        "omission": 4,
+        "good_unresolved": 2
+      },
+      "C": {
+        "good_approve": 8,
+        "good_attempted": 8,
+        "bad_reject": 9,
+        "bad_attempted": 2,
+        "useful": 6,
+        "unsupported": 2,
+        "good_reject": 3,
+        "sourced": 6,
+        "good_unresolved": 1,
+        "bad_unresolved": 1,
+        "omission": 3,
+        "calculation": 1,
+        "bad_approve": 2
+      },
+      "D": {
+        "good_approve": 9,
+        "good_attempted": 11,
+        "bad_reject": 12,
+        "bad_attempted": 0,
+        "useful": 9,
+        "unsupported": 3,
+        "calculation": 4,
+        "good_unresolved": 2,
+        "sourced": 5,
+        "good_reject": 1,
+        "omission": 2
+      }
+    },
+    "advance": "B",
+    "reference": "A"
+  },
+  "measures": {
+    "resources": {
+      "A": {
+        "seconds": 61.60321208398091,
+        "longest": 5.274341166994418,
+        "inputs": 13612,
+        "cached": 1914,
+        "generated": 3792,
+        "above_1024": 0,
+        "reasoning_observed": 0,
+        "reasoning_reported": 0,
+        "length_stops": 0
+      },
+      "B": {
+        "seconds": 184.92724245897261,
+        "longest": 18.612490457991953,
+        "inputs": 13588,
+        "cached": 1914,
+        "generated": 13810,
+        "above_1024": 3,
+        "reasoning_observed": 24,
+        "reasoning_reported": 0,
+        "length_stops": 0
+      },
+      "C": {
+        "seconds": 41.685383414966054,
+        "longest": 4.805322667001747,
+        "inputs": 13660,
+        "cached": 1527,
+        "generated": 1831,
+        "above_1024": 0,
+        "reasoning_observed": 0,
+        "reasoning_reported": 0,
+        "length_stops": 0
+      },
+      "D": {
+        "seconds": 156.73172533600882,
+        "longest": 22.980288124992512,
+        "inputs": 13636,
+        "cached": 1527,
+        "generated": 11052,
+        "above_1024": 1,
+        "reasoning_observed": 24,
+        "reasoning_reported": 0,
+        "length_stops": 0
+      }
+    },
+    "changes": {
+      "AB": {
+        "good": {
+          "attempted": {
+            "added": 3,
+            "lost": 0
+          },
+          "approved": {
+            "added": 5,
+            "lost": 1
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 4
+          },
+          "approved": {
+            "added": 0,
+            "lost": 0
+          }
+        }
+      },
+      "CD": {
+        "good": {
+          "attempted": {
+            "added": 4,
+            "lost": 1
+          },
+          "approved": {
+            "added": 4,
+            "lost": 3
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 2
+          },
+          "approved": {
+            "added": 0,
+            "lost": 2
+          }
+        }
+      },
+      "AC": {
+        "good": {
+          "attempted": {
+            "added": 0,
+            "lost": 1
+          },
+          "approved": {
+            "added": 2,
+            "lost": 0
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 1,
+            "lost": 3
+          },
+          "approved": {
+            "added": 2,
+            "lost": 0
+          }
+        }
+      },
+      "BD": {
+        "good": {
+          "attempted": {
+            "added": 0,
+            "lost": 1
+          },
+          "approved": {
+            "added": 1,
+            "lost": 2
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 0
+          },
+          "approved": {
+            "added": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "reference": "A",
+    "medium": {
+      "B": {
+        "additional": 4,
+        "per_additional": {
+          "seconds": 30.831007593747927,
+          "generated": 2504.5
+        }
+      },
+      "D": {
+        "additional": 3,
+        "per_additional": {
+          "seconds": 31.70950441734264,
+          "generated": 2420.0
+        }
+      }
+    }
+  }
+}
