@@ -4,6 +4,8 @@
 
 ## Current decision
 
+[Time expressions and recovery](clock-names.md) covers a false stop at intake and clipped identifiers. The 24 published study attempts are unchanged.
+
 **Paired delivery** · Across [24 attempts](paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.
 
 **Independent result** · [Qwen matched 31/40 new requests](name-independent/README.md). Ten requested paths were unavailable and nine unrequested suffixes were selected. [Inspect all 40 calls](name-independent/walkthrough.html). Keep the classifier disabled. The paired study above tested actual delivery and restart.

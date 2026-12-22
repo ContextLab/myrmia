@@ -169,6 +169,38 @@ def _source_clause(rest, masked):
     return rest[: boundary.start()] if boundary else rest
 
 
+def _clock_time(hit, masked):
+    """Disambiguate dotted meridiems in prose without admitting new suffixes."""
+    if hit[0].lower() not in ("a.m", "p.m") or not re.match(
+        r"\.(?=$|[\s,;:!?)])", masked[hit.end() :]
+    ):
+        return False
+    start = hit.start()
+    lead = re.search(
+        r"(?i)(?<![\w./-])(?:at|by)[ \t]+(?:0?[1-9]|1[0-2])(?::[0-5][0-9])?[ \t]+\Z",
+        masked[:start],
+    )
+    if not lead:
+        return False
+    # Only recognize a short schedule sentence. Punctuation alone cannot
+    # close a file operand ("Dr. Smith", "1. Shift", nested paths).
+    before = masked[: lead.start()]
+    endings = "|".join(map(re.escape, EXTENSIONS))
+    boundary = rf"(?i)(?:{endings}|\b[ap]\.m)\.[ \t\r\n]+"
+    clause = re.split(boundary, before)[-1].strip()
+    # Keep the subject bounded too. Arbitrary words before "doors open"
+    # can turn a filename such as "Delete Doors open at 9 a.m." into prose.
+    return bool(
+        re.fullmatch(
+            r"(?i)(?:arrive|depart|meet|gather|start|finish|leave|begin|end|"
+            r"(?:the[ \t]+)?(?:doors?|shop|store|office|library|event|class|meeting|"
+            r"session|shift|show|bus|train|service|registration|we|they)[ \t]+"
+            r"(?:opens?|closes?|starts?|begins?|ends?|arrives?|departs?|meets?|leaves?|finishes|finish))",
+            clause,
+        )
+    )
+
+
 def _check_references(files, goal, selected, targets):
     """Check explicit source names before treating any mention as a possible output."""
     normalized = goal.translate(str.maketrans("“”‘’", "\"\"''"))
@@ -274,9 +306,13 @@ def _check_references(files, goal, selected, targets):
     # Unknown file types cannot be silently converted into an answer-only
     # request. The existing name guess does not cover every mention.
     occupied = _occupied(goal, paths)
-    for hit in re.finditer(r"""(?<![^\s("'“‘`\[])[\w./-]+\.[A-Za-z]\w*""" + END, goal):
-        if not hit[0].lower().endswith(EXTENSIONS) and not _overlaps(
-            goal, hit.start(), hit.end(), occupied
+    # A quoted operand may end with the dot inside the closing quote.
+    suffix = r"""(?:[\w./-]+/)?(?i:[ap]\.m)(?=\.["'”’`])|[\w./-]+\.[A-Za-z]\w*""" + END
+    for hit in re.finditer(r"""(?<![^\s("'“‘`\[])(?:""" + suffix + ")", goal):
+        if (
+            not hit[0].lower().endswith(EXTENSIONS)
+            and not _overlaps(goal, hit.start(), hit.end(), occupied)
+            and not _clock_time(hit, masked)
         ):
             raise ValueError("Confirmation supports only new text files and text answers")
 

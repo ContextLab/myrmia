@@ -2197,3 +2197,9 @@ select option:checked {
     padding: 0 1rem;
   }
 }
+
+#submission-info {
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}

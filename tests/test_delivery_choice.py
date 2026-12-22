@@ -636,3 +636,94 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
         ):
             self.ask(goal, project=self.folder)
         self.post.assert_not_called()
+
+    def test_meridiem_preserves_prompts_and_paths(self):
+        files = {
+            "dock/Early shift.md": "Arrive by 5:20 a.m.",
+            "shop/Early shift.md": "Depart at 11 P.M.",
+        }
+        goal = "Write dock/Early shift.md and shop/Early shift.md. Arrive by 5:20 a.m. Depart at 11 P.M."
+        ids = self.ask(goal)
+        self.post.assert_not_called()
+        self.post.side_effect = [
+            draft(),
+            receipt(tools=[tool(str(i), k, v) for i, (k, v) in enumerate(files.items())]),
+            receipt("Done"),
+            receipt("PASS " + json.dumps(files)),
+        ]
+        run = self.client.respond_delivery(*ids, list(files)).wait(5)
+        self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        calls = records(run.submission_trace(), "send")
+        self.assertEqual(len(calls), 4)
+        for call in calls:
+            prompt = str(call["payload"])
+            self.assertIn(goal, prompt)
+            self.assertIn(json.dumps(list(files)), prompt)
+        self.client.close()
+        self.open()
+        run = self.client.run(run.id)
+        pub = run.result_manifest()["publication"]
+        self.assertEqual([m["path"] for m in pub["manifest"]], list(files))
+        self.assertEqual(
+            [run.file(p).read_bytes() for p in pub["files"]], [v.encode() for v in files.values()]
+        )
+
+    def test_clock_does_not_admit_unsupported_paths(self):
+        for goal in (
+            "Read the file called 9 a.m.",
+            "Write the file named 7 a.m.",
+            'Read the file named "9 a.m."',
+            "Save the note as “9 a.m.”",
+            "Read the file called Shift at 9 a.m.",
+            "Save the note as by 9 a.m.",
+            "Name it Shift at 9 a.m.",
+            "Filename Shift at 9 a.m.",
+            "Source: Shift at 9 a.m.",
+            "Export the report as Shift at 9 a.m.",
+            "Filename:\nShift at 9 a.m.",
+            "Write summary.md. Read the file called\nShift at 9 a.m.",
+            "Save the note as:\nShift at 9 a.m.",
+            "Read:\nShift at 9 a.m.",
+            "Write these files:\n- Shift at 9 a.m.\n- notes.md",
+            "Save report.md. Read these sources:\n1. Shift at 9 a.m.",
+            "Write these files:\n1. notes.md\n2. Shift at 9 a.m.",
+            "Read the file named Shift No. 1 at 9 a.m.",
+            "Write these files:\n1. notes.md.\n2. Shift at 9 a.m.",
+            "Write these files:\nA. notes.md\nB. Shift at 9 a.m.",
+            "Read the file called Dr. Smith at 9 a.m.",
+            "Open Shift at 9 a.m. Write notes.md.",
+            "Save notes.md. folder/12 at 9 a.m.",
+            "Save notes.md. folder/Shift at 9 a.m.",
+            "Save the note as Dr. Hill at 9 a.m.",
+            "Read the file called St. Paul at 9 a.m.",
+            "Rename draft.md to Shift at 9 a.m.",
+            "Save notice.md. Overwrite Doors open at 9 a.m.",
+            "Delete Doors open at 9 a.m.",
+            "Load Doors open at 9 a.m. Save report.txt.",
+            "Read the file called Doors open at 9 a.m.",
+            "Save report.txt. Write these files:\n1. notes.md.\n2. Doors open at 9 a.m.",
+            "Destination: Shift at 9 a.m.",
+            "Read the file called 'lab/a.m.'",
+            "Using Shift at 9 a.m. write hours.txt.",
+            "Save hours.txt. Doors open at 9 \na.m.",
+            "Save ‘at 9 a.m.’",
+            "Save a.m.",
+            "Read a.m. Write hours.txt.",
+            "Meet at 9 a.m. Write table.xlsx.",
+            "Read receipts/missing.md. Meet at 9 a.m. Save note.txt.",
+            "Read the file called at 9 a.m.",
+            "Save the note as 9 a.m.",
+        ):
+            with self.subTest(goal=goal), self.assertRaises(ValueError):
+                self.ask(goal)
+        for hour in ("13", "00", "8:62", "29", "901", "9:4", "file/at 9", "5.09", "7:09:05"):
+            with self.subTest(hour=hour), self.assertRaises(ValueError):
+                self.ask(f"Save hours.md. The shop opens at {hour} a.m.")
+        (self.folder / "other.txt").write_text("unrelated")
+        for prefix in ("Attached", "Uploaded", "Ignore", "Exclude", "Skip"):
+            with self.subTest(prefix=prefix), self.assertRaises(ValueError):
+                self.ask(f"{prefix} Shift at 9 a.m. Save report.txt.", project=self.folder)
+        ids = self.ask("Save hours.md.\nThe shop opens at 08:13 a.m.")
+        with self.assertRaises(ValueError):
+            self.client.respond_delivery(*ids, ["a.m"])
+        self.post.assert_not_called()

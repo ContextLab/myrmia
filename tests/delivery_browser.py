@@ -78,6 +78,144 @@ def inspect(browser, root, width, sid, files=None):
         return trace
 
 
+def selection(browser, root, width, result):
+    command(root, "ask", "Read the absent text.", "--input", "nonexistent-file.txt", ok=False)
+    with Client(root) as client:
+        sid = client.submissions()[0]["id"]
+        stopped = client.trace(sid)
+        assert stopped["status"] == "stopped"
+    with board(root) as url:
+
+        def open_history(page):
+            page.set_default_timeout(3500)
+            page.goto(url + "/#board")
+            page.locator('[data-action="history"]').first.press("Enter")
+            page.locator('[data-action="submissions"]').press("Enter")
+            select = page.locator('select[name="submission"]')
+            info = page.locator("#submission-info")
+            panel = page.locator("#draft-trace")
+            summary = panel.locator("summary").first
+            return select, info, panel, summary
+
+        page = browser.new_page(viewport={"width": width, "height": 820})
+        select, info, panel, summary = open_history(page)
+
+        def choose(key, trace):
+            select.press("Space")
+            expect(select.locator("option:checked")).to_be_focused()
+            page.keyboard.press("ArrowDown" if key == "End" else "ArrowUp")
+            page.keyboard.press("Enter")
+            expect(select).to_have_value(trace["id"])
+            expect(info).to_contain_text(trace["id"])
+            expect(info).to_contain_text(trace["run_id"] or "No linked run")
+
+        def capture(trace):
+            expect(panel.locator("h4").first).to_contain_text(trace["id"])
+            with page.expect_download() as event:
+                panel.get_by_text("Download private trace", exact=True).press("Enter")
+            assert json.loads(event.value.path().read_bytes()) == trace
+
+        capture(stopped)
+        assert select.evaluate("""el=>{
+            const style=getComputedStyle(el),c=document.createElement("canvas").getContext("2d");
+            c.font=style.font;
+            const available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-32;
+            return [...Array.from(el.options,x=>x.text), "99 · ffffff · awaiting_delivery"]
+              .every(label=>c.measureText(label).width <= available)
+        }""")
+        summary.press("Enter")
+        choose("End", result)
+        expect(panel.locator("section")).to_be_empty()
+        summary.press("Enter")
+        capture(result)
+        assert info.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        # Hold A until the request for B and a second request for A have completed.
+        pending = []
+        for error in (False, True):
+            page.route("**/api/submission", lambda route: pending.append(route), times=1)
+            with page.expect_request("**/api/submission"):
+                choose("Home", stopped)
+            expect(panel.locator("section")).to_be_empty()
+            choose("End", result)
+            capture(result)
+            choose("Home", stopped)
+            capture(stopped)
+            stale = pending.pop()
+            with page.expect_response("**/api/submission"):
+                if error:
+                    stale.fulfill(status=500, json={"error": "superseded"})
+                else:
+                    stale.fulfill(json=result)
+            capture(stopped)
+            choose("End", result)
+            capture(result)
+        page.route(
+            "**/api/submission",
+            lambda route: route.fulfill(status=500, json={"error": "unavailable"}),
+            times=1,
+        )
+        choose("Home", stopped)
+        expect(panel).to_contain_text("unavailable")
+        expect(panel.get_by_text("Download private trace")).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+        # UI-only response timing fixture. No real decision is submitted.
+        def show_question(route):
+            trace = {result["id"]: result, stopped["id"]: stopped}[
+                route.request.post_data_json["key"]
+            ]
+            prompt = dict(
+                id="fixture", task="sample", version=1, question="Which date?", scope="Schedule"
+            )
+            route.fulfill(json=dict(trace, pending=[prompt]))
+
+        page.route("**/api/submission", show_question)
+        page.route("**/api/respond", lambda route: pending.append(route))
+        choose("End", result)
+        panel.locator("textarea").fill("Friday")
+        with page.expect_request("**/api/respond"):
+            panel.get_by_text("Answer within remaining limits", exact=True).press("Enter")
+        choose("Home", stopped)
+        expect(panel.locator("h4").first).to_contain_text(stopped["id"])
+        panel.locator("textarea").fill("Saturday")
+        with page.expect_response("**/api/respond"):
+            pending.pop().fulfill(json={})
+        page.wait_for_load_state("networkidle")
+        expect(panel.locator("textarea")).to_have_value("Saturday")
+        # Reloading the same submission also supersedes its previous fetch.
+        summary.press("Enter")
+        page.route("**/api/submission", lambda route: pending.append(route), times=1)
+        with page.expect_request("**/api/submission"):
+            summary.press("Enter")
+        summary.press("Enter")
+        with page.expect_response("**/api/submission"):
+            summary.press("Enter")
+        panel.locator("textarea").fill("Monday")
+        with page.expect_response("**/api/submission"):
+            pending.pop().fulfill(status=500, json={"error": "obsolete"})
+        page.wait_for_load_state("networkidle")
+        expect(panel.locator("textarea")).to_have_value("Monday")
+        # The controller can link a paused submission while the dialog is open.
+        page.close()
+
+        def earlier_listing(route):
+            values = route.fetch().json()
+            row = next(v for v in values if v["id"] == result["id"])
+            row.update(status="awaiting_delivery", run_id=None)
+            route.fulfill(json=values)
+
+        page = browser.new_page(viewport={"width": width, "height": 820})
+        page.route("**/api/submissions", earlier_listing)
+        select, info, panel, summary = open_history(page)
+        expect(panel.locator("h4").first).to_contain_text(stopped["id"])
+        expect(select).to_contain_text("awaiting_delivery")
+        choose("End", result)
+        capture(result)
+        expect(info).to_contain_text(result["run_id"])
+        expect(select.locator("option:checked")).to_contain_text("linked")
+        page.close()
+
+
 def check(browser, width):
     files = {"work/first note.md": "One appointment", "home/first note.md": "Two appointments"}
     replies = iter(
@@ -119,6 +257,7 @@ def check(browser, width):
             assert [p.read_bytes() for p in client.run(rid).artifacts()] == [
                 s.encode() for s in files.values()
             ]
+        selection(browser, root, width, result)
         print(width, "handoff, trace and both files passed")
 
 

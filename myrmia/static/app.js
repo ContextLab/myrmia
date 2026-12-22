@@ -458,17 +458,24 @@ async function attachments(form) {
   };
 }
 
-function traceLink(form, key) {
+function traceLink(form, key, onLoad) {
   const panel = form.querySelector("#draft-trace");
   if (!panel || !key) return;
   panel.dataset.key = key;
+  const output = panel.querySelector("section");
+  output.replaceChildren();
   panel.hidden = false;
-  panel.ontoggle = async () => {
+  let generation = 0;
+  const load = async () => {
+    const turn = ++generation;
+    const current = () => panel.ontoggle === load && generation === turn;
     if (!panel.open) return;
-    const output = panel.querySelector("section");
+    output.replaceChildren();
     try {
       const trace = await api("submission", { key });
-      if (panel.dataset.key !== key) return;
+      if (!current()) return;
+      if (onLoad && trace.id !== key) throw new Error("Unexpected submission");
+      if (onLoad) onLoad(trace);
       output.replaceChildren();
       const requests = trace.requests || [
         { id: trace.id, request: trace.request },
@@ -590,7 +597,7 @@ function traceLink(form, key) {
                 decision: deny ? null : permission ? "approve" : change ? "revise" : null,
                 deny,
               });
-              await panel.ontoggle();
+              if (current()) await load();
             } catch (e) {
               error.textContent = e.message;
               button.disabled = false;
@@ -755,10 +762,11 @@ function traceLink(form, key) {
         }
       }
     } catch (error) {
-      output.textContent = error.message;
+      if (current()) output.textContent = error.message;
     }
   };
-  if (panel.open) panel.ontoggle();
+  panel.ontoggle = load;
+  if (panel.open) load();
 }
 
 function newRun(preferredWorker) {
@@ -1695,6 +1703,8 @@ async function act(action, button) {
       return newRun();
     case "submissions": {
       const rows = await api("submissions", {});
+      const caption = (row, index) =>
+        `${index + 1} · ${row.id.slice(-6)} · ${row.status}`;
       dialog(
         "Local submissions",
         "<p>Private requests, source excerpts and model replies. Choose a submission to inspect its calls.</p>" +
@@ -1702,17 +1712,36 @@ async function act(action, button) {
             ? '<label>Submission<select name="submission">' +
               rows
                 .map(
-                  (row) =>
-                    `<option value="${esc(row.id)}">${esc(new Date(row.created * 1000).toLocaleString())} · ${esc(row.run_id || row.id)} · ${esc(row.status)}</option>`,
+                  (row, index) =>
+                    `<option value="${esc(row.id)}">${esc(caption(row, index))}</option>`,
                 )
                 .join("") +
-              '</select></label><details id="draft-trace"><summary>Request and model calls</summary><section></section></details>'
+              '</select></label><p id="submission-info" aria-live="polite"></p>' +
+              '<details id="draft-trace"><summary>Request and model calls</summary><section></section></details>'
             : "<p>No recorded submissions yet.</p>"),
       );
       if (!rows.length) return;
       const form = modal.querySelector("form");
       const select = form.elements.submission;
-      select.onchange = () => traceLink(form, select.value);
+      const info = form.querySelector("#submission-info");
+      const show = (row) => {
+        info.textContent = [
+          new Date(row.created * 1000).toLocaleString() + " · " + row.status,
+          "Submission " + row.id,
+          row.run_id ? "Run " + row.run_id : "No linked run",
+        ].join("\n");
+      };
+      select.onchange = () => {
+        const index = select.selectedIndex;
+        const row = rows[index];
+        show(row);
+        traceLink(form, row.id, (trace) => {
+          row.status = trace.status;
+          row.run_id = trace.run_id;
+          select.options[index].textContent = caption(row, index);
+          show(row);
+        });
+      };
       select.onchange();
       form.querySelector("#draft-trace").open = true;
       return;
