@@ -199,6 +199,7 @@ def main():
                 assert run.status == "completed", run.snapshot()["run"]
                 page.reload()
                 history()
+                page.get_by_text("Output file · response.txt · published", exact=True).wait_for()
                 page.get_by_text("Jump to a task, call or result", exact=True).click()
                 page.get_by_role("button", name="Assignment and sources").click()
                 page.locator("details[open] > pre:visible").filter(
@@ -228,6 +229,30 @@ def main():
                         page.get_by_text("Download " + name, exact=False).first.click()
                     assert downloaded.value.suggested_filename == "main.py"
                     assert downloaded.value.path().read_text() == content
+                page.close()
+        with (
+            Client(Path(tmp) / "state") as reopened,
+            closing(chromium(engine)) as browser,
+            reopened.board() as url,
+        ):
+            published = reopened.run(run.id).result_manifest()["publication"]
+            for width in (390, 1120):
+                page = browser.new_page(viewport={"width": width, "height": 850})
+                page.set_default_timeout(8000)
+                page.goto(url + "/#board")
+                page.locator('[data-action="history"]').first.click()
+                page.locator('[data-action="submissions"]').click()
+                for name in results:
+                    page.get_by_text(f"Source edit · {name} · published", exact=True).wait_for()
+                page.locator("summary").filter(has_text="Current publication ·").first.focus()
+                page.keyboard.press("Enter")
+                for path in published["files"]:
+                    with page.expect_download() as downloaded:
+                        page.get_by_role("link", name=path, exact=True).click()
+                    assert (
+                        downloaded.value.path().read_bytes()
+                        == reopened.run(run.id).file(path).read_bytes()
+                    )
                 page.close()
     print("Verified folder intake, draft payloads, budgets and local history at two widths.")
 

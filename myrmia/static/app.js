@@ -515,6 +515,25 @@ function traceLink(form, key) {
         row.append(error);
         output.append(row);
       }
+      const manifest = trace.result_manifest;
+      if (manifest) {
+        const heading = document.createElement("h4");
+        heading.textContent = manifest.contract_recorded
+          ? "Recorded outputs · fulfillment unassessed"
+          : "No output contract recorded";
+        output.append(heading);
+        for (const item of manifest.items) {
+          const row = document.createElement("p");
+          row.style.overflowWrap = "anywhere";
+          const label = item.source && item.target && item.source !== item.target
+            ? item.source + " → " + item.target
+            : item.target || item.source;
+          row.textContent = [item.description, label, item.status.replaceAll("_", " ")]
+            .filter(Boolean)
+            .join(" · ");
+          output.append(row);
+        }
+      }
       for (const entry of trace.results || []) {
         const group = document.createElement("details");
         const title = document.createElement("summary");

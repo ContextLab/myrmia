@@ -10,6 +10,7 @@ import uuid
 
 from .balances import TERMINAL
 from . import (
+    results,
     project,
     allocation,
     source_views,
@@ -215,41 +216,15 @@ class Submission:
                 pending.pop(event["data"]["id"], None)
         return list(pending.values())
 
-    def results(self):
-        """Reopen from committed events. Ignore incomplete filesystem copies."""
-        rid = self.row["run_id"]
-        if not rid:
-            return []
-        run = self.store.get_run(rid)
-        records = [
-            json.loads(row["detail"])["attempt"]
-            for row in self.store.list_events(rid, limit=-1)
-            if row["type"] == "artifact_published" and row["task_id"] == run["root_task_id"]
-        ]
-        accepted = records[-1] if records and run["status"] == "completed" else None
-        return [
-            dict(
-                current=e["type"] == "artifact_published"
-                and e["detail"].get("attempt") == accepted,
-                task=e["task_id"],
-                version=e["detail"].get("attempt"),
-                files=e["detail"]["files"],
-                event=e["type"],
-                fulfillment="unassessed"
-                if e["type"] == "artifact_published"
-                and e["detail"].get("attempt") == accepted
-                and e["task_id"] == run["root_task_id"]
-                else "partial",
-            )
-            for row in self.store.list_events(rid, limit=-1)
-            if row["type"].startswith("artifact_")
-            for e in [dict(row, detail=json.loads(row["detail"]))]
-            if e["type"] in ("artifact_version", "artifact_published") and "files" in e["detail"]
-        ]
-
     def trace(self):
-        with self.store._lock:
-            return self._snapshot()
+        with results.snapshot(self.store):
+            row = dict(
+                self.store._conn.execute(
+                    "SELECT * FROM submissions WHERE id=?", (self.id,)
+                ).fetchone()
+            )
+            current_row = self if row == self.row else Submission(self.store, row)
+            return current_row._snapshot()
 
     def _snapshot(self):
         lineage = [self]
@@ -263,6 +238,13 @@ class Submission:
         )
         from .balances import reconcile
 
+        rid = self.row["run_id"]
+        run = self.store.get_run(rid) if rid else None
+        tasks = self.store.list_tasks(run_id=rid) if rid else []
+        root = next((t for t in tasks if t["id"] == run["root_task_id"]), None)
+        run_events = self.store.list_events(rid, limit=-1) if rid else []
+        history = results.versions(run, run_events)
+        contract = (event for event in events if event["submission"] == self.id)
         trace = dict(
             prior=[item.id for item in lineage[1:]],
             requests=[
@@ -270,7 +252,8 @@ class Submission:
                 for item in reversed(lineage)
             ],
             pending=self.pending(),
-            results=self.results(),
+            results=history,
+            result_manifest=results.describe(self.row, run, root, contract, history),
             version=1,
             **(self.row | dict(files=self.originals, request=self.request)),
             events=events,
@@ -289,18 +272,14 @@ class Submission:
                         "digest",
                     )
                 }
-                for task in self.store.list_tasks(run_id=self.row["run_id"])
-            ]
-            if self.row["run_id"]
-            else [],
+                for task in tasks
+            ],
             transport_turns=self.store.transport_turns(self.row["run_id"])
             if self.row["run_id"]
             else [],
             attempts=self.store.list_attempts(self.row["run_id"]) if self.row["run_id"] else [],
-            run_events=self.store.list_events(self.row["run_id"], limit=-1)
-            if self.row["run_id"]
-            else [],
-            run=self.store.get_run(self.row["run_id"]) if self.row["run_id"] else None,
+            run_events=run_events,
+            run=run,
         )
 
         trace["balance"] = reconcile(trace)

@@ -20,3 +20,18 @@ Match the single latest root publication by event identity. A reopened run has n
 Use one consistent database snapshot with narrow queries on the lightweight API and CLI. Avoid constructing a Submission there because loading it can read every event to restore deadlines. Compute the same inventory from the rows already present during trace rendering. Check consistency during concurrent publication and reopening, with over 500 events, a pre-run failure, and a legacy run with no submission. Leave the latter accessible through its existing APIs and explain the missing link. Never fall back to listing working files.
 
 Report pre-run cases on traces, CLI and board even without a Run. Distinguish recorded but unstarted targets from a request rejected before contract capture. Include a nested, two-edit Job through the actual public API using scripted transport and test actual saved files. Keep a real autonomous multi-edit attempt, immutable per-version manifest history and ordinary multi-file delivery as open gates. This derived view does not establish any of those.
+
+## Checks on the implementation
+
+The [Python guide](../docs/python.md#check-what-a-run-delivered) defines the manifest fields. The full local history retains all earlier versions. The new command lists only saved root versions with `--candidates`. A separate checked work product still requires inspecting the actual files and their checks.
+
+| Archived first outcome | Files in the original CLI listing | Saved root candidates | Current root files | response.txt |
+| --- | ---: | ---: | ---: | --- |
+| Vehicles A | 33 | 1 | 1 | Published |
+| Vehicles B | 33 | 1 | 1 | Published |
+| Tickets A | 35 | 2 | 0 | Candidate only |
+| Tickets B | 30 | 0 | 0 | Missing |
+
+Using a disposable copy per run, I compared the Python manifest, the full trace and separate CLI processes with both IDs. Earlier version records matched the original traces. The two delivered files matched the originally downloaded bytes. Old outcomes remain unchanged.
+
+The [offline tests](../tests/test_result_manifest.py) use the normal Client with simulated inference. They cover renamed edits, rejected requests, older records, two same-name outputs in different folders, concurrent snapshots and resumption. The [project tests](../tests/test_project_inputs.py) cover an interrupted process and a halt after only one of two target files was written. The [browser test](../tests/project_browser.py) reopens a saved state with a new Client, selects the publication by keyboard and checks both nested downloads against the saved bytes at 390 and 1,120 pixels. It uses a new browser and controller in the same test process. These are interface checks. They do not demonstrate a model building a project unaided.

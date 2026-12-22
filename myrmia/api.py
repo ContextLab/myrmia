@@ -102,6 +102,12 @@ class Run:
         """Current status, including running, completed, failed, halted or needs_test."""
         return self._client._store.get_run(self.id)["status"]
 
+    def result_manifest(self) -> dict:
+        """List recorded targets, root candidates and current publication for a linked run."""
+        from . import results
+
+        return results.read(self._client._store, self.id)
+
     def submission_trace(self) -> dict:
         """Return the local submission and call history for an ordinary request."""
         return self._client.trace(self.id)

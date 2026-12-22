@@ -266,6 +266,21 @@ def cmd_status(args):
             )
 
 
+def cmd_results(args):
+    from . import results
+
+    store = open_store(args)
+    try:
+        manifest = results.read(store, args.key)
+        if args.candidates:
+            manifest = manifest["candidates"]
+        else:
+            del manifest["candidates"]
+        print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    finally:
+        store.close()
+
+
 def cmd_artifacts(args):
     store = open_store(args)
     run_dir = os.path.join(store.state_dir, "runs", args.run_id)
@@ -526,6 +541,11 @@ def build_parser():
     stp.add_argument("run_id", nargs="?")
     stp.set_defaults(func=cmd_status)
 
+    rp = sub.add_parser("results", help="show recorded targets and the current root publication")
+    rp.add_argument("key", help="submission or linked run ID")
+    rp.add_argument("--candidates", action="store_true", help="list saved root versions separately")
+    rp.set_defaults(func=cmd_results)
+
     ap = sub.add_parser("artifacts", help="list a run's artifacts")
     ap.add_argument("run_id")
     ap.set_defaults(func=cmd_artifacts)
@@ -594,6 +614,8 @@ def main(argv=None):
     try:
         args.func(args)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
+        if sid := getattr(exc, "submission_id", None):
+            raise SystemExit(f"{exc}\nSubmission {sid}") from exc
         raise SystemExit(str(exc)) from exc
 
 

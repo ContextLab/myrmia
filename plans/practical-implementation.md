@@ -2,6 +2,8 @@
 
 **Stage 0 observed. Intake and allocation tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. Published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
 
+[Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. These changes leave automatic multi-file delivery, full Stage 1 acceptance and the paper pilot open.
+
 ## One-minute decision
 
 **[Two fresh requests](allocation/shared-identifiers-results/README.md)** · Both versions delivered the correct vehicle schedule. Neither delivered the ticket report. The new list hint did not run. The ticket repair had all six original rows, then the checker lost them. Keep the shared pool opt-in. [Scripted 3B access](allocation/scripted-access-results.md) remains blocked before paper scoring. Stage 1 is open.

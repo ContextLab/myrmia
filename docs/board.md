@@ -116,6 +116,12 @@ Answer a pending question from the trace to continue with the remaining calls an
 
 A request such as “Save a file as report.md” can use a direct text reply saved under the requested name. Choose a name distinct from the inputs. A request that needs an unreadable binary attachment stops with an explanation. For a folder question with missing text ranges, the estimate includes at least one more call to retrieve evidence. Further lookups may be necessary. A review can still be mistaken, so inspect the evidence behind a passing answer.
 
+## Find the delivered files
+
+Open **Runs** and choose **Inspect submissions and drafts**. Select the submission and expand **Request and model calls** if needed. Check the recorded output paths. For a renamed edit, the arrow points from the source to its output. Expand **Current publication** to download the delivered files. An earlier publication, a child task or a candidate may have the same filename. Compare full paths and version labels. Open a summary with Enter when using the keyboard.
+
+If the submission stopped early, it can have saved candidates or no recorded output contract. A path match says nothing about the accuracy of its contents. See the [item statuses](python.md#check-what-a-run-delivered).
+
 ## Continue work
 
 Choose **Continue** on a stopped run or an individual task. Give new instructions to revise completed work. Myrmia keeps the history, input files, prior versions and finished dependencies. The call allowance is additional and the new deadline runs from now. Remote continuations require fresh consent.

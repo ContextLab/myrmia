@@ -725,6 +725,9 @@ with Client(sys.argv[1]) as client:
                         [(p.name, p.read_text()) for p in run.candidates()],
                         [("app.py", "print(2)")],
                     )
+                    manifest = run.result_manifest()
+                    self.assertIsNone(manifest["publication"])
+                    self.assertEqual(len(manifest["candidates"]), 1)
                     self.assertEqual(run.snapshot()["run"]["calls_made"], 2)
                     self.post.assert_not_called()
 
@@ -766,6 +769,10 @@ with Client(sys.argv[1]) as client:
             self.assertEqual(run.status, "halted")
             self.assertEqual(
                 [p.name for p in run.candidates() if p.read_text() == "WROTE"], ["a.py"]
+            )
+            self.assertEqual(
+                {item["target"]: item["status"] for item in run.result_manifest()["items"]},
+                {"a.py": "candidate_only", "b.py": "missing"},
             )
             trigger = "receive"
             self.post.return_value = reply('MYRMIA {"note":"too late"}')

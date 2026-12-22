@@ -46,6 +46,32 @@ Use `client.draft(goal, worker)` for suggested fields, then review them before c
 
 `run.submission_trace()["pending"]` lists unanswered questions. Pass one question ID to `run.respond(question_id, answer)`. Use `deny=True` with an explanation to leave the action blocked. A pending question stops new work. An answer starts a recorded interactive segment within the original limits. If the reply asks for a different deliverable that this route cannot produce, the question stays open and Myrmia explains how to submit the changed request. The answer includes the originating task and question version. Reopened branches and their reviewers see it, so a correction can apply across tasks. It grants no additional permissions. For a deliberate extension use `run.resume(max_calls=4, deadline="2m")`. This grants four more calls and two minutes from now. A pending question still needs an answer. A restart alone grants nothing.
 
+### Check what a run delivered
+
+Use a linked Run from an ordinary submission. Reopen it with `client.run(run_id)` in the original state directory. This reads the saved record without launching another attempt.
+
+```python
+report = run.result_manifest()
+print(report["run_status"])
+for item in report["items"]:
+    print(item["description"], item["target"], item["status"])
+if report["publication"]:
+    for path in report["publication"]["files"]:
+        print(run.file(path))
+```
+
+The version 1 manifest lists the output requirements Myrmia recorded. `contract_recorded` is false when none were saved. The `items` list can include a source edit and its named output pointing to the same file. `source` is the input path and `target` is the requested result path. Use `publication.files` for the complete current set, including additional files. Each candidate contains an attempt ID in `version` and its own list of files. A previously published version can still have a candidate copy. Check `candidate_versions` to see which root attempts saved a matching path.
+
+| Item status | What the record establishes |
+| --- | --- |
+| `published` | The latest root publication on a completed run includes the target path. |
+| `candidate_only` | A saved root version includes the path and no current publication includes it. |
+| `missing` | Neither a current publication nor a saved root candidate includes the path. |
+| `not_started` | A requirement was recorded before a run existed. |
+| `unassessed` | The recorded requirement has no bound path to compare. |
+
+The manifest is rebuilt from committed records. It does not check file contents, verify bytes on disk or infer whether the original request was fully understood. The overall `fulfillment` remains `unassessed`. Reopening completed work clears the current publication until it finishes again. Use `client.trace(submission_id)["result_manifest"]` after an intake error. Older runs with no linked submission keep their file APIs.
+
 `run.candidates()` lists saved versions, including failed ones. `run.artifacts()` returns the current accepted files only. Review the checks and delivery separately. See [budget accounting](prompt.md#how-the-budget-works).
 
 ## Task trees and callbacks
