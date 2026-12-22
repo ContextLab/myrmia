@@ -3,7 +3,7 @@
 import json
 import re
 
-from . import project
+from . import communication, project
 
 FIELDS = {
     "list": {"prefix"},
@@ -54,6 +54,10 @@ def command_summary(text):
 class Pool:
     def __init__(self, session, role, meta, planning):
         self.session = session
+        self.revised = (
+            session.request["options"].get("communication_version") == communication.VERSION
+        )
+        self.refusal = "Tool loop stopped by run limits: no progress"
         self.role = role
         self.meta = meta
         self.planning = planning
@@ -169,18 +173,42 @@ class Pool:
             useful = False
         return useful, key
 
+    def problem(self, answer, native):
+        useful, key = self.progress(answer, native)
+        if useful:
+            return None
+        if self.operation == "bare":
+            return "bare"
+        if not native and (error := json.loads(answer).get("error")):
+            return (
+                "repeated" if error.startswith("No progress from repeated operation") else "invalid"
+            )
+        return "repeated" if key in self.seen else "empty"
+
     def assess(self, answer, *, native=False):
         useful, key = self.progress(answer, native)
+        problem = self.problem(answer, native) if not useful else None
         self.seen.add(key)
         if self.meta.get("source_progress"):
             useful = True
         self.minimum = 1 if useful else 2
         if not useful:
             if self.corrected or self.balance() in (0, 1):
-                self.log("refused", reason="no progress")
+                if self.revised:
+                    if not self.corrected:
+                        self.refusal = (
+                            "Insufficient optional calls for correction (" + problem + ")."
+                        )
+                    elif problem in ("bare", "invalid"):
+                        self.refusal = "Reply protocol failed after correction (" + problem + ")."
+                    else:
+                        self.refusal = "Lookup made no progress after correction (" + problem + ")."
+                self.log(
+                    "refused", reason="no progress", problem=problem, correction_used=self.corrected
+                )
                 return False
             self.corrected = True
-        self.log("proposed", progress=useful)
+        self.log("proposed", progress=useful, problem=problem)
         return True
 
     def admitted(self):
@@ -193,7 +221,7 @@ class Pool:
             return False
         return True
 
-    def cue(self, last, answer, native, write):
+    def cue(self, last, answer, native, write, *, compact=False):
         left = self.balance()
         if not self.planning:
             s = self.session
@@ -213,6 +241,12 @@ class Pool:
         elif left is not None:
             left -= 1
         if last or (left is not None and left <= 0):
+            if self.revised:
+                return " Finish now. Final call. No more tools. " + (
+                    communication.COMPACT
+                    if compact and self.meta.get("section")
+                    else communication.finish(self)
+                )
             task = (
                 "JSON plan"
                 if self.planning
@@ -221,10 +255,23 @@ class Pool:
                 else "response"
             )
             return (" Finish now." if self.planning else "") + FINAL.format(task=task)
-        if not self.progress(answer, native)[0]:
+        if problem := self.problem(answer, native):
+            if self.revised:
+                if compact:
+                    return (
+                        communication.COMPACT
+                        if self.meta.get("section")
+                        else " No progress. Correct the operation or finish in the assigned format."
+                    )
+                return communication.correction(self, problem)
             return (
                 " No progress. Finish now or use a different valid operation for missing evidence."
             )
-        if left is not None and left <= 2:
-            return " Finish if possible. Another lookup may use a recovery call."
-        return ""
+        message = (
+            " Finish if possible. Another lookup may use a recovery call."
+            if left is not None and left <= 2
+            else ""
+        )
+        if self.revised and self.meta.get("section"):
+            message += communication.COMPACT
+        return message

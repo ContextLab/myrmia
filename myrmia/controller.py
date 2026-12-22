@@ -2100,6 +2100,13 @@ class Controller:
             timeout_s=120,
             meta=dict(review_meta, document_window=task["context_window"]),
         )
+        if (
+            submitted
+            and task.get("reply_name") == "response.txt"
+            and task.get("context_window")
+            and documents.needs_quotes(task)
+        ):
+            req.meta["document_quotes"] = True
         deferred = self.store.has_submission(run["id"])
         if linked_text:
             req.meta.update(

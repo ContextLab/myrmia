@@ -168,6 +168,23 @@ Repeated results, unsuccessful searches and malformed requests can receive one c
 
 In a trace, `pool` events show the available estimate and decisions. A proposal can still be refused. Follow `pool_parent` on a `send` back to the call requesting it and check the transport receipts for actual spending. Read `workspace` for the operation and the next payload for the page the model actually saw.
 
+### How agents reply and how failures are reported
+
+New pooled chat prompts record `communication_version=2` in the request options. Older queued requests retain their original instructions. Myrmia gives each model its assignment and, where space permits, a final reminder about the expected reply. Readers should return the summary directly and limit absence claims to their passage. Merges combine positive matches and updates across passages. An optional file or scratchpad request must be a single prefixed operation on its own turn. The harness distinguishes malformed replies from unsuccessful or repeated searches and can spend one funded correction. A bare command-shaped summary never publishes a note. Document checkers still have to quote actual answer text exactly, including Markdown. A bad quotation can prevent delivery even when the candidate looks right.
+
+`Client.ask` raises `PromptError` when the run stops without an accepted answer. The exception retains its original message, `run_id` and `status`. Read `category`, `hint` and `task_id` for more context. The categories are `protocol`, `retrieval`, `resource`, `provider`, `verification` and `unknown`. The task ID may be absent if the stop is run-wide or ambiguous. Check the run and exact receipts before deciding whether to continue.
+
+```python
+from myrmia import PromptError
+
+try:
+    answer = client.ask(question, files=files, worker=worker, shared_pool=True)
+except PromptError as error:
+    print(error.category, error.task_id, error.hint)
+    trace = client.run(error.run_id).submission_trace()
+    raise
+```
+
 ## How the budget works
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.

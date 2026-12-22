@@ -10,6 +10,8 @@ from os import PathLike
 
 from . import (
     allocation,
+    communication,
+    diagnostics,
     project as sources,
     resources,
     board,
@@ -40,7 +42,8 @@ class PromptError(RuntimeError):
     def __init__(self, run):
         self.run_id = run.id
         self.status = run.status
-        reason = run.snapshot()["run"]["error"]
+        state = run.snapshot()
+        reason = state["run"]["error"]
         if not reason:
             reason = next(
                 (
@@ -50,6 +53,7 @@ class PromptError(RuntimeError):
                 ),
                 "No accepted output",
             )
+        self.category, self.task_id, self.hint = diagnostics.explain(reason, state["tasks"])
         if run._client._store.has_submission(run.id):
             for event in submission.load(run._client._store, run.id).events("discarded_plan"):
                 if "TimeoutError" in event["data"].get("reason", ""):
@@ -123,6 +127,7 @@ def complete(client, prompt, *, project=None, input_paths=(), **options):
         "ask",
         prompt,
         **{k: v for k, v in options.items() if k not in ("files", "router", "page_data")},
+        **({"communication_version": communication.VERSION} if options.get("shared_pool") else {}),
         has_project=project is not None,
         **board._context({}, options.get("documents")),
     ) as session:

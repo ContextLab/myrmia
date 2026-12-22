@@ -406,6 +406,10 @@ class OpenAICompatWorker(Worker):
         messages = []
         if request.system:
             messages.append({"role": "system", "content": request.system})
+        pool = request.meta.get("pool")
+        revised = pool and pool.revised
+        if revised:
+            from .. import communication
         prompt = request.prompt
         window = request.meta.get("document_window")
         lookups = request.meta.get("lookups", 0)
@@ -420,9 +424,13 @@ class OpenAICompatWorker(Worker):
             and budget.ceiling - evidence_tokens >= 600
         ):
             prompt += (
-                '\nIf a definition is missing, reply only with LOOKUP {"query":"literal phrase"} '
-                "to search original files. Case sensitive. Optional cursor continues an incomplete scan. "
-                "Otherwise answer directly."
+                communication.SCAN
+                if revised
+                else (
+                    '\nIf a definition is missing, reply only with LOOKUP {"query":"literal phrase"} '
+                    "to search original files. Case sensitive. Optional cursor continues an incomplete scan. "
+                    "Otherwise answer directly."
+                )
             )
         elif (
             not budget
@@ -431,7 +439,9 @@ class OpenAICompatWorker(Worker):
             and request.lookup
             and window - len(prompt.encode()) >= 1250
         ):
-            if request.meta.get("section"):
+            if revised:
+                prompt += communication.LOOKUP
+            elif request.meta.get("section"):
                 prompt += (
                     "\nSummarize the passage even if the owner requests a lookup. "
                     "No relevant details is a valid observation. "
@@ -490,13 +500,27 @@ class OpenAICompatWorker(Worker):
 
         record = request.meta.get("record")
         exchange = request.meta.get("exchange")
-        pool = request.meta.get("pool")
         if pool:
             from ..shared_pool import command_summary, unique
         if exchange:
             lookups = request.meta.get("lookups", 0)
-        original = list(messages)
         project_window = request.meta.get("project_window")
+        if revised and not image:
+            guidance = communication.finish(pool)
+            for suffix in (guidance, communication.COMPACT if request.meta.get("section") else ""):
+                if not suffix:
+                    break
+                updated = [*messages[:-1], dict(messages[-1], content=prompt + "\n" + suffix)]
+                if budget:
+                    try:
+                        budget.check(updated, token_limit, evidence_tokens)
+                    except (ValueError, OSError):
+                        continue
+                elif _request_bytes(updated, payload) + token_limit + 340 > project_window:
+                    continue
+                messages[:] = updated
+                break
+        original = list(messages)
         project_pages = []
         base_evidence = evidence_tokens
         output_key = "max_completion_tokens" if self.provider == "openai" else "max_tokens"
@@ -1152,6 +1176,7 @@ class OpenAICompatWorker(Worker):
                     project_pages.append(
                         [dict(role="assistant", content=content), dict(role="user", content=reply)]
                     )
+                    compact_cue = False
                     while True:
                         if pool:
                             if not native and (fitted := request.meta.get("fitted_page")):
@@ -1163,6 +1188,7 @@ class OpenAICompatWorker(Worker):
                                 answer,
                                 native,
                                 required_write and not wrote_file,
+                                compact=compact_cue,
                             )
                         messages[:] = original + [
                             message for group in project_pages for message in group
@@ -1179,6 +1205,9 @@ class OpenAICompatWorker(Worker):
                         elif _request_bytes(messages, payload) + 340 <= project_window:
                             break
                         if pool:
+                            if revised and not compact_cue:
+                                compact_cue = True
+                                continue
                             if (
                                 len(project_pages) == 1
                                 and not budget
@@ -1216,7 +1245,7 @@ class OpenAICompatWorker(Worker):
                         if not pool.assess(answer, native=native):
                             return WorkerResult(
                                 ok=False,
-                                error="Tool loop stopped by run limits: no progress",
+                                error=pool.refusal,
                                 meta={"retryable": False, "continuation_limit": True},
                             )
                     if due := request.meta.get("required_reads"):
