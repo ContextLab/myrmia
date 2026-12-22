@@ -1,6 +1,7 @@
 """Separate path metadata from the text a named-file reviewer can quote."""
 
-VERSION = 1
+# Keep the tested version readable on saved runs. See plans/allocation/file-comparison.
+VERSION = 0
 
 # Together these displace 658 bytes of generic framing. Source previews and
 # subsequent reads share the same byte budget as before.
@@ -23,7 +24,7 @@ def opening(goal, criterion, name, body):
     )
 
 
-def applies(session, run, task, worker, files, path):
+def applies(session, run, task, worker, files, directory):
     from .board import local_worker
 
     options = session.request["options"]
@@ -37,7 +38,6 @@ def applies(session, run, task, worker, files, path):
         or name == "response.txt"
         or "/" in name
         or not name.endswith((".txt", ".md"))
-        or path is None
         or len(files) != 1
         or name != files[0][0]
         or task["id"] != run["root_task_id"]
@@ -64,5 +64,5 @@ def applies(session, run, task, worker, files, path):
         and name not in {f["path"] for f in session.files}
         # The legacy checker uses universal newlines and replaces decoding
         # errors. Never describe such a view as the exact saved contents.
-        and files[0][1].encode() == path.read_bytes()
+        and files[0][1].encode() == (directory / name).read_bytes()
     )

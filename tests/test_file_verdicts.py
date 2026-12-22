@@ -13,6 +13,15 @@ from tests.test_models import reply
 from tests.test_writer_questions import GOAL, text
 
 
+class DefaultPolicy(unittest.TestCase):
+    def test_original_checker_on_new_intake(self):
+        self.assertEqual(file_verdicts.VERSION, 0)
+        with TemporaryDirectory() as tmp, Client(tmp) as c:
+            worker = c.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            run = c.submit_prompt(GOAL, worker=worker, plan=False)
+            self.assertNotIn("file_verdict_version", c.trace(run.id)["request"]["options"])
+
+
 class FileVerdicts(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -172,12 +181,12 @@ with (patch.object(client._store,"transport_slot",return_value=nullcontext()),
         run = store.get_run(t["run_id"])
         task = store.get_task(run["root_task_id"])
         reviewer = store.get_worker(self.w)
-        path = self.project / "sample"
+        path = self.project / "result.txt"
         path.write_bytes(b"blue")
         files = [("result.txt", "blue")]
 
         def eligible(task=task, reviewer=reviewer, files=files):
-            return file_verdicts.applies(session, run, task, reviewer, files, path)
+            return file_verdicts.applies(session, run, task, reviewer, files, path.parent)
 
         self.assertTrue(eligible())
         self.assertFalse(eligible(files=files * 2))

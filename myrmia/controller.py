@@ -1621,13 +1621,7 @@ class Controller:
                         self.store.release(att["id"] + "-review")
                         self._finish_check(task, run, att["id"], paths, False, str(exc))
                         return
-                passed, evidence = self._run_rubric_check(
-                    task,
-                    run,
-                    files,
-                    att["id"] + "-review",
-                    Path(root, paths[0]) if len(paths) == 1 else None,
-                )
+                passed, evidence = self._run_rubric_check(task, run, files, att["id"] + "-review")
             else:
                 passed, evidence = True, "no acceptance check defined; result accepted unverified"
         self._finish_check(task, run, att["id"], paths, passed, evidence)
@@ -2086,7 +2080,7 @@ class Controller:
         except OSError as exc:
             return None, f"check command failed to run: {exc}"
 
-    def _run_rubric_check(self, task, run, files, attempt_id, single_path=None):
+    def _run_rubric_check(self, task, run, files, attempt_id):
         """Ask a verifier worker to judge the output against the rubric.
 
         The verification call is a real worker call: it goes through the
@@ -2149,7 +2143,14 @@ class Controller:
             submitted
             and not grouped
             and not linked_text
-            and file_verdicts.applies(original, run, task, verifier, files, single_path)
+            and file_verdicts.applies(
+                original,
+                run,
+                task,
+                verifier,
+                files,
+                Path(self._run_dir(run["id"]), "versions", attempt_id.removesuffix("-review")),
+            )
         )
         if not task.get("paged") and task.get("reply_name") in ("response.txt", webplan.MODULE):
             instruction = (

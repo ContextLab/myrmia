@@ -1,6 +1,14 @@
 # Implementing Myrmia for real projects
 
-[Writer questions](allocation/writer-comparison/README.md) tied on 1/4 correct files and 3/4 confirmed pauses per build. Both rejected two exact copies and published unsupported claims in a coffee comparison. Keep the original wording. The eight pairs measure first stops only. The planner replies differed within each pair. Run `python3 -m benchmarks.writer_report` to verify the saved results. The scripted tests in `tests/test_writer_questions.py` and `tests/test_writer_trial.py` cover context limits, decision scope and recorder behavior. Next, distinguish file contents from headings in verification and test whether unsupported claims are caught. [Inspect the 41 calls](allocation/writer-comparison/walkthrough.html).
+## Current decision
+
+[File verification](allocation/file-comparison/README.md) delivered 3/8 correct files with the original checker and 2/8 with clearer labels. Keep the original default. [Explore 48 calls](allocation/file-comparison/walkthrough.html) or verify the saved observations with `python3 -m benchmarks.file_report`. Both builds copied a menu exactly and published it under the wrong name.
+
+**Stage 1C is still open.** Work on [destination reconciliation and first-use recovery](allocation/writer-questions.md#separate-failures) next. Preserve the requested path from planning through publication and test new users on fresh tasks. Keep the shared pool opt-in. The [3B access requirement](allocation/autonomous-access-results/README.md) remains open before the longer paper pilot. Earlier recommendations below describe the decisions at each experiment.
+
+## Earlier evidence
+
+[Writer questions](allocation/writer-comparison/README.md) tied on 1/4 correct files and 3/4 confirmed pauses per build. Both rejected two exact copies and published unsupported claims in a coffee comparison. Keep the original wording. The eight pairs measure first stops only. The planner replies differed within each pair. Run `python3 -m benchmarks.writer_report` to verify the saved results. The scripted tests in `tests/test_writer_questions.py` and `tests/test_writer_trial.py` cover context limits, decision scope and recorder behavior. [Inspect the 41 calls](allocation/writer-comparison/walkthrough.html).
 
 [First use and recovery](allocation/first-use-results/README.md) found 0/2 requested files for each operator. Both recovered the deliberate intake error. Only the maintainer recovered a usable answer, published under the wrong name. [Explore all nine calls](allocation/first-use-results/walkthrough.html). Stage 1C remains open.
 

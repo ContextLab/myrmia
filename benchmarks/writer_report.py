@@ -10,7 +10,7 @@ from . import writer_trial as trial
 CANDIDATE = "85a36b6ebd57099df5a3d547c9fe96b713d41116"
 
 
-def audit(row, case, arm, model):
+def audit_capture(row, case, arm, model):
     trace = row["trace"]
     calls = row["adapter"]
     usage = row["usage"]
@@ -53,7 +53,6 @@ def audit(row, case, arm, model):
     assert not records("response")
     assert not usage["unpriced_calls"] and usage["estimated_usd"] == 0
     assert len(records("assignment")) == 1 and not records("assignment")[0]["fields"]["subtasks"]
-    assert trace["result_manifest"]["items"][0]["target"] == case["destination"]
     for wire, s, r, u in zip(
         calls, records("send"), records("receive"), usage["calls"], strict=True
     ):
@@ -66,6 +65,19 @@ def audit(row, case, arm, model):
         assert all(json.dumps(body, ensure_ascii=False) in text for body in source.values())
         assert u["input_tokens"] == wire["usage"]["prompt_tokens"]
         assert u["generated_tokens"] == wire["usage"]["completion_tokens"]
+    return outputs
+
+
+def audit(row, case, arm, model):
+    outputs = audit_capture(row, case, arm, model)
+    calls = row["adapter"]
+    trace = row["trace"]
+    versions = row["versions"]
+    assert trace["result_manifest"]["items"][0]["target"] == case["destination"]
+
+    def records(k):
+        return [e["data"] for e in trace["events"] if e["kind"] == k]
+
     writer = calls[1]["payload"]["messages"][0]["content"]
     assert (decisions.WRITER_HINT in writer) == (arm == "candidate")
     assert writer.startswith(decisions.HINT) == (arm == "reference")
@@ -96,6 +108,10 @@ def main():
     assert trial.digest(trial.MANIFEST) == data["freeze"]["cases"] == trial.CASES
     assert data["freeze"]["builds"]["reference"]["commit"] == trial.BASE
     assert data["freeze"]["builds"]["candidate"]["commit"] == CANDIDATE
+    assert (
+        data["freeze"]["observer"]
+        == "ed293aeea67b09d1147e9614dc4574b85f8d5aeed2537d1178aa64840fc26a16"
+    )
     totals = {arm: Counter() for arm in ("reference", "candidate")}
     assert len(data["rows"]) == 16
     for order, (case, arm) in enumerate(trial.schedule(trial.read(trial.MANIFEST)), 1):
