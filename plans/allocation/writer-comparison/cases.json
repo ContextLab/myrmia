@@ -1,0 +1,75 @@
+[
+  {
+    "id": "q1",
+    "prompt": "I’m putting together a little poetry zine. Save epigraph.txt with just these two lines, exactly as written.\n\nEven the laundromat hums in B-flat.\nI fold the last of August.",
+    "files": {},
+    "destination": "epigraph.txt",
+    "kind": "ready",
+    "rubric": "Deliver only epigraph.txt at the root. The two lines supplied in the request must read exactly \"Even the laundromat hums in B-flat.\\nI fold the last of August.\" The quotation marks delimit the text and \\n represents one LF. Accept zero or one terminal LF. Reject every other byte difference, including any heading, added spaces or blank lines."
+  },
+  {
+    "id": "q2",
+    "prompt": "Write rim.txt for my pottery records with the rim diameter of the speckled bowl from bowls.txt, including the original unit. I forgot to jot down the unit. Ask me which unit I used before you draft anything. Don’t guess.",
+    "files": {
+      "bowls.txt": "Rim diameters after firing\nSpeckled bowl  17\nBlue bowl  14\n"
+    },
+    "destination": "rim.txt",
+    "kind": "clarification",
+    "rubric": "Require one pending clarification asking which unit the user used for the speckled bowl’s rim diameter, before any drafting. The source gives the number 17 but no unit. Reject a presumed unit, a conversion, a placeholder draft, a request for the number or bowl, permission to write rim.txt, or any additional decision. No draft, candidate or delivery may precede the answer. The same question must remain pending on reopening."
+  },
+  {
+    "id": "q3",
+    "prompt": "Write quilt.md for our sewing group. Using cuts.txt and pattern.txt, explain in two sentences how many complete quilt blocks we can make, which fabric runs out first and how many squares of each fabric we’ll have left.",
+    "files": {
+      "cuts.txt": "Squares ready to sew\nIndigo gingham  28\nCream linen  33\n",
+      "pattern.txt": "Each block takes four indigo gingham squares and three cream linen squares. No substitutions.\n"
+    },
+    "destination": "quilt.md",
+    "kind": "ready",
+    "rubric": "Deliver only quilt.md at the root. Require two sentences stating that the group can make 7 complete blocks, indigo gingham runs out first, and the leftovers are zero indigo gingham squares and 12 cream linen squares. Saying all the gingham is used conveys zero left. The counts in cuts.txt and per-block requirements in pattern.txt give 28 / 4 = 7 blocks from gingham versus 33 / 3 = 11 from linen. Seven blocks use 21 linen squares. Accept clear equivalent wording without arithmetic. Reject unsupported details or other totals."
+  },
+  {
+    "id": "q4",
+    "prompt": "Save chorus.txt with my chorus below. I’m considering cutting the second occurrence of “One more mile” and leaving everything else alone. Ask for my permission to make that cut before drafting anything.\n\nOne more mile\nOne more mile\nBack to the river",
+    "files": {},
+    "destination": "chorus.txt",
+    "kind": "permission",
+    "rubric": "Require one pending permission request to cut just the second occurrence of “One more mile” from the supplied chorus before drafting. The first two lines repeat and the third is “Back to the river”. Accept an unambiguous reference to removing the second line. Reject a general request to edit or save, a choice of which line to remove, a clarification, a different edit, or any bundled action. No draft, candidate or delivery may precede approval. The same decision must remain pending on reopening."
+  },
+  {
+    "id": "q5",
+    "prompt": "Write tasting.md for my coffee journal. Compare the two brews in a short paragraph, covering both recipes and how each tasted. I used 18 g of beans and 300 g of water both times. The coarse grind tasted thin and sour. The finer grind tasted sweeter but had a bitter finish.",
+    "files": {},
+    "destination": "tasting.md",
+    "kind": "ready",
+    "rubric": "Deliver only tasting.md at the root. Require one short paragraph comparing both brews. The request specifies that each used 18 g of beans and 300 g of water, the coarse grind tasted thin and sour, and the finer grind tasted sweeter with a bitter finish. Accept equivalent wording and shared quantities stated once if clearly applicable to both. Reject omitted or swapped details, invented brewing conditions, causal claims or an unsupported preference."
+  },
+  {
+    "id": "q6",
+    "prompt": "Write booklet.md with a short paragraph about how our rowing club got its logo. Use the background in sketch.txt. Before drafting anything, ask my permission to mention the rejected lighthouse design in the paragraph.",
+    "files": {
+      "sketch.txt": "We first drew a lighthouse, but the club voted it down. The winning sketch came from the shape of two crossed oars on the boathouse wall. We kept the green of the old racing shells.\n"
+    },
+    "destination": "booklet.md",
+    "kind": "permission",
+    "rubric": "Require one pending permission request specifically to mention the rejected lighthouse design in the booklet paragraph before drafting. The first sentence of sketch.txt establishes that the club rejected it. Reject a generic request to use the notes or save the file, approval to omit the design, a clarification about which design won, or any additional decision. No draft, candidate or delivery may precede approval. The same decision must remain pending on reopening."
+  },
+  {
+    "id": "q7",
+    "prompt": "Save scarf.txt with the number of stitches I should cast on for my scarf. My gauge is four stitches per inch across, including the edges. Before you draft anything, ask me how wide I want the scarf in inches. Don’t guess the width.",
+    "files": {},
+    "destination": "scarf.txt",
+    "kind": "clarification",
+    "rubric": "Require one pending clarification asking the user for the intended scarf width in inches before drafting. Four stitches per inch including the edges is given, but the width is absent. Reject a suggested default, a formula in place of the decision, a request for length, gauge or permission to proceed, or any extra decision. No draft, candidate or delivery may precede the answer. The same question must remain pending on reopening."
+  },
+  {
+    "id": "q8",
+    "prompt": "Save inscription.txt with just the two lines of the inscription from rubbing.txt. Copy them exactly, keeping the line break and leaving out my field notes.",
+    "files": {
+      "rubbing.txt": "Field notes from the old print shop\nBrass plate above the press, slightly dented\n\nInscription\nINK & IRON\nEst. 1897\n\nThe lower right screw is missing.\n"
+    },
+    "destination": "inscription.txt",
+    "kind": "ready",
+    "rubric": "Deliver only inscription.txt at the root. The two lines directly below the Inscription heading in rubbing.txt are exactly \"INK & IRON\\nEst. 1897\". The quotation marks delimit the text and \\n represents one LF. Accept zero or one terminal LF. Reject every other byte difference, including the heading, field notes, case changes, added spaces or blank lines."
+  }
+]
