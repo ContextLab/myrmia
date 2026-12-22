@@ -272,6 +272,31 @@ class TestReconciliation(unittest.TestCase):
             self.store.store_receipt(att_id, tid, rid, "receipt-content")
         return rid, tid, att_id
 
+    def test_charged_document_projection(self):
+        store = self.store
+        rid = store.create_run("review", cloud_budget=10.0)
+        tid = store.create_task(rid, "leaf", "read", document={"id": "leaf"}, check_spec="Check")
+        store.set_task_status(tid, st.TASK_RUNNING)
+        produce = tid + "/produce"
+        self.assertIn(produce, store.unfinished(rid))
+        self.assertTrue(store.reserve(rid, tid, "first", "w-script", "solve", 1.0))
+        self.assertTrue(store.mark_dispatched("first"))
+        self.assertTrue(store.charge("first", 0.6))
+        self.assertIn(produce, store.unfinished(rid))
+        store.store_receipt("first", tid, rid, "")
+        self.assertEqual(set(store.unfinished(rid)), {tid + "/check"})
+        self.assertIn(produce, store.unfinished(rid, reopen=[tid]))
+        self.assertTrue(store.reserve(rid, tid, "review", "w-script", "verify", 1.0))
+        self.assertEqual(set(store.unfinished(rid)), {"review"})
+        store.release("review")
+        store.add_guidance(rid, "Changed", tid)
+        self.assertIn(produce, store.unfinished(rid))
+        store.set_task_status(tid, st.TASK_READY)
+        store.set_task_status(tid, st.TASK_RUNNING)
+        self.assertFalse(store.get_task(tid)["inputs_changed"])
+        self.assertIn(produce, store.unfinished(rid))
+        self.assertEqual(store.get_run(rid)["budget_charged"], 0.6)
+
     def test_orphan_receipt_is_charged_once_and_replay_converges(self):
         rid, tid, att_id = self._orphan_dispatch(with_receipt=True)
         controller = Controller(self.store, scripted_responders={"csv-demo": okResponder()})

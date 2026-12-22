@@ -785,6 +785,22 @@ class Store:
                    ORDER BY t.id, a.kind='verify'""",
                 (rid,),
             ).fetchall()
+            # A sibling can request a lookup between a producer's charge and
+            # its transition to checking. Count its delivered work only once.
+            delivered = set()
+            for row in rows:
+                if not row["reader"] or row["status"] != TASK_RUNNING or row["attempt"]:
+                    continue
+                producer = self.current_producer(row["id"])
+                if (
+                    producer
+                    and producer["status"] == ATTEMPT_CHARGED
+                    and producer["kind"] in ("solve", "integrate", "repair")
+                    and self._conn.execute(
+                        "SELECT 1 FROM receipts WHERE attempt_id=?", (producer["id"],)
+                    ).fetchone()
+                ):
+                    delivered.add(row["id"])
         reopen = set(reopen) | {row["id"] for row in rows if row["inputs_changed"]}
         groups = {}
         children = {}
@@ -820,7 +836,9 @@ class Store:
                         )
                     )
             elif tid in reopen or row["status"] != "checking" or ops:
-                if not (row["page_plan"] and json.loads(row["page_plan"]).get("relink")):
+                if (tid not in delivered or tid in reopen or ops) and not (
+                    row["page_plan"] and json.loads(row["page_plan"]).get("relink")
+                ):
                     ops.append((tid + "/produce", "read" if row["reader"] else "solve"))
                 if reviewed:
                     ops.append((tid + "/check", "verify"))

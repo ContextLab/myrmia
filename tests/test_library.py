@@ -205,6 +205,16 @@ class ModelLookup(unittest.TestCase):
         )
         job = replace(self.job, files={"book.txt": text}, max_calls=7)
         retrieved = []
+        store = self.client._store
+        observed = {}
+
+        def remaining(event):
+            tid = event["task_id"]
+            if event["type"] == "charge" and ":doc-" in tid:
+                observed[tid] = tid + "/produce" in store.unfinished(event["run_id"])
+
+        store.subscribe(remaining)
+        self.addCleanup(store.unsubscribe, remaining)
 
         def answer(url, payload, **kwargs):
             prompt = payload["messages"][-1]["content"]
@@ -219,6 +229,10 @@ class ModelLookup(unittest.TestCase):
         with patch("myrmia.workers.openai_compat._post_json", side_effect=answer):
             run = self.client.submit(job).wait(5)
         self.assertEqual(run.status, "completed", run.snapshot()["run"]["error"])
+        documents = {t["id"] for t in store.list_tasks(run_id=run.id) if ":doc-" in t["id"]}
+        self.assertEqual(len(documents), 3)
+        self.assertEqual(observed, dict.fromkeys(documents, False))
+        self.assertEqual(run.snapshot()["run"]["calls_made"], 7)
         self.assertEqual(len(retrieved), 2)
         for excerpt in retrieved:
             self.assertIn("FindThis answer42", excerpt)

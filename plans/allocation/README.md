@@ -4,6 +4,8 @@
 
 ## Current decision
 
+[Concurrent reader charges](reader-charge.md) fixes a reproducible double count while a sibling asks for a lookup. The seven-call test now finishes with both lookups.
+
 [First-call verification](verifier/README.md) holds each of 28 drafts fixed across three protocols. This is a planned component experiment.
 
 [Time expressions and recovery](clock-names.md) covers a false stop at intake and clipped identifiers. The 24 published study attempts are unchanged.
