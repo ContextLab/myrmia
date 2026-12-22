@@ -1,0 +1,378 @@
+"""Single-use, local-only filename role study. See plans/allocation/names-by-role.md."""
+
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import sys
+import time
+
+from myrmia import ollama_review
+from . import group_review as service, intent, name_roles as roles, queued_trial as trial
+from . import reconcile_results
+from .spending.checked_access import load
+from .spending.paper_transport import require
+
+
+def registration():
+    """Read only the four public development sets. No service access."""
+    head = trial.command("git", "rev-parse", "HEAD")
+    intent.clean(head)
+    rows = list(roles.examples())
+    calls = dict(roles.schedule(rows))
+    require(
+        len(rows) == 95
+        and len(calls) == 188
+        and list(calls)[:2] == ["smoke-A", "smoke-B"]
+        and [r["id"] for r in rows if not roles.choices(r)] == ["dev32"],
+        "Schedule changed",
+    )
+    for name, body in calls.items():
+        require(len(service.encoded(body)) + 4096 + 192 < 262144, "Prompt too large")
+        if name.endswith("-B"):
+            other = dict(body)
+            del other["response_format"]
+            require(other == calls[name[:-1] + "A"], "Different messages")
+    scores = []
+    for cases, folder in [(rows[1:71], None), (rows[71:], roles.reconcile.OUT)]:
+        scores.append(roles.baseline(cases, reconcile_results.keys(folder)))
+    require(
+        scores
+        == [
+            dict(
+                requested=71,
+                current_exact=41,
+                current_extra=0,
+                current_miss=37,
+                literal_exact=49,
+                literal_extra=23,
+                literal_miss=0,
+                candidates=508,
+                missing=0,
+                lost=0,
+            ),
+            dict(
+                requested=14,
+                current_exact=10,
+                current_extra=5,
+                current_miss=10,
+                literal_exact=13,
+                literal_extra=11,
+                literal_miss=3,
+                candidates=111,
+                missing=0,
+                lost=0,
+            ),
+        ],
+        "Changed baselines",
+    )
+    paths = trial.command(
+        "git",
+        "ls-files",
+        "myrmia",
+        "benchmarks",
+        "plans/allocation/names-by-role.md",
+        "plans/allocation/intent/development.json",
+        "plans/allocation/intent/controls.json",
+        "plans/allocation/directions-results/cases.json",
+        "plans/allocation/reconciliation/*.json",
+        "plans/allocation/reconciliation/freeze.sha256",
+        "tests/test_name*.py",
+    ).splitlines()
+    require(
+        all(str(f) in paths for base in ("benchmarks", "myrmia") for f in Path(base).rglob("*.py")),
+        "Untracked code",
+    )
+    return dict(
+        head=head,
+        python=sys.version,
+        seconds=1800,
+        timeout=30,
+        model=trial.MODEL,
+        digest=trial.DIGEST,
+        endpoint=trial.ENDPOINT,
+        version="0.40.25",
+        window=262144,
+        hashes={
+            name: trial.digest(Path(name).read_bytes())
+            for name in paths
+            if name.endswith((".py", ".md", ".sha256", ".json"))
+        },
+        baseline=scores,
+        rows=[dict(row, mentions=list(roles.mentions(row["goal"], row["inputs"]))) for row in rows],
+        order=list(calls),
+        calls=calls,
+    )
+
+
+def check(raw_bytes, body):
+    """A length stop can be measured but never supplies a decision."""
+    raw = intent.envelope(raw_bytes)
+    [choice] = raw["choices"]
+    msg = choice["message"]
+    text = msg["content"]
+    finish = choice["finish_reason"]
+    usage = raw["usage"]
+    require(
+        raw["model"] == trial.MODEL
+        and msg["role"] == "assistant"
+        and isinstance(text, str)
+        and text.strip()
+        and finish in ("stop", "length"),
+        "Unexpected reply",
+    )
+    require(
+        all(type(usage[k]) is int for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
+        and 0 < usage["completion_tokens"] <= body["max_tokens"]
+        and 0 < usage["prompt_tokens"]
+        and usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"],
+        "Invalid usage",
+    )
+    if finish == "stop":
+        service.public_result(raw, body)
+    else:
+        require(
+            usage["completion_tokens"] == body["max_tokens"], "Incomplete generation accounting"
+        )
+    cached = usage.get("prompt_tokens_details", {}).get("cached_tokens")
+    require(cached is None or 0 <= cached <= usage["prompt_tokens"], "Invalid cache")
+    summary = service.reasoning_summary(raw)
+    service.check_signal(summary, "none")
+    text.encode("utf-8")
+    visible = re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), text).replace(r"\/", "/")
+    require(not ollama_review.MARKER.search(visible), "Unexpected reasoning")
+    feature = r"(?:schema|structured[ _-]outputs?|response[ _-]format|reasoning|thinking)"
+    error = r"(?:unknown|unrecognized|unsupported|unavailable|invalid|not (?:support|allow|available|implemented|recogniz)|(?:doesn|isn|can)['’]t (?:support|allow)|cannot (?:support|use))"
+    require(
+        not re.search(
+            rf"(?i){feature}.{{0,80}}{error}|{error}.{{0,80}}{feature}", " ".join(visible.split())
+        ),
+        "Unsupported feature",
+    )
+    return dict(reply=text, finish=finish, model=raw["model"], usage=usage, reasoning=summary)
+
+
+@contextmanager
+def limit(deadline):
+    def expire(*args):
+        raise TimeoutError("Study deadline")
+
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("No time remaining")
+    previous = signal.signal(signal.SIGALRM, expire)
+    prior = signal.setitimer(signal.ITIMER_REAL, remaining)
+    try:
+        yield
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Study deadline")
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+        if prior[0]:
+            signal.setitimer(
+                signal.ITIMER_REAL,
+                max(0.000001, prior[0] - (time.monotonic() - (deadline - remaining))),
+            )
+
+
+def idle(info):
+    require(isinstance(info.get("active"), list), "Missing model roster")
+    return info["active"] == []
+
+
+def validate_service(info):
+    require(not idle(info), "Expected the loaded model")
+    require(info["version"] == {"version": "0.40.25"}, "Changed service")
+    trial.loaded(info)
+    return info
+
+
+def validate_load(record):
+    require(
+        set(record) == {"model", "created_at", "response", "done", "done_reason"}
+        and record["model"] == trial.MODEL
+        and record["done"] is True
+        and record["done_reason"] == "load"
+        and record["response"] == "",
+        "Unverified model load",
+    )
+
+
+def preload(out, deadline):
+    with limit(min(deadline, time.monotonic() + 30)):
+        body = dict(model=trial.MODEL, stream=False)
+        trial.save(out / "load-request.json", body)
+        record = trial.local("generate", body)
+        trial.save(out / "load.json", record)
+        validate_load(record)
+
+
+def ready():
+    return validate_service(service.verify_service())
+
+
+def observe(out, name, body, deadline):
+    before = ready()
+    encoded = service.encoded(body)
+    with (out / (name + ".request")).open("xb") as f:
+        f.write(encoded)
+    at = time.monotonic()
+    cutoff = min(deadline, at + 30)
+    trial.save(
+        out / (name + "-intent.json"), dict(when=time.time(), service=before, remaining=cutoff - at)
+    )
+    with limit(cutoff):
+        r = service.request(body, out, name, cutoff - time.monotonic())
+    elapsed = time.monotonic() - at
+    raw = (out / (name + ".raw")).read_bytes()
+    result = check(raw, body)
+    require(r == json.loads(raw) and service.encoded(body) == encoded, "Changed exchange")
+    after = ready()
+    trial.save(
+        out / (name + ".json"),
+        dict(
+            result,
+            elapsed=elapsed,
+            when=time.time(),
+            service=after,
+            request=trial.digest(encoded),
+            response=trial.digest(raw),
+        ),
+    )
+
+
+def run(out):
+    start = time.monotonic()
+    deadline = start + 1800
+    name = "preflight"
+    finished = []
+    with (out / "attempt").open("x"):
+        try:
+            with limit(deadline):
+                record = registration()
+                require(json.loads((out / "freeze.json").read_bytes()) == record, "Freeze mismatch")
+                info = service.verify_service()
+                trial.save(out / "before.json", info)
+                if idle(info):
+                    preload(out, deadline)
+                trial.save(out / "ready.json", ready())
+                for name in record["order"]:
+                    observe(out, name, record["calls"][name], deadline)
+                    finished.append(name)
+                    print(name, round(time.monotonic() - start, 2), flush=True)
+                name = "postflight"
+                trial.save(out / "after.json", ready())
+                require(registration() == record, "Changed registration")
+                seal = trial.files(out)
+            trial.save(
+                out / "complete.json",
+                dict(finished=finished, elapsed=time.monotonic() - start, files=seal),
+            )
+        except BaseException as exc:
+            trial.save(
+                out / "stop.json",
+                dict(
+                    finished=finished,
+                    stage=name,
+                    error=type(exc).__name__,
+                    elapsed=time.monotonic() - start,
+                ),
+            )
+            raise
+
+
+def verified(out):
+    """Require the complete frozen batch, including postflight, before any verdict."""
+    require(
+        not (out / "stop.json").exists() and (out / "complete.json").is_file(),
+        "Stopped or unfinished batch",
+    )
+    done = load(out / "complete.json")
+    require(
+        done["files"] == {k: v for k, v in trial.files(out).items() if k != "complete.json"},
+        "Capture changed",
+    )
+    frozen = load(out / "freeze.json")
+    require(
+        frozen == registration()
+        and done["finished"] == frozen["order"]
+        and 0 < done["elapsed"] <= 1800,
+        "Batch did not reconcile",
+    )
+    before = load(out / "before.json")
+    require(
+        before["version"] == {"version": "0.40.25"}
+        and before["installed"]["digest"] == trial.DIGEST,
+        "Preflight",
+    )
+    if not idle(before):
+        validate_service(before)
+        require(
+            not (out / "load-request.json").exists() and not (out / "load.json").exists(),
+            "Extra load",
+        )
+    else:
+        require(
+            load(out / "load-request.json") == dict(model=trial.MODEL, stream=False), "Load request"
+        )
+        validate_load(load(out / "load.json"))
+    for path in ("ready.json", "after.json"):
+        validate_service(load(out / path))
+    replies = {}
+    order = frozen["order"]
+    require(
+        {p.stem for p in out.glob("*.request")}
+        == set(order)
+        == {p.stem for p in out.glob("*.raw")},
+        "Extra traffic",
+    )
+    for name in order:
+        intent_record = load(out / (name + "-intent.json"))
+        record = load(out / (name + ".json"))
+        validate_service(intent_record["service"])
+        validate_service(record["service"])
+        body = frozen["calls"][name]
+        sent = (out / (name + ".request")).read_bytes()
+        raw = (out / (name + ".raw")).read_bytes()
+        require(
+            sent == service.encoded(body)
+            and trial.digest(sent) == record["request"]
+            and trial.digest(raw) == record["response"]
+            and load(out / (name + "-status.json")) == dict(status=200)
+            and 0 < record["elapsed"] <= intent_record["remaining"] <= 30,
+            "Invalid exchange",
+        )
+        reply = check(raw, body)
+        require(reply.items() <= record.items(), "Reply mismatch")
+        replies[name] = reply
+    return frozen, replies
+
+
+def grade(out):
+    frozen, replies = verified(out)
+    report = roles.evaluate(frozen["rows"], replies)
+    return dict(winner=roles._eligible(report, replies), results=report)
+
+
+def main(action, path):
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    out = Path(path)
+    if action == "freeze":
+        config = registration()
+        out.mkdir(mode=0o700)
+        trial.save(out / "freeze.json", config)
+    elif action == "run":
+        run(out)
+    elif action == "grade":
+        print(json.dumps(grade(out), ensure_ascii=False, indent=2))
+    else:
+        raise ValueError("Use freeze, run or grade")
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    main(*sys.argv[1:])
