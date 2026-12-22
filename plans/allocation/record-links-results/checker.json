@@ -1,0 +1,67 @@
+{
+  "trial": "repairs-B",
+  "call": 16,
+  "trace_sha256": "e68562e4ed4fe55a7d209a130ea8d9b4fae438605821b5b02c0cf68cb1587405",
+  "copies": [
+    {
+      "changed_count": false,
+      "source_rows": 0,
+      "capture_sha256": "18f52d62e1cb65d0bd2153a7184085558f0e704bd864deb6acda1828cd69521d",
+      "literal_approval": false,
+      "verdict": "FAIL",
+      "usage": {
+        "prompt_tokens": 2581,
+        "prompt_tokens_details": {
+          "cached_tokens": 2577
+        },
+        "completion_tokens": 201,
+        "total_tokens": 2782
+      }
+    },
+    {
+      "changed_count": false,
+      "source_rows": 9,
+      "capture_sha256": "09626382f46379f2afd5c4af88dd15361064635320e35154aa0143aa2f6717f2",
+      "literal_approval": true,
+      "verdict": "PASS",
+      "usage": {
+        "prompt_tokens": 3228,
+        "prompt_tokens_details": {
+          "cached_tokens": 56
+        },
+        "completion_tokens": 78,
+        "total_tokens": 3306
+      }
+    },
+    {
+      "changed_count": true,
+      "source_rows": 9,
+      "capture_sha256": "92fb41cd01c4a77800938a0917902130df9e08bdaf89523cefd95cb0065ca989",
+      "literal_approval": false,
+      "verdict": "FAIL",
+      "usage": {
+        "prompt_tokens": 3228,
+        "prompt_tokens_details": {
+          "cached_tokens": 56
+        },
+        "completion_tokens": 202,
+        "total_tokens": 3430
+      }
+    },
+    {
+      "changed_count": true,
+      "source_rows": 0,
+      "capture_sha256": "f5abcb668f76b054bc9599e9c17e5e3be5770c9fcdaba9d18bd765b3f6c7c7cc",
+      "literal_approval": false,
+      "verdict": "FAIL",
+      "usage": {
+        "prompt_tokens": 2581,
+        "prompt_tokens_details": {
+          "cached_tokens": 262
+        },
+        "completion_tokens": 107,
+        "total_tokens": 2688
+      }
+    }
+  ]
+}
