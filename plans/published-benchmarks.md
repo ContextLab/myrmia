@@ -1,5 +1,7 @@
 # Published benchmarks for Myrmia
 
+[QASPER on short training papers](allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
+
 [One-minute plan](practical-plan.md) · [Evaluation protocol](practical-evaluation.md) · [Practical projects](practical-scope.md)
 
 Selection reviewed 18 December 2026. This is a proposed protocol. No benchmark was run for this selection.

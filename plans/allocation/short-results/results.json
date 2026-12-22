@@ -1,0 +1,458 @@
+{
+  "freeze": {
+    "head": "de844f5570bfc955bfcc50e1af97c6cb335359ad",
+    "hashes": {
+      "short_observe.py": "6554d92fe51a1ecd3f4a4c6924292bbcf5a7ca1377dd8da5ba5994f8539ba94e",
+      "short_papers.py": "5fd4d9abf135f554deb80d4001ab7a8490f0d5e3e6c2e01091f7ecc45fa007c2",
+      "qasper.py": "daa065d13fa7f82b6e339fc9d0ae88330873c7c111d768a1a002db84b2aa460c",
+      "queued_trial.py": "9c79d80e3dfb86d53dbfe88bcabb487ea5570c15cda2f682a3f4a8110effd00e",
+      "group_review.py": "bce967c0f90d93636cfc093b5a494fd0d17a56eb385b1403bb3be5c1d254b8f7",
+      "short_grade.py": "dc8c4580ba2f347bd30f75c19704cf83e1b62e087d761f0aa8f8814741d5115b",
+      "verify_papers.py": "d9cb0d91d0eec3c770a9537312af31c8d41ed966507716d272817df119aed074",
+      "short-papers.md": "b083798d96153028386fa91fbd1139b0362778a851616f3717a84766a77cae07",
+      "papers.json": "76f5e78aff46a22a4ddccdb84431494be2299ba8b0a443b559aa1752c955d246"
+    },
+    "data": {
+      "qasper-train-v0.3.json": "9458bfe76074a8fa8d1685af02bcc73537aa6d338ad20591dfaff1946bc88bf4",
+      "evaluator.py": "781aba7cd8e524bef4f0a1b4bf3504e5b02cb1d8d5bf32a8f0a89dfa83e86bfe"
+    },
+    "runtime": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "model": "qwen4:35b-a3b-dflash2-nvfp4",
+    "endpoint": "http://127.0.0.1:11434/v1",
+    "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+    "context": 262144,
+    "worker": "auto",
+    "direct": {
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none",
+      "messages": [
+        {
+          "role": "user",
+          "content": ""
+        }
+      ]
+    },
+    "assigned": [
+      {
+        "paper": "2003.09971",
+        "question": "d7109cf68bcefc2f8c996c9492dedb8b6b1e1149",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 14,
+        "paragraphs": 34,
+        "captions": 6,
+        "addresses": 41,
+        "characters": 9185,
+        "bytes": 9204,
+        "request": "b4a25ae7d8e08470085cdb1bec15f490a29cfa9ae1040cd313f00f4544c67adc",
+        "rendered": "e311e35202a55a45e9a82ec8b074fb17726609ee0857e31f8d1b70e05e29bddd",
+        "references": "f845fecf57f506a8e327ba7dcd6a857fda2e5176f8e36a54c8017d93da25c643",
+        "order": [
+          "client",
+          "direct"
+        ]
+      },
+      {
+        "paper": "1806.01733",
+        "question": "ff0f77392abc905fe76e0b8c28a76dfb0372a0ec",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 8,
+        "paragraphs": 31,
+        "captions": 3,
+        "addresses": 35,
+        "characters": 12307,
+        "bytes": 12327,
+        "request": "a7f1bbf22043c3096692c8635d1ca3bc28097a03a976fad668fdd2993cc35e59",
+        "rendered": "5d82858423aa24505b0e7739067d32d32ecd2bc1140f16157b2933251221c9bd",
+        "references": "88ba744ece3a86b19be9eed4095de5d5018c795f1e1ae0b28b9022dd0ef9de07",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1910.04519",
+        "question": "13149342ccbb7a6df9b4b1bed890cfbdc1331c1f",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 13,
+        "paragraphs": 17,
+        "captions": 4,
+        "addresses": 22,
+        "characters": 12766,
+        "bytes": 12868,
+        "request": "f588f25205d9a0c96e5876f4ef185f26c5bfc62e8f30a638dc75643ec6603dc5",
+        "rendered": "f1deab73464eb1e63d0455cc4230db5befada8e86e887655c4a873a71b091fba",
+        "references": "eff5ceb1a4c5089730f85d0a25e3928fde2ccb8b13bd641d8c9a7be41924fd76",
+        "order": [
+          "client",
+          "direct"
+        ]
+      },
+      {
+        "paper": "1904.09545",
+        "question": "df79d04cc10a01d433bb558d5f8a51bfad29f46b",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 5,
+        "paragraphs": 29,
+        "captions": 4,
+        "addresses": 34,
+        "characters": 15472,
+        "bytes": 15514,
+        "request": "d1694d5eedf1a60fabf1b4409ea5e56dd569953f91432f7b0943e8b52565b859",
+        "rendered": "d1ab5c0eaed1efc87ef83f9e27e54f58438dfa8eb9b08e3c85ef5c94d6fe3531",
+        "references": "5c5e8164ad84f3c3727f1ef2cb114bd2d14e0652cae6b25dbed1f41fa0cf02c1",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1707.04913",
+        "question": "c3d50f1e6942c9894f9a344e7cbc411af01e419c",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 9,
+        "paragraphs": 39,
+        "captions": 4,
+        "addresses": 44,
+        "characters": 14774,
+        "bytes": 14774,
+        "request": "c2a7c9da919fe9d9bb2d2b61a48ac8e7d9581693ebc6e751d891269ded4358b8",
+        "rendered": "d9df1b07f04cc67805116c839bd7874be2de5f844d97bcd625069cc3c1015153",
+        "references": "f39d6bb5b8c05ae01f0027b4db021ffc7aea7c34bd079e5f78376fb3b2f33e4c",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1910.04887",
+        "question": "0c1663a7f7750b399f40ef7b4bf19d5c598890ff",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 7,
+        "paragraphs": 15,
+        "captions": 5,
+        "addresses": 21,
+        "characters": 10916,
+        "bytes": 10916,
+        "request": "485a7ac45eefb3c1216926e711dda4b68e219d68fed278b458b39792b059178f",
+        "rendered": "444517f50bf0dd3719975000cb3299fc477c8b90be0e56c015db5f15f39de159",
+        "references": "d7ef1110245bde2aa29b56ba9099f799c5de926f6fb51f17ac2ca1923f7cf915",
+        "order": [
+          "client",
+          "direct"
+        ]
+      },
+      {
+        "paper": "1909.00107",
+        "question": "21cbcd24863211b02b436f21deaf02125f34da4c",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 16,
+        "paragraphs": 25,
+        "captions": 4,
+        "addresses": 30,
+        "characters": 15213,
+        "bytes": 15213,
+        "request": "74118f646897741fc255edfdee7b801f14ea712117acbcc443f8cd11af857231",
+        "rendered": "fbfe0549fe3fd1afe310650af9d35ff8bb3b0f5a931159219154c46e991c65d6",
+        "references": "131da633c9e466d2ab10c25ba73f84ab473a392dbc7a7c491372d877560d7e3e",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1710.11154",
+        "question": "b34f6e2cf6b1984afdf18dda2a502db6c2c5224b",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 4,
+        "paragraphs": 14,
+        "captions": 4,
+        "addresses": 19,
+        "characters": 8284,
+        "bytes": 8284,
+        "request": "352bc76eeab7ccfb0eddfce7716266699af47fafa03a88cc65e8d9a3fe2a46b2",
+        "rendered": "2df16b329e8f7c23733c0d3a01bd8a3038e9f0e2630ebe5ca21ffa1d18e20161",
+        "references": "1efc60ad89001ec3ce2b5fe12de1a9c6e6c1e9b40e4dc368ddde9265ff1c11e1",
+        "order": [
+          "client",
+          "direct"
+        ]
+      },
+      {
+        "paper": "1910.11769",
+        "question": "a4e66e842be1438e5cd8d7cb2a2c589f494aee27",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 16,
+        "paragraphs": 54,
+        "captions": 4,
+        "addresses": 59,
+        "characters": 14317,
+        "bytes": 14347,
+        "request": "4e90dd1094799fcb576c9480b64b52da1c98caa06bc6cf877112d89f8f348d1d",
+        "rendered": "5c5954d55236931e8dedf5eeab0a50425531f0e248a88b347ff87c1e6f85fe7c",
+        "references": "0744a7c6cc82f78c1f36f0c482496de66a9278fe76763a171ba40acfddd7a9cc",
+        "order": [
+          "client",
+          "direct"
+        ]
+      },
+      {
+        "paper": "1910.05154",
+        "question": "24cc1586e5411a7f8574796d3c576b7c677d6e21",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 6,
+        "paragraphs": 9,
+        "captions": 3,
+        "addresses": 13,
+        "characters": 9431,
+        "bytes": 9437,
+        "request": "905df8f528125d6197a781549d36c27083d458c3f36a09fa9279ceff0ab93f7f",
+        "rendered": "9f1d46458bc8e6903cd1c3f953b7dfb803643ae67aa62742c9c7cef0f9f59aef",
+        "references": "3d4c12b80cfb6d9979f999ef793a63d7fc90437d5512506366d0d2d9ec1e7ecb",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1708.07241",
+        "question": "1192e9a265956aa08177caea7d3c38d501707809",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 7,
+        "paragraphs": 9,
+        "captions": 11,
+        "addresses": 21,
+        "characters": 6791,
+        "bytes": 6807,
+        "request": "575e45f6e1e25c82873c382e6a2d712aac6f99d3257c1808b29c9efc966850ad",
+        "rendered": "c73823bacba0577720f3daa34332b8b25563258b1117f3932e1cd949507d2164",
+        "references": "718ff9d4c12fe81afea2d4bb41700500262ece6503b74def4f2f9ab99c5e8593",
+        "order": [
+          "direct",
+          "client"
+        ]
+      },
+      {
+        "paper": "1910.05608",
+        "question": "1ed6acb88954f31b78d2821bb230b722374792ed",
+        "title_present": true,
+        "abstract_present": true,
+        "sections": 8,
+        "paragraphs": 35,
+        "captions": 7,
+        "addresses": 43,
+        "characters": 14845,
+        "bytes": 14872,
+        "request": "72431d92ddaddeda5fe9d01ac264e087439f48d93356762464902b693d96275f",
+        "rendered": "2d04d3c44d76db25e4ae1fb22b3b4150986fd7c6bcdbd28a2668fab22ad725df",
+        "references": "e4291bc999be5294e8ff27c94e73753dfcbca146a0172086528964b6812fcc77",
+        "order": [
+          "client",
+          "direct"
+        ]
+      }
+    ]
+  },
+  "admission": {
+    "head": "7e78e60e11a94b314881ed24df9bbd630d5f0bce",
+    "original": "de844f5570bfc955bfcc50e1af97c6cb335359ad",
+    "records": {
+      "before.json": "aa80f7610674ddaf23910c7a9e2f742b288bbe42b613919bd68efe83521acb03",
+      "freeze.json": "bcdd355b353e283bf3443ca257447610e5865b11b832f2792d3c4c319c2b9b7e",
+      "load-attempt.json": "1a155a6630405e0f5a42a1f6ec862d91d229bf0c3ccf4138a197a4a9f6bee6d1",
+      "ready.json": "d41e69820e28dac55b75a25401f9823b95bb9c390adce841ca9801b9cae62574",
+      "smoke/client/attempt.json": "7a6388300ed8b8b60f8c627c1f647531c7ca9ce65063e180aecf2c561b70f063",
+      "smoke/client/capture.json": "d2d959a943d82dcb0a5a1238b093924e7a9e50c260fa08847dd52f7cd2b02925",
+      "smoke/direct/attempt.json": "ed0941b182caed4193cabc5f620899a21b909d445fd878e03ebfe32d457f1b37",
+      "smoke/direct/capture.json": "f7370d8c107d74f378b06a239e81aafdb83d771fb46f2b7c92f9ee5a4ecc4f38"
+    },
+    "amendment": {
+      "tests/test_short_admission.py": "4a6d116dd12417c1ff78636f830cdf4881c7f5b1046800f898af246196acc04c",
+      "plans/allocation/short-admission.md": "a0174a177ead9a9c6194df97fa16f5ca70506a86ae33d6d2f2391e2ce47e42de",
+      "benchmarks/short_admission.py": "7701202a8a76b98da79e06a8dd79c679be84e948b2f66d7b0841d924dc3ae262"
+    },
+    "utc": 1797937879.7210162
+  },
+  "digests": {
+    "freeze.json": "bcdd355b353e283bf3443ca257447610e5865b11b832f2792d3c4c319c2b9b7e",
+    "admission.json": "c0f1e0269be879385e2d00fbc77e0c44449b753fc1fc856827caba5d14ab8d53",
+    "finished.json": "4fe18e2f6c81cf8f7e98ff15880d2b216f60c61a791962e72be2d8905c02c6b7",
+    "scores.json": "fa381eaa6ddb05be9282aa373e1d0b372abc1aee56958824e538f15892ace168",
+    "labels.json": "e1d617adbf1449b2341beccafb638cd356d7cb05aa7b2d2801f1b13a4265ab8d"
+  },
+  "setup": {
+    "start": 1797937879.793769,
+    "end": 1797938163.518473,
+    "reloaded": false
+  },
+  "summary": {
+    "arms": {
+      "direct": {
+        "statuses": {
+          "captured": 12
+        },
+        "delivered": 12,
+        "malformed": 3,
+        "missing": 3,
+        "exact_answer_wrong_evidence": 0,
+        "exact_both": 0,
+        "all_assigned": {
+          "answer": 0.12572263733278913,
+          "text_evidence": 0.3626984126984127,
+          "full_evidence": 0.3488095238095238
+        },
+        "attempted": {
+          "answer": 0.12572263733278913,
+          "text_evidence": 0.3626984126984127,
+          "full_evidence": 0.3488095238095238
+        },
+        "measured": 12,
+        "usage": {
+          "calls": 12,
+          "input": 31681,
+          "generated": 1257,
+          "cached": 195,
+          "reasoning": null,
+          "seconds": 62.14533087400196,
+          "usd": 0
+        }
+      },
+      "client": {
+        "statuses": {
+          "captured": 12
+        },
+        "delivered": 7,
+        "malformed": 0,
+        "missing": 5,
+        "exact_answer_wrong_evidence": 0,
+        "exact_both": 0,
+        "all_assigned": {
+          "answer": 0.17786182003346707,
+          "text_evidence": 0.4,
+          "full_evidence": 0.35833333333333334
+        },
+        "attempted": {
+          "answer": 0.17786182003346707,
+          "text_evidence": 0.4,
+          "full_evidence": 0.35833333333333334
+        },
+        "measured": 12,
+        "usage": {
+          "calls": 39,
+          "input": 111535,
+          "generated": 4216,
+          "cached": 5370,
+          "reasoning": null,
+          "seconds": 216.4988172509984,
+          "usd": 0.0
+        }
+      }
+    },
+    "client_minus_direct": {
+      "answer": {
+        "difference": 0.05213918270067796,
+        "interval": [
+          -0.006559965703095549,
+          0.12622940575088704
+        ]
+      },
+      "text_evidence": {
+        "difference": 0.0373015873015873,
+        "interval": [
+          -0.08968253968253968,
+          0.19444444444444442
+        ]
+      },
+      "full_evidence": {
+        "difference": 0.009523809523809518,
+        "interval": [
+          -0.1238095238095238,
+          0.1706349206349206
+        ]
+      }
+    }
+  },
+  "blind": {
+    "client": {
+      "reviewed": 7,
+      "first_no": 5,
+      "second_no": 3,
+      "both_supported": 2,
+      "both_supported_parseable": 2,
+      "disagreements": 2,
+      "success": 0,
+      "first_yes": 2,
+      "second_yes": 2,
+      "second_uncertain": 2
+    },
+    "direct": {
+      "reviewed": 12,
+      "first_yes": 6,
+      "second_yes": 6,
+      "both_supported": 6,
+      "both_supported_parseable": 4,
+      "disagreements": 1,
+      "success": 0,
+      "first_no": 5,
+      "second_no": 4,
+      "first_uncertain": 1,
+      "second_uncertain": 2
+    }
+  },
+  "client_status": {
+    "failed": 5,
+    "completed": 7
+  },
+  "roles": {
+    "draft": {
+      "full_request": 12,
+      "calls": 12,
+      "input": 34177,
+      "generated": 1940,
+      "cached": 2481,
+      "finish_stop": 12
+    },
+    "solve": {
+      "full_request": 12,
+      "calls": 12,
+      "input": 33501,
+      "generated": 1197,
+      "cached": 221,
+      "finish_stop": 12
+    },
+    "verify": {
+      "full_request": 14,
+      "calls": 14,
+      "input": 41289,
+      "generated": 1034,
+      "cached": 2649,
+      "finish_stop": 14
+    },
+    "repair": {
+      "full_request": 1,
+      "calls": 1,
+      "input": 2568,
+      "generated": 45,
+      "cached": 19,
+      "finish_stop": 1
+    }
+  },
+  "references": {
+    "unanswerable": 1,
+    "unmapped": 1,
+    "media": 1
+  }
+}

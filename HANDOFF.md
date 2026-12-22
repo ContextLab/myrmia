@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[QASPER on short training papers](plans/allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](plans/allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
+
 [Destination recognition](plans/allocation/directions-results/README.md) improved from 19 to 28 matches on 36 development requests. Both readers made identical predictions on all 24 independent requests and matched 14. Only 6 of 16 actual file requests had a complete list. The original reader remains in production. The fifth trial stays sealed.
 
 Can a small model solve a problem whose reasoning or evidence exceeds one call?

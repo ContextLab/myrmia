@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[QASPER on short training papers](allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
+
 [Destination recognition](allocation/directions-results/README.md) improved from 19 to 28 matches on 36 development requests. Both readers made identical predictions on all 24 independent requests and matched 14. Only 6 of 16 actual file requests had a complete list. The original reader remains in production. The fifth trial stays sealed.
 
 [Project command failures](allocation/role-errors.md) now trigger one correction and a stop on the second consecutive error. The offline apron replay used 3 calls instead of 15 and still delivered neither file. Identifying the requested outputs remains a separate problem.
@@ -18,7 +20,7 @@
 
 The [bakery trial](allocation/queued-trial-results/README.md) delivered neither CSV. Both saved candidates were correct. The reviewer counted superseded orders and the parser misread its rejection. The [walkthrough](allocation/queued-trial-results/walkthrough.html) preserves all four calls. Stage 1 remains open.
 
-**Stage 0 observed. Intake and allocation tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. Published benchmarks remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
+**Stage 0 observed. Intake and allocation tested.** The [baseline report](stage-0/README.md) covers the unchanged product. The [12 repeats and three follow-ups](stage-1/README.md) cover parts of 1A–1C. The full published benchmark comparisons remain pending. The engineering baseline is [design revision 3dd8727](practical-design.md). The revision identifies the reviewed design. Record the actual build used for each future run separately.
 
 [Reopening outcomes](project-results.md) now distinguishes recorded targets, root candidates and current files. The [3B project measurement](allocation/project-token-fit-results/README.md) found space for the complete scripted exchanges. The [queued delivery controls](queued-delivery.md) exercise grouped writes through the public interfaces. The [first customer trial](allocation/queued-trial.md) is recorded above. Full Stage 1 acceptance and the paper pilot remain open.
 
