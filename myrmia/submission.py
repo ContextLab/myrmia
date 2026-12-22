@@ -425,6 +425,12 @@ class Submission:
                 self.event("note", **note["data"])
 
     def select(self, worker, allow_cloud, sole_model):
+        from . import ollama_review
+
+        if ollama_review.enabled(worker) and not ollama_review.eligible(worker):
+            raise ValueError(
+                "Medium file review requires the original local, unpriced-by-provider Ollama worker"
+            )
         # An explicit file selection is a prerequisite, even with no uploads.
         if not self.files:
             project.selection(self)
@@ -558,6 +564,13 @@ class Submission:
         role = dict(role, model=worker["model"], provider=worker["provider"] or "local")
         req.meta["submission_role"] = role["kind"]
         req.meta["reasoning"] = worker.get("reasoning", "auto")
+        from . import ollama_review
+
+        if ollama_review.enabled(worker):
+            if not ollama_review.eligible(worker):
+                raise ValueError("The local file review worker is no longer eligible")
+            if req.meta.get("file_review") and role["kind"] == "verify":
+                req.meta["ollama_review"] = True
 
         excerpts = ""
         ranges = []
@@ -689,6 +702,7 @@ class Submission:
             return bool(
                 actual
                 and actual["enabled"]
+                and (not ollama_review.enabled(worker) or ollama_review.eligible(actual))
                 and actual.get("reasoning", "auto") == worker.get("reasoning", "auto")
                 and all(
                     actual[k] == worker[k]
@@ -772,6 +786,7 @@ class Submission:
             call,
             turn=turn,
             booked="read" if req.meta.get("source_progress") else None,
+            medium_review=req.meta.get("ollama_review", False),
         )
         if planning:
             req.meta["charge"] = self.charge
@@ -1271,6 +1286,12 @@ class Submission:
                 < size
             ):
                 context += "\n" + hint
+        if req.meta.get("ollama_review"):
+            # Tailor only our own instructions. Never rewrite a source or the request.
+            for header in (guide.HELP, guide.NOTES, guide.SHORT):
+                if context.startswith(header):
+                    context = ollama_review.read_only(header) + context[len(header) :]
+                    break
         if context.strip():
             req.prompt += "\n\n" + context
         # The original goal and check remain authoritative. Suggestions

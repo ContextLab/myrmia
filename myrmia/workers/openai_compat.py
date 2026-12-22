@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
-from .. import file_sets
+from .. import file_sets, ollama_review
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -284,7 +284,14 @@ def _post_json(url, payload, headers=None, timeout=120.0):
     from ..admission import before_post
 
     with opener.open(req, timeout=before_post(timeout)) as resp:
-        return json.loads(resp.read().decode())
+        strict = (
+            url == ollama_review.ENDPOINT + "/chat/completions"
+            and payload.get("model") == ollama_review.MODEL
+            and payload.get("reasoning_effort") == "medium"
+        )
+        return json.loads(
+            resp.read().decode(), object_pairs_hook=file_sets.unique if strict else None
+        )
 
 
 def _get_json(url, headers=None, timeout=30.0):
@@ -294,7 +301,8 @@ def _get_json(url, headers=None, timeout=30.0):
     req = urllib.request.Request(url, headers=hdrs)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
     with opener.open(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode())
+        hook = file_sets.unique if url == ollama_review.ENDPOINT[:-3] + "/api/ps" else None
+        return json.loads(resp.read().decode(), object_pairs_hook=hook)
 
 
 def local_chat_model(model):
@@ -546,6 +554,26 @@ class OpenAICompatWorker(Worker):
         if exchange:
             lookups = request.meta.get("lookups", 0)
         project_window = request.meta.get("project_window")
+        medium = request.meta.get("ollama_review", False)
+        if medium and (
+            role != "verify"
+            or not request.meta.get("file_review")
+            or not project_window
+            or not record
+            or use_tools
+            or image
+            or budget
+            or self.api_key
+            or self.model != ollama_review.MODEL
+            or self.endpoint != ollama_review.ENDPOINT
+            or self.provider
+            or self.est_cost_per_call != 0
+        ):
+            return WorkerResult(
+                ok=False,
+                error="Unsupported local file review configuration",
+                meta={"retryable": False},
+            )
         meter = None
         if request.meta.get("meter_project"):
             from .. import project_tokens
@@ -734,6 +762,27 @@ class OpenAICompatWorker(Worker):
                         size.room >= outgoing[output_key], "Later project context overflow"
                     )
                 extra["project_size"] = vars(size)
+            if medium:
+                # Extend only the final wire request, after all ordinary evidence fitting.
+                required = (
+                    _request_bytes(outgoing["messages"], outgoing) + 144 + ollama_review.COMBINED
+                )
+                if required > project_window:
+                    record(
+                        "context_stop",
+                        window=project_window,
+                        required=required,
+                        policy=ollama_review.POLICY,
+                    )
+                    return WorkerResult(
+                        ok=False,
+                        error="Medium file review needs more active context",
+                        meta={"retryable": False, "context_stop": True},
+                    )
+                generation = ollama_review.generation(token_limit)
+                outgoing = dict(
+                    outgoing, reasoning_effort="medium", max_tokens=ollama_review.COMBINED
+                )
             if retry_limit is not None:
                 if outgoing[output_key] != retry_limit:
                     return WorkerResult(
@@ -783,7 +832,37 @@ class OpenAICompatWorker(Worker):
             try:
                 with slot(wait, stopped) if slot else nullcontext() as token:
                     refresh = request.meta.get("refresh_window")
-                    if (
+                    if medium:
+                        from ..admission import bounded
+
+                        timeout = min(
+                            3,
+                            queued + overall_wait - time.monotonic(),
+                            started + request.timeout_s - time.monotonic(),
+                        )
+                        try:
+                            window = bounded(
+                                lambda: ollama_review.active(_get_json, timeout), timeout, stopped
+                            )
+                        except Exception:
+                            window = None
+                        if window is None or window < project_window:
+                            record(
+                                "context_stop",
+                                window=window,
+                                previous=project_window,
+                                required=required,
+                                policy=ollama_review.POLICY,
+                            )
+                            return WorkerResult(
+                                ok=False,
+                                error="Cannot confirm active Ollama review context",
+                                meta={"retryable": False, "context_stop": True},
+                            )
+                        extra["review_window"] = dict(
+                            active=window, required=required, limit=project_window
+                        )
+                    elif (
                         not meter
                         and project_window
                         and refresh
@@ -938,6 +1017,13 @@ class OpenAICompatWorker(Worker):
                             service = None
                             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
                         except (ValueError, RecursionError) as exc:
+                            if medium:
+                                record("transport_error", call=cid, error="Invalid review response")
+                                return WorkerResult(
+                                    ok=False,
+                                    error="Invalid Ollama review response",
+                                    meta={"retryable": False},
+                                )
                             if not meter:
                                 raise
                             if record:
@@ -950,6 +1036,46 @@ class OpenAICompatWorker(Worker):
                         except TimeoutError:
                             turn = "timeout"
                             raise
+                        except Exception as exc:
+                            from ..admission import interrupted
+
+                            if not medium or interrupted(exc):
+                                raise
+                            if isinstance(exc, urllib.error.HTTPError):
+                                exc.close()
+                            record(
+                                "transport_error", call=cid, error="Local review transport failed"
+                            )
+                            return WorkerResult(
+                                ok=False,
+                                error="Local review transport failed",
+                                meta={"retryable": False},
+                            )
+                        if medium:
+                            try:
+                                data = ollama_review.sanitized(data, project_window)
+                            except (
+                                AttributeError,
+                                TypeError,
+                                ValueError,
+                                KeyError,
+                                IndexError,
+                                RecursionError,
+                            ):
+                                record(
+                                    "malformed",
+                                    call=cid,
+                                    review_error=True,
+                                    usage=ollama_review.safe_counts(data),
+                                    identity="match"
+                                    if isinstance(data, dict) and data.get("model") == self.model
+                                    else "unknown",
+                                )
+                                return WorkerResult(
+                                    ok=False,
+                                    error="Invalid medium review. Check model identity, reasoning signal, completion and usage.",
+                                    meta={"retryable": False},
+                                )
                         if meter:
                             try:
                                 project_tokens.validate(
@@ -1009,7 +1135,7 @@ class OpenAICompatWorker(Worker):
                     record("transport_error", call=cid, error="TimeoutError")
                 return WorkerResult(
                     ok=False,
-                    error=f"TimeoutError: {exc}",
+                    error="Local review timed out" if medium else f"TimeoutError: {exc}",
                     meta={"retryable": False, "local_timeout": not self.provider},
                 )
             except urllib.error.HTTPError as exc:
@@ -1188,8 +1314,9 @@ class OpenAICompatWorker(Worker):
                     if meter
                     else _visible(data.get("usage")),
                     separate_reasoning=bool(
-                        inline or msg.get("reasoning_content") or msg.get("reasoning")
+                        medium or inline or msg.get("reasoning_content") or msg.get("reasoning")
                     ),
+                    **({"review_policy": ollama_review.POLICY} if medium else {}),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
                     **(
@@ -1396,6 +1523,15 @@ class OpenAICompatWorker(Worker):
                         )
                     else:
                         answer = exchange(content)
+                        if medium:
+                            # An unsuccessful read cannot support a grouped review receipt.
+                            page = json.loads(answer)
+                            if "error" in page or page.get("unsupported"):
+                                return WorkerResult(
+                                    ok=False,
+                                    error="Local review could not read the requested evidence",
+                                    meta={"retryable": False},
+                                )
                     if pool:
                         request.meta["lookup_round"] = True
                     reply = (

@@ -1708,15 +1708,21 @@ class Store:
     def set_reasoning(self, wid, level):
         from .resources import endpoint
         from .workers.openai_compat import local_qwen_gguf, REASONING
+        from . import ollama_review
 
         with self.atomic():
             worker = self.get_worker(wid)
-            if (
+            ollama = worker and ollama_review.eligible(worker)
+            if ollama and level not in ("auto", "none", "medium"):
+                raise ValueError("Use auto, none or medium for local Ollama file review")
+            if not ollama and (
                 not worker
                 or worker["kind"] != "openai"
                 or not local_qwen_gguf(endpoint(worker), worker["model"], worker["provider"])
             ):
-                raise ValueError("Reasoning levels require a local Qwen4 GGUF worker")
+                raise ValueError(
+                    "Reasoning levels require a local Qwen4 GGUF worker or the supported zero-cost Ollama file reviewer without credentials"
+                )
             if isinstance(level, str) and re.fullmatch(r"[0-9]{1,10}", level):
                 level = int(level)
             if type(level) is int and 0 <= level <= 2**31 - 1:

@@ -297,7 +297,14 @@ def workload(
     for index in range(parts):
         label = f"part-{index}"
         steps.append(Step(label, profile["solve"], prior))
-        steps.append(Step(label + "-check", profile["verify"], (label,), continuation=True))
+        steps.append(
+            Step(
+                label + "-check",
+                profile.get("child_verify", profile["verify"]),
+                (label,),
+                continuation=True,
+            )
+        )
     ready = tuple(f"part-{i}-check" for i in range(parts)) or prior
     owner = profile["write" if write else "solve"]
     steps.append(Step("owner", owner, ready))

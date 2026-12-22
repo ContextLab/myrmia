@@ -227,6 +227,35 @@ except PromptError as error:
 
 ## How the budget works
 
+### Local Ollama file reviews
+
+An experimental setting is available for `qwen4:35b-a3b-dflash2-nvfp4` on local Ollama at `http://127.0.0.1:11434/v1`. Use a zero-cost worker without credentials. Select the setting before submitting the project and leave it unchanged until the run ends.
+
+```python
+worker = client.add_worker(
+    "qwen4:35b-a3b-dflash2-nvfp4",
+    endpoint="http://127.0.0.1:11434/v1",
+    reasoning="medium",
+)
+run = client.submit_prompt(
+    "Write inventory.csv and summary.md from the attached stock list.",
+    project="stock",
+    worker=worker,
+    sole_model=True,
+)
+run.wait(only=True)
+print(run.result_manifest())
+print(client.usage(run.id))
+```
+
+On this worker, `auto` and `none` leave reasoning off. Switch back with `client.configure_worker(worker, reasoning="auto")`. Medium applies only when verifying the [grouped file output](python.md#request-several-files), including a single nested path. The planner, writers, child checks and ordinary answers keep their usual settings. Requesting the sole model also bypasses the optional planner classifier.
+
+For each grouped check and follow-up read, Myrmia keeps the ordinary response target and requests a combined ceiling of 4,096 tokens with medium effort. Ollama decides how much to spend on reasoning. The assignment keeps its original clock and call allowance. An unconfirmed or insufficient active context stops the check before that send. During a medium check the reviewer can read the project and scratch notes. It cannot post notes or change files. A missing reasoning signal, incomplete reply or unresolved read can leave correct candidates unpublished.
+
+In `run.submission_trace()`, look for `review_window` and `generation` on the send and `separate_reasoning` on the receipt. Generated usage includes reasoning once. A missing separate count stays unknown. Compare `medium:verify` with `plain:verify` only within the same worker configuration. A timing estimate needs multiple observations. The setting can take longer and cannot establish correctness on its own.
+
+### Loopback GGUF controls
+
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.
 
 | Setting | Requested thinking tokens per call |

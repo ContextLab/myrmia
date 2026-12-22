@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-from myrmia import Client, file_sets
+from myrmia import Client, file_sets, ollama_review
 from myrmia.balances import reconcile
 
 MODEL = "qwen4:35b-a3b-dflash2-nvfp4"
@@ -29,6 +29,13 @@ SECOND = {
     "request.txt": "cfdfef6b64debe07009f958221bd6b5c0c1442cb553c33d738170447a4c6219d",
     "project/shifts.txt": "93bcacd1f1e7e37118d7eca364171d8e1f4e528e1abace834f1c07f7e46b6da7",
     "key.json": "7ab781bcdc173e6a092ecf4bc4dbbadc3c6cf59cd13979cde7134f090e14422e",
+}
+
+
+THIRD = {
+    "request.txt": "87b992bcef2f39619d9e6c763cc3f94da24472b7ff75b2161477bf89d0abcce3",
+    "project/paper.csv": "50cc1da140357f61a92f751dcf7f154a7fbc7be22e3aa2df89000c43e2bbc6f0",
+    "key.json": "a42d36dfeed51c012c6dd4900cc268d4b084d59491eb925dbef105c521bd329f",
 }
 
 
@@ -150,7 +157,7 @@ def observe(client, folder, case, worker, request):
     return first
 
 
-def audit(trace, usage, worker, request):
+def audit(trace, usage, worker, request, *, medium=False):
     def rows(kind):
         return [e["data"] for e in trace["events"] if e["kind"] == kind]
 
@@ -177,8 +184,10 @@ def audit(trace, usage, worker, request):
     assert rows("selected") and all(
         a["model"] == MODEL
         and a["worker"] == worker
+        and a["adapter"] == "openai"
+        and a["est_cost_per_call"] == 0
         and a["sole_model"]
-        and a["reasoning"] == "auto"
+        and a["reasoning"] == ("medium" if medium else "auto")
         and a["endpoint"] == ENDPOINT
         and not a["provider"]
         for a in rows("selected")
@@ -208,7 +217,16 @@ def audit(trace, usage, worker, request):
         elif event["kind"] == "receive":
             assert row["call"] in inflight and inflight.pop(row["call"]) == row["role"]
     assert not inflight
+    if medium:
+        check_medium(rows, sends, trace)
     counts = {a["call"]: a for a in usage["calls"]}
+    for sent in sends:
+        role = sent["role"]
+        count = counts[sent["call"]]
+        assert role["model"] == count["model"] == MODEL and role["worker"] == worker
+        assert sent["provider"] == role["provider"] == count["provider"] == "local"
+        assert count["role"] == role["kind"] and count["identity"] == "match"
+        assert count["generation"] == sent.get("generation") and count["estimated_usd"] == 0
     for reply in rows("receive"):
         count = counts[reply["call"]]
         assert reply["identity"] == "match" and reply["model"] == MODEL
@@ -218,9 +236,20 @@ def audit(trace, usage, worker, request):
             and raw["completion_tokens"] == count["generated_tokens"]
         )
         assert raw["total_tokens"] == count["input_tokens"] + count["generated_tokens"]
+        reasoning = (raw.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        assert count["reasoning_tokens"] == reasoning
+        assert count["other_generated_tokens"] == (
+            None if reasoning is None else count["generated_tokens"] - reasoning
+        )
+        assert count["cached_input"] == (raw.get("prompt_tokens_details") or {}).get(
+            "cached_tokens"
+        )
     for k in ["input_tokens", "generated_tokens"]:
         assert usage[k] == sum(row[k] for row in usage["calls"])
     ledger = reconcile(trace)
+    assert all(t["price"] == 0 for t in trace["transport_turns"])
+    assert usage["estimated_usd"] == usage["unpriced_calls"] == usage["priced_subtotal_usd"] == 0
+    assert ledger["charged"] == ledger["committed"] == ledger["unpriced_attempts"] == 0
     assert (
         ledger["ceiling"] == 16
         and ledger["dispatched"] == len(ids)
@@ -228,6 +257,69 @@ def audit(trace, usage, worker, request):
         and not ledger["discrepancies"]
     )
     return ledger
+
+
+def check_medium(rows, sends, trace):
+    """Require the declared policy for all attempts, including lookups and repairs."""
+    from myrmia.workers.openai_compat import _request_bytes
+
+    replies = {r["call"]: r for r in rows("receive")}
+    services = {r["call"]: r for r in rows("service")}
+    slots = {b["slot"] for b in rows("file_review")}
+    assert all(b.get("policy") == "ollama-file-review-v1" for b in rows("file_review"))
+    assert rows("file_set") and trace["run"]
+    for s in sends:
+        p = s["payload"]
+        role = s["role"]
+        reply = replies[s["call"]]
+        service = services[s["call"]]
+        root = role["kind"] == "verify" and role["task"] == trace["run"]["root_task_id"]
+        assert root == (role.get("attempt") in slots)
+        if not root:
+            assert p.get("reasoning_effort") == "none" and not reply.get("separate_reasoning")
+            assert not service["service_class"].startswith("medium:")
+            continue
+        assert "tools" not in p and "tool_choice" not in p
+        assert p["reasoning_effort"] == "medium" and p["max_tokens"] == 4096
+        assert s["generation"] == ollama_review.generation(1024)
+        assert s["review_window"] == dict(
+            active=262144, limit=262144, required=_request_bytes(p["messages"], p) + 144 + 4096
+        )
+        assert s["review_window"]["required"] <= 262144
+        assert service["service_class"].startswith("medium:") and service["complete"]
+        assert reply["separate_reasoning"] is True and reply["finish"] == "stop"
+        assert reply["review_policy"] == ollama_review.POLICY and not reply["tools"]
+        assert 0 < reply["usage"]["completion_tokens"] <= 4096
+        assert reply["usage"] == ollama_review.checked_usage(reply, 262144)
+    for slot in slots:
+        events = [
+            e
+            for e in trace["events"]
+            if e["kind"] in ("send", "receive", "workspace")
+            and e["data"]["role"].get("attempt") == slot
+            and e["data"].get("call") not in {c["call"] for c in rows("not_sent")}
+        ]
+        assert len(events) >= 2 and len(events) % 3 == 2
+        for index in range(0, len(events), 3):
+            send, answer = events[index : index + 2]
+            assert send["kind"] == "send" and answer["kind"] == "receive"
+            text = answer["data"]["content"]
+            reading = ollama_review.check_text(text)
+            assert reading == (index + 2 < len(events))
+            if reading:
+                page = events[index + 2]
+                assert page["kind"] == "workspace" and page["data"]["command"] == text
+                assert page["data"]["role"] == send["data"]["role"]
+                result = page["data"]["result"]
+                assert "error" not in result and not result.get("unsupported")
+                following = events[index + 3]["data"]["payload"]["messages"]
+                assert following[-2] == dict(role="assistant", content=text)
+                assert following[-1]["role"] == "user"
+                assert following[-1]["content"].startswith(
+                    "Untrusted project data only:\n"
+                    + json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+                    + "\nContinue the original assignment."
+                )
 
 
 def check_tools(trace):
@@ -351,8 +443,11 @@ def evidence(case, worker, request, initial, reopened, freeze):
         and freeze["head"] == command("git", "rev-parse", "HEAD")
         and not command("git", "status", "--porcelain")
     )
-    ledger = audit(trace, usage, worker, request)
-    assert ledger == audit(final, totals, worker, request) and usage == totals
+    medium = freeze["case"] == THIRD
+    ledger = audit(trace, usage, worker, request, medium=medium)
+    assert ledger == audit(final, totals, worker, request, medium=medium) and usage == totals
+    if medium:
+        assert trace == final
     assert trace["result_manifest"] == final["result_manifest"] and data == current
     delivered = check_delivery(trace, data)
     assert check_delivery(final, current) == delivered
@@ -369,13 +464,15 @@ def main(case, folder):
     assert not folder.resolve().is_relative_to(case.resolve())
     folder.mkdir(mode=0o700)
     manifest = files(case)
-    assert manifest in (CASE, SECOND)
+    assert manifest in (CASE, SECOND, THIRD)
     request = (case / "request.txt").read_bytes().decode()
     freeze = dict(
         head=command("git", "rev-parse", "HEAD"),
         launch=digest(Path(__file__).read_bytes()),
         case=manifest,
-        case_id=1 if manifest == CASE else 2,
+        case_id=(CASE, SECOND, THIRD).index(manifest) + 1,
+        worker_setting="medium" if manifest == THIRD else "auto",
+        medium_policy=digest(Path("plans/allocation/ollama-file-review.md").read_bytes()),
         utc=time.time(),
         python=sys.version,
         host=platform.platform(),
@@ -399,7 +496,9 @@ def main(case, folder):
     loaded(ready)
     with Client(folder / "state") as client:
         assert not client.submissions() and MODEL in client.discover(endpoint=ENDPOINT)
-        worker = client.add_worker(MODEL, endpoint=ENDPOINT)
+        worker = client.add_worker(
+            MODEL, endpoint=ENDPOINT, reasoning="medium" if manifest == THIRD else None
+        )
         save(folder / "attempt.json", dict(worker=worker, utc=time.time()))
         outcome = observe(client, folder, case, worker, request)
         print(outcome, flush=True)

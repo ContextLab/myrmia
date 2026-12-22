@@ -876,7 +876,7 @@ class Client:
         tier: int | None = None,
         reasoning: str | int | None = None,
     ) -> None:
-        """Change enabled status, tier (1 to 99) or local Qwen4 GGUF submission reasoning."""
+        """Change enabled status, tier (1 to 99) or supported local Qwen4 reasoning settings."""
         if enabled is not None and type(enabled) is not bool:
             raise TypeError("enabled must be boolean")
         with self._store.atomic():

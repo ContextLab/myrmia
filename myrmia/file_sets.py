@@ -199,6 +199,10 @@ def review_grammar(session, slot):
 def review_verdict(store, task, slot, text):
     data = review_files(store, task, slot)
     session, _ = contract(store, task)
+    from . import ollama_review
+
+    if ollama_review.policy(session):
+        ollama_review.validate_receipt(session, task, slot, text, data)
     return verdict(data, text, grammar=review_grammar(session, slot))
 
 
@@ -221,13 +225,22 @@ def review_files(store, task, slot, *, bind=False):
         inputs=[(f["path"], f["sha256"]) for f in session.originals],
         manifest=record["manifest"],
     )
+    from . import ollama_review
+
+    policy = ollama_review.policy(session)
+    settings = {"policy": policy} if policy else {}
+    claim.update(settings)
     signature = hashlib.sha256(json.dumps(claim, sort_keys=True).encode()).hexdigest()
     prior = [
         e["data"]["signature"] for e in session.events("file_review") if e["data"]["slot"] == slot
     ]
     if bind and not prior:
-        session.event("file_review", slot=slot, signature=signature, grammar=GRAMMAR)
-    elif prior != [signature]:
+        session.event("file_review", slot=slot, signature=signature, grammar=GRAMMAR, **settings)
+    elif prior != [signature] or any(
+        e["data"].get("policy") != policy
+        for e in session.events("file_review")
+        if e["data"]["slot"] == slot
+    ):
         raise ValueError("Reviewed file set or original request changed")
     review_grammar(session, slot)
     return data

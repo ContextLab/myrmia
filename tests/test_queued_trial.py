@@ -18,7 +18,11 @@ class Observation(unittest.TestCase):
     def test_earlier_grammar(self):
         self.capture(True)
 
-    def capture(self, repair):
+    def test_medium(self):
+        self.capture(False, medium=True)
+        self.capture(True, medium=True)
+
+    def capture(self, repair, medium=False):
         with TemporaryDirectory() as name:
             root = Path(name).resolve()
             case = root / "inputs"
@@ -53,35 +57,103 @@ class Observation(unittest.TestCase):
                 )
                 for r in traffic
             ]
+            if medium:
+                for row in responses[3::3]:
+                    row["choices"][0]["message"].update(role="assistant", reasoning="private")
+                for index in reversed(range(3, len(responses), 3)):
+                    responses.insert(
+                        index,
+                        dict(
+                            responses[index],
+                            choices=[
+                                dict(
+                                    message=dict(
+                                        role="assistant",
+                                        content='MYRMIA {"read":0}',
+                                        reasoning="private",
+                                    ),
+                                    finish_reason="stop",
+                                )
+                            ],
+                        ),
+                    )
+                    calls += 1
             metadata = dict(models=[dict(name=trial.MODEL, context_length=262144)])
             with (
-                patch.object(trial, "SECOND" if repair else "CASE", trial.files(case)),
+                patch.object(
+                    trial,
+                    "THIRD" if medium else ("SECOND" if repair else "CASE"),
+                    trial.files(case),
+                ),
                 patch("myrmia.documents._get_json", return_value=metadata),
+                patch("myrmia.workers.openai_compat._get_json", return_value=metadata),
                 patch("myrmia.workers.openai_compat._post_json", side_effect=responses) as send,
             ):
                 with trial.Client(root / "state") as client:
-                    worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT)
+                    worker = client.add_worker(
+                        trial.MODEL, endpoint=trial.ENDPOINT, reasoning="medium" if medium else None
+                    )
                     first = trial.observe(client, root, case, worker, request)
                     before = trial.snapshot(
-                        client, root, "before", trial.SECOND if repair else None
+                        client,
+                        root,
+                        "before",
+                        trial.THIRD if medium else (trial.SECOND if repair else None),
                     )
                 with trial.Client(root / "state") as client:
-                    after = trial.snapshot(client, root, "after", trial.SECOND if repair else None)
+                    after = trial.snapshot(
+                        client,
+                        root,
+                        "after",
+                        trial.THIRD if medium else (trial.SECOND if repair else None),
+                    )
                 self.assertEqual(send.call_count, calls)
                 self.assertEqual(first["status"], "completed")
                 self.assertEqual(before[2], after[2])
+                if medium:
+                    with patch.object(trial, "command", side_effect=["revision", ""]):
+                        checks = trial.evidence(
+                            case,
+                            worker,
+                            request,
+                            before,
+                            after,
+                            dict(case=trial.THIRD, head="revision"),
+                        )
+                    self.assertTrue(checks["delivery"])
+                    with (
+                        patch.dict(
+                            before[0],
+                            events=[e for e in before[0]["events"] if e["kind"] != "workspace"],
+                        ),
+                        self.assertRaises(AssertionError),
+                    ):
+                        trial.audit(before[0], before[1], worker, request, medium=True)
                 for trace, usage, data in (before, after):
                     self.assertEqual(trace["run_id"], first["id"])
                     self.assertTrue(trial.check_delivery(trace, data))
                     self.assertEqual(
-                        trial.audit(trace, usage, worker, request)["dispatched"], calls
+                        trial.audit(trace, usage, worker, request, medium=medium)["dispatched"],
+                        calls,
                     )
+                    if medium:
+                        reviews = [
+                            e["data"]
+                            for e in trace["events"]
+                            if e["kind"] == "receive" and e["data"]["role"]["kind"] == "verify"
+                        ]
+                        for row in reviews:
+                            with (
+                                patch.dict(row, separate_reasoning=False),
+                                self.assertRaises(AssertionError),
+                            ):
+                                trial.audit(trace, usage, worker, request, medium=True)
                     bindings = [e["data"] for e in trace["events"] if e["kind"] == "file_review"]
                     self.assertEqual(len(bindings), 2 if repair else 1)
                     with patch.dict(bindings[0]):
                         bindings[0].pop("grammar")
                         with self.assertRaises((AssertionError, KeyError)):
-                            trial.audit(trace, usage, worker, request)
+                            trial.audit(trace, usage, worker, request, medium=medium)
                     with (
                         patch.dict(
                             trace, events=[e for e in trace["events"] if e["kind"] != "file_set"]
@@ -97,10 +169,10 @@ class Observation(unittest.TestCase):
                         trial.check_delivery(trace, data)
                     selected = next(e["data"] for e in trace["events"] if e["kind"] == "selected")
                     with (
-                        patch.dict(selected, reasoning="medium"),
+                        patch.dict(selected, reasoning="auto" if medium else "medium"),
                         self.assertRaises(AssertionError),
                     ):
-                        trial.audit(trace, usage, worker, request)
+                        trial.audit(trace, usage, worker, request, medium=medium)
 
                 write = next(e["data"] for e in trace["events"] if e["kind"] == "tool_result")
                 for key, value in (("call", "missing"), ("tool_call_id", "missing")):
@@ -113,7 +185,7 @@ class Observation(unittest.TestCase):
                     patch.dict(receipts[-1], call=a),
                     self.assertRaises(AssertionError),
                 ):
-                    trial.audit(trace, usage, worker, request)
+                    trial.audit(trace, usage, worker, request, medium=medium)
                 with (
                     patch.dict(receipts[0], tools=[tool("read", "source.txt")]),
                     self.assertRaisesRegex(ValueError, "execution receipts"),
@@ -124,7 +196,7 @@ class Observation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     trial.check_delivery(trace, data)
                 with self.assertRaises(AssertionError):
-                    trial.audit(trace, usage, worker, request.rstrip())
+                    trial.audit(trace, usage, worker, request.rstrip(), medium=medium)
                 self.assertEqual(json.loads((root / "first.json").read_text()), first)
 
     def test_stop_before_run(self):

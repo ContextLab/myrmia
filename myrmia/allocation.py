@@ -1016,9 +1016,22 @@ def samples(store, key, *, bounds=None):
     return supported
 
 
-def timing(session, worker, role, seconds, complete, call=None, *, turn=None, booked=None):
+def timing(
+    session,
+    worker,
+    role,
+    seconds,
+    complete,
+    call=None,
+    *,
+    turn=None,
+    booked=None,
+    medium_review=False,
+):
     slots = session.store.service_slots
     role = "solve" if role == "integrate" else role
+    if role in ("medium:verify", "plain:verify"):
+        role = "verify"
     operation = booked or role.partition(":")[0]
     if turn == "incomplete":
         # A failed startup, malformed response or filter tells us nothing
@@ -1030,6 +1043,11 @@ def timing(session, worker, role, seconds, complete, call=None, *, turn=None, bo
         role = "cached:" + turn.removeprefix("cached_")
     elif turn == "cached":
         role = "cached:" + role
+    from . import ollama_review
+
+    if ollama_review.enabled(worker) and (medium_review or operation == "verify"):
+        # A grouped job can include both ordinary child and medium root checks.
+        role = ("medium:" if medium_review else "plain:") + role
     key = identity(worker, slots, session)
     with session.store.atomic():
         session.store._conn.execute(
@@ -1076,9 +1094,28 @@ def _owner_roles(write):
     return ["write", "ack"] if write else ["solve"]
 
 
-def _forecast_graph(store, rid, history, sizes=None, *, carrying=None):
+def _checks(worker, session):
+    from . import ollama_review
+
+    if not ollama_review.enabled(worker):
+        return "verify", "verify"
+    root = "medium:verify" if session.events("file_set") else "plain:verify"
+    return root, "plain:verify"
+
+
+def _forecast_graph(store, rid, history, sizes=None, *, carrying=None, checks=("verify", "verify")):
     services = {}
     graph = store.unfinished(rid, document_services=services, write_roles=_owner_roles(True))
+    if checks[0] != "verify":
+        root = store.get_run(rid)["root_task_id"]
+        actual = {a["id"]: a["task_id"] for a in store.list_attempts(rid)}
+        for key, (op, deps) in graph.items():
+            if op == "verify":
+                owner = actual.get(key, key.partition("/")[0])
+                graph[key] = (
+                    checks[0] if owner == root and not key.endswith("/browser") else checks[1],
+                    deps,
+                )
     if carrying in graph:
         # This send already carries the page. Receipt satisfies the durable check.
         _, prior = graph.pop(carrying)
@@ -1111,7 +1148,10 @@ def _remaining_steps(store, graph, profile, bounds=None):
         if key in active:
             start, end = active[key]
             duration = max(0, min(start + duration, end) - now)
-        continuation = bool(deps) and (op == "verify" or key.endswith(("/discovery", "/write")))
+        continuation = bool(deps) and (
+            op in ("verify", "medium:verify", "plain:verify")
+            or key.endswith(("/discovery", "/write"))
+        )
         steps.append(resources.Step(key, duration, deps, continuation=continuation))
     return steps
 
@@ -1171,9 +1211,19 @@ def commitments(session, worker, *, running=()):
             other = store.get_worker(root["worker_id"]) if root else None
             if not other:
                 continue
+            if selected := prior.events("selected"):
+                original = selected[-1]["data"]
+                other = {
+                    **other,
+                    **{
+                        k: original[k]
+                        for k in ("model", "endpoint", "provider", "reasoning")
+                        if k in original
+                    },
+                }
             bounds = {}
             history = samples(store, identity(other, slots, prior), bounds=bounds)
-            graph = _forecast_graph(store, rid, history)
+            graph = _forecast_graph(store, rid, history, checks=_checks(other, prior))
             if not graph:
                 continue
             active = {}
@@ -1221,7 +1271,7 @@ def can_start(store, task, worker, running):
     slots = store.service_slots
     bounds = {}
     history = samples(store, identity(worker, slots, session), bounds=bounds)
-    graph = _forecast_graph(store, rid, history)
+    graph = _forecast_graph(store, rid, history, checks=_checks(worker, session))
     tid = task["id"]
     pending = [key for key in graph if key.startswith(tid + "/")]
     if not pending:
@@ -1274,15 +1324,16 @@ def decide(
     busy, unknown = commitments(session, worker)
     dependencies = document_time.tree(session, readers)
     options = []
+    owner_check, child_check = _checks(worker, session)
     for n in dict.fromkeys((parts, 0)):
         count = resources.minimum(
             parts=n, readers=readers, exact=exact, browser=browser, write=write
         )
         roles = set(_owner_roles(write))
         if n:
-            roles.add("solve")
-        if not exact or n or browser:
-            roles.add("verify")
+            roles.update(("solve", child_check))
+        if not exact or browser:
+            roles.add(owner_check)
         roles.update(reader_roles)
         row = dict(parts=n, minimum=count, timing="unknown")
         if balance is not None and balance < count:
@@ -1309,6 +1360,10 @@ def decide(
         ):
             for mode in ("expected", "conservative") if measured else ("conservative",):
                 profile = {k: history[k][mode] if k in history else bounds.get(k, 0) for k in roles}
+                if owner_check != "verify":
+                    profile.update(
+                        verify=profile.get(owner_check, 0), child_verify=profile.get(child_check, 0)
+                    )
                 profile["save"] = resources.save_allowance(left)
                 steps = resources.workload(
                     parts=n,
@@ -1323,9 +1378,9 @@ def decide(
                 if document and mode == "conservative":
                     classes = (
                         reader_roles
-                        + ["solve", "verify"] * n
+                        + ["solve", child_check] * n
                         + _owner_roles(write)
-                        + ["verify"] * (int(not exact) + int(browser))
+                        + [owner_check] * (int(not exact) + int(browser))
                     )
                     row["pace"] = document_time.pace(
                         classes, history, bounds, left, resources.first_free(slots, busy)
@@ -1424,10 +1479,11 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False, writ
     history = samples(
         session.store, identity(worker, session.store.service_slots, session), bounds=bounds
     )
+    owner_check, _ = _checks(worker, session)
     roles = (
         _reader_roles(session, readers, history)
         + _owner_roles(write)
-        + ["verify"] * (1 + int(browser))
+        + [owner_check] * (1 + int(browser))
     )
     draft = history.get("plan" if adaptive else "draft", {}).get("conservative")
     if session.document_roles:
@@ -1456,7 +1512,9 @@ def protect_execution(session, worker, readers, browser, *, adaptive=False, writ
             reader_dependencies=dependencies,
             browser=browser,
             write=write,
-            profile=dict(profile, save=resources.save_allowance(remaining)),
+            profile=dict(
+                profile, verify=profile[owner_check], save=resources.save_allowance(remaining)
+            ),
         )
         execution = resources.schedule(steps, session.store.service_slots).finish
     skip = draft is None or execution + draft >= remaining
@@ -1529,6 +1587,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     weights = None
     bounds = {}
     history = samples(store, identity(worker, store.service_slots, session), bounds=bounds)
+    owner_check, child_check = _checks(worker, session)
     if planning:
         if not queued:
             # A board draft can wait for an active producer and review. It
@@ -1539,12 +1598,14 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             reader_roles = _reader_roles(session, session.work["readers"], history)
             future = (
                 reader_roles
-                + ["solve", "verify"] * session.work["parts"]
+                + ["solve", child_check] * session.work["parts"]
                 + _owner_roles(session.work["write"])
-                + ["verify"] * (int(not session.work["exact"]) + int(session.work["browser"]))
+                + [owner_check] * (int(not session.work["exact"]) + int(session.work["browser"]))
             )
         else:
-            future = ["read"] * max(0, session.minimum - 2) + ["solve", "verify"][: session.minimum]
+            future = ["read"] * max(0, session.minimum - 2) + ["solve", owner_check][
+                : session.minimum
+            ]
         balance = None if session.limit is None else session.limit - session.used
     else:
         run = store.get_run(rid)
@@ -1553,7 +1614,9 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
         carrying = None
         if progress:
             carrying = (progress.get("assigned") or run["root_task_id"]) + "/discovery"
-        graph = _forecast_graph(store, rid, history, doc_sizes, carrying=carrying)
+        graph = _forecast_graph(
+            store, rid, history, doc_sizes, carrying=carrying, checks=(owner_check, child_check)
+        )
         future = [op for key, (op, _) in graph.items() if key != role["attempt"]]
         balance = None if run["max_calls"] is None else run["max_calls"] - run["calls_made"]
     count = 1 + len(future)
@@ -1604,6 +1667,10 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
             raise ValueError("Earlier work occupies remaining deadline: forecast_miss")
         if planning and session.work and (store.service_slots > 1 or busy) and all(floors[1:]):
             profile = {k: v["conservative"] for k, v in history.items()}
+            if owner_check != "verify":
+                profile.update(
+                    verify=profile.get(owner_check, 0), child_verify=profile.get(child_check, 0)
+                )
             steps = resources.workload(
                 **session.work,
                 reader_roles=reader_roles,
