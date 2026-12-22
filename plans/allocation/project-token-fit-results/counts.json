@@ -1,0 +1,688 @@
+{
+  "margin": 256,
+  "bos": 1,
+  "output": 512,
+  "window": 4096,
+  "rows": [
+    {
+      "path": "client",
+      "role": "planner",
+      "original_ceiling": 1624,
+      "observed": {
+        "tokens": 604,
+        "headroom": 3235,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 604,
+        "headroom": 3235,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-0",
+      "original_ceiling": 1516,
+      "observed": {
+        "tokens": 663,
+        "headroom": 3176,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 663,
+        "headroom": 3176,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-1",
+      "original_ceiling": 1284,
+      "observed": {
+        "tokens": 711,
+        "headroom": 3128,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 711,
+        "headroom": 3128,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-2",
+      "original_ceiling": 1059,
+      "observed": {
+        "tokens": 751,
+        "headroom": 3088,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 751,
+        "headroom": 3088,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-3",
+      "original_ceiling": 218,
+      "observed": {
+        "tokens": 1096,
+        "headroom": 2743,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1184,
+        "headroom": 2655,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-4",
+      "original_ceiling": 1203,
+      "observed": {
+        "tokens": 731,
+        "headroom": 3108,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1252,
+        "headroom": 2587,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "client",
+      "role": "writer-5",
+      "original_ceiling": 218,
+      "observed": {
+        "tokens": 1097,
+        "headroom": 2742,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1686,
+        "headroom": 2153,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "client",
+      "role": "checker",
+      "original_ceiling": 1024,
+      "observed": {
+        "tokens": 839,
+        "headroom": 3000,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 839,
+        "headroom": 3000,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-0",
+      "original_ceiling": 1756,
+      "observed": {
+        "tokens": 592,
+        "headroom": 3247,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 592,
+        "headroom": 3247,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-1",
+      "original_ceiling": 1579,
+      "observed": {
+        "tokens": 640,
+        "headroom": 3199,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 640,
+        "headroom": 3199,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-2",
+      "original_ceiling": 1409,
+      "observed": {
+        "tokens": 680,
+        "headroom": 3159,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 680,
+        "headroom": 3159,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-3",
+      "original_ceiling": 513,
+      "observed": {
+        "tokens": 1025,
+        "headroom": 2814,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1113,
+        "headroom": 2726,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-4",
+      "original_ceiling": 1498,
+      "observed": {
+        "tokens": 660,
+        "headroom": 3179,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1181,
+        "headroom": 2658,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-full",
+      "role": "writer-5",
+      "original_ceiling": 513,
+      "observed": {
+        "tokens": 1026,
+        "headroom": 2813,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1615,
+        "headroom": 2224,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-0",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 431,
+        "headroom": 3408,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 431,
+        "headroom": 3408,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-1",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 479,
+        "headroom": 3360,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 479,
+        "headroom": 3360,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-2",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 519,
+        "headroom": 3320,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 519,
+        "headroom": 3320,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-3",
+      "original_ceiling": 891,
+      "observed": {
+        "tokens": 952,
+        "headroom": 2887,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 952,
+        "headroom": 2887,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-4",
+      "original_ceiling": 633,
+      "observed": {
+        "tokens": 1020,
+        "headroom": 2819,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1020,
+        "headroom": 2819,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-short",
+      "role": "writer-5",
+      "original_ceiling": 980,
+      "observed": {
+        "tokens": 933,
+        "headroom": 2906,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1454,
+        "headroom": 2385,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "planner",
+      "original_ceiling": 1624,
+      "observed": {
+        "tokens": 604,
+        "headroom": 3235,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 604,
+        "headroom": 3235,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-0",
+      "original_ceiling": 1516,
+      "observed": {
+        "tokens": 663,
+        "headroom": 3176,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 663,
+        "headroom": 3176,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-1",
+      "original_ceiling": 1283,
+      "observed": {
+        "tokens": 712,
+        "headroom": 3127,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 712,
+        "headroom": 3127,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-2",
+      "original_ceiling": 1055,
+      "observed": {
+        "tokens": 755,
+        "headroom": 3084,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 755,
+        "headroom": 3084,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-3",
+      "original_ceiling": 215,
+      "observed": {
+        "tokens": 1099,
+        "headroom": 2740,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1191,
+        "headroom": 2648,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-4",
+      "original_ceiling": 1200,
+      "observed": {
+        "tokens": 734,
+        "headroom": 3105,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1262,
+        "headroom": 2577,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "writer-5",
+      "original_ceiling": 215,
+      "observed": {
+        "tokens": 1100,
+        "headroom": 2739,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1699,
+        "headroom": 2140,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "client-spaced",
+      "role": "checker",
+      "original_ceiling": 1024,
+      "observed": {
+        "tokens": 839,
+        "headroom": 3000,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 839,
+        "headroom": 3000,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-0",
+      "original_ceiling": 1756,
+      "observed": {
+        "tokens": 592,
+        "headroom": 3247,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 592,
+        "headroom": 3247,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-1",
+      "original_ceiling": 1578,
+      "observed": {
+        "tokens": 641,
+        "headroom": 3198,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 641,
+        "headroom": 3198,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-2",
+      "original_ceiling": 1405,
+      "observed": {
+        "tokens": 684,
+        "headroom": 3155,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 684,
+        "headroom": 3155,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-3",
+      "original_ceiling": 510,
+      "observed": {
+        "tokens": 1028,
+        "headroom": 2811,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1120,
+        "headroom": 2719,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-4",
+      "original_ceiling": 1495,
+      "observed": {
+        "tokens": 663,
+        "headroom": 3176,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1191,
+        "headroom": 2648,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-full-spaced",
+      "role": "writer-5",
+      "original_ceiling": 510,
+      "observed": {
+        "tokens": 1029,
+        "headroom": 2810,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 1628,
+        "headroom": 2211,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-0",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 431,
+        "headroom": 3408,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 431,
+        "headroom": 3408,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-1",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 480,
+        "headroom": 3359,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 480,
+        "headroom": 3359,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-2",
+      "original_ceiling": 1800,
+      "observed": {
+        "tokens": 523,
+        "headroom": 3316,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 523,
+        "headroom": 3316,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-3",
+      "original_ceiling": 884,
+      "observed": {
+        "tokens": 959,
+        "headroom": 2880,
+        "fits": true,
+        "correction": false
+      },
+      "cumulative": {
+        "tokens": 959,
+        "headroom": 2880,
+        "fits": true,
+        "correction": false
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-4",
+      "original_ceiling": 623,
+      "observed": {
+        "tokens": 1030,
+        "headroom": 2809,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1030,
+        "headroom": 2809,
+        "fits": true,
+        "correction": true
+      }
+    },
+    {
+      "path": "direct-short-spaced",
+      "role": "writer-5",
+      "original_ceiling": 974,
+      "observed": {
+        "tokens": 939,
+        "headroom": 2900,
+        "fits": true,
+        "correction": true
+      },
+      "cumulative": {
+        "tokens": 1467,
+        "headroom": 2372,
+        "fits": true,
+        "correction": true
+      }
+    }
+  ]
+}

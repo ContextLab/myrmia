@@ -1,0 +1,51 @@
+{
+  "revision": "247cb9756a6209736765f797c99e7a8561a2a1c5",
+  "scripts": {
+    "plans/allocation/paper-access.md": "1e1e6e05ea6e5f198f754b181aad2e750cf9ab585985f2061ccbf27d71fc016e",
+    "benchmarks/spending/paper_transport.py": "69ee6fa371f3d865403a3356d71ebd815ebd0d2e2588caa7206d8e264ff574dd",
+    "benchmarks/spending/probe_transport.py": "295bd4d2bad7ae7fe05eb9afd1f67388ea4a0f2689cc16725556266e84f65970",
+    "tests/test_paper_transport.py": "c8156c5a99bfb1d359810313740cbc656a129124a640bd42ffdf2afc0d2b26ea",
+    "scripted-access-results.json": "f6f38c732ac2c20653dba261831e99186cd358eae4a918a0507772ad73f6e997",
+    "project_fit.py": "04f20e0a3c15df555995fb0748fa973e48e5241061774fdbd505fd58d58fdd6d",
+    "scripted_access.py": "420398929c0a804212643483602145391b475142fdce0345f2cb7bf9f0ebb131",
+    "project-token-fit.md": "4e8f6d50f948fb6c29a3c36fb5d2d7784022542f3c25f7b8c07e4ef2817fab4c"
+  },
+  "observer": "7.2.2",
+  "argv_sha256": "b4d6f01ccbb7f7572da33bf113544d4a441fdd941e893338cfdfaadf157987a4",
+  "server": "8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdbf7b",
+  "model": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+  "options": [
+    "--no-cache-prompt",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18543",
+    "-c",
+    "4096",
+    "-t",
+    "8",
+    "-ngl",
+    "0",
+    "--device",
+    "none",
+    "--no-warmup",
+    "-np",
+    "1",
+    "--no-context-shift"
+  ],
+  "python": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+  "inputs": {
+    "client-observe.json": "8c4eafc98a8da999623f6179c518992e2e479ee568c613ee0d4ecdaaef8ee18b",
+    "client-guard.json": "1dc3ae8d77d811ad282d26e1ec4cbb5c3cb1b8e9ea58ac9e84b7b2fcafafdb5a",
+    "client-spaced-guard.json": "38fe1a0d358d6bf2af13eb59d2521a83281e16a94d745a91c6393a00ee44a5f9",
+    "direct-full-observe.json": "c430ba972825c94e1159f3bb76dafcf0734c6357f7a3a594d2de822223bd2f2b",
+    "direct-full-guard.json": "df43d96aa3b86f4fa00fef9af269e2762e90f4f90103d08821728439b94466f9",
+    "direct-full-spaced-guard.json": "97b8562f6f612d0b80c6fd2d50aedf6d5b5fb7c9a4ca07d31a212cbcf3f04d57",
+    "direct-short-observe.json": "6c36cfd45c4539d49a2eb2023ddd0fd089df5d341d2bbbc60107a826cea112fe",
+    "direct-short-guard.json": "b4734104318a09936ddb4da5f8450ba9b9becc8803f09cf6dbe3f9ffafe4f193",
+    "direct-short-spaced-guard.json": "c74015731cdcced450903e1e48fb7f7bb70dec45e5c57d4dc26206702ed49a5f",
+    "client-spaced.json": "2ee93053e00732bd91388d5b86d116288403a350f0f1b0dbd739fc04976f8c37",
+    "direct-full-spaced.json": "425ca01bb3dc1f649c6ae94233341add7389d9245ffaf6ad6d700c19039354d0",
+    "direct-short-spaced.json": "a78a3bf03b74d70638ad532923203697f2c7f296912c5aac04f609ed08c01dcb"
+  }
+}
