@@ -1,0 +1,1762 @@
+{
+  "freeze": "8529a3429f5beff7341e3dc9e820b1f15bb5b97d95069d1a8af81066f8de91d8",
+  "groups": {
+    "development": {
+      "rows": [
+        {
+          "expected": [
+            "recap.md",
+            "actions.csv"
+          ],
+          "current": [
+            "recap.md"
+          ],
+          "candidate": [
+            "recap.md",
+            "actions.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 1946542,
+            "candidate": 2329000
+          }
+        },
+        {
+          "expected": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "current": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "candidate": [
+            "Welcome Script.txt",
+            "Opening Checklist.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 190792,
+            "candidate": 217958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 62375,
+            "candidate": 84417
+          }
+        },
+        {
+          "expected": [
+            "staff/phone-tree.txt"
+          ],
+          "current": [
+            "staff/phone-tree.txt"
+          ],
+          "candidate": [
+            "staff/phone-tree.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 65750,
+            "candidate": 82916
+          }
+        },
+        {
+          "expected": [
+            "catalog/current.csv",
+            "catalog/retired.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "catalog/current.csv",
+            "catalog/retired.csv"
+          ],
+          "nanoseconds": {
+            "current": 97125,
+            "candidate": 125208
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 92250,
+            "candidate": 109833
+          }
+        },
+        {
+          "expected": [
+            "reminder.txt",
+            "crew.md"
+          ],
+          "current": [
+            "crew.md"
+          ],
+          "candidate": [
+            "crew.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "reminder.txt"
+          ],
+          "nanoseconds": {
+            "current": 93291,
+            "candidate": 117416
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 52083,
+            "candidate": 68500
+          }
+        },
+        {
+          "expected": [
+            "training/faq.md",
+            "training/open.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "training/faq.md",
+            "training/open.txt"
+          ],
+          "nanoseconds": {
+            "current": 77917,
+            "candidate": 102542
+          }
+        },
+        {
+          "expected": [
+            "Getting Around.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Getting Around.md"
+          ],
+          "nanoseconds": {
+            "current": 74333,
+            "candidate": 91083
+          }
+        },
+        {
+          "expected": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "current": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "candidate": [
+            "counts.csv",
+            "shortages.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 119959,
+            "candidate": 147083
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 61333,
+            "candidate": 75209
+          }
+        },
+        {
+          "expected": [
+            "am.csv",
+            "pm.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "am.csv",
+            "pm.csv"
+          ],
+          "nanoseconds": {
+            "current": 60917,
+            "candidate": 124000
+          }
+        },
+        {
+          "expected": [
+            "brief.md",
+            "talking-points.txt"
+          ],
+          "current": [
+            "brief.md"
+          ],
+          "candidate": [
+            "brief.md",
+            "talking-points.txt"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 151792,
+            "candidate": 361583
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 55667,
+            "candidate": 81000
+          }
+        },
+        {
+          "expected": [
+            "clean.csv"
+          ],
+          "current": [
+            "clean.csv"
+          ],
+          "candidate": [
+            "clean.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 67042,
+            "candidate": 88625
+          }
+        },
+        {
+          "expected": [
+            "Demo Notes.md",
+            "Feature Requests.csv"
+          ],
+          "current": [
+            "Demo Notes.md"
+          ],
+          "candidate": [
+            "Demo Notes.md",
+            "Feature Requests.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 351500,
+            "candidate": 424416
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 43375,
+            "candidate": 60208
+          }
+        },
+        {
+          "expected": [
+            "analysis/change.csv",
+            "analysis/highlights.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "analysis/change.csv",
+            "analysis/highlights.md"
+          ],
+          "nanoseconds": {
+            "current": 76792,
+            "candidate": 98833
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 60250,
+            "candidate": 110833
+          }
+        },
+        {
+          "expected": [
+            "packing.txt",
+            "itinerary.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "itinerary.md",
+            "packing.txt"
+          ],
+          "nanoseconds": {
+            "current": 68791,
+            "candidate": 146833
+          }
+        },
+        {
+          "expected": [
+            "handoff.md"
+          ],
+          "current": [],
+          "candidate": [
+            "handoff.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 61041,
+            "candidate": 138083
+          }
+        },
+        {
+          "expected": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "current": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "candidate": [
+            "listings/calendar.txt",
+            "listings/web.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 94791,
+            "candidate": 126458
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 40792,
+            "candidate": 61417
+          }
+        },
+        {
+          "expected": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "current": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "candidate": [
+            "mentors.md",
+            "mentees.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 120209,
+            "candidate": 157500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 55542,
+            "candidate": 75750
+          }
+        },
+        {
+          "expected": [
+            "Board Packet/Overview.md",
+            "Board Packet/Motions.csv"
+          ],
+          "current": [
+            "Board Packet/Overview.md"
+          ],
+          "candidate": [
+            "Board Packet/Overview.md",
+            "Board Packet/Motions.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 75625,
+            "candidate": 140833
+          }
+        },
+        {
+          "expected": [
+            "repairs/completed.csv"
+          ],
+          "current": [],
+          "candidate": [
+            "repairs/completed.csv"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 63291,
+            "candidate": 120250
+          }
+        },
+        {
+          "expected": [
+            "results.csv",
+            "winner.txt"
+          ],
+          "current": [
+            "results.csv"
+          ],
+          "candidate": [
+            "results.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "winner.txt"
+          ],
+          "nanoseconds": {
+            "current": 85584,
+            "candidate": 116958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 43000,
+            "candidate": 56709
+          }
+        },
+        {
+          "expected": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "current": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "candidate": [
+            "missing.csv",
+            "extra.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 436125,
+            "candidate": 417625
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 61750,
+            "candidate": 64000
+          }
+        },
+        {
+          "expected": [
+            "teachers.txt"
+          ],
+          "current": [],
+          "candidate": [
+            "teachers.txt"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 78500,
+            "candidate": 117334
+          }
+        },
+        {
+          "expected": [
+            "kitchen/prep.md",
+            "kitchen/shopping.csv"
+          ],
+          "current": [
+            "kitchen/shopping.csv"
+          ],
+          "candidate": [
+            "kitchen/prep.md",
+            "kitchen/shopping.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 136208,
+            "candidate": 178917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 56833,
+            "candidate": 66459
+          }
+        },
+        {
+          "expected": [
+            "quotes.txt",
+            "show-notes.md"
+          ],
+          "current": [
+            "show-notes.md"
+          ],
+          "candidate": [
+            "quotes.txt",
+            "show-notes.md"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 98042,
+            "candidate": 145542
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 19,
+          "outcomes": {
+            "partial": 8,
+            "exact": 19,
+            "missed": 9
+          },
+          "missing": 22,
+          "extras": 0,
+          "nanoseconds": 5377209
+        },
+        "candidate": {
+          "exact": 28,
+          "outcomes": {
+            "exact": 28,
+            "missed": 6,
+            "partial": 2
+          },
+          "missing": 13,
+          "extras": 0,
+          "nanoseconds": 7031331
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 9,
+        "losses": 0,
+        "points": [
+          25.0,
+          11.11,
+          38.89
+        ]
+      }
+    },
+    "replays": {
+      "rows": [
+        {
+          "expected": [
+            "order.csv",
+            "handoff.md"
+          ],
+          "current": [
+            "order.csv",
+            "handoff.md"
+          ],
+          "candidate": [
+            "order.csv",
+            "handoff.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 536333,
+            "candidate": 607750
+          }
+        },
+        {
+          "expected": [
+            "pull.txt",
+            "closet.txt"
+          ],
+          "current": [],
+          "candidate": [
+            "pull.txt",
+            "closet.txt"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 387167,
+            "candidate": 534459
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 1,
+          "outcomes": {
+            "exact": 1,
+            "missed": 1
+          },
+          "missing": 2,
+          "extras": 0,
+          "nanoseconds": 923500
+        },
+        "candidate": {
+          "exact": 2,
+          "outcomes": {
+            "exact": 2
+          },
+          "missing": 0,
+          "extras": 0,
+          "nanoseconds": 1142209
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 1,
+        "losses": 0,
+        "points": [
+          50.0,
+          0.0,
+          100.0
+        ]
+      }
+    },
+    "controls": {
+      "rows": [
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 154208,
+            "candidate": 170041
+          }
+        },
+        {
+          "expected": [
+            "current.csv"
+          ],
+          "current": [
+            "current.csv"
+          ],
+          "candidate": [
+            "current.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 48333,
+            "candidate": 65834
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 35542,
+            "candidate": 50417
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 48958,
+            "candidate": 62500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 17417,
+            "candidate": 25459
+          }
+        },
+        {
+          "expected": [
+            "update.md"
+          ],
+          "current": [],
+          "candidate": [
+            "update.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 44375,
+            "candidate": 87625
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 40958,
+            "candidate": 55333
+          }
+        },
+        {
+          "expected": [
+            "guide.md"
+          ],
+          "current": [],
+          "candidate": [
+            "guide.md"
+          ],
+          "scores": {
+            "current": "missed",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 53875,
+            "candidate": 76916
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 58458,
+            "candidate": 72834
+          }
+        },
+        {
+          "expected": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "current": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "candidate": [
+            "agenda.md",
+            "signup.csv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 48333,
+            "candidate": 68250
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 8,
+          "outcomes": {
+            "exact": 8,
+            "missed": 2
+          },
+          "missing": 2,
+          "extras": 0,
+          "nanoseconds": 550457
+        },
+        "candidate": {
+          "exact": 10,
+          "outcomes": {
+            "exact": 10
+          },
+          "missing": 0,
+          "extras": 0,
+          "nanoseconds": 735209
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 2,
+        "losses": 0,
+        "points": [
+          20.0,
+          0.0,
+          50.0
+        ]
+      }
+    },
+    "fresh": {
+      "rows": [
+        {
+          "expected": [
+            "shifts.csv",
+            "gaps.md"
+          ],
+          "current": [
+            "shifts.csv"
+          ],
+          "candidate": [
+            "shifts.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "gaps.md"
+          ],
+          "nanoseconds": {
+            "current": 81167,
+            "candidate": 99958
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 71959,
+            "candidate": 92542
+          }
+        },
+        {
+          "expected": [
+            "Saturday shopping.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "Saturday shopping.txt"
+          ],
+          "nanoseconds": {
+            "current": 79416,
+            "candidate": 95041
+          }
+        },
+        {
+          "expected": [
+            "reports/april.tsv"
+          ],
+          "current": [
+            "reports/april.tsv"
+          ],
+          "candidate": [
+            "reports/april.tsv"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 77458,
+            "candidate": 101125
+          }
+        },
+        {
+          "expected": [
+            "welcome.md",
+            "dates.csv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "dates.csv",
+            "welcome.md"
+          ],
+          "nanoseconds": {
+            "current": 98667,
+            "candidate": 119917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 63750,
+            "candidate": 85167
+          }
+        },
+        {
+          "expected": [
+            "reply.txt"
+          ],
+          "current": [
+            "reply.txt"
+          ],
+          "candidate": [
+            "reply.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 72750,
+            "candidate": 90125
+          }
+        },
+        {
+          "expected": [
+            "results.json",
+            "winner.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "results.json",
+            "winner.txt"
+          ],
+          "nanoseconds": {
+            "current": 82625,
+            "candidate": 103000
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 76625,
+            "candidate": 100916
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 79000,
+            "candidate": 100209
+          }
+        },
+        {
+          "expected": [
+            "tour/stops.csv",
+            "tour/script.md"
+          ],
+          "current": [
+            "tour/stops.csv"
+          ],
+          "candidate": [
+            "tour/stops.csv"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "tour/script.md"
+          ],
+          "nanoseconds": {
+            "current": 107958,
+            "candidate": 137750
+          }
+        },
+        {
+          "expected": [
+            "packing.md"
+          ],
+          "current": [
+            "packing.md"
+          ],
+          "candidate": [
+            "packing.md"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 79000,
+            "candidate": 98250
+          }
+        },
+        {
+          "expected": [
+            "onboarding/first-day.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "onboarding/first-day.md"
+          ],
+          "nanoseconds": {
+            "current": 78125,
+            "candidate": 95375
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 68750,
+            "candidate": 84958
+          }
+        },
+        {
+          "expected": [
+            "sweets.md",
+            "savory.md"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "savory.md",
+            "sweets.md"
+          ],
+          "nanoseconds": {
+            "current": 88958,
+            "candidate": 110917
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 76125,
+            "candidate": 98333
+          }
+        },
+        {
+          "expected": [
+            "restock.tsv"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "restock.tsv"
+          ],
+          "nanoseconds": {
+            "current": 81292,
+            "candidate": 98542
+          }
+        },
+        {
+          "expected": [
+            "email.md",
+            "sms.txt"
+          ],
+          "current": [
+            "email.md",
+            "sms.txt"
+          ],
+          "candidate": [
+            "email.md",
+            "sms.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 132292,
+            "candidate": 161167
+          }
+        },
+        {
+          "expected": [
+            "awards.csv",
+            "Race day/names.txt"
+          ],
+          "current": [
+            "Race day/names.txt"
+          ],
+          "candidate": [
+            "Race day/names.txt"
+          ],
+          "scores": {
+            "current": "partial",
+            "candidate": "partial"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "awards.csv"
+          ],
+          "nanoseconds": {
+            "current": 107625,
+            "candidate": 137500
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 83125,
+            "candidate": 106084
+          }
+        },
+        {
+          "expected": [
+            "contacts.json"
+          ],
+          "current": [
+            "contacts.json"
+          ],
+          "candidate": [
+            "contacts.json"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 117375,
+            "candidate": 139709
+          }
+        },
+        {
+          "expected": [],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 46959,
+            "candidate": 62834
+          }
+        },
+        {
+          "expected": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "current": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "candidate": [
+            "decisions.md",
+            "open-questions.txt"
+          ],
+          "scores": {
+            "current": "exact",
+            "candidate": "exact"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [],
+          "nanoseconds": {
+            "current": 118542,
+            "candidate": 144416
+          }
+        },
+        {
+          "expected": [
+            "friday.txt"
+          ],
+          "current": [],
+          "candidate": [],
+          "scores": {
+            "current": "missed",
+            "candidate": "missed"
+          },
+          "lost": [],
+          "lost_match": false,
+          "extras": [],
+          "added_wrong": [],
+          "missing": [
+            "friday.txt"
+          ],
+          "nanoseconds": {
+            "current": 89209,
+            "candidate": 102292
+          }
+        }
+      ],
+      "methods": {
+        "current": {
+          "exact": 14,
+          "outcomes": {
+            "partial": 3,
+            "exact": 14,
+            "missed": 7
+          },
+          "missing": 13,
+          "extras": 0,
+          "nanoseconds": 2058752
+        },
+        "candidate": {
+          "exact": 14,
+          "outcomes": {
+            "partial": 3,
+            "exact": 14,
+            "missed": 7
+          },
+          "missing": 13,
+          "extras": 0,
+          "nanoseconds": 2566127
+        }
+      },
+      "preserved": true,
+      "empty_ok": true,
+      "paired": {
+        "wins": 0,
+        "losses": 0,
+        "points": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "passed": false
+}

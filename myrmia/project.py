@@ -602,15 +602,12 @@ def command(session, role, obj, selected):
         from .submission import Submission
 
         note = valid_note(obj["note"])
-        if isinstance(session, Submission) and session.events("requested_files"):
+        if isinstance(session, Submission) and session.events("file_set"):
             from . import allocation
 
             names = allocation.targets(session)
             try:
-                if session.events("file_set"):
-                    allocation.check_group_fields(names, note)
-                else:
-                    allocation.check_restrictions(names, note)
+                allocation.check_group_fields(names, note)
                 if set(allocation.destinations(note)) - set(names):
                     raise ValueError("A note cannot change the requested file set.")
             except ValueError as exc:

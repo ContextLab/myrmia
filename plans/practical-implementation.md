@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Destination recognition](allocation/directions-results/README.md) improved from 19 to 28 matches on 36 development requests. Both readers made identical predictions on all 24 independent requests and matched 14. Only 6 of 16 actual file requests had a complete list. The original reader remains in production. The fifth trial stays sealed.
+
 [Project command failures](allocation/role-errors.md) now trigger one correction and a stop on the second consecutive error. The offline apron replay used 3 calls instead of 15 and still delivered neither file. Identifying the requested outputs remains a separate problem.
 
 [File recognition](allocation/intent/README.md) failed the predeclared diagnostic on call eight. No new classifier is enabled. The reserved requests stayed sealed.

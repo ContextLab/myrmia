@@ -1,0 +1,219 @@
+[
+  {
+    "goal": "Can you sort the offers in helpers.csv by the day people are available? Save the rota as shifts.csv and put any gaps in coverage in a short note called gaps.md.",
+    "inputs": [
+      "helpers.csv"
+    ],
+    "outputs": [
+      "shifts.csv",
+      "gaps.md"
+    ]
+  },
+  {
+    "goal": "I have ten minutes before the parent meeting. Read class_notes.txt and tell me the three things I most need to ask about. Please just reply here.",
+    "inputs": [
+      "class_notes.txt"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "The menu on the fridge is out of date. Use this week's meals in plan.md to make a grocery list, grouped by aisle, in 'Saturday shopping.txt'.",
+    "inputs": [
+      "plan.md"
+    ],
+    "outputs": [
+      "Saturday shopping.txt"
+    ]
+  },
+  {
+    "goal": "Last month I called the report totals.csv. This time please write a breakdown by expense category to reports/april.tsv using the transactions in bank.csv. Skip transfers.",
+    "inputs": [
+      "bank.csv"
+    ],
+    "outputs": [
+      "reports/april.tsv"
+    ]
+  },
+  {
+    "goal": "For the community garden, could I get a welcome letter (welcome.md) for new members and a separate list of key dates (dates.csv) with columns for date and event? Pull the details from rules.md and calendar.txt.",
+    "inputs": [
+      "rules.md",
+      "calendar.txt"
+    ],
+    "outputs": [
+      "welcome.md",
+      "dates.csv"
+    ]
+  },
+  {
+    "goal": "Would you use orders.json or orders.csv as the starting point for a mailing list? Look at both and explain which one has more complete addresses. No need to make the list yet.",
+    "inputs": [
+      "orders.json",
+      "orders.csv"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "Don't make a tickets.csv file. From the messages in support.txt, draft a friendly response to the most common complaint and save it as reply.txt.",
+    "inputs": [
+      "support.txt"
+    ],
+    "outputs": [
+      "reply.txt"
+    ]
+  },
+  {
+    "goal": "need two things from the book club votes in votes.tsv — a tally in results.json keyed by title, then a quick announcement in winner.txt. mention ties in the announcement.",
+    "inputs": [
+      "votes.tsv"
+    ],
+    "outputs": [
+      "results.json",
+      "winner.txt"
+    ]
+  },
+  {
+    "goal": "My neighbor suggested keeping a file called repairs.md. Based on the landlord's instructions in lease_notes.txt, what info should I jot down each time something breaks? I'm only looking for advice.",
+    "inputs": [
+      "lease_notes.txt"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "Please compare the names in team.csv with the RSVPs in replies.csv. Who haven't I heard from? Don't create a reminders.txt file, just give me their names.",
+    "inputs": [
+      "team.csv",
+      "replies.csv"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "Please create tour/stops.csv with a row for each stop on our walking tour. Read guide.md for the route and history.txt for the background. I'd also like a one-page script for the volunteer guide saved as tour/script.md.",
+    "inputs": [
+      "guide.md",
+      "history.txt"
+    ],
+    "outputs": [
+      "tour/stops.csv",
+      "tour/script.md"
+    ]
+  },
+  {
+    "goal": "I'd like a file named packing.md that I can print before camp. Take the required items from the attached camp.txt and leave out anything marked optional.",
+    "inputs": [
+      "camp.txt"
+    ],
+    "outputs": [
+      "packing.md"
+    ]
+  },
+  {
+    "goal": "Ignore the reference to sample.json in the first paragraph of instructions.md. Could you turn the remaining instructions into a numbered checklist and save it under onboarding/first-day.md?",
+    "inputs": [
+      "instructions.md"
+    ],
+    "outputs": [
+      "onboarding/first-day.md"
+    ]
+  },
+  {
+    "goal": "Our treasurer used to send around dues.tsv. Have a look at the current records in payments.csv and tell me whether everyone has paid the same amount this year.",
+    "inputs": [
+      "payments.csv"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "I've got a pile of recipes in family.txt. Split them into two Markdown files, one for desserts called sweets.md and one for everything else called savory.md. Leave Grandma's comments in.",
+    "inputs": [
+      "family.txt"
+    ],
+    "outputs": [
+      "sweets.md",
+      "savory.md"
+    ]
+  },
+  {
+    "goal": "Could you check the wording in poster.md for me? In particular, is it clear that people should bring a copy of registration.txt with them? Give me your feedback in chat.",
+    "inputs": [
+      "poster.md"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "From inventory.json, list all items with fewer than five units left in restock.tsv, with the item name and quantity in separate columns. Please don't generate a full catalog.csv.",
+    "inputs": [
+      "inventory.json"
+    ],
+    "outputs": [
+      "restock.tsv"
+    ]
+  },
+  {
+    "goal": "We used flyer.md last year, but this year we're doing email and text only. Use the event details in fair.txt to write an email invitation and a text message under 150 characters. Save them as email.md and sms.txt, respectively.",
+    "inputs": [
+      "fair.txt"
+    ],
+    "outputs": [
+      "email.md",
+      "sms.txt"
+    ]
+  },
+  {
+    "goal": "Read the race times in finish.csv. Put the top three runners in each age group into awards.csv and write the announcer's pronunciation notes to \"Race day/names.txt\" using the hints in entries.tsv. Don't produce a standings.csv.",
+    "inputs": [
+      "finish.csv",
+      "entries.tsv"
+    ],
+    "outputs": [
+      "awards.csv",
+      "Race day/names.txt"
+    ]
+  },
+  {
+    "goal": "Here's my draft in chapter.txt and my editor's feedback in comments.md. Which of her suggestions do you think would make the biggest difference to the opening? I'd like to talk it through before we make a new draft.",
+    "inputs": [
+      "chapter.txt",
+      "comments.md"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "Please give me a single JSON file, contacts.json, with one object per vendor from stalls.csv. Keep only the business name, phone number and email address. The attachment called map.md is unrelated.",
+    "inputs": [
+      "stalls.csv",
+      "map.md"
+    ],
+    "outputs": [
+      "contacts.json"
+    ]
+  },
+  {
+    "goal": "What does the line about exporting to backup.json mean in the app's help file, help.md? Explain it in plain English without actually exporting anything.",
+    "inputs": [
+      "help.md"
+    ],
+    "outputs": []
+  },
+  {
+    "goal": "Can you pull the decisions out of minutes.txt and save them to decisions.md? For anything we left unresolved, make a separate file named open-questions.txt. Check last_week.md too so we don't list anything that was already settled.",
+    "inputs": [
+      "minutes.txt",
+      "last_week.md"
+    ],
+    "outputs": [
+      "decisions.md",
+      "open-questions.txt"
+    ]
+  },
+  {
+    "goal": "For band practice on Friday, I need the songs from setlist.txt arranged shortest to longest. Use the timings in durations.csv and call the new file friday.txt.",
+    "inputs": [
+      "setlist.txt",
+      "durations.csv"
+    ],
+    "outputs": [
+      "friday.txt"
+    ]
+  }
+]

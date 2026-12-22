@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Destination recognition](plans/allocation/directions-results/README.md) improved from 19 to 28 matches on 36 development requests. Both readers made identical predictions on all 24 independent requests and matched 14. Only 6 of 16 actual file requests had a complete list. The original reader remains in production. The fifth trial stays sealed.
+
 Can a small model solve a problem whose reasoning or evidence exceeds one call?
 Keep the original question, break reasoning and data down independently, exchange
 checked intermediate results, and verify the combined answer against that question.
