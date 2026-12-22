@@ -576,6 +576,15 @@ class Submission:
                     slack = costs["uncommitted"] - costs["required"]
                     costs.update(optional=max(0, slack), shortfall=max(0, -slack))
                 data["source_version"] = self.source_version()
+            if (
+                event == "send"
+                and planning
+                and options.get("communication_version") == communication.VERSION
+            ):
+                from .record_receipts import delivered
+
+                if receipt := delivered(data["payload"]):
+                    self.event("planner_row", call=data["call"], **receipt)
             if event in TERMINAL and not planning and data.get("call"):
                 self.store.close_turn(role["attempt"], data["call"])
             if event == "send" and "basis_prefix" in req.meta:
@@ -926,7 +935,7 @@ class Submission:
             and req.meta.get("section")
             and passage in req.prompt
         ):
-            if options.get("communication_version") == communication.VERSION:
+            if options.get("communication_version") in (4, communication.VERSION):
                 from . import record_links
 
                 req.meta["record_hints"] = record_links.hints(
@@ -1210,6 +1219,23 @@ class Submission:
                 if fits:
                     req.prompt += hint
                 self.event("owner_context", role=role, included=fits)
+                if (
+                    fits
+                    and pool
+                    and options.get("communication_version") == communication.VERSION
+                    and document
+                    and not req.meta.get("section")
+                    and not feedback
+                    and not reviews
+                    and role["kind"] in ("integrate", "verify")
+                    and not req.meta.get("write_required")
+                    and "basis_inputs" not in req.meta
+                ):
+                    from .record_receipts import handoff
+
+                    req.meta["planner_evidence"] = handoff(
+                        self, suggestions[-1]["data"], selected_files
+                    )
         if feedback or reviews:
             # Budget after fitting the brief, source evidence and scratchpad. Keep a
             # useful reply allowance and the same framing reserve as the adapter.

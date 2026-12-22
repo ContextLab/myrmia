@@ -20,7 +20,7 @@ class Communication(unittest.TestCase):
 
     def test_roles_and_evidence(self):
         t = self.submit([tree.DRAFT] + GOOD, plan=True)
-        self.assertEqual(t["request"]["options"]["communication_version"], 4)
+        self.assertEqual(t["request"]["options"]["communication_version"], 5)
         self.assertIn("one JSON draft only", prompt_at(t, 0))
         self.assertIn("not seen in this passage", prompt_at(t, 1))
         self.assertIn("MYRMIA", prompt_at(t, 1))

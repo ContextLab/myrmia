@@ -515,6 +515,16 @@ class OpenAICompatWorker(Worker):
                 (guidance + "\n" + text, info)
                 for text, info in request.meta.get("record_hints", ())
             ]
+            evidence = request.meta.get("planner_evidence")
+            if (
+                evidence
+                and not use_tools
+                and not budget
+                and not request.meta.get("arithmetic")
+                and not request.meta.get("prior_drafts")
+            ):
+                text, refs = evidence
+                choices.insert(0, (text + "\n" + guidance, dict(planner_evidence=refs)))
             if matches := request.meta.get("planner_matches"):
                 choices.append((guidance + "\n" + matches, None))
             choices.append((guidance, None))
@@ -529,8 +539,24 @@ class OpenAICompatWorker(Worker):
                         budget.check(updated, token_limit, evidence_tokens)
                     except (ValueError, OSError):
                         continue
-                elif _request_bytes(updated, payload) + token_limit + 340 > project_window:
-                    continue
+                else:
+                    reserve = token_limit + 340
+                    if info and "planner_evidence" in info:
+                        from ..review_retry import INSTRUCTION
+
+                        reserve += len(INSTRUCTION.encode())
+                        if tunable:
+                            gen = _generation(
+                                {},
+                                "max_tokens",
+                                token_limit,
+                                project_window,
+                                request.meta.get("reasoning", "auto"),
+                                role,
+                            )
+                            reserve += gen["requested_reasoning"] + 8
+                    if _request_bytes(updated, payload) + reserve > project_window:
+                        continue
                 if info or (matches and suffix == guidance + "\n" + matches):
                     sent_hint = info
                     without_matches = dict(messages[-1], content=prompt + "\n" + guidance)
@@ -591,7 +617,12 @@ class OpenAICompatWorker(Worker):
                         payload["stop"] = ["\n\n"]
             # Page selection, framing and generation have priority over old answers.
             outgoing = payload
-            extra = {"record_hint": sent_hint} if sent_hint else {}
+            extra = {}
+            if sent_hint:
+                if "planner_evidence" in sent_hint:
+                    extra.update(sent_hint)
+                else:
+                    extra["record_hint"] = sent_hint
             if drafts := request.meta.get("prior_drafts"):
                 from ..review_history import with_drafts
 
@@ -1220,6 +1251,9 @@ class OpenAICompatWorker(Worker):
                                 pass
                         else:
                             reserve = max(340, token_limit + 144) if without_matches else 340
+                            if sent_hint and "planner_evidence" in sent_hint:
+                                # Preserve the full answer and reasoning allowance.
+                                reserve = max(reserve, payload[output_key] + 144)
                             if _request_bytes(messages, payload) + reserve <= project_window:
                                 break
                         if pool:
