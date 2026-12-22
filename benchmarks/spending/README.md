@@ -32,3 +32,17 @@ The launcher targets the recorded local Ollama installation and LM Studio GGUF f
 ## Later document schedule
 
 Keep the archived product first on the path above when reproducing the original pressure results. To evaluate the current scheduler separately from the repository root, use `PYTHONPATH="$PWD" python3.12 benchmarks/spending/tree_time.py`. It reads the four frozen first-reader traces, checks measured allowances using the original remaining time, reconstructs dependencies from the tasks and compares schedules with exhaustive unit-duration results. No inference. The [follow-up](../../plans/allocation/tree-results/README.md) describes the new diagnostic.
+
+## Recheck the local transport independently
+
+The [two synthetic probes](../../plans/allocation/paper-access.md) use the installed macOS llama-server and Llama 3.2 3B, pinned by SHA-256. Only the isolated observer needs psutil 7.2.2. Start in the repository root. Use a new private directory below the ignored `.benchmarks` directory. Run these once per reviewed freeze with no concurrent measured inference.
+
+```sh
+python3.12 -m venv .benchmarks/observer
+.benchmarks/observer/bin/python -m pip install psutil==7.2.2
+.benchmarks/observer/bin/python -m unittest tests.test_paper_transport tests.test_qasper
+.benchmarks/observer/bin/python -m benchmarks.spending.probe_transport freeze .benchmarks/transport-trial
+.benchmarks/observer/bin/python -m benchmarks.spending.probe_transport run .benchmarks/transport-trial
+```
+
+Check `complete.json` or `stop.json`, the raw wire records and `server.log`. A partial directory is an incomplete attempt. The observer inspects only its child process's listeners. This control does not open benchmark questions, compare retrieval or change the historical blocked pilot.
