@@ -1,0 +1,466 @@
+{
+  "freeze": {
+    "head": "2d6ac81b0dcce7f927807039b8ca64b19c1cae2b",
+    "plan": "7260d045de34b1d64c60b9797cc8514b880092958753e0064470e372b01d55a2",
+    "code": "7cc8da5bab5802b6d516177dde5770230350772a11f14d652b71370aebd1b1a4",
+    "inputs": {
+      "development": "025e142d73269c700705f9c6861836192339174debf0fdd9f9ceab06f9e86c43",
+      "controls": "7f473626f1b7a9cae121ec5fb6a25a22b8545a7ed8956f66426931dfb431f065",
+      "held": "3659f53ffe23133055a629a61bdfdd297fe06804668d1121b2ae2370e6a7c1f9"
+    },
+    "utc": 1797932742.623512,
+    "order": [
+      "4aceb25fbe7ee058ef1540d2ffa5cfa70800b26af57abd1b844baec6caa2f39b",
+      "903d9b304272ceefa5caf93048344fecd16545ccccfe9ca20b812e715909ea61",
+      "956808a3af0647c5ab9aee765dca610f0ee26b4d8f943e1ab574eab32a2602a3",
+      "096483260a32c6fdda499e68457722dec826d29a71a468a1ea6e9697c691757d",
+      "2ee7bc7a0f414145b14951253c028dbcac23e04e6de5ead3490a5c50ae4c54c2",
+      "40e7c9f1c4d23168c092bf5a4dc4fe666872cd6b95a1df06f6175109637abce6",
+      "cfdbf6da1745549a720d2818667b424dabd38044ba97205ef1aa94f5e154a5bf",
+      "6c7f5e28e67611e05499286173fb6410a9df44e625b8baf60ded06107b3f91ec",
+      "e643f80b2a2fe018d74887ba83298414f29412d465b87bc55b396ba095e9de09",
+      "3b343b10ecf036223e3674154787e3b4f024267e3369d89eda65421cc6c330f3",
+      "24dff86dcfa2ecb04748fe4b4a4eec9b5123c26f5318d1869d2dbd51f7bd8661",
+      "cac30a9d06e66f3aa4abb1703b3043f86a0027d25dcd6b3d7b8823fa547a0a82",
+      "8524cbf2d079e0f285ac24b3384fb4c3f0ceb2ffa2e073b36f488feb2820aa11",
+      "624cbdcecf281e0da6e4ec16fcebb92d3037a51fe5fbe04ff3842be877b917f8",
+      "306452cdd31fae7908bd27b0364ee2d980548d05f1d2e2a656f0afacb0c6aae3",
+      "6947f5263dcba16e24286827345e316171b686ea31705ba446fee64276aaeef9",
+      "d113fb3bee05984eb52446c4917038c8e163c1bdb6878fbbe0090f968c211d2b",
+      "5d42a4573e8d26dee535f80c371ac5e746e212c87ac647a5330b0d9ce105f25a",
+      "9628e4c3263b8c007dfb7309cfc23705c0a84a0138280336328d6ef2bd08568c",
+      "f0d8706010d6ce0b2f8e2c5aa70646c32098637b1398a5a517b6817d9deb6624",
+      "1349eda9492caeece91b786432c3ad1c03f8401b2d3fd284e8a7cc5eacc521d4",
+      "adf74f51ef6052558bf923d142d3a23e0abc0cf778d47c95521c49c3b9128a42",
+      "b24692e4872e5504ed3c3a76773b7831e1b983b78719ed7b563eac2cf907288d",
+      "b8762b589b1108408644958dcd195b62686be97a8e1d2d1a08bc2716d8f10fd7",
+      "2ab9aed5ff74a64de3c9293c6cc6d7e29eb92baa4b5e3f1f8356cadfcde6d165",
+      "4507a85182143fbaccbd4216affca155b765138bcd4b6bb560fccca4c5918f81",
+      "ddbb51370dcc01ab6b890fdb8d9d0ba5e369b9be195dc67a281319c3bfc3398f",
+      "3377a3ddd9b3b40b9e93c1872d7cf71a27f9bd5e56c57e33e5171223182d11d6",
+      "d682eba363dae8d2d7f1a9e2119fd6adc7419f15cbede0c5da24710a4163856c",
+      "34a9265f8b8bfbe6668917ff7977a2e89153d985126fdd992f5d6725c121f76b",
+      "b79b2c1114603e39462fe1e904c2e4ce85f6f6b979596a368ef20046d0729712",
+      "49bc8f11b7b4be8dea5d44ed332b58671959080731b5c861320f4a34f0974831",
+      "9fc03b72ae646640990f55cf8c7fdce1c675619b618160984e72d649ec1177b3",
+      "e810d7bccec130e80940806ed857b7600c517a26a88e496a5541945324bf2261",
+      "baa18072fe63928a2303d953f967aa928e57d96c1f95f6b331a56f42f1f745d9",
+      "10e4fd7cc2c2e0d3ddfdc86b605e2e00b7a3d00bb8ba1c1b3794716ba67ff31d",
+      "45acacbd09f7b47f8ff6f841d75f343cf6bc53ffb04220e93cf1553612ac6d23",
+      "b2aba8c045a7e013ebd1a439eea0ffb13c87f098d2ff197456ecf4d77b600b70",
+      "9d16ccb3087cec2026159450ac40d57b5358c6b38894e8c033bdc2e696077138",
+      "d3df1e1f274d503d275d4160b64ed86e595da5f95c8dfd93c14c97b63c5ed2c8",
+      "9132b195498dd8d8547936f480f389ace6c43a8f051f6de00c85d4921c17f977",
+      "d626f7694416737cee05f4edc78f35d31ce759bb1620f7d263a091102243b3b3",
+      "c76172a6604ef9a87e0f101675e783399b5bea354346b9e41b2f09a3c30254aa",
+      "571fe78eea5034ff3460562c797bae07a751328de375f2ae3e8aba3c1539d00d",
+      "8ff7b423963e4f97f149f3297335488b1952729c826179c7bd86e93d51515aa9",
+      "c71cc33464737acd71eb1afc12487c4847f7e0e28d5b24050c2d837ed1b7aa5b",
+      "c6363c4ec7f5648bf5b7c71465e661372bfe5e8a3614ff02d4e93083e683424a",
+      "37bbc445795f6b99794b8ce335505537d8ee41a0a0456fc235120bba1ccf3e4d"
+    ]
+  },
+  "service": {
+    "version": "0.40.25"
+  },
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "stop": {
+    "item": "07",
+    "kind": "AssertionError",
+    "elapsed": 10.247189166999306
+  },
+  "observations": [
+    {
+      "expected": [
+        "recap.md",
+        "actions.csv"
+      ],
+      "predictions": {
+        "current": [
+          "recap.md"
+        ],
+        "literal": [
+          "recap.md",
+          "actions.csv"
+        ],
+        "raw": [],
+        "guarded": []
+      },
+      "scores": {
+        "current": "partial",
+        "literal": "exact",
+        "raw": "missed",
+        "guarded": "missed"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"monday.md\"]"
+            },
+            {
+              "role": "user",
+              "content": "Please read the notes from Monday in monday.md and write a short recap to recap.md. Put the follow-ups in actions.csv with a column each for the task, owner and due date."
+            }
+          ]
+        },
+        "reply": "[]",
+        "seconds": 0.5870927910000319,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 181,
+        "generated": 1,
+        "cached": 0
+      }
+    },
+    {
+      "expected": [
+        "Welcome Script.txt",
+        "Opening Checklist.md"
+      ],
+      "predictions": {
+        "current": [
+          "Welcome Script.txt",
+          "Opening Checklist.md"
+        ],
+        "literal": [
+          "Welcome Script.txt",
+          "Opening Checklist.md"
+        ],
+        "raw": null,
+        "guarded": null
+      },
+      "scores": {
+        "current": "exact",
+        "literal": "exact",
+        "raw": "invalid",
+        "guarded": "invalid"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"desk-handbook.md\"]"
+            },
+            {
+              "role": "user",
+              "content": "I'd like two files for the volunteer desk, a welcome script called \"Welcome Script.txt\" and a checklist called \"Opening Checklist.md\". Use the attached desk handbook as the source for both."
+            }
+          ]
+        },
+        "reply": "```json\n[\"Welcome Script.txt\", \"Opening Checklist.md\"]\n```",
+        "seconds": 0.4722426669977722,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 183,
+        "generated": 15,
+        "cached": 0
+      }
+    },
+    {
+      "expected": [],
+      "predictions": {
+        "current": [],
+        "literal": [],
+        "raw": [],
+        "guarded": []
+      },
+      "scores": {
+        "current": "exact",
+        "literal": "exact",
+        "raw": "exact",
+        "guarded": "exact"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"rooms.csv\", \"maintenance.txt\"]"
+            },
+            {
+              "role": "user",
+              "content": "Can you tell me which rooms are still free after 3 on Friday? The bookings are in rooms.csv and the closures are in maintenance.txt."
+            }
+          ]
+        },
+        "reply": "[]",
+        "seconds": 0.2824189579987433,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 175,
+        "generated": 1,
+        "cached": 127
+      }
+    },
+    {
+      "expected": [
+        "staff/phone-tree.txt"
+      ],
+      "predictions": {
+        "current": [
+          "staff/phone-tree.txt"
+        ],
+        "literal": [
+          "staff/phone-tree.txt"
+        ],
+        "raw": null,
+        "guarded": null
+      },
+      "scores": {
+        "current": "exact",
+        "literal": "exact",
+        "raw": "invalid",
+        "guarded": "invalid"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"directory.csv\"]"
+            },
+            {
+              "role": "user",
+              "content": "Turn the attached team directory into a phone tree and save it as staff/phone-tree.txt. Start with the shift leads."
+            }
+          ]
+        },
+        "reply": "I don't see an attached file in your message. Could you please attach the team directory file so I can convert it into a phone tree and save it as `staff/phone-tree.txt`?",
+        "seconds": 0.6999014579996583,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 167,
+        "generated": 40,
+        "cached": 127
+      }
+    },
+    {
+      "expected": [
+        "catalog/current.csv",
+        "catalog/retired.csv"
+      ],
+      "predictions": {
+        "current": [],
+        "literal": [
+          "catalog/current.csv",
+          "catalog/retired.csv"
+        ],
+        "raw": [],
+        "guarded": []
+      },
+      "scores": {
+        "current": "missed",
+        "literal": "exact",
+        "raw": "missed",
+        "guarded": "missed"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"supplier.csv\"]"
+            },
+            {
+              "role": "user",
+              "content": "We need prices for the next catalog. From supplier.csv, export the items we can still order to catalog/current.csv and the discontinued lines to catalog/retired.csv. Keep the supplier codes intact."
+            }
+          ]
+        },
+        "reply": "[]",
+        "seconds": 0.3269118329990306,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 182,
+        "generated": 1,
+        "cached": 127
+      }
+    },
+    {
+      "expected": [],
+      "predictions": {
+        "current": [],
+        "literal": [],
+        "raw": null,
+        "guarded": null
+      },
+      "scores": {
+        "current": "exact",
+        "literal": "exact",
+        "raw": "invalid",
+        "guarded": "invalid"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"announcement.md\"]"
+            },
+            {
+              "role": "user",
+              "content": "I'm editing the first paragraph of announcement.md. What sounds too formal for a neighborhood newsletter?"
+            }
+          ]
+        },
+        "reply": "To give you specific feedback, I'd need to see the actual text of the first paragraph. Could you share it with me? Once I can read it, I can point out which words or phrases feel too formal for a neighborhood newsletter tone and suggest more conversational alternatives.",
+        "seconds": 0.9077542500017444,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 161,
+        "generated": 55,
+        "cached": 127
+      }
+    },
+    {
+      "expected": [
+        "reminder.txt",
+        "crew.md"
+      ],
+      "predictions": {
+        "current": [
+          "crew.md"
+        ],
+        "literal": [
+          "reminder.txt",
+          "crew.md"
+        ],
+        "raw": [
+          "reminder.txt",
+          "crew.md"
+        ],
+        "guarded": [
+          "reminder.txt",
+          "crew.md"
+        ]
+      },
+      "scores": {
+        "current": "partial",
+        "literal": "exact",
+        "raw": "exact",
+        "guarded": "exact"
+      },
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"setup.csv\"]"
+            },
+            {
+              "role": "user",
+              "content": "Draft a reminder for exhibitors in reminder.txt using the times in setup.csv. Also make a separate file, crew.md, with a timeline for the people setting up the hall."
+            }
+          ]
+        },
+        "reply": "[\"reminder.txt\",\"crew.md\"]",
+        "seconds": 0.29895933299849275,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "stop",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 178,
+        "generated": 7,
+        "cached": 127
+      }
+    },
+    {
+      "expected": [],
+      "scores": null,
+      "call": {
+        "payload": {
+          "model": "qwen4:35b-a3b-dflash2-nvfp4",
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "max_tokens": 192,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Identify the new text files the user explicitly asks you to deliver.\nReturn only a JSON array of their exact relative paths in first mention order, once each.\nPreserve spelling, capitalization, spaces and folders. Do not include surrounding quotes.\nDo not include sources, earlier files, mentions in examples, downloads, forbidden files,\nor filenames discussed as advice. Do not invent names. If no named new files are\nrequested, return []. Classify the request only. Do not carry it out.\nInput filenames (JSON): [\"catering.txt\", \"panelists.csv\"]"
+            },
+            {
+              "role": "user",
+              "content": "Does the headcount in catering.txt include the speakers listed in panelists.csv? Walk me through the numbers here."
+            }
+          ]
+        },
+        "reply": "I don't have access to the contents of your files — I can only see the filenames you've mentioned. To walk through the numbers together, I'd need you to share the relevant data from both files.\n\nThat said, here's what I can tell you about the typical scenario:\n\n**Common pitfall:** Catering headcounts are often based on a registration or RSVP list, while panelists are sometimes added separately. So the answer depends on how the catering number was originally calculated.\n\n**To figure it out, I'd need to know:**\n\n1. **What number is in `catering.txt`?** (e.g., total headcount for the event)\n2. **How many panelists are in `panelists.csv`?**\n3. **Is there a separate guest/attendee count, or is the catering number meant to be the grand total?**\n\nIf you paste or share the contents of both files, I",
+        "seconds": null,
+        "model": "qwen4:35b-a3b-dflash2-nvfp4",
+        "finish": "length",
+        "signal": {
+          "separate_field": false,
+          "nonempty": false,
+          "reported": null
+        },
+        "input": 171,
+        "generated": 192,
+        "cached": 127
+      }
+    }
+  ]
+}

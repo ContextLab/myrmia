@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+[File recognition](plans/allocation/intent/README.md) failed the predeclared diagnostic on call eight. No new classifier is enabled. The reserved requests stayed sealed.
+
 [Apron lists](plans/allocation/fourth-queued-results/README.md) also failed. Correct contents appeared in 14 writer replies. The text route gave the writer no file tools. [Inspect all 15 calls](plans/allocation/fourth-queued-results/walkthrough.html).
 
 [Print shop delivery](plans/allocation/third-queued-results/README.md) failed before grouped verification. Intake missed a named note. The single-file checker spent 13 calls repeating invalid commands. [Inspect all 16 calls](plans/allocation/third-queued-results/walkthrough.html).
