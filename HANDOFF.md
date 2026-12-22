@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Planning and delivery](plans/allocation/route-results/README.md)** · Across four development repeats, automatic planning delivered two correct answers in 45 calls. Disabling planning delivered three in 22 calls. The improvement fell short of the decision rule. Keep automatic planning unchanged and the shared pool opt-in. Stage 1 remains open.
+
 **[Which records reached verification?](plans/allocation/record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.
 
 **[Source records and verification](plans/allocation/source-targets-results/README.md)** · Version 5 delivered one of two complete answers. Version 6 delivered one partial answer and no complete ones. A checker echoed the planning instructions. Another missed evidence the writer recovered through a lookup. Keep the pool opt-in. Stage 1 remains open.
