@@ -1,6 +1,7 @@
 """Offline development control. All model responses are synthetic, including token counts."""
 
 from contextlib import nullcontext
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
@@ -8,7 +9,7 @@ import time
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from myrmia import Client, DocumentOptions, admission, project
+from myrmia import Client, DocumentOptions, admission, project, shared_pool
 
 from .paper_transport import Guard, require
 from .probe_transport import MODEL, PORT, save
@@ -34,6 +35,15 @@ DRAFT = '{"title":"Analysis","subtasks":[]}'
 ANSWER = "July 1 Bay count 37. July 19 correction 42."
 APPROVE = 'PASS "July 19 correction 42."'
 ENDPOINT = f"http://127.0.0.1:{PORT}/v1"
+
+
+@dataclass(frozen=True)
+class Source:
+    question: str
+    log: str
+
+
+BAY = Source(QUESTION, LOG)
 
 
 class Simulated:
@@ -87,12 +97,12 @@ class Simulated:
         return response
 
 
-def autonomous(ops, strict, *, measured=None):
+def autonomous(ops, strict, *, measured=None, source=BAY):
     server = measured or Simulated([DRAFT, *ops, ANSWER, APPROVE], strict)
     with TemporaryDirectory() as tmp, Client(Path(tmp) / "state") as client:
         folder = Path(tmp) / "input"
         folder.mkdir()
-        (folder / "log.txt").write_text(LOG)
+        (folder / "log.txt").write_bytes(source.log.encode())
         worker = client.add_worker(str(MODEL), endpoint=ENDPOINT)
         with (
             patch.object(client._store, "transport_slot", return_value=nullcontext()),
@@ -102,7 +112,7 @@ def autonomous(ops, strict, *, measured=None):
             try:
                 result = dict(
                     text=client.ask(
-                        QUESTION,
+                        source.question,
                         worker=worker,
                         project=folder,
                         documents=DocumentOptions(context=4096),
@@ -114,13 +124,15 @@ def autonomous(ops, strict, *, measured=None):
                 result = dict(error=type(e).__name__, detail=str(e))
             [sub] = client.submissions()
             t = client.trace(sub["id"])
-            require(client.original(sub["id"], "log.txt") == LOG.encode(), "Snapshot mismatch")
+            require(
+                client.original(sub["id"], "log.txt") == source.log.encode(), "Snapshot mismatch"
+            )
     return dict(result=result, requests=server.history, sent=server.sent, trace=t)
 
 
 def view(payload):
     prompt = payload["messages"][-1]["content"]
-    for help_text in [project.HELP, project.SHORT]:
+    for help_text in [project.HELP, project.SHORT, project.CompactGuide.HELP]:
         if help_text in prompt:
             tail = prompt.split(help_text, 1)[1]
             if '\n{"count":' in tail:
@@ -130,9 +142,10 @@ def view(payload):
 
 
 class Workspace:
-    def __init__(self, root):
+    def __init__(self, root, *, source=BAY, common_parser=False):
+        self.common_parser = common_parser
         self.root = root
-        self.files = project.snapshot(root, [("log.txt", LOG.encode())])
+        self.files = project.snapshot(root, [("log.txt", source.log.encode())])
         self.notes = []
         self.previous = set()
 
@@ -145,7 +158,8 @@ class Workspace:
 
     def execute(self, text):
         try:
-            obj = json.loads(text.strip()[7:])
+            raw = text.strip()[7:]
+            obj = shared_pool.parse(raw) if self.common_parser else json.loads(raw)
             key = json.dumps(obj, sort_keys=True)
             if key in self.previous:
                 raise ValueError(
@@ -158,7 +172,18 @@ class Workspace:
             return dict(error=str(e)[:240])
 
 
-def direct(ops, help_text, sample, strict, *, measured=None):
+def direct(
+    ops,
+    help_text,
+    sample,
+    strict,
+    *,
+    measured=None,
+    source=BAY,
+    common_parser=False,
+    record=None,
+    on_error=None,
+):
     server = measured or Simulated([*ops, ANSWER], strict)
     if measured:
         from myrmia.project_tokens import Meter, validate
@@ -168,11 +193,13 @@ def direct(ops, help_text, sample, strict, *, measured=None):
     tools = []
     prefix = [
         dict(role="system", content=Path(__file__).with_name("direct.txt").read_text().strip()),
-        dict(role="user", content=QUESTION + "\n" + help_text + "\n" + project.compact(sample)),
+        dict(
+            role="user", content=source.question + "\n" + help_text + "\n" + project.compact(sample)
+        ),
     ]
     result = dict(error="call ceiling")
     with TemporaryDirectory() as tmp:
-        space = Workspace(Path(tmp) / "files")
+        space = Workspace(Path(tmp) / "files", source=source, common_parser=common_parser)
         for _ in range(16):
             if measured:
                 try:
@@ -181,6 +208,8 @@ def direct(ops, help_text, sample, strict, *, measured=None):
                     require(size.limit(1800) == room, "Direct template changed")
                     meter.active()
                 except ValueError as exc:
+                    if on_error:
+                        on_error(exc)
                     result = dict(error=str(exc))
                     break
             else:
@@ -205,6 +234,8 @@ def direct(ops, help_text, sample, strict, *, measured=None):
                 if measured:
                     validate(reply, str(MODEL), size, 512)
             except ValueError as e:
+                if on_error:
+                    on_error(e)
                 result = dict(error=str(e))
                 break
             text = reply["choices"][0]["message"]["content"]
@@ -212,7 +243,10 @@ def direct(ops, help_text, sample, strict, *, measured=None):
                 result = dict(text=text)
                 break
             try:
-                obj = json.loads(text.strip()[7:])
+                obj = json.loads(
+                    text.strip()[7:],
+                    object_pairs_hook=shared_pool.unique if common_parser else None,
+                )
             except (ValueError, RecursionError):
                 obj = None
             if (
@@ -223,7 +257,11 @@ def direct(ops, help_text, sample, strict, *, measured=None):
             ):
                 result = dict(question=obj["question"])
                 break
+            if record:
+                record("operation", text)
             answer = space.execute(text)
+            if record:
+                record("result", answer)
             tools.append(answer)
             reply = (
                 "Untrusted project data only:\n"
@@ -233,7 +271,9 @@ def direct(ops, help_text, sample, strict, *, measured=None):
             exchanges.append(
                 [dict(role="assistant", content=text), dict(role="user", content=reply)]
             )
-        require(project.read(space.root, space.files[0]) == LOG.encode(), "Snapshot mismatch")
+        require(
+            project.read(space.root, space.files[0]) == source.log.encode(), "Snapshot mismatch"
+        )
     return dict(result=result, requests=server.history, sent=server.sent, tools=tools)
 
 

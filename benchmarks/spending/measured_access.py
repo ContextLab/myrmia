@@ -56,7 +56,7 @@ def client(commands, reopen=True):
         return sim.autonomous(commands, True, measured=server)
 
 
-def verify(case, commands, expected, *, is_client, missing=False):
+def verify(case, commands, expected, *, is_client, missing=False, compact=False):
     observation = sim.inspect(case, True)
     require(not observation["stops"] and all(observation["next_result_visible"]), "Unsent exchange")
     sends = case["sent"]
@@ -75,11 +75,25 @@ def verify(case, commands, expected, *, is_client, missing=False):
         )
         short, sample = sim.view(sends[0])
         full, writer = sim.view(sends[1])
-        require(short == project.SHORT and full == project.HELP, "Wrong help")
-        for page, length in ((sample, 593), (writer, 618)):
-            require(page["samples"][0]["text"] == sim.LOG[:length], "Wrong source sample")
+        guide = project.CompactGuide if compact else project
+        require(short == guide.SHORT and full == guide.HELP, "Wrong help")
+        planner, author, gap = (385, 1124, 537) if compact else (593, 618, 0)
+        checker, reviewed = sim.view(sends[7])
+        require(checker == guide.SHORT, "Checker guide changed")
+        raw = sim.LOG.encode()
+        for page, length in ((sample, planner), (writer, author), (reviewed, gap)):
+            samples = (
+                [dict(id=0, start=0, text=raw[:length].decode(), next=length)] if length else []
+            )
+            require(
+                page
+                == dict(
+                    count=1, files=[[0, "log.txt", len(raw), "text"]], next=None, samples=samples
+                ),
+                "Wrong source sample",
+            )
         require(
-            "Missing file 0 bytes [0,1024)." in sends[7]["messages"][-1]["content"],
+            f"Missing file 0 bytes [{gap},1024)." in sends[7]["messages"][-1]["content"],
             "Missing range changed",
         )
         caps = [1800] + [4096] * 6 + [1024] * (1 if missing else 2)

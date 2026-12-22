@@ -125,12 +125,37 @@ def web_parts(prompt):
 def complete(client, prompt, *, project=None, input_paths=(), **options):
     if options.get("project_tokenizer") is None:
         options.pop("project_tokenizer", None)
+    guide = (
+        sources.GUIDE_VERSION == 1
+        and project is not None
+        and options.get("project_tokenizer") == "llama.cpp"
+        and options.get("sole_model")
+        and options.get("format") == "auto"
+        and options.get("documents") == DocumentOptions(context=4096)
+        and options.get("plan")
+        and not input_paths
+        and not any(
+            options.get(k)
+            for k in (
+                "router",
+                "queue_only",
+                "check",
+                "shared_pool",
+                "files",
+                "allow_cloud",
+                "page_data",
+                "preserve_recheck",
+                "protect_tree_recheck",
+            )
+        )
+    )
     with submission.intake(
         client._store,
         "ask",
         prompt,
         **{k: v for k, v in options.items() if k not in ("files", "router", "page_data")},
         **({"communication_version": communication.VERSION} if options.get("shared_pool") else {}),
+        **({"project_guide": 1} if guide else {}),
         has_project=project is not None,
         **board._context({}, options.get("documents")),
     ) as session:

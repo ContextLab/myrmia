@@ -192,6 +192,10 @@ class Observer(sim.Simulated):
         self.check()
         return result
 
+    def reject_post(self):
+        self.stopped = True
+        raise ValueError("Unexpected POST headers or empty payload")
+
     @contextmanager
     def capture(self):
         get, post = chat._get_json, chat._post_json
@@ -201,8 +205,7 @@ class Observer(sim.Simulated):
 
         def observe_post(url, payload, headers=None, timeout=120):
             if headers or payload is None:
-                self.stopped = True
-                raise ValueError("Unexpected POST headers or empty payload")
+                self.reject_post()
             if url == sim.ENDPOINT + "/chat/completions":
                 return self(url, payload, headers, timeout)
             return self.metadata(post, url, payload, headers, timeout)
@@ -244,20 +247,40 @@ class Observer(sim.Simulated):
         return super().rpc(path, data)
 
 
-def workflow(observer, commands, help_text, sample):
+def workflow(
+    observer,
+    commands,
+    help_text,
+    sample,
+    *,
+    fixture=sim.BAY,
+    common_parser=False,
+    record=None,
+    on_error=None,
+):
     with observer.capture():
         if not observer.client:
-            return sim.direct(commands, help_text, sample, True, measured=observer)
+            return sim.direct(
+                commands,
+                help_text,
+                sample,
+                True,
+                measured=observer,
+                source=fixture,
+                common_parser=common_parser,
+                record=record,
+                on_error=on_error,
+            )
         folder = observer.folder
         source = folder / "source"
         source.mkdir()
-        (source / "log.txt").write_bytes(sim.LOG.encode())
+        (source / "log.txt").write_bytes(fixture.log.encode())
         with Client(folder / "state") as client:
             worker = client.add_worker(str(probe.MODEL), endpoint=sim.ENDPOINT)
             try:
                 result = dict(
                     text=client.ask(
-                        sim.QUESTION,
+                        fixture.question,
                         worker=worker,
                         project=source,
                         documents=DocumentOptions(context=4096),
@@ -266,10 +289,12 @@ def workflow(observer, commands, help_text, sample):
                     )
                 )
             except Exception as exc:
+                if on_error:
+                    on_error(exc)
                 result = dict(error=type(exc).__name__, detail=str(exc))
             [sub] = client.submissions()
             trace = client.trace(sub["id"])
-            require(client.original(sub["id"], "log.txt") == sim.LOG.encode(), "Source changed")
+            require(client.original(sub["id"], "log.txt") == fixture.log.encode(), "Source changed")
         return dict(result=result, trace=trace, requests=observer.history, sent=observer.sent)
 
 

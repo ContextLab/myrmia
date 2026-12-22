@@ -1007,6 +1007,8 @@ class Submission:
         # Document tasks already have their own hierarchical excerpts.
         document = bool(req.meta.get("budget") or req.meta.get("document_window"))
         guide = communication if pool and pool.revised else project
+        if not pool and not document and project.compact_guide(self):
+            guide = project.CompactGuide
         context = guide.HELP if self.files else guide.NOTES
         # Leave space for a complete page, response, chat framing and file tools.
         tools = 0
@@ -1152,7 +1154,10 @@ class Submission:
                         req.meta.setdefault("needs_source", []).append(
                             (project.range_key(result), start, start + len(result["text"].encode()))
                         )
+        due = {} if planning else self.store.reads_due(rid)
+        assigned = {key: item for key, item in due.items() if key and key.partition("/")[0] == tid}
         overview = "{}"
+        discovery_floors = None
         if self.files and not document:
             available = room - len(context.encode()) - 8
             if (
@@ -1172,7 +1177,13 @@ class Submission:
                     self.files,
                     min(available, 3500 if planning else 1800),
                     selected_files,
+                    fit_prefix=guide is project.CompactGuide,
                 )
+            if guide is project.CompactGuide and due:
+                overview, discovery_floors = project.discovery_view(
+                    self, overview, selected_files, due, assigned, role, tid, owner
+                )
+            if available >= 160:
                 if options.get("has_project"):
                     # Keep the priced raw preview intact. Supplemental views have their
                     # own byte coordinates and never discharge a required source read.
@@ -1300,8 +1311,6 @@ class Submission:
                 req.meta["preview_files"].extend(
                     (p["id"], p["start"], p["end"]) for p in ranges if not p["cells"]
                 )
-        due = {} if planning else self.store.reads_due(rid)
-        assigned = {key: item for key, item in due.items() if key and key.partition("/")[0] == tid}
         if assigned:
             req.meta["required_reads"] = lambda: len(
                 assigned.keys() & self.store.reads_due(rid).keys()
@@ -1539,19 +1548,22 @@ class Submission:
                 fields.append(options.get("check"))
             # A child's assignment can narrow access, but cannot change what
             # the original question requires the root to retrieve.
-            parent_files = project.selection(self)
-            parent_view = (
-                project.overview(self.root, self.files, 1800, parent_files)
-                if tid != owner
-                else overview
-            )
             specific = due.get(None, {}).get("files")
-            parent_missing = project.unseen(
-                self.files,
-                parent_view,
-                "" if specific else "\n".join(filter(None, fields)),
-                parent_files,
-            )
+            if discovery_floors is not None:
+                parent_missing = discovery_floors
+            else:
+                parent_files = project.selection(self)
+                parent_view = (
+                    project.overview(self.root, self.files, 1800, parent_files)
+                    if tid != owner
+                    else overview
+                )
+                parent_missing = project.unseen(
+                    self.files,
+                    parent_view,
+                    "" if specific else "\n".join(filter(None, fields)),
+                    parent_files,
+                )
             missing = {
                 i: max(start, visible[i])
                 for i, start in parent_missing.items()
@@ -1560,15 +1572,23 @@ class Submission:
                 and (not selected_files or i in selected_files)
             }
 
-            if assigned:
-                missing = {
-                    i: visible[i]
-                    for item in assigned.values()
+            # Associate each pending key with its own eligible files and
+            # boundary. Spend an explicit assignment before general discovery.
+            read_limits = {
+                key: {
+                    i: visible.get(i, self.files[i]["size"])
                     for i in item["files"]
                     if i in visible
+                    or (
+                        guide is project.CompactGuide
+                        and (item.get("offsets") or item.get("offset") is not None)
+                        and (not selected_files or i in selected_files)
+                    )
                 }
-            elif None not in due:
-                missing = {}
+                for key, item in assigned.items()
+            }
+            if None in due and (not assigned or discovery_floors is not None):
+                read_limits[None] = missing
 
             def fitted_page(compact):
                 # The worker adapter can shorten the page before the next send.
@@ -1585,15 +1605,24 @@ class Submission:
                     # code. It never establishes a raw byte or stored output.
                     if cells and project.requires_notebook_json(instructions, self.files, file):
                         return
-                    if file in missing and (cells or end > missing[file]):
+                    if read_limits:
                         pending = self.store.reads_due(rid)
-                        for key, item in (assigned or {None: {}}).items():
-                            if key not in pending or (assigned and file not in item["files"]):
+                        for key, limits in read_limits.items():
+                            if key not in pending or file not in limits:
                                 continue
                             target = pending[key]
                             offsets = target.get("offsets", [])
                             if target.get("offset") is not None:
                                 offsets = [target["offset"]]
+                            # A charged offset can fall inside a larger fitted
+                            # preview. Only a real raw read of that position
+                            # can discharge it. Discovery still has to advance.
+                            if (
+                                not cells
+                                and end <= limits[file]
+                                and not (offsets and guide is project.CompactGuide)
+                            ):
+                                continue
                             if cells and offsets:
                                 continue
                             if offsets and not any(page["start"] <= n < end for n in offsets):

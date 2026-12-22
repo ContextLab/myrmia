@@ -332,7 +332,7 @@ def check_limit(trace, observer, task):
     return final
 
 
-def verify(case, observer):
+def verify(case, observer, *, fixture=sim.BAY):
     observer.check()
     n = len(observer.sent)
     require(
@@ -359,7 +359,7 @@ def verify(case, observer):
     trace = case["trace"]
     balance = trace["balance"]
     require(
-        trace["request"]["goal"] == sim.QUESTION
+        trace["request"]["goal"] == fixture.question
         and balance["ceiling"] == balance["initial_ceiling"] == 16
         and all(
             balance.get(k, 0 if not trace["run"] else None) == 0

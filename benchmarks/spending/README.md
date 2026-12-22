@@ -120,3 +120,23 @@ For the live diagnostic use the committed candidate and a clean checkout, the fr
 ## Fast service after three tool calls
 
 Run `python3 -m benchmarks.spending.dispatch_room` from the checkout for an offline [delay sweep](../../plans/allocation/dispatch-room.md). Each JSON line gives delay, whether borrowing was enabled, full allowance and time remaining before the injected delay in seconds, actual sends, unused calls and cancelled intents. This diagnostic imports scripted test fixtures. Run it outside the timed test suite.
+
+## Compare project guides without generating answers
+
+The [compact guide protocol](../../plans/allocation/compact-access.md) uses one local synthetic log and programmed actions. It compares the old instructions with the experimental guide and the repaired previews. The product default remains unchanged. Run the offline tests from the repository root with Python 3.12.
+
+```sh
+python3 -m unittest tests.test_compact_access tests.test_checked_access tests.test_autonomous_access
+```
+
+The metadata step requires the pinned server, model and psutil version in the [service setup](../../plans/allocation/paper-access.md). Start from a clean reviewed revision. Choose a new private directory. The first command runs the scripted comparisons offline and saves the source, message and code hashes. Inspect the freeze before running the second command. Leave the machine free of competing workloads.
+
+```sh
+export MYRMIA_OPENJEV=off
+python3 -m benchmarks.spending.compact_access freeze .benchmarks/guide-control
+python3 -m benchmarks.spending.compact_access run .benchmarks/guide-control
+```
+
+The service supplies metadata, template formatting and tokenization only. The observer returns the scripted replies, including a planner reply that lacks required fields and triggers the ordinary fallback. Compare `results.json` with `freeze.json`. For each path, inspect `case.json` and `history.json` for messages, read receipts, sample positions, rendered input tokens, caller limits and effective limits. Each fake response charges one simulated completion token. Count no generated tokens. Inspect `server.log` for unexpected inference. The four negative cases must reject an approval that omits a necessary read. A recorded failure stops the batch. Keep the partial evidence and do not restart into that folder. No benchmark question or answer key is needed.
+
+This command covers the scripted comparison only. The shared workflow and verification functions accept a separate source and question. The archived `autonomous_access` entry point still uses Bay and its original opening hashes. Leave that attempt closed. A separate entry point for the independent log, with its own opening checks, deadlines and dispatch review, remains pending before any live use of this guide.
