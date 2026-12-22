@@ -1,0 +1,29 @@
+# Close the independent log study and prevent a startup collision
+
+## What happened
+
+The [registered protocol](independent-access.md) is closed at 8bdc6b6. The default guide returned in fc9b3cc. The untouched opening had zero inference. Direct completed five live calls, used three highly overlapping reads, got a literal miss and delivered a malformed file listing. The second arm began its startup checks about a second after the first finished. A plain bind to 127.0.0.1 port 18543 raised errno 48 before Myrmia or a second server started. Do not retry either arm, change the guide, score papers or treat a missing result as a model answer. Independently review the records and the following steps in fresh rounds before implementation.
+
+## Reproducible evidence
+
+* Preserve the original author assignment, brief, question, complete log, key, byte ranges and registered hashes. Copy inputs and key separately after closure. Show the literal question first in an offline, keyboard-accessible walkthrough. Provide exact original messages, actual rendered inputs, settings, reservations and measurements for both non-sends and each of five Direct exchanges. Show generated text, all four commands and actual results, which results reached the final call, caller return and startup failure separately. Include an optional commentary switch and JSON download. Explicitly identify the small-model diagnostic, the controlled dispatch settings and absent roles. No inferred messages. Check desktop and mobile including download. Label all omissions including local paths, private token arrays and logs.
+* Export exclusively from the closed files. Verify sealed opening, both freezes, active settings, history and raw requests, timing receipts, server launch, usage, releases, cache and ledger before sanitizing. Publish an offline verifier of the pinned export, supporting plain files and accounting including failure state. Test changed records, coverage, unsupported facts and stops. Report admitted, measured and actual usage, discrepancy or uncertainty, cash, missing resource counters and separate tool, service, caller, reviewer and wall times. Distinguish review by the model from audits after closure. Explain what worked and what failed versus the scripted study, and the difference between an unsuccessful literal search and invalid syntax. Publish the independent graders' findings and disagreements. Link the result, guides, handoff, package files and implementation status.
+* Run browser tests and verify equality with the private capture offline. Check strict docs, archive contents and replay from source distribution, installed packages, regressions and clean Git status. Have fresh reviewers audit the changes and raw evidence through a clean round. Push to the working branch. Resume [Stage 1C](../practical-implementation.md#1c-show-the-user-what-happened) regardless of the score.
+
+## Future startup checks
+
+At 11:02:15 local time on December 22, netstat showed local port 18543 in TIME_WAIT and lsof reported no listener. The first server exited with status zero. The observation was after the error. Attribution at the instant of failure is uncertain.
+
+A separate local experiment bound ten ephemeral loopback listeners in turn. After accept, the server closed first and the other end read EOF. Immediate plain bind failed on all ten. Polling at 250 ms found all free after 30.98 seconds. With the peer closing first instead, zero of ten were busy. No model or study port was involved.
+
+Python’s psutil system-wide connection inventory raised AccessDenied here. The system netstat reported the disposable TIME_WAIT entries in a shell but returned zero lines through subprocess. Do not depend on a system-wide inventory or infer who owns a busy port.
+
+For future consecutive arms, wait for an exclusive ordinary bind **only** on handoff from a clean owned server after its records reconcile. Keep the initial acquisition strict. Use the same address and port, no socket reuse flags, no change of endpoint, no termination or probing of other processes. Retry only the prelaunch availability check on EADDRINUSE. A busy listener will also keep the port unavailable. Never assume why a bind failed. Require an actual successful bind before launch. Fail immediately on any other error. Bound waiting by the existing arm clock and at most 45 seconds within it. Record the check, wait and outcome. No restart of a server or request, and no retry after an attempt fails. Keep existing startup and post-launch ownership, resource and exit checks. Preserve old registrations and evidence. Scope the opt-in to the handoff in access_trial only. Detached attempts and historical protocols retain the strict default.
+
+Use isolated non-model tests for a busy first arm, an active listener on either arm, an unrelated error, resource expiry, timeout, a released socket and unchanged wait budget. Exercise the actual transition with a local disposable listener. Recheck timing and isolation by fresh review. Do not run the registered task again to validate this fix.
+
+## Audit checklist
+
+Both independent graders must assess each required fact, each half-open interval and any retained union of exact successful reads in the producing call. Distinguish preview support, handoffs, verification and same-role recovery with the error and subsequent successful correction visible. Show examples, reminders and omitted evidence by send. Report missing or unverified stages explicitly across proposals, admissions, POST attempts, launches, releases, replies, validated usage and cache for each opening and each live assignment. The assignment without a model call is unscored and parity is unproven.
+
+Test that even a clean service exit cannot enable waiting if reconciliation failed. After a delayed bind repeat the resource check before launch and check the remaining deadline again. Never reset the arm clock.
