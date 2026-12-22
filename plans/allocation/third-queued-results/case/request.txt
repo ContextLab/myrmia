@@ -1,0 +1,7 @@
+Can you put together the paper order for Friday's print run? The stock counts and incoming deliveries are in paper.csv. Each row uses a different paper, and we can only buy full packs.
+
+Allow 10 extra sheets per job for setup, on top of the whole sheets needed for the cards. Count deliveries due by 9:00 AM on Friday, May 14, 2027, including anything arriving right at 9. All times are local. Order the smallest number of packs that covers each shortfall.
+
+Save order.csv with the header stock,shortfall_sheets,packs,cost_usd. Include only stock we need to buy, in the same order as the source. Use whole numbers for sheets and packs and two decimal places without a dollar sign for each line cost.
+
+Write a short note for the shop manager in handoff.md. Give the total packs and spend, say how far over or under our $180 budget we are, and flag each delivery you left out by stock code and arrival time so the team knows why. No need for a job-by-job recap.

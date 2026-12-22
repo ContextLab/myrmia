@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Print shop delivery](allocation/third-queued-results/README.md) failed before grouped verification. Intake missed a named note. The single-file checker spent 13 calls repeating invalid commands. [Inspect all 16 calls](allocation/third-queued-results/walkthrough.html).
+
 [Continuation limits](allocation/continuation.md) can now be previewed from Python, the CLI and the board. A renewal replaces unused calls. See the [example](../docs/python.md#preview-a-continuation). Typed permission decisions remain open. The [opt-in local verification plan](allocation/ollama-file-review.md) follows the two controlled comparisons below.
 
 [Volunteer delivery](allocation/second-queued-results/README.md) also failed with two correct candidates. See [all six calls](allocation/second-queued-results/walkthrough.html). The checker overlooked an existing row. The writer also encountered a failed read and an empty directory listing despite full inline data.

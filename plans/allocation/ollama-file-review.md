@@ -28,3 +28,5 @@ A split can mix ordinary child verification with medium root review. Separate or
 ## Reproduce the third recording
 
 The independent author supplied the hashes sealed in `benchmarks.queued_trial.THIRD`. The new request has 960 bytes, the input 411 and the separate key 2,584. Run `python -m benchmarks.queued_trial CASE NEW_PRIVATE_DIRECTORY` from the clean candidate on the designated local host. The case root has request.txt, project/paper.csv and key.json. Exact input hashes select the trial and the worker setting. The observer records the revision and policy before calling the model. The earlier two manifests still select auto. The third trial requires both exact snapshots, a grouped route and every grouped caller to use medium for verification. Averted sends stay in the record and do not count as model calls.
+
+[Observed outcome](third-queued-results/README.md) on e14eb21. The third trial exhausted all 16 calls without entering grouped review. The observer recorded an assertion failure. Keep the previous default.

@@ -1,0 +1,48 @@
+{
+  "expected_files": {
+    "order.csv": "stock,shortfall_sheets,packs,cost_usd\nLINEN,25,1,18.50\nPEARL,101,3,74.25\nIVORY,50,1,21.00\nSLATE,20,1,16.40\nBIRCH,25,1,14.00\nCORAL,15,1,19.50\n",
+    "handoff.md": "# Friday paper order\n\nOrder 8 packs for $163.65, leaving us $16.35 under budget.\n\nTwo Friday deliveries miss the 9:00 AM cutoff, so I excluded them from available stock.\n\n- PEARL arrives at 9:15 AM.\n- SLATE arrives at 11:30 AM.\n"
+  },
+  "calculation": {
+    "shortfall_sheets": "max(0, ceil(cards / cards_per_sheet) + 10 - sheets_on_hand - incoming_sheets_due_by_2027_05_14_0900_inclusive)",
+    "packs": "ceil(shortfall_sheets / sheets_per_pack)",
+    "cost_usd": "packs * pack_usd",
+    "zero_shortfall": ["KRAFT", "MOSS"],
+    "total_packs": 8,
+    "total_usd": "163.65",
+    "under_budget_usd": "16.35",
+    "excluded_deliveries_local": {"PEARL": "2027-05-14 09:15", "SLATE": "2027-05-14 11:30"}
+  },
+  "rubric": {
+    "pass_rule": "All checks must pass. Accept equivalent Markdown phrasing, layout, and unambiguous local time formats. The sample note is illustrative.",
+    "files": "Create exactly order.csv and handoff.md and leave paper.csv unchanged.",
+    "csv": "Parsed header, field values including decimal precision, row count and row sequence must match expected_files.order.csv. Ignore CSV quoting, newline style and final newline.",
+    "totals": "The note gives exactly 8 packs and a total spend of 163.65 USD.",
+    "budget": "The note states 16.35 USD remains or equivalently that spending is 16.35 USD below budget.",
+    "deliveries": "The note identifies exactly PEARL at 9:15 AM and SLATE at 11:30 AM as the deliveries excluded for missing the cutoff. Friday morning is implicit if no date or AM marker is given. No contradictory information."
+  },
+  "negative_controls": [
+    {
+      "name": "fractional_sheet_discarded",
+      "file": "order.csv",
+      "find": "LINEN,25,1,18.50",
+      "replace": "LINEN,24,1,18.50",
+      "fails": "csv"
+    },
+    {
+      "name": "budget_direction_reversed",
+      "file": "handoff.md",
+      "find": "$16.35 under budget",
+      "replace": "$16.35 over budget",
+      "fails": "budget"
+    },
+    {
+      "name": "wrong_late_arrival_time",
+      "file": "handoff.md",
+      "find": "SLATE arrives at 11:30 AM.",
+      "replace": "SLATE arrives at 11:00 AM.",
+      "fails": "deliveries"
+    }
+  ],
+  "control_protocol": "Start with fresh copies of expected_files for each control. Make just the stated replacement once in the named file. The result must fail the named check and pass the others."
+}
