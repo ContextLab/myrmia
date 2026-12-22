@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Starting fast calls](plans/allocation/dispatch-room.md) addresses a premature dispatch stop seen during the offline regression run. With an isolated slot, the revised allocator survived simulated 130 and 180 ms delays while preserving two calls. Both policies cancelled a send delayed 300 ms. This result concerns timing only.
+
 [After approval](plans/allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](plans/allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed. Next, check independent first-user delivery and recovery with the public guides.
 
 [Explicit user decisions](plans/allocation/decision-results/README.md) now distinguish clarification, consent and a changed brief. In the [live walkthrough](plans/allocation/decision-results/walkthrough.html) Qwen asked before combining two labels and then asked again after the one permitted simulated approval. No report was delivered. Thirteen calls remained. The paired test above followed this observation.

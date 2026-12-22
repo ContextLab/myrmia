@@ -3083,8 +3083,15 @@ with Client(sys.argv[1]) as client:
                 window = next(
                     e["data"] for e in run.submission_trace()["events"] if e["kind"] == "allowance"
                 )
-                expected = 0.2 if measured == "solve" else window["remaining_s"] * 0.98 - 0.2
-                self.assertAlmostEqual(window["seconds"], expected)
+                # Protect the 2% save reserve and the measured operation.
+                # Only a measured current operation can borrow for dispatch.
+                spare = window["remaining_s"] * 0.98 - 0.2
+                if measured == "solve":
+                    self.assertAlmostEqual(window["seconds"], 0.2 + 0.01 * spare)
+                    left = window["remaining_s"] * 0.98 - window["seconds"]
+                    self.assertAlmostEqual(left, 0.99 * spare)
+                else:
+                    self.assertAlmostEqual(window["seconds"], spare)
 
     def test_partial_history(self):
         from myrmia import Job, allocation

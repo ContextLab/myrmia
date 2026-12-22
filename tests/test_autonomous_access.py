@@ -335,3 +335,41 @@ slot release: id  0 | task {key} | truncated = 0
                 with self.assertRaisesRegex(ValueError, "Stopped trial"):
                     study.verify(case, obs)
                 self.assertEqual(len(obs.sent), int(fault in ("reasoning", "length", "missing")))
+
+    def test_dispatch_refusal_returns_the_reserved_call(self):
+        from myrmia import admission
+
+        obs, _ = self.observe(
+            True, [sim.DRAFT] + ['MYRMIA {"read":0,"find":"room %d"}' % i for i in range(22)]
+        )
+        transmit = admission.transmit
+
+        def expire(operation, cutoff, *args, **kwargs):
+            if len(obs.sent) == 4:
+                cutoff = time.monotonic() - 1
+            return transmit(operation, cutoff, *args, **kwargs)
+
+        with measured_access.metadata(self.server), patch.object(admission, "transmit", expire):
+            case = study.control.workflow(obs, None, None, None)
+        trace = case["trace"]
+
+        def rows(kind):
+            return [e["data"] for e in trace["events"] if e["kind"] == kind]
+
+        # Three fast tool samples, followed by one proven non-send.
+        last = rows("allowance")[-1]
+        self.assertEqual(last["service_class"], "tool")
+        self.assertGreaterEqual(last["seconds"], 0.25)
+        self.assertEqual(trace["run"]["error"], "Stopped before send at the dispatch deadline")
+        (cancelled,) = rows("not_sent")
+        self.assertEqual(cancelled["call"], rows("send")[-1]["call"])
+        self.assertEqual(len(obs.sent), 4)
+        for kind in ("receive", "service"):
+            self.assertEqual(len(rows(kind)), 4)
+            self.assertNotIn(cancelled["call"], [r["call"] for r in rows(kind)])
+        balance = trace["balance"]
+        self.assertEqual(balance["dispatched"], 4)
+        self.assertEqual(balance["cancelled"], 1)
+        self.assertEqual(balance["uncommitted"], 12)
+        self.assertEqual(balance["held"], 0)
+        self.assertFalse(balance["discrepancies"])

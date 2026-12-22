@@ -1773,8 +1773,30 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 # never draws from measured work, queuing or the save reserve.
                 if keys[0] in doc_sizes and not floors[0]:
                     weights[0] *= resources.SERVICE_MARGIN
+            # The queue-only waiting count also controls the sum below.
+            # A sibling must disable borrowing without enlarging that sum.
+            dispatch = (
+                not queued
+                and store.service_slots == 1
+                and not busy
+                and not unknown
+                and 0 < floors[0] < resources.DISPATCH_TARGET
+                and not all(floors)
+                and (
+                    planning
+                    or not any(
+                        a["status"] == "dispatched" and a["id"] != role["attempt"]
+                        for a in store.list_attempts(rid)
+                    )
+                )
+            )
             windows = resources.service_windows(
-                seconds, floors, protected=save + delay, weights=weights, lower=lower
+                seconds,
+                floors,
+                protected=save + delay,
+                weights=weights,
+                lower=lower,
+                dispatch=dispatch,
             )
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:

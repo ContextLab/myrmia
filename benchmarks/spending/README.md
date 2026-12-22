@@ -116,3 +116,7 @@ The [paired protocol](../../plans/allocation/choices/README.md) uses ordinary lo
 The [completed diagnostic](../../plans/allocation/choices/results/README.md) is closed. Run `python3 -m benchmarks.choices_report` for the offline audit. The following instructions document the archived procedure.
 
 For the live diagnostic use the committed candidate and a clean checkout, the frozen local service and the specified case order. Run `python3 -I benchmarks/choices.py .benchmarks/choices-run 1 start`. For a pending decision give a fresh evaluator only the printed JSON and the adjudication rules. Return its one ruling using the same directory and number with `approve`, `answer` or `stop` in place of `start`, adding `--finding` and the evaluator's explanation. No evaluator text is sent to the model. A stop with no pending item closes automatically. Proceed to the next numbered entry only after `done.json`. Interrupted runs stay incomplete. Never use these scenarios as independent cases again.
+
+## Fast service after three tool calls
+
+Run `python3 -m benchmarks.spending.dispatch_room` from the checkout for an offline [delay sweep](../../plans/allocation/dispatch-room.md). Each JSON line gives delay, whether borrowing was enabled, full allowance and time remaining before the injected delay in seconds, actual sends, unused calls and cancelled intents. This diagnostic imports scripted test fixtures. Run it outside the timed test suite.

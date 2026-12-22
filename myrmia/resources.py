@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 from graphlib import CycleError, TopologicalSorter
-from math import isfinite
+from math import isclose, isfinite
 from statistics import median
 
 
@@ -249,31 +249,83 @@ def allocate(seconds, floors, *, protected=0):
     return [floor + spare / len(floors) for floor in floors]
 
 
-def service_windows(seconds, estimates, *, protected, weights=None, lower=None):
-    """Share spare time only among operations without a supported estimate."""
-    if lower is not None and any(lower):
-        if len(estimates) != len(lower) or any(
+DISPATCH_TARGET = 0.25
+
+
+def service_windows(seconds, estimates, *, protected, weights=None, lower=None, dispatch=False):
+    """Price mandatory service. Only an isolated acquired slot may borrow for dispatch."""
+    n = len(estimates)
+    if not n or any(not isfinite(v) or v < 0 for v in (seconds, protected, *estimates)):
+        raise ValueError("Invalid duration")
+    if weights is not None and (
+        len(weights) != n or any(not isfinite(w) or w <= 0 for w in weights)
+    ):
+        raise ValueError("Invalid service weights")
+    if lower is not None:
+        if len(lower) != n or any(
             not isfinite(bound) or bound < 0 or (bound and estimate)
             for bound, estimate in zip(lower, estimates)
         ):
             raise ValueError("Invalid service bounds")
-        windows = service_windows(
-            seconds, estimates, protected=protected + sum(lower), weights=weights
-        )
-        return [window + bound for window, bound in zip(windows, lower)]
+        if any(lower):
+            windows = service_windows(
+                seconds,
+                estimates,
+                protected=protected + sum(lower),
+                weights=weights,
+                dispatch=dispatch,
+            )
+            result = [window + bound for window, bound in zip(windows, lower)]
+            if any(
+                not isfinite(w) or not isclose(w - b, share, rel_tol=1e-8)
+                for w, b, share in zip(result, lower, windows)
+            ):
+                raise ValueError("No representable service above lower bound")
+            return result
     if all(estimates):
         return allocate(seconds, estimates, protected=protected)
-    share = allocate(seconds, [0] * estimates.count(0), protected=protected + sum(estimates))[0]
+
+    unknown = estimates.count(0)
+    spare = seconds - (protected + sum(estimates))
+    share = spare / unknown
     if share <= 0:
         raise ValueError("Mandatory work cannot fit the deadline")
-    if weights:
-        # Use relative work only where timing is unknown. Measured floors,
-        # queue commitments and the save allowance stay protected.
-        if len(weights) != len(estimates) or any(not isfinite(w) or w <= 0 for w in weights):
+    # Only the first operation executes now. Pay for dispatch from the
+    # unknown shares in proportion to their size, never from a reservation.
+    extra = 0
+    if dispatch and 0 < estimates[0] < DISPATCH_TARGET:
+        extra = min(DISPATCH_TARGET - estimates[0], spare / 100)
+        if not isclose(estimates[0] + extra - estimates[0], extra, rel_tol=1e-8):
+            extra = 0
+        share = (spare - extra) / unknown
+    if weights is not None:
+        # Dividing very small weights by their rounded mean can allocate
+        # more than the entire pool. Normalize against the total instead.
+        total = sum(w for w, floor in zip(weights, estimates) if not floor)
+        if not isfinite(total) or total <= 0:
             raise ValueError("Invalid service weights")
-        mean = sum(w for w, floor in zip(weights, estimates) if not floor) / estimates.count(0)
-        return [floor or share * w / mean for floor, w in zip(estimates, weights)]
-    return [estimate or share for estimate in estimates]
+        windows = []
+        for floor, weight in zip(estimates, weights):
+            if floor:
+                windows.append(floor)
+                continue
+            fraction = weight / total
+            window = (spare - extra) * fraction
+            if (
+                not fraction
+                or not isclose(fraction * total, weight)
+                or not isclose(window / fraction, spare - extra)
+            ):
+                raise ValueError("Unrepresentable weighted service share")
+            windows.append(window)
+    else:
+        windows = [estimate or share for estimate in estimates]
+    if not isclose(sum(w for w, cost in zip(windows, estimates) if not cost), spare - extra):
+        raise ValueError("Invalid service shares")
+    windows[0] += extra
+    if any(not isfinite(v) or v <= 0 for v in windows):
+        raise ValueError("Invalid service window")
+    return windows
 
 
 def document_service(document):
