@@ -21,6 +21,97 @@ WRITE_HINT = (
     'MYRMIA {"question":"specific step or detail?"}. Add "kind":"permission" for consent '
     'or "kind":"change" for a revised brief.'
 )
+# Separate from decision parsing and the behavior after an approval. Missing
+# versions keep the original prefix, including on reopening an old run.
+WRITER_VERSION = 1
+WRITER_HINT = (
+    "\nCheck the original information first. Preserve conditions and supported alternatives. "
+    "If the user requested this file and all conditions are met, Myrmia stores the reply "
+    "internally without separate permission. Do not infer permission from the name. "
+    "Supply the contents now unless a decision is "
+    'essential. To pause before drafting, send only MYRMIA {"question":"missing detail?"}. '
+    'Add "kind":"permission" for a required approval or "kind":"change" for a revised brief.'
+)
+
+
+def writer_fallback(session, role, req, root):
+    """Restrict the hint to a confirmed new file. Never infer or alter a target."""
+    from .resources import FILE_TOKEN
+
+    name = req.meta.get("direct")
+    if (
+        role["kind"] != "solve"
+        or role["task"] != root
+        or not name
+        or name == "response.txt"
+        or not name.endswith((".md", ".txt"))
+        or "/" in name
+        or req.meta.get("meter_project")
+        or req.meta.get("pool")
+        or not req.prompt.startswith("# Goal\n" + session.request["goal"] + "\n")
+        or req.meta.get("section")
+        or req.meta.get("document_window")
+        or req.meta.get("budget")
+        or req.meta.get("write_required")
+    ):
+        return "route"
+    requests = session.events("requested_files")
+    requirements = session.events("requirements")
+    if not requests or not requirements:
+        return "missing contract"
+    requested = requests[-1]["data"]
+    spec = requirements[-1]["data"]
+    if (
+        requested["filenames"] != [name]
+        or requested.get("in_place")
+        or requested.get("edit_targets")
+        or spec.get("filename") != name
+        or spec.get("outputs") != ["named file"]
+        or spec.get("edit_targets")
+        or session.events("additional_edits")
+    ):
+        return "other obligations"
+    if (
+        session.events("question")
+        or session.events("response")
+        or session.store.list_guidance(session.row["run_id"])
+        or session.store.list_tasks(parent_id=root)
+    ):
+        return "prior work"
+    goal = session.request["goal"]
+    text = goal + "\n" + (session.request["options"].get("check") or "")
+    sources = {f["path"] for f in session.files}
+    # A second, missed destination can look like a single file contract.
+    # Treat even an uncertain reference as a reason to keep the old instructions.
+    normalized = text.translate(str.maketrans("“”‘’", "\"\"''"))
+    mentions = {m[0] for m in re.finditer(FILE_TOKEN, normalized, re.I)}
+    # The delivery parser deliberately accepts only a subset of possible
+    # filenames. A different path can be extensionless or have an unusual suffix.
+    for token in re.findall(r"""[^\s'"`()\[\]{},;!?]+""", normalized):
+        path = token.rstrip(".:")
+        if "/" in path or "\\" in path or re.search(r"\w\.[^\s.]", path):
+            mentions.add(path)
+    # Explicit naming can also introduce an extensionless root name.
+    for match in re.finditer(
+        r"""(?i)\b(?:called|named|as|in|to|under|file)\s+(['"`])([^'"`\n]+)\1""", normalized
+    ):
+        mentions.add(match[2])
+    if name not in goal or name in sources or mentions - sources != {name}:
+        return "ambiguous paths"
+    if re.search(
+        r"(?i)\b(?:instead|actually|cancel|never mind|scratch that|either|or|alternatively|"
+        r"in[ -]place|append|prepend|overwrite|replace|edit|modify|rename|update|delete|"
+        r"correct|revise|change|remove|rewrite|patch|fix|folder|directory|files|copies|"
+        r"(?:second|another|extra|additional|separate|no) (?:new )?(?:file|copy)|a copy|"
+        r"no(?=\s*[,!.:;—–-])|(?:answer|reply|respond|response) (?:here|only)|"
+        r"(?:just|only) (?:answer|respond|reply)|(?:answer|reply|respond) in chat|"
+        r"(?:do not|don['’]t|never) (?:write|make|return|create|save|deliver))\b",
+        text,
+    ):
+        return "possible conflict"
+    return None
+
+
 # Only recognize the reserved command form and common Markdown wrappers.
 # Merely naming MYRMIA in prose or source code does not start a command.
 _COMMAND = re.compile(r"\bMYRMIA\b([\s:*_`~]*(?:(?i:json)\s*)?)(?=\{)")

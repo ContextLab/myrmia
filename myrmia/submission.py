@@ -107,6 +107,13 @@ def intake(store, origin, goal, **options):
     started = time.monotonic()
     sid = "sub-" + uuid.uuid4().hex
     options["decision_version"] = decisions.VERSION
+    if (
+        origin == "ask"
+        and options.get("decision_version") == 1
+        and options.get("queue_only")
+        and options.get("format") == "auto"
+    ):
+        options["writer_version"] = decisions.WRITER_VERSION
     request = dict(origin=origin, goal=goal, options=options)
     with store.atomic():
         store._conn.execute(
@@ -1303,6 +1310,16 @@ class Submission:
                         'MYRMIA {"question":"one precise question"}',
                         "the matching decision command",
                     )
+                    if options.get("writer_version") == 1 and req.meta.get("direct"):
+                        reason = decisions.writer_fallback(self, role, req, owner)
+                        # A shorter instruction can retain an extra preview on
+                        # the next read, displacing most of the reply allowance.
+                        if len(decisions.WRITER_HINT.encode()) != cost + len(updated.encode()):
+                            reason = "context"
+                        self.event("writer_hint", role=role, version=1, fallback=reason)
+                        if reason is None:
+                            updated = decisions.WRITER_HINT
+                            prompt_hint = ""
                     req.prompt = req.prompt.removesuffix(tail) + updated
                 req.prompt = prompt_hint + req.prompt
             else:

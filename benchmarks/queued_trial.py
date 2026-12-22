@@ -235,6 +235,10 @@ def accounting(trace, usage, worker, request, *, medium=False, ordinary=False, c
         version = trace["request"]["options"]["decision_version"]
         assert version in (1, 2)
         options["decision_version"] = version
+    if not ordinary and "writer_version" in trace["request"]["options"]:
+        writer = trace["request"]["options"]["writer_version"]
+        assert type(writer) is int and writer in (0, 1)
+        options["writer_version"] = writer
     assert trace["request"]["options"] == options
     limit = dict(calls=16, deadline=trace["created"] + 600)
     assert rows("limits") == [limit]

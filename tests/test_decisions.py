@@ -42,7 +42,9 @@ class Decisions(unittest.TestCase):
             self.addCleanup(p.stop)
             self.post = p.start()
 
-    def stop(self, kind="permission", text="May I group by month?", **options):
+    def stop(
+        self, kind="permission", text="May I group by month?", *, hint=decisions.HINT, **options
+    ):
         self.post.side_effect = [reply(question(kind, text))]
         run = self.client.submit_prompt(
             options.pop("goal", "List entries. Ask before grouping."),
@@ -59,7 +61,7 @@ class Decisions(unittest.TestCase):
         self.assertEqual(send["call"], q["call"])
         self.assertEqual(q["question"], text)
         self.assertEqual(q["decision_kind"], kind or "clarification")
-        self.assertIn(decisions.HINT, str(send["payload"]).replace("\\n", "\n"))
+        self.assertIn(hint, str(send["payload"]).replace("\\n", "\n"))
         return run, q["id"]
 
     def test_explicit_permission_reopens_after_restart_without_changing_contract(self):
@@ -473,7 +475,14 @@ class Decisions(unittest.TestCase):
         self.assertEqual(run.artifacts()[0].read_text(), draft)
 
     def test_user_instruction_identical_to_file_hint(self):
-        run, q = self.stop("change", "What format?", goal="List entries. Save as report.md.")
+        for version, hint in [(0, decisions.HINT), (1, decisions.WRITER_HINT)]:
+            with self.subTest(version=version), patch.object(decisions, "WRITER_VERSION", version):
+                self.check_file_revision(hint)
+
+    def check_file_revision(self, hint):
+        run, q = self.stop(
+            "change", "What format?", hint=hint, goal="List entries. Save as report.md."
+        )
         note = "Write only report.md. Use real line breaks."
         self.post.side_effect = [reply("Entries"), reply("PASS")]
         run.respond(q, note, decision="revise").wait(5)
