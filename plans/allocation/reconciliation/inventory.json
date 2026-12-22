@@ -1,0 +1,160 @@
+[
+  {
+    "id": "r01",
+    "names": [
+      "Copy Rates.txt"
+    ]
+  },
+  {
+    "id": "r02",
+    "names": [
+      "kiln.csv"
+    ]
+  },
+  {
+    "id": "r03",
+    "names": [
+      "shifts.csv"
+    ]
+  },
+  {
+    "id": "r04",
+    "names": [
+      "orders.csv",
+      "pickups.csv"
+    ]
+  },
+  {
+    "id": "r05",
+    "names": [
+      "dill.txt",
+      "chives.txt"
+    ]
+  },
+  {
+    "id": "r06",
+    "names": [
+      "cues.txt"
+    ]
+  },
+  {
+    "id": "r07",
+    "names": [
+      "Leak Timeline.md",
+      "morning.txt",
+      "afternoon.txt"
+    ]
+  },
+  {
+    "id": "r08",
+    "names": [
+      "welcome.md"
+    ]
+  },
+  {
+    "id": "r09",
+    "names": [
+      "access.txt"
+    ]
+  },
+  {
+    "id": "r10",
+    "names": [
+      "lockers.json"
+    ]
+  },
+  {
+    "id": "r11",
+    "names": [
+      "winter-hours.txt",
+      "poster.md"
+    ]
+  },
+  {
+    "id": "r12",
+    "names": [
+      "aisle.tsv",
+      "aisles.tsv"
+    ]
+  },
+  {
+    "id": "r13",
+    "names": [
+      "room-notes.md"
+    ]
+  },
+  {
+    "id": "r14",
+    "names": [
+      "RainPlan.txt"
+    ]
+  },
+  {
+    "id": "r15",
+    "names": [
+      "crates.txt",
+      "blue.md",
+      "white.md"
+    ]
+  },
+  {
+    "id": "r16",
+    "names": [
+      "till.csv"
+    ]
+  },
+  {
+    "id": "r17",
+    "names": [
+      "walk.md",
+      "trail-brief.md"
+    ]
+  },
+  {
+    "id": "r18",
+    "names": [
+      "tables.csv",
+      "guests.csv"
+    ]
+  },
+  {
+    "id": "r19",
+    "names": [
+      "Departures.tsv"
+    ]
+  },
+  {
+    "id": "r20",
+    "names": [
+      "roster-new.csv",
+      "roster.csv"
+    ]
+  },
+  {
+    "id": "r21",
+    "names": [
+      "map.txt",
+      "maps.txt"
+    ]
+  },
+  {
+    "id": "r22",
+    "names": [
+      "Wheel Pickup.txt",
+      "confirmation.txt"
+    ]
+  },
+  {
+    "id": "r23",
+    "names": [
+      "handoff.txt",
+      "policy.txt"
+    ]
+  },
+  {
+    "id": "r24",
+    "names": [
+      "booth.csv"
+    ]
+  }
+]

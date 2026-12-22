@@ -34,6 +34,9 @@ def resolve(goal=GOAL, raw=None, inputs=()):
 
 
 class Direction(unittest.TestCase):
+    def test_experimental_route_is_disabled(self):
+        self.assertEqual(destination.VERSION, 0)
+
     def test_require_both_sources(self):
         self.assertEqual(resolve()["name"], NAME)
         self.assertEqual(resolve("Save your version under the name recap.md.")["name"], NAME)

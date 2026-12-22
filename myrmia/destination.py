@@ -7,7 +7,8 @@ import unicodedata
 
 from . import allocation, artifacts, file_sets, planning, project, resources
 
-VERSION = 1
+# Archived experiment. Previously linked assignments keep their saved name.
+VERSION = 0
 _DATA = re.compile(r"(?<![\w./-])(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[$£€]\d+\.\d{2}(?![\w/.-]))")
 _PATH = re.compile(r"(?<![\w./\\:-])" + resources.FILE_TOKEN, re.I)
 _SCOPE = re.compile(

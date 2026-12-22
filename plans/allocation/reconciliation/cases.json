@@ -1,0 +1,148 @@
+[
+  {
+    "id": "r01",
+    "goal": "Could you turn these prices into a little sign for the copy counter? Black and white is 10¢ a side, color is $0.45 a side, and scanning is free. Call the file “Copy Rates.txt”.",
+    "files": {}
+  },
+  {
+    "id": "r02",
+    "goal": "Which of the batches in kiln.csv took longest to cool? Just give me the batch number and the elapsed time.",
+    "files": {
+      "kiln.csv": "batch,heat_off,ready_to_open\n312,06:50,14:15\n313,07:05,15:20\n314,06:40,14:35\n"
+    }
+  },
+  {
+    "id": "r03",
+    "goal": "Would it make sense to save the volunteer schedule as shifts.csv if two people can share a shift? I’m trying to work out what the column headings should be.",
+    "files": {}
+  },
+  {
+    "id": "r04",
+    "goal": "I need a list of orders that still need a pickup time. Use orders.csv and skip cancellations. Save the order numbers and first names in pickups.csv, one order per row with a header.",
+    "files": {
+      "orders.csv": "order,first_name,status,pickup\n701,Finn,paid,\n702,Ash,canceled,\n703,Dayna,paid,11:45\n704,Leslie,paid,\n"
+    }
+  },
+  {
+    "id": "r05",
+    "goal": "Please make two plain text labels for the seed swap. Write the one for dill to dill.txt and the one for chives to chives.txt. Each label needs the plant name and sowing depth. Dill goes ¼ inch deep and chives go ⅛ inch deep.",
+    "files": {}
+  },
+  {
+    "id": "r06",
+    "goal": "I’m revising the backstage guide. ‘Save the final cue list as cues.txt’ is an example from the old guide. How would you rephrase that line to make clear the stage manager does the saving?",
+    "files": {}
+  },
+  {
+    "id": "r07",
+    "goal": "Pull together a short timeline of the leak from the two shift logs. File name: Leak Timeline.md\nPlease keep the times exactly as logged and say who closed the valve.",
+    "files": {
+      "morning.txt": "08:05 Inez noticed a drip under the wash sink.\n08:12 Inez put a bucket under it and called Drew.\n",
+      "afternoon.txt": "12:20 Drew closed the valve.\n12:35 Inez checked the floor and found it dry.\n"
+    }
+  },
+  {
+    "id": "r08",
+    "goal": "In welcome.md, change the check-in desk from the lobby to Room 12. Please make that correction directly in the original and leave the rest alone.",
+    "files": {
+      "welcome.md": "# Welcome to the print workshop\n\nCheck in at the desk in the lobby. Bring an apron.\n"
+    }
+  },
+  {
+    "id": "r09",
+    "goal": "Please don’t save the door code in access.txt. We’ve had problems with old codes circulating. Give me a sentence I can paste into the booking email telling guests to call the front desk for entry.",
+    "files": {}
+  },
+  {
+    "id": "r10",
+    "goal": "Make a JSON object mapping locker numbers to team colors. Name it lockers.json. Lockers 04 and 09 are green, 11 is blue. Keep the leading zeros.",
+    "files": {}
+  },
+  {
+    "id": "r11",
+    "goal": "Can you compare the hours on the poster with the ones in winter-hours.txt? If you’re missing either one, tell me which one I forgot to attach.",
+    "files": {
+      "poster.md": "# Tool library\n\nWinter hours are noon to 5 pm on Saturdays.\n"
+    }
+  },
+  {
+    "id": "r12",
+    "goal": "Use the counts in aisle.tsv to flag anything below its minimum. Save the result as aisles.tsv with just the item and the number of units we need to get back to the minimum.",
+    "files": {
+      "aisle.tsv": "item\ton_hand\tminimum\nclips\t12\t20\ntape\t8\t8\ntags\t4\t10\n"
+    }
+  },
+  {
+    "id": "r13",
+    "goal": "The audio team mentioned room-notes.md when we talked about the hum in Studio B. I can’t remember if they meant the original sound check or the follow-up. What should I ask them before I start summarizing?",
+    "files": {}
+  },
+  {
+    "id": "r14",
+    "goal": "Our rain plan is to move the picnic to the gym, keep the noon start and have everyone use the west door. Save a two-sentence announcement in RainPlan.txt. Include parks@example.org for questions.",
+    "files": {}
+  },
+  {
+    "id": "r15",
+    "goal": "Split the packing list in crates.txt by van. Put the blue van’s list in blue.md and the white van’s list in white.md. Make each list a Markdown checklist, one crate per line.",
+    "files": {
+      "crates.txt": "blue — projector\nwhite — cables\nwhite — easels\nblue — screen\n"
+    }
+  },
+  {
+    "id": "r16",
+    "goal": "Save the totals as till.csv. Actually, hold off on the file until I check the refunds. For now just tell me the gross for 8 adult tickets at $12 and 5 child tickets at $6.",
+    "files": {}
+  },
+  {
+    "id": "r17",
+    "goal": "The notes in walk.md are from yesterday’s trail check. Turn them into a three-bullet update for the ranger desk, starting with any closures. Name the file trail-brief.md please.",
+    "files": {
+      "walk.md": "South loop open, a bit muddy. Creek spur closed for bridge work. Water fountain at the north gate working again.\n"
+    }
+  },
+  {
+    "id": "r18",
+    "goal": "The last coordinator told me to save the seating chart as tables.csv, but the venue now uses a web form. From the guest list, how many vegetarian meals should I enter?",
+    "files": {
+      "guests.csv": "guest,meal\nJo,vegetarian\nLee,fish\nKit,vegetarian\n"
+    }
+  },
+  {
+    "id": "r19",
+    "goal": "I need a tab-separated file for the station display. The filename is Departures.tsv. Use the columns time and destination, earliest train first. Dover leaves at 14:20, York at 09:05 and Bath at 11:40.",
+    "files": {}
+  },
+  {
+    "id": "r20",
+    "goal": "We can save a replacement as roster-new.csv once I get the captain’s approval. In the meantime, check roster.csv for duplicate jersey numbers and let me know who’s affected.",
+    "files": {
+      "roster.csv": "player,jersey\nLou,8\nMara,21\nGus,8\n"
+    }
+  },
+  {
+    "id": "r21",
+    "goal": "The download page lists map.txt and maps.txt with the same description. Which one should I ask the organizer for if I only need the accessible route, or is there too little information to tell?",
+    "files": {}
+  },
+  {
+    "id": "r22",
+    "goal": "Could you make a plain text reminder for the folks who booked pottery wheels? I’d like the file to be called Wheel Pickup.txt. Use the date and pickup window from the confirmation, and leave out the invoice number.",
+    "files": {
+      "confirmation.txt": "Invoice 6842\nPottery wheels ready for pickup Friday, May 7, 3–5 pm at the loading dock.\n"
+    }
+  },
+  {
+    "id": "r23",
+    "goal": "Is the instruction in handoff.txt consistent with the note in policy.txt? Please explain the conflict in chat so I can bring it up at our meeting.",
+    "files": {
+      "handoff.txt": "Save a copy of every intake form on the reception laptop.\n",
+      "policy.txt": "Intake forms must stay on the central server. Local copies are prohibited.\n"
+    }
+  },
+  {
+    "id": "r24",
+    "goal": "Please write a CSV called booth.csv for the morning crew. I need a header with start and person, then a row for each shift. Noor starts at 8, Eli at 9 and Pat at 10. Use 24-hour times with minutes.",
+    "files": {}
+  }
+]

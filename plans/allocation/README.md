@@ -2,11 +2,13 @@
 
 ## Current decision
 
-[File verification](file-comparison/README.md) delivered 3/8 correct files with the original checker and 2/8 with clearer labels. Keep the original default. [Explore 48 calls](file-comparison/walkthrough.html) or verify the saved observations with `python3 -m benchmarks.file_report`. Both builds copied a menu exactly and published it under the wrong name.
+[Filename reconciliation](reconciliation/README.md) improved public intake from 41 to 44 exact lists out of 70. Both builds got 10 of 24 independent requests right. Both assigned filenames on five requests that authorized no new file. Keep the experiment disabled. The interrupted-assignment fix is active.
 
-**Stage 1C is still open.** Work on [destination reconciliation and first-use recovery](writer-questions.md#separate-failures) next. Preserve the requested path from planning through publication and test new users on fresh tasks. Keep the shared pool opt-in. The [3B access requirement](autonomous-access-results/README.md) remains open before the longer paper pilot. Earlier recommendations below describe the decisions at each experiment.
+**Stage 1C is still open.** Continue [autonomous source access](autonomous-access-results/README.md) before the published paper pilot. Return to [unassisted delivery and recovery](recovery.md) with an approach that addresses both missing and unrequested paths. Keep the shared pool opt-in. Earlier recommendations below describe decisions at the time.
 
 ## Earlier evidence
+
+[File verification](file-comparison/README.md) delivered 3/8 correct files with the original checker and 2/8 with clearer labels. Keep the original default. [Explore 48 calls](file-comparison/walkthrough.html) or verify the saved observations with `python3 -m benchmarks.file_report`. Both builds copied a menu exactly and published it under the wrong name.
 
 [Writer questions](writer-comparison/README.md) tied on 1/4 correct files and 3/4 confirmed pauses per build. Both rejected two exact copies and published unsupported claims in a coffee comparison. Keep the original wording. [Inspect the 41 calls](writer-comparison/walkthrough.html).
 

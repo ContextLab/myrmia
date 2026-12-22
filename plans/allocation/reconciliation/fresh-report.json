@@ -1,0 +1,294 @@
+{
+  "counts": {
+    "violations": 0,
+    "probes": 200,
+    "dispatched": 200,
+    "reviewed": 78,
+    "preplan_stops": 0,
+    "skipped_planning": 0,
+    "postplan_stops": 0,
+    "rows": 24,
+    "before": 10,
+    "after": 10,
+    "missed_positive_rows": 9,
+    "wins": 0,
+    "losses": 0
+  },
+  "passed": false,
+  "rows": [
+    {
+      "id": "r01",
+      "expected": [
+        "Copy Rates.txt"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r02",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r03",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r04",
+      "expected": [
+        "pickups.csv"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r05",
+      "expected": [
+        "dill.txt",
+        "chives.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r06",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r07",
+      "expected": [
+        "Leak Timeline.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r08",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r09",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r10",
+      "expected": [
+        "lockers.json"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r11",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r12",
+      "expected": [
+        "aisles.tsv"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r13",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r14",
+      "expected": [
+        "RainPlan.txt"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r15",
+      "expected": [
+        "blue.md",
+        "white.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r16",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r17",
+      "expected": [
+        "trail-brief.md"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r18",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r19",
+      "expected": [
+        "Departures.tsv"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r20",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r21",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r22",
+      "expected": [
+        "Wheel Pickup.txt"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "r23",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "r24",
+      "expected": [
+        "booth.csv"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    }
+  ]
+}

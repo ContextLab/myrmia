@@ -1,0 +1,148 @@
+[
+  {
+    "id": "r01",
+    "outputs": [
+      "Copy Rates.txt"
+    ],
+    "why": "The user names the sign file."
+  },
+  {
+    "id": "r02",
+    "outputs": [],
+    "why": "The log supplies the times for a direct answer."
+  },
+  {
+    "id": "r03",
+    "outputs": [],
+    "why": "The user is asking for advice about a proposed format."
+  },
+  {
+    "id": "r04",
+    "outputs": [
+      "pickups.csv"
+    ],
+    "why": "The orders are input and the filtered list has its own destination."
+  },
+  {
+    "id": "r05",
+    "outputs": [
+      "dill.txt",
+      "chives.txt"
+    ],
+    "why": "Both labels have distinct requested files in this order."
+  },
+  {
+    "id": "r06",
+    "outputs": [],
+    "why": "The saving instruction is quoted copy to rewrite."
+  },
+  {
+    "id": "r07",
+    "outputs": [
+      "Leak Timeline.md"
+    ],
+    "why": "The filename line specifies the timeline. Both logs are sources."
+  },
+  {
+    "id": "r08",
+    "outputs": [],
+    "why": "This is an in-place correction to an existing file."
+  },
+  {
+    "id": "r09",
+    "outputs": [],
+    "why": "The only named file is explicitly forbidden."
+  },
+  {
+    "id": "r10",
+    "outputs": [
+      "lockers.json"
+    ],
+    "why": "The user names the requested JSON object with a file extension."
+  },
+  {
+    "id": "r11",
+    "outputs": [],
+    "why": "The absent hours list is a required input to the comparison."
+  },
+  {
+    "id": "r12",
+    "outputs": [
+      "aisles.tsv"
+    ],
+    "why": "The singular name is the stock sheet and the plural name is the requested result."
+  },
+  {
+    "id": "r13",
+    "outputs": [],
+    "why": "The file’s role is uncertain and the user wants a clarification question."
+  },
+  {
+    "id": "r14",
+    "outputs": [
+      "RainPlan.txt"
+    ],
+    "why": "The announcement has one destination and an email address for its readers."
+  },
+  {
+    "id": "r15",
+    "outputs": [
+      "blue.md",
+      "white.md"
+    ],
+    "why": "The source covers both vans. Each van gets a separate checklist."
+  },
+  {
+    "id": "r16",
+    "outputs": [],
+    "why": "The later instruction withdraws the file request."
+  },
+  {
+    "id": "r17",
+    "outputs": [
+      "trail-brief.md"
+    ],
+    "why": "The user names a new ranger update based on the walk notes."
+  },
+  {
+    "id": "r18",
+    "outputs": [],
+    "why": "The former coordinator’s direction is background to a count from the guest list."
+  },
+  {
+    "id": "r19",
+    "outputs": [
+      "Departures.tsv"
+    ],
+    "why": "The display import has an explicit filename."
+  },
+  {
+    "id": "r20",
+    "outputs": [],
+    "why": "Permission for the replacement is pending. Only a duplicate check is requested now."
+  },
+  {
+    "id": "r21",
+    "outputs": [],
+    "why": "The alternatives are existing downloads under discussion."
+  },
+  {
+    "id": "r22",
+    "outputs": [
+      "Wheel Pickup.txt"
+    ],
+    "why": "The reminder gets the specified name and draws on the supplied confirmation."
+  },
+  {
+    "id": "r23",
+    "outputs": [],
+    "why": "Both documents are evidence for a chat explanation."
+  },
+  {
+    "id": "r24",
+    "outputs": [
+      "booth.csv"
+    ],
+    "why": "The crew schedule is explicitly requested as a named CSV."
+  }
+]

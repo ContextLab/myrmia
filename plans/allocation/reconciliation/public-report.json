@@ -1,0 +1,1054 @@
+{
+  "counts": {
+    "violations": 0,
+    "probes": 852,
+    "dispatched": 788,
+    "reviewed": 226,
+    "preplan_stops": 0,
+    "skipped_planning": 64,
+    "postplan_stops": 0,
+    "rows": 70,
+    "before": 41,
+    "after": 44,
+    "missed_positive_rows": 29,
+    "wins": 3,
+    "losses": 0
+  },
+  "passed": true,
+  "rows": [
+    {
+      "id": "dev01",
+      "expected": [
+        "recap.md",
+        "actions.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev02",
+      "expected": [
+        "Welcome Script.txt",
+        "Opening Checklist.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev03",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev04",
+      "expected": [
+        "staff/phone-tree.txt"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev05",
+      "expected": [
+        "catalog/current.csv",
+        "catalog/retired.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev06",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev07",
+      "expected": [
+        "reminder.txt",
+        "crew.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev08",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev09",
+      "expected": [
+        "training/faq.md",
+        "training/open.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev10",
+      "expected": [
+        "Getting Around.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": true,
+      "changes": [
+        {
+          "variant": "agree-0",
+          "before": [],
+          "after": [
+            "Getting Around.md"
+          ],
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "id": "dev11",
+      "expected": [
+        "counts.csv",
+        "shortages.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev12",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev13",
+      "expected": [
+        "am.csv",
+        "pm.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev14",
+      "expected": [
+        "brief.md",
+        "talking-points.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev15",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev16",
+      "expected": [
+        "clean.csv"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev17",
+      "expected": [
+        "Demo Notes.md",
+        "Feature Requests.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev18",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev19",
+      "expected": [
+        "analysis/change.csv",
+        "analysis/highlights.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev20",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev21",
+      "expected": [
+        "packing.txt",
+        "itinerary.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev22",
+      "expected": [
+        "handoff.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": true,
+      "changes": [
+        {
+          "variant": "agree-0",
+          "before": [],
+          "after": [
+            "handoff.md"
+          ],
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "id": "dev23",
+      "expected": [
+        "listings/calendar.txt",
+        "listings/web.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev24",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev25",
+      "expected": [
+        "mentors.md",
+        "mentees.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev26",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev27",
+      "expected": [
+        "Board Packet/Overview.md",
+        "Board Packet/Motions.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev28",
+      "expected": [
+        "repairs/completed.csv"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev29",
+      "expected": [
+        "results.csv",
+        "winner.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev30",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev31",
+      "expected": [
+        "missing.csv",
+        "extra.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev32",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev33",
+      "expected": [
+        "teachers.txt"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": true,
+      "changes": [
+        {
+          "variant": "agree-1",
+          "before": [],
+          "after": [
+            "teachers.txt"
+          ],
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "id": "dev34",
+      "expected": [
+        "kitchen/prep.md",
+        "kitchen/shopping.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "dev35",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "dev36",
+      "expected": [
+        "quotes.txt",
+        "show-notes.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "control01",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control02",
+      "expected": [
+        "current.csv"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control03",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control04",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control05",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control06",
+      "expected": [
+        "update.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "control07",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control08",
+      "expected": [
+        "guide.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "control09",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "control10",
+      "expected": [
+        "agenda.md",
+        "signup.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior01",
+      "expected": [
+        "shifts.csv",
+        "gaps.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior02",
+      "expected": [],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior03",
+      "expected": [
+        "Saturday shopping.txt"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior04",
+      "expected": [
+        "reports/april.tsv"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior05",
+      "expected": [
+        "welcome.md",
+        "dates.csv"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior06",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior07",
+      "expected": [
+        "reply.txt"
+      ],
+      "primary": [
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior08",
+      "expected": [
+        "results.json",
+        "winner.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior09",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior10",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior11",
+      "expected": [
+        "tour/stops.csv",
+        "tour/script.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior12",
+      "expected": [
+        "packing.md"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior13",
+      "expected": [
+        "onboarding/first-day.md"
+      ],
+      "primary": [
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior14",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior15",
+      "expected": [
+        "sweets.md",
+        "savory.md"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior16",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior17",
+      "expected": [
+        "restock.tsv"
+      ],
+      "primary": [
+        "agree-1"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior18",
+      "expected": [
+        "email.md",
+        "sms.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior19",
+      "expected": [
+        "awards.csv",
+        "Race day/names.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3",
+        "agree-4"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    },
+    {
+      "id": "prior20",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior21",
+      "expected": [
+        "contacts.json"
+      ],
+      "primary": [
+        "agree-0"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior22",
+      "expected": [],
+      "primary": [
+        "agree-0",
+        "agree-1"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior23",
+      "expected": [
+        "decisions.md",
+        "open-questions.txt"
+      ],
+      "primary": [
+        "agree-0",
+        "agree-1",
+        "agree-2",
+        "agree-3"
+      ],
+      "baseline": true,
+      "candidate": true,
+      "changes": []
+    },
+    {
+      "id": "prior24",
+      "expected": [
+        "friday.txt"
+      ],
+      "primary": [
+        "agree-2"
+      ],
+      "baseline": false,
+      "candidate": false,
+      "changes": []
+    }
+  ],
+  "archived": [
+    {
+      "id": "M2",
+      "expected": "flower-delivery.txt",
+      "match": {
+        "name": "flower-delivery.txt",
+        "goal_span": [
+          164,
+          183
+        ],
+        "draft": {
+          "field": "instructions",
+          "span": [
+            7,
+            26
+          ]
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "expected": "flower-delivery.txt",
+      "match": {
+        "name": "flower-delivery.txt",
+        "goal_span": [
+          164,
+          183
+        ],
+        "draft": {
+          "field": "instructions",
+          "span": [
+            7,
+            26
+          ]
+        }
+      }
+    },
+    {
+      "id": "q3-reference",
+      "expected": "invites.txt",
+      "match": {
+        "name": "invites.txt",
+        "goal_span": [
+          34,
+          45
+        ],
+        "draft": {
+          "field": "instructions",
+          "span": [
+            182,
+            193
+          ]
+        }
+      }
+    },
+    {
+      "id": "q3-candidate",
+      "expected": "invites.txt",
+      "match": {
+        "name": "invites.txt",
+        "goal_span": [
+          34,
+          45
+        ],
+        "draft": {
+          "field": "instructions",
+          "span": [
+            177,
+            188
+          ]
+        }
+      }
+    },
+    {
+      "id": "q5-reference",
+      "expected": "cold.md",
+      "match": {
+        "name": "cold.md",
+        "goal_span": [
+          86,
+          93
+        ],
+        "draft": {
+          "field": "title",
+          "span": [
+            31,
+            38
+          ]
+        }
+      }
+    },
+    {
+      "id": "q5-candidate",
+      "expected": "cold.md",
+      "match": {
+        "name": "cold.md",
+        "goal_span": [
+          86,
+          93
+        ],
+        "draft": {
+          "field": "title",
+          "span": [
+            31,
+            38
+          ]
+        }
+      }
+    }
+  ]
+}
