@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Writer questions](writer-comparison/README.md) tied on 1/4 correct files and 3/4 confirmed pauses per build. Both rejected two exact copies and published unsupported claims in a coffee comparison. Keep the original wording. [Inspect the 41 calls](writer-comparison/walkthrough.html).
+
 [First use and recovery](first-use-results/README.md) found 0/2 requested files for each operator. Both recovered the deliberate intake error. Only the maintainer recovered a usable answer, published under the wrong name. [Explore all nine calls](first-use-results/walkthrough.html). Stage 1C remains open.
 
 [After approval](choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed.

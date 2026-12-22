@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Writer questions](allocation/writer-comparison/README.md) tied on 1/4 correct files and 3/4 confirmed pauses per build. Both rejected two exact copies and published unsupported claims in a coffee comparison. Keep the original wording. The eight pairs measure first stops only. The planner replies differed within each pair. Run `python3 -m benchmarks.writer_report` to verify the saved results. The scripted tests in `tests/test_writer_questions.py` and `tests/test_writer_trial.py` cover context limits, decision scope and recorder behavior. Next, distinguish file contents from headings in verification and test whether unsupported claims are caught. [Inspect the 41 calls](allocation/writer-comparison/walkthrough.html).
+
 [First use and recovery](allocation/first-use-results/README.md) found 0/2 requested files for each operator. Both recovered the deliberate intake error. Only the maintainer recovered a usable answer, published under the wrong name. [Explore all nine calls](allocation/first-use-results/walkthrough.html). Stage 1C remains open.
 
 [After approval](allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed.

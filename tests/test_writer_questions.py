@@ -23,6 +23,24 @@ def text(send):
     return send["payload"]["messages"][0]["content"]
 
 
+class DefaultPolicy(unittest.TestCase):
+    def test_original_framing_on_new_requests(self):
+        self.assertEqual(decisions.WRITER_VERSION, 0)
+        with (
+            TemporaryDirectory() as tmp,
+            Client(tmp) as c,
+            patch("myrmia.documents._get_json", return_value={}),
+            patch("myrmia.workers.openai_compat._get_json", return_value={}),
+            patch("myrmia.workers.openai_compat._post_json", return_value=reply(question())),
+        ):
+            worker = c.add_worker("mock", endpoint="http://127.0.0.1:18543/v1")
+            run = c.submit_prompt(GOAL, worker=worker, plan=False).wait(5)
+            t = c.trace(run.id)
+            self.assertNotIn("writer_version", t["request"]["options"])
+            (send,) = records(t, "send")
+            self.assertTrue(text(send).startswith(decisions.HINT))
+
+
 class WriterQuestions(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -211,6 +229,7 @@ class WriterQuestions(unittest.TestCase):
             self.assertIn(goal, text(send))
             with patch.object(decisions, "WRITER_VERSION", 0):
                 other = self.submit(c)
+                self.assertNotIn("writer_version", c.trace(other.id)["request"]["options"])
         with Client(self.state) as c:
             self.turns(question())
             c.run(other.id).wait(5)

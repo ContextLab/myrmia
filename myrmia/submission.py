@@ -108,7 +108,8 @@ def intake(store, origin, goal, **options):
     sid = "sub-" + uuid.uuid4().hex
     options["decision_version"] = decisions.VERSION
     if (
-        origin == "ask"
+        decisions.WRITER_VERSION
+        and origin == "ask"
         and options.get("decision_version") == 1
         and options.get("queue_only")
         and options.get("format") == "auto"

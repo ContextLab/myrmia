@@ -23,7 +23,8 @@ WRITE_HINT = (
 )
 # Separate from decision parsing and the behavior after an approval. Missing
 # versions keep the original prefix, including on reopening an old run.
-WRITER_VERSION = 1
+# The paired trial tied on delivery. Keep version 1 readable on saved runs.
+WRITER_VERSION = 0
 WRITER_HINT = (
     "\nCheck the original information first. Preserve conditions and supported alternatives. "
     "If the user requested this file and all conditions are met, Myrmia stores the reply "
