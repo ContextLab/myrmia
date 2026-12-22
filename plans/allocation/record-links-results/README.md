@@ -38,7 +38,7 @@ All first outcomes were `PromptError`. Independent graders checked the shuffled 
 
 A’s independent part sent a `command` field twice instead of a workspace operation key. B supplied matching rows to the first two readers. The third reader needed a second link from asset to filter. Its input contained no ID hint. The planner had already found all nine original records and put the correct solution in its suggested check. The writer and checker both saw that suggestion and the merge, without the matching stock rows. A model-generated answer was therefore available to the writer. The correct candidate alone cannot establish that it performed the calculation. Rejection protected the requirement to verify the work.
 
-**Awards.** Both drafts named all three projects and correctly linked two to applicant IDs and amounts. One applicant record was visible without its project mapping. A proposed three parts requiring 14 calls and B proposed two requiring 12. Only eight calls remained. Neither set of planner instructions was retained. Both memo summaries preserved the three IDs, but the parallel project readers saw neither that summary nor an accepted target list. Their first model inputs were identical. No new table hint was sent in this pair.
+**Awards.** Both drafts named all three projects and correctly linked two to applicant IDs and amounts. One applicant record was visible without its project mapping. A proposed three parts requiring 14 calls and B proposed two requiring 12. Only eight calls remained. Neither set of planner instructions was retained. Both memo summaries preserved the three IDs, but the separate project readers saw neither that summary nor an accepted target list. Their first model inputs were identical. No new table hint was sent in this pair.
 
 A saved all six summaries. None carried any of the three target project-to-applicant links, organization names or eligibility decisions. The writer gave the three project IDs and no decisions. The checker rejected it. B listed unrelated inexpensive projects, including one correct shortlisted project and its amount among them, before running out of tokens. No target-to-applicant pair survived. No summary was saved for that passage. The applicant readers, merges, writer and checker were never reached.
 
@@ -46,7 +46,7 @@ A saved all six summaries. None carried any of the three target project-to-appli
 
 The [plan](../record-links.md) and [prompt guide](../../../docs/prompt.md#how-agents-reply-and-how-failures-are-reported) describe this experimental path. Both versions use the shared call pool. Version 3 can repeat IDs from accepted planner instructions that also occur in a passage. Version 4 additionally looks for entire matching fields in authorized CSV and TSV rows. It uses the question as a starting point when the question names IDs. Otherwise it uses the planner's accepted instructions. It can follow one link and repeat the receiving table's header and matching rows. These are tentative matches. Shared IDs can be ambiguous.
 
-Python retrieves the rows. The model must still interpret column meanings and rules, preserve the links through each merge, produce the answer and check it. No agent waits for another parallel reader to finish. A trace records possible matches separately from the hints included in each model request. The added text costs input tokens. The harness drops optional hints before reducing the available reply or lookup space.
+Python retrieves the rows. The model must still interpret column meanings and rules, preserve the links through each merge, produce the answer and check it. The hints do not depend on other readers’ output. These trials ran one model call at a time. A trace records possible matches separately from the hints included in each model request. The added text costs input tokens. The harness drops optional hints before reducing the available reply or lookup space.
 
 ## Exploratory calls
 
@@ -66,3 +66,18 @@ B introduced an unrelated load through a shared van. The reader also attached 1,
 Two independent authors prepared synthetic tasks and separate grading keys. We froze the questions, attachments, keys, model, code, protocol and launcher before the first request. A used version 3 at `a016acc`. B used version 4 at `eb71c34`. Each pair used identical prompts, files and settings with fresh worker IDs. Every request started with fresh state and automatic planning, up to 16 calls and ten minutes. We ran repairs A then B, followed by awards B then A. One local Qwen4-35B A3B DFlash2 NVFP4 model served all roles with a 262,144-token window.
 
 Only the first public return or exception counted. The launcher recorded it before opening the trace. There were no operator retries, edits or additional evidence during execution. Grading keys and commentary stayed outside the model input. Local estimated charges were zero. Caching, sampling and a shared service can affect results. The questions deliberately exercise related tables. They cannot establish general accuracy or justify a default change.
+
+## What changed after the four trials?
+
+We made four isolated copies of Repairs B call 16 to test whether the missing evidence mattered. We compared the original candidate and a copy with one available count changed from eight to seven. In one condition we added the nine matching source rows with their filenames and headers. Every comparison kept the tentative planner suggestion. No user request was resubmitted.
+
+| Checker input | Earlier evidence | With the nine rows |
+| --- | --- | --- |
+| Correct candidate | Rejected for missing evidence | Approved with three literal quotes |
+| One wrong count | Rejected using the planner’s claimed value | Rejected with the calculation 18 − 10 = 8 |
+
+The [checker measurements](checker.json) show one observation per condition. Rejecting the wrong count without the rows does not demonstrate an independent calculation. The planner's suggested answer already contradicted that count.
+
+The [follow-up](../record-receipts.md) gives the writer and verifier access to complete, connected records the planner retrieved through exact ID searches. On archived inputs the extraction code recovered the same nine rows from Repairs B, and none from the other three runs. Scripted Client tests exercise delivery of the rows to both roles and a funded recheck. The full version 5 protocol has no new end-to-end model trial here. No claim of improved delivery is warranted.
+
+The remaining issue is how to preserve useful targets when an unaffordable plan is declined. A promising test is to extract candidate IDs from a user-named shortlist and validate them against the supplied tables, keeping the proposed split and its instructions separate. Measure both correct decisions and the budget left for verification.

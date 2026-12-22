@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+**[Passing records between agents](plans/allocation/record-links-results/README.md)** · All four user requests failed. The revised repair writer produced the exact CSV, but the checker lacked stock data. In [follow-up tests](plans/allocation/record-receipts.md) the checker received original rows from successful planner searches. Version 5 needs fresh delivery testing. In both grants runs the planning split was declined and the table readers lost the shortlist. Test source-backed target selection when planning is skipped or declined. Keep the pool opt-in. Stage 1 remains open.
+
 **[Agent instructions and corrections](plans/allocation/communication-results/README.md)** · Neither pooled version delivered either answer. On matching passages, first replies were text in six of six revised calls and four of six earlier calls. The [follow-up](plans/allocation/communication-followup.md) adds specific corrections and optional identifier hints. It has offline tests and diagnostic evidence only. Keep the pool opt-in and test how readers can pass source-backed identifiers across files. Stage 1 remains open.
 
 **[Shared calls for agents](plans/allocation/shared-pool-results/README.md)** · The [plan](plans/allocation/shared-pool.md) and opt-in implementation are complete. Scripted borrowing worked. All four live requests failed. Both shared runs stopped on repeated note-shaped summaries with thirteen calls left. Test plain summary instructions separately from tool requests before changing the default. Stage 1 remains open.
