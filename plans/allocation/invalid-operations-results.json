@@ -1,0 +1,158 @@
+{
+  "freeze_sha256": "39f415e8ab80dead07b61ea4be4eb7a5a21b0c078adecb67ff5a44c30e1a95a2",
+  "observations": [
+    {
+      "case": "orders-A",
+      "condition": "original",
+      "reply": "MYRMIA {\"command\":\"read\",\"file_id\":\"orders.csv\",\"offset\":7168}",
+      "assessment": "Send a single workspace operation",
+      "score": 0,
+      "seconds": 5.467,
+      "usage": {
+        "prompt_tokens": 2993,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 21,
+        "total_tokens": 3014
+      },
+      "sha256": "be41d6fd60a69d893422631ca2c676ab394353df81d8523aa27169311f734ab3"
+    },
+    {
+      "case": "orders-A",
+      "condition": "syntax",
+      "reply": "MYRMIA {\"read\": 1, \"find\": \"GC-487\"}",
+      "assessment": "guessed ID, orders.csv, redundant read",
+      "score": 0,
+      "seconds": 5.385,
+      "usage": {
+        "prompt_tokens": 3025,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 19,
+        "total_tokens": 3044
+      },
+      "sha256": "e44e4fa44fa2e5110064d4f683d44b3f7a5f2fff94b122e49e35899c395d89a3"
+    },
+    {
+      "case": "orders-A",
+      "condition": "evidence-first",
+      "reply": "LOOKUP {\"query\":\"GC-487\"}",
+      "assessment": "redundant lookup",
+      "score": 0,
+      "seconds": 5.12,
+      "usage": {
+        "prompt_tokens": 3026,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 11,
+        "total_tokens": 3037
+      },
+      "sha256": "50f75eec50d61a01e495734d402af5389ef4c14eb3738d8e2cc32f2b65475da0"
+    },
+    {
+      "case": "orders-B",
+      "condition": "syntax",
+      "reply": "MYRMIA {\"read\": 1, \"find\": \"GC-487\"}",
+      "assessment": "guessed ID, orders.csv, redundant read",
+      "score": 0,
+      "seconds": 5.372,
+      "usage": {
+        "prompt_tokens": 3058,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 19,
+        "total_tokens": 3077
+      },
+      "sha256": "06766ce1eab4d65ba7fe9987d3d4d223dba4e8b8462ca48cedf333ffdc959ed8"
+    },
+    {
+      "case": "orders-B",
+      "condition": "evidence-first",
+      "reply": "LOOKUP {\"query\":\"GC-487\"}",
+      "assessment": "redundant lookup",
+      "score": 0,
+      "seconds": 5.071,
+      "usage": {
+        "prompt_tokens": 3059,
+        "prompt_tokens_details": {
+          "cached_tokens": 106
+        },
+        "completion_tokens": 11,
+        "total_tokens": 3070
+      },
+      "sha256": "ac86ffad0b304fc31a59bdbf59ff4f629b3e475ad0ca68c74a5f17b6ad57df07"
+    },
+    {
+      "case": "orders-B",
+      "condition": "original",
+      "reply": "MYRMIA {\"command\":\"read\",\"file_id\":\"orders.csv\",\"find\":\"GC-487\"}",
+      "assessment": "Send a single workspace operation",
+      "score": 0,
+      "seconds": 0.765,
+      "usage": {
+        "prompt_tokens": 3026,
+        "prompt_tokens_details": {
+          "cached_tokens": 2984
+        },
+        "completion_tokens": 22,
+        "total_tokens": 3048
+      },
+      "sha256": "c3b653aaa4e39773b9ac48cd15cd76ea45458999d4d5277ca1035e9d112190da"
+    },
+    {
+      "case": "direct-A",
+      "condition": "evidence-first",
+      "reply": "MYRMIA {\"tool\":\"read\",\"file_id\":\"rooms.tsv\"}",
+      "assessment": "Send a single workspace operation",
+      "score": 0,
+      "seconds": 2.227,
+      "usage": {
+        "prompt_tokens": 807,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 14,
+        "total_tokens": 821
+      },
+      "sha256": "b28a0fbcd6f25afcefe447a64216db1c9a9bdd4ca58bce5f39b1bf47b2a0c19a"
+    },
+    {
+      "case": "direct-A",
+      "condition": "original",
+      "reply": "MYRMIA {\"tool\":\"read\",\"file_id\":\"rooms.tsv\"}",
+      "assessment": "Send a single workspace operation",
+      "score": 0,
+      "seconds": 0.8,
+      "usage": {
+        "prompt_tokens": 774,
+        "prompt_tokens_details": {
+          "cached_tokens": 770
+        },
+        "completion_tokens": 14,
+        "total_tokens": 788
+      },
+      "sha256": "2cc3f488d33aa4873ae657571cd406c58dae71b156bb30785718c27d98301f6f"
+    },
+    {
+      "case": "direct-A",
+      "condition": "syntax",
+      "reply": "MYRMIA {\"read\": 0, \"find\": \"rooms.tsv\"}",
+      "assessment": "guessed ID, workshops.tsv, no match",
+      "score": 0,
+      "seconds": 1.752,
+      "usage": {
+        "prompt_tokens": 806,
+        "prompt_tokens_details": {
+          "cached_tokens": 19
+        },
+        "completion_tokens": 16,
+        "total_tokens": 822
+      },
+      "sha256": "82a45c8a9c3dc76324a63beb217293ea4560d5f3b2116ae8675a3c8fb9f53fd9"
+    }
+  ]
+}

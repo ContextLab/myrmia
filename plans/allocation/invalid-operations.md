@@ -31,3 +31,11 @@ For the evidence-first condition append “Check the summaries first. Earlier pl
 In both changes retain the original tool error and the instruction to continue the assignment. Replace only the suffix that begins with “ Invalid operation.” Preserve the leading space. The proposed production cue must apply only to unsupported fields in an invalid operation. A lookup example requires an available source lookup.
 
 Stop without selecting a winner if any control or variant lacks an eligible response. Require a normal stop, a nonempty assistant text response, no native tools, function calls or refusals, and exact model identity.
+
+## Observed outcome
+
+**Reject both changes.** All nine responses stopped normally on the pinned Qwen model. None earned a point. The three unchanged prompts repeated invalid operations. Syntax feedback led to three parseable reads, all with undisclosed numeric IDs. Two happened to hit orders.csv at byte 7,991. The other looked for the filename rooms.tsv inside workshops.tsv and found nothing. Evidence-first feedback led to two redundant searches and another invalid operation. Neither change produced an answer or retrieved the missing room record.
+
+The [nine replies, usage and digests](invalid-operations-results.json) come from diagnostic copies of the last turns. The frozen input manifest covers the protocol through the stop rule above, before the results section. The parser rejected all four invalid commands. On separate temporary copies of the archived states the workspace listing confirmed the file mappings, the read operations returned those exact results and both lookups returned material already represented in the merge. Each redundant operation would have spent the last optional order turn. There were no follow-up calls. This tests the next action only. The [first outcomes](record-verification-results/README.md) stand.
+
+Independent review agreed on all nine grades. The copied calls used 20,574 input tokens including 3,879 cached, 147 generated tokens and 31.96 seconds. The earlier allowance in the initial message predates the correction reservation. The balance at dispatch determines the remaining calls. The [allocation comparison](route.md) tests whether the earlier plan helps.
