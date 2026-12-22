@@ -1,6 +1,8 @@
 # Myrmia research handoff
 
-[Explicit user decisions](plans/allocation/decision-results/README.md) now distinguish clarification, consent and a changed brief. In the [live walkthrough](plans/allocation/decision-results/walkthrough.html) Qwen asked before combining two labels and then asked again after the one permitted simulated approval. No report was delivered. Thirteen calls remained. Preserve the first stop and investigate how the resumed instructions describe an answered question.
+[After approval](plans/allocation/choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](plans/allocation/choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed. Next, check independent first-user delivery and recovery with the public guides.
+
+[Explicit user decisions](plans/allocation/decision-results/README.md) now distinguish clarification, consent and a changed brief. In the [live walkthrough](plans/allocation/decision-results/walkthrough.html) Qwen asked before combining two labels and then asked again after the one permitted simulated approval. No report was delivered. Thirteen calls remained. The paired test above followed this observation.
 
 [QASPER on short training papers](plans/allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](plans/allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
 

@@ -105,7 +105,9 @@ class Decisions(unittest.TestCase):
                 self.assertIn(json.dumps(probe), content)
                 self.assertNotIn(reason, content)
                 self.assertIn("Approved only", content)
-                self.assertEqual(decisions.AFTER_CONSENT in content, i == 0)
+                self.assertEqual(trace["request"]["options"]["decision_version"], 1)
+                self.assertEqual(decisions.HINT in content, i == 0)
+                self.assertNotIn(decisions.AFTER_CONSENT, content)
             with self.assertRaisesRegex(ValueError, "stale"):
                 run.respond(q, "again", decision="approve")
             self.post.side_effect = [reply("February · 3"), reply("PASS")]
@@ -148,6 +150,7 @@ class Decisions(unittest.TestCase):
             )
         )
 
+    @patch("myrmia.decisions.VERSION", 2)
     def test_child_scope_and_revision(self):
         for kind, decision in (("change", "revise"), ("permission", "approve")):
             self.post.side_effect = [
@@ -495,6 +498,10 @@ class Decisions(unittest.TestCase):
                 self.assertNotIn("Private rationale", str(s))
                 self.assertIn("List entries. Ask before grouping.", str(s))
                 self.assertIn("May I group by month?", str(s))
+            self.assertEqual(
+                decisions.AFTER_CONSENT in " ".join(m["content"] for m in sends[1]["messages"]),
+                version == 2,
+            )
             self.assertEqual("Only if asked to consult" in str(sends[1]), version == 1)
             self.assertEqual(
                 "Check the request and the limits of consent" in str(sends[2]), version == 2
@@ -515,6 +522,7 @@ class Decisions(unittest.TestCase):
         run.respond(again["id"], "Stop", deny=True)
         self.assertEqual(self.post.call_count, 2)
 
+    @patch("myrmia.decisions.VERSION", 2)
     def test_approval_retained_in_repair_and_evidence(self):
         self.client.close()
         with Client(self.home, repair_limit=1) as client:
@@ -545,6 +553,7 @@ class Decisions(unittest.TestCase):
                 self.assertNotIn("Only if asked to consult", content)
                 self.assertIn(goal, content)
 
+    @patch("myrmia.decisions.VERSION", 2)
     def test_small_window_after_approval(self):
         from myrmia import DocumentOptions
 
@@ -560,6 +569,7 @@ class Decisions(unittest.TestCase):
         self.assertIn("different unresolved choice", str(last))
         self.assertEqual(len(trace["pending"]), 1)
 
+    @patch("myrmia.decisions.VERSION", 2)
     def test_oversized_approval_prevents_dispatch(self):
         from myrmia import DocumentOptions
 

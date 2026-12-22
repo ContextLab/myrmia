@@ -3,7 +3,8 @@
 import json
 import re
 
-VERSION = 2
+# Version 2 remains readable for the paired diagnostic. See plans/allocation/choices/results.
+VERSION = 1
 HINT = (
     'If a user decision is needed, before writing send only MYRMIA {"question":"what detail?"}. '
     'For required consent use MYRMIA {"kind":"permission","question":"May I ...?"} '

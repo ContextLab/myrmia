@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[After approval](choices/results/README.md) compares ten new requests on two builds. Repeated questions fell from four to one, but publications failing the frozen checklist rose from one to three. Neither build met an entire original request. Version 1 remains the default. [Inspect the 59 actual calls](choices/results/walkthrough.html), including the natural split on the tile estimate. Keep these requests closed. Next, check independent first-user delivery and recovery with the public guides.
+
 **[Writer lookup experiments](writer-passages.md)** · Adding two source passages helped identify a wrong capacity, but a later format reminder led to a false approval. Neither change passed the diagnostic.
 
 **[Which records reached verification?](record-verification-results/README.md)** · Version 7 delivered the workshop answer with all three decisions correct. Version 6 stopped with nine calls left. Both garden-center writers repeated invalid commands after receiving the facts. One success in two requests missed the target. Keep the pool opt-in. Stage 1 remains open.

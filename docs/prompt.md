@@ -349,6 +349,8 @@ The first pending question stops work. In-flight replies may still cost calls. T
 
 New submissions teach the model the typed question format when space permits. A `decision_hint_omitted` event marks limited space. The parser still accepts typed questions before writes. Earlier submission versions retain their original format. Myrmia never infers permission from the wording of an ordinary clarification.
 
+Check the exact wording before approving. If a single permission offers either of two actions, approval cannot tell the model which one you prefer. Deny it and start a new request with the choice spelled out. If the model repeats a question, the earlier approval does not answer the new one. Verify the result yourself even when Myrmia passes it. In a local test a checked agenda ended with a five-minute buffer despite a request to finish with readings.
+
 ## Handle limits and failures
 
 By default, you have 16 calls and 10 minutes. Flash, text planning and project page calls count toward the limit. The timer includes planning. Text requires at least two calls and a browser test at least three. Allow more for long documents, tools and repairs. Set `max_calls=None` or `deadline=None` to remove a limit.
