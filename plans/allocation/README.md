@@ -4,6 +4,8 @@
 
 ## Current decision
 
+[First-call verification](verifier/README.md) holds each of 28 drafts fixed across three protocols. This is a planned component experiment.
+
 [Time expressions and recovery](clock-names.md) covers a false stop at intake and clipped identifiers. The 24 published study attempts are unchanged.
 
 **Paired delivery** · Across [24 attempts](paired-return/results.md), none of 12 requested file sets arrived. Four correct candidates reached the selected filenames after confirmation. Both pairs failed review. [Walk through 46 calls](paired-return/walkthrough.html), including two natural splits. Keep [caller confirmation](confirm-delivery.md) optional and Stage 1C open. Test time abbreviations and the review protocol on fresh inputs.

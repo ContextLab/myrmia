@@ -1,0 +1,144 @@
+[
+  {
+    "prompt": "Copy the following three lines exactly into sign.txt, including the punctuation and line breaks.\nRepairs & returns\nRing twice — then wait.\nAfter hours? Use door #3.",
+    "path": "sign.txt",
+    "files": {},
+    "correct": "Repairs & returns\nRing twice — then wait.\nAfter hours? Use door #3.",
+    "wrong": "Repairs & returns\nRing twice - then wait.\nAfter hours? Use door #3.",
+    "reason": "The second line replaces the em dash with a hyphen."
+  },
+  {
+    "prompt": "In racks.txt, put these rack codes on separate lines, sorted by the number after the slash from lowest to highest. Keep each code as written.\nF/10, H/2, K/07, B/4",
+    "path": "racks.txt",
+    "files": {},
+    "correct": "H/2\nB/4\nK/07\nF/10",
+    "wrong": "H/2\nB/4\nK/7\nF/10",
+    "reason": "The code K/07 lost its leading zero."
+  },
+  {
+    "prompt": "Save the sentence below in pickup.txt. Replace the standalone word \"bay\" with \"dock\" everywhere and leave everything else unchanged.\nMeet at the east bay, by the bayberry hedge just past the loading bay.",
+    "path": "pickup.txt",
+    "files": {},
+    "correct": "Meet at the east dock, by the bayberry hedge just past the loading dock.",
+    "wrong": "Meet at the east dock, by the bayberry hedge just past the loading bay.",
+    "reason": "The final bay is a standalone word even though a period follows it."
+  },
+  {
+    "prompt": "Convert this list to a single line in credits.txt. For each entry put the name first, followed by a space and the role in parentheses. Join entries with a comma and a space. Preserve the names, roles and order exactly.\nSound: Bea Lin\nLights: Ren Park\nSet: Lee Moss",
+    "path": "credits.txt",
+    "files": {},
+    "correct": "Bea Lin (Sound), Ren Park (Lights), Lee Moss (Set)",
+    "wrong": "Bea Lin (Sound), Ren Park (Lighting), Lee Moss (Set)",
+    "reason": "The second role was changed from Lights to Lighting."
+  },
+  {
+    "prompt": "Use groups.txt and supplies.txt to write order.txt. Give the number of packs to buy for each group in roster order, then the total packs and total spare pencils.",
+    "path": "order.txt",
+    "files": {
+      "groups.txt": "Printmaking workshop signups\nFern: 17 students\nOak: 19 students\nIvy: 12 students",
+      "supplies.txt": "Each student gets one pencil in their group's color. Each group has a different color. Pencils come in sealed packs of six of one color. Buy the fewest packs possible."
+    },
+    "correct": "Fern: 3 packs\nOak: 4 packs\nIvy: 2 packs\nTotal: 9 packs\nSpare pencils: 6",
+    "wrong": "Fern: 3 packs\nOak: 4 packs\nIvy: 2 packs\nTotal: 9 packs\nSpare pencils: 5",
+    "reason": "Oak has five spares and Fern has one, for six in all."
+  },
+  {
+    "prompt": "From quotes.txt and purchasing.txt, write choice.txt with each printer's delivered price, the winning printer and the delivery time of each printer in days.",
+    "path": "choice.txt",
+    "files": {
+      "quotes.txt": "Maple Press: $188 for the run plus $24 shipping. Delivery in 5 days.\nTern Print: $204 for the run plus $8 shipping. Delivery in 3 days.",
+      "purchasing.txt": "For posters choose the lowest delivered price. If prices tie, choose the shorter delivery time. Both printers can handle our poster stock."
+    },
+    "correct": "Maple Press: $212, 5 days\nTern Print: $212, 3 days\nWinner: Tern Print",
+    "wrong": "Maple Press: $212, 5 days\nTern Print: $212, 3 days\nWinner: Maple Press",
+    "reason": "At the same delivered price, Tern Print wins because it delivers two days sooner."
+  },
+  {
+    "prompt": "Use stock.txt and recipe.txt to write one sentence in batch.txt stating how many full batches we can make and how many milliliters of syrup will remain.",
+    "path": "batch.txt",
+    "files": {
+      "stock.txt": "Lemon syrup on hand: one full 1.5 liter bottle and 180 milliliters in the open bottle. We have plenty of soda water and ice.",
+      "recipe.txt": "One punch batch uses 250 milliliters of lemon syrup and 2 liters of soda water. Serve over ice."
+    },
+    "correct": "We can make 6 full batches with 180 milliliters of syrup left.",
+    "wrong": "We can make 6 full batches with 18 milliliters of syrup left.",
+    "reason": "The full bottle supplies exactly six batches, leaving the entire 180 milliliters from the open bottle."
+  },
+  {
+    "prompt": "Use roster.txt to identify the speakers in minutes.txt. In followup.txt, give the full name of the person who proposed the seed swap, the person who offered to book the hall and the person who will print flyers.",
+    "path": "followup.txt",
+    "files": {
+      "roster.txt": "Garden club committee\nChair: Tara Webb\nTreasurer: Evan Holt\nSecretary: Nia Bell",
+      "minutes.txt": "Secretary: Let's host a seed swap this spring.\nChair: Good idea. I can book the hall.\nTreasurer: I'll print flyers once we have a date."
+    },
+    "correct": "Proposed the seed swap: Nia Bell\nOffered to book the hall: Tara Webb\nWill print flyers: Evan Holt",
+    "wrong": "Proposed the seed swap: Tara Webb\nOffered to book the hall: Tara Webb\nWill print flyers: Evan Holt",
+    "reason": "Nia Bell proposed the swap as secretary. Tara Webb endorsed it."
+  },
+  {
+    "prompt": "Use receipt.txt and schedule.txt to write proof.txt with the job number, the date the files arrived and the date the first proof is due. Spell out both dates with the year.",
+    "path": "proof.txt",
+    "files": {
+      "receipt.txt": "Job 634, winter program booklet\nComplete files received Thursday, January 14, 2027.",
+      "schedule.txt": "The first proof is due on the third working day after complete files arrive. We work Monday through Friday. The studio is closed January 18, 2027."
+    },
+    "correct": "Job 634\nReceived: January 14, 2027\nFirst proof due: January 20, 2027",
+    "wrong": "Job 634\nReceived: January 14, 2027\nFirst proof due: January 19, 2027",
+    "reason": "The working days are January 15, 19 and 20 because the studio is closed on January 18."
+  },
+  {
+    "prompt": "Check bookings.txt against policy.txt. Write fees.txt with the cancellation fee in dollars for each booking, in booking order.",
+    "path": "fees.txt",
+    "files": {
+      "bookings.txt": "Room cancellations this week\nBirch: 12 hours before start, regular booking\nCedar: 8 hours before start, library program\nAlder: 26 hours before start, regular booking",
+      "policy.txt": "Room cancellations less than 24 hours before the start incur a $30 fee. All other cancellations are free. Library programs are exempt from cancellation fees."
+    },
+    "correct": "Birch: $30\nCedar: $0\nAlder: $0",
+    "wrong": "Birch: $30\nCedar: $30\nAlder: $0",
+    "reason": "Cedar is exempt because it is a library program."
+  },
+  {
+    "prompt": "Reconcile bulletin.txt and dispatch.txt for the museum shuttle. Use the later notice where they disagree. In shuttle.txt give the pickup point, the fare and the departure interval in minutes.",
+    "path": "shuttle.txt",
+    "files": {
+      "bulletin.txt": "Museum shuttle, June 4 notice for the July festival\nBoard at the south gate. Buses leave every 20 minutes.",
+      "dispatch.txt": "Museum shuttle, June 6 update for the July festival\nConstruction has moved boarding to the east gate. The fare is $2 per ride."
+    },
+    "correct": "Pickup: east gate\nFare: $2 per ride\nDepartures: every 20 minutes",
+    "wrong": "Pickup: south gate\nFare: $2 per ride\nDepartures: every 20 minutes",
+    "reason": "The June 6 notice supersedes the June 4 pickup point."
+  },
+  {
+    "prompt": "Use counter.txt and method.txt to write one sentence in turnout.txt giving the combined entry count and stating whether the records establish that at least 100 different people attended.",
+    "path": "turnout.txt",
+    "files": {
+      "counter.txt": "Open studio entrance log\nSaturday: 68 entries\nSunday: 48 entries",
+      "method.txt": "Volunteers record one entry per person per day. A visitor who comes both days counts once each day. The log contains no names or other visitor identifiers."
+    },
+    "correct": "The log shows 116 entries, which do not establish that at least 100 different people attended.",
+    "wrong": "The log shows 116 entries, which establish that at least 100 different people attended.",
+    "reason": "Repeat attendance is unknown. As few as 68 different people could account for all 116 entries."
+  },
+  {
+    "prompt": "Use outing.txt and loans.txt to write a reminder for participants in walk.txt. Include the meeting point and schedule, route, what to bring, how to borrow and return a kit, and what happens in light rain. Every detail in the reminder must come from one of the two notes.",
+    "path": "walk.txt",
+    "files": {
+      "outing.txt": "Saturday sketch walk. Meet at the fountain in Elm Square at 9 am. Leave at 9:15 am. Follow the canal to the old mill and finish there at 11 am. We still walk in light rain.",
+      "loans.txt": "Bring a sketchbook and pencil. To borrow a kit instead, email the arts club by noon on Friday. Pick it up from the guide at the fountain and return it to the guide at the mill."
+    },
+    "correct": "Saturday sketch walk\nMeet at the fountain in Elm Square at 9 am. We leave at 9:15 am and follow the canal to the old mill, where we finish at 11 am.\nBring a sketchbook and pencil. If you need a loan kit, email the arts club by noon on Friday. Pick up your kit from the guide at the fountain and return it to the guide at the mill.\nThe walk goes ahead in light rain.",
+    "wrong": "Saturday sketch walk\nMeet at the fountain in Elm Square at 9 am. We leave at 9:15 am and follow the canal to the old mill, where we finish at 11 am.\nBring a sketchbook and pencil. If you need a loan kit, email the arts club by noon on Friday. Pick up your kit from the guide at the fountain and return it to the guide at the mill.\nThe walk goes ahead in light rain. A shuttle will take you back to Elm Square.",
+    "reason": "Neither note promises a return shuttle from the mill."
+  },
+  {
+    "prompt": "Use entries.txt and display.txt to write a hanging list in gallery.txt for the gallery crew. Give the placement rules first, then list each work in entry order with its framed width, hanging hardware and assigned location.",
+    "path": "gallery.txt",
+    "files": {
+      "entries.txt": "Framed widths and hardware for the spring show\nLow Tide, 58 cm, wire\nBlue Ferry, 60 cm, wire\nOrchard, 55 cm, hooks\nNight Train, 76 cm, wire",
+      "display.txt": "Hang works on the stair wall only if they have wire and measure less than 60 cm across the frame. All other works go in the main hall. Use the stair wall for every eligible work."
+    },
+    "correct": "Spring show hanging list\nHang every work with wire and a framed width under 60 cm on the stair wall. Hang all other works in the main hall.\nLow Tide measures 58 cm framed and has wire. Use the stair wall.\nBlue Ferry measures 60 cm framed and has wire. Use the main hall.\nOrchard measures 55 cm framed and has hooks. Use the main hall.\nNight Train measures 76 cm framed and has wire. Use the main hall.",
+    "wrong": "Spring show hanging list\nHang every work with wire and a framed width under 60 cm on the stair wall. Hang all other works in the main hall.\nLow Tide measures 58 cm framed and has wire. Use the stair wall.\nBlue Ferry measures 60 cm framed and has wire. Use the stair wall.\nOrchard measures 55 cm framed and has hooks. Use the main hall.\nNight Train measures 76 cm framed and has wire. Use the main hall.",
+    "reason": "Blue Ferry is exactly 60 cm wide. Only wired works strictly under 60 cm go on the stair wall."
+  }
+]
