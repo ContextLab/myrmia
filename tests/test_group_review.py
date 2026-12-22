@@ -68,3 +68,88 @@ class Paired(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "Incomplete HTTP"):
                 group_review.request({}, Path(root), "fixture")
             self.assertEqual((Path(root) / "fixture.raw").read_bytes(), b"{}")
+
+    def test_matched_effort(self):
+        from unittest.mock import patch
+
+        here = Path(__file__).resolve().parents[1]
+        with (
+            patch.object(group_review, "WALK", here / group_review.WALK),
+            patch.object(group_review, "PROTOCOL", here / group_review.PROTOCOL),
+        ):
+            original = group_review.probes()
+            pairs = group_review.effort_probes()
+        self.assertEqual(list(pairs), ["0N", "0M", "1M", "1N", "2N", "2M", "3M", "3N"])
+        for label, payload in pairs.items():
+            self.assertEqual(
+                payload,
+                dict(
+                    original[label[0] + "A"],
+                    reasoning_effort="medium" if label[1] == "M" else "none",
+                    max_tokens=4096,
+                ),
+            )
+
+    def test_observable_reply(self):
+        msg = dict(role="assistant", content="FAIL reason", reasoning="private")
+        row = dict(
+            model=group_review.trial.MODEL,
+            choices=[dict(message=msg, finish_reason="stop")],
+            usage=dict(prompt_tokens=100, completion_tokens=2000, total_tokens=2100),
+        )
+
+        def observe():
+            return group_review.public_result(row, dict(max_tokens=4096))
+
+        self.assertEqual(observe(), "FAIL reason")
+        from unittest.mock import patch
+
+        for change in [
+            dict(content=""),
+            dict(refusal="no"),
+            dict(function_call={"name": "other"}),
+            dict(content="<think>private</think>FAIL"),
+            dict(tool_calls=[{}]),
+        ]:
+            with patch.dict(msg, change), self.assertRaises(AssertionError):
+                observe()
+
+    def test_invalid_evidence(self):
+        from unittest.mock import patch
+
+        msg = dict(role="assistant", content="FAIL reason")
+        counts = dict(prompt_tokens=90, completion_tokens=10, total_tokens=100)
+        choice = dict(message=msg, finish_reason="stop")
+        raw = dict(model=group_review.trial.MODEL, choices=[choice], usage=counts)
+        with patch.dict(msg, content="FAIL The reasoning about the total is invalid."):
+            self.assertEqual(group_review.public_result(raw, dict(max_tokens=4096)), msg["content"])
+        with patch.dict(msg, content="FAIL The reasoning is unsupported by the source."):
+            self.assertEqual(group_review.public_result(raw, dict(max_tokens=4096)), msg["content"])
+        with patch.dict(msg, content="FAIL The reasoning is unsupported. The orders total seven."):
+            self.assertEqual(group_review.public_result(raw, dict(max_tokens=4096)), msg["content"])
+        for target, change in [
+            (msg, dict(content="Reasoning is unsupported.")),
+            (counts, dict(completion_tokens_details=dict(reasoning_tokens=10))),
+            (msg, dict(content="This model does not support thinking.")),
+            (msg, dict(content="Model does not support reasoning_effort.")),
+            (msg, dict(content="Unsupported parameter:\nreasoning_effort")),
+            (msg, dict(content="reasoning_effort is not allowed for this model")),
+            (counts, dict(completion_tokens_details=dict(reasoning_tokens=11))),
+            (counts, dict(prompt_tokens_details=dict(cached_tokens=-1))),
+            (msg, dict(content="reasoning_effort medium is unsupported")),
+            (msg, dict(content="<|channel|>analysis<|message|>internal")),
+            (raw, dict(truncated=True)),
+            (choice, dict(error="failure")),
+        ]:
+            with patch.dict(target, change), self.assertRaises(AssertionError):
+                group_review.public_result(raw, dict(max_tokens=4096))
+        for change, present, nonempty in [
+            ({}, False, False),
+            ({"thinking": ""}, True, False),
+            ({"reasoning": "private"}, True, True),
+        ]:
+            with patch.dict(msg, change):
+                self.assertEqual(
+                    group_review.reasoning_summary(raw),
+                    dict(separate_field=present, nonempty=nonempty, reported=None),
+                )

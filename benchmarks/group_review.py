@@ -63,6 +63,87 @@ def probes():
     return cases
 
 
+def effort_probes():
+    source = probes()
+    tasks = {}
+    for case in range(4):
+        original = source[str(case) + "A"]
+        for mode in "NM" if case % 2 == 0 else "MN":
+            tasks[str(case) + mode] = dict(
+                deepcopy(original),
+                max_tokens=4096,
+                reasoning_effort={"N": "none", "M": "medium"}[mode],
+            )
+    return tasks
+
+
+def reasoning_summary(raw):
+    msg = raw["choices"][0]["message"]
+    usage = raw["usage"]
+    present = [
+        msg[k]
+        for k in ("reasoning", "reasoning_content", "thinking", "reasoning_details")
+        if k in msg
+    ]
+    nonempty = any(v.strip() if isinstance(v, str) else v for v in present)
+    details = usage.get("completion_tokens_details") or {}
+    reported = [
+        v for v in (details.get("reasoning_tokens"), usage.get("reasoning_tokens")) if v is not None
+    ]
+    assert all(type(v) is int and 0 <= v < usage["completion_tokens"] for v in reported)
+    assert len(set(reported)) <= 1
+    return dict(
+        separate_field=bool(present), nonempty=nonempty, reported=reported[0] if reported else None
+    )
+
+
+def public_result(raw, payload):
+    """Do not export private reasoning or an ambiguous response for grading."""
+    assert raw["model"] == trial.MODEL
+    [choice] = raw["choices"]
+    message = choice["message"]
+    assert choice["finish_reason"] == "stop" and message["role"] == "assistant"
+    assert (
+        not message.get("tool_calls")
+        and not message.get("function_call")
+        and not message.get("refusal")
+    )
+    assert not any(
+        obj.get(k) for obj in (raw, choice, message) for k in ("error", "truncated", "refusal")
+    )
+    value = message["content"]
+    assert (
+        isinstance(value, str)
+        and value.strip()
+        and not re.search(
+            r"(?i)</?(?:think|thinking|reasoning|analysis)\b|<\|(?:channel|analysis|think)\|>",
+            value,
+        )
+    )
+    # Distinguish explicit API/feature errors from criticism of an answer.
+    unsupported = r"(?:not (?:supported|allowed|available|support|implemented)|unsupported|doesn['’]t support)"
+    feature = r"(?:reasoning|thinking)"
+    option = r"(?:reasoning[ _-]effort|thinking[ _-](?:mode|budget))"
+    invalid = rf"(?:invalid|unknown|unrecognized|{unsupported})"
+    assert not re.search(
+        rf"(?i){invalid}.{{0,80}}{option}|{option}.{{0,80}}{invalid}|"
+        rf"(?:model|server|endpoint|api).{{0,40}}{unsupported}.{{0,30}}{feature}|"
+        rf"^(?:error: )?{feature} (?:is )?{unsupported}[.!]?$|"
+        rf"{feature} (?:is )?{unsupported} (?:by|for|on) (?:this |the )?(?:model|server|endpoint|api)",
+        " ".join(value.split()),
+    )
+    counts = raw["usage"]
+    assert all(
+        type(counts[k]) is int for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+    )
+    assert counts["prompt_tokens"] > 0 and 0 < counts["completion_tokens"] <= payload["max_tokens"]
+    assert counts["total_tokens"] == counts["prompt_tokens"] + counts["completion_tokens"]
+    cached = (counts.get("prompt_tokens_details") or {}).get("cached_tokens")
+    assert cached is None or type(cached) is int and 0 <= cached <= counts["prompt_tokens"]
+    reasoning_summary(raw)
+    return value
+
+
 def encoded(payload):
     return json.dumps(payload).encode()
 
@@ -74,14 +155,14 @@ def call(payload, out, name, seconds=60):
     previous = signal.signal(signal.SIGALRM, stop)
     signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
-        return request(payload, out, name)
+        return request(payload, out, name, seconds)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
 
 
-def request(payload, out, name):
-    connection = HTTPConnection("127.0.0.1", 11434, timeout=60)
+def request(payload, out, name, seconds=60):
+    connection = HTTPConnection("127.0.0.1", 11434, timeout=seconds)
     try:
         connection.request(
             "POST", "/v1/chat/completions", encoded(payload), {"Content-Type": "application/json"}
@@ -104,11 +185,13 @@ def verify_service():
     return info
 
 
-def main(out):
+def main(out, *, effort=False):
     os.umask(0o077)
     assert not trial.command("git", "status", "--porcelain")
     out.mkdir(mode=0o700)
-    tasks = probes()
+    tasks = effort_probes() if effort else probes()
+    protocol = ROOT / "reviewer-effort.md" if effort else PROTOCOL
+    seconds = 120 if effort else 60
     labels = list(tasks)
     secrets.SystemRandom().shuffle(labels)
     mapping = {str(i + 1): k for i, k in enumerate(labels)}
@@ -119,7 +202,9 @@ def main(out):
             utc=time.time(),
             order=list(tasks),
             script=trial.digest(Path(__file__).read_bytes()),
-            plan=trial.digest(PROTOCOL.read_bytes()),
+            plan=trial.digest(protocol.read_bytes()),
+            protocol=protocol.name,
+            seconds=seconds,
             hashes={k: trial.digest(encoded(v)) for k, v in tasks.items()},
             mapping=mapping,
         ),
@@ -143,7 +228,7 @@ def main(out):
     for name, payload in tasks.items():
         start = time.monotonic()
         try:
-            raw = call(payload, out, name)
+            raw = call(payload, out, name, seconds)
         except Exception as exc:
             trial.save(
                 out / "error.json",
@@ -152,15 +237,10 @@ def main(out):
             raise
         elapsed = time.monotonic() - start
         trial.save(out / (name + ".json"), dict(response=raw, seconds=elapsed))
-        assert elapsed <= 60 and raw["model"] == trial.MODEL
-        [choice] = raw["choices"]
-        assert choice["finish_reason"] == "stop" and choice["message"]["role"] == "assistant"
-        assert not choice["message"].get("tool_calls")
-        replies[name] = choice["message"].get("content")
-        assert isinstance(replies[name], str)
+        assert elapsed <= seconds
+        replies[name] = public_result(raw, payload)
+        trial.save(out / (name + "-reasoning.json"), reasoning_summary(raw))
         counts = raw["usage"]
-        assert counts["prompt_tokens"] > 0 and 0 < counts["completion_tokens"] <= 1024
-        assert counts["total_tokens"] == counts["prompt_tokens"] + counts["completion_tokens"]
         print(name, round(elapsed, 3), counts["total_tokens"], flush=True)
     end = verify_service()
     trial.save(out / "after.json", end)
@@ -171,6 +251,8 @@ def main(out):
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 2:
-        sys.exit("Use python -m benchmarks.group_review NEW_PRIVATE_DIRECTORY without -O")
-    main(Path(sys.argv[1]))
+    if not __debug__ or len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--effort"]):
+        sys.exit(
+            "Use python -m benchmarks.group_review NEW_PRIVATE_DIRECTORY [--effort] without -O"
+        )
+    main(Path(sys.argv[1]), effort=bool(sys.argv[2:]))

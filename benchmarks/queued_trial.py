@@ -25,6 +25,13 @@ CASE = {
 }
 
 
+SECOND = {
+    "request.txt": "cfdfef6b64debe07009f958221bd6b5c0c1442cb553c33d738170447a4c6219d",
+    "project/shifts.txt": "93bcacd1f1e7e37118d7eca364171d8e1f4e528e1abace834f1c07f7e46b6da7",
+    "key.json": "7ab781bcdc173e6a092ecf4bc4dbbadc3c6cf59cd13979cde7134f090e14422e",
+}
+
+
 def save(path, data):
     with path.open("x") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
@@ -72,7 +79,7 @@ def command(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
-def snapshot(client, folder, phase):
+def snapshot(client, folder, phase, manifest=None):
     rows = client.submissions()
     save(folder / f"{phase}-submissions.json", rows)
     [row] = rows
@@ -108,7 +115,7 @@ def snapshot(client, folder, phase):
             for name, ref in zip(data, candidate["files"]):
                 assert run.file(ref).read_bytes() == data[name]
     save(folder / f"{phase}-files.json", {k: digest(v) for k, v in data.items()})
-    for ref, value in CASE.items():
+    for ref, value in (CASE if manifest is None else manifest).items():
         if ref.startswith("project/"):
             assert digest(client.original(sid, ref.removeprefix("project/"))) == value
     return trace, usage, data
@@ -171,6 +178,7 @@ def audit(trace, usage, worker, request):
         a["model"] == MODEL
         and a["worker"] == worker
         and a["sole_model"]
+        and a["reasoning"] == "auto"
         and a["endpoint"] == ENDPOINT
         and not a["provider"]
         for a in rows("selected")
@@ -179,6 +187,7 @@ def audit(trace, usage, worker, request):
     assert not rows("transport_error") and not any(
         a.get("unknown_occupancy") for a in rows("queue_stop")
     )
+    current_grammar(trace)
     cancelled = {e["call"] for e in rows("not_sent")}
     sends = [e for e in rows("send") if e["call"] not in cancelled]
     assert all(e["payload"]["model"] == MODEL for e in sends)
@@ -250,7 +259,29 @@ def check_tools(trace):
         )
 
 
+def current_grammar(trace):
+    """Both live cases require the grouped contract and current root reviews."""
+    pub = trace["result_manifest"]["publication"]
+    grouped = [e for e in trace["events"] if e["kind"] == "file_set"]
+    if not grouped and not pub and not any(e["kind"] == "file_review" for e in trace["events"]):
+        return
+    assert len(grouped) == 1 and trace.get("run")
+    root = trace["run"]["root_task_id"]
+    if pub:
+        assert pub["task"] == root
+    slots = set()
+    for event in trace["events"]:
+        d = event["data"]
+        if event["kind"] == "file_review":
+            assert type(d.get("grammar")) is int and d["grammar"] == 2
+            assert d["slot"] not in slots
+            slots.add(d["slot"])
+        if event["kind"] in ("send", "receive") and d["role"]["kind"] == "verify":
+            assert (d["role"]["attempt"] in slots) == (d["role"]["task"] == root)
+
+
 def check_delivery(trace, data):
+    current_grammar(trace)
     check_tools(trace)
     report = trace["result_manifest"]
     pub = report["publication"]
@@ -295,7 +326,7 @@ def check_delivery(trace, data):
     last = reviews[-1]
     assert (
         last["role"]["kind"] == "verify"
-        and file_sets.verdict(data, last["content"], grammar=binding.get("grammar", 1))[0] is True
+        and file_sets.verdict(data, last["content"], grammar=binding["grammar"])[0] is True
     )
     writes = [
         e["data"]
@@ -316,7 +347,7 @@ def evidence(case, worker, request, initial, reopened, freeze):
     trace, usage, data = initial
     final, totals, current = reopened
     assert (
-        files(case) == CASE
+        files(case) == freeze["case"]
         and freeze["head"] == command("git", "rev-parse", "HEAD")
         and not command("git", "status", "--porcelain")
     )
@@ -335,18 +366,22 @@ def main(case, folder):
     assert Path(myrmia.__file__).resolve() == Path("myrmia/__init__.py").resolve()
     assert not command("git", "status", "--porcelain")
     os.umask(0o077)
+    assert not folder.resolve().is_relative_to(case.resolve())
     folder.mkdir(mode=0o700)
-    assert files(case) == CASE
+    manifest = files(case)
+    assert manifest in (CASE, SECOND)
     request = (case / "request.txt").read_bytes().decode()
     freeze = dict(
         head=command("git", "rev-parse", "HEAD"),
         launch=digest(Path(__file__).read_bytes()),
-        case=CASE,
+        case=manifest,
+        case_id=1 if manifest == CASE else 2,
         utc=time.time(),
         python=sys.version,
         host=platform.platform(),
         hardware=command("sysctl", "machdep.cpu.brand_string", "hw.memsize", "hw.ncpu"),
         policy=digest(Path("plans/allocation/queued-trial.md").read_bytes()),
+        second_policy=digest(Path("plans/allocation/second-queued-trial.md").read_bytes()),
     )
     save(folder / "freeze.json", freeze)
     before = service()
@@ -377,7 +412,7 @@ def main(case, folder):
 
         def capture(c, phase):
             try:
-                return snapshot(c, folder, phase)
+                return snapshot(c, folder, phase, manifest)
             except Exception as exc:
                 checks["errors"].append(f"{phase}: {type(exc).__name__} {exc}")
 

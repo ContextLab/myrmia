@@ -13,6 +13,12 @@ from tests.test_models import reply
 
 class Observation(unittest.TestCase):
     def test_capture(self):
+        self.capture(False)
+
+    def test_earlier_grammar(self):
+        self.capture(True)
+
+    def capture(self, repair):
         with TemporaryDirectory() as name:
             root = Path(name).resolve()
             case = root / "inputs"
@@ -32,6 +38,13 @@ class Observation(unittest.TestCase):
                 reply(None),
                 reply("PASS " + json.dumps(values)),
             ]
+            if repair:
+                traffic[1:1] = [
+                    reply(tools=[tool(k, k, "Initial") for k in values]),
+                    reply(None),
+                    reply("FAIL\nIncorrect totals."),
+                ]
+            calls = 7 if repair else 4
             responses = [
                 dict(
                     r,
@@ -42,23 +55,52 @@ class Observation(unittest.TestCase):
             ]
             metadata = dict(models=[dict(name=trial.MODEL, context_length=262144)])
             with (
-                patch.object(trial, "CASE", trial.files(case)),
+                patch.object(trial, "SECOND" if repair else "CASE", trial.files(case)),
                 patch("myrmia.documents._get_json", return_value=metadata),
                 patch("myrmia.workers.openai_compat._post_json", side_effect=responses) as send,
             ):
                 with trial.Client(root / "state") as client:
                     worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT)
                     first = trial.observe(client, root, case, worker, request)
-                    before = trial.snapshot(client, root, "before")
+                    before = trial.snapshot(
+                        client, root, "before", trial.SECOND if repair else None
+                    )
                 with trial.Client(root / "state") as client:
-                    after = trial.snapshot(client, root, "after")
-                self.assertEqual(send.call_count, 4)
+                    after = trial.snapshot(client, root, "after", trial.SECOND if repair else None)
+                self.assertEqual(send.call_count, calls)
                 self.assertEqual(first["status"], "completed")
                 self.assertEqual(before[2], after[2])
                 for trace, usage, data in (before, after):
                     self.assertEqual(trace["run_id"], first["id"])
                     self.assertTrue(trial.check_delivery(trace, data))
-                    self.assertEqual(trial.audit(trace, usage, worker, request)["dispatched"], 4)
+                    self.assertEqual(
+                        trial.audit(trace, usage, worker, request)["dispatched"], calls
+                    )
+                    bindings = [e["data"] for e in trace["events"] if e["kind"] == "file_review"]
+                    self.assertEqual(len(bindings), 2 if repair else 1)
+                    with patch.dict(bindings[0]):
+                        bindings[0].pop("grammar")
+                        with self.assertRaises((AssertionError, KeyError)):
+                            trial.audit(trace, usage, worker, request)
+                    with (
+                        patch.dict(
+                            trace, events=[e for e in trace["events"] if e["kind"] != "file_set"]
+                        ),
+                        self.assertRaises(AssertionError),
+                    ):
+                        trial.check_delivery(trace, data)
+                    final = next(e for e in reversed(trace["events"]) if e["kind"] == "receive")
+                    with (
+                        patch.dict(final["data"]["role"], task="unrelated"),
+                        self.assertRaises(AssertionError),
+                    ):
+                        trial.check_delivery(trace, data)
+                    selected = next(e["data"] for e in trace["events"] if e["kind"] == "selected")
+                    with (
+                        patch.dict(selected, reasoning="medium"),
+                        self.assertRaises(AssertionError),
+                    ):
+                        trial.audit(trace, usage, worker, request)
 
                 write = next(e["data"] for e in trace["events"] if e["kind"] == "tool_result")
                 for key, value in (("call", "missing"), ("tool_call_id", "missing")):
