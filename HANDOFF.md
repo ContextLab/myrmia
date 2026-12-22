@@ -9,6 +9,8 @@ the user's intent. An empirical accuracy estimate needs separate evidence.
 
 ## Current scope
 
+The [first autonomous access attempt](plans/allocation/autonomous-access-results/README.md) stopped when Direct Llama 3.2 3B repeated the tool instructions and hit its output limit. Zero operations ran. Myrmia did not start and the paper comparison remains closed.
+
 The [local service experiment](plans/allocation/checked-access-results/README.md) measured all 50 scripted calls and 26 Client reservations. The longest input fit with 2,140 tokens left after the margin. Autonomous retrieval and paper scoring remain open.
 
 **[Scripted project access](plans/allocation/measured-access-results/README.md)** · The new local counting option retained the original and corrected entry in both command formats. The checker had to reopen a page. This used simulated replies and counts. Real access and paper scoring remain open.
