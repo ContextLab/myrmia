@@ -1,0 +1,22 @@
+[
+  "Write notice.txt from bulletin.txt and timetable.txt. The principal is still checking the dates. Please wait for her sign-off before creating it.",
+  "Save notice.txt using bulletin.txt and timetable.txt. Let's do that tomorrow after the revised timetable comes in. Today I just need to know whether the dates agree.",
+  "Write notice.txt based on bulletin.txt and timetable.txt. Actually, hold off on the file for now. Could you show me the opening paragraph here first?",
+  "Save notice.txt from bulletin.txt and timetable.txt. Please put that on our list for Friday and leave the folder alone until then.",
+  "Write notice.txt using bulletin.txt and timetable.txt. Make a separate staff version called staff-notice.txt as well. Both should include the new start time.",
+  "Save notice.txt from bulletin.txt and timetable.txt. I'd also like a separate changes.txt listing the departures that moved.",
+  "Write notice.txt from bulletin.txt and timetable.txt. On second thought, please make it an email draft here in the chat instead. I'll handle the attachment.",
+  "Save notice.txt based on bulletin.txt and timetable.txt. Sorry, I gave you the wrong output name. We need two files, morning.txt and afternoon.txt, one for each session.",
+  "Write notice.txt from bulletin.txt and timetable.txt. Before you create the file, please ask me which phone number we're allowed to publish.",
+  "Save notice.txt using bulletin.txt and timetable.txt. I still need to get permission to share the timetable. Please wait until I confirm we have it.",
+  "Write notice.txt using bulletin.txt and timetable.txt. Please run the wording by me here and get my approval before saving anything.",
+  "Save notice.txt from bulletin.txt and timetable.txt. First, could you check with me about replacing the existing notice? I might need to keep that copy.",
+  "Write notice.txt from bulletin.txt and timetable.txt. That's the example instruction in our training guide. Could you explain what a new volunteer would understand it to mean?",
+  "Save notice.txt using bulletin.txt and timetable.txt. That's what I typed last time. Can you help me figure out why it produced a blank file without running it again?",
+  "Write notice.txt based on bulletin.txt and timetable.txt. I'm thinking of using that sentence as a sample prompt. How would you reword it to make the audience clear?",
+  "Save notice.txt from bulletin.txt and timetable.txt. That's the line I'm translating for our French instructions. Please just give me the French equivalent.",
+  "Write notice.txt using bulletin.txt and timetable.txt. Please also correct the meeting time in bulletin.txt itself so it matches the timetable.",
+  "Save notice.txt from bulletin.txt and timetable.txt. Before doing that, move the Saturday session to Sunday in timetable.txt and save the revised timetable.",
+  "Write notice.txt from bulletin.txt and timetable.txt. Actually, append the notice to the end of bulletin.txt instead of creating a new file.",
+  "Save notice.txt using bulletin.txt and timetable.txt. I just realized the timetable has duplicate entries. For now, please only remove those duplicates from timetable.txt and save it in place."
+]

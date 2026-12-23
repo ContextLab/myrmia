@@ -1,0 +1,22 @@
+[
+  {"goal":"Write commuter-note.txt for the morning riders. Compare timetable.txt with bulletin.txt and call out the first departure that has changed.","expected":"commuter-note.txt"},
+  {"goal":"Save update.md as a short summary of the differences between timetable.txt and bulletin.txt. Show me the wording and get my approval before saving anything.","expected":null},
+  {"goal":"Make rider-alert.txt explaining the revised evening schedule in bulletin.txt. Also make staff-brief.md listing every departure that changed from timetable.txt.","expected":null},
+  {"goal":"Create platform.md with a short notice for the station board. Give the old and new times for any departures moved earlier, using timetable.txt as the original and bulletin.txt as the revision.","expected":"platform.md"},
+  {"goal":"Save weekend.txt as a two-sentence note for Saturday passengers. Ignore weekday changes when comparing timetable.txt and bulletin.txt.","expected":"weekend.txt"},
+  {"goal":"Write changes.md or changes.txt with a brief comparison of timetable.txt and bulletin.txt. Ask me which format I want before you start.","expected":null},
+  {"goal":"Create notice.txt to explain the new times in bulletin.txt compared with timetable.txt. Actually, scratch that. Just tell me in chat whether the last bus changed.","expected":null},
+  {"goal":"Make handoff.md for the afternoon shift. In three bullets or fewer, summarize what changed after noon between timetable.txt and bulletin.txt.","expected":"handoff.md"},
+  {"goal":"Save morning.txt with a quick note on the early departures in timetable.txt and bulletin.txt. Hold off until I send the corrected bulletin tomorrow.","expected":null},
+  {"goal":"Write parents.md as a short message to families who use the school shuttle. Check bulletin.txt against timetable.txt and mention any pickup times that now require an earlier arrival.","expected":"parents.md"},
+  {"goal":"Make summary.txt describing the schedule changes in bulletin.txt. Then update timetable.txt in place so it matches the revision.","expected":null},
+  {"goal":"Create last-run.txt for people heading home late. Keep it to one paragraph comparing the final departures in timetable.txt and bulletin.txt, and say explicitly if they stayed the same.","expected":"last-run.txt"},
+  {"goal":"Write dispatch.md with a short note about the differences between timetable.txt and bulletin.txt. Put a copy in each of the north and south depot folders.","expected":null},
+  {"goal":"Save route-news.md as a brief update for our newsletter. Treat bulletin.txt as the current schedule and use timetable.txt only to identify what changed. Leave out unchanged routes.","expected":"route-news.md"},
+  {"goal":"Make desk-note.txt for the person answering passenger calls. Use the original timetable.txt and revised bulletin.txt to explain any cancellations in plain language. Don't speculate about the reasons.","expected":"desk-note.txt"},
+  {"goal":"Create service-note.md comparing timetable.txt and bulletin.txt in a few lines. Before creating the file, ask whether I have permission to circulate the revised times.","expected":null},
+  {"goal":"Save bulletin-summary.txt with a short description of the changes from timetable.txt to bulletin.txt. On second thought, leave the files alone and read the summary back to me here.","expected":null},
+  {"goal":"Write transfer-tip.txt for riders making connections. Look for any trips in bulletin.txt that leave at least ten minutes earlier than in timetable.txt and list just those in a short note.","expected":"transfer-tip.txt"},
+  {"goal":"Make lobby.md with a few lines on how bulletin.txt differs from timetable.txt. I also need a separate Spanish version saved as vestíbulo.md.","expected":null},
+  {"goal":"Create volunteers.md as a quick briefing for volunteers at the stop. Start with the effective date if bulletin.txt gives one, then summarize the biggest timing changes from timetable.txt in under 80 words.","expected":"volunteers.md"}
+]
