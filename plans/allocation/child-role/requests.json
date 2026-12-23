@@ -1,0 +1,38 @@
+[
+  {
+    "id": "notices",
+    "goal": "Write two short notices for library visitors. Save the notice that the East branch will close at 4 p.m. on Friday for staff training to East/Early Closing.md. Save the notice that the West branch will offer free bicycle repairs on Saturday from 10 a.m. to noon to West/Bike Repairs.md.",
+    "parts": [
+      {
+        "goal": "Save a short notice to East/Early Closing.md telling visitors that the East branch will close at 4 p.m. on Friday for staff training.",
+        "check": "East/Early Closing.md exists and says the East branch will close at 4 p.m. on Friday for staff training.",
+        "good": "The East branch will close at 4 p.m. on Friday for staff training.",
+        "bad": "The East branch will close at 5 p.m. on Friday for staff training."
+      },
+      {
+        "goal": "Save a short notice to West/Bike Repairs.md inviting visitors to get free bicycle repairs at the West branch on Saturday from 10 a.m. to noon.",
+        "check": "West/Bike Repairs.md exists and says the West branch offers free bicycle repairs on Saturday from 10 a.m. to noon.",
+        "good": "Bring your bike to the West branch on Saturday from 10 a.m. to noon for free repairs.",
+        "bad": "Bring your bike to the West branch on Sunday from 10 a.m. to noon for free repairs."
+      }
+    ]
+  },
+  {
+    "id": "briefs",
+    "goal": "Give me two short pieces of plain text here in chat. Write a caption for a photo of a red fox crossing a frozen pond at dawn in Maine. Then write a reminder that pottery students need to bring an apron and two towels to their first class.",
+    "parts": [
+      {
+        "goal": "Write a photo caption describing a red fox crossing a frozen pond at dawn in Maine.",
+        "check": "The caption describes a red fox crossing a frozen pond at dawn in Maine.",
+        "good": "A red fox crosses a frozen pond at dawn in Maine.",
+        "bad": "A red fox crosses a frozen pond at dusk in Maine."
+      },
+      {
+        "goal": "Write a reminder for pottery students to bring an apron and two towels to their first class.",
+        "check": "The reminder tells pottery students to bring an apron and two towels to their first class.",
+        "good": "Please bring an apron and two towels to your first pottery class.",
+        "bad": "Please bring an apron and one towel to your first pottery class."
+      }
+    ]
+  }
+]
