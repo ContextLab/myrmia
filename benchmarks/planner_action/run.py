@@ -69,44 +69,52 @@ def register():
     )
 
 
-def reconcile():
+def verify_batch(base, out, register):
     freeze, replies = name_trial.verified(
-        OUT, register=register, verifier=True, include_elapsed=True
+        out, register=register, verifier=True, include_elapsed=True
     )
-    initial.confirm_resources(freeze, base=BASE, out=OUT)
+    initial.confirm_resources(freeze, base=base, out=out)
     return dict(
         freeze=freeze,
         replies=replies,
-        elapsed=read(OUT / "complete.json")["elapsed"],
-        preload=not read(OUT / "before.json")["active"],
+        elapsed=read(out / "complete.json")["elapsed"],
+        preload=not read(out / "before.json")["active"],
     )
 
 
-def main(action):
+def execute(action, base, out, register):
     if not __debug__:
         raise RuntimeError("Assertions required")
     os.umask(0o077)
     if action == "freeze":
-        BASE.mkdir(mode=0o700)
-        trial.save(BASE / "lock.json", initial.revision())
+        base.mkdir(mode=0o700)
+        trial.save(base / "lock.json", initial.revision())
         record = register()
-        OUT.mkdir(mode=0o700)
-        trial.save(OUT / "freeze.json", record)
+        out.mkdir(mode=0o700)
+        trial.save(out / "freeze.json", record)
     elif action == "run":
         name_trial.run(
-            OUT,
+            out,
             register=register,
             verifier=True,
             seconds=900,
-            admit=partial(initial.admit, base=BASE, out=OUT),
+            admit=partial(initial.admit, base=base, out=out),
         )
-        status = initial.gate.resources(BASE)
-        trial.save(BASE / "after.json", status)
+        status = initial.gate.resources(base)
+        trial.save(base / "after.json", status)
         initial.gate.validate(status, before=False)
     elif action == "export":
-        trial.save(BASE / "verified.json", reconcile())
+        trial.save(base / "verified.json", verify_batch(base, out, register))
     else:
         raise ValueError(action)
+
+
+def reconcile():
+    return verify_batch(BASE, OUT, register)
+
+
+def main(action):
+    execute(action, BASE, OUT, register)
 
 
 if __name__ == "__main__":

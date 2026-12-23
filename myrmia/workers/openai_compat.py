@@ -824,6 +824,15 @@ class OpenAICompatWorker(Worker):
                         ok=False, error="Review output allowance changed", meta={"retryable": False}
                     )
                 extra["review_of"] = request.meta["review_round"]["previous_call"]
+            if child := request.meta.get("child_role"):
+                from .. import child_role
+
+                if project_window and not (meter or budget or medium or image):
+                    outgoing, extra["child_role"] = child_role.fit(
+                        outgoing, child, project_window, outgoing[output_key]
+                    )
+                else:
+                    extra["child_role"] = dict(version=1, included=False, reason="unsupported")
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)

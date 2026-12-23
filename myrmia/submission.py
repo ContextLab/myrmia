@@ -718,6 +718,11 @@ class Submission:
             rid = self.row["run_id"]
             tid = role["task"]
             owner = self.store.get_run(rid)["root_task_id"]
+            if tid != owner and not req.meta.get("section"):
+                from . import child_role
+
+                if instruction := child_role.instruction(self, worker, role, owner):
+                    req.meta["child_role"] = instruction
 
             def applicable_notes():
                 return [

@@ -611,12 +611,13 @@ def _complete(
                 name = destination.bind(current, resolution)
             else:
                 session.event("destination_review", version=1, **resolution)
-        from . import single_review
+        from . import child_role, single_review
 
         session.event(
             "assignment",
             fields=fields,
             **single_review.assignment_policy(current, selected, fields),
+            **child_role.assignment(selected, sole_model, fields.get("subtasks"), page),
         )
         if not queue_only and not client._serving:
             allocation.check_isolation(session, selected)
