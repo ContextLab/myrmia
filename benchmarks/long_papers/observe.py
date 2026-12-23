@@ -22,7 +22,28 @@ class Wire(prior.Wire):
 
     def __call__(self, *args, **kwargs):
         raw = super().__call__(*args, **kwargs)
+        self.reported_model = raw["model"]
         choice = raw["choices"][0]
+        message = choice["message"]
+        finish = choice["finish_reason"]
+        if (
+            any(
+                name in obj
+                for obj in (raw, choice)
+                for name in ("reasoning", "reasoning_content", "thinking", "reasoning_details")
+            )
+            or finish not in ("stop", "length", "tool_calls", "content_filter", "function_call")
+            or (finish == "tool_calls" and not message.get("tool_calls"))
+            or (finish == "function_call" and not message.get("function_call"))
+            or (
+                finish == "stop"
+                and not (message.get("content") or "").strip()
+                and not message.get("tool_calls")
+                and not self.flags[-1]
+            )
+        ):
+            self.failed = True
+            raise ValueError("Ambiguous response envelope")
         for part in (raw, choice, choice["message"]):
             if (
                 part.get("done", True) is not True
@@ -174,6 +195,7 @@ def direct(packet, wire):
     usage = record["usage"]
     return {
         "record": record,
+        "reported_model": wire.reported_model,
         "flags": wire.flags,
         "seconds": seconds,
         "calls": 1,
@@ -206,6 +228,26 @@ def collect(packet, arm, folder):
         raise
 
 
+def claim(series, folder, index, arm):
+    """Check the assignment in the child before any request, then claim it once."""
+    assert folder == series / f"{index}-{arm}"
+    assert not any((series / f"{name}.json").exists() for name in ("finished", "stop"))
+    assert not any((folder / f"{name}.json").exists() for name in ("capture", "failure", "closed"))
+    assert (folder / "before.json").is_file()
+    frozen = json.loads((series / "freeze.json").read_bytes())
+    assert 0 <= index < len(frozen["assigned"])
+    item = frozen["assigned"][index]
+    assert arm in ("A", "B", "D") and arm in item["order"]
+    body = json.loads((folder / "input.json").read_bytes())
+    assert set(body) == {"prompt", "text"}
+    packet = study.qasper.Packet(body["prompt"], body["text"], {}, set())
+    assert short.hashed(packet.prompt) == item["prompt"]
+    assert short.hashed(packet.text) == item["rendered"]
+    assert short.hashed(short.request(packet)) == item["direct"]
+    trial.save(folder / "worker-start.json", {"utc": time.time()})
+    return packet
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable verification")
@@ -213,9 +255,8 @@ if __name__ == "__main__":
 
     arm = os.environ["PAPER_ARM"]
     folder = Path.cwd()
-    package = study.SERIES / "packages" / ("B" if arm == "B" else "A")
+    series = study.protocol(sys.argv[2:]).series
+    package = series / "packages" / ("B" if arm == "B" else "A")
     assert Path(myrmia.__file__).resolve() == package / "myrmia/__init__.py"
-    assert folder == study.SERIES / f"{int(sys.argv[1])}-{arm}"
-    body = json.loads((folder / "input.json").read_bytes())
-    packet = study.qasper.Packet(body["prompt"], body["text"], {}, set())
+    packet = claim(series, folder, int(sys.argv[1]), arm)
     collect(packet, arm, folder)

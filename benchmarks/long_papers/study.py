@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+from dataclasses import dataclass
 from itertools import permutations
 from pathlib import Path
 
@@ -18,7 +19,34 @@ SERIES = ROOT / ".benchmarks/long-papers/series"
 PLAN = ROOT / "plans/allocation/long-papers/plan.md"
 
 
-def papers(train):
+@dataclass(frozen=True)
+class Protocol:
+    base: str
+    series: Path
+    plan: Path
+    offset: int
+    orders: tuple[str, ...]
+
+
+ORIGINAL = Protocol(BASE, SERIES, PLAN, 0, tuple(map("".join, permutations("ABD"))))
+FOLLOWUP = Protocol(
+    "da74e8ba85625386d1f9f0d26d27d418138f0b99",
+    ROOT / ".benchmarks/paper-followup/series",
+    ROOT / "plans/allocation/paper-followup/plan.md",
+    6,
+    ("DAB", "ABD", "BDA", "DBA", "BAD", "ADB"),
+)
+
+
+def protocol(args):
+    if not args:
+        return ORIGINAL
+    if args == ["--followup"]:
+        return FOLLOWUP
+    raise SystemExit("Only --followup is supported")
+
+
+def papers(train, plan=ORIGINAL):
     reserved = {row["paper"] for row, _ in short.assignment(train)}
     eligible = []
     for pid in sorted(train, key=qasper.rank)[12:]:
@@ -31,12 +59,13 @@ def papers(train):
         if 46000 <= size <= 85000:
             eligible.append((pid, item["question_id"], size, packet))
     assert len(eligible) == 54
-    for order, (pid, qid, size, packet) in zip(permutations("ABD"), eligible[:6], strict=True):
+    chosen = eligible[plan.offset : plan.offset + 6]
+    for order, (pid, qid, size, packet) in zip(plan.orders, chosen, strict=True):
         yield (
             {
                 "paper": pid,
                 "question": qid,
-                "order": "".join(order),
+                "order": order,
                 "bytes": size,
                 "prompt": short.hashed(packet.prompt),
                 "rendered": short.hashed(packet.text),
@@ -47,13 +76,17 @@ def papers(train):
         )
 
 
-def tasks():
-    return list(papers(json.loads(short.verified(DATA / qasper.TRAIN))))
+def tasks(plan=ORIGINAL):
+    return list(papers(json.loads(short.verified(DATA / qasper.TRAIN)), plan))
 
 
-def build(dest):
+def check_base(plan):
+    assert not subprocess.check_output(["git", "diff", plan.base, "--", "myrmia"], cwd=ROOT)
+
+
+def build(dest, plan=ORIGINAL):
     """Apply the candidate only in a disposable import tree."""
-    assert not subprocess.check_output(["git", "diff", BASE, "--", "myrmia"], cwd=ROOT)
+    check_base(plan)
     for arm in "AB":
         folder = dest / arm
         folder.mkdir(parents=True)
@@ -77,12 +110,12 @@ def packages(dest):
     return {"A": a, "B": b}
 
 
-def manifest():
+def manifest(plan=ORIGINAL):
     return {
-        "base": BASE,
+        "base": plan.base,
         "revision": trial.command("git", "rev-parse", "HEAD"),
         "python": sys.version,
-        "plan": trial.digest(PLAN.read_bytes()),
+        "plan": trial.digest(plan.plan.read_bytes()),
         "patch": trial.digest((HERE / "guidance.patch").read_bytes()),
         "model": trial.MODEL,
         "digest": trial.DIGEST,
@@ -91,5 +124,5 @@ def manifest():
         "seed": None,
         "endpoint": trial.ENDPOINT,
         "data": json.loads(short.MANIFEST.read_bytes())["hashes"],
-        "assigned": [item for item, _ in tasks()],
+        "assigned": [item for item, _ in tasks(plan)],
     }

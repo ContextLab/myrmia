@@ -1,7 +1,9 @@
 """Offline evaluation and blind reading packets. Never expose labels during generation."""
 
 import json
+import os
 import random
+import sys
 from itertools import combinations
 from statistics import mean
 
@@ -12,7 +14,7 @@ from benchmarks import short_papers as short
 from . import observe, process, study
 
 
-def metrics(rows):
+def metrics(rows, *, automatic=True):
     def means(group):
         return (
             {
@@ -49,7 +51,7 @@ def metrics(rows):
     for a, b in combinations("ABD", 2):
         pairs = [(short.metrics(r[a]), short.metrics(r[b])) for r in rows]
         delta = {k: short.paired([x[k] - y[k] for x, y in pairs]) for k in pairs[0][0]}
-        if b != "D":
+        if automatic and b != "D":
             delta["clean"] = short.paired(
                 [
                     r[a].get("process", {}).get("clean", False)
@@ -78,11 +80,33 @@ def validate(case, digest, arm, packet):
     return data
 
 
-def score(root):
+def selected(paper, question):
+    [qa] = [q for q in paper["qas"] if q["question_id"] == question]
+    return dict(paper, qas=[qa])
+
+
+def coverage(rows):
+    """No predictions, paired differences or intervals for unobserved items."""
+    return {
+        arm: {
+            "assigned_count": len(rows),
+            "closed": sum("calls" in row[arm] for row in rows),
+            "quarantined": sum(row[arm]["status"] == "quarantined" for row in rows),
+            "stopped_before_dispatch": sum(
+                row[arm]["status"] == "stopped before dispatch" for row in rows
+            ),
+            "unattempted": sum(row[arm]["status"] == "unattempted" for row in rows),
+        }
+        for arm in "ABD"
+    }
+
+
+def score(root, plan=study.ORIGINAL):
     frozen = json.loads((root / "freeze.json").read_bytes())
     intent.clean(frozen["revision"])
-    assert frozen == dict(study.manifest(), packages=study.packages(root / "packages"))
-    tasks = study.tasks()
+    assert frozen == dict(study.manifest(plan), packages=study.packages(root / "packages"))
+    tasks = study.tasks(plan)
+    followup = plan == study.FOLLOWUP
     assert frozen["assigned"] == [item for item, packet in tasks]
     complete = (root / "finished.json").exists()
     assert complete != (root / "stop.json").exists()
@@ -102,6 +126,8 @@ def score(root):
             result = {}
             if key in terminal["captures"]:
                 data = validate(root / key, terminal["captures"][key], arm, packet)
+                if followup and arm == "D":
+                    assert data["reported_model"] == trial.MODEL
                 result = {
                     k: data[k]
                     for k in (
@@ -126,7 +152,15 @@ def score(root):
             else:
                 assert not complete
                 result["status"] = "quarantined" if key == terminal["case"] else "unattempted"
-            result.update(short.scores(native, packet, item, train[item["paper"]], answer))
+                if followup:
+                    if key == terminal["case"] and terminal.get("claimed") is False:
+                        result["status"] = "stopped before dispatch"
+                    pair[arm] = result
+                    continue
+            paper = train[item["paper"]]
+            if followup:
+                paper = selected(paper, item["question"])
+            result.update(short.scores(native, packet, item, paper, answer))
             pair[arm] = result
             if not result["full"]["missing"]:
                 envelopes.append(
@@ -136,7 +170,9 @@ def score(root):
         "complete": complete,
         "revision": frozen["revision"],
         "rows": rows,
-        "summary": metrics(rows),
+        "summary": coverage(rows)
+        if followup and not complete
+        else metrics(rows, automatic=not followup),
     }, envelopes
 
 
@@ -153,8 +189,10 @@ def blind(folder, envelopes):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable verification")
-    results, envelopes = score(study.SERIES)
-    dest = study.SERIES.parent / "grades"
+    os.umask(0o077)
+    plan = study.protocol(sys.argv[1:])
+    results, envelopes = score(plan.series, plan)
+    dest = plan.series.parent / "grades"
     dest.mkdir(mode=0o700)
     blind(dest, envelopes)
     trial.save(dest / "results.json", results)

@@ -36,11 +36,11 @@ def invoke(folder, packages, arm, *args):
     )
 
 
-def rehearse():
+def rehearse(plan=study.ORIGINAL):
     with TemporaryDirectory() as d:
         root = Path(d)
         packages = root / "copies"
-        frozen = study.build(packages)
+        frozen = study.build(packages, plan)
         prompts = []
         for arm in "ABD":
             folder = root / arm
@@ -91,59 +91,90 @@ def begin(folder):
     trial.save(folder / "start.json", {"utc": time.time()})
 
 
-def series():
-    folder = study.SERIES
-    frozen = study.manifest()
+def measure(case, packages, arm, index, plan):
+    resources(case, "before")
+    flags = ["--followup"] if plan == study.FOLLOWUP else []
+    start = time.monotonic()
+    try:
+        invoke(case, packages, arm, "-m", "benchmarks.long_papers.observe", str(index), *flags)
+    except BaseException as error:
+        try:
+            resources(case, "after")
+        except Exception as after:
+            raise error from after
+        raise
+    elapsed = time.monotonic() - start
+    resources(case, "after")
+    return elapsed
+
+
+def series(plan=study.ORIGINAL):
+    folder = plan.series
+    study.check_base(plan)
+    frozen = study.manifest(plan)
     intent.clean(frozen["revision"])
     subprocess.run([sys.executable, "-m", "benchmarks.long_papers.control"], check=True)
+    folder.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     begin(folder)
     packages = folder / "packages"
-    frozen["packages"] = study.build(packages)
+    frozen["packages"] = study.build(packages, plan)
     trial.save(folder / "freeze.json", frozen)
-    info = resources(folder, "initial", cold=True)
-    if not info["active"]:
-        trial.save(folder / "load.json", {"utc": time.time()})
-        trial.local("generate", {"model": trial.MODEL, "stream": False})
-    resources(folder, "loaded")
+    sweep(plan, frozen)
+
+
+def progress(*parts):
+    try:
+        print(*parts, flush=True)
+    except OSError:
+        pass  # The terminal record is independent of console availability.
+
+
+def sweep(plan, frozen):
+    folder = plan.series
+    packages = folder / "packages"
+    order = [f"{i}-{arm}" for i, row in enumerate(frozen["assigned"]) for arm in row["order"]]
     digests = {}
-    for i, (item, packet) in enumerate(study.tasks()):
-        assert frozen["assigned"][i] == item
-        for arm in item["order"]:
-            name = f"{i}-{arm}"
+    try:
+        tasks = study.tasks(plan)
+        assert frozen["assigned"] == [item for item, _ in tasks]
+        info = resources(folder, "initial", cold=True)
+        if not info["active"]:
+            trial.save(folder / "load.json", {"utc": time.time()})
+            trial.local("generate", {"model": trial.MODEL, "stream": False})
+        resources(folder, "loaded")
+        for name in order:
+            index, arm = name.split("-")
+            packet = tasks[int(index)][1]
             case = folder / name
             begin(case)
-            print("Starting", name, flush=True)
-            try:
-                intent.clean(frozen["revision"])
-                assert study.packages(packages) == frozen["packages"]
-                trial.save(case / "input.json", {"prompt": packet.prompt, "text": packet.text})
-                resources(case, "before")
-                start = time.monotonic()
-                invoke(case, packages, arm, "-m", "benchmarks.long_papers.observe", str(i))
-                elapsed = time.monotonic() - start
-                resources(case, "after")
-                intent.clean(frozen["revision"])
-                assert study.packages(packages) == frozen["packages"]
-                capture = case / "capture.json"
-                raw = capture.read_bytes()
-                digest = trial.digest(raw)
-                trial.save(case / "closed.json", {"seconds": elapsed, "digest": digest})
-                digests[name] = digest
-                print(
-                    "Closed",
-                    name,
-                    json.loads(raw)["calls"],
-                    "calls",
-                    round(elapsed, 2),
-                    "s",
-                    flush=True,
-                )
-            except BaseException as exc:
-                trial.save(
-                    folder / "stop.json",
-                    {"case": name, "error": type(exc).__name__, "captures": digests},
-                )
-                raise
+            progress("Starting", name)
+            intent.clean(frozen["revision"])
+            assert study.packages(packages) == frozen["packages"]
+            trial.save(case / "input.json", {"prompt": packet.prompt, "text": packet.text})
+            elapsed = measure(case, packages, arm, index, plan)
+            intent.clean(frozen["revision"])
+            assert study.packages(packages) == frozen["packages"]
+            raw = (case / "capture.json").read_bytes()
+            calls = json.loads(raw)["calls"]
+            digest = trial.digest(raw)
+            trial.save(case / "closed.json", {"seconds": elapsed, "digest": digest})
+            digests[name] = digest
+            progress("Closed", name, calls, "calls", round(elapsed, 2), "s")
+    except BaseException as exc:
+        if len(digests) < len(order):
+            current = order[len(digests)]
+            trial.save(
+                folder / "stop.json",
+                {
+                    "case": current,
+                    "error": type(exc).__name__,
+                    "captures": digests,
+                    "claimed": (folder / current / "worker-start.json").is_file(),
+                },
+            )
+        else:
+            trial.save(folder / "finished.json", {"captures": digests, "utc": time.time()})
+        raise
     trial.save(folder / "finished.json", {"captures": digests, "utc": time.time()})
 
 
@@ -151,9 +182,10 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable verification")
     os.umask(0o077)
-    if sys.argv[1:] == ["rehearse"]:
-        rehearse()
-    elif sys.argv[1:] == ["series"]:
-        series()
+    plan = study.protocol(sys.argv[2:])
+    if sys.argv[1:2] == ["rehearse"]:
+        rehearse(plan)
+    elif sys.argv[1:2] == ["series"]:
+        series(plan)
     else:
         raise SystemExit("Choose rehearse or series")
