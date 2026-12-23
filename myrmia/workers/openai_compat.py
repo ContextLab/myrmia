@@ -78,6 +78,30 @@ def inline_thinking(text):
     return isinstance(text, str) and bool(re.search(r"</?think>", text, re.I))
 
 
+def bare_summary(data, lookup):
+    """Recognize an unexecuted workspace object, before marking a summary complete."""
+    from ..shared_pool import command_summary
+
+    try:
+        choice = data["choices"][0]
+        message = choice["message"]
+        content = message["content"]
+    except (KeyError, IndexError, TypeError):
+        return False
+    if (
+        choice.get("finish_reason") != "stop"
+        or message.get("tool_calls")
+        or not isinstance(content, str)
+    ):
+        return False
+    # Real prefixed requests must still use the ordinary operation path.
+    if re.match(r"^MYRMIA\s+\{", content.strip()) or (
+        lookup and re.match(r"^LOOKUP\s+\{", content.strip())
+    ):
+        return False
+    return command_summary(content)
+
+
 def marked_text(text):
     if not isinstance(text, str):
         return False
@@ -1299,7 +1323,14 @@ class OpenAICompatWorker(Worker):
                                     ok=False, error=str(exc), meta={"retryable": False}
                                 )
                         withheld = guard and ambiguous_message(data)
-                        if not withheld:
+                        invalid_summary = bool(
+                            not withheld
+                            and exchange
+                            and not pool
+                            and request.meta.get("section")
+                            and bare_summary(data, request.lookup)
+                        )
+                        if not withheld and not invalid_summary:
                             turn = _turn_kind(
                                 data,
                                 self.provider,
@@ -1528,6 +1559,7 @@ class OpenAICompatWorker(Worker):
                     model=data.get("model"),
                     finish=finish,
                     native_finish=None if meter else data.get("native_finish"),
+                    **({"summary_command": True} if invalid_summary else {}),
                     usage=project_tokens.counts(data.get("usage"))
                     if meter
                     else _visible(data.get("usage")),
@@ -1669,7 +1701,7 @@ class OpenAICompatWorker(Worker):
                     and re.match(r"^LOOKUP\s+\{", content.strip())
                 )
                 workspace = re.match(r"^MYRMIA\s+\{", content.strip())
-                bare = bool(
+                bare = invalid_summary or bool(
                     pool
                     and not native
                     and not workspace
@@ -1677,6 +1709,12 @@ class OpenAICompatWorker(Worker):
                     and command_summary(content)
                 )
                 if exchange and (native or bare or workspace):
+                    if invalid_summary and (not lookups or rounds >= page_limit):
+                        return WorkerResult(
+                            ok=False,
+                            error="A workspace command is not a document summary. No correction call available.",
+                            meta={"retryable": False, "continuation_limit": True},
+                        )
                     if request.meta.get("planning_exhausted", lambda: False)():
                         if record:
                             record("planning_stop", call=cid, reason="no follow-up draft call")
@@ -1773,7 +1811,13 @@ class OpenAICompatWorker(Worker):
                         (not lookups and "charge" not in request.meta)
                         or request.meta.get("final_turn", lambda: False)()
                     )
-                    if failed_operations and not pool:
+                    if invalid_summary:
+                        reply = (
+                            "The previous reply was a command object. Nothing was executed. "
+                            "Return only the assigned summary as plain text. If the passage has "
+                            "no relevant details, say so. Do not send another command."
+                        )
+                    elif failed_operations and not pool:
                         reply += project_correction(
                             role,
                             use_tools,

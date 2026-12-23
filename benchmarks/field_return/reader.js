@@ -9,27 +9,40 @@ const roles = {
 const group = (row, i) => row.trace.events.slice(...row.steps[i].span);
 const named = (events, kind) => events.filter((x) => x.kind === kind).map((x) => x.data);
 const task = (row, i) => group(row, i)[0].data.role;
-function nodeName(role) {
+function nodeName(role, flow) {
   const name =
     role.kind === "solve" && role.task?.endsWith(":part-1")
       ? "Search worker"
       : roles[role.kind] || role.kind;
-  return name + (role.task ? " · " + role.task.split(":").at(-1) : "");
+  return (flow?.node || name) + (role.task ? " · " + role.task.split(":").at(-1) : "");
 }
 function callName(row, i) {
   const role = task(row, i);
   const part = group(row, i),
     w = named(part, "workspace")[0]?.result;
-  const action = w?.path
-    ? "Read " + w.path + " at byte " + w.start
-    : w?.notes
-      ? "Read notes"
-      : w?.error
-        ? "Command rejected"
-        : named(part, "question").length
-          ? "Ask the user"
-          : { draft: "Plan work", solve: "Save draft", verify: "Check draft" }[role.kind];
-  return nodeName(role) + " · " + action;
+  const flow = row.flow?.[i];
+  const action = () => {
+    if (flow?.sent === false) return "Canceled before dispatch";
+    if (named(part, "receive")[0]?.withheld) return "Withheld reply";
+    if (w?.files) return "List files";
+    if (w?.path) return "Read " + w.path + " at byte " + w.start;
+    if (w?.notes) return "Read notes";
+    if (w?.shared) return "Share a note";
+    if (w?.error) return "Command rejected";
+    if (named(part, "question").length) return "Ask the user";
+    if (flow?.node)
+      return row.steps[i].changes.Artifacts.length ? "Return summary" : "Stopped without a summary";
+    return (
+      {
+        draft: "Plan work",
+        solve: "Draft response",
+        integrate: "Combine results",
+        verify: "Check draft",
+        repair: "Revise draft",
+      }[role.kind] || role.kind
+    );
+  };
+  return nodeName(role, flow) + " · " + action();
 }
 function request(row, c) {
   const t = row.trace;
@@ -84,7 +97,8 @@ function info(id, row, i, c) {
     send = part[0].data,
     p = send.payload,
     role = send.role,
-    reply = named(part, "receive")[0];
+    flow = row.flow?.[i],
+    reply = named(part, "receive")[0] ?? named(part, "not_sent")[0];
   const {
     input: left,
     effects,
@@ -92,9 +106,40 @@ function info(id, row, i, c) {
   } = callView(
     send,
     reply,
-    nodeName(role) + (role.task ? " · " + role.task : " · Before task assignment"),
+    nodeName(role, flow) + (role.task ? " · " + role.task : " · Before task assignment"),
   );
   const files = promptView(left, c, send);
+  if (flow) {
+    add(
+      files,
+      "small",
+      "Byte ranges start at zero and exclude the end. Raw prompt labels are unchanged.",
+    );
+    if (flow.node) {
+      const commandBox = Array.from(left.querySelectorAll(".input")).find(
+        (n) => n.firstChild.textContent === "Text commands",
+      ).lastElementChild;
+      const lines = p.messages
+        .filter((m) => m.role === "user")
+        .flatMap((m) => m.content.split("\n"))
+        .filter((line) => /MYRMIA|LOOKUP|Finish now|No spare calls/.test(line));
+      const labels = [
+        ["list", "list files"],
+        ["read", "read a file"],
+        ["notes", "read notes"],
+        ["note", "share a note"],
+      ]
+        .filter(([key]) => lines.some((s) => s.includes('{"' + key + '":')))
+        .map((a) => a[1]);
+      if (lines.some((l) => l.includes("LOOKUP {"))) labels.push("search documents");
+      commandBox.textContent = "Mentioned in instructions · " + (labels.join(", ") || "None") + ".";
+      if (lines.some((l) => /Finish now|No spare calls/.test(l)))
+        add(commandBox, "p", "The final instruction rules out another request.");
+      else if (send.balance?.optional === 0)
+        add(commandBox, "p", "No optional calls remained at dispatch.");
+      raw(commandBox, "Command instructions and mentions", lines);
+    }
+  }
   raw(evidence, "Original user prompt", c.prompt);
   field(
     evidence,
@@ -102,7 +147,83 @@ function info(id, row, i, c) {
     t.files.map((f) => f.path + " (" + f.size + " bytes)").join(", ") || "No input files",
     "input",
   );
-  if (!s.ranges.length) add(files, "p", "No input file excerpts.");
+  if (reply.withheld || flow?.sent === false) {
+    const answer = panel.querySelector(".reply");
+    answer.querySelector("p").textContent = reply.withheld
+      ? "Myrmia withheld this reply and any tool requests after detecting a reasoning marker."
+      : "Canceled before dispatch. The planned messages below were never sent.";
+    answer.querySelector("summary").textContent = "Recorded terminal event";
+  }
+  if (!s.ranges.length && !flow?.passage && !flow?.ranked.length)
+    add(files, "p", "No direct original excerpts identified.");
+  if (flow) {
+    const { passage, children, ranked } = flow;
+    if (passage) {
+      const { file, start, end, message } = passage;
+      if (message) {
+        const bytes = new TextEncoder().encode(c.inputs[file]);
+        literal(
+          details(
+            files,
+            file + " · section bytes [" + start + ", " + end + ") · message " + message,
+          ),
+          new TextDecoder().decode(bytes.slice(start, end)),
+          "file passage",
+        );
+      } else add(files, "p", "Could not verify the entire assigned passage in this prompt.");
+    }
+    if (children.length) {
+      const linked = field(left, "Child summaries", "", "input");
+      for (const child of children) {
+        const label = child.task.split(":").at(-1);
+        if (!child.message) {
+          add(linked, "p", label + " · complete transfer unverified");
+          continue;
+        }
+        const origin = row.steps.findIndex((_, k) => group(row, k)[0].data.call === child.call);
+        const d = details(
+          linked,
+          label + " · from call " + (origin + 1) + " · message " + child.message,
+        );
+        literal(d, row.drafts[child.path], "prompt linked-summary");
+        btn(d, "Back to call " + (origin + 1), () => move(id, origin + 1));
+      }
+    }
+    if (ranked.length) {
+      const direct = field(
+        left,
+        "Original excerpts",
+        "Supplied separately from summaries. Offsets identify exact matches only.",
+        "input",
+      );
+      for (const item of ranked) {
+        const where = item.range
+          ? "source line " +
+            item.physical_line +
+            " · bytes [" +
+            item.range[0] +
+            ", " +
+            item.range[1] +
+            ")"
+          : "transformed or ambiguous · exact range unverified";
+        literal(
+          details(
+            direct,
+            item.file +
+              " · excerpt label " +
+              item.line +
+              " · " +
+              where +
+              " · message " +
+              item.message,
+          ),
+          item.text,
+          "prompt ranked",
+        );
+      }
+    }
+    raw(evidence, "Recorded context windows for this submission", named(t.events, "window"));
+  }
   const excerpts = [];
   for (const [fid, a, b, , m] of s.ranges) {
     const name = t.files.find((v) => v.id === fid).path;
@@ -117,46 +238,98 @@ function info(id, row, i, c) {
               ? " · full input"
               : " · initial context"
             : " · lookup") +
-          " · bytes " +
+          " · bytes [" +
           a +
-          "–" +
-          (b - 1) +
-          " · message " +
+          ", " +
+          b +
+          ") · message " +
           m,
       ),
       body,
       "file range",
     );
   }
-  for (const pth of new Set(
-    row.steps
-      .slice(0, i)
-      .flatMap((item) =>
-        item.changes.Artifacts.filter((x) => x.startsWith("Draft · ")).map((x) =>
-          x.slice("Draft · ".length),
-        ),
-      ),
-  )) {
-    const text = row.drafts[pth];
-    if (text && p.messages.some((m) => m.role !== "assistant" && m.content.includes(text)))
-      literal(details(files, pth.split("/").at(-1) + " · earlier draft"), text, "prompt draft");
+  if (flow?.candidate) {
+    literal(
+      details(files, flow.candidate + " · earlier draft"),
+      row.drafts[flow.candidate],
+      "prompt draft",
+    );
   }
+  if (!flow)
+    for (const pth of new Set(
+      row.steps
+        .slice(0, i)
+        .flatMap((item) =>
+          item.changes.Artifacts.filter((x) => x.startsWith("Draft · ")).map((x) =>
+            x.slice("Draft · ".length),
+          ),
+        ),
+    )) {
+      const text = row.drafts[pth];
+      if (text && p.messages.some((m) => m.role !== "assistant" && m.content.includes(text)))
+        literal(details(files, pth.split("/").at(-1) + " · earlier draft"), text, "prompt draft");
+    }
   if (role.kind === "repair") {
     const marker = "Review feedback (check against the original evidence):\n";
     for (const msg of p.messages)
       if (msg.content.includes(marker))
         raw(left, "Review feedback in this prompt", msg.content.split(marker).at(-1));
   }
+  if (flow) {
+    effects.querySelector("p").textContent =
+      "Observed before the next send or end. Dispatch and reservation events can prepare a different task. Check the attempt IDs below.";
+    if (send.balance?.required != null) {
+      const b = send.balance;
+      field(
+        effects,
+        "At dispatch",
+        b.required +
+          " required · " +
+          b.optional +
+          " optional · " +
+          (b.held ?? "unreported") +
+          " held",
+      );
+    }
+    if (
+      flow.node &&
+      named(part, "receive").length &&
+      !named(part, "workspace").length &&
+      s.changes.Artifacts.some((line) => line.startsWith("Draft · "))
+    ) {
+      field(
+        effects,
+        "Document handling",
+        "Myrmia stored the reply as summary text. No workspace operation was recorded on this call.",
+      );
+    }
+  }
   const changes = s.changes;
   const sourceAccess = (line) => line.startsWith("Logged source access · ");
+  const interval = (text) => {
+    if (!flow) return text;
+    // Saved section labels are one-based. Logged reads are zero-based.
+    if (text.startsWith("Local summary check · "))
+      return text.replace(
+        /bytes (\d+)–(\d+)$/,
+        (_, a, b) => "bytes [" + (Number(a) - 1) + ", " + b + ")",
+      );
+    if (sourceAccess(text) || text.startsWith("Read "))
+      return text.replace(
+        /bytes (\d+)–(\d+)/,
+        (_, a, b) => "bytes [" + a + ", " + (Number(b) + 1) + ")",
+      );
+    return text;
+  };
   for (const line of changes.Records.filter(sourceAccess))
-    field(left, "Prompt access", line + " Recorded before the reply.", "input");
+    field(left, "Prompt access", interval(line) + " Recorded before the reply.", "input");
   left.append(evidence);
   const current = (msg) => role.task && msg.startsWith(role.task + " · ");
   const show = (label, items) => {
     const list = field(effects, label, "");
     if (!items.length) list.textContent = "No recorded change.";
-    for (const line of items) add(list, "p", line);
+    for (const line of items) add(list, "p", interval(line));
   };
   show("Shared storage", changes["Shared storage"]);
   show(
@@ -177,6 +350,10 @@ function info(id, row, i, c) {
   const controller = t.run_events.filter((e) => s.controller.includes(e.id));
   for (const e of controller) {
     const data = JSON.parse(e.detail);
+    if (flow && e.type === "attempt_failed" && data.attempt === role.attempt)
+      field(effects, "Attempt stopped", data.error);
+    if (flow && (e.type === "reserve" || e.type === "dispatch") && data.attempt !== role.attempt)
+      add(ledger, "small", "Preparation for another attempt · " + data.attempt);
     const item = data.attempt || data.review || data.id || e.task_id || e.run_id;
     const amount = data.actual_cost ?? data.cost ?? data.est_cost;
     add(
@@ -200,12 +377,12 @@ function info(id, row, i, c) {
         ["draft", "assignment", "discarded_suggestion", "proposal_tree"].includes(e.kind),
       ),
     );
-    for (const a of named(part, "allocation").slice(-1)) {
+    for (const a of named(part, "allocation")) {
       field(
         effects,
-        "Allocation",
-        a.selected +
-          (a.selected === 1 ? " child task selected. " : " child tasks selected. ") +
+        a.manual ? "Allocation check" : "Allocation proposal",
+        (a.selected == null ? "No selection. " : a.selected + " non-document parts selected. ") +
+          (flow ? estimate(t) + " · " : "") +
           a.options
             .map(
               (o) =>
@@ -225,22 +402,28 @@ function info(id, row, i, c) {
   field(
     effects,
     "Other activity",
-    t.balance.ceiling - i - 1 + " of " + t.balance.ceiling + " calls left, including reservations",
+    t.balance.ceiling -
+      (flow?.spent ?? i + 1) +
+      " of " +
+      t.balance.ceiling +
+      " calls left, including reservations",
   );
-  field(
-    effects,
-    "This call",
-    reply.usage.prompt_tokens +
-      " input and " +
-      reply.usage.completion_tokens +
-      " generated tokens · " +
-      service.elapsed_s.toFixed(2) +
-      " s service",
-  );
+  if (send.balance) raw(effects, "Balance recorded at send", send.balance);
+  if (flow?.sent !== false)
+    field(
+      effects,
+      "This call",
+      reply.usage.prompt_tokens +
+        " input and " +
+        reply.usage.completion_tokens +
+        " generated tokens · " +
+        service.elapsed_s.toFixed(2) +
+        " s service",
+    );
   raw(log, "Submission events from this send until the next send or end", part);
   raw(log, "Run events after this reply until the next send or end", controller);
   effects.append(log);
-  if (c.inputs["orchard-log.txt"]) {
+  if (c.inputs["orchard-log.txt"] && !flow) {
     const comparison = details(effects, "Observer comparison · contains later evidence");
     comparison.className = "comparison";
     const markers = [
@@ -338,8 +521,25 @@ function render() {
   ];
   const n = /^\d+$/.test(pos) && Number(pos) < labels.length ? Number(pos) : 0;
   const upcoming = (j) =>
-    j === labels.length - 1 ? labels[j] : nodeName(task(row, j - 1)) + " · Call " + j;
+    j === labels.length - 1
+      ? labels[j]
+      : nodeName(task(row, j - 1), row.flow?.[j - 1]) + " · Call " + j;
   startStep(id, n, labels, upcoming);
+  // The request and outcome bookend the numbered calls. Keep the visible
+  // numbers aligned with the deep links, including on the mobile selector.
+  const count = row.steps.length;
+  const badges = document.querySelectorAll(".rail button span");
+  for (let i = 0; i < labels.length; i++) {
+    const call = i > 0 && i <= count;
+    badges[i].textContent = call ? i : "·";
+    step.options[i].text = !call
+      ? labels[i]
+      : i > n
+        ? upcoming(i)
+        : "Call " + i + " · " + labels[i];
+  }
+  document.querySelector("#meter").textContent =
+    n > 0 && n <= count ? "Call " + n + " of " + count : count + (count === 1 ? " call" : " calls");
   if (n === 0) request(row, c);
   else if (n === labels.length - 1) outcome(row, c, id);
   else info(id, row, n - 1, c);

@@ -1,6 +1,7 @@
 """Exercise every recorded step in the standalone reader without network access."""
 
 import json
+import re
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -11,7 +12,7 @@ from benchmarks.field_return.report import PAGE, record, rows, verify_study
 from tests.browser_runtime import chromium
 
 
-def check(browser, width, data):
+def check(browser, width, data, source=PAGE):
     page = browser.new_page(offline=True, viewport={"width": width, "height": 810})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -20,7 +21,7 @@ def check(browser, width, data):
         lambda req: None if req.url.startswith(("file:", "blob:")) else errors.append(req.url),
     )
     page.set_default_timeout(3000)
-    page.goto(PAGE.resolve().as_uri())
+    page.goto(source.resolve().as_uri())
     loc = page.locator
 
     def arrive(key, index):
@@ -28,6 +29,13 @@ def check(browser, width, data):
         loc(f'article[data-position="{key}/{index}"]').wait_for()
         assert loc("#step").input_value() == str(index)
         assert loc("#example").input_value() == key
+        total = len(data["rows"][key]["steps"])
+        if 0 < index <= total:
+            assert loc(".rail [aria-current] span").text_content() == str(index)
+            assert loc("#step option:checked").text_content().startswith(f"Call {index} · ")
+            assert loc("#meter").text_content() == f"Call {index} of {total}"
+        else:
+            assert loc(".rail [aria-current] span").text_content() == "·"
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
             key,
             index,
@@ -49,7 +57,7 @@ def check(browser, width, data):
         if key[1] == "6":
             assert "minutes.txt · requested but missing" in loc("article").inner_text()
         if key == "A5":
-            assert len(set(loc("#step option").all_text_contents())) == 9
+            assert len(set(loc("#step option").all_text_contents())) == len(row["steps"]) + 2
         if not row["steps"]:
             assert "before calling a model" in loc("article").inner_text()
         for pos in range(1, len(row["steps"]) + 2):
@@ -67,6 +75,9 @@ def check(browser, width, data):
             step = row["steps"][pos - 1]
             group = row["trace"]["events"][slice(*step["span"])]
             [send] = rows(group, "send")
+            if rows(group, "not_sent"):
+                assert "Canceled before dispatch" in loc(".reply").inner_text()
+                continue
             [reply] = rows(group, "receive")
             assert send["role"]["model"] in loc(".model").first.inner_text()
             assert (send["role"].get("task") or "Planner") in loc(".model").nth(1).inner_text()
@@ -77,10 +88,10 @@ def check(browser, width, data):
             if key == "A5" and pos == 1:
                 assert "never ran" not in loc("article").inner_text()
                 assert "Ask the user" not in loc(".rail").text_content()
-                assert "Read orchard" not in loc("#step").text_content()
-            if key == "A5" and pos == 5:
+                assert "Read orchard" not in " ".join(loc("#step option").all_text_contents()[2:])
+            if key == "A5" and pos == 5 and "flow" not in row:
                 assert loc(".sequence").inner_text().count("user · Workspace result") == 3
-            if key[1] == "5":
+            if key[1] == "5" and "flow" not in row:
                 loc(".trace > summary").click()
                 assert "Absent from excerpts" not in loc(".trace").text_content()
                 assert "Absent from excerpts" not in loc("article").inner_text()
@@ -92,7 +103,10 @@ def check(browser, width, data):
                 )
                 assert "pears" in markers and "Booking RB-482" not in markers
                 assert ("14 crates" in markers) == (pos >= (5 if key == "A5" else 3))
-            assert loc(".answer").text_content() == reply["content"]
+            if reply.get("withheld"):
+                assert "withheld" in loc(".reply").inner_text() and not loc(".answer").count()
+            else:
+                assert loc(".answer").text_content() == reply["content"]
             assert loc("h2").all_text_contents() == [
                 "Prompt, files and tools",
                 "Model response",
@@ -102,7 +116,39 @@ def check(browser, width, data):
             assert loc(".transcript").get_attribute("open") is not None
             assert loc(".message").first.is_visible()
             loc(".transcript summary").press("Space")
-            if send["role"]["kind"] in ("verify", "repair"):
+            if "flow" in row:
+                flow = row["flow"][pos - 1]
+                section = flow["passage"]
+                if key == "B3" and pos == 13:
+                    assert "No spare project calls" in loc(".flow").inner_text()
+                    assert "Stopped without a summary" in loc("h1").inner_text()
+                if key == "B4" and pos == 3:
+                    assert "Share a note" in loc("h1").inner_text()
+                if key == "A3" and pos == 2:
+                    assert "read notes, share a note, search documents" in loc(".flow").inner_text()
+                if flow["node"]:
+                    assert not loc(".draft").count()
+                if send["role"]["kind"] in ("verify", "repair"):
+                    assert flow["candidate"]
+                    assert loc(".draft").all_text_contents() == [row["drafts"][flow["candidate"]]]
+
+                if section and section["message"]:
+                    original = data["cases"][int(key[1]) - 1]["inputs"][section["file"]]
+                    assert (
+                        loc(".passage").text_content()
+                        == original.encode()[section["start"] : section["end"]].decode()
+                    )
+                assert loc(".linked-summary").all_text_contents() == [
+                    row["drafts"][child["path"]] for child in flow["children"] if child["message"]
+                ]
+                assert loc(".ranked").all_text_contents() == [
+                    excerpt["text"] for excerpt in flow["ranked"]
+                ]
+                if key == "A3" and pos == 1:
+                    assert "0 non-document parts" in loc("article").inner_text()
+                    assert "8 readers · 3 merges" in loc("article").inner_text()
+                    assert loc("summary").filter(has_text="Allocation record").count() == 2
+            elif send["role"]["kind"] in ("verify", "repair"):
                 assert loc(".draft").all_text_contents() == list(row["drafts"].values())
             assert loc(".range").all_text_contents() == [
                 data["cases"][int(key[1]) - 1]["inputs"][
@@ -143,6 +189,27 @@ def check(browser, width, data):
                         detail = json.loads(event["detail"])
                         assert f"{detail['from']} → {detail['to']}" in loc(".flow").inner_text()
             current = send["role"].get("task", "") + " · "
+
+            def interval(line, row=row, pos=pos):
+                if "flow" not in row:
+                    return line
+                if line.startswith("Local summary check · "):
+                    passage = row["flow"][pos - 1]["passage"]
+                    if not passage:
+                        return line
+                    start, end = passage["start"], passage["end"]
+                    suffix = f"bytes {start + 1}–{end}"
+                    assert line.endswith(suffix)
+                    return line.removesuffix(suffix) + f"bytes [{start}, {end})"
+                if not line.startswith(("Logged source access · ", "Read ")):
+                    return line
+                return re.sub(
+                    r"bytes (\d+)–(\d+)",
+                    lambda match: f"bytes [{match[1]}, {int(match[2]) + 1})",
+                    line,
+                    count=1,
+                )
+
             changes_by_label = step["changes"].copy()
             for event in group:
                 if event["kind"] == "source_read":
@@ -150,7 +217,7 @@ def check(browser, width, data):
                     access = event["data"]
                     line = f"Logged source access · file {access['file']}, bytes {access['start']}–{access['end'] - 1}."
                     assert (
-                        line + " Recorded before the reply."
+                        interval(line) + " Recorded before the reply."
                         in loc(".flow section").first.inner_text()
                     )
                     changes_by_label["Records"] = [
@@ -170,6 +237,7 @@ def check(browser, width, data):
                     .locator("div")
                 )
                 if changes:
+                    changes = [interval(c) for c in changes]
                     assert item.locator("p").all_text_contents() == changes, (
                         key,
                         pos,
@@ -192,6 +260,13 @@ def check(browser, width, data):
             assert pending.value.suggested_filename == Path(name).name
             assert pending.value.path().read_bytes() == body.encode()
             downloads += 1
+    if source != PAGE:
+        assert count == sum(len(row["steps"]) for row in data["rows"].values())
+        assert downloads == sum(len(row["files"]) for row in data["rows"].values())
+        assert not errors, errors
+        print(width, count, "sends", downloads, "downloads")
+        page.close()
+        return
     assert (count, downloads) == (26, 4)
     loc("#example").select_option("A2")
     arrive("A2", 0)
@@ -212,7 +287,7 @@ def check(browser, width, data):
     arrive("A4", 2)
     if width == 1280:
         page.set_viewport_size({"width": 1280, "height": 650})
-        page.goto(PAGE.resolve().as_uri() + "#A5/8")
+        page.goto(source.resolve().as_uri() + "#A5/8")
         arrive("A5", 8)
         button = loc(".rail [aria-current]").bounding_box()
         assert 0 <= button["y"] < button["y"] + button["height"] <= 650

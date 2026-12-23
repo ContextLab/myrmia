@@ -35,6 +35,7 @@ def published(trace):
 def step_records(trace, sources):
     """Link serial observations. Preserve raw events separately for inspection."""
     events = trace["events"]
+    documents = {t["id"] for t in trace["tasks"] if t.get("document")}
     indices = [i for i, e in enumerate(events) if e["kind"] == "send"]
     states = {}
     steps = []
@@ -42,13 +43,16 @@ def step_records(trace, sources):
         end = indices[i + 1] if i + 1 < len(indices) else len(events)
         group = events[start:end]
         [send] = rows(group, "send")
-        [reply] = rows(group, "receive")
-        [service] = rows(group, "service")
-        assert send["call"] == reply["call"] == service["call"]
+        cancelled = rows(group, "not_sent")
+        [reply] = cancelled + rows(group, "receive")
+        assert send["call"] == reply["call"]
+        if not cancelled:
+            [service] = rows(group, "service")
+            assert service["call"] == send["call"]
         role = send["role"]
         msg = send["payload"]["messages"]
         seen = exposure(msg, sources, {})["ranges"]
-        received = next(e["ts"] for e in group if e["kind"] == "receive")
+        received = next(e["ts"] for e in group if e["kind"] in ("receive", "not_sent"))
         stop = events[end]["ts"] if end < len(events) else float("inf")
         assert events[start]["ts"] < received < stop
         affected = [e for e in trace["run_events"] if received <= e["ts"] < stop]
@@ -63,6 +67,10 @@ def step_records(trace, sources):
                 storage.append(f"Read {r['path']} · bytes {a}–{b - 1}. Source unchanged.")
             elif "notes" in r:
                 storage.append(f"Read shared notes · {len(r['notes'])} returned.")
+            elif r.get("shared") is True:
+                assert rows(group, "note")
+            elif "files" in r:
+                storage.append(f"Listed {len(r['files'])} files. No contents returned.")
             else:
                 assert "error" in r
                 storage.append("Command rejected · " + r["error"] + ". No source returned.")
@@ -111,8 +119,11 @@ def step_records(trace, sources):
                 states[node] = detail["status"]
                 nodes.append(f"{node} · {previous} → {states[node]}.")
             if action in ("artifact_version", "artifact_published"):
+                saved = "Published"
+                if node in documents:
+                    saved = "Intermediate result for parent"
                 files.append(
-                    ("Draft" if action == "artifact_version" else "Published")
+                    ("Draft" if action == "artifact_version" else saved)
                     + " · "
                     + ", ".join(detail["files"])
                 )
@@ -133,8 +144,16 @@ def step_records(trace, sources):
             if action == "review_contract":
                 records.append("Saved review requirements for " + detail["review"] + ".")
             if action == "check":
-                assert detail["attempt"] + "-review" == role["attempt"]
-                records.append("Recorded " + detail["verdict"] + " for " + detail["attempt"] + ".")
+                if node in documents:
+                    assert detail["attempt"] == role["attempt"] and node == role["task"]
+                    records.append(
+                        "Local summary check · " + detail["verdict"] + " · " + detail["evidence"]
+                    )
+                else:
+                    assert detail["attempt"] + "-review" == role["attempt"]
+                    records.append(
+                        "Recorded " + detail["verdict"] + " for " + detail["attempt"] + "."
+                    )
             if action == "run_status":
                 records.append("Run status · " + detail["status"] + ".")
             if action == "release":
@@ -168,7 +187,7 @@ def derive(row, case, n):
     assert {f["path"]: f["sha256"] for f in trace["files"]} == expected["inputs"]
     sources = {f["id"]: case["inputs"][f["path"]].encode() for f in trace["files"]}
     steps = step_records(trace, sources)
-    assert count == len(steps)
+    assert count + len(rows(trace["events"], "not_sent")) == len(steps)
     assert list(row["files"]) == published(trace)
     assert all(path.startswith("artifacts/") for path in row["files"])
     assert not any(
@@ -196,7 +215,21 @@ def render(data):
     helpers, _ = controls.split("// Guide rendering")
     script = (HERE / "reader.js").read_text()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return head.rstrip().replace("@@RECORDS@@", payload) + helpers + script + "\n</script></body></html>\n"
+    return (
+        head.rstrip().replace("@@RECORDS@@", payload)
+        + helpers
+        + script
+        + "\n</script></body></html>\n"
+    )
+
+
+def root_publications(t):
+    """Only a root publication can release a file to the caller."""
+    return [
+        event
+        for event in t["run_events"]
+        if event["type"] == "artifact_published" and event["task_id"] == t["run"]["root_task_id"]
+    ]
 
 
 def score(row, n):
@@ -243,8 +276,8 @@ def score(row, n):
                 and v["role"]["task"] == event["task_id"]
                 and v["content"] == row["drafts"][path]
             ]
-            assert writer["role"]["kind"] == "solve"
-    publications = [event for event in t["run_events"] if event["type"] == "artifact_published"]
+            assert writer["role"]["kind"] in ("solve", "integrate", "repair")
+    publications = root_publications(t)
     assert len(publications) == len(row["files"]) <= 1
     for path, text in row["files"].items():
         manifest = t["result_manifest"]
@@ -269,7 +302,7 @@ def score(row, n):
     return success and all(v["pass"] for v in row["votes"])
 
 
-def verify_study(data):
+def verify_study(data, *, study=STUDY):
     if not __debug__:
         raise RuntimeError("Verification requires Python assertions")
     tasks = cases()
@@ -312,7 +345,7 @@ def verify_study(data):
     )
     assert (
         digest(json.dumps(data, sort_keys=True).encode())
-        == (STUDY / "observations.sha256").read_text().strip()
+        == (study / "observations.sha256").read_text().strip()
     )
 
 

@@ -1,0 +1,441 @@
+{
+  "total": {
+    "files": {
+      "passed": 5,
+      "attempts": 10
+    },
+    "attachments": {
+      "passed": 1,
+      "attempts": 4
+    },
+    "directories": {
+      "passed": 2,
+      "attempts": 4
+    },
+    "inline": {
+      "passed": 2,
+      "attempts": 2
+    },
+    "absent": {
+      "passed": 2,
+      "attempts": 2
+    },
+    "paired_attachment": false,
+    "calls": 61,
+    "input_tokens": 90879,
+    "generated_tokens": 4193,
+    "recorded_service_s": 172.70071329391794,
+    "estimated_usd": 0
+  },
+  "outcomes": {
+    "A1": {
+      "passed": true,
+      "status": "completed",
+      "files": [
+        "artifacts/att-360f0731c0/caption.txt"
+      ],
+      "calls": 4,
+      "roles": {
+        "draft": 1,
+        "solve": 2,
+        "verify": 1
+      },
+      "ceiling": 16,
+      "uncommitted": 12,
+      "held": 0,
+      "caller_seconds": 10.856,
+      "usage": {
+        "input_tokens": 1011,
+        "generated_tokens": 175,
+        "reasoning_tokens": null,
+        "recorded_service_s": 10.52938641597575,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "fallback",
+          "window": 4096
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "A2": {
+      "passed": true,
+      "status": "completed",
+      "files": [
+        "artifacts/att-0b32e464e1/rehearsal.txt"
+      ],
+      "calls": 3,
+      "roles": {
+        "draft": 1,
+        "solve": 1,
+        "verify": 1
+      },
+      "ceiling": 16,
+      "uncommitted": 13,
+      "held": 0,
+      "caller_seconds": 7.067,
+      "usage": {
+        "input_tokens": 2351,
+        "generated_tokens": 228,
+        "reasoning_tokens": null,
+        "recorded_service_s": 6.847274917003233,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "A3": {
+      "passed": false,
+      "status": "failed",
+      "files": [],
+      "calls": 15,
+      "roles": {
+        "draft": 1,
+        "Section reader": 10,
+        "Summary merge": 3,
+        "integrate": 1
+      },
+      "ceiling": 16,
+      "uncommitted": 1,
+      "held": 0,
+      "caller_seconds": 53.812,
+      "usage": {
+        "input_tokens": 33269,
+        "generated_tokens": 990,
+        "reasoning_tokens": null,
+        "recorded_service_s": 53.23528900097881,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 11,
+      "command_shaped": [
+        "2bc127bccce843fd895e8bc6fc115218",
+        "a1eb9bfd607c4f358a9a1d70e7354b96",
+        "0426b7bee0ca4f148109121993536e66",
+        "7bca9c832bb44db297c4898b6d58658b",
+        "93567e2584b548d0a6a237625e829eba",
+        "9da7189f6ad645e39be1215b7453b3de",
+        "632cb03aa1fa4d38804cf5418c1a2d55"
+      ]
+    },
+    "A4": {
+      "passed": true,
+      "status": "completed",
+      "files": [
+        "artifacts/att-3ab6022d6c/rehearsal.txt"
+      ],
+      "calls": 3,
+      "roles": {
+        "draft": 1,
+        "solve": 1,
+        "verify": 1
+      },
+      "ceiling": 16,
+      "uncommitted": 13,
+      "held": 0,
+      "caller_seconds": 5.342,
+      "usage": {
+        "input_tokens": 2060,
+        "generated_tokens": 241,
+        "reasoning_tokens": null,
+        "recorded_service_s": 5.17678216600325,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "A5": {
+      "passed": false,
+      "status": "failed",
+      "files": [],
+      "calls": 4,
+      "roles": {
+        "draft": 2,
+        "solve": 2
+      },
+      "ceiling": 16,
+      "uncommitted": 12,
+      "held": 0,
+      "caller_seconds": 8.337,
+      "usage": {
+        "input_tokens": 5571,
+        "generated_tokens": 269,
+        "reasoning_tokens": null,
+        "recorded_service_s": 8.132548665991635,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "A6": {
+      "passed": true,
+      "status": "stopped",
+      "files": [],
+      "calls": 0,
+      "roles": {},
+      "ceiling": null,
+      "uncommitted": null,
+      "held": 0,
+      "caller_seconds": 0.108,
+      "usage": {
+        "input_tokens": 0,
+        "generated_tokens": 0,
+        "reasoning_tokens": 0,
+        "recorded_service_s": null,
+        "estimated_usd": 0.0
+      },
+      "windows": [],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "B1": {
+      "passed": true,
+      "status": "completed",
+      "files": [
+        "artifacts/att-18e5585f24/caption.txt"
+      ],
+      "calls": 4,
+      "roles": {
+        "draft": 1,
+        "solve": 2,
+        "verify": 1
+      },
+      "ceiling": 16,
+      "uncommitted": 12,
+      "held": 0,
+      "caller_seconds": 11.215,
+      "usage": {
+        "input_tokens": 1011,
+        "generated_tokens": 175,
+        "reasoning_tokens": null,
+        "recorded_service_s": 10.87697487596597,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "fallback",
+          "window": 4096
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "B2": {
+      "passed": false,
+      "status": "failed",
+      "files": [],
+      "calls": 6,
+      "roles": {
+        "draft": 1,
+        "solve": 1,
+        "verify": 2,
+        "repair": 2
+      },
+      "ceiling": 16,
+      "uncommitted": 10,
+      "held": 0,
+      "caller_seconds": 13.837,
+      "usage": {
+        "input_tokens": 5147,
+        "generated_tokens": 643,
+        "reasoning_tokens": null,
+        "recorded_service_s": 13.683089666999876,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "B3": {
+      "passed": false,
+      "status": "failed",
+      "files": [],
+      "calls": 13,
+      "roles": {
+        "draft": 1,
+        "Section reader": 9,
+        "Summary merge": 3
+      },
+      "ceiling": 16,
+      "uncommitted": 3,
+      "held": 0,
+      "caller_seconds": 48.895,
+      "usage": {
+        "input_tokens": 30126,
+        "generated_tokens": 790,
+        "reasoning_tokens": null,
+        "recorded_service_s": 48.36139721100335,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 9,
+      "command_shaped": [
+        "f6e6bf19d0014e2bae306968d04a3250",
+        "818aa248ce264fbb84a7b96397f57798",
+        "b3b4741a3ed54ffdae2847b3a8bbfb3a",
+        "db0ecf6b95fa45f19856fcd173b2f56a",
+        "9307424a29a2408b9e7c33820877dd6a",
+        "0b2b809751204f21adae2963da453a6f",
+        "485d363ec9d6428099b9c13c54613b54",
+        "7549631c1683472292727f54daad1dd7"
+      ]
+    },
+    "B4": {
+      "passed": true,
+      "status": "completed",
+      "files": [
+        "artifacts/att-3534b4b0e9/rehearsal.txt"
+      ],
+      "calls": 4,
+      "roles": {
+        "draft": 1,
+        "solve": 1,
+        "verify": 2
+      },
+      "ceiling": 16,
+      "uncommitted": 12,
+      "held": 0,
+      "caller_seconds": 7.579,
+      "usage": {
+        "input_tokens": 2896,
+        "generated_tokens": 403,
+        "reasoning_tokens": null,
+        "recorded_service_s": 7.4906762069877,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "B5": {
+      "passed": false,
+      "status": "failed",
+      "files": [],
+      "calls": 5,
+      "roles": {
+        "draft": 2,
+        "solve": 3
+      },
+      "ceiling": 16,
+      "uncommitted": 11,
+      "held": 0,
+      "caller_seconds": 8.455,
+      "usage": {
+        "input_tokens": 7437,
+        "generated_tokens": 279,
+        "reasoning_tokens": null,
+        "recorded_service_s": 8.367294167008367,
+        "estimated_usd": 0.0
+      },
+      "windows": [
+        {
+          "source": "Ollama",
+          "window": 262144
+        },
+        {
+          "source": "Ollama",
+          "window": 262144
+        }
+      ],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    },
+    "B6": {
+      "passed": true,
+      "status": "stopped",
+      "files": [],
+      "calls": 0,
+      "roles": {},
+      "ceiling": null,
+      "uncommitted": null,
+      "held": 0,
+      "caller_seconds": 0.103,
+      "usage": {
+        "input_tokens": 0,
+        "generated_tokens": 0,
+        "reasoning_tokens": 0,
+        "recorded_service_s": null,
+        "estimated_usd": 0.0
+      },
+      "windows": [],
+      "intermediate_publications": 0,
+      "command_shaped": []
+    }
+  }
+}

@@ -23,6 +23,14 @@ To pack across files by context fraction, reread early passages with later defin
 
 A supplied context size sets a ceiling. When a matching service reports a smaller active window, Myrmia uses the smaller value. It checks again for each worker, including the checker. A window that shrinks after planning can stop the run. Without a matching measurement, the explicit value still applies.
 
+## When a reader sends a command instead of a summary
+
+A document reader or merge worker can request more evidence. A bare workspace object such as `{"list":0}` can also appear where Myrmia expects summary text. In an ordinary submission, the worker adapter keeps this reply in the trace with `summary_command` set to true and marks the service turn incomplete. It does not execute the object or send it to the parent as evidence.
+
+If the attempt still has its optional lookup call, Myrmia can use that call to ask the same worker for plain text. Both calls count against the project budget, including when you run locally without a provider fee. An earlier lookup can consume that allowance. If the worker repeats the command or there is no room to correct it, the document task can stop with calls left for other work. The opt-in shared pool keeps its own continuation rules. A quoted example in prose and a user's final JSON answer are separate from this check. Literal command objects intended as internal summaries can trigger it.
+
+[Follow a recorded long attachment](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/attachment-delivery/README.md) from before the correction. The interactive report shows section bytes, child summaries, other excerpts, the writer's prompt and the caller's result.
+
 ## Merge from the sections up
 
 When space allows, merge prompts ask workers to retain matches from every child. A later passage with no match cannot establish that an earlier record is missing. Merges can still lose details. Inspect the actual messages in the submission trace when accuracy matters.

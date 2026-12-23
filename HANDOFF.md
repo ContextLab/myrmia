@@ -2,6 +2,8 @@
 
 [Walk through a pair of file writes](docs/_static/walkthrough.html#theater/0) or [follow a search](plans/allocation/operator-return/walkthrough.html#A5/0). Both readers now separate model inputs, replies and effects. The recorded outcomes are unchanged.
 
+[Both operators reached Qwen on all four attachments](plans/allocation/attachment-delivery/README.md). Only one of four delivered. Five of ten files arrived overall and both deliberate errors survived restart. [Follow the missing correction](plans/allocation/attachment-delivery/walkthrough.html#B3/11) or [inspect the contradictory review](plans/allocation/attachment-delivery/walkthrough.html#B2/5). The ordinary reader now rejects command-shaped summaries and can use one existing offer to correct them. Scripted verification only. Stage 1C and published benchmarks remain open.
+
 [The interpretation study stopped on call 32 of 52](plans/allocation/interpretation/README.md) after Qwen returned a reasoning marker in its answer. [Follow both calls on request 16](plans/allocation/interpretation/walkthrough.html#16/0). No scores. The public adapter now withholds marked Qwen replies on recognized local and SSH routes. This correction has scripted regression evidence. Stage 1C and the published benchmark work remain open.
 
 [Attachment wording](plans/allocation/attachment-intent/README.md) improved assignment on seven development requests but missed all ten direct requests in each independent test. The expanded grammar also allowed extra copies. We withdrew it and retained stricter checks. [Interpretation design](plans/allocation/attachment-intent/next.md) separates language interpretation from permission and measures what fits within the ordinary call limit. Stage 1C remains open.
