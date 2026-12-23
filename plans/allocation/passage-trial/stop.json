@@ -1,0 +1,16 @@
+{
+  "active_after": 2,
+  "active_before": 1,
+  "closed": 0,
+  "excluded": 1,
+  "receipt": {
+    "cached": 0,
+    "calls": 1,
+    "generated": 265,
+    "input": 12408,
+    "reasoning": null,
+    "seconds": 22.596109583013458,
+    "usd": 0
+  },
+  "unstarted": 17
+}

@@ -1,0 +1,15 @@
+{
+  "grades/results.json": "ef7c2e0bffb9d14c8ac4b49950eb8f80e78f41c40527c90cb7fbef6eb2f9157d",
+  "series/0-D/after.json": "ee93d181d9e436ee438a949882946bab996b336d20f00ef9679b315c3fbfd6bd",
+  "series/0-D/before.json": "71aacb40514cb4282714015b589ba7178d3f3c0b7595849cb2636ec7f51c485c",
+  "series/0-D/capture.json": "328fd9d696bb1485f54369247cd293a2a06f2c6fadb98efd602dd1856d130924",
+  "series/0-D/input.json": "c30f119b7161934c9ab934da047999e1da3e6ea9b0d52b8df60547c45daa711d",
+  "series/0-D/start.json": "1402833682b6bfadaf5e13ee0bec86baf3082c4b47ef549f6d0115d827d9c6db",
+  "series/0-D/worker-start.json": "577599e1de8f12df29598675445e8020bf1c7939ad117bcb8e2f97590f54d29f",
+  "series/freeze.json": "ad9f8f12a64541029c9931aac641698a738a65da12ef1913802dd60ff1ac4125",
+  "series/initial.json": "f19a9ba8bbc91a76f6ad25f10a7f0707ff99a07d6e8cbdb7c45227d602daa5ae",
+  "series/load.json": "ef97fd2070b8555aa872d5f49d2f5d34a6d1e0f89c471161e1ba5c4a13dd12b1",
+  "series/loaded.json": "97dbb62f7f5969d1b55fa9f29d1bbe96dcddaa3da05c3a151953c190a4186d17",
+  "series/start.json": "53cd9de5b1dd246ea85ebf4f42abbdac216417be82f780bd5d4775a9a23f3933",
+  "series/stop.json": "b8b211830deada62805f958b1c83a1729fbf65f5021563bb59bd20152f3e56e8"
+}

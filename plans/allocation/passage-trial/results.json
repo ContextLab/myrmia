@@ -1,0 +1,155 @@
+{
+  "complete": false,
+  "revision": "8010969037e236957cde781f653997e1490f1945",
+  "rows": [
+    {
+      "item": {
+        "paper": "1908.00153",
+        "question": "936878cff0e6e327b2554ee5d46686797ee92cf2",
+        "order": "DAL",
+        "bytes": 58921,
+        "prompt": "d88ca51fe5667447011a2b5eafb6e27a4eb713ffe39eac88819f4fb24b21de5f",
+        "rendered": "0005366358bda2526d97eacff0697ee58e27ba6de97066e88d3892b00e08f8c7",
+        "direct": "6235b52400a7a64bec4ae8db3b45a373b47598fc302c25d686db7d8c4fff572d",
+        "references": "deaa447997f3c7dd5ac590d4cebe3070f9397331fb833242d18cae8502d5dab8"
+      },
+      "D": {
+        "status": "quarantined"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "L": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1902.00672",
+        "question": "babe72f0491e65beff0e5889380e8e32d7a81f78",
+        "order": "ALD",
+        "bytes": 63680,
+        "prompt": "626c7e4949bdda3dc9b71b5f2646e481c1930ccee3cc4e26fedcecee0b29da62",
+        "rendered": "9d69f0c2b8c0c840fcda9a5c7e0c9ca26da30e02fd885181022fb92e00cc237f",
+        "direct": "fef551de082a50dd4db6215ba58f7e319f4af936455d489bd3635ad7245281be",
+        "references": "bc63e844670a3d714520d36639f4774bc5633b9fa49fcd55fd0a01ed1dc0b148"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "L": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1805.11535",
+        "question": "af82043e7d046c2fb1ed86ef9b48c35492e6a48c",
+        "order": "LDA",
+        "bytes": 46897,
+        "prompt": "0239d19201a15ef4bb8fcc03fcb7909c9c53938555348ec6b4d0cce1d800dd47",
+        "rendered": "c97909752a1264a2a62de06d4dbcb4f341a8d16927406c49e1970eb6eb87e706",
+        "direct": "c267261760b4d85b4d46d094fb7b17a39044312b489ee81284c68ab727a08e41",
+        "references": "50b9fe7e028515a5bc17c30ebe361aabad3e9194f0f8d029da5ba3f41ce3d786"
+      },
+      "L": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1701.02877",
+        "question": "94e0cf44345800ef46a8c7d52902f074a1139e1a",
+        "order": "DLA",
+        "bytes": 64228,
+        "prompt": "6b8727360a3939f72147f0ff9f288a92352c01a3b725bec429e9d988d33bf613",
+        "rendered": "7a03060732f68bac001ceea82fe45ddec93b153343c1e62f1cf7ad015affb7bb",
+        "direct": "d0df3e668708c1d9308e76bb383a5356f25da5b0075a8db5cf4636f8fbb73a37",
+        "references": "e4fa0a62fa7e7dbbc58cabea3fdd1984f85a2bb69b651bceed47ea7a8bb7d297"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "L": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1910.02339",
+        "question": "9c4a4dfa7b0b977173e76e2d2f08fa984af86f0e",
+        "order": "LAD",
+        "bytes": 50026,
+        "prompt": "77152fa8c99f4cc436360da1b0558e430c91257865f92b60534f09d75ca615f1",
+        "rendered": "cbc526e76e8495bada10b6fa55d61d4d0f85c270c8b8892f6c01314b99b06ded",
+        "direct": "82be3bdd0d1ff0a8f91a15c79f537d11c4e0db8803f7a4c5d9e11fb8db6a09fc",
+        "references": "90b9b0891bc97caa724dd013eefa85e0ef776b6cc4c0884b9addde9ee59cdd67"
+      },
+      "L": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1803.02839",
+        "question": "dee116df92f9f92d9a67ac4d30e32822c22158a6",
+        "order": "ADL",
+        "bytes": 51942,
+        "prompt": "f0f13bb8936ea7d0f40811f1a80c158a0cec759cfa8fd567466646727c87b5d7",
+        "rendered": "dac405a16c2aa3670b559110e087455f802a23cdc9a806c6dca199fcdff4b790",
+        "direct": "2af7685d986a290df78a2e8b76f7d355efbc510a8340beb0e04b16b1dbf4d9e7",
+        "references": "4df384f9ebbf077fe0bcf4f0d87bf538c32215a485f5928f03b9671a3d3800cc"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "L": {
+        "status": "unattempted"
+      }
+    }
+  ],
+  "summary": {
+    "L": {
+      "assigned_count": 6,
+      "closed": 0,
+      "quarantined": 0,
+      "stopped_before_dispatch": 0,
+      "unattempted": 6
+    },
+    "A": {
+      "assigned_count": 6,
+      "closed": 0,
+      "quarantined": 0,
+      "stopped_before_dispatch": 0,
+      "unattempted": 6
+    },
+    "D": {
+      "assigned_count": 6,
+      "closed": 0,
+      "quarantined": 1,
+      "stopped_before_dispatch": 0,
+      "unattempted": 5
+    }
+  }
+}
