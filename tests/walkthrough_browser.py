@@ -62,7 +62,12 @@ def compare(page, trace, *, review_stop=False):
         ]
         expect(view).to_contain_text(d["payload"]["model"])
         if r.get("model"):
-            expect(view).to_contain_text("Reported · " + r["model"])
+            label = (
+                "Requested and reported model · "
+                if r["model"] == d["payload"]["model"]
+                else "Reported · "
+            )
+            expect(view.locator(".walk-model")).to_contain_text(label + r["model"])
         if r["content"] is not None:
             assert view.locator(".walk-reply").text_content() == r["content"]
         if r["tools"]:
@@ -473,6 +478,8 @@ def shapes(page, url):
     )
     put("send", "1", role=a, payload=payload)
     put("send", "2", role=b, payload=dict(messages=[]))
+    put("assignment", fields=dict(subtasks=[{"title": "Review"}]))
+    put("owner_context", role=b, included=True)
     put("receive", "2", role=b, content="MYRMIA {}", model="different", identity="different")
     put("workspace", role=b, command="MYRMIA {}", result=dict(error="Missing instruction"))
     put("receive", "1", role=a, content="MYRMIA {}", model="first", identity="match")
@@ -538,10 +545,15 @@ def shapes(page, url):
         "File listing",
     ):
         expect(view).to_contain_text(text, use_inner_text=False)
+    assert not view.locator(".walk-assignment,.walk-context").count()
+    assert "second" in view.locator(".walk-following").inner_text()
     assert "Operation failed" not in view.text_content()
     view.evaluate("el=>el.querySelectorAll('details').forEach(d=>d.open=true)")
     fits(view)
     advance(view)
+    assert "1 subtask" in view.locator(".walk-assignment").inner_text()
+    assert "included" in view.locator(".walk-context").inner_text()
+    assert "Assignment" not in view.locator(".walk-row").nth(1).inner_text()
     expect(view).to_contain_text("Operation failed")
     assert "Note pending" not in view.text_content()
     for text in (

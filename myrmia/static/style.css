@@ -2273,7 +2273,7 @@ dialog:has(.walk-view:not([hidden])) {
   margin-top: .65rem;
   border-top: 1px solid var(--line);
 }
-.walk-reply, .walk-goal {
+.walk-reply, .walk-goal, .walk-preview, .walk-write {
   background: var(--soft);
   color: var(--ink);
   padding: .7rem;

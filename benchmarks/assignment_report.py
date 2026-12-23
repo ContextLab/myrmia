@@ -151,8 +151,21 @@ def render(data):
         .replace(
             "</style>",
             """
-.walk-box {padding:15px 0;border-top:1px solid #d7dfda}
-.walk-box > strong {font-size:20px}
+article:focus {outline:none}
+article details {padding:6px 10px;margin:6px 0;font-size:15px}
+.walk-box {padding:12px 0;border-top:1px solid #d7dfda}
+.walk-box > strong {display:block;font-size:19px}
+.walk-box p {margin:5px 0}
+.walk-box pre {font-size:15px}
+.walk-preview,.walk-write {font:inherit;border-left:3px solid #7daca0;margin-bottom:8px}
+.walk-write {background:#eff8f5}
+.walk-grid .walk-box > pre {max-height:21rem;overflow:auto}
+.walk-model {font-weight:550;color:#10645c}
+.walk-row > b {color:#254d47}
+@media(min-width:750px){
+.walk-row {display:grid;grid-template-columns:195px minmax(0,1fr);align-items:start}
+.walk-row > :not(b){grid-column:2}
+}
 .walk-row {margin:12px 0}
 .walk-goal,.walk-reply,.walk-result {font:inherit;background:#f1f7f3}
 .walk-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:18px}

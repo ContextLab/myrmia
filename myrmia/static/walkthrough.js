@@ -131,18 +131,22 @@ function timeStop(parent, event) {
     default:
       reason = "Time estimate unavailable";
   }
-  add(row, "p", secs(d.remaining_s) + " left · " + reason + " · Saving allowance " + secs(d.save_s));
+  add(
+    row,
+    "p",
+    secs(d.remaining_s) + " left · " + reason + " · Saving allowance " + secs(d.save_s),
+  );
   if (d.calls_including_holds != null)
     add(row, "small", "Calls left including holds · " + d.calls_including_holds);
   raw(row, "Submission " + event.submission + " · event " + event.id, event);
 }
-function actions(parent, interval) {
+function actions(parent, interval, stopsShown = false) {
   for (const e of interval) {
     const d = e.data;
     let caption;
     switch (e.kind) {
       case "time_stop":
-        timeStop(parent, e);
+        if (!stopsShown) timeStop(parent, e);
         continue;
       case "question":
         caption = "Question · " + d.id;
@@ -215,8 +219,24 @@ function inputs(parent, s, trace) {
     literal(more(section, "System content"), payload.system, "walk-system");
   if (payload.prompt != null) literal(more(section, "Exact prompt"), payload.prompt, "walk-prompt");
   const messages = Array.isArray(payload.messages) ? payload.messages : [];
+  const { hints, samples, listings, bodies } = promptHints(messages, payload);
   if (messages.length) {
-    const p = more(section, "Exact messages in order · " + messages.length);
+    const roles = messages.map((m) => m?.role || "?");
+    add(section, "p", "Messages · " + roles.join(" → "), "walk-roles");
+    const last = messages.at(-1);
+    if (typeof last?.content === "string" && last.content) {
+      add(section, "small", "Last message · " + roles.at(-1) + " · preview");
+      literal(
+        section,
+        last.content.slice(0, 180) + (last.content.length > 180 ? "…" : ""),
+        "walk-preview",
+      );
+    }
+    const p = more(
+      section,
+      "Exact prompt · " +
+        (messages.length === 1 ? "1 message" : messages.length + " messages in order"),
+    );
     for (const [i, m] of messages.entries()) {
       if (!m || typeof m !== "object" || Array.isArray(m)) {
         add(p, "b", i + 1 + " · Unrecognized message");
@@ -230,10 +250,60 @@ function inputs(parent, s, trace) {
     }
   } else if (!payload.omitted && payload.system == null && payload.prompt == null)
     add(section, "p", "No prompt text recorded here.");
+  const files = trace.files || [];
+  add(
+    section,
+    "p",
+    files.length
+      ? "Submission files · " +
+          files
+            .slice(0, 4)
+            .map((f) => f.path)
+            .join(", ") +
+          (files.length > 4 ? " …" : "") +
+          " · inventory only"
+      : Array.isArray(trace.files)
+        ? "No attachments."
+        : "No attachment inventory recorded.",
+  );
+  for (const f of bodies) {
+    const record = more(section, f.message + " · file text · " + f.path);
+    add(record, "small", "Path and content quoted in the prompt. This can include examples.");
+    literal(record, f.content, "walk-body");
+  }
+  const tools = Array.isArray(payload.tools) ? payload.tools : [];
+  if (tools.length)
+    raw(
+      section,
+      "Native tool definitions · " +
+        tools.map((t) => t?.function?.name || t?.name || "unnamed").join(", "),
+      tools,
+    );
+  else add(section, "p", "No native tool definitions recorded here.");
+  if (hints.length) {
+    const mentions = [
+      ...new Set(hints.flatMap((h) => h.line.match(/\b(?:MYRMIA|LOOKUP)\b/g) || [])),
+    ];
+    const group = more(
+      section,
+      "Tool directions and mentions · " +
+        hints.length +
+        (mentions.length ? " · " + mentions.join(", ") : ""),
+    );
+    add(
+      group,
+      "p",
+      "Text matches can include examples, quoted data and restrictions. They do not establish permissions.",
+    );
+    for (const h of hints) {
+      add(group, "b", h.message);
+      literal(group, h.line);
+    }
+  }
+  const evidence = more(section, "File inventory and source records");
   raw(section, "Full recorded request and settings", payload);
-  const { hints, samples, listings } = promptHints(messages, payload);
   if (listings.length) {
-    const listing = more(section, "Listings and outlines in text · " + listings.length);
+    const listing = more(evidence, "Listings and outlines in text · " + listings.length);
     add(
       listing,
       "small",
@@ -271,30 +341,34 @@ function inputs(parent, s, trace) {
         f.text,
       );
   }
-  const access = more(section, "Inventory and source records");
-  inventory(access, trace);
+  inventory(evidence, trace);
   for (const field of ["source_version", "basis_sources", "supplemental_ranges", "project_size"])
-    if (d[field] != null) raw(access, "Send · " + field, d[field]);
-  if (payload.tools?.length)
-    raw(section, "Native tool definitions · " + payload.tools.length, payload.tools);
-  else add(section, "p", "No native tool definitions recorded here.");
-  if (hints.length) {
-    const group = more(section, "Tool directions and mentions · " + hints.length);
-    add(
-      group,
-      "p",
-      "Text matches can include examples, quoted data and restrictions. They do not establish permissions.",
-    );
-    for (const h of hints) {
-      add(group, "b", h.message);
-      literal(group, h.line);
-    }
-  }
+    if (d[field] != null) raw(evidence, "Send · " + field, d[field]);
   add(
-    section,
+    evidence,
     "small",
     "Recorded application data only. Actual access, server formatting and private reasoning may be unavailable.",
   );
+}
+function requestedTool(reply, tool) {
+  const fn = tool?.function;
+  if (!fn?.name) {
+    literal(reply, tool);
+    return;
+  }
+  let args = fn.arguments;
+  if (typeof args === "string") {
+    try {
+      args = JSON.parse(args);
+    } catch {
+      // Show the returned string as is.
+    }
+  }
+  const path = typeof args?.path === "string" ? " · " + args.path : "";
+  add(reply, "b", "Requested " + fn.name + path);
+  if (fn.name === "write_file" && typeof args?.content === "string")
+    literal(reply, args.content, "walk-write");
+  else if (args != null) literal(reply, args);
 }
 function response(parent, s) {
   const end = s.end;
@@ -321,10 +395,17 @@ function response(parent, s) {
     return;
   }
   const d = end.data;
-  if (d.content == null) add(reply, "p", "No public text recorded.");
-  else literal(reply, d.content, "walk-reply");
-  if (d.tools != null) literal(more(reply, "Returned tool calls"), d.tools, "walk-tools");
-  if (d.finish) add(reply, "p", "Finish · " + d.finish);
+  if (d.content != null) literal(reply, d.content, "walk-reply").hidden = d.content === "";
+  if (d.content == null || d.content === "")
+    add(
+      reply,
+      "p",
+      d.tools?.length ? "Tool requests only. No text reply." : "No public text recorded.",
+    );
+  if (Array.isArray(d.tools)) for (const tool of d.tools) requestedTool(reply, tool);
+  if (d.tools != null)
+    literal(more(reply, "Returned tool calls · original"), d.tools, "walk-tools");
+  if (d.finish) add(reply, "small", "Finish · " + d.finish);
   if (d.usage) raw(reply, "Reported usage", d.usage);
 }
 function effects(parent, s, trace) {
@@ -350,6 +431,7 @@ function effects(parent, s, trace) {
       summary + (e.data.call ? " · call ID" : " · same role and command, no call ID"),
       e,
     );
+    if (r?.error) literal(storage, r.error, "walk-failure");
     seen = true;
   }
   for (const e of [...new Set([...s.linked, ...s.previous])]) {
@@ -367,18 +449,24 @@ function effects(parent, s, trace) {
     add(storage, "p", "No shared operation linked here. Other notes may appear in the event log.");
   const nodes = add(group, "div", null, "walk-row");
   add(nodes, "b", "Other nodes");
-  if (s.task) {
+  const tree = trace.tasks || [];
+  const childCount = tree.filter((t) => t.parent_id).length;
+  if (tree.length)
     add(
       nodes,
       "p",
-      (s.task.parent_id ? "Parent · " + s.task.parent_id : "Root task") +
-        " · " +
-        s.children.length +
-        " recorded children.",
+      childCount
+        ? "Child tasks at snapshot · " + childCount + ". The snapshot alone cannot show a handoff."
+        : "No child tasks recorded at snapshot.",
     );
-    raw(nodes, "This task at snapshot", s.task);
+  if (s.task) {
+    const label =
+      (s.task.parent_id ? "Parent · " + s.task.parent_id : "Root task") +
+      " · " +
+      s.children.length +
+      " recorded children at snapshot";
+    raw(nodes, label, s.task);
   } else add(nodes, "p", "No task linked to this send.");
-  const tree = trace.tasks || [];
   if (tree.length)
     raw(
       nodes,
@@ -387,21 +475,39 @@ function effects(parent, s, trace) {
     );
   const assets = add(group, "div", null, "walk-row");
   add(assets, "b", "Artifacts and records");
-  for (const e of s.linked.filter((e) =>
+  const receipts = s.linked.filter((e) =>
     ["tool_result", "source_read", "question"].includes(e.kind),
-  ))
-    raw(assets, (e.data.write ? "Write receipt" : e.kind) + " · call ID", e);
-  if (s.records.length || s.versions.length) {
-    add(assets, "h3", "Outcomes across the whole attempt");
-    add(
-      assets,
-      "small",
-      "Related attempt outcomes can include later calls. A draft or PASS does not establish delivery.",
-    );
-  } else add(assets, "p", "No attempt outcome linked here.");
+  );
+  if (!receipts.length)
+    add(assets, "p", "No tool receipt, source read or question linked by call ID.");
+  for (const e of receipts) {
+    const w = e.data.write;
+    const label = w
+      ? "Write receipt · " + w.path + " · " + w.size + " bytes"
+      : (e.data.tool || e.kind) + " · call ID";
+    raw(assets, label, e);
+    if (!w && e.data.content != null) literal(assets, e.data.content, "walk-tool-result");
+  }
+  if (receipts.some((e) => e.data.write))
+    add(assets, "small", "A write is recorded. See Outcome for publication.");
+  const candidates = s.versions
+    .filter((v) => v.event === "artifact_version")
+    .flatMap((v) => {
+      const prefix = "versions/" + v.version + "/";
+      return v.files.map((name) => name.startsWith(prefix) ? name.slice(prefix.length) : name);
+    });
+  const attempt =
+    s.records.length || s.versions.length
+      ? more(
+          assets,
+          "Outcomes across the whole attempt · may include later calls" +
+            (candidates.length ? " · Drafts · " + [...new Set(candidates)].join(", ") : ""),
+        )
+      : null;
+  if (attempt) add(attempt, "small", "A draft or PASS does not establish delivery.");
   for (const r of s.versions)
     raw(
-      assets,
+      attempt,
       (r.event === "artifact_version"
         ? "Candidate"
         : r.current
@@ -418,15 +524,17 @@ function effects(parent, s, trace) {
     } catch {
       value = null;
     }
-    raw(assets, "Check · " + (value?.verdict || "See record"), value || event);
+    raw(attempt, "Check · " + (value?.verdict || "See record"), value || event);
   }
-  events(assets, "Related attempt records", s.records, true);
+  events(attempt, "Related attempt records", s.records, true);
   events(assets, "Decision history · question, caller and application", s.decisions);
   const timing = s.linked.find((e) => e.kind === "service")?.data.elapsed_s;
   const balance = s.event.data.balance;
-  const other = add(group, "div", null, "walk-row");
-  add(other, "b", "Resources and call records");
-  if (timing != null) add(other, "p", "Service · " + timing.toFixed(3) + " s");
+  const other = more(
+    group,
+    "Resources and call records" +
+      (Number.isFinite(timing) ? " · Service " + timing.toFixed(3) + " s" : ""),
+  );
   if (balance)
     raw(
       other,
@@ -450,43 +558,91 @@ function effects(parent, s, trace) {
 function callView(parent, s, trace) {
   const { role = {}, call, payload } = s.event.data;
   const who = box(parent, "Model and node");
-  add(
-    who,
-    "p",
-    "Requested · " +
-      (payload?.model ?? role.model ?? "Unknown") +
-      " · " +
-      (role.kind ?? "No role") +
-      " · " +
-      (role.worker ?? "No worker recorded"),
-  );
   const responseData = s.end?.data;
+  const requested = payload?.model ?? role.model ?? "Unknown";
+  const reported = responseData?.model;
   add(
     who,
     "p",
-    "Reported · " +
-      (responseData?.model || "Unavailable") +
+    (reported && requested === reported
+      ? "Requested and reported model · " + reported
+      : "Requested · " + requested + " · Reported · " + (reported || "Unavailable")) +
       " · Identity " +
       (responseData?.identity || "unconfirmed"),
+    "walk-model",
   );
-  if (s.task) add(who, "p", s.task.title + " · " + s.task.id);
-  const ids = more(who, "Call details · send " + s.event.id);
-  add(ids, "p", "Submission " + s.submission + (role.attempt ? " · Attempt " + role.attempt : ""));
+  const task = s.task ? s.task.title + " · " + s.task.id : role.task;
+  const ids = more(
+    who,
+    [role.kind || "No role", role.worker || "No worker recorded", task].filter(Boolean).join(" · "),
+  );
+  add(
+    ids,
+    "p",
+    "Call details · send " +
+      s.event.id +
+      " · Submission " +
+      s.submission +
+      (role.attempt ? " · Attempt " + role.attempt : ""),
+  );
   raw(ids, "Call " + (call || "ID unavailable"), s.event);
   const grid = add(parent, "div", null, "walk-grid");
   inputs(grid, s, trace);
   response(grid, s);
   effects(parent, s, trace);
-  const log = box(parent, "From this send until the next start or snapshot");
+  const log = box(parent, "Myrmia activity before the next send or snapshot");
+  add(log, "small", "Event order only. Calls may overlap and include other nodes.");
+  for (const e of s.interval) {
+    const f = e.data.fields;
+    if (e.kind === "assignment" && Array.isArray(f?.subtasks)) {
+      add(
+        log,
+        "p",
+        "Assignment · " +
+          (f.subtasks.length
+            ? f.subtasks.length + (f.subtasks.length === 1 ? " subtask" : " subtasks")
+            : "Direct work without subtasks"),
+        "walk-assignment",
+      );
+    }
+    if (e.kind === "owner_context" && typeof e.data.included === "boolean")
+      add(
+        log,
+        "p",
+        "Planner suggestion " +
+          (e.data.included ? "included" : "not included") +
+          " · " +
+          (e.data.role?.kind || "role unavailable"),
+        "walk-context",
+      );
+    if (e.kind === "discarded_plan" || e.kind === "discarded_suggestion") {
+      const label = e.kind === "discarded_plan" ? "Plan discarded" : "Planner suggestion discarded";
+      add(log, "p", label + (e.data.reason ? " · " + e.data.reason : ""), "walk-discarded");
+    }
+    if (e.kind === "time_stop") timeStop(log, e);
+  }
+  actions(more(log, "Controller records"), s.interval, true);
+}
+function nextCall(parent, following, title) {
+  if (!following) {
+    add(parent, "p", "No further sends recorded in this snapshot. See the outcome so far.");
+    return;
+  }
+  const { role, payload } = following.event.data;
   add(
-    log,
-    "small",
-    "Event order only. Calls may overlap. Includes other nodes, caller actions and preparation.",
+    parent,
+    "p",
+    "Next recorded send · " +
+      (title || roleTitle(following)) +
+      " · " +
+      (payload?.model ?? role?.model ?? "Model unavailable") +
+      (role?.task ? " · " + role.task : ""),
+    "walk-following",
   );
-  actions(log, s.interval);
 }
 function start(parent, trace, history) {
   const panel = box(parent, "Original request");
+  add(panel, "p", "User → Myrmia · No model call on this screen.");
   const requests = trace.requests?.length
     ? trace.requests
     : [{ id: trace.id, request: trace.request }];
@@ -502,10 +658,19 @@ function start(parent, trace, history) {
     "p",
     history.steps.length + " send records. A record alone does not confirm dispatch.",
   );
-  actions(setup, history.setup);
+  const intake = more(setup, "Intake records");
+  for (const e of history.setup) {
+    if (e.kind === "time_stop") timeStop(setup, e);
+    if (e.kind === "requested_files" && Array.isArray(e.data.filenames))
+      add(setup, "p", "Requested paths · " + e.data.filenames.join(", "));
+    if (e.kind === "requirements" && e.data.output)
+      add(setup, "p", "Output recognized by Myrmia · " + e.data.output);
+  }
+  actions(intake, history.setup, true);
 }
 function outcome(parent, trace) {
   const summary = box(parent, "Outcome at snapshot");
+  add(summary, "small", "Myrmia records · No model call on this screen.");
   add(
     summary,
     "p",
@@ -632,6 +797,7 @@ export function offerWalkthrough(container, trace) {
       events(evidence, "Run events in their own order", trace.run_events, true);
       for (const field of ["segments", "attempts", "transport_turns", "results", "balance", "run"])
         if (trace[field] != null) raw(evidence, field, trace[field]);
+      if (n < last) nextCall(box(page, "What happened next"), history.steps[n]);
       const nav = add(page, "div", null, "walk-nav");
       if (n) button(nav, "← Back", () => show(n - 1), "walk-back");
       button(

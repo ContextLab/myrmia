@@ -24,6 +24,12 @@ def check(browser, width):
     )
     url = report.PAGE.resolve().as_uri()
     count = downloads = 0
+    page.goto(url)
+    assert page.locator("#cases").input_value() == "theater"
+    assert (
+        page.locator(".walk-goal").text_content()
+        == data["records"]["theater"]["trace"]["request"]["goal"]
+    )
     page.goto(url + "#theater/2")
     assert not errors, errors
     assert page.locator("#cases").input_value() == "theater"
@@ -42,6 +48,8 @@ def check(browser, width):
             assert not errors, errors
             count += 1
             assert page.locator("#cases").input_value() == key
+            if i < len(steps):
+                assert steps[i]["payload"]["model"] in page.locator(".walk-following").inner_text()
             if i == 0:
                 assert page.locator(".walk-goal").text_content() == tr["request"]["goal"]
             elif i <= len(steps):
@@ -51,6 +59,37 @@ def check(browser, width):
                     r["model"] == s["payload"]["model"]
                     and r["model"] in page.locator("article").inner_text()
                 )
+                if key == "pickup" and i == 1:
+                    assert (
+                        "incompatible with the requested text route"
+                        in page.locator(".walk-discarded").inner_text()
+                    )
+                if key == "cafe" and i == 2:
+                    assert "Drafts · closure.txt" in page.locator(".walk-row").last.inner_text()
+                if key == "theater" and i == 2:
+                    writes = [json.loads(t["function"]["arguments"]) for t in r["tools"]]
+                    assert page.locator(".walk-write:visible").all_text_contents() == [
+                        w["content"] for w in writes
+                    ]
+                if key == "theater" and i == 4:
+                    bodies = page.locator(".walk-body")
+                    assert bodies.count() == 2
+                    for j, (path, content) in enumerate(d["files"].items()):
+                        entry = bodies.nth(j).locator("..")
+                        assert path in entry.locator("summary").inner_text()
+                        entry.locator("summary").click()
+                        assert bodies.nth(j).inner_text() == content
+                if key in {"theater", "garden"} and i == 1:
+                    assert "Direct work" in page.locator(".walk-assignment").inner_text()
+                    assert ("not included" in page.locator(".walk-context").inner_text()) == (
+                        key == "garden"
+                    )
+                    assert "No child tasks recorded" in page.locator("article").inner_text()
+                if key == "garden" and i in (3, 4):
+                    storage = page.locator(".walk-row").first.inner_text()
+                    assert ("Note shared" in storage) == (i == 3)
+                    assert ("Operation failed" in storage) == (i == 4)
+                    assert "no call ID" in storage
                 page.get_by_role("button", name="Exact prompt").click()
                 assert page.locator("details[open] .walk-message").all_text_contents() == [
                     m["content"] for m in s["payload"]["messages"] if m.get("content") is not None
@@ -70,6 +109,11 @@ def check(browser, width):
                     "No attachments.",
                 ):
                     assert field in body, (key, i, field)
+                assert (
+                    not page.locator("details[open]")
+                    .filter(has=page.get_by_text("Outcomes across the whole attempt"))
+                    .count()
+                )
                 for label in ("Published at snapshot", "Check · PASS"):
                     if label in body:
                         assert body.index("Outcomes across the whole attempt") < body.index(label)
@@ -92,8 +136,9 @@ def check(browser, width):
                             else "Operation failed"
                         )
                         assert status in body
+                page.get_by_role("button", name="What happened next").click()
                 assert (
-                    "No more calls."
+                    "No further sends recorded in this snapshot."
                     if i == len(steps)
                     else f"Recorded call {i + 1} of {len(steps)}"
                 ) in body

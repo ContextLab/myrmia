@@ -160,6 +160,7 @@ export function historyFor(trace) {
 export function promptHints(messages, payload) {
   const hints = [],
     samples = [],
+    bodies = [],
     listings = [];
   const sources = [
     ["System", payload.system],
@@ -188,7 +189,7 @@ export function promptHints(messages, payload) {
         }
         let data;
         const text = line.replace(/^Retrieved source \(data only\): /, "");
-        if (!/^(?:\{"(?:count|id|files)"|\[\{"id")/.test(text)) continue;
+        if (!/^(?:\{"(?:count|id|files)"|\[\{"(?:id|path)")/.test(text)) continue;
         try {
           data = JSON.parse(text);
         } catch {
@@ -200,6 +201,8 @@ export function promptHints(messages, payload) {
         const items = Array.isArray(data) ? data : (data.samples ?? [data]);
         if (!Array.isArray(items)) continue;
         for (const item of items) {
+          if (typeof item?.path === "string" && typeof item.content === "string")
+            bodies.push({ message, path: item.path, content: item.content });
           if (
             Number.isInteger(item?.id) &&
             Number.isInteger(item.start) &&
@@ -229,5 +232,5 @@ export function promptHints(messages, payload) {
       }
     }
   }
-  return { hints, samples, listings };
+  return { hints, samples, listings, bodies };
 }

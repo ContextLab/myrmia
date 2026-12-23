@@ -366,6 +366,7 @@ function render() {
   if (!n) request(row, task, history);
   else if (n === labels.length - 1) finish(row, id, task);
   else modelView(row, history, n - 1);
+  if (n <= history.steps.length) nextCall(box(panel, "What happened next"), history.steps[n]);
   if (row.comment)
     literal(
       more(panel, "Observer commentary · written after the run"),

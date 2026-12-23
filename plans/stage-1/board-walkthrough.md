@@ -48,3 +48,19 @@ python -m tests.delivery_browser
 python -m tests.renewal_browser
 python -m sphinx -W -b html docs build/guide
 ```
+
+## Reading a model turn
+
+The [theater request](../allocation/child-assignment/walkthrough.html#theater/0) exposed a display problem. The writer returned two tool requests and an empty text reply. The reviewer later received both file bodies inside the prompt. No user files were attached. Showing only attachment counts or escaped arguments obscured what the worker received and asked Myrmia to do.
+
+Keep the model, exact prompt, file text, tools, response, linked effects and next send together. Put controller observations beside their interval, even when a different node owns them. Separate draft and review records for the whole attempt from effects with a matching call ID. Show the controller’s reason when it discards a proposal. A later send can belong to another task. A recorded pause can end the available history.
+
+The updated shared board renderer and two offline replays passed Chromium checks at 390 and 1280 pixels. Each width covered 41 screens and eight file downloads on the seven-request study, 49 screens and 28 downloads on the [single-file study](../allocation/single-return/walkthrough.html#A2/0), and 47 calls from 24 board snapshots plus scripted edge cases. Checks included the original and next prompts, tool-only requests, both theater file bodies, garden's distinct outcomes for identical note commands, pickup's discarded suggestion, overlapping calls and a stopped review. The embedded study JSON in each replay matched its earlier bytes. No model ran to update these views.
+
+Run the board test above and both offline reports with the same browser setup.
+
+```sh
+python -m tests.assignment_browser
+python -m tests.single_return_browser
+python -m unittest tests.test_assignment_report tests.test_single_return_report
+```
