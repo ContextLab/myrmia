@@ -11,7 +11,7 @@ from benchmarks.long_papers.followup import PAGE, observations, render
 from tests.browser_runtime import chromium
 
 
-def check(browser, width, records, *, live=False):
+def check(browser, width, records, *, live=False, trial_page=None):
     page = browser.new_page(
         viewport={"width": width, "height": 820}, offline=True, accept_downloads=True
     )
@@ -24,7 +24,7 @@ def check(browser, width, records, *, live=False):
     loc = page.locator
     from benchmarks.long_papers import live_reader
 
-    url = (live_reader.PAGE if live else PAGE).as_uri()
+    url = (trial_page or (live_reader.PAGE if live else PAGE)).as_uri()
 
     def at(key, i):
         loc(f'article[data-position="{key}/{i}"]').wait_for()
@@ -32,7 +32,9 @@ def check(browser, width, records, *, live=False):
         assert loc("#step").input_value() == str(i) and loc("#example").input_value() == key
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (key, i, width)
 
-    if live:
+    if trial_page:
+        assert live
+    elif live:
         page.goto(url + "#0-A/12")
         at("0-A", 12)
         loc("button", has_text="Go to writer · call 10").press("Enter")
@@ -73,7 +75,7 @@ def check(browser, width, records, *, live=False):
         if row.get("status"):
             assert row["status"] in loc("article").inner_text()
             if row.get("stop"):
-                assert "5 calls started" in loc("article").inner_text()
+                assert str(row["stop"]["started"]) + " calls started" in loc("article").inner_text()
             assert not loc(".primary, .goal, .answer, .snippet").count()
             continue
         direct = row["arm"] == "D"
@@ -119,11 +121,40 @@ def check(browser, width, records, *, live=False):
                 assert loc(".excerpt").all_text_contents() == [
                     x["text"] for x in d["flow"][i]["ranked"]
                 ]
+                if trial_page:
+                    local = [
+                        json.loads(e["detail"])
+                        for e in t["run_events"]
+                        if e["type"] == "check"
+                        and json.loads(e["detail"]).get("draft_call") == send["call"]
+                    ]
+                    if local:
+                        assert "Local JSON check rejected" in loc(".result-line").inner_text()
+                        assert local[0]["evidence"] in loc(".flow").text_content()
+                    if s.get("local_failure"):
+                        if send["role"]["kind"] == "repair" and not d["flow"][i]["node"]:
+                            snippet = loc(".snippet").text_content()
+                            assert snippet.startswith("Local format feedback (")
+                            loc(".preview-link").click()
+                            assert page.evaluate("window.getSelection().toString()") == snippet
+                        button = page.get_by_text(
+                            f"Failed local check · call {s['local_failure']}", exact=True
+                        )
+                        button.evaluate("e => e.click()")
+                        at(key, s["local_failure"])
+                        page.go_back()
+                        at(key, i + 1)
                 if send["role"]["kind"] == "verify":
                     assert (
                         loc(".draft").text_content()
                         == rows(t["events"], "receive")[s["review_of"] - 1]["content"]
                     )
+                    if trial_page:
+                        target = s["review_of"]
+                        loc("button", has_text=f"Go to writer · call {target}").press("Enter")
+                        at(key, target)
+                        page.go_back()
+                        at(key, i + 1)
                 effects = loc(".flow section").last
                 actual = effects.text_content()
                 assert all(line in actual for lines in s["changes"].values() for line in lines)
@@ -146,8 +177,13 @@ def check(browser, width, records, *, live=False):
                         json.loads(x) for x in effects.locator("details pre").all_text_contents()
                     ]
 
-                assert json.loads(loc(".trace pre").first.text_content()) == payload
                 assert s["allowance"]["role"] == send["role"]
+            assert json.loads(loc(".trace pre").first.text_content()) == payload
+            expected_reply = reply
+            if direct:
+                expected_reply = {k: reply[k] for k in ("content", "tools", "finish", "usage")}
+                expected_reply["model"] = d["reported_model"]
+            assert json.loads(loc(".reply details pre").text_content()) == expected_reply
             assert loc(".message").all_text_contents() == [
                 m["content"] for m in payload["messages"]
             ]
@@ -171,17 +207,24 @@ def check(browser, width, records, *, live=False):
         assert loc("nav .primary").text_content() == "Next · Caller outcome →"
         loc("nav .primary").press("Enter")
         at(key, d["calls"] + 1)
-        if direct:
+        if direct or (trial_page and d["returned"] is not None):
+            expected = d["record"]["content"] if direct else d["returned"]
             with page.expect_download() as download:
                 loc("a[download]").click()
-            assert Path(download.value.path()).read_bytes() == d["record"]["content"].encode()
+            assert Path(download.value.path()).read_bytes() == expected.encode()
             downloads += 1
         else:
             assert not loc("a[download]").count()
             assert d["error"] in loc("article").inner_text()
-            assert d["trace"]["run"]["error"] in loc("article .prompt").first.text_content()
+            if (d["trace"]["run"] or {}).get("error"):
+                assert d["trace"]["run"]["error"] in loc("article .prompt").first.text_content()
     assert not errors, errors
-    assert (calls, downloads) == ((50, 2) if live else (166, 6))
+    if trial_page:
+        completed = [r for r in records.values() if "data" in r]
+        assert calls == sum(r["data"]["calls"] for r in completed)
+        assert downloads == sum(r["score"]["returned"] for r in completed)
+    else:
+        assert (calls, downloads) == ((50, 2) if live else (166, 6))
     page.close()
     print(width, calls, "calls", downloads, "downloads")
 

@@ -1,0 +1,54 @@
+{
+  "0-A": {
+    "clean": false,
+    "justified_local": []
+  },
+  "0-P": {
+    "clean": false,
+    "justified_local": []
+  },
+  "1-A": {
+    "clean": false,
+    "justified_local": []
+  },
+  "1-P": {
+    "clean": true,
+    "justified_local": []
+  },
+  "2-A": {
+    "clean": false,
+    "justified_local": []
+  },
+  "2-P": {
+    "clean": false,
+    "justified_local": []
+  },
+  "3-A": {
+    "clean": true,
+    "justified_local": []
+  },
+  "3-P": {
+    "clean": false,
+    "justified_local": []
+  },
+  "4-A": {
+    "clean": false,
+    "justified_local": []
+  },
+  "4-P": {
+    "clean": true,
+    "justified_local": []
+  },
+  "5-A": {
+    "clean": false,
+    "justified_local": [
+      13
+    ]
+  },
+  "5-P": {
+    "clean": false,
+    "justified_local": [
+      15
+    ]
+  }
+}

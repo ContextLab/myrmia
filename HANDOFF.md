@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[All 18 new QASPER training assignments closed](plans/allocation/format-trial/README.md). One writer corrected its JSON. Neither Myrmia route delivered an answer. Nine requests reached review without a verdict. Direct Qwen returned four gradeable answers and two malformed ones. None had full independent support. No planner hit its limit. Keep protection opt-in. Next test whether reviewers can distinguish checking a draft from answering the original question, and track the evidence IDs lost during merges.
+
 [Checking JSON before review](plans/allocation/document-format/README.md) would reject 10 of 16 saved paper drafts. Only five had the extra call needed to attempt a correction and review. All six conforming drafts got no verdict. Scripted checks confirm the repair path and the board shows the local rejection on the writer call. No new live score. Next, measure actual correction and reviewer evidence on fresh requests. Keep planning protection opt-in. Stage 1C and published benchmarks remain open.
 
 [Six of eighteen live allocation assignments closed](plans/allocation/live-planning/README.md). The service lost its loaded model during a metadata check. Neither protected planner reached its cap. All four closed Myrmia callers got errors after unusable reviews with calls left. Keep protection opt-in. Next, investigate why command-shaped drafts reach review and why reviewers fail to return decisions before spending more on a capacity comparison. Preserve the stopped series. Stage 1C and the formal benchmark program remain open.

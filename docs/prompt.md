@@ -60,6 +60,8 @@ When a large attachment needs a tree of readers, Myrmia can check the final draf
 
 If the local check fails, Myrmia releases the reserved review call. A correction and a new review need two available calls and enough time. A stopped request waits for you to resume it. Review the [actual prompts and decisions](board.md#walk-through-a-submission) before extending the budget. Extra evidence from a writer lookup may be missing from the reviewer's prompt. This automatic check skips explicit checks, named outputs and revised instructions. Complex or ambiguous wording can go straight to model review.
 
+In a later trial on six new QASPER training papers, one revision fixed the JSON but still cited a nonexistent paragraph. The reviewer replied with an answer and gave no verdict. The caller got `PromptError`. Check the evidence IDs in the original file even when the draft is valid JSON.
+
 ## Ask for a named text file
 
 For a reviewed answer in chat, use `ask`. For a new file with a specific name, use [queued Python](python.md#save-one-text-file) or [the queued CLI](cli.md#save-one-text-file). Keep automatic format. Give a direct instruction such as “Save status.txt with the color blue.” Check the recorded paths even when you wanted only a reply. Myrmia can miss an indirect request and assign `response.txt`. It can also treat a question, an example or a withdrawn instruction as a request to create a file. Inspect `myrmia --state-dir state results RUN_ID` (using your state directory) or the Python result manifest to see the targets and whether anything was published.

@@ -1,0 +1,3971 @@
+{
+  "adjudications": {
+    "2-D": [
+      {
+        "missing_visual": false,
+        "supported": false
+      }
+    ]
+  },
+  "answers": {
+    "0-D": [
+      {
+        "missing_visual": false,
+        "supported": false
+      },
+      {
+        "missing_visual": false,
+        "supported": false
+      }
+    ],
+    "1-D": [
+      {
+        "missing_visual": false,
+        "supported": false
+      },
+      {
+        "missing_visual": false,
+        "supported": false
+      }
+    ],
+    "2-D": [
+      {
+        "missing_visual": false,
+        "supported": false
+      },
+      {
+        "missing_visual": true,
+        "supported": false
+      }
+    ],
+    "3-D": [
+      {
+        "missing_visual": false,
+        "supported": false
+      },
+      {
+        "missing_visual": false,
+        "supported": false
+      }
+    ]
+  },
+  "assignments": {
+    "0-A": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9722659980471,
+          "role": "draft",
+          "time": 3.4487443329999223,
+          "timeout": 59.89694330780185,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 596.4757124740863,
+          "role": "Section reader",
+          "time": 5.579889499989804,
+          "timeout": 102.99068898663973,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 590.8621295435005,
+          "role": "Section reader",
+          "time": 6.434982292004861,
+          "timeout": 114.07653786131414,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 584.3754895859165,
+          "role": "Section reader",
+          "time": 6.819474042014917,
+          "timeout": 136.33537948699086,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": false,
+          "complete_sample": false,
+          "excerpts": 0,
+          "extra": 2.1310856381296617,
+          "floor": 8.524342552518647,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 10.655428190648308,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 577.4998348281079,
+          "role": "Section reader",
+          "time": 3.9475432080216706,
+          "timeout": 10.654946440656204,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "tool_round",
+          "call": 6,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.1310856381296617,
+          "floor": 8.524342552518647,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 10.655428190648308,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 573.5372126290167,
+          "role": "Section reader",
+          "time": 2.3039364580181427,
+          "timeout": 10.653274190641241,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.1310856381296617,
+          "floor": 8.524342552518647,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 10.655428190648308,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 571.1875839233398,
+          "role": "Section reader",
+          "time": 6.760719832993345,
+          "timeout": 10.654000065667788,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 564.3895080575312,
+          "role": "Section reader",
+          "time": 3.349846958008129,
+          "timeout": 146.54591503800475,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 560.9999872425687,
+          "role": "Summary merge",
+          "time": 1.9606392499990761,
+          "timeout": 267.0295487107942,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "tool_round",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 559.0271950603637,
+          "role": "Summary merge",
+          "time": 1.4587832919787616,
+          "timeout": 266.08824403377366,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 15,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 557.5383679402876,
+          "role": "integrate",
+          "time": 3.6616717080178205,
+          "timeout": 278.26877513714135,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 15,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 4,
+          "remaining_s": 553.8411377507146,
+          "review_of": 11,
+          "role": "verify",
+          "time": 2.218625499983318,
+          "timeout": 552.84035875072,
+          "unknown_calls": 1
+        },
+        {
+          "booking": "tool_round",
+          "call": 13,
+          "complete": true,
+          "excerpts": 15,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 551.6111825229891,
+          "review_of": 11,
+          "role": "verify",
+          "time": 0.5966271250217687,
+          "timeout": 550.6105818559881,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [
+        6,
+        10,
+        13
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 9,
+        "reserve": 9,
+        "tool_round": 3
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 3,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 7,
+        "Summary merge": 2,
+        "draft": 1,
+        "integrate": 1,
+        "verify": 2
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 3240,
+          "generated": 986,
+          "input": 17409
+        },
+        "Summary merge": {
+          "cached": 1348,
+          "generated": 144,
+          "input": 2715
+        },
+        "draft": {
+          "cached": 0,
+          "generated": 105,
+          "input": 1216
+        },
+        "integrate": {
+          "cached": 16,
+          "generated": 178,
+          "input": 1337
+        },
+        "verify": {
+          "cached": 1530,
+          "generated": 36,
+          "input": 3091
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "0-D": {
+      "outcome": "unsupported",
+      "strict": false
+    },
+    "0-P": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9745438330283,
+          "role": "draft",
+          "time": 1.8086448749818373,
+          "timeout": 59.89718567431555,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 598.1302831172943,
+          "role": "Section reader",
+          "time": 1.5628149590047542,
+          "timeout": 103.27702690853039,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 596.5412463580724,
+          "role": "Section reader",
+          "time": 0.3241985829954501,
+          "timeout": 115.17483871782315,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "tool_round",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 596.2069913012674,
+          "role": "Section reader",
+          "time": 3.771852958976524,
+          "timeout": 115.10999261151301,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 592.4076856784523,
+          "role": "Section reader",
+          "time": 2.8202619590156246,
+          "timeout": 138.21258566115284,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 589.522240272956,
+          "role": "Section reader",
+          "time": 0.22712475000298582,
+          "timeout": 172.88359259234858,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "tool_round",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 589.2857819097408,
+          "role": "Section reader",
+          "time": 2.0838723329943605,
+          "timeout": 172.81416873127455,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 587.1825356757909,
+          "role": "Section reader",
+          "time": 3.3873139999923296,
+          "timeout": 229.37623913036077,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 583.7481425748556,
+          "role": "Section reader",
+          "time": 1.4408237919851672,
+          "timeout": 151.58148942192202,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 582.2687624063692,
+          "role": "Summary merge",
+          "time": 4.229346459003864,
+          "timeout": 277.171344232047,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 15,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 577.9980184596789,
+          "role": "integrate",
+          "time": 3.124532541987719,
+          "timeout": 288.49863668886246,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 15,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 574.8554990552366,
+          "review_of": 11,
+          "role": "verify",
+          "time": 2.0825761670130305,
+          "timeout": 573.855166388239,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": 5,
+      "error": "PromptError",
+      "extra_calls": [
+        4,
+        7
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 9,
+        "reserve": 9,
+        "tool_round": 2
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 4,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 8,
+        "Summary merge": 1,
+        "draft": 1,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 20108,
+          "generated": 987,
+          "input": 20192
+        },
+        "Summary merge": {
+          "cached": 16,
+          "generated": 316,
+          "input": 1323
+        },
+        "draft": {
+          "cached": 1212,
+          "generated": 93,
+          "input": 1216
+        },
+        "integrate": {
+          "cached": 16,
+          "generated": 109,
+          "input": 1503
+        },
+        "verify": {
+          "cached": 16,
+          "generated": 6,
+          "input": 1589
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "1-A": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 6,
+          "remaining_s": 599.9735427509877,
+          "role": "draft",
+          "time": 1.8557383329898585,
+          "timeout": 59.897009025124134,
+          "unknown_calls": 10
+        },
+        {
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 598.1063229190186,
+          "role": "draft",
+          "time": 0.41047070900094695,
+          "timeout": 59.7103633339284,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 597.6634991448082,
+          "role": "Section reader",
+          "time": 5.425646957999561,
+          "timeout": 102.57374035971588,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 592.212999437761,
+          "role": "Section reader",
+          "time": 5.329878874996211,
+          "timeout": 116.89397612950415,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 586.8492667675018,
+          "role": "Section reader",
+          "time": 6.253546958992956,
+          "timeout": 140.19822799717076,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 1.9542334246852988,
+          "floor": 7.816933698741195,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 9.771167123426494,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 580.5718561834074,
+          "role": "Section reader",
+          "time": 6.44595950000803,
+          "timeout": 9.770582831435604,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.0143623437525093,
+          "floor": 8.057449375010037,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 10.071811718762547,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 574.0981325297907,
+          "role": "Section reader",
+          "time": 6.3662978330103215,
+          "timeout": 10.071282052755123,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 567.7111883870675,
+          "role": "Section reader",
+          "time": 6.373606708017178,
+          "timeout": 166.46876172159682,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 0,
+          "local_failure": 8,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 561.2938024997711,
+          "role": "Section reader",
+          "time": 3.780910124973161,
+          "timeout": 164.58338665560586,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "tool_round",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 0,
+          "local_failure": 8,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 557.4969822739076,
+          "role": "Section reader",
+          "time": 1.1318503340007737,
+          "timeout": 163.46823022220633,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 556.3299454259395,
+          "role": "Summary merge",
+          "time": 4.498075582989259,
+          "timeout": 264.8027099079336,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 6,
+          "local_failure": 11,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 551.788489818573,
+          "role": "Summary merge",
+          "time": 1.6600642080011312,
+          "timeout": 262.6371481809765,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "tool_round",
+          "call": 13,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 6,
+          "local_failure": 11,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 550.1156106112467,
+          "role": "Summary merge",
+          "time": 1.764980125008151,
+          "timeout": 261.83915419506957,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 14,
+          "complete": true,
+          "excerpts": 18,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 548.2947357680532,
+          "role": "integrate",
+          "time": 2.5292524170072284,
+          "timeout": 273.64687492503435,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 15,
+          "complete": true,
+          "excerpts": 18,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 545.7390286264708,
+          "review_of": 14,
+          "role": "verify",
+          "time": 2.011797082988778,
+          "timeout": 544.7386445424636,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [
+        9,
+        10,
+        12,
+        13
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 11,
+        "reserve": 11,
+        "tool_round": 2
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3349,
+      "planner_ranges": [
+        [
+          0,
+          3349
+        ]
+      ],
+      "planning": 2,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 1,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 8,
+        "Summary merge": 3,
+        "draft": 2,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 5,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 2383,
+          "generated": 1306,
+          "input": 18814
+        },
+        "Summary merge": {
+          "cached": 1281,
+          "generated": 373,
+          "input": 3782
+        },
+        "draft": {
+          "cached": 1235,
+          "generated": 34,
+          "input": 2459
+        },
+        "integrate": {
+          "cached": 16,
+          "generated": 76,
+          "input": 1267
+        },
+        "verify": {
+          "cached": 16,
+          "generated": 6,
+          "input": 1320
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "1-D": {
+      "outcome": "unsupported",
+      "strict": false
+    },
+    "1-P": {
+      "audited_clean": true,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 6,
+          "remaining_s": 599.9611045840429,
+          "role": "draft",
+          "time": 0.3777274999883957,
+          "timeout": 59.895821167418035,
+          "unknown_calls": 10
+        },
+        {
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 599.5701674590528,
+          "role": "draft",
+          "time": 0.4576668340014294,
+          "timeout": 59.856700786884176,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 599.0612213611603,
+          "role": "Section reader",
+          "time": 1.572780332993716,
+          "timeout": 102.81359527929453,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 597.4708825261041,
+          "role": "Section reader",
+          "time": 2.331956625013845,
+          "timeout": 117.93352357906406,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 595.0965683460236,
+          "role": "Section reader",
+          "time": 3.4774468329851516,
+          "timeout": 142.17186094471253,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 591.5723782207642,
+          "role": "Section reader",
+          "time": 3.050200625002617,
+          "timeout": 172.0125982222089,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 588.4682432580739,
+          "role": "Section reader",
+          "time": 2.4484223329927772,
+          "timeout": 219.1541576027521,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 585.9949540709495,
+          "role": "Section reader",
+          "time": 2.7642465000099037,
+          "timeout": 171.83956524785026,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 583.1911442363926,
+          "role": "Summary merge",
+          "time": 4.422106249985518,
+          "timeout": 277.6109982061316,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 10,
+          "complete": true,
+          "excerpts": 18,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 578.7228508614353,
+          "role": "integrate",
+          "time": 5.679790666006738,
+          "timeout": 288.86097897271975,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 18,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 573.0183963775635,
+          "review_of": 10,
+          "role": "verify",
+          "time": 2.3480570829997305,
+          "timeout": 572.0179602115822,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 9,
+        "reserve": 9
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3349,
+      "planner_ranges": [
+        [
+          0,
+          3349
+        ]
+      ],
+      "planning": 2,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 5,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 6,
+        "Summary merge": 1,
+        "draft": 2,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 5,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 15573,
+          "generated": 1017,
+          "input": 15597
+        },
+        "Summary merge": {
+          "cached": 115,
+          "generated": 386,
+          "input": 1372
+        },
+        "draft": {
+          "cached": 2451,
+          "generated": 37,
+          "input": 2459
+        },
+        "integrate": {
+          "cached": 81,
+          "generated": 267,
+          "input": 1511
+        },
+        "verify": {
+          "cached": 55,
+          "generated": 6,
+          "input": 1755
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "2-A": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9741639179992,
+          "role": "draft",
+          "time": 1.5168260000064038,
+          "timeout": 59.89714410077431,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 598.4185056686401,
+          "role": "Section reader",
+          "time": 2.6949588330171537,
+          "timeout": 103.37184305785922,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 595.7081272700161,
+          "role": "Section reader",
+          "time": 3.275656167010311,
+          "timeout": 119.78005048932391,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 592.3925689542957,
+          "role": "Section reader",
+          "time": 3.9955832920095418,
+          "timeout": 141.0176097646181,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 588.3581014119554,
+          "role": "Section reader",
+          "time": 3.152772916975664,
+          "timeout": 173.91248577125953,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 585.1845556627086,
+          "role": "Section reader",
+          "time": 4.335024500003783,
+          "timeout": 226.9475091683853,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 580.8342039585114,
+          "role": "Section reader",
+          "time": 3.1393729579867795,
+          "timeout": 157.40606238570763,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 577.6665356938029,
+          "role": "Summary merge",
+          "time": 6.389095499995165,
+          "timeout": 274.9768848326639,
+          "unknown_calls": 3
+        }
+      ],
+      "checked": false,
+      "checks": [],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 7,
+        "reserve": 7
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [],
+      "remaining": 8,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 6,
+        "Summary merge": 1,
+        "draft": 1
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 18434,
+          "generated": 1488,
+          "input": 18458
+        },
+        "Summary merge": {
+          "cached": 115,
+          "generated": 512,
+          "input": 1842
+        },
+        "draft": {
+          "cached": 1183,
+          "generated": 119,
+          "input": 1187
+        }
+      },
+      "unfilled": 2,
+      "within_both_limits": 0
+    },
+    "2-D": {
+      "outcome": "unsupported",
+      "strict": false
+    },
+    "2-P": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9604738329945,
+          "role": "draft",
+          "time": 2.724933167017298,
+          "timeout": 59.89564417526708,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 597.1695062688377,
+          "role": "Section reader",
+          "time": 6.151445708004758,
+          "timeout": 103.15538857594947,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 590.9713353970728,
+          "role": "Section reader",
+          "time": 7.539059583010385,
+          "timeout": 118.82592859581928,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 583.3794975280762,
+          "role": "Section reader",
+          "time": 8.595188915991457,
+          "timeout": 138.8682676279277,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.6859965362473304,
+          "floor": 10.743986144989321,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 13.429982681236652,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 574.7217229355883,
+          "role": "Section reader",
+          "time": 6.384998875000747,
+          "timeout": 13.429278890253045,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.6859965362473304,
+          "floor": 10.743986144989321,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 13.429982681236652,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 568.2948523123632,
+          "role": "Section reader",
+          "time": 11.113239875005092,
+          "timeout": 13.42951134822215,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 557.160225143889,
+          "role": "Section reader",
+          "time": 4.246097541006748,
+          "timeout": 150.97934116853867,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 552.8782079303928,
+          "role": "Summary merge",
+          "time": 6.3366437920194585,
+          "timeout": 263.15680666003027,
+          "unknown_calls": 3
+        }
+      ],
+      "checked": false,
+      "checks": [],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": 5,
+      "error": "PromptError",
+      "extra_calls": [],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 7,
+        "reserve": 7
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [],
+      "remaining": 8,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 6,
+        "Summary merge": 1,
+        "draft": 1
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 792,
+          "generated": 1394,
+          "input": 18458
+        },
+        "Summary merge": {
+          "cached": 115,
+          "generated": 512,
+          "input": 1748
+        },
+        "draft": {
+          "cached": 243,
+          "generated": 119,
+          "input": 1187
+        }
+      },
+      "unfilled": 2,
+      "within_both_limits": 0
+    },
+    "3-A": {
+      "audited_clean": true,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9756107510184,
+          "role": "draft",
+          "time": 1.3674434580025263,
+          "timeout": 59.89731315910467,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 598.5691771319835,
+          "role": "Section reader",
+          "time": 3.371174667001469,
+          "timeout": 101.05510753247654,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 595.1792314888153,
+          "role": "Section reader",
+          "time": 2.0802546670020092,
+          "timeout": 114.84293895727023,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 593.0645031929016,
+          "role": "Section reader",
+          "time": 3.0189169160148595,
+          "timeout": 136.4072751426429,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 590.0261808353825,
+          "role": "Section reader",
+          "time": 2.9120490830100607,
+          "timeout": 165.38425683398964,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 587.0802972316742,
+          "role": "Section reader",
+          "time": 2.1430251659767237,
+          "timeout": 210.54170628698193,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 584.9130501747131,
+          "role": "Section reader",
+          "time": 2.7205950840143487,
+          "timeout": 209.02834603618248,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 582.1587721820397,
+          "role": "Summary merge",
+          "time": 2.530974040972069,
+          "timeout": 277.1189546613896,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": true,
+          "excerpts": 22,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 579.590057634312,
+          "role": "integrate",
+          "time": 3.0637423750013113,
+          "timeout": 289.2946233591647,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 10,
+          "complete": true,
+          "excerpts": 22,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 576.5079021636338,
+          "review_of": 9,
+          "role": "verify",
+          "time": 2.690874416002771,
+          "timeout": 575.5075116216321,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 9,
+        "reserve": 9
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 6,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 6,
+        "Summary merge": 1,
+        "draft": 1,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 16808,
+          "generated": 1044,
+          "input": 16832
+        },
+        "Summary merge": {
+          "cached": 117,
+          "generated": 63,
+          "input": 1394
+        },
+        "draft": {
+          "cached": 1193,
+          "generated": 81,
+          "input": 1197
+        },
+        "integrate": {
+          "cached": 83,
+          "generated": 125,
+          "input": 1304
+        },
+        "verify": {
+          "cached": 57,
+          "generated": 125,
+          "input": 1406
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "3-D": {
+      "outcome": "unsupported",
+      "strict": false
+    },
+    "3-P": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 599.9744063740363,
+          "role": "draft",
+          "time": 1.3405955419875681,
+          "timeout": 59.897175137419254,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 598.5988026403647,
+          "role": "Section reader",
+          "time": 6.831814625009429,
+          "timeout": 101.06016228001681,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 591.7199058409024,
+          "role": "Section reader",
+          "time": 8.147561958990991,
+          "timeout": 114.17432241965435,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 583.5472855105472,
+          "role": "Section reader",
+          "time": 5.800311667000642,
+          "timeout": 134.21458824785077,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.5461131121846847,
+          "floor": 10.184452448738739,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 12.730565560923424,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 577.726340873196,
+          "role": "Section reader",
+          "time": 6.384654374996899,
+          "timeout": 12.730040894908598,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.5461131121846847,
+          "floor": 10.184452448738739,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 12.730565560923424,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 571.3178282630688,
+          "role": "Section reader",
+          "time": 5.430807166994782,
+          "timeout": 12.730175852921093,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 565.8688557416317,
+          "role": "Section reader",
+          "time": 4.6289216250006575,
+          "timeout": 202.21096156848944,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 561.1972540923452,
+          "role": "Summary merge",
+          "time": 5.320336291013518,
+          "timeout": 267.1236822849314,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 6,
+          "local_failure": 8,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 555.836047905148,
+          "role": "Summary merge",
+          "time": 3.274164375005057,
+          "timeout": 264.56724664993817,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "tool_round",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 6,
+          "local_failure": 8,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 552.5458537777304,
+          "role": "Summary merge",
+          "time": 1.7721577920019627,
+          "timeout": 262.99813161743805,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 22,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 550.7159191870596,
+          "role": "integrate",
+          "time": 4.565062833979027,
+          "timeout": 274.85759784354013,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 22,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 546.13142085445,
+          "review_of": 11,
+          "role": "verify",
+          "time": 3.4171640000131447,
+          "timeout": 545.1311213124427,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": false,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": 5,
+      "error": "PromptError",
+      "extra_calls": [
+        9,
+        10
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 10,
+        "reserve": 10,
+        "tool_round": 1
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 9,
+        "sections": 6
+      },
+      "reached": false,
+      "recognized": false,
+      "refused": 0,
+      "releases": [],
+      "remaining": 4,
+      "required": 9,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 6,
+        "Summary merge": 3,
+        "draft": 1,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 6,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 784,
+          "generated": 1210,
+          "input": 16832
+        },
+        "Summary merge": {
+          "cached": 1839,
+          "generated": 724,
+          "input": 4884
+        },
+        "draft": {
+          "cached": 243,
+          "generated": 8,
+          "input": 1197
+        },
+        "integrate": {
+          "cached": 81,
+          "generated": 306,
+          "input": 1398
+        },
+        "verify": {
+          "cached": 55,
+          "generated": 109,
+          "input": 1681
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "4-A": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 599.9399165000068,
+          "role": "draft",
+          "time": 1.8855909580015577,
+          "timeout": 66.54860377812292,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 598.0120526237006,
+          "role": "Section reader",
+          "time": 2.4015864999964833,
+          "timeout": 123.90658144294866,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 595.5941868400259,
+          "role": "Section reader",
+          "time": 2.4195550000004005,
+          "timeout": 131.7317569956358,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 593.1444129817537,
+          "role": "Section reader",
+          "time": 0.20830120801110752,
+          "timeout": 181.71631570457248,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "tool_round",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 592.9257441748923,
+          "role": "Section reader",
+          "time": 2.865504791989224,
+          "timeout": 181.64904851012398,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 6,
+          "remaining_s": 590.0324387426954,
+          "role": "Section reader",
+          "time": 0.21949849999509752,
+          "timeout": 240.18069553704117,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "tool_round",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 589.802675943065,
+          "role": "Section reader",
+          "time": 2.285511916008545,
+          "timeout": 240.0867913882539,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 587.4728572313616,
+          "role": "Section reader",
+          "time": 1.6095482500095386,
+          "timeout": 143.1863989184494,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 5,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 5,
+          "remaining_s": 585.8215711661906,
+          "role": "Summary merge",
+          "time": 4.9654513749992475,
+          "timeout": 258.8828742132755,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "repair",
+          "linked_children": 5,
+          "local_failure": 9,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 580.8302824583079,
+          "role": "Summary merge",
+          "time": 3.9069547920080367,
+          "timeout": 256.6734005935723,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 17,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 576.8759136930748,
+          "role": "integrate",
+          "time": 5.251139875006629,
+          "timeout": 287.93762834655354,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 17,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 571.6036108827102,
+          "review_of": 11,
+          "role": "verify",
+          "time": 2.3695692499750294,
+          "timeout": 570.6033084666997,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": true,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [
+        5,
+        7,
+        10
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 9,
+        "reserve": 9,
+        "tool_round": 2
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 8,
+        "sections": 5
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [],
+      "remaining": 4,
+      "required": 8,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 7,
+        "Summary merge": 2,
+        "draft": 1,
+        "integrate": 1,
+        "verify": 1
+      },
+      "spare": 7,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 20078,
+          "generated": 740,
+          "input": 20210
+        },
+        "Summary merge": {
+          "cached": 143,
+          "generated": 564,
+          "input": 2175
+        },
+        "draft": {
+          "cached": 1194,
+          "generated": 116,
+          "input": 1198
+        },
+        "integrate": {
+          "cached": 81,
+          "generated": 294,
+          "input": 1489
+        },
+        "verify": {
+          "cached": 55,
+          "generated": 6,
+          "input": 1760
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "4-D": {
+      "outcome": "malformed",
+      "strict": false
+    },
+    "4-P": {
+      "audited_clean": true,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 599.9736919169372,
+          "role": "draft",
+          "time": 3.0148751249944326,
+          "timeout": 66.55241131022922,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 596.9204395685811,
+          "role": "Section reader",
+          "time": 5.237829709018115,
+          "timeout": 123.67995003663236,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 591.6415361095569,
+          "role": "Section reader",
+          "time": 7.319317083019996,
+          "timeout": 130.85604005216737,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 584.2795021935599,
+          "role": "Section reader",
+          "time": 7.329500583000481,
+          "timeout": 178.99583775631618,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.2904689321876504,
+          "floor": 9.161875728750601,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 11.452344660938252,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 576.9307009845797,
+          "role": "Section reader",
+          "time": 5.712081834004493,
+          "timeout": 11.450269369932357,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 6,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 571.199017484585,
+          "role": "Section reader",
+          "time": 2.7138779170054477,
+          "timeout": 139.213160983345,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 5,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 7,
+          "remaining_s": 568.4487387159897,
+          "role": "Summary merge",
+          "time": 3.663138333009556,
+          "timeout": 251.19240872716182,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": true,
+          "excerpts": 17,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 7,
+          "remaining_s": 564.7584977078077,
+          "role": "integrate",
+          "time": 1.9773612500284798,
+          "timeout": 281.8774054379319,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "tool_round",
+          "call": 9,
+          "complete": true,
+          "excerpts": 17,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 6,
+          "remaining_s": 562.7708588366513,
+          "role": "integrate",
+          "time": 0.30100991699146107,
+          "timeout": 280.8849378763407,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "tool_round",
+          "call": 10,
+          "complete": true,
+          "excerpts": 17,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 5,
+          "remaining_s": 562.4613068391336,
+          "role": "integrate",
+          "time": 0.5087363750208169,
+          "timeout": 280.7302420445776,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "tool_round",
+          "call": 11,
+          "complete": true,
+          "excerpts": 17,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 561.9438862793613,
+          "role": "integrate",
+          "time": 3.5018343749979977,
+          "timeout": 280.47136901467456,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 17,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 558.4199393104354,
+          "review_of": 11,
+          "role": "verify",
+          "time": 3.713313542015385,
+          "timeout": 557.4196320184565,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": true,
+      "checks": [
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [
+        9,
+        10,
+        11
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 8,
+        "reserve": 8,
+        "tool_round": 3
+      },
+      "local_rejections": 0,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 1,
+        "merges": 1,
+        "minimum": 8,
+        "sections": 5
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [],
+      "remaining": 4,
+      "required": 8,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 5,
+        "Summary merge": 1,
+        "draft": 1,
+        "integrate": 4,
+        "verify": 1
+      },
+      "spare": 7,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 620,
+          "generated": 798,
+          "input": 13628
+        },
+        "Summary merge": {
+          "cached": 115,
+          "generated": 264,
+          "input": 1150
+        },
+        "draft": {
+          "cached": 243,
+          "generated": 116,
+          "input": 1198
+        },
+        "integrate": {
+          "cached": 5067,
+          "generated": 337,
+          "input": 7047
+        },
+        "verify": {
+          "cached": 55,
+          "generated": 103,
+          "input": 1808
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    },
+    "5-A": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 599.969577957032,
+          "role": "draft",
+          "time": 3.7567402079876047,
+          "timeout": 49.91358132942696,
+          "unknown_calls": 12
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 596.1730272769928,
+          "role": "Section reader",
+          "time": 9.37092620797921,
+          "timeout": 80.4416174874641,
+          "unknown_calls": 11
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 586.7754428205953,
+          "role": "Section reader",
+          "time": 6.305598083999939,
+          "timeout": 98.9462241626461,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 580.4487431807502,
+          "role": "Section reader",
+          "time": 6.2815611669793725,
+          "timeout": 113.30362342763692,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.928414439993503,
+          "floor": 11.713657759974012,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 14.642072199967515,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 4,
+          "remaining_s": 574.0865645465674,
+          "role": "Section reader",
+          "time": 4.133260833972599,
+          "timeout": 14.627433949965052,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "tool_round",
+          "call": 6,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.928414439993503,
+          "floor": 11.713657759974012,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 14.642072199967515,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 569.9169564247131,
+          "role": "Section reader",
+          "time": 1.8636593330011237,
+          "timeout": 14.641351532947738,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.928414439993503,
+          "floor": 11.713657759974012,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 14.642072199967515,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 568.0023697440629,
+          "role": "Section reader",
+          "time": 6.6744480000052135,
+          "timeout": 14.64150924194837,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 8,
+          "complete": false,
+          "complete_sample": false,
+          "excerpts": 0,
+          "extra": 2.928414439993503,
+          "floor": 11.713657759974012,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 14.642072199967515,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 561.2893254756927,
+          "role": "Section reader",
+          "time": 4.0000280419772025,
+          "timeout": 14.641657157975715,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "tool_round",
+          "call": 9,
+          "complete": true,
+          "complete_sample": true,
+          "excerpts": 0,
+          "extra": 2.928414439993503,
+          "floor": 11.713657759974012,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "nominal": 14.642072199967515,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 557.2731211027422,
+          "role": "Section reader",
+          "time": 2.8563251250016037,
+          "timeout": 14.641011657979107,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 554.3444035053253,
+          "role": "Summary merge",
+          "time": 4.150273000006564,
+          "timeout": 193.64583168493118,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 550.1515177878318,
+          "role": "Section reader",
+          "time": 3.215410750010051,
+          "timeout": 130.84570605616318,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 2,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 546.8889368803357,
+          "role": "Summary merge",
+          "time": 2.3659119159856346,
+          "timeout": 167.5105681551213,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 13,
+          "complete": true,
+          "excerpts": 18,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 544.4931856784679,
+          "role": "integrate",
+          "time": 2.5563803330005612,
+          "timeout": 271.7462166312325,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 14,
+          "complete": true,
+          "excerpts": 18,
+          "held": 1,
+          "kind": "repair",
+          "linked_children": 1,
+          "local_failure": 13,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 541.8707567348611,
+          "role": "repair",
+          "time": 2.610804541007383,
+          "timeout": 270.4349613674567,
+          "unknown_calls": 2
+        },
+        {
+          "booking": "reserve",
+          "call": 15,
+          "complete": true,
+          "excerpts": 18,
+          "held": 0,
+          "kind": "verify",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 539.2263908230525,
+          "review_of": 14,
+          "role": "verify",
+          "time": 1.949222291004844,
+          "timeout": 538.2260515310627,
+          "unknown_calls": 1
+        }
+      ],
+      "checked": true,
+      "checks": [
+        {
+          "local": true,
+          "verdict": "FAIL"
+        },
+        {
+          "local": false,
+          "verdict": "NO VERDICT"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 1,
+      "draft_limit": null,
+      "error": "PromptError",
+      "extra_calls": [
+        6,
+        9,
+        14,
+        15
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 12,
+        "release": 1,
+        "reserve": 13,
+        "tool_round": 2
+      },
+      "local_rejections": 1,
+      "outcome": "absent",
+      "pairs": 1,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 2,
+        "merges": 2,
+        "minimum": 11,
+        "sections": 7
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [
+        {
+          "remaining": 3,
+          "review": true
+        }
+      ],
+      "remaining": 1,
+      "required": 11,
+      "revisions": 1,
+      "roles": {
+        "Section reader": 9,
+        "Summary merge": 2,
+        "draft": 1,
+        "integrate": 1,
+        "repair": 1,
+        "verify": 1
+      },
+      "spare": 4,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 6974,
+          "generated": 1092,
+          "input": 24158
+        },
+        "Summary merge": {
+          "cached": 230,
+          "generated": 355,
+          "input": 2037
+        },
+        "draft": {
+          "cached": 243,
+          "generated": 140,
+          "input": 1235
+        },
+        "integrate": {
+          "cached": 81,
+          "generated": 68,
+          "input": 1353
+        },
+        "repair": {
+          "cached": 81,
+          "generated": 54,
+          "input": 1515
+        },
+        "verify": {
+          "cached": 55,
+          "generated": 14,
+          "input": 1384
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 1
+    },
+    "5-D": {
+      "outcome": "malformed",
+      "strict": false
+    },
+    "5-P": {
+      "audited_clean": false,
+      "calls": [
+        {
+          "call": 1,
+          "complete": true,
+          "excerpts": 0,
+          "held": null,
+          "kind": "draft",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 599.8939443339768,
+          "role": "draft",
+          "time": 2.447099624987459,
+          "timeout": 49.907534152502194,
+          "unknown_calls": 12
+        },
+        {
+          "booking": "reserve",
+          "call": 2,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 597.3964250036806,
+          "role": "Section reader",
+          "time": 1.3542180419899523,
+          "timeout": 80.60696678349632,
+          "unknown_calls": 11
+        },
+        {
+          "booking": "reserve",
+          "call": 3,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 596.0040006637573,
+          "role": "Section reader",
+          "time": 2.4006915420177393,
+          "timeout": 100.50472680624807,
+          "unknown_calls": 10
+        },
+        {
+          "booking": "reserve",
+          "call": 4,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 4,
+          "remaining_s": 593.5703023786482,
+          "role": "Section reader",
+          "time": 2.61280158298905,
+          "timeout": 115.869383434474,
+          "unknown_calls": 9
+        },
+        {
+          "booking": "reserve",
+          "call": 5,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 1,
+          "optional_at_send": 4,
+          "remaining_s": 590.9298180268379,
+          "role": "Section reader",
+          "time": 0.24067958298837766,
+          "timeout": 137.2308724456525,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "tool_round",
+          "call": 6,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 590.6716554049344,
+          "role": "Section reader",
+          "time": 2.441806207993068,
+          "timeout": 137.1702447134012,
+          "unknown_calls": 8
+        },
+        {
+          "booking": "reserve",
+          "call": 7,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 3,
+          "remaining_s": 588.1904988037713,
+          "role": "Section reader",
+          "time": 0.29861979198176414,
+          "timeout": 167.59883181931218,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "tool_round",
+          "call": 8,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 587.8789777755737,
+          "role": "Section reader",
+          "time": 2.6451208750077058,
+          "timeout": 167.51022658110014,
+          "unknown_calls": 7
+        },
+        {
+          "booking": "reserve",
+          "call": 9,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 2,
+          "remaining_s": 585.1638774620951,
+          "role": "Section reader",
+          "time": 0.2545227920054458,
+          "timeout": 215.41332528417115,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "tool_round",
+          "call": 10,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 584.8659239698027,
+          "role": "Section reader",
+          "time": 2.5101730420137756,
+          "timeout": 215.29771617200458,
+          "unknown_calls": 6
+        },
+        {
+          "booking": "reserve",
+          "call": 11,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 6,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 582.3201578648295,
+          "role": "Summary merge",
+          "time": 2.2435560830053873,
+          "timeout": 203.436158466473,
+          "unknown_calls": 5
+        },
+        {
+          "booking": "reserve",
+          "call": 12,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "solve",
+          "linked_children": 0,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 580.0296100095438,
+          "role": "Section reader",
+          "time": 2.372295834007673,
+          "timeout": 137.96405460883398,
+          "unknown_calls": 4
+        },
+        {
+          "booking": "reserve",
+          "call": 13,
+          "complete": false,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 2,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 1,
+          "remaining_s": 577.6185516913829,
+          "role": "Summary merge",
+          "time": 0.7608838749874849,
+          "timeout": 176.9400245998404,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "tool_round",
+          "call": 14,
+          "complete": true,
+          "excerpts": 0,
+          "held": 0,
+          "kind": "integrate",
+          "linked_children": 2,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 0,
+          "remaining_s": 576.84601354599,
+          "role": "Summary merge",
+          "time": 1.391827709012432,
+          "timeout": 176.70309603310307,
+          "unknown_calls": 3
+        },
+        {
+          "booking": "reserve",
+          "call": 15,
+          "complete": true,
+          "excerpts": 18,
+          "held": 1,
+          "kind": "integrate",
+          "linked_children": 1,
+          "notes": 0,
+          "operations": 0,
+          "optional_at_send": 0,
+          "remaining_s": 575.4166896192182,
+          "role": "integrate",
+          "time": 2.300817375013139,
+          "timeout": 287.2079424345866,
+          "unknown_calls": 2
+        }
+      ],
+      "checked": true,
+      "checks": [
+        {
+          "local": true,
+          "verdict": "FAIL"
+        }
+      ],
+      "corrected_returns": 0,
+      "corrections": 0,
+      "draft_limit": 3,
+      "error": "PromptError",
+      "extra_calls": [
+        6,
+        8,
+        10,
+        14
+      ],
+      "forecast": "unknown",
+      "ledger": {
+        "charge": 10,
+        "release": 1,
+        "reserve": 11,
+        "tool_round": 4
+      },
+      "local_rejections": 1,
+      "outcome": "absent",
+      "pairs": 0,
+      "planner_bytes": 3350,
+      "planner_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "planning": 1,
+      "preview": {
+        "levels": 2,
+        "merges": 2,
+        "minimum": 11,
+        "sections": 7
+      },
+      "reached": false,
+      "recognized": true,
+      "refused": 0,
+      "releases": [
+        {
+          "remaining": 1,
+          "review": true
+        }
+      ],
+      "remaining": 1,
+      "required": 11,
+      "revisions": 0,
+      "roles": {
+        "Section reader": 10,
+        "Summary merge": 3,
+        "draft": 1,
+        "integrate": 1
+      },
+      "spare": 4,
+      "strict": false,
+      "supported_recovery": false,
+      "tokens": {
+        "Section reader": {
+          "cached": 27207,
+          "generated": 1054,
+          "input": 27299
+        },
+        "Summary merge": {
+          "cached": 957,
+          "generated": 214,
+          "input": 2411
+        },
+        "draft": {
+          "cached": 1231,
+          "generated": 140,
+          "input": 1235
+        },
+        "integrate": {
+          "cached": 81,
+          "generated": 60,
+          "input": 1338
+        }
+      },
+      "unfilled": 0,
+      "within_both_limits": 0
+    }
+  },
+  "judgment_proof": "2826d27460a7e5e7f798059a30541b0c3edaca2210fcc01f8879a607edd9338d",
+  "local": {
+    "A": {
+      "checked": 2,
+      "corrected_returns": 0,
+      "corrections": 1,
+      "local_rejections": 1,
+      "pairs": 1,
+      "recognized": 3,
+      "revisions": 1,
+      "supported_recovery": 0,
+      "within_both_limits": 1
+    },
+    "P": {
+      "checked": 2,
+      "corrected_returns": 0,
+      "corrections": 0,
+      "local_rejections": 1,
+      "pairs": 0,
+      "recognized": 3,
+      "revisions": 0,
+      "supported_recovery": 0,
+      "within_both_limits": 0
+    }
+  },
+  "outcomes": {
+    "A": {
+      "absent": 6
+    },
+    "D": {
+      "malformed": 2,
+      "unsupported": 4
+    },
+    "P": {
+      "absent": 6
+    }
+  },
+  "paired": {
+    "A-D": {
+      "strict": {
+        "difference": 0,
+        "interval": [
+          0,
+          0
+        ]
+      }
+    },
+    "A-P": {
+      "audited_clean": {
+        "difference": -0.16666666666666666,
+        "interval": [
+          -0.6666666666666666,
+          0.3333333333333333
+        ]
+      },
+      "strict": {
+        "difference": 0,
+        "interval": [
+          0,
+          0
+        ]
+      }
+    },
+    "P-D": {
+      "strict": {
+        "difference": 0,
+        "interval": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "review_turns": {
+    "0-A/12": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "0-A/13": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "0-P/12": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "1-A/15": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "1-P/11": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "3-A/10": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "3-P/12": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "4-A/12": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    },
+    "4-P/12": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": true,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "reject",
+          "real_fix": true,
+          "spurious": true
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": true,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": true,
+          "spurious": false
+        }
+      ]
+    },
+    "5-A/15": {
+      "majority": {
+        "covered": false,
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false
+      },
+      "votes": [
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        },
+        {
+          "covered": false,
+          "decision": "neither",
+          "real_fix": false,
+          "spurious": false
+        }
+      ]
+    }
+  }
+}
