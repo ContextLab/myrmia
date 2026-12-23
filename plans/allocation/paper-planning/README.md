@@ -54,7 +54,7 @@ Only the historical, unmodified runs below reached execution. Gross optional spe
 | 5-A | 7 | 0 | 7 | 7 | No verdict |
 | 5-B | 0 | 0 | 0 | 0 | Rejected |
 
-This leaves two open questions. Can a planner preserve a useful final read when a repair might never be needed? Can it recognize when a question asks about a model or a cluster without requesting a particular workflow? Compare the existing option and default on fresh ordinary runs before changing either. Track original passage access and the actual repair and second review through to delivery. A margin can be spent on optional operations after planning.
+This leaves two open questions. Can a planner preserve a useful final read when a repair might never be needed? Can it recognize when a question asks about a model or a cluster without requesting a particular workflow? The [live comparison plan](live.md) tests the existing option and default on fresh ordinary requests before changing either. Compare both balances at handoff and rejection before attributing any gain to extra calls. Track original passage access and the actual repair and second review through to delivery. A margin can be spent on optional operations after planning.
 
 ## Reproduce offline
 

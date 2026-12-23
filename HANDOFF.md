@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+Next is the [reviewed live allocation study](plans/allocation/paper-planning/live.md) on six new QASPER training papers. Only sizing and eligibility have been checked. Implement and rehearse the separate comparison before launching. Keep the earlier series unchanged. The decision requires a supported delivery after a justified rejection and a real correction on the same question the default missed.
+
 [Replaying twelve paper plans](plans/allocation/paper-planning/README.md) freed two calls at handoff on four of five exhausted histories. One planner lost access to two relevant method names in its messages. The paper stayed attached. The word “nodes” excluded the fifth history. Keep the setting opt-in and test actual repairs on fresh requests.
 
 [The document review reminder](plans/allocation/paper-review/README.md) raised parsed decisions from 5 to 11 on eleven existing drafts. Neither prompt earned a fully justified decision on those drafts. The reminder stays disabled. Test planning limits separately, with visible evidence loss and actual repair capacity measured.
