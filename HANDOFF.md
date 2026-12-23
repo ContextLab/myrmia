@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[The festival planner](plans/allocation/festival/README.md) spent 11 calls reading the first 10,240 bytes and stopped with five calls left. A reporting error interrupted the comparison. Keep the attempt excluded and both later assignments unstarted. Open `.benchmarks/festival/diagnostic.html` for the verified planner sequence. Next investigate the empty planner preview and handoff on unresolved output types.
+
 [Automatic splits now warn that child notes can share sources](plans/allocation/shared-evidence.md). Reader prompts and excerpt searches exclude the generated parent instruction. The paper replay retained 16 of 19 excerpts. Check whether repeated claims are actually verified in new work. Decision errors and end-to-end delivery remain open.
 
 [The abbreviated command in the section reader](plans/allocation/summary-examples.md) now triggers one correction when the budget allows. In eight scripted runs, only corrected summaries reached the next task. The original recording still shows the failure. Copied evidence and malformed reviewer decisions remain open.

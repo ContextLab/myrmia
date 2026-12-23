@@ -117,7 +117,12 @@ class Series(TestCase):
                     self.assertEqual(len(series.replay(folder)), index)
 
     def test_details(self):
-        data = dict(cached=0, reasoning=None, error=None, trace=dict(request=dict(options={})))
+        data = dict(
+            cached=0,
+            reasoning=None,
+            error=None,
+            trace=dict(run=dict(status="completed"), request=dict(options={})),
+        )
         usage = dict(
             prompt_tokens=2, completion_tokens=4, prompt_tokens_details=dict(cached_tokens=0)
         )

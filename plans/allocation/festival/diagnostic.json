@@ -1,0 +1,27 @@
+{
+  "state": "interrupted",
+  "terminal": "c256f36252d9e8f69f05cd79fac32fd71c00b57aeecc9bc08e6e7355653cfdee",
+  "completed_reads": 10,
+  "bytes_delivered": 10240,
+  "bytes_total": 16530,
+  "stop": "No planning calls left after reserving execution and review",
+  "calls": 11,
+  "roles": {
+    "draft": 11
+  },
+  "labels": 0,
+  "labels_omitted": {},
+  "metadata": 13,
+  "input": 23741,
+  "generated": 163,
+  "seconds": 10.653,
+  "remaining": 5,
+  "status": "planning_stop",
+  "caller_error": "ValueError",
+  "delivered": 0,
+  "continuations": 0,
+  "eligible": false,
+  "cached": 20122,
+  "reasoning": null,
+  "flagged": 0
+}

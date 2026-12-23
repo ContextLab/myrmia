@@ -68,6 +68,8 @@ def check(browser, path, width, *, festival=False):
             assert loc(".file").text_content() == row["source"]["inputs"]["paper.txt"]
             number = int(key.split("-")[0]) + 1
             title = "Festival" if festival else f"Paper {number}"
+            if festival and path.name == "diagnostic.html":
+                title += " · Interrupted · Excluded"
             assert f"{title} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
             d = row["data"]
             direct = row["arm"] == "D"
@@ -118,6 +120,12 @@ def check(browser, path, width, *, festival=False):
                 count += 1
             advance(page)
             section(page, key, d["calls"] + 1, "outcome")
+            if festival and not direct and d["trace"]["run"] is None:
+                [error] = rows(d["trace"]["events"], "error")
+                assert error["message"] in loc("article").inner_text()
+                assert (
+                    f"{d['trace']['balance']['uncommitted']} unused" in loc("article").inner_text()
+                )
             text = d["record"]["content"] if direct else d["returned"]
             if text is not None:
                 with page.expect_download() as saved:
@@ -181,13 +189,18 @@ if __name__ == "__main__":
         with TemporaryDirectory() as folder:
             page, _ = rehearsal(Path(folder))
             run(page)
-    elif sys.argv[1:] == ["festival"]:
+    elif sys.argv[1:] in (["festival"], ["diagnostic"]):
         from benchmarks.long_papers.festival import ROOT
 
-        run(ROOT / "walkthrough.html", festival=True)
+        run(
+            ROOT / ("diagnostic.html" if sys.argv[1] == "diagnostic" else "walkthrough.html"),
+            festival=True,
+        )
     elif sys.argv[1:] == ["series"]:
         run(series_page())
     elif not sys.argv[1:]:
         run(report.experiment.ROOT / "walkthrough.html")
     else:
-        raise SystemExit("Use scripted, festival, series or omit the argument for the saved page")
+        raise SystemExit(
+            "Use scripted, festival, diagnostic, series or omit the argument for the saved page"
+        )

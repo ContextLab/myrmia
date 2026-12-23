@@ -1,0 +1,28 @@
+# Planning consumed every optional call
+
+The first live request ended after 11 planner calls at 67c985e. The first ten read consecutive 1,024-byte pages. The 11th request for another page could not run. The message preceding that call said “Finish now without another request.” Five remaining calls matched the preview (two sections, merge, writer and reviewer). With about 589 seconds left there was still no task tree or delivered answer. No reply was supplied by an operator.
+
+Two different failures matter. The caller got a ValueError after using all planning calls on an unresolved request. The collector then looked for a run charge on a submission that never created a run. The resulting KeyError interrupted the study. The original comparison remains interrupted. D and P never started. No new model calls or changes to those records are allowed by the frozen procedure. There is no eligible answer to grade.
+
+## Plan for the collector and walkthrough
+
+1. Reproduce the sequential reads in a disposable Client trial using the frozen prompt and document with a scripted planner. Verify the default route stops, a subsequent command does not run, no task starts and the five calls stay unused. Check which property of the request prevents automatic handoff. Inspect what the model saw at the last opportunity to plan.
+2. Distinguish run and submission balances in the private benchmark audit. Preserve existing linked checks. A failure before linking can be verified only on a stopped submission with no execution, no publication, no charge, known local zero pricing, complete matching planning calls, no cancellation and a final recorded planning stop and caller error of the expected type and reason. Validate model, transport order and usage exactly as for a linked run. Fail on unknown states or other exceptions. For future comparisons allow this fully observed outcome as an unsuccessful caller result. Keep original service failures fatal. Test mismatched stops, incomplete or extra calls, wrong model, nonzero charges, fabricated publication and other failures. Replay the two previous paper scores unchanged.
+3. Show the archived first attempt separately as an excluded diagnostic. Validate its original interruption and snapshots, observed steps, exact inputs, file pages and effects. Reuse the guided reader with explicit interruption labeling. Check full messages, responses, changes, service and balance on phone and desktop. Keep the public report free of private paths, identifiers and transcripts. Record calls, costs and coverage separately from comparison results. Review plan and implementation with fresh readers until clean. No inference.
+4. Use the diagnostic evidence to plan a separate product correction. Preserve genuine workflow requirements and unresolved scope. Distinguish planning call pressure from missing source access and from a failed delivery decision.
+
+The first reviewer identified two extra checks. Apply the same narrow guard in paper_series.check_protocol and prove a full three-assignment rehearsal continues after a confirmed planning failure. A different ValueError stays fatal. Since the ordinary replay intentionally returns early with no closed assignments, explicitly verify the cold, loaded, before and after snapshots and run the separate diagnostic only after checking the original terminal digest, the failed capture and wire data. Keep the grading packet empty and all three assigned statuses unchanged.
+
+The first offline probe reproduced both failures in A. With the shared pool enabled in a separate scripted probe the same 11 replies yielded the same two errors. The assignment was classified as unresolved, with the pool's planner protection inactive due to unsupported workflow. This second observation uses scripts only. The live P assignment was never sent.
+
+## Checks
+
+The first implementation reviewer found that the outcome screen exposed the exception class without the recorded reason. The festival reader now shows the exact error event and labels the remaining calls unused. Offline browser checks at 390 and 1280 pixels followed 11 calls and verified the messages, responses, changes, caller error, remaining calls and absence of downloads. No task record was fabricated to explain the stop. Replay preserved the two prior QASPER result files.
+
+A second reviewer verified the recorded error, original trace and empty grading packet. The wider tests exposed a simulated linked run that omitted its run field. The fixture now records that it was linked. The actual interrupted submission still has no run.
+
+## Why the initial preview was empty
+
+Using project.overview offline against the archived attachment and verifying its digest, the 3,500-byte planning allowance left 3,405 bytes for the sample. The proposed 3,350 bytes of file content required 3,458 bytes when formatted, 53 bytes over. Myrmia discarded the entire sample. This reproduced the actual 75-byte inventory exactly. Enabling the existing prefix fitter with the same limit yielded 3,298 source bytes. A 17,000-byte inventory budget could show all 16,530 source bytes. The adapter's initial input estimate rose from 2,460 to 5,864 or 19,364 bytes respectively. These are input sizes, not measured tokens or live results. A larger sample might still cost more if the planner rereads the source. Measure the effect on follow-up capacity before changing a default.
+
+The corrected regression set passed 38 tests from each of the wheel and source installations. The festival status and diagnostic summaries each reproduced byte for byte. A second browser check followed all 32 calls in the earlier paper comparison at each width.

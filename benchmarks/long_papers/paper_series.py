@@ -64,7 +64,10 @@ def check_protocol(path, key):
             type(data[name]) is type(expected) and data[name] == expected, "Token detail mismatch"
         )
     if key != "D":
-        require(data["error"] in (None, "PromptError"), "Unexpected caller error")
+        if data["trace"]["run"] is None:
+            cap.smoke.check_planning_stop(data)
+        else:
+            require(data["error"] in (None, "PromptError"), "Unexpected caller error")
         opts = data["trace"]["request"]["options"]
         require(
             opts.get("communication_version") == (9 if key in "PW" else None),

@@ -1,0 +1,17 @@
+{
+  "commit": "67c985e62788d978a57485857ab536fad168d13e",
+  "stopped": true,
+  "terminal": "c256f36252d9e8f69f05cd79fac32fd71c00b57aeecc9bc08e6e7355653cfdee",
+  "review": "703e662346e2117a24e4526aa7b48ef478601d57935b91c05257c6a4ba45fca0",
+  "arms": {
+    "A": {
+      "state": "interrupted"
+    },
+    "D": {
+      "state": "unstarted"
+    },
+    "P": {
+      "state": "unstarted"
+    }
+  }
+}

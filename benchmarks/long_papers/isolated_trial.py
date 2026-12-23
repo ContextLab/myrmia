@@ -275,6 +275,72 @@ def verify_usage(counts, limit):
     )
 
 
+def check_planning_stop(data):
+    """A stopped submission has planning receipts but no run ledger or delivery."""
+    trace = data["trace"]
+    events = trace["events"]
+
+    def rows(kind):
+        return report.rows(events, kind)
+
+    sent = rows("send")
+    require(
+        sent
+        and trace["run"] is None
+        and trace["run_id"] is None
+        and trace["status"] == "stopped"
+        and all(
+            trace[k] == []
+            for k in ("attempts", "tasks", "results", "run_events", "transport_turns", "pending")
+        )
+        and not rows("assignment")
+        and not rows("draft")
+        and trace["result_manifest"]["publication"] is None
+        and not trace["result_manifest"]["candidates"]
+        and data["returned"] is None
+        and data["delivered"] == []
+        and data["drafts"] == {}
+        and data["root_evidence"] == {},
+        "Expected only a stopped planning submission",
+    )
+    [selected] = rows("selected")
+    role = sent[-1]["role"]
+    ledger = trace["balance"]
+    require(
+        selected["est_cost_per_call"] == 0
+        and ledger["planning"] == len(sent)
+        and not ledger["cancelled"]
+        and ledger["uncommitted"] == 16 - len(sent)
+        and role["kind"] == "draft"
+        and not role.get("attempt")
+        and not role.get("task")
+        and all(
+            s["role"] == role and s["provider"] == "local" and not s.get("paragraph_labels")
+            for s in sent
+        )
+        and rows("planning_call") == [dict(number=i + 1, limit=16) for i in range(len(sent))]
+        and all(c["estimated_usd"] == 0 for c in data["usage"]["calls"]),
+        "Unverified planning balance",
+    )
+    require(
+        data["error"] == "ValueError"
+        and rows("error")
+        == [
+            dict(
+                type="ValueError",
+                message="No planning calls left after reserving execution and review",
+            )
+        ]
+        and rows("planning_stop")
+        == [dict(call=sent[-1]["call"], role=role, reason="no follow-up draft call")]
+        and [e["kind"] for e in events[-4:]] == ["receive", "planning_stop", "clock", "error"]
+        and events[-4]["data"]["call"] == sent[-1]["call"]
+        and events[-4]["data"]["finish"] == "stop"
+        and (events[-4]["data"]["content"] or "").strip().startswith("MYRMIA {"),
+        "Unexpected planning error",
+    )
+
+
 def audit(data, wire, endpoint, source, *, paragraph_labels=True):
     trace = data["trace"]
     events = trace["events"]
@@ -330,23 +396,19 @@ def audit(data, wire, endpoint, source, *, paragraph_labels=True):
         ledger == balances.reconcile(trace)
         and ledger["dispatched"] == len(sent) == data["calls"]
         and 0 < len(sent) <= ledger["ceiling"] == 16
-        and not any(
-            ledger[k]
-            for k in (
-                "discrepancies",
-                "without_reply",
-                "held",
-                "charged",
-                "committed",
-                "unpriced_attempts",
-            )
-        ),
+        and not any(ledger[k] for k in ("discrepancies", "without_reply", "held")),
         "Unsettled calls",
     )
-    require(
-        trace["run"] and trace["run"]["status"] in ("completed", "failed", "halted", "needs_test"),
-        "No settled run",
-    )
+    if trace["run"] is None:
+        check_planning_stop(data)
+        status = "planning_stop"
+    else:
+        require(
+            not any(ledger[k] for k in ("charged", "committed", "unpriced_attempts")),
+            "Unsettled calls",
+        )
+        status = trace["run"]["status"]
+        require(status in ("completed", "failed", "halted", "needs_test"), "No settled run")
     require(
         data["usage"] == usage.summarize(events)
         and data["input"] == data["usage"]["input_tokens"]
@@ -417,14 +479,12 @@ def audit(data, wire, endpoint, source, *, paragraph_labels=True):
         require(
             data["returned"] is not None
             and [data["returned"]] == data["delivered"]
-            and trace["run"]["status"] == "completed",
+            and status == "completed",
             "Caller delivery mismatch",
         )
     else:
         require(
-            data["returned"] is None
-            and not data["delivered"]
-            and trace["run"]["status"] != "completed",
+            data["returned"] is None and not data["delivered"] and status != "completed",
             "Conflicting caller result",
         )
     return dict(
@@ -443,7 +503,7 @@ def audit(data, wire, endpoint, source, *, paragraph_labels=True):
         generated=data["generated"],
         seconds=round(data["seconds"], 3),
         remaining=ledger["uncommitted"],
-        status=trace["run"]["status"],
+        status=status,
         caller_error=data["error"],
         delivered=len(data["delivered"]),
     )
