@@ -90,7 +90,8 @@ def collect(server, folder, packet, arm):
             try:
                 data = observe.direct(packet, wire)
             finally:
-                trial.save(folder / "wire.json", monitor.wire)
+                trial.save(folder / "wire.json", monitor.close())
+            require(not monitor.failed, "Incomplete direct observation")
             trial.save(folder / "capture.json", data)
             flags = wire.flags
         else:
@@ -115,6 +116,7 @@ def collect(server, folder, packet, arm):
 
 def direct(data, wire, flags, packet, endpoint):
     [event] = wire
+    require("pending" not in event and "model" in event, "Incomplete direct observation")
     record = data["record"]
     payload = short_observe.direct_payload(short.request(packet))
     usage = record["usage"]

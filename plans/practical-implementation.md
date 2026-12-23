@@ -58,6 +58,8 @@ In [12 paired cases](allocation/body-review/results.md) at medium effort, Qwen a
 
 ## Current decision
 
+[The latest QASPER training comparison](allocation/paper-series/README.md) stopped after four verified outcomes. Three Myrmia calls to the public API ended in errors and direct Qwen lacked independent support. No route comparison justifies a default change. Keep all 30 assignments reserved. The [observer checks](allocation/paper-series/observer.md) reproduce the missing service record offline. The user-level barriers include empty command examples accepted as summaries, duplicated evidence presented as consensus, and malformed reviewer replies.
+
 [Two original Client calls](stage-1/sole-results.md) verified 20 local Qwen receipts and recovered the same records on restart. Figure returned partial guidance after 16 calls. Tram stopped at review with 12 calls left. Neither solved the task. The private walkthrough and independent grading are documented with the results.
 
 [Matched review](allocation/verifier/results.md) raised correct approvals from 4/14 to 12/14 with a requested schema, while wrong approvals rose from zero to five. Keep the deployed checker. [Inspect all 84 calls](allocation/verifier/walkthrough.html). Return to unassisted delivery.

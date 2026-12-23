@@ -2,6 +2,8 @@
 
 from collections import Counter
 from contextlib import contextmanager
+from copy import deepcopy
+from threading import Lock
 import json
 import os
 from pathlib import Path
@@ -66,14 +68,82 @@ class Observer:
 
     def __init__(self, server):
         self.server = server
-        self.wire = []
+        self._wire = []
+        self._lock = Lock()
+        self._closed = False
+        self._checking = 0
         self.failed = False
+
+    def _freeze(self):
+        if self._closed:
+            return
+        self._closed = True
+        if self._checking:
+            self.failed = True
+            self._wire.append(
+                dict(
+                    kind="metadata_failure",
+                    error="Incomplete",
+                    stage="caller",
+                    outstanding=self._checking,
+                )
+            )
+        for entry in self._wire:
+            if "pending" in entry:
+                entry.update(error="Incomplete", stage=entry.pop("pending"))
+                self.failed = True
+
+    def close(self):
+        """Seal at the collector boundary, even if a transport thread outlives it."""
+        with self._lock:
+            self._freeze()
+            return deepcopy(self._wire)
+
+    def _metadata(self, active):
+        def checked(*args, **kwargs):
+            with self._lock:
+                require(not self._closed and not self.failed, "Observation stopped")
+                self._checking += 1
+            try:
+                result = active(*args, **kwargs)
+            except BaseException as exc:
+                with self._lock:
+                    self._checking -= 1
+                    if not self._closed:
+                        # The GET may have completed just as its caller timed out,
+                        # or the transport thread may not have started at all.
+                        self._wire.append(
+                            dict(
+                                kind="metadata_failure",
+                                error=type(exc).__name__,
+                                cause=type(exc.__cause__).__name__ if exc.__cause__ else None,
+                            )
+                        )
+                        self.failed = True
+                        self._freeze()
+                raise
+            with self._lock:
+                self._checking -= 1
+                require(not self._closed and not self.failed, "Observation stopped")
+            return result
+
+        return checked
+
+    def _advance(self, entry, stage, **fields):
+        with self._lock:
+            require(not self._closed and not self.failed, "Observation stopped")
+            entry.update(fields)
+            if stage is None:
+                entry.pop("pending")
+            else:
+                entry["pending"] = stage
 
     def wrap(self, fn, kind):
         def observed(url, *args, **kwargs):
-            require(not self.failed, "Earlier transport failed")
-            entry = {"kind": kind, "url": url}
-            self.wire.append(entry)
+            entry = {"kind": kind, "url": url, "pending": "ownership"}
+            with self._lock:
+                require(not self._closed and not self.failed, "Observation stopped")
+                self._wire.append(entry)
             try:
                 self.server.owner()
                 endpoint = self.server.endpoint
@@ -86,14 +156,19 @@ class Observer:
                         and payload.get("reasoning_effort") == "none",
                         "Unexpected generation",
                     )
-                    entry["payload"] = digest(payload)
+                    fields = dict(payload=digest(payload))
                 else:
                     require(url == endpoint[:-3] + "/api/ps", "Unexpected metadata endpoint")
+                    fields = {}
+                self._advance(entry, "transport", **fields)
                 result = fn(url, *args, **kwargs)
+                self._advance(entry, "verification")
                 if kind == "chat":
                     [choice] = result["choices"]
                     msg = choice["message"]
-                    entry.update(
+                    self._advance(
+                        entry,
+                        None,
                         model=result["model"],
                         reasoning=group_review.reasoning_summary(result),
                         usage=json.loads(json.dumps(result["usage"])),
@@ -103,11 +178,13 @@ class Observer:
                     )
                 else:
                     service.verify_active(result["models"])
-                    entry["model"] = result["models"][0]
+                    self._advance(entry, None, model=deepcopy(result["models"][0]))
                 return result
             except BaseException as exc:
-                self.failed = True
-                entry["error"] = type(exc).__name__
+                with self._lock:
+                    if not self._closed:
+                        self.failed = True
+                        entry.update(error=type(exc).__name__, stage=entry.pop("pending"))
                 raise
 
         return observed
@@ -115,6 +192,7 @@ class Observer:
     @contextmanager
     def monitor(self):
         with (
+            patch.object(local_ollama, "active", self._metadata(local_ollama.active)),
             patch.object(documents, "_get_json", self.wrap(documents._get_json, "input")),
             patch.object(adapter, "_get_json", self.wrap(adapter._get_json, "admission")),
             patch.object(adapter, "_post_json", self.wrap(adapter._post_json, "chat")),
@@ -147,7 +225,7 @@ def collect(server, source, *, shared_pool=False, documents=None, paragraph_labe
                 error = type(exc).__name__
             finally:
                 seconds = time.monotonic() - started
-                trial.save(server.folder / "wire.json", observer.wire)
+                trial.save(server.folder / "wire.json", observer.close())
             history = observe.read(client, source)
         with Client(state) as reopened:
             require(history == observe.read(reopened, source), "Reopened trace or files differ")
@@ -282,7 +360,8 @@ def audit(data, wire, endpoint, source, *, paragraph_labels=True):
     require(any(e["kind"] == "input" for e in wire), "No observed context probe")
     calls = []
     for i, event in enumerate(wire):
-        require("error" not in event, "Failed transport")
+        require("error" not in event and "pending" not in event, "Failed transport")
+        require("model" in event, "Incomplete service observation")
         if event["kind"] == "chat":
             require(
                 i > 0
