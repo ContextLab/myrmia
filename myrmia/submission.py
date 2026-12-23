@@ -695,7 +695,8 @@ class Submission:
             ):
                 data["supplemental_ranges"] = ranges
             if event == "receive":
-                if delivered := req.meta.pop("recipient_page", None):
+                delivered = req.meta.pop("recipient_page", None)
+                if delivered and not data.get("withheld"):
                     req.meta["needs_source"] = project.uncovered(
                         req.meta["needs_source"], *delivered
                     )
@@ -704,7 +705,8 @@ class Submission:
                     with self.store.atomic():
                         self.store.release_lookups(role["attempt"])
                         if (
-                            progress["assigned"] in self.store.reads_due(self.row["run_id"])
+                            not data.get("withheld")
+                            and progress["assigned"] in self.store.reads_due(self.row["run_id"])
                             and current_inputs()
                         ):
                             self.event("source_read", role=role, call=data["call"], **progress)

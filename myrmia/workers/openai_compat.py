@@ -7,6 +7,7 @@ runtime handles Metal/CUDA.
 """
 
 import http.client
+import ipaddress
 import json
 from contextlib import nullcontext
 import uuid
@@ -15,6 +16,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from decimal import Decimal
 
 from .. import decisions, diagnostics, file_sets, ollama_review, writer_handoff
@@ -56,8 +58,117 @@ def project_correction(role, native, can_read, *, pending, written, final, hando
     return " A MYRMIA text command must stand alone and cannot write files. " + action
 
 
+def guarded_qwen(endpoint, model, provider):
+    """Local and SSH Qwen chat replies need screening even with reasoning off."""
+    if not re.search(r"(?i)(?:^|[/\\:._-])qwen(?:\d|[-:._/]|$)", model or ""):
+        return False
+    if provider:
+        return provider == "ssh"
+    host = (urlsplit(endpoint or "").hostname or "").rstrip(".")
+    if host == "localhost":
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return (getattr(address, "ipv4_mapped", None) or address).is_loopback
+
+
 def inline_thinking(text):
     return isinstance(text, str) and bool(re.search(r"</?think>", text, re.I))
+
+
+def marked_text(text):
+    if not isinstance(text, str):
+        return False
+    if ollama_review.MARKER.search(text):
+        return True
+    # A JSON command or native tool argument can encode the delimiters.
+    if "\\" in text:
+        text = re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), text)
+        text = text.replace(r"\/", "/")
+        return bool(ollama_review.MARKER.search(text))
+    return False
+
+
+def ambiguous_message(data):
+    """Screen the answer and operations together, before classifying the turn."""
+    try:
+        message = data["choices"][0]["message"]
+    except (KeyError, IndexError, TypeError):
+        return False
+    if not isinstance(message, dict):
+        return False
+    pending = [message.get(key) for key in ("content", "tool_calls", "function_call")]
+    # Removing private blocks for the trace and next tool turn can join
+    # previously nonadjacent text. Screen that exact projection as well.
+    pending.extend(_visible(pending))
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            # Text blocks can split a delimiter, including a JSON escape.
+            parts = (part.get("text") if isinstance(part, dict) else part for part in item)
+            if marked_text("".join(text for text in parts if isinstance(text, str))):
+                return True
+            pending.extend(item)
+        elif marked_text(item):
+            return True
+    return False
+
+
+def withheld_counts(data):
+    """Preserve reported usage even if all or none of the reply was reasoning."""
+    counts = ollama_review.safe_counts(data)
+    usage = data.get("usage")
+    if not isinstance(usage, dict):
+        return counts
+    inputs = usage.get("prompt_tokens_details")
+    if isinstance(inputs, dict):
+        written = inputs.get("cache_write_tokens")
+        if type(written) is int and written >= 0:
+            cached = counts.get("prompt_tokens_details", {}).get("cached_tokens", 0)
+            if cached + written <= counts.get("prompt_tokens", -1):
+                counts.setdefault("prompt_tokens_details", {})["cache_write_tokens"] = written
+            else:
+                counts.pop("prompt_tokens_details", None)
+    details = usage.get("completion_tokens_details")
+    reported = [
+        part["reasoning_tokens"]
+        for part in (usage, details)
+        if isinstance(part, dict) and "reasoning_tokens" in part
+    ]
+    if reported and all(
+        type(n) is int and 0 <= n <= counts.get("completion_tokens", -1) and n == reported[0]
+        for n in reported
+    ):
+        counts["completion_tokens_details"] = {"reasoning_tokens": reported[0]}
+    return counts
+
+
+def withheld_receipt(data, model):
+    """Do not pass any model-generated text or operation through this receipt."""
+    choice = data["choices"][0]
+    message = choice["message"]
+    finish = choice.get("finish_reason")
+    observed = data.get("model")
+    return {
+        "model": model if observed == model else "unmatched" if observed else None,
+        "finish": "withheld",
+        "native_finish": finish
+        if finish in ("stop", "length", "tool_calls", "content_filter")
+        else None,
+        "withheld": "inline_reasoning",
+        "separate_reasoning": any(
+            message.get(k)
+            for k in ("reasoning_content", "reasoning", "thinking", "reasoning_details")
+        ),
+        "usage": withheld_counts(data),
+        "content": None,
+        "tools": None,
+    }
 
 
 def _complete_plan(data):
@@ -611,6 +722,7 @@ class OpenAICompatWorker(Worker):
             payload["reasoning_effort"] = "none"
         role = request.meta.get("submission_role")
         tunable = role and local_qwen_gguf(self.endpoint, self.model, self.provider)
+        guard = tunable or guarded_qwen(self.endpoint, self.model, self.provider)
         if use_tools:
             payload["tools"] = FILE_TOOLS
             payload["tool_choice"] = "auto"
@@ -1186,14 +1298,16 @@ class OpenAICompatWorker(Worker):
                                 return WorkerResult(
                                     ok=False, error=str(exc), meta={"retryable": False}
                                 )
-                        turn = _turn_kind(
-                            data,
-                            self.provider,
-                            wrote_file=wrote_file,
-                            prefixed_draft=request.meta.get("prefixed_draft"),
-                            sole_model=request.meta.get("sole_model"),
-                            tunable=tunable,
-                        )
+                        withheld = guard and ambiguous_message(data)
+                        if not withheld:
+                            turn = _turn_kind(
+                                data,
+                                self.provider,
+                                wrote_file=wrote_file,
+                                prefixed_draft=request.meta.get("prefixed_draft"),
+                                sole_model=request.meta.get("sole_model"),
+                                tunable=tunable,
+                            )
                         if turn in ("answer", "cached", "ack", "cached_ack") and (
                             hold := request.meta.get("hold_for_review")
                         ):
@@ -1282,7 +1396,9 @@ class OpenAICompatWorker(Worker):
                 if exc.code >= 500 and "llama-server startup failed" in body.lower():
                     return WorkerResult(
                         ok=False,
-                        error=f"HTTP {exc.code}: {body}",
+                        error=f"HTTP {exc.code}: llama-server startup failed"
+                        if guard
+                        else f"HTTP {exc.code}: {body}",
                         meta={"retryable": False, "http_status": exc.code},
                     )
                 # LM Studio can wrap an engine failure in HTTP 400, even with
@@ -1313,7 +1429,11 @@ class OpenAICompatWorker(Worker):
                     payload.pop("tool_choice", None)
                     rounds -= 1
                     continue
-                last_error = f"HTTP {exc.code}: {body}"
+                last_error = (
+                    f"HTTP {exc.code}: local model request failed"
+                    if guard
+                    else f"HTTP {exc.code}: {body}"
+                )
                 break
             except (
                 http.client.HTTPException,
@@ -1375,9 +1495,21 @@ class OpenAICompatWorker(Worker):
                         error="Local reviewer echoed image data. Request a text response.",
                         meta={"retryable": False},
                     )
+            receipt = withheld_receipt(data, self.model) if withheld else None
             if budget and request.meta.get("record_usage") and isinstance(data, dict):
-                request.meta["record_usage"](data.get("usage") or {}, evidence_tokens, rendered)
+                usage = receipt["usage"] if receipt else data.get("usage") or {}
+                request.meta["record_usage"](usage, evidence_tokens, rendered)
             latency = round(time.monotonic() - started, 3)
+            if receipt:
+                if record:
+                    record("receive", call=cid, **receipt)
+                return WorkerResult(
+                    ok=False,
+                    error="Qwen returned an inline reasoning marker. The reply and tool calls were withheld.",
+                    usage=receipt["usage"],
+                    latency_s=latency,
+                    meta={"retryable": False, "model": self.model, "finish_reason": "withheld"},
+                )
             try:
                 choice = data["choices"][0]
                 msg = choice["message"]
@@ -1388,12 +1520,7 @@ class OpenAICompatWorker(Worker):
                 if record:
                     record("malformed", call=cid)
                 return WorkerResult(ok=False, error=f"malformed response: {exc}", latency_s=latency)
-            # A server without a parser can send private reasoning inline.
-            # Never forward an ambiguous block to another role or a saved answer.
             refused = any(part.get("refusal") for part in (data, choice, msg))
-            inline = tunable and inline_thinking(msg.get("content"))
-            if inline:
-                msg = {"content": None}
             if record:
                 record(
                     "receive",
@@ -1405,7 +1532,7 @@ class OpenAICompatWorker(Worker):
                     if meter
                     else _visible(data.get("usage")),
                     separate_reasoning=bool(
-                        medium or inline or msg.get("reasoning_content") or msg.get("reasoning")
+                        medium or msg.get("reasoning_content") or msg.get("reasoning")
                     ),
                     **({"review_policy": review_policy} if medium else {}),
                     **(
@@ -1423,12 +1550,6 @@ class OpenAICompatWorker(Worker):
                     ),
                 )
 
-            if inline:
-                return WorkerResult(
-                    ok=False,
-                    error="Local server returned inline reasoning. Enable separate reasoning fields or turn reasoning off.",
-                    meta={"retryable": False},
-                )
             if not request.meta.get("current_inputs", lambda: True)():
                 return WorkerResult(
                     ok=False,
@@ -1947,7 +2068,7 @@ class OpenAICompatWorker(Worker):
                     )
             write_pending = required_write and not wrote_file
             group_start = len(messages)
-            messages.append(_visible(msg) if tunable else msg)
+            messages.append(_visible(msg) if guard else msg)
             for tc in tool_calls:
                 if operation_stopped():
                     return WorkerResult(

@@ -1,6 +1,8 @@
 # Implementing Myrmia for real projects
 
-[Attachment wording](allocation/attachment-intent/README.md) improved assignment on seven development requests but missed all ten direct requests in each independent test. The expanded grammar also allowed extra copies. We withdrew it and retained stricter checks. [Next experiment](allocation/attachment-intent/next.md) separates language interpretation from permission and measures what fits within the ordinary call limit. Stage 1C remains open.
+[The interpretation study stopped on call 32 of 52](allocation/interpretation/README.md) after Qwen returned a reasoning marker in its answer. [Follow both calls on request 16](allocation/interpretation/walkthrough.html#16/0). No scores. The public adapter now withholds marked Qwen replies on recognized local and SSH routes. This correction has scripted regression evidence. Stage 1C and the published benchmark work remain open.
+
+[Attachment wording](allocation/attachment-intent/README.md) improved assignment on seven development requests but missed all ten direct requests in each independent test. The expanded grammar also allowed extra copies. We withdrew it and retained stricter checks. [Interpretation design](allocation/attachment-intent/next.md) separates language interpretation from permission and measures what fits within the ordinary call limit. Stage 1C remains open.
 
 [Two operators received four of ten files](allocation/operator-return/live.md). Both got the inline caption and the choir reminder from a directory. All four individual attachment requests stopped before inference. Both missing inputs gave durable errors. [Walk through the orchard lookup](allocation/operator-return/walkthrough.html#A5/0). Neither orchard run exhausted its calls. Stage 1C and live hierarchical delivery remain open. The follow-up measured wording separately from worker performance.
 

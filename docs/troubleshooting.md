@@ -8,6 +8,12 @@ A board, inline CLI run or Python client already drives this directory. Use that
 
 A short response proves basic connectivity. Check the task’s Activity, saved candidate, review evidence and model context. Some chat models lack tool support. For small outputs choose an exact text file. For work that requires interaction install Chromium in the controller environment.
 
+## Qwen returned an inline reasoning marker
+
+If a reply contains a reasoning marker in the answer or a tool request, Myrmia withholds the whole turn. Look for `finish="withheld"` and `withheld="inline_reasoning"` in the saved receive event. The reported service finish, when recognized, appears in `native_finish`. The send still consumes a call. Check [usage](prompt.md) and the result manifest before repeating work. An earlier tool operation can have succeeded even if a later acknowledgement failed.
+
+Use a server configuration that separates reasoning from the public answer. A request for reasoning effort `none` can still yield a marked reply. Increasing the call budget does not fix the format. A literal tag quoted for documentation can also trigger the check. This check covers recognizable Qwen names on loopback and SSH workers. It cannot identify an opaque model alias or reliably distinguish unmarked reasoning from ordinary text. Separate provider reasoning fields are omitted from the public message. Hosted models retain their own handling.
+
 ## The run stopped before generation
 
 Review failed or halted dependencies, the deadline, enabled workers and the remaining calls. Both work and its review must fit. Choose **Continue** with an additional allowance. Remote work needs renewed consent. When the outcome of a paid request is unknown after a crash, inspect provider usage and previous attempts before deciding whether to start another run. Myrmia avoids blindly repeating an ambiguous paid request.

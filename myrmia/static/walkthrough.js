@@ -395,6 +395,12 @@ function response(parent, s) {
     return;
   }
   const d = end.data;
+  if (d.withheld === "inline_reasoning") {
+    add(reply, "p", "Myrmia withheld the reply and tool requests after detecting a reasoning marker.");
+    if (d.native_finish) add(reply, "small", "Service finish · " + d.native_finish);
+    if (d.usage) raw(reply, "Reported usage", d.usage);
+    return;
+  }
   if (d.content != null) literal(reply, d.content, "walk-reply").hidden = d.content === "";
   if (d.content == null || d.content === "")
     add(

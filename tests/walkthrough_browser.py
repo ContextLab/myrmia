@@ -515,6 +515,16 @@ def shapes(page, url):
     put("send", "10", role=dict(kind="classifier"), payload={"messages": [None]})
     put("not_sent", "10", role=dict(kind="classifier"))
     put("transport_error", "10", error="NotSent")
+    put("send", "11", role=b, payload=dict(messages=[]))
+    put(
+        "receive",
+        "11",
+        role=b,
+        withheld="inline_reasoning",
+        finish="withheld",
+        native_finish="stop",
+        usage=dict(completion_tokens=805),
+    )
     trace = dict(
         id="current",
         created=1,
@@ -591,6 +601,11 @@ def shapes(page, url):
     advance(view)
     expect(view).to_contain_text("Not sent")
     expect(view).to_contain_text("Unrecognized message")
+    advance(view)
+    expect(view).to_contain_text("Myrmia withheld the reply and tool requests")
+    expect(view).to_contain_text("Service finish · stop")
+    expect(view).to_contain_text("Reported usage")
+    assert not view.locator(".walk-reply,.walk-tools").count()
     advance(view)
     assert (
         not page.locator("#unlikely").count() and "Earlier draft failed" not in view.text_content()

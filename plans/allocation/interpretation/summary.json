@@ -1,0 +1,35 @@
+{
+  "seconds": 183.11810875000083,
+  "response_seconds": 153.85540299801505,
+  "sent": 32,
+  "withheld": "16A",
+  "unsent": [
+    "17A",
+    "17B",
+    "18B",
+    "18A",
+    "19A",
+    "19B",
+    "20B",
+    "20A",
+    "21A",
+    "21B",
+    "22B",
+    "22A",
+    "23A",
+    "23B",
+    "24B",
+    "24A",
+    "25A",
+    "25B",
+    "26B",
+    "26A"
+  ],
+  "empty_load": true,
+  "tokens": {
+    "prompt_tokens": 8544,
+    "completion_tokens": 10256,
+    "total_tokens": 18800
+  },
+  "reasoning_tokens": null
+}
