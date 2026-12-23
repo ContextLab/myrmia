@@ -233,8 +233,8 @@ def check_binding(trace, sources):
             assert sample["text"] == sources[file["path"]]
 
 
-def verify_case(case, data, arm):
-    count = assignment.verify_receipts(case, data)
+def verify_case(case, data, arm, *, level="auto", project=False):
+    count = assignment.verify_receipts(case, data, level=level, project=project)
     trace = data["trace"]
     opts = trace["request"]["options"]
     assert opts.get("route_agreement", 0) == VERSIONS[arm]

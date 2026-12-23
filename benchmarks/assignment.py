@@ -1,5 +1,6 @@
 """One uncontrolled development batch, followed by offline receipt verification."""
 
+from contextlib import nullcontext
 import os
 import pwd
 from pathlib import Path
@@ -68,18 +69,16 @@ def verify_case(case, data):
     return verify_receipts(case, data)
 
 
-def verify_receipts(case, data):
+def verify_receipts(case, data, *, level="auto", project=False):
     trace, worker = data["trace"], data["worker"]
     req = trace["request"]
     assert req["goal"] == case["prompt"] and req["origin"] == "ask"
     opts = req["options"]
     assert all(opts[k] == v for k, v in OPTIONS.items())
     assert opts["queue_only"] and opts["format"] == "auto" and opts["worker"] == worker
-    assert not any(
-        opts.get(k)
-        for k in ("check", "has_project", "allow_cloud", "confirm_delivery", "shared_pool")
-    )
-    count = gate.terminal(trace, data["usage"], worker, "auto")
+    assert bool(opts.get("has_project")) is project
+    assert not any(opts.get(k) for k in ("check", "allow_cloud", "confirm_delivery", "shared_pool"))
+    count = gate.terminal(trace, data["usage"], worker, level)
     assert all(e["window"] == 262144 for e in rows(trace, "window"))
     first = data["first"]
     if trace["run"]:
@@ -134,20 +133,27 @@ def capture(client, folder, phase, case, extra=None):
 
 
 def observe(
-    folder, case, *, experiment=child_assignment, version=1, verify=verify_case, extra=None
+    folder,
+    case,
+    *,
+    experiment=child_assignment,
+    version=1,
+    verify=verify_case,
+    extra=None,
+    level="auto",
+    project=None,
 ):
     folder = folder.resolve()
     state = folder / "state"
     assert not state.exists()
     with Client(state) as client:
-        worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT, reasoning="auto")
+        worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT, reasoning=level)
         started = time.monotonic()
         phase = "submit"
         try:
-            with patch.object(experiment, "VERSION", version):
-                run = client.submit_prompt(
-                    case["prompt"], files=case.get("files"), worker=worker, **OPTIONS
-                )
+            source = dict(project=project) if project else dict(files=case.get("files"))
+            with patch.object(experiment, "VERSION", version) if experiment else nullcontext():
+                run = client.submit_prompt(case["prompt"], worker=worker, **source, **OPTIONS)
             phase = "wait"
             run.wait(timeout=max(0, 660 - (time.monotonic() - started)), only=True)
             first = dict(status=run.status, id=run.id)

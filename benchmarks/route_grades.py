@@ -48,7 +48,7 @@ def blind():
     make_packets(BASE, OUT, cases, verify_case)
 
 
-def make_packets(base, out, cases, verify):
+def make_packets(base, out, cases, verify, *, prepare=packet):
     complete = read(out / "complete.json")
     assert list(complete) == list(cases)
     results = {}
@@ -60,7 +60,7 @@ def make_packets(base, out, cases, verify):
     for reader in (1, 2):
         labels = {key: secrets.token_hex(8) for key in cases}
         assert len(set(labels.values())) == len(cases)
-        items = [packet(c, results[k], labels[k]) for k, c in cases.items()]
+        items = [prepare(c, results[k], labels[k]) for k, c in cases.items()]
         secrets.SystemRandom().shuffle(items)
         trial.save(base / f"mapping-{reader}.json", labels)
         trial.save(base / f"packet-{reader}.json", items)
@@ -224,7 +224,7 @@ def score(case, data, votes):
     )
 
 
-def bind_votes(cases, records, readers):
+def bind_votes(cases, records, readers, *, prepare=packet):
     """Join by the private permutation and reproduce both exact review packets."""
     order = schedule(cases)
     assert list(order) == list(records) and len(readers) == 2
@@ -240,7 +240,7 @@ def bind_votes(cases, records, readers):
         by_id = {i["id"]: i for i in items}
         for k, c in order.items():
             token = mapping[k]
-            assert packet(c, records[k], token) == by_id[token]
+            assert prepare(c, records[k], token) == by_id[token]
             votes[k].append(judgments[token])
     return {k: score(c, records[k], votes[k]) for k, c in order.items()}
 
