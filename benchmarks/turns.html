@@ -42,6 +42,21 @@
   .flow .reply-body.expanded { max-height: none; }
   .flow .reply-body .arguments { background: #fff9; }
   .flow .reply-toggle { padding: 4px 10px; font-size: 14px; }
+  .reading-mode { float: right; margin: 0 0 6px 8px; font-size: 14px; }
+  article > .intro, article > .identity { clear: both; }
+  article[data-part] .flow { grid-template-columns: minmax(0, 1fr); }
+  article[data-part] .flow .card { grid-column: 1 / -1; }
+  article[data-part] .transcript pre, article[data-part] .reply-body {
+    max-height: none;
+    overflow: visible;
+  }
+  article[data-part] .jump button { flex: 1; }
+  article[data-part] .transcript { scroll-margin-top: 70px; }
+  .jump [aria-current] { color: white; background: var(--accent); }
+  @media (max-width: 640px) {
+    .reading-mode { padding: 6px 8px; font-size: 13px; }
+    article[data-part] .jump button { padding: 9px 3px; font-size: 13px; }
+  }
   @media (min-width: 760px) {
     .flow:not(:has(.transcript[open],.access[open],.reply-body.expanded,.reply details[open])) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -220,7 +235,99 @@
       : "paper.txt attached · no verified passage in this prompt";
   }
 
+  // Keep the original two-part URL for the overview. The optional third part
+  // selects one section from that same call, including on reload and Back.
+  const overviewMove = move;
+  // Existing links to a writer, child, or another example use the same move()
+  // as the step menu. Keep them in the selected reading mode.
+  move = function (id, n) {
+    const row = records[id];
+    if (!panel.dataset.part || (row?.status && !row.steps)) return overviewMove(id, n);
+    const last = step.options.length - 1;
+    const part = Number(n) === 0 ? "start" : Number(n) === last ? "outcome" : "inputs";
+    overviewMove(id, n + "/" + part);
+  };
+
+  function readInParts(id, n, row, files) {
+    const parts = ["inputs", "response", "changes"];
+    const names = ["Inputs", "Response", "Changes"];
+    const last = step.options.length - 1;
+    if (last < 2) return;
+    const part = location.hash.split("/")[2];
+    const index = parts.indexOf(part);
+    const call = n > 0 && n < last;
+    const firstPart = (i) => i === 0 ? "start" : i === last ? "outcome" : "inputs";
+    const focused = call ? index >= 0 : part === firstPart(n);
+    const go = (i, section = firstPart(i)) => overviewMove(id, i + "/" + section);
+    const title = panel.querySelector("h1");
+    const mode = btn(panel, focused ? "Overview" : "Step by step",
+      () => focused ? overviewMove(id, n) : go(n), "reading-mode");
+    title.before(mode);
+    if (!focused) return;
+
+    panel.dataset.part = part;
+    const rail = document.querySelector(".rail");
+    const next = nav.querySelector(".primary");
+    const back = nav.querySelector("button");
+    if (n > 0) {
+      back.onclick = () => go(n - 1, n === 1 ? "start" : "changes");
+      if (n > 1) {
+        back.textContent = "← Back · Call " + (n - 1) + " changes";
+        back.title = back.textContent;
+      }
+    }
+    if (!call) return;
+
+    // Retrospective call titles sometimes describe a write or a failed tool.
+    // Only show the role before the response.
+    if (index === 0 && !row.arm) {
+      const role = row.steps[n - 1].send.role;
+      const neutral = roles[role.kind] + " · Call " + n;
+      title.textContent = neutral;
+      const current = rail.children[n];
+      current.replaceChildren(current.firstElementChild, neutral);
+      step.options[n].text = n + 1 + " · " + neutral;
+    }
+    const jump = panel.querySelector(".jump");
+    jump.replaceChildren();
+    names.forEach((name, i) => {
+      const b = btn(jump, (i + 1) + " · " + name, () => go(n, parts[i]));
+      if (i === index) b.setAttribute("aria-current", "step");
+    });
+    const cards = panel.querySelectorAll(".flow > section");
+    cards.forEach((card, i) => { if (i !== index) card.remove(); });
+    const card = cards[index];
+    if (part === "inputs") {
+      const transcript = card.querySelector(".transcript");
+      transcript.ontoggle = null; // Do not overwrite the overview's preference.
+      transcript.open = true;
+      const access = card.querySelector(".access");
+      const shortcut = btn(card, "Go to exact prompt ↓", () => {
+        transcript.open = true;
+        transcript.querySelector("summary").focus({ preventScroll: true });
+        transcript.scrollIntoView({ block: "start" });
+      }, "preview-link");
+      card.querySelector("h2").after(shortcut, access);
+      if (row.arm) access.querySelector("summary").textContent = files + " · Tools and request details";
+      access.open = true;
+    } else if (part === "response") {
+      card.querySelector(".reply-toggle")?.remove();
+      card.querySelector(".reply-body").classList.add("expanded");
+    }
+    if (index > 0) {
+      back.textContent = "← Back · " + names[index - 1];
+      back.title = back.textContent;
+      back.onclick = () => go(n, parts[index - 1]);
+    }
+    if (index < parts.length - 1) {
+      next.textContent = "Next · " + names[index + 1] + " →";
+      next.onclick = () => go(n, parts[index + 1]);
+    }
+    title.setAttribute("aria-label", title.textContent + " · " + names[index]);
+  }
+
   function presentStep() {
+    delete panel.dataset.part;
     if (!panel.dataset.position) return;
     const [id, pos] = panel.dataset.position.split("/");
     const row = records[id];
@@ -252,7 +359,10 @@
         : "Saved run. No operator supplied a plan or answered a question. Any review or revision shown in the steps was automatic.",
         "route");
     }
-    if (!identity) return;
+    if (!identity) {
+      readInParts(id, Number(pos), row);
+      return;
+    }
     const i = Number(pos) - 1;
     const direct = row.arm === "D";
     const d = paper ? row.data : row;
@@ -285,6 +395,7 @@
       label.prepend("Call " + pos + " of " + row.steps.length + " · ");
       if (s.setting) label.append(" · " + s.setting);
     }
+    readInParts(id, Number(pos), row, files);
   }
   window.addEventListener("hashchange", presentStep);
   presentStep();

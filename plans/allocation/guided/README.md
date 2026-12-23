@@ -1,8 +1,8 @@
 # A simpler way to follow a submission
 
-Start with [the baggage display](../../../docs/_static/walkthrough.html). Click **Next** to follow one model call at a time, or use the numbered list on a computer and the step menu on a phone. The [two-operator reader](../operator-return/walkthrough.html#A4/0) uses the same controls. Together the two files contain 57 submissions and 165 calls. Six submissions stopped before any model call.
+[Start with the theater request](../../../docs/_static/walkthrough.html#theater/0/start). In **Step by step**, **Next** opens each call's inputs, response and changes in turn. **Overview** puts the three parts together. The guide contains 45 submissions and 139 calls. The separate [two-operator reader](../operator-return/walkthrough.html#A4/0) has 12 submissions and 26 calls. Six stopped before any model call. It uses the earlier controls.
 
-* **Inputs** shows each message’s role and origin. Open **Exact prompt** once to keep the full messages open as you advance. Open a filename for its contents. The operator reader shows which byte ranges reached the model and which messages carried them. **Request details** contains the original user prompt, identifiers and raw model request.
+* **Inputs** identifies the model and node, files, function tools and commands in the messages. Use **Go to exact prompt** for the transcript. In Overview, open **Exact prompt** once to keep the messages open as you advance. **Request details** contains the original user prompt, identifiers and raw model request.
 * **Response** shows the public reply, including any tool requests. A request to write a file is only the first step. Follow [the theater writer](../../../docs/_static/walkthrough.html#theater/2) to find the two write confirmations.
 * **Changes** separates shared storage, other nodes, changes to the active task, artifacts, records and other activity. Open the underlying records to inspect the sequence. The last step shows the result and any available downloads. The [layout plan and checks](steps.md) explain the scope.
 
@@ -43,12 +43,13 @@ Show intake filenames before planning. On each planner page distinguish the sugg
 
 The [extension plan](extension.md) describes the checks. IDs starting with `writer-` select the writer study. A uses original instructions. B requests the experiment. On two B submissions Myrmia followed a different route and kept the original instructions. Each writer call identifies what it received.
 
-Run these commands from the source tree. The last command requires Playwright and Chromium.
+Run these commands from the source tree. The last two commands require Playwright and Chromium.
 
 ```sh
 python -m benchmarks.guided
 python -m unittest tests.test_guided
 python -m tests.guided_browser
+python -m tests.focus_browser
 ```
 
 The generator pins the four archive digests. It checks file contents, task and attempt identifiers, matching tool receipts, and the order of replies and changes for these serial calls. The short titles and explanations are annotations. Each call exposes the raw submission events starting at its send and the run events recorded after its reply up to the next send or the end. This grouping alone cannot establish causation. Notes and project reads lack a call ID and are matched by role, command and interval. These checks depend on the saved records. They do not measure network traffic, reveal private reasoning or generalize to concurrent dispatch. The reader uses the published examples only. Use the board for your own runs.

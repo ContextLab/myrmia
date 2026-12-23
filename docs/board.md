@@ -118,7 +118,13 @@ A request such as “Save a file as report.md” can use a direct text reply sav
 
 ## Walk through a submission
 
-Try the <a href="_static/walkthrough.html">offline walkthrough</a>. The first step shows the original request. Click **Next** or pick a numbered step. Each call identifies the model and node. **Inputs**, **Response** and **Changes** jump to the three parts of that call. The preview takes a short excerpt from the last message. Choose **Locate in prompt** to find that excerpt in context. Open **Exact prompt** to keep the messages visible as you advance. **Files, text commands and request details** shows inputs, tools and the original payload. **What changed** puts one recorded effect first. Expand the records below to check what ran. A message marked `user` can carry instructions or tool results from Myrmia. Check the source beside each role.
+Try the <a href="_static/walkthrough.html#theater/0/start">step-by-step reader</a> for a saved Qwen run. It opens on the user's request. Use **Next** to read each call in order. You can also select a call by number or use the three buttons under the model and node.
+
+1. **Inputs** shows which files, tool definitions and text commands the model received. Choose **Go to exact prompt** to jump to the messages in order. A message marked `user` can contain instructions or tool results from Myrmia. Check its origin beside the role.
+2. **Response** shows the full public reply, including any tool requests and their arguments.
+3. **Changes** shows shared storage, other tasks, artifacts, records and other activity. A tool receipt confirms a write. A nearby event may belong to another task. Expand the underlying records to check the order.
+
+**Next** then names the next call or takes you to what the user received. Choose **Overview** to see the three parts together. Open **Exact prompt** in that view to keep messages expanded across calls. **Step by step** returns to the individual screens.
 
 Follow <a href="_static/walkthrough.html#theater/0">Theater</a> for a pair of writes, **Garden tour** for two children or **Postcard** for a scratchpad update. In <a href="_static/walkthrough.html#writer-r1A/0">r1A · Weaving pattern</a>, compare the first draft, reviewer feedback, revision and final file. In <a href="_static/walkthrough.html#writer-h6A/0">h6A · Museum</a> the writer returns an incomplete command. Compare h6B for a saved question.
 

@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Step through one call at a time](docs/_static/walkthrough.html#theater/0/start) with separate screens for exact inputs, the full response and recorded changes. [Checks and scope](plans/allocation/guided/focus.md) cover the public guide and private paper reader. No new live results. The [dedicated Ollama worker plan](plans/allocation/isolated-worker/plan.md) passed design review. Registration, verification and the private service smoke test remain to be implemented.
+
 [The live paragraph-label comparison stopped on its first direct call](plans/allocation/passage-trial/README.md). Only Qwen was loaded before the request. The service also had Llama loaded afterwards. One excluded receipt, 17 unstarted assignments and no Myrmia calls. Keep the series closed. Verify a dedicated local worker before more live trials. The opt-in setting has offline delivery evidence only.
 
 [Paragraph IDs now reach a simulated service through Client.ask](plans/allocation/passage-labels/README.md#delivery-through-the-client). With fixed replies, the opt-in list appeared on all 24 root sends across 12 earlier paper runs. The other 119 sends matched the originals after accounting for run IDs. All 12 caller errors persisted. Inspect the separate comparison under each affected call. No defaults changed. Stage 1C and published benchmark work remain open.

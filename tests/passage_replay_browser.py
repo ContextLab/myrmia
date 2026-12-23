@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 from benchmarks.field_return import report
 from benchmarks.long_papers import format_reader, passage_replay
 from tests.browser_runtime import chromium
+from tests.focus_browser import advance, section
 from tests.paper_followup_browser import check
 
 
@@ -19,16 +20,41 @@ def compare(browser, width, albums):
         for key, calls in albums.items():
             for number, row in calls.items():
                 page.goto(passage_replay.PAGE.as_uri() + f"#{key}/{number}")
-                section = page.locator(f'article[data-position="{key}/{number}"] .replay')
-                section.locator("summary").first.click()
-                assert section.locator(".added-labels").text_content() == row["text"]
-                assert "simulated service returned the saved reply" in section.inner_text()
-                section.locator("summary").last.click()
-                assert json.loads(section.locator("pre").last.text_content()) == row["request"]
+                comparison = page.locator(f'article[data-position="{key}/{number}"] .replay')
+                comparison.locator("summary").first.click()
+                assert comparison.locator(".added-labels").text_content() == row["text"]
+                assert "simulated service returned the saved reply" in comparison.inner_text()
+                comparison.locator("summary").last.click()
+                assert json.loads(comparison.locator("pre").last.text_content()) == row["request"]
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         page.goto(passage_replay.PAGE.as_uri() + "#5-A/12")
         page.locator('article[data-position="5-A/12"]').wait_for()
         assert not page.locator(".replay").count()
+        page.goto(passage_replay.PAGE.as_uri() + "#5-A/13/inputs")
+        section(page, "5-A", 13, "inputs")
+        assert "paper.txt" in page.locator(".access").inner_text()
+        assert "Source excerpts · 18" in page.locator(".access").inner_text()
+        advance(page)
+        section(page, "5-A", 13, "response")
+        assert page.locator(".answer:visible").text_content().startswith("```json")
+        advance(page)
+        section(page, "5-A", 13, "changes")
+        assert "rejected this draft" in page.locator(".result-line").inner_text()
+        advance(page)
+        section(page, "5-A", 14, "inputs")
+        assert "Local format feedback" in page.locator(".transcript").inner_text()
+        page.locator(".reading-mode").click()
+        page.locator(".replay").wait_for()
+        page.goto(passage_replay.PAGE.as_uri() + "#5-A/15/inputs")
+        page.get_by_role("button", name="Go to writer · call 14").click()
+        section(page, "5-A", 14, "inputs")
+        page.goto(passage_replay.PAGE.as_uri() + "#5-D/0/start")
+        for part in ("inputs", "response", "changes"):
+            advance(page)
+            section(page, "5-D", 1, part)
+            assert "no Myrmia node" in page.locator(".identity").inner_text()
+        advance(page)
+        section(page, "5-D", 2, "outcome")
         assert not errors, errors
 
 

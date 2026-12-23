@@ -159,7 +159,7 @@ def render(records, panels):
   function compareReplay() {
     const [key, step] = panel.dataset.position.split("/");
     const record = comparisons[key]?.[step];
-    if (!record) return;
+    if (!record || location.hash.split("/").length > 2) return;
     const section = box(panel, "Separate offline test · paragraph labels", "intro replay");
     add(section, "p", "The original request did not include this list. The simulated service returned the saved reply.");
     add(section, "p", record.tag_already_visible + " of " + record.entries +
