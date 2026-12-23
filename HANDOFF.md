@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Seven unassisted requests](plans/allocation/child-assignment/results.md) passed 1/4 with natural wording and 3/3 with explicit first-sentence paths. All planners chose direct work. The experimental preflight was never exercised. [Inspect the two real writes](plans/allocation/child-assignment/walkthrough.html#theater/0) or [the missing garden files](plans/allocation/child-assignment/walkthrough.html#garden/0). Next, address intake before scheduling. Keep preflight disabled and Stage 1C open.
+
 [Child handoff](plans/allocation/child-role/results.md) scored 5/12 with ordinary messages and 2/12 with an extra role instruction on controlled child calls. Keep it disabled. [Inspect the false approval](plans/allocation/child-role/walkthrough.html#briefs1bad/0). Check assignment compatibility before dispatch next. Actual parent delivery remains open.
 
 [Single planner action](plans/allocation/planner-action/results.md) produced exact lists on 4/4 requests with a schema and 2/4 without one. After independent plan review the combined scores were 3/4 and 1/4. Both conditions passed six directed command probes. [Walk through the deadline question](plans/allocation/planner-action/walkthrough.html#c4/0) to see how a generated check changed what the user asked. No protocol qualified. Keep defaults unchanged.

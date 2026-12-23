@@ -687,6 +687,14 @@ function effects(parent, s, trace) {
     ["tool_result", "source_read", "question"].includes(e.kind),
   ))
     raw(assets, (e.data.write ? "Write receipt" : e.kind) + " · call ID", e);
+  if (s.records.length || s.versions.length) {
+    add(assets, "h3", "Outcomes across the whole attempt");
+    add(
+      assets,
+      "small",
+      "Related attempt outcomes can include later calls. A draft or PASS does not establish delivery.",
+    );
+  } else add(assets, "p", "No attempt outcome linked here.");
   for (const r of s.versions)
     raw(
       assets,
@@ -708,13 +716,6 @@ function effects(parent, s, trace) {
     }
     raw(assets, "Check · " + (value?.verdict || "See record"), value || event);
   }
-  if (s.records.length || s.versions.length)
-    add(
-      assets,
-      "small",
-      "Related attempt outcomes can include later calls. A draft or PASS does not establish delivery.",
-    );
-  else add(assets, "p", "No attempt outcome linked here.");
   events(assets, "Related attempt records", s.records, true);
   events(assets, "Decision history · question, caller and application", s.decisions);
   const timing = s.linked.find((e) => e.kind === "service")?.data.elapsed_s;
