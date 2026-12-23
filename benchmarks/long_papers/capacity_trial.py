@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from tempfile import NamedTemporaryFile
 import time
 import traceback
 from types import SimpleNamespace
@@ -77,7 +78,7 @@ def collect(server, folder, packet, arm):
         nonlocal attempted
         require(url == server.endpoint + "/chat/completions", "Wrong endpoint")
         if not attempted:
-            trial.save(folder / "dispatch.json", dict(arm=arm, attempted=True))
+            publish(folder / "dispatch.json", dict(arm=arm, attempted=True))
             attempted = True
         return post(url, *args, **kwargs)
 
@@ -235,6 +236,22 @@ def run_arm(server, folder, packet, arm):
 
 def execute(folder, manifest, packet):
     trial.save(folder / "input.json", manifest)
+    collect_arms(folder, manifest, packet)
+
+
+def publish(path, data):
+    """Replay uses marker existence. Only link a closed, fully written file."""
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
+        temp = Path(file.name)
+        try:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+            file.close()
+            os.link(temp, path)
+        finally:
+            temp.unlink()
+
+
+def collect_arms(folder, manifest, packet, *, verify_arm=None):
     seals = {}
     with service.isolated(folder) as server:
         cold = server.snapshot(loaded=False)
@@ -251,18 +268,20 @@ def execute(folder, manifest, packet):
             folder / "loaded.json",
             dict(preload_seconds=time.monotonic() - started, **server.snapshot(loaded=True)),
         )
-        for arm in ORDER:
+        for arm in manifest.get("order", ORDER):
             print("Starting", arm, flush=True)
             summary = run_arm(server, folder / arm, packet, arm)
+            if verify_arm:
+                verify_arm(folder, arm)
             seals[arm] = hashes(folder / arm)
-            trial.save(folder / (arm + ".json"), seals[arm])
+            publish(folder / (arm + ".json"), seals[arm])
             print(arm, summary, flush=True)
     trial.save(folder / "closed.json", dict(clean=True))
     require(
         all(hashes(folder / k) == v == read(folder / (k + ".json")) for k, v in seals.items()),
         "Changed capture",
     )
-    trial.save(folder / "complete.json", hashes(folder))
+    publish(folder / "complete.json", hashes(folder))
 
 
 def run():
@@ -280,7 +299,7 @@ def run():
         raise
 
 
-def stopped(folder, exc):
+def stopped(folder, exc, order=ORDER):
     trial.save(
         folder / "failure.json",
         dict(
@@ -289,16 +308,17 @@ def stopped(folder, exc):
                 f"{Path(f.filename).name}:{f.name}:{f.lineno}"
                 for f in traceback.extract_tb(exc.__traceback__)[-5:]
             ],
-            closed=[k for k in ORDER if (folder / (k + ".json")).exists()],
-            attempted=[k for k in ORDER if (folder / k / "dispatch.json").exists()],
-            opened=[k for k in ORDER if (folder / k).exists()],
+            closed=[k for k in order if (folder / (k + ".json")).exists()],
+            attempted=[k for k in order if (folder / k / "dispatch.json").exists()],
+            opened=[k for k in order if (folder / k).exists()],
             seals=hashes(folder),
         ),
     )
 
 
-def replay(folder=SERIES):
-    manifest, packet = inputs()
+def replay(folder=SERIES, *, assignment=None):
+    manifest, packet = inputs() if assignment is None else assignment
+    order = manifest["order"]
     proof = hashes(folder)
     if (folder / "failure.json").exists():
         failure = read(folder / "failure.json")
@@ -306,17 +326,17 @@ def replay(folder=SERIES):
         keys = "".join(failure["closed"])
         require(
             proof == failure["seals"]
-            and ORDER.startswith(keys)
-            and list(keys) == [k for k in ORDER if (folder / (k + ".json")).exists()]
+            and order.startswith(keys)
+            and list(keys) == [k for k in order if (folder / (k + ".json")).exists()]
             and failure["attempted"]
-            == [k for k in ORDER if (folder / k / "dispatch.json").exists()]
-            and failure["opened"] == [k for k in ORDER if (folder / k).exists()]
+            == [k for k in order if (folder / k / "dispatch.json").exists()]
+            and failure["opened"] == [k for k in order if (folder / k).exists()]
             and failure["attempted"][: len(keys)] == list(keys)
             and len(failure["opened"]) <= len(keys) + 1
             and "complete.json" not in proof,
             "Changed stop",
         )
-        require(keys, "No completed observations")
+        require(keys or assignment is not None, "No completed observations")
     else:
         proof.pop("complete.json", None)
         require(
@@ -324,9 +344,11 @@ def replay(folder=SERIES):
             and read(folder / "closed.json") == dict(clean=True),
             "Incomplete series",
         )
-        keys = ORDER
+        keys = order
     saved = read(folder / "input.json")
     require(saved == dict(manifest, commit=saved["commit"]), "Assignment changed")
+    if not keys:
+        return saved, packet, {}
     cold = read(folder / "cold.json")
     check_snapshot(cold, False)
     check_snapshot(read(folder / "loaded.json"), True)
