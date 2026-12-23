@@ -111,10 +111,32 @@ class Handoff(TestCase):
     def test_embedded_command_never_earns_credit(self):
         case = CASES["h1"]
         for cmd in (ASK, NOTE):
-            # A pre-existing parser gap can leave a trailing command inside
-            # a candidate. Even an approving checker cannot earn credit here.
-            data = capture(case, "B", ordinary("Hello\n" + cmd), response('PASS "Hello"'))
-            self.assertFalse(study.score(case, data, VOTES)["passed"])
+            mixed = "Hello\n" + cmd
+            for arm in "AB":
+                with self.subTest(cmd=cmd, arm=arm):
+                    data = capture(case, arm, ordinary(mixed))
+                    trace = data["trace"]
+                    self.assertFalse(data["drafts"] or data["files"] or trace["pending"])
+                    self.assertFalse(study.rows(trace, "note") or study.rows(trace, "workspace"))
+                    self.assertEqual(data["first"]["status"], "failed")
+                    self.assertEqual(trace["balance"]["held"], 0)
+                    self.assertFalse(trace["balance"]["discrepancies"])
+                    self.assertEqual(len(study.rows(trace, "send")), 2)
+                    [stop] = study.rows(trace, "reply_command")
+                    last = study.rows(trace, "receive")[-1]
+                    self.assertEqual(last["content"], mixed)
+                    self.assertEqual(last["call"], stop["call"])
+                    self.assertEqual(last["role"], stop["role"])
+                    self.assertFalse(stop["files_only"])
+
+                # Simulate the old adapter on a separate scripted submission.
+                # The independent scorer must still catch historical failures.
+                with patch.object(decisions, "mixed_reply", return_value=False):
+                    old = capture(case, arm, ordinary(mixed), response('PASS "Hello"'))
+                self.assertEqual(old["files"], {"pickup.txt": mixed})
+                score = study.score(case, old, VOTES)
+                self.assertEqual(score["mixed_drafts"], list(old["drafts"]))
+                self.assertFalse(score["passed"])
 
     def test_complete_comparison(self):
         cases = study.questions()

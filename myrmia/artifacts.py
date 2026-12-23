@@ -125,7 +125,7 @@ def save_inputs(store, run_id, task_id, inputs):
     store.log_event(run_id, task_id, "inputs", {"files": files})
 
 
-def save_version(root, task, attempt, content):
+def save_version(root, task, attempt, content, *, allow_fallback=True):
     """Capture output before a repair can overwrite it, including failed work."""
     root = Path(root)
     folder = root / "versions" / component(attempt)
@@ -151,7 +151,7 @@ def save_version(root, task, attempt, content):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
             files.append(dest)
-    if not files:
+    if not files and allow_fallback:
         files = [folder / "response.txt"]
         files[0].write_text(content)
     return [str(p.relative_to(root)) for p in files]

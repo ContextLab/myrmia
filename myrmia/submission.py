@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import json
 from pathlib import Path
+import re
 import time
 import shutil
 import uuid
@@ -901,6 +902,7 @@ class Submission:
             and not req.meta.get("section")
         ):
             req.meta["clarify"] = True
+            req.meta["command_examples"] = bool(re.search(r"\bMYRMIA\b", self.request["goal"]))
         rid = self.row["run_id"]
         quoted = ""
         approved = False

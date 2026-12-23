@@ -1866,6 +1866,17 @@ class OpenAICompatWorker(Worker):
                         error="No complete group of requested writes.",
                         meta={"retryable": False},
                     )
+                if request.meta.get("clarify") and decisions.mixed_reply(
+                    content, request.meta.get("command_examples", False)
+                ):
+                    # A native write can still be excluded from the final snapshot.
+                    # Persist the restriction before recording any successful receipt.
+                    if record:
+                        record("reply_command", call=cid, files_only=wrote_file)
+                    if not wrote_file:
+                        return WorkerResult(
+                            ok=False, error=decisions.MIXED_REPLY, meta={"retryable": False}
+                        )
                 usage = data.get("usage") or {}
                 return WorkerResult(
                     ok=True,

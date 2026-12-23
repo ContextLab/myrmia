@@ -70,6 +70,12 @@ def compare(page, trace, *, review_stop=False):
             expect(view.locator(".walk-model")).to_contain_text(label + r["model"])
         if r["content"] is not None:
             assert view.locator(".walk-reply").text_content() == r["content"]
+        if any(
+            e["kind"] == "reply_command" and e["data"]["call"] == d["call"] for e in trace["events"]
+        ):
+            expect(view.locator(".walk-rejected-text")).to_contain_text("rejected the mixed reply")
+        else:
+            expect(view.locator(".walk-rejected-text")).to_have_count(0)
         if r["tools"]:
             assert json.loads(view.locator(".walk-tools").text_content()) == r["tools"]
         assert view.locator("select").input_value() == str(i)
@@ -206,6 +212,13 @@ def exercise(browser, folder, width):
             assert note.status == "completed"
             nested = out.submission_trace()
             trace = note.submission_trace()
+            post.side_effect = [reply('Hello\nMYRMIA {"note":"tentative"}')]
+            mixed = client.submit_prompt(
+                "Write greeting.txt.", worker=worker, max_calls=3, plan=False
+            ).wait(6)
+            assert mixed.status == "failed" and not mixed.artifacts()
+            rejected = mixed.submission_trace()
+            assert any(e["kind"] == "reply_command" for e in rejected["events"])
             post.side_effect = [reply(question("change", "Group by month?"))]
             run = client.submit_prompt(
                 "List entries. Ask before grouping.", worker=worker, max_calls=4, plan=False
@@ -271,10 +284,13 @@ def exercise(browser, folder, width):
             expect(view).to_contain_text("Decision applied")
             assert not field.count()
             select = page.locator('select[name="submission"]')
-            for sample in [trace, nested]:
+            for sample in [rejected, trace, nested]:
                 select.select_option(sample["id"])
                 expect(page.locator("#draft-trace h4").first).to_contain_text(sample["id"])
                 compare(page, sample)
+                if sample is rejected:
+                    assert client.trace(sample["id"]) == sample
+                    continue
                 view = open_stepper(page)
                 if sample is trace:
                     view.locator("select").select_option("3")

@@ -134,6 +134,69 @@ def writer_fallback(session, role, req, root, *, channel_only=False):
 # Merely naming MYRMIA in prose or source code does not start a command.
 _COMMAND = re.compile(r"\bMYRMIA\b([\s:*_`~]*(?:(?i:json)\s*)?)(?=\{)")
 ACTIONS = {"clarification": None, "permission": "approve", "change": "revise"}
+MIXED_REPLY = "Reply contains a MYRMIA command. Send commands separately from the finished text."
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+
+
+def _example(text):
+    """A whole simple question or workspace example, without running any operation."""
+    from . import shared_pool
+
+    if not re.fullmatch(r"MYRMIA[ \t]+\{.*\}", text):
+        return False
+    raw = text[7:]
+    try:
+        obj = json.loads(raw, object_pairs_hook=unique_fields)
+        if set(obj) == {"question"}:
+            return valid_text(obj["question"], 1000)
+        shared_pool.parse(raw)
+        return True
+    except (ValueError, RecursionError):
+        return False
+
+
+def mixed_reply(text, examples=False):
+    """Check a final text candidate after command routing, never execute it."""
+    if not _COMMAND.search(text):
+        return False
+    if not examples:
+        return True
+
+    # Only an original request naming the protocol can opt into code examples.
+    # Match markers against the full text. Quoting just the JSON is insufficient.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    quoted = set()
+    pos = 0
+    fence = None
+    for line in text.split("\n"):
+        delimiter = _FENCE.fullmatch(line)
+        if fence:
+            if delimiter and delimiter[1].startswith(fence) and not delimiter[2].strip(" \t"):
+                fence = None
+            elif _example(line.strip()):
+                quoted.add(pos + line.index("MYRMIA"))
+        elif delimiter:
+            # Consume the whole info string, including spaces, so two nearby
+            # closers cannot accidentally frame a command between blocks.
+            if delimiter[1][0] == "`" and "`" in delimiter[2]:
+                return True
+            fence = delimiter[1]
+        elif "~~~" in line:
+            # A quoted or nested block is outside this small literal syntax.
+            return True
+        elif "`" in line:
+            # Deliberately support only paired single backticks on one line.
+            # Never reuse a closing delimiter as the next opening delimiter.
+            parts = line.split("`")
+            if len(parts) % 2 == 0 or "\\`" in line or "``" in line:
+                return True
+            offset = pos
+            for i, part in enumerate(parts):
+                if i % 2 and _example(part):
+                    quoted.add(offset)
+                offset += len(part) + 1
+        pos += len(line) + 1
+    return bool(fence) or any(m.start() not in quoted for m in _COMMAND.finditer(text))
 
 
 def unique_fields(pairs):

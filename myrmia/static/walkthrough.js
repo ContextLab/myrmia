@@ -784,7 +784,22 @@ export function offerWalkthrough(container, trace) {
       else if (n === last) {
         outcome(page, trace);
         button(page, "Open records and downloads", downloads, "walk-downloads");
-      } else callView(page, history.steps[n - 1], trace);
+      } else {
+        const step = history.steps[n - 1];
+        callView(page, step, trace);
+        for (const event of step.linked.filter((e) => e.kind === "reply_command")) {
+          const restriction = box(page, "File delivery");
+          add(
+            restriction,
+            "p",
+            event.data.files_only
+              ? "The reply contains a MYRMIA command. Only retained files can go to review."
+              : "Myrmia rejected the mixed reply. The command and finished text must be separate.",
+            "walk-rejected-text",
+          );
+          raw(restriction, "Reply restriction · call ID", event);
+        }
+      }
       const evidence = more(page, "Run and resource records");
       events(
         evidence,

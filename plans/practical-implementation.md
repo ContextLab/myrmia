@@ -1,6 +1,6 @@
 # Implementing Myrmia for real projects
 
-[Writer instructions](allocation/writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](allocation/writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. Next address commands mixed with finished text. Stage 1C remains open.
+[Writer instructions](allocation/writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](allocation/writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. [Separating commands from finished text](allocation/reply-boundary/results.md) fixed four scripted failures. No collision was found in the archived downloads. Stage 1C remains open.
 
 [Quoting file lines](allocation/line-review/results.md) yielded 3/12 correct files versus 6/12 with the original on reused development requests. Two losses occurred before any review. [Follow the baggage display](allocation/line-review/walkthrough.html#r2B/0) to see the checker echo a file description instead of approving the right line. Neither gain involved identical reviewed bytes. Keep the experiment off. The next comparison tested the writer’s handoff, including mixed commands and genuine questions. Stage 1C remains open.
 

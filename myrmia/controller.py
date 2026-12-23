@@ -1280,7 +1280,11 @@ class Controller:
                     )
                     self.store.log_event(rid, tid, "artifact_version", dict(saved, partial=True))
                     return
-                paths = artifacts.save_version(self._run_dir(rid), task, aid, "")
+                paths = artifacts.save_version(
+                    self._run_dir(rid), task, aid, "", allow_fallback=False
+                )
+                if not paths:
+                    return
             except (OSError, ValueError, RuntimeError) as exc:
                 self.store.log_event(
                     rid, tid, "partial_save_failed", dict(attempt=aid, error=str(exc))
@@ -1532,7 +1536,24 @@ class Controller:
             self.store.log_event(rid, tid, "artifact_version", version)
             paths = version["files"]
         if paths is None:
-            paths = artifacts.save_version(root, task, att["id"], content)
+            allow_fallback = True
+            if "MYRMIA" in content and self.store.has_submission(rid):
+                from . import submission
+
+                session = submission.load(self.store, rid)
+                allow_fallback = not any(
+                    e["data"]["role"]["attempt"] == att["id"]
+                    for e in session.events("reply_command")
+                )
+            paths = artifacts.save_version(
+                root, task, att["id"], content, allow_fallback=allow_fallback
+            )
+            if not paths:
+                from . import decisions
+
+                self.store.release(att["id"] + "-review")
+                self._block(task, run, decisions.MIXED_REPLY)
+                return
             if self.store.has_submission(rid):
                 version = dict(attempt=att["id"], files=paths)
                 if direct:
