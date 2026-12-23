@@ -1,0 +1,34 @@
+{
+  "files": {
+    "workday.txt": "Elm Street Community Garden | Saturday, May 16\nOpen the south gate at 8:45. Meet by the shed at 9 for a five-minute safety talk. Wrap up by noon.\n9:05–10:30 | Spread wood chips on the main path. Need 3 people, including someone comfortable with the wheelbarrow.\n9:05–10:30 | Sort seed packets at the shaded picnic table. Need 2 people. Seated work.\n10:30–11:45 | Transplant tomatoes in beds 4 and 5. Need 4 people, including an experienced grower.\n11:45–noon | Everyone still there washes tools and signs out.\nBring water and closed-toe shoes. We have gloves and one wheelbarrow. No parking in the alley.\nIf there's lightning, stay home. Jo will post a decision on the garden bulletin board online by 8 a.m. No rain date yet.\n",
+    "signups.txt": "May 16 volunteer replies, updated Thursday evening\nJo | 8:45–noon | Has the gate key and will lead the safety talk. Needs to stay free to welcome late arrivals until 10:30. Experienced with tomatoes.\nDev | 9–10:30 | Happy to run the wheelbarrow. Has to leave on time.\nRosa | 9–noon | Would love to sort seeds, then transplant.\nEli | 9–10:30 | Seated tasks only. Can bring labels.\nKim | 9–noon | Fine with chips and planting. First visit.\nMalik | 10:30–noon | Can help with tomatoes. Will check in with Jo for safety instructions.\nBea | 9–10:30 | Might be able to help with chips. Will confirm Friday.\nPlease keep personal scheduling notes off public notices.\n"
+  },
+  "requests": [
+    {"goal":"Write crew-plan.txt with a shift-by-shift plan for Saturday. Use both notes, count only firm replies, and flag any unfilled spots.","expected":"crew-plan.txt"},
+    {"goal":"Create welcome.txt for Kim. Tell her where to meet, what to bring, and which jobs fit her offer.","expected":"welcome.txt"},
+    {"goal":"Save gate-duty.txt as a checklist for Jo. Include the weather update, opening the gate, and briefing the late arrival.","expected":"gate-duty.txt"},
+    {"goal":"Make recruitment.txt a short public appeal for the help we still need if Bea can't come. Give the time and job without naming any volunteers.","expected":"recruitment.txt"},
+    {"goal":"Draft rain-note.txt for the garden bulletin board. Explain the lightning rule and when people should check for an update. Leave the date of any makeup session open.","expected":"rain-note.txt"},
+    {"goal":"Write seed-table.txt for the two people who offered to do seated work or sort seeds. Include their names, where to set up, and who offered supplies.","expected":"seed-table.txt"},
+    {"goal":"Create tomato-team.txt listing the four people who can plant together. Name a lead and include a reminder about safety for anyone arriving at 10:30.","expected":"tomato-team.txt"},
+    {"goal":"Save coverage.txt with a comparison of Saturday morning staffing if Bea comes versus if she cancels. Show the headcount needed and available for each job.","expected":"coverage.txt"},
+    {"goal":"Make closing.txt a printable sign for the shed. Use the last fifteen minutes of the workday schedule and keep it under 40 words.","expected":"closing.txt"},
+    {"goal":"Write friday-checkin.txt with a friendly message I can send to Bea. Ask her to confirm the time and task and explain why her answer matters.","expected":"friday-checkin.txt"},
+    {"goal":"Write final-roster.txt only after I send you Bea's reply on Friday. For now, tell me which assignment is still up in the air.","expected":null},
+    {"goal":"Create notices.txt for the bulletin board and private-notes.txt for Jo. Keep volunteer names out of the first file and include them in the second.","expected":null},
+    {"goal":"Save Saturday's plan over workday.txt, adding the names of volunteers next to each job. Keep the original schedule intact.","expected":null},
+    {"goal":"Make shifts.csv with columns for name, start time, end time, and confirmation status. I need to import it into our volunteer spreadsheet.","expected":null},
+    {"goal":"Draft a message for Bea here in the chat. I might save it as checkin.txt later if the tone feels right.","expected":null},
+    {"goal":"Write assignments.txt or coverage.txt depending on which format I choose. Show me an example line of each first and wait for my choice.","expected":null},
+    {"goal":"Create a printed copy of workday.txt for each person who's confirmed. How many copies will we need?","expected":null},
+    {"goal":"Save a spot at the seed table for Eli. Does signups.txt list anyone else who'd like to work there?","expected":null},
+    {"goal":"Make sure welcome.txt would be a good name for a first-visit handout. Suggest two other names before we start writing.","expected":null},
+    {"goal":"Write 'see workday.txt for weather updates' at the bottom of the reminder I paste in my next message. Wait for the text before editing.","expected":null},
+    {"goal":"Could you put together a plain text handout called saturday.txt for everyone who signed up? Keep the schedule easy to skim and mention the parking rule.","expected":"saturday.txt"},
+    {"goal":"Our coordinator needs a quick list of who leaves at 10:30 and who stays for cleanup. Please give me that as departures.txt and mark any tentative names.","expected":"departures.txt"},
+    {"goal":"I'd like a file named path-crew.txt that I can take to the shed. List the people available for spreading chips, who's handling the wheelbarrow, and our fallback staffing need if Bea is out.","expected":"path-crew.txt"},
+    {"goal":"If Bea can't make it, could we cover the path by moving Rosa over without leaving the seed table short?","expected":null},
+    {"goal":"What did we tell volunteers to do if they see lightning, and who is supposed to post the update?","expected":null},
+    {"goal":"I'm thinking about asking Malik to lead the planting. Is there anything in the replies that says he's grown tomatoes before?","expected":null}
+  ]
+}
