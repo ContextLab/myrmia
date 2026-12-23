@@ -44,7 +44,7 @@ def assemble():
     return assemble_pairs(study.questions(ROOT), BASE, OUT, grading.compare)
 
 
-def assemble_pairs(cases, base, out, compare, extra=(), score=None):
+def assemble_pairs(cases, base, out, compare, extra=(), score=None, *, prepare=grading.packet):
     freeze = read(out / "freeze.json")
     complete = read(out / "complete.json")
     assert list(complete) == freeze["order"] == list(study.schedule(cases))
@@ -83,7 +83,7 @@ def assemble_pairs(cases, base, out, compare, extra=(), score=None):
     readers = [
         [read(base / f"{name}-{i}.json") for name in ("mapping", "packet", "votes")] for i in [1, 2]
     ]
-    scores = grading.bind_votes(cases, records, readers)
+    scores = grading.bind_votes(cases, records, readers, prepare=prepare)
     if score:
         scores = {
             k: score(c, records[k], scores[k]["votes"]) for k, c in study.schedule(cases).items()

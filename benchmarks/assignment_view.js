@@ -7,10 +7,16 @@ const panel = document.querySelector("article"),
 const paired = Boolean(study.comparison);
 const permission = study.freeze.study === "permission";
 function setting(key) {
+// BEGIN REOPENED
+  if (study.freeze.study === "reopened") return "Worker setting · " + study.freeze.levels[key.at(-1)];
+// END REOPENED
   if (permission) return key.endsWith("A") ? "Original intake" : "Permission check";
   return key.endsWith("A") ? "Ordinary" : "Planner agreement";
 }
 function routePanel(trace, row, current) {
+// BEGIN REOPENED
+  if (study.freeze.study === "reopened") return recoveryPanel(trace, row, current);
+// END REOPENED
   const route = box(panel, "Output decision");
   const records = trace.events.filter((e) => !current || e.id <= current.interval.at(-1).id);
   const path = records.filter((e) => e.kind === "requested_files");
@@ -141,6 +147,13 @@ function jump(row, name, element) {
   });
 }
 function callTitle(step) {
+// BEGIN REOPENED
+  if (study.freeze.study === "reopened") {
+    const messages = step.event.data.payload.messages;
+    return messages.some(m => m.role === "assistant")
+      ? roleTitle(step) + " · after workspace feedback" : roleTitle(step);
+  }
+// END REOPENED
   const messages = step.event.data.payload.messages;
   if (messages.at(-1).role === "tool") return "Read the tool results";
   if (step.end?.data.tools?.some((t) => t.function?.name === "write_file"))
@@ -229,6 +242,12 @@ function render() {
       );
   } else if (current) {
     const shortcuts = add(panel, "div", null, "row walk-shortcuts");
+// BEGIN REOPENED
+    if (study.freeze.study === "reopened") {
+      // Keep whole-attempt results out of earlier steps. Outcome has the complete history.
+      callThrough(current, trace);
+    } else
+// END REOPENED
     callView(panel, current, trace);
     if (paired) {
       routePanel(trace, row, current);
@@ -311,6 +330,12 @@ function render() {
       raw(grade, "Independent checklist", source.checks);
       raw(grade, "Selections, write attempts, receipts and files", verdict.actions);
     }
+// BEGIN REOPENED
+    if (study.freeze.study === "reopened") {
+      const {recovered, ...details} = verdict;
+      raw(grade, "Scores and evidence", {...details, plannerRouteChanged: recovered});
+    } else
+// END REOPENED
     raw(grade, "Scores and evidence", verdict);
     raw(grade, "Usage and call charges", row.usage);
   }
@@ -323,6 +348,9 @@ function render() {
       const messages = following.event.data.payload.messages;
       const feedback = messages.some((m) => m.role === "assistant");
       add(next, "p", "Recorded call " + (n + 1) + " of " + history.steps.length);
+// BEGIN REOPENED
+      if (study.freeze.study !== "reopened")
+// END REOPENED
       if (feedback)
         raw(
           next,
@@ -353,6 +381,9 @@ function save(name, value, type) {
 }
 document.querySelector("#save").onclick = () =>
   save(
+// BEGIN REOPENED
+    study.freeze.study === "reopened" ? "reopened.json" :
+// END REOPENED
     permission ? "permission.json" : paired ? "route-agreement.json" : "child-assignment.json",
     JSON.stringify(study, null, 2),
     "application/json",

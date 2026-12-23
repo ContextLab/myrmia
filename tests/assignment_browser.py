@@ -6,12 +6,13 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from benchmarks import assignment_report, permission_report, route_report
+from benchmarks import assignment_report, permission_report, route_report, reopened_report
 from tests.browser_runtime import chromium
 
 
 def check(browser, width, report=assignment_report):
     data = report.record()
+    reopened = data["freeze"].get("study") == "reopened"
     paired = "comparison" in data
     page = browser.new_page(
         viewport=dict(width=width, height=840), offline=True, accept_downloads=True
@@ -82,11 +83,120 @@ def check(browser, width, report=assignment_report):
                         label = {"literal original": "literal text", "original": "sample"}[view]
                         assert f"{label} · bytes [{start}, {end}) · message {msg}" in visible
                 s = steps[i - 1]
-                r = replies[s["call"]]
-                assert (
-                    r["model"] == s["payload"]["model"]
-                    and r["model"] in page.locator("article").inner_text()
-                )
+                r = replies.get(s["call"], {})
+                if reopened:
+                    access = page.locator(".walk-access").inner_text()
+                    prompts = "\n".join(
+                        m["content"]
+                        for m in s["payload"]["messages"]
+                        if m["role"] in {"system", "user"}
+                    )
+                    for command, label in (
+                        ("list", "list"),
+                        ("outline", "outline"),
+                        ("read", "read project files"),
+                        ("note", "share notes"),
+                        ("notes", "read notes"),
+                        ("question", "ask the user"),
+                    ):
+                        assert (label in access) == ('MYRMIA {"' + command + '"' in prompts)
+                    changes = page.locator(".walk-effect").all_text_contents()
+                    nodes = page.locator(".walk-row").nth(1)
+                    for summary in nodes.locator("details > summary").all():
+                        summary.click()
+                    assert '"status":' not in nodes.inner_text()
+                    assert '"error":' not in nodes.inner_text()
+                    assert page.locator(".walk-prompt-note").all_text_contents() == [
+                        note["note"]
+                        for note in report.rows(tr, "note")
+                        if "Recent tentative note: " in prompts
+                    ]
+                    sent = {v["call"] for v in steps[: i - 1]}
+                    visible_drafts = page.locator(".walk-prompt-draft").all_text_contents()
+                    assert len(visible_drafts) == int(s["role"]["kind"] in {"repair", "verify"})
+                    assert visible_drafts == [
+                        body
+                        for ref, body in d["drafts"].items()
+                        if data["versions"][key][ref]["writers"][-1] in sent and body in prompts
+                    ]
+                    staged = []
+                    expected = []
+                    for ref, info in data["versions"][key].items():
+                        if info["writers"][-1] == s["call"]:
+                            staged.append(d["drafts"][ref])
+                        if info["reviews"][-1] == s["call"]:
+                            expected.extend(c["verdict"] for c in info["checks"])
+                    assert page.locator(".walk-staged-text").all_text_contents() == staged
+                    assert page.locator(".walk-hold").count() == expected.count("NO VERDICT")
+                    assert len(expected) == sum(
+                        "recorded " in x and " for " in x and "question for" not in x
+                        for x in changes
+                    )
+                    assert all(
+                        any("recorded " + v + " for " in x for x in changes) for v in expected
+                    )
+                    assert any("Myrmia published" in x for x in changes) == (
+                        bool(d["files"]) and i == len(steps)
+                    )
+                    for question in report.rows(tr, "question"):
+                        if question["call"] == s["call"]:
+                            assert any(question["question"] in x for x in changes)
+                    if s["role"]["kind"] == "draft":
+                        assert any("one root task" in x for x in changes)
+                    settings = page.locator(".walk-setting").inner_text()
+                    assert (
+                        s["role"]["kind"] in settings
+                        and s["payload"]["reasoning_effort"] in settings
+                    )
+                    assert str(s["payload"]["max_tokens"]) in settings
+                    assert page.locator(".walk-medium").count() == int(
+                        s["call"] in data["scores"][key]["medium"]
+                    )
+                    event = next(
+                        e
+                        for e in tr["events"]
+                        if e["kind"] == "send" and e["data"]["call"] == s["call"]
+                    )
+                    prior = [e for e in tr["events"] if e["id"] < event["id"]]
+                    status = next(
+                        e["kind"]
+                        for e in tr["events"]
+                        if e["kind"] in ("receive", "malformed", "not_sent")
+                        and e["data"].get("call") == s["call"]
+                    )
+                    assert page.locator(".walk-terminal").inner_text() == "Receipt · " + status
+                    window = next(
+                        (e["data"]["window"] for e in reversed(prior) if e["kind"] == "window"),
+                        "Unavailable",
+                    )
+                    allowance = next(
+                        (e["id"] for e in reversed(prior) if e["kind"] == "allowance"),
+                        "Unavailable",
+                    )
+                    assert (
+                        page.locator(".walk-window").inner_text()
+                        == f"Last recorded window before send · {window} · Last allowance event · {allowance}"
+                    )
+                    if s["call"] in data["scores"][key]["medium"]:
+                        assert "Read-only MYRMIA" in page.inner_text(".walk-readonly")
+                    tools = s["payload"].get("tools", [])
+                    if tools:
+                        for offered in tools:
+                            assert offered["function"]["name"] in page.inner_text("article")
+                    else:
+                        assert "No native tool definitions" in page.inner_text("article")
+                if r:
+                    assert (
+                        r["model"] == s["payload"]["model"]
+                        and r["model"] in page.locator("article").inner_text()
+                    )
+                else:
+                    assert reopened and any(
+                        x["call"] == s["call"]
+                        for k in ("malformed", "not_sent")
+                        for x in report.rows(tr, k)
+                    )
+                    assert s["payload"]["model"] in page.locator(".walk-model").inner_text()
                 if key == "pickup" and i == 1:
                     assert (
                         "incompatible with the requested text route"
@@ -158,6 +268,11 @@ def check(browser, width, report=assignment_report):
                     if e["kind"] == "send":
                         break
                     if e["kind"] == "workspace":
+                        result = e["data"]["result"]
+                        if "path" in result and "text" in result:
+                            assert "Read " + result["path"] in body
+                            assert page.locator(".walk-read").text_content() == result["text"]
+                            continue
                         status = (
                             "Note shared"
                             if e["data"]["result"].get("shared")
@@ -175,15 +290,26 @@ def check(browser, width, report=assignment_report):
             else:
                 if paired:
                     assert page.locator(".walk-effective").is_visible()
-                    if report is permission_report:
+                    if report is permission_report or reopened:
                         assert sorted(
                             page.locator(".walk-draft-body").all_text_contents()
                         ) == sorted(d["drafts"].values())
                         calls = [step["call"] for step in steps]
                         for number, ref in enumerate(d["drafts"]):
-                            link = data["scores"][key]["links"][ref]
+                            link = (
+                                data["versions"][key][ref]
+                                if reopened
+                                else data["scores"][key]["links"][ref]
+                            )
                             targets = link["writers"] + link["reviews"]
                             detail = page.locator(".walk-draft-body").nth(number).locator("..")
+                            if reopened:
+                                assert len(link["votes"]) == detail.locator(".walk-vote").count()
+                                for z, v in enumerate(link["votes"]):
+                                    assert (
+                                        v["reason"]
+                                        in detail.locator(".walk-vote").nth(z).text_content()
+                                    )
                             for j, target in enumerate(targets):
                                 index = calls.index(target) + 1
                                 detail.locator("summary").first.click()
@@ -239,3 +365,4 @@ if __name__ == "__main__":
             check(browser, w)
             check(browser, w, route_report)
             check(browser, w, permission_report)
+            check(browser, w, reopened_report)

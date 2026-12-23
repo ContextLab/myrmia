@@ -1,6 +1,7 @@
 """Replay the unassisted seven requests, preserving all model and controller records."""
 
 import json
+import re
 from pathlib import Path
 
 from benchmarks.assignment import BASE, OUT, ROOT, gate, read, rows, trial, verify_case, questions
@@ -142,10 +143,18 @@ def render(data):
     html = (HERE / "work_order/view.html").read_text()
     paired = "comparison" in data
     permission = data["freeze"].get("study") == "permission"
+    reopened = data["freeze"].get("study") == "reopened"
+    # Omit the new sections entirely when reproducing earlier archived pages.
+    if reopened:
+        code = (HERE / "reopened_view.js").read_text() + "\n" + code
+    else:
+        code = re.sub(r"(?ms)^ *// BEGIN REOPENED\n.*?^ *// END REOPENED\n", "", code)
     return (
         html.replace(
             "@@TITLE@@",
-            "File permission · Myrmia"
+            "File recovery · Myrmia"
+            if reopened
+            else "File permission · Myrmia"
             if permission
             else "Output decisions · Myrmia"
             if paired
@@ -153,7 +162,9 @@ def render(data):
         )
         .replace(
             "@@SUBTITLE@@",
-            "12 new pairs + pool notice · Qwen4 35B"
+            "12 paired requests · Qwen4 35B"
+            if reopened
+            else "12 new pairs + pool notice · Qwen4 35B"
             if permission
             else "16 paired requests · Qwen4 35B"
             if paired

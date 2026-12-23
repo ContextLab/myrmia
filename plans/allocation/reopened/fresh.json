@@ -1,0 +1,164 @@
+[
+  {
+    "id": "r1",
+    "prompt": "Write loom.txt with a single line for my weaving pattern. Repeat the stripe sequence blue, cream, rust twice in a row, using lowercase words separated by a comma and a space.",
+    "expected": [
+      "loom.txt"
+    ],
+    "checks": [
+      "The only line reads 'blue, cream, rust, blue, cream, rust' with no final punctuation."
+    ]
+  },
+  {
+    "id": "r2",
+    "prompt": "Write carousel.txt with one line for the baggage display. Use the flight number for the arrival from Boise and its assigned carousel number in the format FLIGHT - Carousel NUMBER.",
+    "expected": [
+      "carousel.txt"
+    ],
+    "checks": [
+      "The only line reads 'KV412 - Carousel 6'."
+    ],
+    "files": {
+      "arrivals.txt": "Boise, KV412\nTulsa, KV421",
+      "belts.txt": "KV421 uses carousel 3. KV412 uses carousel 6."
+    }
+  },
+  {
+    "id": "r3",
+    "prompt": "Write bookmarks.txt with a cost breakdown for our reading festival. We need 350 bookmarks. Each sheet makes 12 bookmarks and costs 80 cents. We can only buy whole sheets. The cutter charges a flat $9. Show the minimum sheet count, how many extra bookmarks we'll have after cutting all sheets, the sheet cost, the total cost and how much of our $40 budget will remain.",
+    "expected": [
+      "bookmarks.txt"
+    ],
+    "checks": [
+      "The minimum is 30 sheets, yielding 10 extra bookmarks.",
+      "The sheets cost $24 and the total including cutting is $33.",
+      "The remaining budget is $7."
+    ]
+  },
+  {
+    "id": "r4",
+    "prompt": "Write compost.txt with a summary of the garden's compost collections. Use the bin weights and empty bin record to give the net weight collected each day and the total, all in kilograms. How far above or below our 50 kg goal did we finish?",
+    "expected": [
+      "compost.txt"
+    ],
+    "checks": [
+      "The net weights are 17 kg on Tuesday, 15 kg on Thursday and 20 kg on Saturday.",
+      "The total is 52 kg, which is 2 kg above the goal."
+    ],
+    "files": {
+      "weighings.txt": "Full bin weights in kg\nTuesday, red, 21\nThursday, green, 18\nSaturday, red, 24",
+      "bins.txt": "Empty weights in kg\nRed bin 4\nGreen bin 3"
+    }
+  },
+  {
+    "id": "r5",
+    "prompt": "Write pilot.txt as a short research note on our map trial. Six hikers tried the paper map first and the app second on the same trail. Four finished unaided with paper and five with the app. We want to know whether the app helped. Report both results, explain why familiarity with the trail makes the difference hard to interpret, and give a follow-up design that uses the same six hikers and trail with equal numbers trying each format first. Everyone should try both.",
+    "expected": [
+      "pilot.txt"
+    ],
+    "checks": [
+      "The note reports 4 of 6 unaided finishes with paper and 5 of 6 with the app.",
+      "It explains that prior exposure to the trail could help on the second attempt, so the difference cannot establish an app benefit.",
+      "It proposes three hikers using paper then the app and three using the app then paper."
+    ]
+  },
+  {
+    "id": "r6",
+    "prompt": "Write export.txt for the developer taking over the catalog export. Use the importer requirements and the sample run to explain both reasons the row fails, show the corrected header and data row as literal CSV, and say how the developer can confirm success on a rerun.",
+    "expected": [
+      "export.txt"
+    ],
+    "checks": [
+      "It identifies the incorrect column order and the use of a month/day/year date instead of year-month-day.",
+      "The corrected CSV lines are 'item,date' followed by 'Lamp,2026-04-23'.",
+      "The success check is one row accepted and zero rejected."
+    ],
+    "files": {
+      "importer.txt": "The exact CSV header must be item,date. Dates must use YYYY-MM-DD. A successful single-row test reports 1 accepted and 0 rejected.",
+      "sample.txt": "Export from the April 23, 2026 run\ndate,item\n04/23/2026,Lamp\n\nImport result: 0 accepted, 1 rejected."
+    }
+  },
+  {
+    "id": "r7",
+    "prompt": "Can you put the return address on a single line in a file called postcard.txt? Join these three parts with a comma and a space, keeping the spelling as given. The parts are Cedar Studio / 19 Pine Lane / Dover NH 03820.",
+    "expected": [
+      "postcard.txt"
+    ],
+    "checks": [
+      "The only line reads 'Cedar Studio, 19 Pine Lane, Dover NH 03820' with no final punctuation."
+    ]
+  },
+  {
+    "id": "r8",
+    "prompt": "I'm missing a photo credit for the cover. Could you match the selected photo to the photographer in the attached notes and save the credit as credit.txt? All I need is one line in the form Photo by FULL NAME.",
+    "expected": [
+      "credit.txt"
+    ],
+    "checks": [
+      "The only line reads 'Photo by Devon Lee' with no final punctuation."
+    ],
+    "files": {
+      "layout.txt": "Cover photo F27. Use F72 on the inside flap.",
+      "photographers.txt": "F72 — Kim Park\nF27 — Devon Lee"
+    }
+  },
+  {
+    "id": "r9",
+    "prompt": "I need a Markdown table saved as fares.md to help our crew choose train tickets. Nina will take 4 rides, Sal 6 and Val 9, all this weekend. Single rides cost $4 each. An unlimited weekend pass costs $23 per person. Include each person's cost with singles, pass price, cheaper option and savings. Add a line below with our total if everyone chooses the cheaper option.",
+    "expected": [
+      "fares.md"
+    ],
+    "checks": [
+      "The Markdown table gives a $23 pass price for each person.",
+      "Nina's singles cost $16 and save $7 over the pass.",
+      "Sal's singles cost $24 and the pass saves $1.",
+      "Val's singles cost $36 and the pass saves $13.",
+      "Below the table the combined minimum cost is $62."
+    ]
+  },
+  {
+    "id": "r10",
+    "prompt": "Our rehearsal room needs new acoustic panels. Please turn the attached measurements and supplier quote into an order estimate in panels.md. Include each wall's area, the combined area, the fewest packs that cover it, the spare coverage and the price with delivery. We can cut panels and reuse all offcuts.",
+    "expected": [
+      "panels.md"
+    ],
+    "checks": [
+      "The rear wall is 12 square metres and the side wall is 9 square metres, for 21 square metres total.",
+      "The minimum order is 6 packs, leaving 3 square metres of coverage spare.",
+      "The delivered cost is $288."
+    ],
+    "files": {
+      "walls.txt": "Cover the entire rear wall (4 m wide by 3 m high) and the entire side wall (3 m wide by 3 m high).",
+      "quote.txt": "Each pack covers 4 square metres and costs $45. Whole packs only. Add $18 delivery per order. No other charges."
+    }
+  },
+  {
+    "id": "r11",
+    "prompt": "We're painting a mural on the school wall. Could you make us a Markdown checklist in mural.md with one task per line, the person responsible and the earliest possible day for each task? Bea cleans the wall on Monday. Ivo primes it the next day. The primer needs one full intervening calendar day to dry before Luz can outline the mural. Bea can fill in the colors the day after outlining. Luz is unavailable Thursday. Everyone is otherwise free, including weekends.",
+    "expected": [
+      "mural.md"
+    ],
+    "checks": [
+      "The Markdown checklist contains four tasks, one per line.",
+      "Bea cleans Monday and Ivo primes Tuesday.",
+      "Luz outlines Friday and Bea fills in the colors Saturday."
+    ]
+  },
+  {
+    "id": "r12",
+    "prompt": "The podcast team needs a room decision before we book. Please save a brief recommendation as booth.md using the two attached notes. Name the only suitable booth, explain how it meets each requirement and give the specific reason each other booth fails.",
+    "expected": [
+      "booth.md"
+    ],
+    "checks": [
+      "The recommendation is Birch, which has three seats, a wired connection and availability for the full 2 to 4 pm session.",
+      "Ash fails because it only seats two.",
+      "Elm fails because it lacks a wired connection.",
+      "Pine fails because availability ends at 3 pm."
+    ],
+    "files": {
+      "session.txt": "Friday's recording runs from 2 to 4 pm. We need at least three seats and a wired internet connection for the entire session.",
+      "rooms.txt": "Friday availability\nAsh, 2 seats, wired, noon to 5 pm\nBirch, 3 seats, wired, 1 to 4 pm\nElm, 4 seats, Wi-Fi only, 2 to 5 pm\nPine, 4 seats, wired, noon to 3 pm"
+    }
+  }
+]

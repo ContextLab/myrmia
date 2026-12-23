@@ -307,6 +307,8 @@ The extra setting excludes ordinary text answers, edits, document inputs through
 
 A [follow-up comparison](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/body-review/results.md) tested a JSON file description and revised instructions at the usual limits. At medium effort the reviewer approved two more correct drafts and supplied one fewer usable correction. Only the reviews were live. The experimental instructions remain outside the product.
 
+In [twelve paired submissions](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/reopened/results.md), four medium-files requests and three auto requests delivered a file that passed all checks after reopening. Medium review caught a repeated pattern and Myrmia repaired it. One medium delivery lost credit for an unsupported claim. Reviewers sometimes quoted the filename heading Myrmia added to the prompt, leaving correct files unpublished. Keep this setting optional.
+
 ### Loopback GGUF controls
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.
