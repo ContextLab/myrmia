@@ -21,3 +21,16 @@ No model performed these tests. They establish request and accounting behavior w
 Further reviews exercised registrations that changed while a worker test or trusted task tree was in flight. The connection test checks the current registration before sending and before recording its result. Trusted tasks check again at admission. A worker named by a queued task or holding a reserved or dispatched attempt cannot switch into or out of the dedicated route or replace the dedicated model or endpoint. A two-call test tries to swap protocols between writing and review, then verifies that both calls reached the same service with the expected reasoning setting.
 
 The final implementation review passed. The separate [live test design](smoke.md) covers service startup, cleanup and the single new request. No change to the limit of 16 calls or the ten-minute clock.
+
+## Cold startup
+
+The first lifecycle review found that a runner could outlive the service if its parent exited first. The launcher now checks the private session and process group, handles a termination request and checks for surviving runners. The second review passed. Six offline checks cover resource thresholds, PID and model identity, connection and lease conflicts, startup and shutdown failures and group membership.
+
+The no-prompt run on macOS created private copy-on-write clones of 1,564 blobs representing 36,682,465,740 bytes. The separate listener reported Ollama 0.40.25 and the expected Qwen manifest digest with an empty active list. The process group and listener closed, and the temporary model store was removed. The original store passed the manifest and size checks again. This step ran no inference.
+
+```sh
+python -m unittest tests.test_isolated_service
+python -m benchmarks.long_papers.isolated_service .benchmarks/isolated-worker/cold-check
+```
+
+Use a fresh directory on the same APFS volume as the installed model. The launcher requires the pinned local manifests and the Mac app's Ollama executable. A TCP-only lsof query on this machine also warns about filesystem statistics on the Time Machine SMB mount. The check accepts only that specific mount warning, requires the selected port to belong to the new child, and rejects unexpected listeners or connections. Socket snapshots cannot exclude clients connecting between checks.
