@@ -100,6 +100,8 @@ def exposure(messages, originals, views):
             else:
                 items = [data]
             for item in items:
+                if set(item) == {"id", "found"} and item["found"] is False:
+                    continue  # A literal search miss supplied no source bytes.
                 key, start = item["id"], item["start"]
                 chunk = item["text"].encode()
                 end = start + len(chunk)

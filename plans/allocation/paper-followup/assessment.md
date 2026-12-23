@@ -1,0 +1,15 @@
+# Assess the six paper follow-up
+
+Keep the measured revision clean until grading ends. Record only progress markers during collection. Run the pinned scoring command once at the terminal state, preserving raw results. Check the freeze, terminal, plan, patch, runtime copies, input and evaluator digests against recorded assignments. Account for any failed assignment independently from closed observations. Preserve status-only rows and suppress comparisons unless all 18 close.
+
+## Evidence checks
+
+Give each of two independent fresh agents only their own blind packet. Neither sees answer keys, scores, arm names, assignment IDs, grades or traces. For each entry they check every answer claim against the cited text, read the available paper to assess abstention, flag unavailable evidence and record a verdict with a short reason. Use a third independent agent on disagreements with no prior votes. Only two initial positive votes count for strict support. After both reviews, join votes and verify each packet and key against its eligible observation. No reader rewrites or rescores a model answer. Report eligibility and support separately.
+
+An independent agent audits actual captures for every closed assignment and available records of a failed attempt in a private read-only copy. Compare model, prompt and source access, commands, lookup and notes, transfers, reservations, timing, retries, checker behavior and actual delivery. Report missing records explicitly. Keep automatic clean results, downgrade audited false positives with concrete call evidence. For a complete series show audited within-paper differences using the original seed and resampling, alongside native score differences. Never promote from partial data or train-only improvements.
+
+## Reproduction
+
+Publish machine-readable assigned outcomes, hashes and independent agent judgments without the paper, replies, private reasons or blind keys. Show missingness, costs, held and uncommitted balance, input and response tokens and availability of cache or reasoning counts. For each measured reader with a recorded extension compare floor, nominal, sent timeout and realized service. Show the number exceeding the original floor as descriptive only. Never infer a counterfactual. Record confirmed defects and next steps separately from scored evidence. Have fresh reviewers recompute against captures and the user goals. Reproduce the private reader offline and verify the archived readers. Check docs, distribution and GitHub.
+
+The reviewers are fresh Codex agents, not human readers. State that explicitly and separate review effort from local Qwen inference costs. Receipt eligibility in the raw scorer means an unflagged candidate, which can include malformed text. Only nonmissing full-mode predictions qualify for independent support review. Reconcile blind packet counts against the latter and show both along with missing outputs, malformed predictions and flagged returns. A direct call reports elapsed time, not a separately measured service interval.

@@ -8,6 +8,8 @@ Myrmia helps small models tackle bigger jobs. Give it a goal and a way to check 
 
 [Documentation](https://myrmia.readthedocs.io/en/latest/) · [Tutorials](https://myrmia.readthedocs.io/en/latest/tutorials.html) · [Interactive gallery](https://myrmia.readthedocs.io/en/latest/gallery.html) · [Benchmark results](https://myrmia.readthedocs.io/en/latest/frontier.html)
 
+See [what happened on six long papers](plans/allocation/paper-followup/README.md) for a comparison with direct Qwen and examples of where review can fail.
+
 For the experimental graph API, see [how Myrmia builds worker prompts and shares files and notes](docs/small-workers.md) and [what happened with three local models](plans/small-worker/README.md).
 
 ## Get started

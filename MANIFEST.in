@@ -60,4 +60,4 @@ include plans/stage-1/step-view.md plans/stage-1/board-walkthrough.md
 include benchmarks/assignment_view.js benchmarks/reopened_view.js
 include docs/_static/walkthrough.html
 include benchmarks/interpretation/reader.js
-include benchmarks/long_papers/guidance.patch benchmarks/long_papers/reader.js
+include benchmarks/long_papers/guidance.patch benchmarks/long_papers/reader.js benchmarks/long_papers/followup.js

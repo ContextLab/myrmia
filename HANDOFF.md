@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Six fresh QASPER training papers](plans/allocation/paper-followup/README.md) produced no delivered answers on either Myrmia route. Direct Qwen returned six, two supported. Eight of eleven reviewers gave no verdict. Five requests spent all 16 calls. Keep the default unchanged and test review instructions separately from reserving repair calls. The private walkthrough covers all 166 calls.
+
 [The board now shows summary rejections](plans/allocation/summary-display.md) and identifies when the next recorded request includes that reply for the same node. Archived examples retain the decisions made at the time.
 
 [The heading that hid a file-list command](plans/allocation/heading.md) now triggers summary correction when funded. Both modes preserved the replacement in scripted checks. The original paper run remains unchanged. No new live score.

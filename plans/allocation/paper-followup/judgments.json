@@ -1,0 +1,23 @@
+{
+  "1-D": {
+    "supported": [false, false],
+    "missing_visual": [true, true],
+    "reason": "The citations do not establish the full set of reported measures for both tables. Only the captions were available."
+  },
+  "2-D": {
+    "supported": [false, false],
+    "missing_visual": [true, true],
+    "reason": "The answer names eleven methods. The cited prose supports nine. The missing table has only a caption."
+  },
+  "4-D": {
+    "supported": [true, true],
+    "missing_visual": [false, false],
+    "reason": "The supplied passages identify the two data sources, tasks and training and test splits."
+  },
+  "5-D": {
+    "supported": [true, true],
+    "missing_visual": [false, true],
+    "third": {"supported": true, "missing_visual": true},
+    "reason": "The supplied paper specifies client and executor counts but no cluster total. A third reader confirmed that the architecture diagram is unavailable."
+  }
+}

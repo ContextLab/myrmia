@@ -1,0 +1,379 @@
+{
+  "items": {
+    "0-A": {
+      "audited_clean": true,
+      "planner_calls": 1,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 5,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 9.27364151000802,
+          "nominal": 11.592051887510024,
+          "at_send": 11.59163742949022,
+          "elapsed": 6.27456333299051,
+          "extra": 2.318410377502005
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "command object",
+      "review_with_short_guide": true,
+      "left": 6
+    },
+    "0-B": {
+      "audited_clean": true,
+      "planner_calls": 1,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 5,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 7.948347656238184,
+          "nominal": 9.93543457029773,
+          "at_send": 9.934759737312561,
+          "elapsed": 3.5998817079816945,
+          "extra": 1.987086914059546
+        },
+        {
+          "call": 6,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 7.948347656238184,
+          "nominal": 9.93543457029773,
+          "at_send": 9.934854903316591,
+          "elapsed": 3.5896375000011176,
+          "extra": 1.987086914059546
+        }
+      ],
+      "review": "not reviewed",
+      "last_reply": "mixed writer reply",
+      "review_with_short_guide": false,
+      "left": 5
+    },
+    "1-A": {
+      "audited_clean": true,
+      "planner_calls": 7,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 11,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 7.8682557812499,
+          "nominal": 9.835319726562375,
+          "at_send": 9.834895976557164,
+          "elapsed": 5.839873916993383,
+          "extra": 1.967063945312475
+        },
+        {
+          "call": 12,
+          "reader_within_case": 2,
+          "complete_timing_sample": true,
+          "floor": 7.8682557812499,
+          "nominal": 9.835319726562375,
+          "at_send": 9.834903059556382,
+          "elapsed": 6.156035083986353,
+          "extra": 1.967063945312475
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "answer before verdict",
+      "review_with_short_guide": false,
+      "left": 0
+    },
+    "1-B": {
+      "audited_clean": true,
+      "planner_calls": 7,
+      "command_corrections": [],
+      "extended": [],
+      "review": "NO VERDICT",
+      "last_reply": "answer before verdict",
+      "review_with_short_guide": false,
+      "left": 0
+    },
+    "2-B": {
+      "audited_clean": true,
+      "planner_calls": 8,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 12,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 8.401612707493769,
+          "nominal": 10.50201588436721,
+          "at_send": 10.501486800349085,
+          "elapsed": 5.616137749981135,
+          "extra": 2.100403176873442
+        }
+      ],
+      "review": "FAIL",
+      "last_reply": "rejected",
+      "review_with_short_guide": false,
+      "left": 0
+    },
+    "2-A": {
+      "audited_clean": true,
+      "planner_calls": 8,
+      "command_corrections": [],
+      "extended": [],
+      "review": "FAIL",
+      "last_reply": "rejected",
+      "review_with_short_guide": false,
+      "left": 0
+    },
+    "3-B": {
+      "audited_clean": true,
+      "planner_calls": 1,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 5,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 7.394398958749662,
+          "nominal": 9.242998698437077,
+          "at_send": 9.242566990462365,
+          "elapsed": 5.637445708998712,
+          "extra": 1.8485997396874154
+        },
+        {
+          "call": 6,
+          "reader_within_case": 2,
+          "complete_timing_sample": true,
+          "floor": 7.394398958749662,
+          "nominal": 9.242998698437077,
+          "at_send": 9.242540781444404,
+          "elapsed": 3.378846417006571,
+          "extra": 1.8485997396874154
+        },
+        {
+          "call": 7,
+          "reader_within_case": 2,
+          "complete_timing_sample": true,
+          "floor": 7.394398958749662,
+          "nominal": 9.242998698437077,
+          "at_send": 9.24261753243627,
+          "elapsed": 6.260611292003887,
+          "extra": 1.8485997396874154
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "echo",
+      "review_with_short_guide": true,
+      "left": 6
+    },
+    "3-A": {
+      "audited_clean": false,
+      "planner_calls": 1,
+      "command_corrections": [
+        4,
+        7,
+        9
+      ],
+      "extended": [
+        {
+          "call": 7,
+          "reader_within_case": 1,
+          "complete_timing_sample": false,
+          "floor": 8.201360573766578,
+          "nominal": 10.251700717208223,
+          "at_send": 10.251177217200166,
+          "elapsed": 3.8644921249942854,
+          "extra": 2.0503401434416446
+        },
+        {
+          "call": 8,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 8.201360573766578,
+          "nominal": 10.251700717208223,
+          "at_send": 10.251125801180024,
+          "elapsed": 2.2233449580089655,
+          "extra": 2.0503401434416446
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "echo",
+      "review_with_short_guide": true,
+      "left": 4
+    },
+    "4-B": {
+      "audited_clean": true,
+      "planner_calls": 4,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 8,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 8.836571406245639,
+          "nominal": 11.045714257807049,
+          "at_send": 11.045305757812457,
+          "elapsed": 3.731206750002457,
+          "extra": 2.2091428515614098
+        },
+        {
+          "call": 9,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 8.836571406245639,
+          "nominal": 11.045714257807049,
+          "at_send": 11.045073757821228,
+          "elapsed": 2.275041541986866,
+          "extra": 2.2091428515614098
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "command object",
+      "review_with_short_guide": true,
+      "left": 3
+    },
+    "4-A": {
+      "audited_clean": false,
+      "planner_calls": 4,
+      "command_corrections": [
+        7,
+        9,
+        12
+      ],
+      "extended": [],
+      "review": "NO VERDICT",
+      "last_reply": "command object",
+      "review_with_short_guide": true,
+      "left": 1
+    },
+    "5-A": {
+      "audited_clean": true,
+      "planner_calls": 1,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 5,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 8.594479791281628,
+          "nominal": 10.743099739102036,
+          "at_send": 10.742552656098269,
+          "elapsed": 4.358809375000419,
+          "extra": 2.148619947820407
+        }
+      ],
+      "review": "NO VERDICT",
+      "last_reply": "command object",
+      "review_with_short_guide": true,
+      "left": 7
+    },
+    "5-B": {
+      "audited_clean": true,
+      "planner_calls": 8,
+      "command_corrections": [],
+      "extended": [
+        {
+          "call": 12,
+          "reader_within_case": 1,
+          "complete_timing_sample": true,
+          "floor": 6.122742500010645,
+          "nominal": 7.653428125013306,
+          "at_send": 7.652775083028246,
+          "elapsed": 4.050456541997846,
+          "extra": 1.5306856250026613
+        }
+      ],
+      "review": "FAIL",
+      "last_reply": "rejected",
+      "review_with_short_guide": false,
+      "left": 0
+    }
+  },
+  "totals": {
+    "A": {
+      "calls": 78,
+      "input": 160193,
+      "generated": 8386,
+      "cached": 64709,
+      "elapsed": 255.47084666698356,
+      "eligible": 0,
+      "returned": 0,
+      "malformed": 0,
+      "supported": 0,
+      "clean": 4,
+      "saved": 37,
+      "sections": 31,
+      "writer_excerpts": 110,
+      "revised": 0,
+      "spare": 18,
+      "service": 253.23675158404512,
+      "extensions": 6,
+      "complete_extensions": 5,
+      "lent": 12.501838502830651,
+      "over_floor": 0,
+      "lookup_misses": 1,
+      "extended_tasks": 5,
+      "reviewed": 6,
+      "command object": 3,
+      "review_with_short_guide": 4,
+      "corrections": 6,
+      "find_misses": 1,
+      "pages": 15,
+      "answer before verdict": 1,
+      "rejected": 1,
+      "echo": 1
+    },
+    "B": {
+      "calls": 82,
+      "input": 167895,
+      "generated": 8118,
+      "cached": 77028,
+      "elapsed": 237.55193250099546,
+      "eligible": 0,
+      "returned": 0,
+      "malformed": 0,
+      "supported": 0,
+      "clean": 6,
+      "saved": 37,
+      "sections": 31,
+      "writer_excerpts": 110,
+      "revised": 19,
+      "spare": 14,
+      "service": 235.27488562991493,
+      "extensions": 9,
+      "complete_extensions": 9,
+      "lent": 17.56934755218026,
+      "over_floor": 0,
+      "lookup_misses": 1,
+      "extended_tasks": 6,
+      "rejected_commands": 3,
+      "mixed writer reply": 1,
+      "review_with_short_guide": 2,
+      "corrections": 0,
+      "find_misses": 3,
+      "pages": 20,
+      "reviewed": 5,
+      "answer before verdict": 1,
+      "rejected": 2,
+      "echo": 1,
+      "command object": 1
+    },
+    "D": {
+      "calls": 6,
+      "input": 68322,
+      "generated": 1013,
+      "cached": 81,
+      "elapsed": 120.2403920419747,
+      "eligible": 6,
+      "returned": 6,
+      "malformed": 2,
+      "supported": 2
+    }
+  },
+  "audited_clean_B_minus_A": {
+    "difference": 0.3333333333333333,
+    "interval": [
+      0,
+      0.6666666666666666
+    ]
+  }
+}

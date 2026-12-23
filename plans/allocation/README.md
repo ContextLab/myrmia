@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Six fresh QASPER training papers](paper-followup/README.md) produced no delivered answers on either Myrmia route. Direct Qwen returned six, two supported. Eight of eleven reviewers gave no verdict. Five requests spent all 16 calls. Keep the default unchanged and test review instructions separately from reserving repair calls. The private walkthrough covers all 166 calls.
+
 [The heading that hid a file-list command](heading.md) now triggers summary correction when funded. Both modes preserved the replacement in scripted checks. The original paper run remains unchanged. No new live score.
 
 [A measured section can use part of the spare time](section-time.md). A controlled 560 ms response now finished with writing and review. A 750 ms response still timed out. The stress test also shows how a slower reader can leave less time for later work. No new live score.

@@ -71,6 +71,8 @@ def step_records(trace, sources):
                 assert rows(group, "note")
             elif "files" in r:
                 storage.append(f"Listed {len(r['files'])} files. No contents returned.")
+            elif r.get("found") is False:
+                storage.append(f"No match in file {r['id']}. No contents returned.")
             else:
                 assert "error" in r
                 storage.append("Command rejected · " + r["error"] + ". No source returned.")
