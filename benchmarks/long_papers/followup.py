@@ -122,12 +122,18 @@ def prepare(data, packet):
             ]
             step["local_failure"] = failed
         if role["kind"] == "verify":
-            previous = calls[-1]
-            assert previous["send"]["role"]["attempt"] + "-review" == role["attempt"]
+            # A reviewer can use a workspace command before returning a decision.
+            # Link each turn to the writer's last reply on the reviewed attempt.
+            writer, previous = next(
+                (n, calls[n - 1])
+                for n in range(index, 0, -1)
+                if calls[n - 1]["send"]["role"].get("task") == role["task"]
+                and calls[n - 1]["send"]["role"].get("attempt", "") + "-review" == role["attempt"]
+            )
             draft = previous["reply"]["content"]
             assert draft and "\nANSWER:\n" + draft + "\n" in messages[0]["content"]
             assert draft in data["drafts"].values()
-            step["review_of"] = index
+            step["review_of"] = writer
         for work in report.rows(group, "workspace"):
             assert work["command"] == reply["content"] and work["role"] == role
         if reply.get("summary_command"):
@@ -181,8 +187,8 @@ def coverage(scores, terminal):
     return ordered
 
 
-def observations(root=ROOT):
-    proof = json.loads((PUBLIC / "proof.json").read_bytes())
+def observations(root=ROOT, *, plan=PLAN, public=PUBLIC):
+    proof = json.loads((public / "proof.json").read_bytes())
 
     def read(name):
         return checked(root / name, proof[name])
@@ -192,13 +198,19 @@ def observations(root=ROOT):
     assert stopped != (root / "series/finished.json").exists()
     terminal = read("series/stop.json" if stopped else "series/finished.json")
     scores = read("grades/results.json")
-    assert scores == json.loads((PUBLIC / "results.json").read_bytes())
+    assert scores == json.loads((public / "results.json").read_bytes())
     assert scores["complete"] == (not stopped) and scores["revision"] == frozen["revision"]
-    assert frozen["base"] == PLAN.base and frozen["plan"] == trial.digest(PLAN.plan.read_bytes())
-    assert frozen["patch"] == trial.digest((study.HERE / "guidance.patch").read_bytes())
-    assert frozen["packages"] == study.packages(root / "series/packages")
+    assert frozen["base"] == plan.base and frozen["plan"] == trial.digest(plan.plan.read_bytes())
+    if plan == study.ALLOCATION:
+        from .live import validate_closures
+
+        assert frozen["patch"] is None
+        validate_closures(root / "series", terminal)
+    else:
+        assert frozen["patch"] == trial.digest((study.HERE / "guidance.patch").read_bytes())
+    assert frozen["packages"] == study.packages(root / "series/packages", plan)
     assert frozen["assigned"] == [row["item"] for row in scores["rows"]]
-    assert tuple(item["order"] for item in frozen["assigned"]) == PLAN.orders
+    assert tuple(item["order"] for item in frozen["assigned"]) == plan.orders
     statuses = coverage(scores, terminal)
     results = {}
     for i, score in enumerate(scores["rows"]):

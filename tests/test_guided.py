@@ -1,5 +1,6 @@
 """The short walkthrough must stay reproducible from the public studies."""
 
+import json
 import unittest
 from copy import deepcopy
 
@@ -31,6 +32,12 @@ class Guided(unittest.TestCase):
                 self.assertEqual(guide["assessment"], study["scores"][key])
             self.assertEqual(len(guide["assessment"]["votes"]), 2)
             trace = row["trace"]
+            terminal = next(
+                json.loads(e["detail"])
+                for e in reversed(trace["run_events"])
+                if e["type"] == "run_status"
+            )
+            self.assertEqual(guide["error"], terminal.get("error"))
             self.assertEqual(guide["prompt"], trace["request"]["goal"])
             self.assertEqual(guide["questions"], trace["pending"])
             self.assertEqual(guide["files"], row["files"])

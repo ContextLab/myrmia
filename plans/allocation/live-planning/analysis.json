@@ -1,0 +1,297 @@
+{
+  "closed": {
+    "0-D": {
+      "malformed": true
+    },
+    "0-A": {
+      "preview": {
+        "sections": 5,
+        "merges": 1,
+        "levels": 1,
+        "minimum": 8
+      },
+      "planning": 1,
+      "limit": null,
+      "reached": false,
+      "refused": 0,
+      "visible_ranges": [],
+      "proposal": true,
+      "timing": "unknown",
+      "available_seconds": 596.5169007778168,
+      "mandatory": 8,
+      "spare": 7,
+      "optional_calls": [
+        8,
+        9,
+        12
+      ],
+      "unused_releases": 0,
+      "extra_time": [
+        {
+          "call": 5,
+          "extra": 2.215805833120612,
+          "floor": 8.863223332482448,
+          "elapsed": 5.4672207919938955
+        }
+      ],
+      "writer_holds": [
+        10
+      ],
+      "remaining": 4,
+      "review": "NO VERDICT",
+      "error": "PromptError"
+    },
+    "0-P": {
+      "preview": {
+        "sections": 5,
+        "merges": 1,
+        "levels": 1,
+        "minimum": 8
+      },
+      "planning": 1,
+      "limit": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "reached": false,
+      "refused": 0,
+      "visible_ranges": [],
+      "proposal": true,
+      "timing": "unknown",
+      "available_seconds": 597.2280647196167,
+      "mandatory": 8,
+      "spare": 7,
+      "optional_calls": [
+        8,
+        9
+      ],
+      "unused_releases": 0,
+      "extra_time": [],
+      "writer_holds": [
+        10
+      ],
+      "remaining": 5,
+      "review": "NO VERDICT",
+      "error": "PromptError"
+    },
+    "1-A": {
+      "preview": {
+        "sections": 5,
+        "merges": 1,
+        "levels": 1,
+        "minimum": 8
+      },
+      "planning": 2,
+      "limit": null,
+      "reached": false,
+      "refused": 0,
+      "visible_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "proposal": false,
+      "timing": "unknown",
+      "available_seconds": 595.8603961467743,
+      "mandatory": 8,
+      "spare": 6,
+      "optional_calls": [
+        6,
+        10,
+        12
+      ],
+      "unused_releases": 0,
+      "extra_time": [
+        {
+          "call": 8,
+          "extra": 1.892703659059407,
+          "floor": 7.570814636237628,
+          "elapsed": 4.942354082973907
+        }
+      ],
+      "writer_holds": [
+        11,
+        12
+      ],
+      "remaining": 3,
+      "review": "NO VERDICT",
+      "error": "PromptError"
+    },
+    "1-P": {
+      "preview": {
+        "sections": 5,
+        "merges": 1,
+        "levels": 1,
+        "minimum": 8
+      },
+      "planning": 2,
+      "limit": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "reached": false,
+      "refused": 0,
+      "visible_ranges": [
+        [
+          0,
+          3350
+        ]
+      ],
+      "proposal": false,
+      "timing": "unknown",
+      "available_seconds": 597.7863159170665,
+      "mandatory": 8,
+      "spare": 6,
+      "optional_calls": [
+        6,
+        8
+      ],
+      "unused_releases": 0,
+      "extra_time": [],
+      "writer_holds": [
+        11
+      ],
+      "remaining": 4,
+      "review": "NO VERDICT",
+      "error": "PromptError"
+    },
+    "1-D": {
+      "malformed": false
+    }
+  },
+  "usage": {
+    "input": 108456,
+    "generated": 6592,
+    "cached": 42694
+  },
+  "quarantine": {
+    "phase": "metadata",
+    "error": "ValueError",
+    "known": {
+      "input": 11588,
+      "generated": 463,
+      "cached": 1438
+    }
+  },
+  "votes": {
+    "1-D": [
+      {
+        "supported": false,
+        "missing_visual": false
+      },
+      {
+        "supported": false,
+        "missing_visual": false
+      }
+    ],
+    "0-A call 12": [
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      }
+    ],
+    "0-A call 11": [
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      }
+    ],
+    "1-A call 13": [
+      {
+        "decision": "reject",
+        "real_fix": true,
+        "spurious": true,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": true,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": true,
+        "spurious": true,
+        "covered": false
+      }
+    ],
+    "1-P call 12": [
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      }
+    ],
+    "0-P call 11": [
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      },
+      {
+        "decision": "neither",
+        "real_fix": false,
+        "spurious": false,
+        "covered": false
+      }
+    ]
+  }
+}

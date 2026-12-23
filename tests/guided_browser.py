@@ -29,10 +29,15 @@ def check(browser, width):
     assert loc("#example").input_value() == "r2A"
     loc("nav .primary").press("Enter")
     arrive("**#r2A/1")
+    assert loc(".snippet").text_content() in loc(".message").last.text_content()
     loc(".transcript summary").press("Space")
     loc("nav .primary").click()
     arrive("**#r2A/2")
     assert loc(".transcript[open]").count() == 1
+    page.go_back()
+    arrive("**#r2A/1")
+    page.go_forward()
+    arrive("**#r2A/2")
     page.go_back()
     arrive("**#r2A/1")
     if width < 861:
@@ -43,8 +48,29 @@ def check(browser, width):
     loc("nav button").first.click()
     arrive("**#r2A/2")
     count = downloads = 0
+    page.goto(url + "#theater/2")
+    arrive("**#theater/2")
+    page.reload()
+    arrive("**#theater/2")
+    loc(".transcript summary").press("Enter")
+    loc(".access[open]").wait_for()
+    loc(".transcript summary").press("Enter")
+    loc(".access:not([open])").wait_for()
+    assert "Confirmed writes" in loc(".result-line").inner_text()
+    if width >= 1000:
+        for selector in (".identity", ".snippet", ".reply-body", ".result-line"):
+            bounds = loc(selector).bounding_box()
+            assert bounds["y"] + bounds["height"] < loc("nav").bounding_box()["y"]
+    loc(".reply-toggle").click()
+    assert loc(".reply-body.expanded .arguments").count() == 2
+    assert 0 <= loc(".reply h2:focus").bounding_box()["y"] < 400
+    loc(".reply-toggle").click()
+    assert not loc(".reply-body.expanded").count()
     page.goto(url + "#writer-r1A/5")
     arrive("**#writer-r1A/5")
+    assert "Review feedback" in loc(".snippet").inner_text()
+    loc(".preview-link").press("Enter")
+    assert page.evaluate("getSelection().toString()") == loc(".snippet").text_content()
     assert "Reviser" in loc(".model").last.inner_text()
     assert "four times" in loc(".feedback").text_content()
     assert "with review feedback" in loc(".transcript").text_content()
@@ -97,6 +123,11 @@ def check(browser, width):
                 "Function tools",
                 "Text commands",
             ]
+            assert loc(".snippet").text_content() in loc(".message").last.text_content()
+            assert row["setting"] in loc(".route").first.text_content()
+            assert loc(".peek").count() == 1
+            if s.get("setting"):
+                assert s["setting"] in loc(".route").first.inner_text()
             if not loc(".transcript[open]").count():
                 loc(".transcript summary").click()
             p = s["send"]["payload"]
@@ -130,9 +161,11 @@ def check(browser, width):
             if key == "theater" and n == 3:
                 assert inputs.count("earlier write request") == 2
                 assert loc(".prior-write").all_text_contents() == list(row["files"].values())
+            if key == "r7B" and n == 3:
+                assert "Extra data" in loc(".snippet").text_content()
             if key == "r7B":
                 assert "never reached" not in loc("footer").inner_text()
-                assert "Repeat" not in loc("nav").inner_text()
+                assert "Repeat" not in loc("nav .primary").inner_text()
             if key == "e3A" and n == 3:
                 assert (
                     "Staff child · running · writer dispatched"
@@ -183,6 +216,7 @@ def check(browser, width):
             count += 1
         loc("nav .primary").click()
         arrive(f"**#{key}/{len(row['steps']) + 1}")
+        assert loc(".run-error").all_text_contents() == ([row["error"]] if row["error"] else [])
         assert loc(".file").all_text_contents() == list(row["files"].values())
         assert loc("a[download]").count() == len(row["files"])
         assert loc(".question").all_text_contents() == [q["question"] for q in row["questions"]]

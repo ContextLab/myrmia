@@ -11,7 +11,7 @@ from benchmarks.long_papers.followup import PAGE, observations, render
 from tests.browser_runtime import chromium
 
 
-def check(browser, width, records):
+def check(browser, width, records, *, live=False):
     page = browser.new_page(
         viewport={"width": width, "height": 820}, offline=True, accept_downloads=True
     )
@@ -22,7 +22,9 @@ def check(browser, width, records):
         "request", lambda r: None if r.url.startswith(("file:", "blob:")) else errors.append(r.url)
     )
     loc = page.locator
-    url = PAGE.as_uri()
+    from benchmarks.long_papers import live_reader
+
+    url = (live_reader.PAGE if live else PAGE).as_uri()
 
     def at(key, i):
         loc(f'article[data-position="{key}/{i}"]').wait_for()
@@ -30,24 +32,50 @@ def check(browser, width, records):
         assert loc("#step").input_value() == str(i) and loc("#example").input_value() == key
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (key, i, width)
 
-    page.goto(url + "#3-A/12")
-    at("3-A", 12)
-    loc("nav button").first.press("Enter")
-    at("3-A", 11)
-    page.go_back()
-    at("3-A", 12)
-    page.goto(url + "#3-B/7")
-    loc("button", has_text="Failed local check · call 6").click()
-    at("3-B", 6)
-    page.goto(url + "#5-B/8")
-    at("5-B", 8)
-    assert "No operation ran." in loc("article").inner_text()
+    if live:
+        page.goto(url + "#0-A/12")
+        at("0-A", 12)
+        loc("button", has_text="Go to writer · call 10").press("Enter")
+        at("0-A", 10)
+        page.go_back()
+        at("0-A", 12)
+        assert "NO VERDICT" in loc(".result-line").inner_text()
+        loc("nav button").first.click()
+        at("0-A", 11)
+        page.goto(url + "#0-P/8")
+        at("0-P", 8)
+        assert "No operation ran" in loc(".result-line").inner_text()
+        page.goto(url + "#0-D/1")
+        at("0-D", 1)
+        if width >= 1000:
+            for selector in (".identity", ".snippet", ".reply-body", ".result-line"):
+                bounds = loc(selector).bounding_box()
+                assert bounds["y"] + bounds["height"] < loc("nav").bounding_box()["y"]
+    else:
+        page.goto(url + "#3-A/12")
+        at("3-A", 12)
+        loc("nav button").first.press("Enter")
+        at("3-A", 11)
+        page.go_back()
+        at("3-A", 12)
+        page.goto(url + "#3-B/7")
+        loc("button", has_text="Failed local check · call 6").click()
+        at("3-B", 6)
+        page.goto(url + "#5-B/8")
+        at("5-B", 8)
+        assert "No operation ran." in loc("article").inner_text()
     page.goto(url + "#0-D/999")
     at("0-D", 0)
     calls = downloads = 0
     for key, row in records.items():
         page.goto(url + "#" + key + "/0")
         at(key, 0)
+        if row.get("status"):
+            assert row["status"] in loc("article").inner_text()
+            if row.get("stop"):
+                assert "5 calls started" in loc("article").inner_text()
+            assert not loc(".primary, .goal, .answer, .snippet").count()
+            continue
         direct = row["arm"] == "D"
         d = row["data"]
         source = row["source"]
@@ -94,7 +122,7 @@ def check(browser, width, records):
                 if send["role"]["kind"] == "verify":
                     assert (
                         loc(".draft").text_content()
-                        == rows(t["events"], "receive")[i - 1]["content"]
+                        == rows(t["events"], "receive")[s["review_of"] - 1]["content"]
                     )
                 effects = loc(".flow section").last
                 actual = effects.text_content()
@@ -123,6 +151,15 @@ def check(browser, width, records):
             assert loc(".message").all_text_contents() == [
                 m["content"] for m in payload["messages"]
             ]
+            if live:
+                assert loc(".snippet").text_content() in payload["messages"][-1]["content"]
+                assert "undefined" not in loc("article").inner_text()
+                assert loc(".result-line").inner_text()
+                assert (
+                    "Protected planning" in loc(".route").first.text_content()
+                    if row["arm"] == "P"
+                    else True
+                )
             assert loc(".answer").text_content() == reply["content"]
             assert loc(".arguments").all_text_contents() == [
                 tool["function"]["arguments"] for tool in reply.get("tools") or []
@@ -144,7 +181,7 @@ def check(browser, width, records):
             assert d["error"] in loc("article").inner_text()
             assert d["trace"]["run"]["error"] in loc("article .prompt").first.text_content()
     assert not errors, errors
-    assert (calls, downloads) == (166, 6)
+    assert (calls, downloads) == ((50, 2) if live else (166, 6))
     page.close()
     print(width, calls, "calls", downloads, "downloads")
 

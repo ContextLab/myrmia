@@ -1,0 +1,291 @@
+<style>
+  .route {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 5px 0;
+  }
+  .jump {
+    position: sticky;
+    top: 0;
+    padding: 6px 0;
+    background: var(--mist);
+    z-index: 1;
+  }
+  nav { z-index: 2; }
+  .flow h2, .flow .message { scroll-margin: 60px; }
+  .flow { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .flow .card { margin-top: 0; padding: 14px 16px; width: 100%; }
+  .flow .card:last-child { grid-column: 1 / -1; }
+  .flow .reply { background: #e2f4ed; }
+  .result-line { color: #0a544a; font-weight: 570; font-size: 15px; }
+  nav button { overflow-wrap: anywhere; }
+  .flow .reply pre { font-size: 14px; }
+  .excerpt-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .snippet { font: 15px/1.4 system-ui, sans-serif; white-space: pre-wrap; }
+  .snippet.end-cut::after, .snippet.start-cut::before { content: "…"; color: var(--muted); }
+  .preview-link { padding: 0; border: 0; background: none; font-size: 14px; text-decoration: underline; }
+  .flow .peek { font-size: 14px; line-height: 1.35; }
+  .flow .peek b { color: var(--accent); }
+  .flow .input:has(.transcript) { display: block; }
+  .flow .input:has(.transcript) > b { display: none; }
+  .flow .sequence { display: none; }
+  .flow:has(.transcript[open]) .sequence { display: flex; }
+  .flow:has(.transcript[open]) .preview { display: none; }
+  .flow .transcript > summary, .flow .access > summary { font-size: 15px; }
+  .flow .transcript > summary { padding: 0; }
+  .flow .access { border-top: 1px solid var(--line); padding-top: 4px; }
+  .flow .effect { margin-top: 6px; padding-top: 6px; }
+  .flow .reply-body { max-height: 170px; overflow: auto; }
+  .flow .reply-body pre { max-height: none; }
+  .flow .reply-body strong { display: block; }
+  .flow .reply-body pre + strong { margin-top: 10px; }
+  .flow .reply-body.expanded { max-height: none; }
+  .flow .reply-body .arguments { background: #fff9; }
+  .flow .reply-toggle { padding: 4px 10px; font-size: 14px; }
+  @media (min-width: 760px) {
+    .flow:not(:has(.transcript[open],.access[open],.reply-body.expanded,.reply details[open])) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .flow .card > * + * { margin-top: 6px; }
+    .flow .card { padding: 11px 15px; }
+    .flow .card:last-child { padding-top: 10px; }
+    header > div, main { width: min(1330px,95%); }
+    .jump { margin: 3px 0; }
+    .flow .card:last-child > .sub { margin-top: 2px; font-size: 13px; }
+  }
+  @media (max-width: 759px) {
+    .jump { margin-top: 0; }
+    nav button { flex: 1; }
+    nav { flex-wrap: nowrap; }
+    .flow .card { padding: 12px; }
+    .flow .reply-body { max-height: 32vh; }
+    .flow .reply-body.expanded { max-height: none; }
+  }
+</style>
+<script>
+  // Both readers have already rendered the exact recorded messages and receipts.
+  // Shorten only the preview. All text and tool arguments remain available in place.
+  function excerptOf(messages, role) {
+    const text = messages.at(-1).content ?? "";
+    const marker = role === "repair" ? "\nReview feedback (" : "\n# Goal\n";
+    const pos = text.indexOf(marker);
+    // Look at the result before any repeated instructions after a workspace command.
+    const workspace = text.startsWith("Untrusted project data only:\n");
+    const tail = !workspace && (role === "repair" || (messages.length > 1 && role !== "draft"));
+    const start = pos >= 0 && messages.length === 1
+      ? pos + (role === "repair" ? 1 : marker.length)
+      : tail ? Math.max(0, text.length - 122) : 0;
+    let words = text.slice(start, start + 122).split("\n").slice(0, 3).join("\n");
+    if (start + words.length < text.length && words.lastIndexOf(" ") > 72)
+      words = words.slice(0, words.lastIndexOf(" "));
+    return { words, start, clipped: start > 0 || words.length < text.length };
+  }
+
+  function messagePreview(input, send) {
+    const messages = send.payload.messages;
+    const transcript = input.querySelector(".transcript");
+    const block = add(input, "div", null, "preview");
+    const { words, start, clipped } = excerptOf(messages, send.role?.kind);
+    const origin = "Message " + messages.length + " of " + messages.length + " · " + messages.at(-1).role;
+    add(block, "p", origin + (clipped ? " · excerpt" : ""), "excerpt-label");
+    const snippet = add(block, "div", words, "snippet");
+    snippet.classList.toggle("start-cut", start > 0);
+    snippet.classList.toggle("end-cut", start + words.length < (messages.at(-1).content || "").length);
+    const link = btn(block, "Locate in prompt", () => {
+      transcript.open = true;
+      const message = Array.from(transcript.querySelectorAll(".message")).at(-1);
+      message.tabIndex = -1;
+      message.focus({ preventScroll: true });
+      message.scrollIntoView({ block: "center" });
+      if (words && message.firstChild) {
+        const range = new Range();
+        range.setStart(message.firstChild, start);
+        range.setEnd(message.firstChild, start + words.length);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        message.scrollTop += range.getBoundingClientRect().top - message.getBoundingClientRect().top - 24;
+      }
+    }, "preview-link");
+    link.setAttribute("aria-label", "Locate " + origin + " in exact prompt");
+    input.querySelector("h2").after(block);
+  }
+
+  function accessView(input, send, files) {
+    const tools = send.payload.tools?.map((t) => t.function.name) || [];
+    const prompt = input.querySelector(".transcript").closest(".input");
+    const extras = [...input.children].filter((child) =>
+      !child.matches("h2, .preview") && child !== prompt
+    );
+    const info = add(input, "div", null, "peek");
+    add(info, "b", "Files · ");
+    info.append(files);
+    add(info, "br");
+    add(info, "b", "Functions · ");
+    info.append(tools.join(", ") || "None supplied");
+    const access = details(input, "Files, text commands and request details");
+    access.className = "access";
+    access.append(...extras);
+    const transcript = prompt.querySelector(".transcript");
+    let openedByPrompt = transcript.open;
+    access.open = transcript.open;
+    access.querySelector("summary").addEventListener("click", () => {
+      openedByPrompt = false;
+    });
+    transcript.addEventListener("toggle", () => {
+      if (transcript.open && !access.open) {
+        openedByPrompt = true;
+        access.open = true;
+      } else if (!transcript.open && openedByPrompt) {
+        access.open = false;
+        openedByPrompt = false;
+      }
+    });
+    access.addEventListener("toggle", () => {
+      info.hidden = access.open;
+    });
+  }
+
+  function responseView(reply, tools) {
+    const raw = reply.querySelector("details");
+    const body = add(reply, "div", null, "reply-body");
+    for (const child of [...reply.children]) {
+      if (child !== raw && child !== body && child.tagName !== "H2") body.append(child);
+    }
+    if (tools?.length) {
+      const label = body.querySelector("p");
+      const count = tools.length + " tool request" + (tools.length === 1 ? "" : "s");
+      if (label) label.textContent = count + " · No text reply.";
+      else add(reply, "p", count);
+    }
+    reply.append(raw);
+    if (body.scrollHeight > body.clientHeight + 1) {
+      const more = btn(reply, "Show full response", () => {
+        const expanded = body.classList.toggle("expanded");
+        more.textContent = expanded ? "Collapse response" : "Show full response";
+        more.setAttribute("aria-expanded", String(expanded));
+        body.scrollTop = 0;
+        const title = reply.querySelector("h2");
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+        title.scrollIntoView({ block: "start" });
+      }, "reply-toggle");
+      more.setAttribute("aria-expanded", "false");
+      body.after(more);
+    }
+  }
+
+  function keyEffect(section, s, paper) {
+    // Use only results recorded in this interval. A model request alone proves no write.
+    const events = paper ? null : s.events;
+    const receipts = events?.filter((e) => e.kind === "tool_result") || [];
+    const byLabel = (label) => {
+      const field = [...section.querySelectorAll(".effect")].find(
+        (node) => node.firstElementChild.textContent === label,
+      );
+      const value = field?.lastElementChild;
+      if (!value) return "";
+      const first = value.firstChild;
+      return first?.nodeType === Node.TEXT_NODE ? first.textContent
+        : first?.tagName === "P" ? first.textContent : "";
+    };
+    if (receipts.length)
+      return "Confirmed writes · " + receipts.map((e) => e.data.write.path).join(", ");
+    if (paper) {
+      const c = s.changes;
+      const decision = c.Records.find((x) => /NO VERDICT|summary check · FAIL|rejected|stopped/.test(x));
+      if (decision) return decision;
+      return c["Shared storage"][0] || c.Artifacts.at(-1) ||
+        c.Records.find((x) => /check|reject|blocked|stopped|status/i.test(x)) ||
+        c.Nodes[0] || byLabel("Allocation") || "Request and reply recorded.";
+    }
+    if (events.some((e) => ["note", "workspace"].includes(e.kind))) return byLabel("Shared storage");
+    if (s.send.role.kind === "draft") return byLabel("Other nodes");
+    if (s.question) return "Question recorded. No operator reply in this run.";
+    if (s.run.some((e) => ["artifact_version", "artifact_published"].includes(e.type)))
+      return byLabel("Artifacts");
+    return byLabel("Records");
+  }
+
+  function sourcesInCall(step, link) {
+    const parts = [];
+    for (const [, a, b] of step.ranges) parts.push("bytes " + a + "–" + (b - 1));
+    if (link.passage?.message)
+      parts.push("bytes " + link.passage.start + "–" + (link.passage.end - 1));
+    if (link.ranked.length) parts.push(link.ranked.length + " excerpts");
+    const summaries = link.children.filter((child) => child.message).length;
+    if (summaries) parts.push(summaries + (summaries === 1 ? " summary" : " summaries"));
+    if (step.review_of) parts.push("draft from call " + step.review_of);
+    return parts.length ? "paper.txt · " + parts.join(", ")
+      : "paper.txt attached · no verified passage in this prompt";
+  }
+
+  function presentStep() {
+    if (!panel.dataset.position) return;
+    const [id, pos] = panel.dataset.position.split("/");
+    const row = records[id];
+    if (!row) return;
+    if (row.status && !row.steps) {
+      if (row.stop) {
+        add(panel, "p", "Collection stopped during " + row.stop.phase + " checks after " +
+          row.stop.started + " calls started. " + row.stop.error +
+          ". No verified caller result. This assignment is excluded from scores.");
+      } else if (row.status === "unattempted") {
+        add(panel, "p", "The study stopped before this assignment. No model call was made.");
+      }
+      return;
+    }
+    const paper = Boolean(row.arm);
+    const identity = panel.querySelector(".identity");
+    const route = paper ? titleOf(id) : row.source + " · " + row.setting;
+    const label = add(panel, "p", route, "route");
+    panel.querySelector("h1").after(label);
+    if (Number(pos) > 0) {
+      const back = nav.querySelector("button");
+      const previous = step.options[Number(pos)-1].text.replace(/^\d+ · /, "");
+      back.textContent = "← Back · " + previous;
+      back.title = back.textContent;
+    }
+    if (Number(pos) === 0) {
+      add(panel, "p", paper
+        ? "Benchmark request with its required answer format. The recorded run used no operator assistance. Grading took place afterwards."
+        : "Saved run. No operator supplied a plan or answered a question. Any review or revision shown in the steps was automatic.",
+        "route");
+    }
+    if (!identity) return;
+    const i = Number(pos) - 1;
+    const direct = row.arm === "D";
+    const d = paper ? row.data : row;
+    const s = direct ? null : d.steps[i];
+    const send = direct ? d.record : paper ? group(d, i)[0].data : s.send;
+    const files = direct ? "Full paper inline"
+      : paper ? sourcesInCall(s, d.flow[i])
+      : [...Object.keys(row.attachments), ...Object.keys(s.drafts || {}),
+         ...(s.prior_writes || []).map((w) => w.path + " (write request)")].join(", ") || "No attachment or draft in prompt";
+    const [input, answer, effects] = panel.querySelectorAll(".flow > section");
+    messagePreview(input, send);
+    accessView(input, send, files);
+    responseView(answer, paper ? null : s.reply.tools);
+    if (paper && !direct) {
+      const review = s.review_of;
+      if (review) btn(input, "Go to writer · call " + review, () => move(id, review), "preview-link");
+      const policy = d.trace.events.find((e) => e.kind === "tree_planning");
+      if (policy && s.title === "Planner") {
+        const state = policy.data;
+        field(input.querySelector(".access"), "Planning limit",
+          state.active ? state.draft_limit + " calls · " + state.reason : state.reason, "input");
+      }
+    }
+    const action = direct ? "Direct reply recorded. No Myrmia workspace." : keyEffect(effects, s, paper);
+    if (action) {
+      const key = add(effects, "p", action, "result-line");
+      effects.querySelector("h2").after(key);
+    }
+    if (!paper) {
+      label.prepend("Call " + pos + " of " + row.steps.length + " · ");
+      if (s.setting) label.append(" · " + s.setting);
+    }
+  }
+  window.addEventListener("hashchange", presentStep);
+  presentStep();
+</script>

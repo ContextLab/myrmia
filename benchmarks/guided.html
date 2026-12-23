@@ -1000,6 +1000,10 @@
           raw(intro, "Intake records", row.intake);
         } else if (n === last) {
           const out = box(panel, "Run " + row.status, "intro");
+          if (row.error) {
+            add(out, "strong", "Recorded run error");
+            literal(out, row.error, "prompt run-error");
+          }
           if (!Object.keys(row.files).length) add(out, "p", "No file was available to the user.");
           else files(add(out, "div", null, "cols"), row.files, true);
           for (const question of row.questions) pending(out, question);

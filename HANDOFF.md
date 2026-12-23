@@ -1,6 +1,6 @@
 # Myrmia research handoff
 
-Next is the [reviewed live allocation study](plans/allocation/paper-planning/live.md) on six new QASPER training papers. Only sizing and eligibility have been checked. Implement and rehearse the separate comparison before launching. Keep the earlier series unchanged. The decision requires a supported delivery after a justified rejection and a real correction on the same question the default missed.
+[Six of eighteen live allocation assignments closed](plans/allocation/live-planning/README.md). The service lost its loaded model during a metadata check. Neither protected planner reached its cap. All four closed Myrmia callers got errors after unusable reviews with calls left. Keep protection opt-in. Next, investigate why command-shaped drafts reach review and why reviewers fail to return decisions before spending more on a capacity comparison. Preserve the stopped series. Stage 1C and the formal benchmark program remain open.
 
 [Replaying twelve paper plans](plans/allocation/paper-planning/README.md) freed two calls at handoff on four of five exhausted histories. One planner lost access to two relevant method names in its messages. The paper stayed attached. The word “nodes” excluded the fifth history. Keep the setting opt-in and test actual repairs on fresh requests.
 

@@ -1,0 +1,584 @@
+{
+  "complete": false,
+  "revision": "30ab6f738860e5c9c9ab4841368430015d074cc8",
+  "rows": [
+    {
+      "item": {
+        "paper": "1709.05413",
+        "question": "d6e8b32048ff83c052e978ff3b8f1cb097377786",
+        "order": "DAP",
+        "bytes": 46581,
+        "prompt": "4e3e4497ca3809d702f7b9113fd8b9a133f687579a4873179f693056e7db83a7",
+        "rendered": "b0c683e4f5638a9cd41ffffc5593b0978f7e648e9ba4b44f249de0cf9b6d8693",
+        "direct": "dfbc83ee6a378aa447cafe261daa86ccef7d38d426f1f33b1288ece7919a7043",
+        "references": "c86cdaeeb88eac925d0dd48af7556ff3b7e5893794174593d50eca80666cda50"
+      },
+      "D": {
+        "calls": 1,
+        "input": 9518,
+        "generated": 131,
+        "seconds": 17.42132187500829,
+        "usd": 0,
+        "cached": 0,
+        "reasoning": null,
+        "returned": true,
+        "eligible": true,
+        "status": "observed",
+        "digest": "aa1aef72f1f8264fca0c392fa6de091c80cbf5bbfa91d589cc8ddd4a50db5171",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": true
+      },
+      "A": {
+        "calls": 12,
+        "input": 19217,
+        "generated": 1549,
+        "seconds": 46.02831679201336,
+        "usd": 0.0,
+        "cached": 2896,
+        "reasoning": null,
+        "returned": false,
+        "process": {
+          "roles": {
+            "draft": 1,
+            "Section reader": 5,
+            "Summary merge": 3,
+            "integrate": 1,
+            "verify": 2
+          },
+          "usage_by_role": {
+            "draft": {
+              "input": 544,
+              "generated": 107,
+              "service_s": 2.43835383298574
+            },
+            "Section reader": {
+              "input": 11527,
+              "generated": 662,
+              "service_s": 26.96879979100777
+            },
+            "Summary merge": {
+              "input": 3258,
+              "generated": 622,
+              "service_s": 10.140012832998764
+            },
+            "integrate": {
+              "input": 1287,
+              "generated": 9,
+              "service_s": 2.1177273329813033
+            },
+            "verify": {
+              "input": 2601,
+              "generated": 149,
+              "service_s": 4.007709874975262
+            }
+          },
+          "activity": {
+            "Summary merge": {
+              "repair_calls": 2,
+              "failed_checks": 1
+            },
+            "integrate": {
+              "failed_checks": 1
+            }
+          },
+          "document_retries": 1,
+          "commands": {
+            "verify": 1
+          },
+          "command_errors": {
+            "verify": 0
+          },
+          "nodes": 6,
+          "saved": 6,
+          "linked_sections": 5,
+          "linked_merges": 1,
+          "writer_inputs": 1,
+          "writer_excerpts": 13,
+          "writer": true,
+          "reviews": 2,
+          "bare": 1,
+          "revised_attempts": 0,
+          "followups": 1,
+          "complete": true,
+          "clean": false,
+          "left": 4,
+          "held": 0,
+          "windows": [
+            262144
+          ],
+          "service_s": 45.67260366494884,
+          "status": "linked",
+          "run": "failed"
+        },
+        "eligible": false,
+        "status": "observed",
+        "digest": "d3cd26de433087f38c46c4fcb8e048e0031198e7ffee0a70f94e46bf10e34363",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "P": {
+        "calls": 11,
+        "input": 18037,
+        "generated": 1529,
+        "seconds": 29.625051874987548,
+        "usd": 0.0,
+        "cached": 13192,
+        "reasoning": null,
+        "returned": false,
+        "process": {
+          "roles": {
+            "draft": 1,
+            "Section reader": 5,
+            "Summary merge": 3,
+            "integrate": 1,
+            "verify": 1
+          },
+          "usage_by_role": {
+            "draft": {
+              "input": 544,
+              "generated": 107,
+              "service_s": 1.7275731670088135
+            },
+            "Section reader": {
+              "input": 11527,
+              "generated": 711,
+              "service_s": 12.182349790033186
+            },
+            "Summary merge": {
+              "input": 3278,
+              "generated": 541,
+              "service_s": 9.701990042027319
+            },
+            "integrate": {
+              "input": 1353,
+              "generated": 5,
+              "service_s": 1.9844935839937534
+            },
+            "verify": {
+              "input": 1335,
+              "generated": 165,
+              "service_s": 3.687233499978902
+            }
+          },
+          "activity": {
+            "Summary merge": {
+              "repair_calls": 2,
+              "failed_checks": 1
+            },
+            "integrate": {
+              "failed_checks": 1
+            }
+          },
+          "document_retries": 1,
+          "commands": {},
+          "command_errors": {},
+          "nodes": 6,
+          "saved": 6,
+          "linked_sections": 5,
+          "linked_merges": 1,
+          "writer_inputs": 1,
+          "writer_excerpts": 13,
+          "writer": true,
+          "reviews": 1,
+          "bare": 1,
+          "revised_attempts": 0,
+          "followups": 1,
+          "complete": true,
+          "clean": false,
+          "left": 5,
+          "held": 0,
+          "windows": [
+            262144
+          ],
+          "service_s": 29.283640083041973,
+          "status": "linked",
+          "run": "failed"
+        },
+        "eligible": false,
+        "status": "observed",
+        "digest": "fe780f6ede005203cfa0023621789ea247f8d7a73493c588ec39e641a506328e",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1911.12579",
+        "question": "5b6aec1b88c9832075cd343f59158078a91f3597",
+        "order": "APD",
+        "bytes": 51960,
+        "prompt": "34138d743d77b8a9a3c607c541d52677cd307444886cc188976cdab499392bd3",
+        "rendered": "d213999ff9b336d082fc8174b2ba185e70ad647d278fc6c691462105e7a13746",
+        "direct": "a527d9ae03e2fca58cc3c0e5854cd7d85641bf0acd41a598f8cad2f57fa0693d",
+        "references": "a052490be6229881c1ad6fdee0d8d820f3a1ad3ccac8c93175cb52f21138924e"
+      },
+      "A": {
+        "calls": 13,
+        "input": 24923,
+        "generated": 1747,
+        "seconds": 54.80920800002059,
+        "usd": 0.0,
+        "cached": 4875,
+        "reasoning": null,
+        "returned": false,
+        "process": {
+          "roles": {
+            "draft": 2,
+            "Section reader": 6,
+            "Summary merge": 2,
+            "integrate": 2,
+            "verify": 1
+          },
+          "usage_by_role": {
+            "draft": {
+              "input": 2574,
+              "generated": 74,
+              "service_s": 3.0721738330321386
+            },
+            "Section reader": {
+              "input": 16120,
+              "generated": 623,
+              "service_s": 29.046950291958638
+            },
+            "Summary merge": {
+              "input": 1955,
+              "generated": 555,
+              "service_s": 9.269278584019048
+            },
+            "integrate": {
+              "input": 2706,
+              "generated": 277,
+              "service_s": 7.16100929203094
+            },
+            "verify": {
+              "input": 1568,
+              "generated": 218,
+              "service_s": 5.919452041998738
+            }
+          },
+          "activity": {
+            "Summary merge": {
+              "repair_calls": 1,
+              "failed_checks": 1
+            },
+            "integrate": {
+              "lookup_requests": 1,
+              "failed_checks": 1
+            }
+          },
+          "document_retries": 1,
+          "commands": {
+            "draft": 1
+          },
+          "command_errors": {
+            "draft": 0
+          },
+          "nodes": 6,
+          "saved": 6,
+          "linked_sections": 5,
+          "linked_merges": 1,
+          "writer_inputs": 1,
+          "writer_excerpts": 18,
+          "writer": true,
+          "reviews": 1,
+          "bare": 1,
+          "revised_attempts": 0,
+          "followups": 1,
+          "complete": true,
+          "clean": false,
+          "left": 3,
+          "held": 0,
+          "windows": [
+            262144
+          ],
+          "service_s": 54.4688640430395,
+          "status": "linked",
+          "run": "failed"
+        },
+        "eligible": false,
+        "status": "observed",
+        "digest": "f1f6520ff02de1f4eb3db176d45f06821df000a064ac35a7dea3d078ec7b4bfc",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "P": {
+        "calls": 12,
+        "input": 25609,
+        "generated": 1299,
+        "seconds": 26.973630166001385,
+        "usd": 0.0,
+        "cached": 21715,
+        "reasoning": null,
+        "returned": false,
+        "process": {
+          "roles": {
+            "draft": 2,
+            "Section reader": 7,
+            "Summary merge": 1,
+            "integrate": 1,
+            "verify": 1
+          },
+          "usage_by_role": {
+            "draft": {
+              "input": 2574,
+              "generated": 74,
+              "service_s": 1.159263750014361
+            },
+            "Section reader": {
+              "input": 18975,
+              "generated": 896,
+              "service_s": 13.951059626007918
+            },
+            "Summary merge": {
+              "input": 1240,
+              "generated": 319,
+              "service_s": 6.742923000012524
+            },
+            "integrate": {
+              "input": 1419,
+              "generated": 5,
+              "service_s": 2.363203209009953
+            },
+            "verify": {
+              "input": 1401,
+              "generated": 5,
+              "service_s": 2.4098419589863624
+            }
+          },
+          "activity": {
+            "integrate": {
+              "failed_checks": 1
+            }
+          },
+          "document_retries": 0,
+          "commands": {
+            "draft": 1
+          },
+          "command_errors": {
+            "draft": 0
+          },
+          "nodes": 6,
+          "saved": 6,
+          "linked_sections": 5,
+          "linked_merges": 1,
+          "writer_inputs": 1,
+          "writer_excerpts": 18,
+          "writer": true,
+          "reviews": 1,
+          "bare": 2,
+          "revised_attempts": 0,
+          "followups": 2,
+          "complete": true,
+          "clean": false,
+          "left": 4,
+          "held": 0,
+          "windows": [
+            262144
+          ],
+          "service_s": 26.62629154403112,
+          "status": "linked",
+          "run": "failed"
+        },
+        "eligible": false,
+        "status": "observed",
+        "digest": "5851b30370401c42bd0128919161434859f97017c8c86e8809c928061fba258c",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "D": {
+        "calls": 1,
+        "input": 11152,
+        "generated": 337,
+        "seconds": 30.472461958997883,
+        "usd": 0,
+        "cached": 16,
+        "reasoning": null,
+        "returned": true,
+        "eligible": true,
+        "status": "observed",
+        "digest": "398ed90e579b8b796c42b5694915931b96d101f1a75e6c9cb860e3f4d75ff1c9",
+        "text": {
+          "answer": 0.15384615384615385,
+          "evidence": 0.3636363636363636,
+          "missing": 0
+        },
+        "full": {
+          "answer": 0.15384615384615385,
+          "evidence": 0.3636363636363636,
+          "missing": 0
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1609.01962",
+        "question": "fe6bb55b28f14ed8ac82c122681905397e31279d",
+        "order": "PDA",
+        "bytes": 50206,
+        "prompt": "e6c872c2d3d6d5f65386fcb8a2d46cbd6c75b2fb9d71eda4480f6699e965cce6",
+        "rendered": "a2e31b3652c5d02b47b3f2719363e052221202d235e5c62f62f738a964306684",
+        "direct": "cf5fbe01f58f6040db29f64176f0f692630661e29d17bf3cfd0fb561ef7c3d8a",
+        "references": "69445e302d5527ea05e574a3c8fefb8fb89ee7d0b4e186bc7e47e03c80451b6a"
+      },
+      "P": {
+        "status": "quarantined"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1912.01252",
+        "question": "a939a53cabb4893b2fd82996f3dbe8688fdb7bbb",
+        "order": "DPA",
+        "bytes": 52595,
+        "prompt": "3ee6e3ebcdf8d75fd0098b8159a237a7ba10f477b74e65aed9df92a83f065699",
+        "rendered": "ec8a377e736e4fa0f1cb930a00eb708b87ed66a1f45d34f6abea8f6c8c9a94d0",
+        "direct": "70c401d5ee4a3a3a2c9476ad5830d2ce7ee55ddbd232e12dcff3fdf278f07f7f",
+        "references": "aa178694b45fcb7583d20c50e6fa89fca3dc0fdc826063b017af7cacc49d3532"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "P": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1807.09000",
+        "question": "65ba7304838eb960e3b3de7c8a367d2c2cd64c54",
+        "order": "PAD",
+        "bytes": 53244,
+        "prompt": "758ae2bdc94f4bd7d6c99b4826e49fcae034632d2893f9e3070030c6c33c8066",
+        "rendered": "c37b61b53f2aa42dc5afbd46febd9fcb0cd1c7a48a5080d0a51a4f4835742a64",
+        "direct": "87276c8d864c57230df0a51b788401b558e611c8be5e36ac172dae144a6530bf",
+        "references": "25779da62d670f437e121d82594ec15156884df87ab4e5135a133561d651deed"
+      },
+      "P": {
+        "status": "unattempted"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      }
+    },
+    {
+      "item": {
+        "paper": "1909.00183",
+        "question": "ee9b95d773e060dced08705db8d79a0a6ef353da",
+        "order": "ADP",
+        "bytes": 68135,
+        "prompt": "504e6731d13209c1b4f3ec2c236c98ba5335c3f54fa5994258384eb8e76071b8",
+        "rendered": "6be61ef75fd60202cb2310afec07d5238ec2b11a21013cd65c30acdd0abacd24",
+        "direct": "61aa552e98d4aa766d0e8aeababc959ab3160b86b7f0797314afb3ae8ea77e3e",
+        "references": "5f6807d919222c0f7651a9a1038c013c3925ddb1e4cf7ea355976937286b326c"
+      },
+      "A": {
+        "status": "unattempted"
+      },
+      "D": {
+        "status": "unattempted"
+      },
+      "P": {
+        "status": "unattempted"
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "assigned_count": 6,
+      "closed": 2,
+      "quarantined": 0,
+      "stopped_before_dispatch": 0,
+      "unattempted": 4
+    },
+    "P": {
+      "assigned_count": 6,
+      "closed": 2,
+      "quarantined": 1,
+      "stopped_before_dispatch": 0,
+      "unattempted": 3
+    },
+    "D": {
+      "assigned_count": 6,
+      "closed": 2,
+      "quarantined": 0,
+      "stopped_before_dispatch": 0,
+      "unattempted": 4
+    }
+  }
+}

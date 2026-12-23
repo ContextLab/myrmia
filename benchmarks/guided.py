@@ -255,6 +255,13 @@ def example(key, data, *, writer=False):
         if writer:
             writer_details(key, data, step)
         steps.append(step)
+    terminal = next(
+        json.loads(e["detail"]) for e in reversed(trace["run_events"]) if e["type"] == "run_status"
+    )
+    require(terminal["status"] == row["first"]["status"], "terminal status mismatch")
+    require(
+        bool(terminal.get("error")) == (terminal["status"] == "failed"), "terminal error mismatch"
+    )
     questions = [s["question"] for s in steps if "question" in s]
     require(questions == trace["pending"], "pending question mismatch")
     require(
@@ -273,7 +280,8 @@ def example(key, data, *, writer=False):
         "intake": events[: indices[0]],
         "steps": steps,
         "files": row["files"],
-        "status": row["first"]["status"],
+        "status": terminal["status"],
+        "error": terminal.get("error"),
     }
 
 
@@ -291,9 +299,15 @@ def build():
     return guide
 
 
+def present(page):
+    """Add the turn inspector only to readers that opt in."""
+    before, after = page.rsplit("</body>", 1)
+    return before + (HERE / "turns.html").read_text() + "</body>" + after
+
+
 def render():
     raw = json.dumps(build(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return (HERE / "guided.html").read_text().replace("@@RECORDS@@", raw)
+    return present((HERE / "guided.html").read_text().replace("@@RECORDS@@", raw))
 
 
 if __name__ == "__main__":
