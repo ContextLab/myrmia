@@ -49,3 +49,23 @@ python -m tests.isolated_trial_browser scripted
 Both browser widths showed the ten scripted calls and downloaded the exact delivered bytes. The first review led to stricter checks on cancellations, token counts, passage references and caller errors. The recorder also keeps a failure in a new attempt separate from existing evidence. The second review passed.
 
 On the collection machine, `python -m benchmarks.long_papers.isolated_trial run` reserves a fresh private directory under `.benchmarks/isolated-worker/attempt`. This command starts an actual service and may submit the question once. Keep that directory intact even after an interruption. For a completed capture, use `python -m tests.isolated_trial_browser` to check the saved observation and rebuild the walkthrough offline. Open `walkthrough.html` in the attempt directory. Each **Next** button advances from inputs to reply to changes and then the next call.
+
+## What the caller got
+
+**PromptError.** No answer reached the caller. [Counts and recording digests](smoke-results.json) cover the single live attempt on commit `deb20c9`. The private walkthrough opens at `.benchmarks/isolated-worker/attempt/walkthrough.html#0-A/0/start`. Use **Next** or jump to the fourth call.
+
+> How many large-print books did the Birch Street branch receive on October 14? Cite the report ID.
+
+| Call | What the model did | What Myrmia recorded |
+| --- | --- | --- |
+| 1 | Proposed finding the count and ID without subtasks. | Scheduled six section readers, a merge, writing and verification. |
+| 2 | Said the first section lacked October 14. | Saved this as a summary. The check confirms storage, not the quality of the summary. |
+| 3 | Reported no October 14 entries and described 12 named branches as 10. | Saved a second summary. |
+| 4 | Saw R163 in the third section. Mixed a request for notes with a summary that included the ID but omitted the count. | Rejected the extra text after the command. Sent the error and asked the reader to finish without another request. |
+| 5 | Returned a note request containing the correct pair, R163 and 37. | No note write or third summary was recorded. The attempt failed and downstream tasks were blocked. |
+
+The message “No spare project calls” is misleading here. The ceiling was 16 calls, with five dispatched and eleven uncommitted at the end. Some of those calls would have been needed for other tasks. The [ordinary section reader](../../../myrmia/submission.py) had one follow-up. The rejected command used that opportunity and the [adapter](../../../myrmia/workers/openai_compat.py) declined the next command. The shared pool was off. The instructions to preserve commands and the menu of available commands merit testing alongside allocation. This observation cannot tell us whether a different prompt or enabling the pool would have fixed delivery. The writer and reviewer never ran, so there was no test of paragraph labels at either role.
+
+The service preloaded in 12.715 seconds. The request took 30.373 seconds, including five Qwen calls and eleven metadata queries. Reported usage was 14,273 input tokens (3,563 cached) and 725 generated tokens. Reasoning tokens were unreported. The local provider charge was zero. Each observed payload and reply matched the reopened record, with no unsettled reservations. The private listener and process group closed. Chromium followed all five calls at 390 and 1280 pixels and confirmed the error without a download.
+
+This is evidence for routing and accounting on one synthetic example. It is a delivery failure. It provides no published benchmark score, reliability estimate or basis to change defaults.

@@ -1,0 +1,35 @@
+{
+  "commit": "deb20c96fe671d0abde29029c51914b42961a5ca",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "context": 262144,
+  "shared_pool": false,
+  "paragraph_labels": true,
+  "preload_seconds": 12.715,
+  "calls": 5,
+  "roles": {
+    "draft": 1,
+    "solve": 4
+  },
+  "labels": 0,
+  "labels_omitted": {},
+  "metadata": 11,
+  "input": 14273,
+  "generated": 725,
+  "seconds": 30.373,
+  "remaining": 11,
+  "status": "failed",
+  "caller_error": "PromptError",
+  "delivered": 0,
+  "sha256": {
+    "after.json": "342390a5864ae2a568509ca9fd66415c07b5cb4e96fee629c8639faeba7cfd84",
+    "before.json": "f671d696339c9afa0a800d223602d5f50a4b2b2fd61bdae4f1fa0fb39d3ec59e",
+    "capture.json": "964ce9c9a63ac67423f69481b1aec8fdf000b1d6fcf81b06209b4b104472bf08",
+    "clones.json": "e18edd1516a0ea387954656d98f45e42775db71f145397dc2976cebb31046e36",
+    "closed.json": "995b859531438e449c3901e8ef45dcbd8a9e476ec73d1f0fded746f738b6b99b",
+    "cold.json": "89489dd101a77f57ea1233fe55f22df0cc9d6d4bbaed58fc1b619b42d8a99d29",
+    "input.json": "47cb6f97c9bc2b3ecc0e11072ba7dce176f0914ef6165914b50f8bf5d7c2a479",
+    "preload.json": "265cd81382de36afbef128248b7e88e0c0fd159ac032c367a67ff7e2f1f419cb",
+    "summary.json": "40276f01f63145bdfdade26b2b2aa7312c1ba497ba8e2979b8e9c94803556c2f",
+    "wire.json": "2213cc43b81a3c4a15c00c76b11bc7905aab06eb0e8e07a8a9b15d10526f1f00"
+  }
+}
