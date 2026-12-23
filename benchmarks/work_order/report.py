@@ -15,10 +15,23 @@ STAMP = "67c0213558c0095ce21ff5f70b32012ca355bb65979c82dfe7ae3609bae0d9b1"
 REVISION = "fa127825cce91ef4e17adb3f2d66701b270d7760"
 
 
-def render(data):
+def render(
+    data,
+    *,
+    script=HERE / "view.js",
+    title="Inside a work order · Myrmia",
+    subtitle="Offline replay · First planner calls only",
+    footer="""Local Qwen4 35B · A uses the ordinary planner messages. B adds a request for paths and supporting text. The calls are independent. Neither response was sent to a worker. The saved JSON contains the study record for all requests.""",
+):
+    code = (HERE / "widgets.js").read_text() + script.read_text()
     template = (HERE / "view.html").read_text()
+    template = (
+        template.replace("@@TITLE@@", title)
+        .replace("@@SUBTITLE@@", subtitle)
+        .replace("@@FOOTER@@", footer)
+    )
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return template.replace("@@CODE@@", (HERE / "view.js").read_text()).replace("@@DATA@@", body)
+    return template.replace("@@CODE@@", code).replace("@@DATA@@", body)
 
 
 def record():

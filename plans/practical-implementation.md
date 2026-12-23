@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Single planner action](allocation/planner-action/results.md) produced exact lists on 4/4 requests with a schema and 2/4 without one. After independent plan review the combined scores were 3/4 and 1/4. Both conditions passed six directed command probes. [Walk through the deadline question](allocation/planner-action/walkthrough.html#c4/0) to see how a generated check changed what the user asked. No protocol qualified. Keep defaults unchanged.
+
 [First planner comparison](allocation/work-order/results.md) scored 15/24 at intake, 19/24 from ordinary plan text and 21/24 with an explicit filename field. Neither passed. [Step through 48 Qwen calls](allocation/work-order/walkthrough.html#a03/0) with the user request, file contents, command access, exact replies and recorded effects. The study stopped at planning. Keep these cases closed and defaults unchanged.
 
 [Single-file integration](allocation/single-integration.md) adds the opt-in medium-files worker setting. The 2,580 offline tests passed across the main and optional runs. Defaults are unchanged. The [fresh delivery comparison](allocation/single-return/results.md) recovered the missing-input stops but delivered none of the requested files. Stage 1C remains open.

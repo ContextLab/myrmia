@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Single planner action](planner-action/results.md) produced exact lists on 4/4 requests with a schema and 2/4 without one. After independent plan review the combined scores were 3/4 and 1/4. Both conditions passed six directed command probes. [Walk through the deadline question](planner-action/walkthrough.html#c4/0) to see how a generated check changed what the user asked. No protocol qualified. Keep defaults unchanged.
+
 [First planner comparison](work-order/results.md) scored 15/24 at intake, 19/24 from ordinary plan text and 21/24 with an explicit filename field. Neither passed. [Step through 48 Qwen calls](work-order/walkthrough.html#a03/0) with the user request, file contents, command access, exact replies and recorded effects. The study stopped at planning. Keep these cases closed and defaults unchanged.
 
 [Filename transfer](file-wording/results.md) failed. Both parsers got 12/26 on new wording and missed all 13 requested paths. The runtime remains unchanged. Keep the 26 cases closed for scoring. Separate which names are visible from which ones the user asks to create.

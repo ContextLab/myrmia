@@ -5,7 +5,8 @@ include examples/oz/oz.zip examples/oz/README.md
 recursive-include benchmarks *.py *.html
 include benchmarks/recheck_report.js benchmarks/single_effort_report.js
 include benchmarks/single_return/replay.js
-include benchmarks/work_order/view.js
+include benchmarks/work_order/view.js benchmarks/work_order/widgets.js
+include benchmarks/planner_action/view.js
 include plans/task-graph/README.md plans/task-graph/IMPLEMENTATION.md
 include plans/task-graph/EXPERIMENTS.md plans/task-graph/Composition.lean
 include plans/task-graph/ISOLATION.md

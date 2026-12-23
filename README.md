@@ -31,6 +31,7 @@ To inspect a recorded request, open **Runs → Inspect submissions and drafts �
 * [Trace a lunch recommendation](plans/allocation/single-return/walkthrough.html#A2/0) by choosing **Lunch recommendation → Maintainer · default**. Follow the exact prompt, rejected write, feedback and downloaded file. [See how the 12 attempts scored](plans/allocation/single-return/results.md).
 * [Follow two child nodes](plans/allocation/paired-return/walkthrough.html#FO4/0) by choosing **Volunteer notes → Ordinary · Fresh**. Compare their messages and shared notes.
 * [Compare the two seed swap plans](plans/allocation/work-order/walkthrough.html#a03/0) in a planning-only experiment. Inspect the full prompts and files, what Qwen wrote and what the parser recognized. [Read the results](plans/allocation/work-order/results.md).
+* [Follow a scheduling question](plans/allocation/planner-action/walkthrough.html#c4/0) through two planner calls and see how the generated check changed the question. [Read the protocol results](plans/allocation/planner-action/results.md).
 
 ## Try the board
 
