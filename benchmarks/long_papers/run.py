@@ -1,0 +1,159 @@
+"""One series, one worker, one fresh profile and process per assignment."""
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from benchmarks import intent
+from benchmarks import queued_trial as trial
+from benchmarks.single_return import gate
+
+from . import study
+
+
+def env(folder, packages, arm):
+    home = folder / "home"
+    home.mkdir()
+    package = packages / ("B" if arm == "B" else "A")
+    return {
+        "HOME": str(home),
+        "PATH": os.environ["PATH"],
+        "PYTHONPATH": os.pathsep.join([str(package), str(study.ROOT)]),
+        "MYRMIA_OPENJEV": "off",
+        "PAPER_ARM": arm,
+        "MYRMIA_STATE": str(home / "state"),
+        "PYTHONNOUSERSITE": "1",
+    }
+
+
+def invoke(folder, packages, arm, *args):
+    subprocess.run(
+        [sys.executable, "-B", "-P", *args], cwd=folder, check=True, env=env(folder, packages, arm)
+    )
+
+
+def rehearse():
+    with TemporaryDirectory() as d:
+        root = Path(d)
+        packages = root / "copies"
+        frozen = study.build(packages)
+        prompts = []
+        for arm in "ABD":
+            folder = root / arm
+            folder.mkdir()
+            invoke(folder, packages, arm, "-m", "tests.test_long_papers")
+            if arm != "D":
+                data = json.loads((folder / "capture.json").read_bytes())
+                # The writer and checker see filenames scoped to the synthetic run.
+                for event in data["trace"]["events"]:
+                    if event["kind"] == "send":
+                        for message in event["data"]["payload"]["messages"]:
+                            message["content"] = message["content"].replace(
+                                "child-" + data["trace"]["run_id"] + "__", "child-RUN__"
+                            )
+                prompts.append(
+                    [e["data"]["payload"] for e in data["trace"]["events"] if e["kind"] == "send"]
+                )
+        changes = 0
+        for a, b in zip(*prompts, strict=True):
+            if a == b:
+                continue
+            x, y = [p.pop("messages") for p in (a, b)]
+            assert a == b and len(x) == len(y) == 1
+            prefix, marker, _ = x[0]["content"].partition("\n\nReply only MYRMIA ")
+            assert marker and y[0]["content"].startswith(prefix + "\n\nFiles and notes")
+            assert all(
+                word in y[0]["content"][len(prefix) :]
+                for word in ("normal reply", "list", "read", "notes", "note", "MYRMIA", "LOOKUP")
+            )
+            changes += 1
+        assert changes == 6 and frozen == study.packages(packages)
+        print(
+            "Matched 5 readers, 1 merge, unchanged planning, writing, review and generation limits"
+        )
+
+
+def resources(folder, name, *, cold=False):
+    info = gate.resources(folder)
+    trial.save(folder / (name + ".json"), info)
+    gate.validate(info, before=True)
+    if not cold:
+        trial.loaded(info)
+    return info
+
+
+def begin(folder):
+    folder.mkdir(mode=0o700)
+    trial.save(folder / "start.json", {"utc": time.time()})
+
+
+def series():
+    folder = study.SERIES
+    frozen = study.manifest()
+    intent.clean(frozen["revision"])
+    subprocess.run([sys.executable, "-m", "benchmarks.long_papers.control"], check=True)
+    begin(folder)
+    packages = folder / "packages"
+    frozen["packages"] = study.build(packages)
+    trial.save(folder / "freeze.json", frozen)
+    info = resources(folder, "initial", cold=True)
+    if not info["active"]:
+        trial.save(folder / "load.json", {"utc": time.time()})
+        trial.local("generate", {"model": trial.MODEL, "stream": False})
+    resources(folder, "loaded")
+    digests = {}
+    for i, (item, packet) in enumerate(study.tasks()):
+        assert frozen["assigned"][i] == item
+        for arm in item["order"]:
+            name = f"{i}-{arm}"
+            case = folder / name
+            begin(case)
+            print("Starting", name, flush=True)
+            try:
+                intent.clean(frozen["revision"])
+                assert study.packages(packages) == frozen["packages"]
+                trial.save(case / "input.json", {"prompt": packet.prompt, "text": packet.text})
+                resources(case, "before")
+                start = time.monotonic()
+                invoke(case, packages, arm, "-m", "benchmarks.long_papers.observe", str(i))
+                elapsed = time.monotonic() - start
+                resources(case, "after")
+                intent.clean(frozen["revision"])
+                assert study.packages(packages) == frozen["packages"]
+                capture = case / "capture.json"
+                raw = capture.read_bytes()
+                digest = trial.digest(raw)
+                trial.save(case / "closed.json", {"seconds": elapsed, "digest": digest})
+                digests[name] = digest
+                print(
+                    "Closed",
+                    name,
+                    json.loads(raw)["calls"],
+                    "calls",
+                    round(elapsed, 2),
+                    "s",
+                    flush=True,
+                )
+            except BaseException as exc:
+                trial.save(
+                    folder / "stop.json",
+                    {"case": name, "error": type(exc).__name__, "captures": digests},
+                )
+                raise
+    trial.save(folder / "finished.json", {"captures": digests, "utc": time.time()})
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable verification")
+    os.umask(0o077)
+    if sys.argv[1:] == ["rehearse"]:
+        rehearse()
+    elif sys.argv[1:] == ["series"]:
+        series()
+    else:
+        raise SystemExit("Choose rehearse or series")

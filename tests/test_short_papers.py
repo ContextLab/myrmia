@@ -44,9 +44,17 @@ class Ordinary(unittest.TestCase):
         ):
             out = obs.ordinary(obs.SMOKE)
         self.assertEqual(out["calls"], send.call_count)
-        self.assertEqual(out["returned"], answer)
-        self.assertEqual(out["delivered"], [answer])
-        self.assertEqual(out["generated"], 69)
+        if flag == "refusal" and index == 1:
+            self.assertEqual(out["error"], "PromptError")
+            self.assertIn("provider refused", out["trace"]["run"]["error"])
+            self.assertIsNone(out["returned"])
+            self.assertEqual(out["delivered"], [])
+            self.assertEqual(out["calls"], 2)
+            self.assertEqual(out["generated"], 46)
+        else:
+            self.assertEqual(out["returned"], answer)
+            self.assertEqual(out["delivered"], [answer])
+            self.assertEqual(out["generated"], 69)
         self.assertIsNone(out["reasoning"])
 
         return out

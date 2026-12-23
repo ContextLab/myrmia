@@ -1,0 +1,161 @@
+"""Offline evaluation and blind reading packets. Never expose labels during generation."""
+
+import json
+import random
+from itertools import combinations
+from statistics import mean
+
+from benchmarks import intent, short_grade, short_observe
+from benchmarks import queued_trial as trial
+from benchmarks import short_papers as short
+
+from . import observe, process, study
+
+
+def metrics(rows):
+    def means(group):
+        return (
+            {
+                key: mean(short.metrics(row)[key] for row in group)
+                for key in ("answer", "text_evidence", "full_evidence")
+            }
+            if group
+            else None
+        )
+
+    summary = {}
+    for arm in "ABD":
+        group = [r[arm] for r in rows]
+        attempted = [r for r in group if r.get("calls")]
+        summary[arm] = {
+            "assigned": means(group),
+            "attempted": means(attempted),
+            "closed": sum("calls" in row for row in group),
+            "attempted_with_receipts": len(attempted),
+            "quarantined": sum(row["status"] == "quarantined" for row in group),
+            "coverage": {
+                key: sum(row.get(key) is not None for row in attempted)
+                for key in ("cached", "reasoning")
+            },
+            "gradeable": sum(not r["full"]["missing"] for r in group),
+            "returns": sum(r.get("returned", False) for r in group),
+            "closed_totals": {
+                k: sum(r.get(k, 0) for r in group)
+                for k in ("calls", "input", "generated", "usd", "seconds")
+            },
+        }
+        if arm != "D":
+            summary[arm]["clean"] = sum(r.get("process", {}).get("clean", False) for r in group)
+    for a, b in combinations("ABD", 2):
+        pairs = [(short.metrics(r[a]), short.metrics(r[b])) for r in rows]
+        delta = {k: short.paired([x[k] - y[k] for x, y in pairs]) for k in pairs[0][0]}
+        if b != "D":
+            delta["clean"] = short.paired(
+                [
+                    r[a].get("process", {}).get("clean", False)
+                    - r[b].get("process", {}).get("clean", False)
+                    for r in rows
+                ]
+            )
+        summary[a + "-" + b] = delta
+    return summary
+
+
+def validate(case, digest, arm, packet):
+    raw = (case / "capture.json").read_bytes()
+    assert digest == trial.digest(raw) == json.loads((case / "closed.json").read_bytes())["digest"]
+    assert json.loads((case / "input.json").read_bytes()) == {
+        "prompt": packet.prompt,
+        "text": packet.text,
+    }
+    data = json.loads(raw)
+    if arm == "D":
+        assert data["record"]["payload"] == short_observe.direct_payload(short.request(packet))
+    else:
+        trace = data["trace"]
+        worker = trace["request"]["options"]["worker"]
+        assert observe.check(trace, data["usage"], worker, packet) == data["calls"]
+    return data
+
+
+def score(root):
+    frozen = json.loads((root / "freeze.json").read_bytes())
+    intent.clean(frozen["revision"])
+    assert frozen == dict(study.manifest(), packages=study.packages(root / "packages"))
+    tasks = study.tasks()
+    assert frozen["assigned"] == [item for item, packet in tasks]
+    complete = (root / "finished.json").exists()
+    assert complete != (root / "stop.json").exists()
+    terminal = json.loads((root / ("finished.json" if complete else "stop.json")).read_bytes())
+    order = [f"{i}-{arm}" for i, (item, _) in enumerate(tasks) for arm in item["order"]]
+    end = len(order) if complete else order.index(terminal["case"])
+    assert list(terminal["captures"]) == order[:end]
+    train = json.loads(short.verified(study.DATA / study.qasper.TRAIN))
+    native = short_grade.evaluator(study.DATA)
+    rows, envelopes = [], []
+    for i, (item, packet) in enumerate(tasks):
+        pair = {"item": item}
+        rows.append(pair)
+        for arm in item["order"]:
+            key = f"{i}-{arm}"
+            answer = None
+            result = {}
+            if key in terminal["captures"]:
+                data = validate(root / key, terminal["captures"][key], arm, packet)
+                result = {
+                    k: data[k]
+                    for k in (
+                        "calls",
+                        "input",
+                        "generated",
+                        "seconds",
+                        "usd",
+                        "cached",
+                        "reasoning",
+                    )
+                }
+                result["returned"] = (
+                    data["record"]["content"] if arm == "D" else data["returned"]
+                ) is not None
+                if arm != "D":
+                    result["process"] = process.measure(data, packet.text)
+                answer = data["answer"]
+                result["eligible"] = answer is not None
+                result["status"] = "observed" if data["calls"] else "before dispatch"
+                result["digest"] = terminal["captures"][key]
+            else:
+                assert not complete
+                result["status"] = "quarantined" if key == terminal["case"] else "unattempted"
+            result.update(short.scores(native, packet, item, train[item["paper"]], answer))
+            pair[arm] = result
+            if not result["full"]["missing"]:
+                envelopes.append(
+                    (key, {"prompt": packet.prompt, "paper": packet.text, "answer": answer})
+                )
+    return {
+        "complete": complete,
+        "revision": frozen["revision"],
+        "rows": rows,
+        "summary": metrics(rows),
+    }, envelopes
+
+
+def blind(folder, envelopes):
+    for i in range(2):
+        batch = envelopes.copy()
+        random.SystemRandom().shuffle(batch)
+        reviewer = folder.parent / f"reader-{i}"
+        reviewer.mkdir(mode=0o700)
+        trial.save(reviewer / "blind.json", [x[1] for x in batch])
+        trial.save(folder / f"key-{i}.json", [x[0] for x in batch])
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable verification")
+    results, envelopes = score(study.SERIES)
+    dest = study.SERIES.parent / "grades"
+    dest.mkdir(mode=0o700)
+    blind(dest, envelopes)
+    trial.save(dest / "results.json", results)
+    print(json.dumps(results["summary"], indent=2))
