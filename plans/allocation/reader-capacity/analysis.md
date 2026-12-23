@@ -6,3 +6,14 @@
 4. Reuse the paper walkthrough with new route names. Check every call, caller result, available downloads and cross-links at phone and desktop widths offline. Verify the recorded data survives rendering, including the direct comparison. Test wrong packets, votes, incomplete cases, duplicated replies and scoring with fixtures. Review the analysis, implementation and evidence in fresh rounds and resolve issues before drawing conclusions or changing policy.
 
 A flag disqualifies only a flagged terminal response on the publishing attempt. Rely on the collector’s observe.accepted result. Preserve eligible later repairs even if an earlier turn raised a flag. Retain the count of delivered replies independently of eligibility, parsing and support.
+
+## Check the labels against the messages
+
+The first replay passed exact message and reply checks at both widths, yet the text-command panel missed pooled guidance on all seven W calls. Call 4 showed only the decision commands. A shared template also calls a single reader's handoff a merged summary. Review the compact labels and expanded records together.
+
+* Keep the original capture, generic reader and earlier pinned artifacts intact. Within this comparison, identify current pooled instructions by complete blocks in the first user message. Exclude blocks in the supplied source or goal. Keep native function tools separate. Name MYRMIA and LOOKUP explicitly when their instructions appear, with the exact blocks available. Preserve the last instruction to finish when commands are disabled. Show the operation that actually ran or was rejected under Changes.
+* Label a summary using the recorded producing call. Keep a neutral fallback for unknown roles. Preserve links, caller results and all original messages. Distinguish a direct inline input from an attachment. Check the displayed roles, command labels and recorded effects against all closed calls, including the planner, failed writer, repaired draft, invalid reviewer listing and final publication. Test with simulated and measured recordings at both widths.
+* Retain the interruption separately from these four verified histories. Document the last timing decision and the unresolved reservation as diagnostic observations only. Keep every grade and receipt unchanged. Check the public summary and private reader independently, then verify the package and docs.
+
+The planner's first two messages report 13 optional calls in the initial instructions. The recorded balances at dispatch report 12 then 11. Keep those figures separate and clearly label their timing. Verify call 1 repeats bytes already sampled, call 2 receives that repeat and records an unusable proposal, and the reader's saved summary reaches calls 4 through 7.
+The reviewer's original instructions likewise say 10 optional calls on call 7, where the dispatch balance says 9.
