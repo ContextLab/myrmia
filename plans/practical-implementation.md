@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Child handoff](allocation/child-role/results.md) scored 5/12 with ordinary messages and 2/12 with an extra role instruction on controlled child calls. Keep it disabled. [Inspect the false approval](allocation/child-role/walkthrough.html#briefs1bad/0). Check assignment compatibility before dispatch next. Actual parent delivery remains open.
+
 [Single planner action](allocation/planner-action/results.md) produced exact lists on 4/4 requests with a schema and 2/4 without one. After independent plan review the combined scores were 3/4 and 1/4. Both conditions passed six directed command probes. [Walk through the deadline question](allocation/planner-action/walkthrough.html#c4/0) to see how a generated check changed what the user asked. No protocol qualified. Keep defaults unchanged.
 
 [First planner comparison](allocation/work-order/results.md) scored 15/24 at intake, 19/24 from ordinary plan text and 21/24 with an explicit filename field. Neither passed. [Step through 48 Qwen calls](allocation/work-order/walkthrough.html#a03/0) with the user request, file contents, command access, exact replies and recorded effects. The study stopped at planning. Keep these cases closed and defaults unchanged.

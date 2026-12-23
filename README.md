@@ -29,7 +29,8 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download an offline replay and open it in your browser.
 
 * [Trace a lunch recommendation](plans/allocation/single-return/walkthrough.html#A2/0) by choosing **Lunch recommendation → Maintainer · default**. Follow the exact prompt, rejected write, feedback and downloaded file. [See how the 12 attempts scored](plans/allocation/single-return/results.md).
-* [Follow two child nodes](plans/allocation/paired-return/walkthrough.html#FO4/0) by choosing **Volunteer notes → Ordinary · Fresh**. Compare their messages and shared notes.
+* [Follow two child nodes](plans/allocation/paired-return/walkthrough.html#FO4/0) by choosing **Volunteer notes → Ordinary · Fresh**. See why the north node’s two note commands failed and the south node read an empty scratchpad.
+* In a separate [controlled test of child reviews](plans/allocation/child-role/walkthrough.html#briefs1bad/0), choose **Fox caption · Child review · incorrect sample** to see how Qwen approved a wrong caption.
 * [Compare the two seed swap plans](plans/allocation/work-order/walkthrough.html#a03/0) in a planning-only experiment. Inspect the full prompts and files, what Qwen wrote and what the parser recognized. [Read the results](plans/allocation/work-order/results.md).
 * [Follow a scheduling question](plans/allocation/planner-action/walkthrough.html#c4/0) through two planner calls and see how the generated check changed the question. [Read the protocol results](plans/allocation/planner-action/results.md).
 

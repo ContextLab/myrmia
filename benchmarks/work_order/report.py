@@ -19,14 +19,30 @@ def render(
     data,
     *,
     script=HERE / "view.js",
+    navigation=None,
+    selector="Original request",
+    next_label="Next request",
+    option='id + " · " + prompt(id).slice(0, 74)',
     title="Inside a work order · Myrmia",
     subtitle="Offline replay · First planner calls only",
     footer="""Local Qwen4 35B · A uses the ordinary planner messages. B adds a request for paths and supporting text. The calls are independent. Neither response was sent to a worker. The saved JSON contains the study record for all requests.""",
 ):
     code = (HERE / "widgets.js").read_text() + script.read_text()
+    if navigation:
+        name, first, variant = navigation
+        code += (
+            (HERE / "navigate.js")
+            .read_text()
+            .replace("firstLabel(id)", first)
+            .replace("variant(n)", variant)
+            .replace("Next request", next_label)
+            .replace("pickLabel(id)", option)
+            .replace("link.download = filename;", f'link.download = "{name}.json";')
+        )
     template = (HERE / "view.html").read_text()
     template = (
         template.replace("@@TITLE@@", title)
+        .replace("Original request<select", selector + "<select")
         .replace("@@SUBTITLE@@", subtitle)
         .replace("@@FOOTER@@", footer)
     )

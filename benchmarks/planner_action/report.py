@@ -27,6 +27,11 @@ def render(data):
     return previous.render(
         data,
         script=HERE / "view.js",
+        navigation=(
+            "planner-action",
+            'original(id) ? "User request" : "Control"',
+            '(n.endsWith("S") ? "S · Schema" : "P · Prompt")',
+        ),
         title="Can a planner choose one action?",
         subtitle="Offline replay · Protocol controls and planning",
         footer="Local Qwen4 35B · Seven scripted tests and four development requests. Each pair uses the same messages. Only S requests a schema. No operation ran and no files were delivered.",
