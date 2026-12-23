@@ -90,8 +90,11 @@ class Pool:
     def __init__(self, session, role, meta, planning):
         self.session = session
         version = session.request["options"].get("communication_version")
-        self.revised = version in (2, 3, 4, 5, 6, 7, communication.VERSION)
-        self.targeted = version in (3, 4, 5, 6, 7, communication.VERSION)
+        self.revised = version in (2, 3, 4, 5, 6, 7, 8, communication.VERSION)
+        self.targeted = version in (3, 4, 5, 6, 7, 8, communication.VERSION)
+        self.turn_estimates = version == communication.VERSION
+        self.deferred_hint = None
+        self.next_hint = None
         self.specific = ""
         self.search = False
         self.refusal = "Tool loop stopped by run limits: no progress"
@@ -129,15 +132,31 @@ class Pool:
             **fields,
         )
 
-    def hint(self):
+    def hint(self, room):
+        """Use the former inclusion threshold even if the new text is shorter."""
         free = self.balance()
         if free is None:
-            return "Calls are shared. Avoid repeated operations."
-        return f"Shared optional calls now: {free}. " + (
+            text = "Calls are shared. Avoid repeated operations."
+            return text if len(text) < room else None
+        original = f"Shared optional calls now: {free}. " + (
             "Prefer finishing. Extra calls compete with recovery."
             if free <= 2
             else "Use only for missing evidence."
         )
+        if len(original) >= room:
+            return None
+        if not self.turn_estimates:
+            return original
+        # The first execution turn is already reserved. Planning pays at send.
+        left = max(0, free - int(self.planning))
+        unit = "call" if left == 1 else "calls"
+        text = f"~{left} shared spare {unit} after turn 1. " + (
+            "Tools may cost retries." if left <= 2 else "Use only for known gaps."
+        )
+        if self.meta.get("meter_project") or self.meta.get("budget"):
+            self.deferred_hint = text
+            return None
+        return text
 
     def start(self, call, operation):
         self.parent = call
@@ -260,6 +279,7 @@ class Pool:
         return True
 
     def cue(self, last, answer, native, write, *, compact=False):
+        self.next_hint = None
         left = self.balance()
         if not self.planning:
             s = self.session
@@ -293,6 +313,8 @@ class Pool:
                 else "response"
             )
             return (" Finish now." if self.planning else "") + FINAL.format(task=task)
+        if self.turn_estimates and left is not None and not compact:
+            self.next_hint = f"Estimated shared spare calls after this turn: {left}."
         if problem := self.problem(answer, native):
             if self.revised:
                 if compact:

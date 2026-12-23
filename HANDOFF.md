@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Updated pooled call estimates](plans/allocation/pool-messages/README.md) matched the planner and reviewer balances in the seven-call offline comparison. A protected planner can see a lower number than the dispatch record. The original live recording remains unchanged. Test the reader deadline and updated messages on fresh papers before inferring live benefits. Stage 1C and formal benchmark evaluation remain open.
+
 [The reader deadline change](plans/allocation/reader-deadlines/README.md) recovered a controlled 700 ms read through final review. The 1% borrowing cap still applies. Five readers using every available second could leave 34 fewer seconds for later work. No live recovery is established. Keep the interrupted assignment untouched. Next check fresh paper requests and the stale planner and reviewer balances separately. Stage 1C and formal benchmark evaluation remain open.
 
 [Walk through seven live Qwen calls on a QASPER training paper](plans/allocation/reader-capacity/results.md). Open `.benchmarks/reader-capacity/walkthrough.html` and select **96 KB · shared pool · 0-W**. One of three closed Myrmia runs and direct Qwen delivered independently supported answers. Both had low F1. A fourth Myrmia attempt timed out on call 9 with over nine minutes left overall. Keep the partial records and unresolved private reservation intact. Next examine reader deadlines and stale optional-call counts, then test planning reserves separately. No defaults changed. Stage 1C and formal benchmark evaluation remain open.

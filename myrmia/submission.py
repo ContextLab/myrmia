@@ -691,7 +691,7 @@ class Submission:
             if (
                 event == "send"
                 and planning
-                and options.get("communication_version") in (5, 6, 7, communication.VERSION)
+                and options.get("communication_version") in (5, 6, 7, 8, communication.VERSION)
             ):
                 from .record_receipts import delivered
 
@@ -1198,7 +1198,7 @@ class Submission:
         if (
             pool
             and not planning
-            and options.get("communication_version") in (6, 7, communication.VERSION)
+            and options.get("communication_version") in (6, 7, 8, communication.VERSION)
         ):
             from . import source_targets
 
@@ -1214,12 +1214,12 @@ class Submission:
             and req.meta.get("section")
             and passage in task_prompt
         ):
-            if options.get("communication_version") in (4, 5, 6, 7, communication.VERSION):
+            if options.get("communication_version") in (4, 5, 6, 7, 8, communication.VERSION):
                 from . import record_links
 
                 matches = None
                 if (
-                    options.get("communication_version") in (6, 7, communication.VERSION)
+                    options.get("communication_version") in (6, 7, 8, communication.VERSION)
                     and not notes
                 ):
                     from . import source_targets
@@ -1530,11 +1530,10 @@ class Submission:
                     break
             context += "\nNo spare calls. Answer now or report missing evidence."
         if pool and context.strip() and not (planning and self.last_planning_turn()):
-            hint = pool.hint()
-            if (
-                len((req.prompt + req.system + context + hint + feedback).encode()) + tools + 2048
-                < size
-            ):
+            room = (
+                size - tools - 2048 - len((req.prompt + req.system + context + feedback).encode())
+            )
+            if hint := pool.hint(room):
                 context += "\n" + hint
         if req.meta.get("ollama_review"):
             # Tailor only our own instructions. Never rewrite a source or the request.
@@ -1570,7 +1569,7 @@ class Submission:
                 if (
                     fits
                     and pool
-                    and options.get("communication_version") in (5, 6, 7, communication.VERSION)
+                    and options.get("communication_version") in (5, 6, 7, 8, communication.VERSION)
                     and source_allowed
                     and document
                     and not req.meta.get("section")
@@ -1587,7 +1586,7 @@ class Submission:
                     )
             if (
                 pool
-                and options.get("communication_version") in (6, 7, communication.VERSION)
+                and options.get("communication_version") in (6, 7, 8, communication.VERSION)
                 and source_allowed
                 and document
                 and role["kind"] in ("integrate", "verify")

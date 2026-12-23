@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Updated pooled call estimates](pool-messages/README.md) matched the planner and reviewer balances in the seven-call offline comparison. A protected planner can see a lower number than the dispatch record. The original live recording remains unchanged. Test the reader deadline and updated messages on fresh papers before inferring live benefits. Stage 1C and formal benchmark evaluation remain open.
+
 [The reader deadline change](reader-deadlines/README.md) recovered a controlled 700 ms read through final review. The 1% borrowing cap still applies. Five readers using every available second could leave 34 fewer seconds for later work. No live recovery is established. Keep the interrupted assignment untouched. Next check fresh paper requests and the stale planner and reviewer balances separately. Stage 1C and formal benchmark evaluation remain open.
 
 [One of three verified Myrmia runs delivered on a new QASPER training question](reader-capacity/results.md). Direct Qwen also delivered in less time. A fourth Myrmia attempt timed out during reading. Follow seven calls from planning to publication in the private walkthrough. This example leaves the effect of pooling unresolved.

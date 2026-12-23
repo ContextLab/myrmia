@@ -357,6 +357,29 @@ def _request_bytes(messages, payload):
     )
 
 
+def _pool_estimate(payload, hint, output, window, *, meter=None, budget=None, rendered=None):
+    """Fit an advisory count on the outgoing copy only. Never change retained pages."""
+    messages = payload["messages"]
+    last = messages[-1]
+    if last["role"] != "user" or not isinstance(last["content"], str):
+        return payload, None, rendered
+    amended = dict(last, content=last["content"] + "\n" + hint)
+    candidate = [*messages[:-1], amended]
+    size = None
+    if meter:
+        size = meter.measure(candidate)
+        if size.room < output:
+            return payload, None, rendered
+    elif budget:
+        count = budget.rendered(candidate)
+        if count + output > rendered + budget.output_room:
+            return payload, None, rendered
+        rendered = count
+    elif not window or _request_bytes(candidate, payload) + 144 + output > window:
+        return payload, None, rendered
+    return dict(payload, messages=candidate), size, rendered
+
+
 # Paired study only. No change to ordinary submissions pending confirmation.
 DOCUMENT_REMINDER = False
 REVIEW_END = (
@@ -1093,6 +1116,25 @@ class OpenAICompatWorker(Worker):
                     )
                 else:
                     extra["paragraph_labels"] = dict(included=False, reason="unsupported")
+            if pool and pool.turn_estimates and not (image or medium or retry_limit):
+                estimate = None
+                if not calls:
+                    estimate = pool.deferred_hint
+                elif pool.minimum and not (meter or budget):
+                    estimate = pool.next_hint
+                if estimate:
+                    outgoing, measured, rendered = _pool_estimate(
+                        outgoing,
+                        estimate,
+                        outgoing[output_key],
+                        project_window,
+                        meter=meter,
+                        budget=budget,
+                        rendered=rendered if budget else None,
+                    )
+                    if measured:
+                        size = measured
+                        extra["project_size"] = vars(size)
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)

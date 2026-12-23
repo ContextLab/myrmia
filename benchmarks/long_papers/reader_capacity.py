@@ -32,7 +32,17 @@ def rows(trace, kind):
     return report.rows(trace["events"], kind)
 
 
-def simulate(source, answers, pooled, *, size=None, limit=16, wrong_model=None):
+def simulate(
+    source,
+    answers,
+    pooled,
+    *,
+    size=None,
+    limit=16,
+    wrong_model=None,
+    labels=True,
+    expected_return=None,
+):
     sent = []
 
     def post(url, payload, **kw):
@@ -58,12 +68,12 @@ def simulate(source, answers, pooled, *, size=None, limit=16, wrong_model=None):
         with Client(state) as client:
             worker = client.add_worker(MODEL, endpoint=ENDPOINT, ollama=True)
             try:
-                client.ask(
+                returned = client.ask(
                     source.prompt,
                     files={"paper.txt": source.text},
                     worker=worker,
                     sole_model=True,
-                    paragraph_labels=True,
+                    paragraph_labels=labels,
                     shared_pool=pooled,
                     documents=DocumentOptions(section_bytes=size) if size else None,
                     max_calls=limit,
@@ -71,6 +81,10 @@ def simulate(source, answers, pooled, *, size=None, limit=16, wrong_model=None):
             except PromptError as error:
                 fault = error
             history = observe.read(client, source)
+            if expected_return is not None:
+                require(fault is None and returned == expected_return, "Unexpected caller reply")
+            if fault is None:
+                require(history[2] == [returned], "Caller output changed")
         with Client(state) as reopened:
             require(history == observe.read(reopened, source), "Restart changed result")
     trace = history[0]

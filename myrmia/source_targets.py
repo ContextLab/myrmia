@@ -339,10 +339,10 @@ def match(session, selection):
             return None
         keys, origin = found
         version = session.request["options"].get("communication_version")
-        structured = version in (7, communication.VERSION)
+        structured = version in (7, 8, communication.VERSION)
         tables = [index(session, e, structured=structured) for e in entries]
         primary = [t for t in tables if any(k in t.rows for k in keys)]
-        if version == communication.VERSION and len(primary) == 2:
+        if version in (8, communication.VERSION) and len(primary) == 2:
             return parallel(session, tables, keys, origin)
     except (OSError, ValueError, csv.Error):
         return None

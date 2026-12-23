@@ -371,6 +371,7 @@ class PublicTree(TestCase):
                 for send in (writer, repair, reviewer):
                     self.assertIn("ZZ-73,Blue,15", str(send["payload"]))
                 self.assertNotIn("Shared optional calls now: 1", str(repair["payload"]))
+                self.assertNotIn("~1 shared spare call after turn 1", str(repair["payload"]))
                 self.assertIn("Previous source excerpt", str(repair["payload"]))
 
     def test_superseded(self):
