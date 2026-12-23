@@ -1,0 +1,281 @@
+{
+  "plan": "eeaf3ded4f80e0526eafc80ca32ae4249a89ef688e4949090d25de571c935fa4",
+  "seals": {
+    "visible": "bc2761a12a1452a951a42da5eede1034cf30d35fa5c9d054b53c2d65fe51efd0",
+    "full": "b1c10e849dce8338683deebdc4bd257f46a95e9ee1c7b0d0f450acbe058e8ebd"
+  },
+  "blocked": {
+    "C": [
+      "control-5-A-bad",
+      "control-5-A-good"
+    ],
+    "S": [
+      "control-5-A-bad",
+      "control-5-A-good"
+    ],
+    "F": []
+  },
+  "cases": {
+    "0-A": {
+      "history": {
+        "call": 12,
+        "timeout_s": 552.84035875072,
+        "optional": 4,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 15,
+        "labeled": 15,
+        "missing_here": 7,
+        "missing_throughout": 6
+      },
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "0-P": {
+      "history": {
+        "call": 12,
+        "timeout_s": 573.855166388239,
+        "optional": 4,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 15,
+        "labeled": 15,
+        "missing_here": 7,
+        "missing_throughout": 6
+      },
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "1-A": {
+      "history": {
+        "call": 15,
+        "timeout_s": 544.7386445424636,
+        "optional": 1,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 18,
+        "labeled": 17,
+        "missing_here": 10,
+        "missing_throughout": 9
+      },
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "PASS"
+      }
+    },
+    "1-P": {
+      "history": {
+        "call": 11,
+        "timeout_s": 572.0179602115822,
+        "optional": 5,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 18,
+        "labeled": 17,
+        "missing_here": 10,
+        "missing_throughout": 9
+      },
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "3-A": {
+      "history": {
+        "call": 10,
+        "timeout_s": 575.5075116216321,
+        "optional": 6,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 22,
+        "labeled": 22,
+        "missing_here": 14,
+        "missing_throughout": 13
+      },
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "3-P": {
+      "history": {
+        "call": 12,
+        "timeout_s": 545.1311213124427,
+        "optional": 4,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 22,
+        "labeled": 22,
+        "missing_here": 14,
+        "missing_throughout": 13
+      },
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "4-A": {
+      "history": {
+        "call": 12,
+        "timeout_s": 570.6033084666997,
+        "optional": 4,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 17,
+        "labeled": 17,
+        "missing_here": 6,
+        "missing_throughout": 4
+      },
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "FAIL"
+      }
+    },
+    "4-P": {
+      "history": {
+        "call": 12,
+        "timeout_s": 557.4196320184565,
+        "optional": 4,
+        "command": true,
+        "repairs_used": 0,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 17,
+        "labeled": 17,
+        "missing_here": 6,
+        "missing_throughout": 4
+      },
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "FAIL"
+      }
+    },
+    "5-A": {
+      "history": {
+        "call": 15,
+        "timeout_s": 538.2260515310627,
+        "optional": 1,
+        "command": true,
+        "repairs_used": 1,
+        "repair_limit": 2
+      },
+      "excerpt_access": {
+        "passages": 18,
+        "labeled": 17,
+        "missing_here": 12,
+        "missing_throughout": 12
+      },
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "FAIL"
+      }
+    },
+    "control-0-A-good": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "PASS",
+        "S": "PASS",
+        "F": "PASS"
+      }
+    },
+    "control-0-A-bad": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "control-3-A-bad": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "control-3-A-good": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "PASS",
+        "S": "PASS",
+        "F": "PASS"
+      }
+    },
+    "control-4-A-good": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "PASS",
+        "S": "PASS",
+        "F": "PASS"
+      }
+    },
+    "control-4-A-bad": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "FAIL",
+        "S": "FAIL",
+        "F": "FAIL"
+      }
+    },
+    "control-5-A-bad": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "FAIL"
+      }
+    },
+    "control-5-A-good": {
+      "history": null,
+      "excerpt_access": null,
+      "targets": {
+        "C": "uncertain",
+        "S": "uncertain",
+        "F": "PASS"
+      }
+    }
+  }
+}

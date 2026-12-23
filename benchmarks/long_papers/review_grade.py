@@ -167,6 +167,10 @@ def stopped_usage(folder, terminal):
         "cached": None,
         "reasoning": None,
     }
+    if (path / "usage.json").exists():
+        usage = load(path / "usage.json")
+        assert set(usage) == {"input", "generated", "seconds", "usd", "cached", "reasoning"}
+        result.update(dispatch="unclosed reply", **usage)
     receipt = path / "capture.json"
     if receipt.exists():
         try:

@@ -20,9 +20,55 @@ from .review_inputs import PRIVATE, SERIES, cases, digest, manifest, parse
 from .run import begin, progress, resources
 
 
-def measure(path, payload, timeout):
-    resources(path, "before")
+def numeric_usage(raw, limit):
+    """Keep only independently valid accounting, even when a reply is unusable."""
+    if not isinstance(raw, dict) or raw.get("model") != trial.MODEL:
+        return None
+    usage = raw.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    counts = [usage.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens")]
+    if any(type(n) is not int for n in counts):
+        return None
+    sent, received, total = counts
+    if not (0 < sent <= 262144 - limit and 0 <= received <= limit and sent + received == total):
+        return None
+
+    def detail(group, field, maximum):
+        reports = [
+            obj[field]
+            for obj in (usage, usage.get(group))
+            if isinstance(obj, dict) and obj.get(field) is not None
+        ]
+        if reports and all(
+            type(n) is int and n == reports[0] and 0 <= n <= maximum for n in reports
+        ):
+            return reports[0]
+        return None
+
+    return {
+        "input": sent,
+        "generated": received,
+        "usd": 0,
+        "cached": detail("prompt_tokens_details", "cached_tokens", sent),
+        "reasoning": detail("completion_tokens_details", "reasoning_tokens", received - 1),
+    }
+
+
+def measure(path, payload, timeout, *, locked=None):
+    resources(path, "before", locked=locked)
     wire = Wire()
+    post = wire.post
+    costs = []
+
+    def account(*args, **kwargs):
+        raw = post(*args, **kwargs)
+        usage = numeric_usage(raw, payload["max_tokens"])
+        if usage is not None:
+            costs.append(usage)
+        return raw
+
+    wire.post = account
     trial.save(path / "claim.json", {"payload": digest(payload), "utc": time.time()})
     start = time.monotonic()
     try:
@@ -31,7 +77,9 @@ def measure(path, payload, timeout):
         )
     except BaseException as error:
         try:
-            resources(path, "after")
+            if len(costs) == 1:
+                trial.save(path / "usage.json", dict(costs[0], seconds=time.monotonic() - start))
+            resources(path, "after", locked=locked)
         except Exception as check:
             raise error from check
         raise
@@ -78,15 +126,15 @@ def validate(capture, item, arm, timeout):
     }
 
 
-def sweep(folder, frozen, pairs):
+def sweep(folder, frozen, pairs, *, locked=None):
     done = {}
     name = None
     try:
-        info = resources(folder, "initial", cold=True)
+        info = resources(folder, "initial", cold=True, locked=locked)
         if not info["active"]:
             trial.save(folder / "load.json", {"utc": time.time()})
             trial.local("generate", {"model": trial.MODEL, "stream": False})
-        resources(folder, "loaded")
+        resources(folder, "loaded", locked=locked)
         for name in frozen["order"]:
             key, arm = name.rsplit("-", 1)
             item = pairs[key]
@@ -94,9 +142,9 @@ def sweep(folder, frozen, pairs):
             begin(path)
             payload = item["requests"][arm]
             assert digest(payload) == frozen["items"][key]["payloads"][arm]
-            capture = measure(path, payload, frozen["timeout"])
+            capture = measure(path, payload, frozen["timeout"], locked=locked)
             trial.save(path / "capture.json", capture)
-            resources(path, "after")
+            resources(path, "after", locked=locked)
             validate(capture, item, arm, frozen["timeout"])
             done[name] = trial.digest((path / "capture.json").read_bytes())
             progress(len(done), name)
