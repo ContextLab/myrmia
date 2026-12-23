@@ -77,7 +77,10 @@ def validate(case, digest, arm, packet):
         trace = data["trace"]
         worker = trace["request"]["options"]["worker"]
         assert (
-            observe.check(trace, data["usage"], worker, packet, protect=arm == "P") == data["calls"]
+            observe.check(
+                trace, data["usage"], worker, packet, protect=arm == "P", labels=arm == "L"
+            )
+            == data["calls"]
         )
     return data
 
@@ -109,7 +112,7 @@ def score(root, plan=study.ORIGINAL):
     assert frozen == dict(study.manifest(plan), packages=study.packages(root / "packages", plan))
     tasks = study.tasks(plan)
     allocation = plan.allocation
-    arms = "APD" if allocation else "ABD"
+    arms = "LAD" if plan == study.PASSAGE_TRIAL else ("APD" if allocation else "ABD")
     followup = plan == study.FOLLOWUP or allocation
     assert frozen["assigned"] == [item for item, packet in tasks]
     complete = (root / "finished.json").exists()
@@ -153,10 +156,14 @@ def score(root, plan=study.ORIGINAL):
                 ) is not None
                 if arm != "D":
                     result["process"] = process.measure(data, packet.text)
-                    if plan == study.FORMAT_TRIAL:
+                    if plan in (study.FORMAT_TRIAL, study.PASSAGE_TRIAL):
                         from .format_trial import verify
 
                         result["format"] = verify(data, packet.prompt)
+                if plan == study.PASSAGE_TRIAL:
+                    from . import passage_trial
+
+                    result["labels"] = passage_trial.audit(data, packet, arm)
                 answer = data["answer"]
                 result["eligible"] = answer is not None
                 result["status"] = "observed" if data["calls"] else "before dispatch"

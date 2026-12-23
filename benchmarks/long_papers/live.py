@@ -158,7 +158,7 @@ def rehearse(plan=study.ALLOCATION):
         root = Path(tmp)
         packages = root / "packages"
         frozen = study.build(packages, plan)
-        for arm in "APD":
+        for arm in "ALD" if plan == study.PASSAGE_TRIAL else "APD":
             folder = root / arm
             folder.mkdir()
             module = (
@@ -166,5 +166,7 @@ def rehearse(plan=study.ALLOCATION):
                 if plan == study.FORMAT_TRIAL
                 else "tests.test_live_planning"
             )
+            if plan == study.PASSAGE_TRIAL:
+                module = "tests.test_passage_trial"
             invoke(folder, packages, arm, "-m", module)
         assert study.packages(packages, plan) == frozen

@@ -100,7 +100,7 @@ def read(client, packet):
     return trace, usage, delivered, drafts
 
 
-def check(trace, usage, worker, packet, *, protect=False):
+def check(trace, usage, worker, packet, *, protect=False, labels=False):
     request = trace["request"]
     assert request["origin"] == "ask" and request["goal"] == packet.prompt
     options = request["options"]
@@ -108,6 +108,7 @@ def check(trace, usage, worker, packet, *, protect=False):
     assert options["format"] == "auto" and options["check"] is None
     assert options["max_calls"] == 16 and options["deadline"] == "10m"
     assert options.get("protect_tree_recheck", False) is protect
+    assert options.get("paragraph_labels", False) is labels
     assert not any(
         options.get(key)
         for key in (
@@ -144,7 +145,7 @@ def accepted(trace, flags, answer):
     return answer
 
 
-def ordinary(packet, wire, state, *, protect=False):
+def ordinary(packet, wire, state, *, protect=False, labels=False, root_info=None):
     with Client(state) as client:
         assert not client.submissions()
         worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT)
@@ -158,6 +159,7 @@ def ordinary(packet, wire, state, *, protect=False):
                     worker=worker,
                     sole_model=True,
                     **({"protect_tree_recheck": True} if protect else {}),
+                    **({"paragraph_labels": True} if labels else {}),
                 )
         except (PromptError, ValueError) as exc:
             error = type(exc).__name__
@@ -165,9 +167,14 @@ def ordinary(packet, wire, state, *, protect=False):
         first = read(client, packet)
     with Client(state) as client:
         assert read(client, packet) == first
+        if root_info is not None and first[0]["run"]:
+            task = client._store.get_task(first[0]["run"]["root_task_id"])
+            root_info.update(
+                {k: task[k] for k in ("goal", "reply_name", "source_notes", "context_window")}
+            )
     trace, usage, delivered, drafts = first
     flags = wire.check(trace)
-    calls = check(trace, usage, worker, packet, protect=protect)
+    calls = check(trace, usage, worker, packet, protect=protect, labels=labels)
     eligible = None
     if not error:
         assert delivered == [answer] and trace["run"]["status"] == "completed"
@@ -218,13 +225,16 @@ def direct(packet, wire):
 def collect(packet, arm, folder, *, wire=None, plan=study.ORIGINAL):
     wire = wire or Wire()
     try:
-        data = (
-            direct(packet, wire)
-            if arm == "D"
-            else ordinary(packet, wire, folder / "state", protect=arm == "P")
-        )
+        if plan == study.PASSAGE_TRIAL:
+            from . import passage_trial
+
+            data = passage_trial.collect(packet, arm, folder, wire)
+        elif arm == "D":
+            data = direct(packet, wire)
+        else:
+            data = ordinary(packet, wire, folder / "state", protect=arm == "P")
         assert len(wire.calls) == data["calls"] and not wire.failed
-        if plan == study.FORMAT_TRIAL and arm != "D":
+        if plan in (study.FORMAT_TRIAL, study.PASSAGE_TRIAL) and arm != "D":
             from .format_trial import verify
 
             verify(data, packet.prompt)
@@ -253,7 +263,7 @@ def claim(series, folder, index, arm):
     frozen = json.loads((series / "freeze.json").read_bytes())
     assert 0 <= index < len(frozen["assigned"])
     item = frozen["assigned"][index]
-    assert arm in ("A", "B", "D", "P") and arm in item["order"]
+    assert arm in ("A", "B", "D", "P", "L") and arm in item["order"]
     body = json.loads((folder / "input.json").read_bytes())
     assert set(body) == {"prompt", "text"}
     packet = study.qasper.Packet(body["prompt"], body["text"], {}, set())

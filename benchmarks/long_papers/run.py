@@ -103,7 +103,9 @@ def begin(folder):
 def measure(case, packages, arm, index, plan, locked=None):
     resources(case, "before", locked=locked)
     flags = ["--followup"] if plan == study.FOLLOWUP else []
-    if plan.allocation:
+    if plan == study.PASSAGE_TRIAL:
+        flags = ["--passage-trial"]
+    elif plan.allocation:
         flags = ["--format-trial" if plan == study.FORMAT_TRIAL else "--allocation"]
     start = time.monotonic()
     try:

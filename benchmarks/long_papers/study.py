@@ -29,7 +29,7 @@ class Protocol:
 
     @property
     def allocation(self):
-        return self in (ALLOCATION, FORMAT_TRIAL)
+        return self in (ALLOCATION, FORMAT_TRIAL, PASSAGE_TRIAL)
 
 
 ORIGINAL = Protocol(BASE, SERIES, PLAN, 0, tuple(map("".join, permutations("ABD"))))
@@ -60,6 +60,15 @@ FORMAT_TRIAL = Protocol(
 )
 
 
+PASSAGE_TRIAL = Protocol(
+    "a13f9f83b606ff898758b039c4b570418ac2fa01",
+    ROOT / ".benchmarks/passage-trial/series",
+    ROOT / "plans/allocation/passage-labels/live.md",
+    24,
+    ("DAL", "ALD", "LDA", "DLA", "LAD", "ADL"),
+)
+
+
 def protocol(args):
     if not args:
         return ORIGINAL
@@ -69,7 +78,9 @@ def protocol(args):
         return ALLOCATION
     if args == ["--format-trial"]:
         return FORMAT_TRIAL
-    raise SystemExit("Choose --followup, --allocation or --format-trial")
+    if args == ["--passage-trial"]:
+        return PASSAGE_TRIAL
+    raise SystemExit("Choose --followup, --allocation, --format-trial or --passage-trial")
 
 
 def papers(train, plan=ORIGINAL):
@@ -104,10 +115,11 @@ def papers(train, plan=ORIGINAL):
 
 def tasks(plan=ORIGINAL):
     items = list(papers(json.loads(short.verified(DATA / qasper.TRAIN)), plan))
-    if plan == FORMAT_TRIAL:
+    if plan in (FORMAT_TRIAL, PASSAGE_TRIAL):
         from myrmia.document_format import recognize
 
-        assert [i for i, (_, packet) in enumerate(items) if recognize(packet.prompt)] == [2, 4, 5]
+        matches = [2, 4, 5] if plan == FORMAT_TRIAL else [1, 3, 4]
+        assert [i for i, (_, packet) in enumerate(items) if recognize(packet.prompt)] == matches
     return items
 
 
