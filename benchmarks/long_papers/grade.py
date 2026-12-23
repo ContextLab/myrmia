@@ -108,9 +108,9 @@ def score(root, plan=study.ORIGINAL):
     intent.clean(frozen["revision"])
     assert frozen == dict(study.manifest(plan), packages=study.packages(root / "packages", plan))
     tasks = study.tasks(plan)
-    allocation = plan == study.ALLOCATION
+    allocation = plan.allocation
     arms = "APD" if allocation else "ABD"
-    followup = plan in (study.FOLLOWUP, study.ALLOCATION)
+    followup = plan == study.FOLLOWUP or allocation
     assert frozen["assigned"] == [item for item, packet in tasks]
     complete = (root / "finished.json").exists()
     assert complete != (root / "stop.json").exists()
@@ -153,6 +153,10 @@ def score(root, plan=study.ORIGINAL):
                 ) is not None
                 if arm != "D":
                     result["process"] = process.measure(data, packet.text)
+                    if plan == study.FORMAT_TRIAL:
+                        from .format_trial import verify
+
+                        result["format"] = verify(data, packet.prompt)
                 answer = data["answer"]
                 result["eligible"] = answer is not None
                 result["status"] = "observed" if data["calls"] else "before dispatch"

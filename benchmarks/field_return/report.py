@@ -151,6 +151,13 @@ def step_records(trace, sources):
                     records.append(
                         "Local summary check · " + detail["verdict"] + " · " + detail["evidence"]
                     )
+                elif detail.get("local_format"):
+                    assert node == role["task"] and detail["attempt"] == role["attempt"]
+                    assert detail["draft_call"] == send["call"] and detail["verdict"] == "FAIL"
+                    records.append(
+                        "Local JSON check rejected this draft before model review. "
+                        + detail["evidence"]
+                    )
                 else:
                     assert detail["attempt"] + "-review" == role["attempt"]
                     records.append(

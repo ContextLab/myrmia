@@ -109,18 +109,29 @@ def prepare(data, packet):
             )
         for discarded in report.rows(group, "discarded_plan"):
             records.append("Plan discarded · " + discarded["reason"] + ".")
-        if link["node"] and role["kind"] == "repair":
-            [failed] = [
-                n
-                for n, prior in enumerate(calls, 1)
-                for e in trace["run_events"]
-                if e["id"] in prior["step"]["controller"]
-                and e["type"] == "check"
-                and e["task_id"] == role["task"] == prior["send"]["role"]["task"]
-                and json.loads(e["detail"])["attempt"] == prior["send"]["role"]["attempt"]
-                and json.loads(e["detail"])["verdict"] == "FAIL"
-            ]
-            step["local_failure"] = failed
+        if role["kind"] == "repair":
+            # A second repair must link to the latest local rejection, never
+            # to an older failed check that preceded a model verdict.
+            for n in range(index, 0, -1):
+                prior = calls[n - 1]
+                earlier = prior["send"]["role"]
+                if earlier.get("task") != role["task"] or earlier["attempt"] == role["attempt"]:
+                    continue
+                checks = [
+                    json.loads(e["detail"])
+                    for e in trace["run_events"]
+                    if e["id"] in prior["step"]["controller"]
+                    and e["type"] == "check"
+                    and e["task_id"] == role["task"]
+                ]
+                if checks:
+                    [decision] = checks
+                    if decision["verdict"] == "FAIL" and (
+                        link["node"] or decision.get("local_format")
+                    ):
+                        assert decision["attempt"] == earlier["attempt"]
+                        step["local_failure"] = n
+                break
         if role["kind"] == "verify":
             # A reviewer can use a workspace command before returning a decision.
             # Link each turn to the writer's last reply on the reviewed attempt.
@@ -201,7 +212,7 @@ def observations(root=ROOT, *, plan=PLAN, public=PUBLIC):
     assert scores == json.loads((public / "results.json").read_bytes())
     assert scores["complete"] == (not stopped) and scores["revision"] == frozen["revision"]
     assert frozen["base"] == plan.base and frozen["plan"] == trial.digest(plan.plan.read_bytes())
-    if plan == study.ALLOCATION:
+    if plan.allocation:
         from .live import validate_closures
 
         assert frozen["patch"] is None
@@ -242,6 +253,10 @@ def observations(root=ROOT, *, plan=PLAN, public=PUBLIC):
                 ]
             else:
                 assert process.measure(data, packet.text) == score[arm]["process"]
+                if plan == study.FORMAT_TRIAL:
+                    from .format_trial import verify
+
+                    assert verify(data, packet.prompt) == score[arm]["format"]
                 prepare(data, packet)
             results[key] = {
                 "arm": arm,

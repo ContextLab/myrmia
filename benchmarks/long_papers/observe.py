@@ -85,6 +85,8 @@ def read(client, packet):
     drafts = {}
     if trace["run_id"]:
         run = client.run(trace["run_id"])
+        if trace["request"]["options"].get("document_format"):
+            delivered = [p.read_bytes().decode() for p in run.artifacts()]
         for event in trace["run_events"]:
             if event["type"] == "artifact_version":
                 for path in json.loads(event["detail"])["files"]:
@@ -213,7 +215,7 @@ def direct(packet, wire):
     }
 
 
-def collect(packet, arm, folder, *, wire=None):
+def collect(packet, arm, folder, *, wire=None, plan=study.ORIGINAL):
     wire = wire or Wire()
     try:
         data = (
@@ -222,6 +224,10 @@ def collect(packet, arm, folder, *, wire=None):
             else ordinary(packet, wire, folder / "state", protect=arm == "P")
         )
         assert len(wire.calls) == data["calls"] and not wire.failed
+        if plan == study.FORMAT_TRIAL and arm != "D":
+            from .format_trial import verify
+
+            verify(data, packet.prompt)
         prior.screen(data)
         trial.save(folder / "capture.json", data)
     except BaseException as exc:
@@ -270,10 +276,10 @@ if __name__ == "__main__":
     package = series / "packages" / ("B" if arm == "B" else "A")
     assert Path(myrmia.__file__).resolve() == package / "myrmia/__init__.py"
     packet = claim(series, folder, int(sys.argv[1]), arm)
-    if plan == study.ALLOCATION:
+    if plan.allocation:
         from .live import Accounting
 
         assert not compat.DOCUMENT_REMINDER
-        collect(packet, arm, folder, wire=Accounting())
+        collect(packet, arm, folder, wire=Accounting(), plan=plan)
     else:
         collect(packet, arm, folder)

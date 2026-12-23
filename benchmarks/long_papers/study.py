@@ -27,6 +27,10 @@ class Protocol:
     offset: int
     orders: tuple[str, ...]
 
+    @property
+    def allocation(self):
+        return self in (ALLOCATION, FORMAT_TRIAL)
+
 
 ORIGINAL = Protocol(BASE, SERIES, PLAN, 0, tuple(map("".join, permutations("ABD"))))
 FOLLOWUP = Protocol(
@@ -47,6 +51,15 @@ ALLOCATION = Protocol(
 )
 
 
+FORMAT_TRIAL = Protocol(
+    "9ee317880040d18faf1046eb229e0afa166e4039",
+    ROOT / ".benchmarks/format-trial/series",
+    ROOT / "plans/allocation/format-trial/plan.md",
+    18,
+    ALLOCATION.orders,
+)
+
+
 def protocol(args):
     if not args:
         return ORIGINAL
@@ -54,7 +67,9 @@ def protocol(args):
         return FOLLOWUP
     if args == ["--allocation"]:
         return ALLOCATION
-    raise SystemExit("Choose --followup or --allocation")
+    if args == ["--format-trial"]:
+        return FORMAT_TRIAL
+    raise SystemExit("Choose --followup, --allocation or --format-trial")
 
 
 def papers(train, plan=ORIGINAL):
@@ -88,7 +103,12 @@ def papers(train, plan=ORIGINAL):
 
 
 def tasks(plan=ORIGINAL):
-    return list(papers(json.loads(short.verified(DATA / qasper.TRAIN)), plan))
+    items = list(papers(json.loads(short.verified(DATA / qasper.TRAIN)), plan))
+    if plan == FORMAT_TRIAL:
+        from myrmia.document_format import recognize
+
+        assert [i for i, (_, packet) in enumerate(items) if recognize(packet.prompt)] == [2, 4, 5]
+    return items
 
 
 def check_base(plan):
@@ -98,14 +118,14 @@ def check_base(plan):
 def build(dest, plan=ORIGINAL):
     """Apply the candidate only in a disposable import tree."""
     check_base(plan)
-    for arm in "A" if plan == ALLOCATION else "AB":
+    for arm in "A" if plan.allocation else "AB":
         folder = dest / arm
         folder.mkdir(parents=True)
         for name in trial.command("git", "-C", ROOT, "ls-files", "myrmia").splitlines():
             target = folder / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((ROOT / name).read_bytes())
-    if plan == ALLOCATION:
+    if plan.allocation:
         return packages(dest, plan)
     subprocess.run(
         ["git", "apply", "--no-index", str(HERE / "guidance.patch")], cwd=dest / "B", check=True
@@ -114,7 +134,7 @@ def build(dest, plan=ORIGINAL):
 
 
 def packages(dest, plan=ORIGINAL):
-    if plan == ALLOCATION:
+    if plan.allocation:
         assert list(dest.iterdir()) == [dest / "A"]
         return {"A": trial.files(dest / "A")}
     a, b = (trial.files(dest / arm) for arm in "AB")
@@ -132,9 +152,7 @@ def manifest(plan=ORIGINAL):
         "revision": trial.command("git", "rev-parse", "HEAD"),
         "python": sys.version,
         "plan": trial.digest(plan.plan.read_bytes()),
-        "patch": None
-        if plan == ALLOCATION
-        else trial.digest((HERE / "guidance.patch").read_bytes()),
+        "patch": None if plan.allocation else trial.digest((HERE / "guidance.patch").read_bytes()),
         "model": trial.MODEL,
         "digest": trial.DIGEST,
         "service": "0.40.25",

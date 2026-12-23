@@ -38,10 +38,10 @@ def invoke(folder, packages, arm, *args):
 
 
 def rehearse(plan=study.ORIGINAL):
-    if plan == study.ALLOCATION:
+    if plan.allocation:
         from .live import rehearse as exercise
 
-        return exercise()
+        return exercise(plan)
     with TemporaryDirectory() as d:
         root = Path(d)
         packages = root / "copies"
@@ -103,8 +103,8 @@ def begin(folder):
 def measure(case, packages, arm, index, plan, locked=None):
     resources(case, "before", locked=locked)
     flags = ["--followup"] if plan == study.FOLLOWUP else []
-    if plan == study.ALLOCATION:
-        flags = ["--allocation"]
+    if plan.allocation:
+        flags = ["--format-trial" if plan == study.FORMAT_TRIAL else "--allocation"]
     start = time.monotonic()
     try:
         invoke(case, packages, arm, "-m", "benchmarks.long_papers.observe", str(index), *flags)
@@ -127,7 +127,7 @@ def series(plan=study.ORIGINAL):
     subprocess.run([sys.executable, "-m", "benchmarks.long_papers.control"], check=True)
     folder.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     lane = nullcontext()
-    if plan == study.ALLOCATION:
+    if plan.allocation:
         from .live import service_lanes
 
         lane = service_lanes()
@@ -153,7 +153,7 @@ def sweep(plan, frozen, locked=None):
     order = [f"{i}-{arm}" for i, row in enumerate(frozen["assigned"]) for arm in row["order"]]
     digests = {}
     seals = {}
-    allocation = plan == study.ALLOCATION
+    allocation = plan.allocation
 
     def terminal():
         return {"closures": {key: seals[key] for key in digests}} if allocation else {}

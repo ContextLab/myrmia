@@ -14,15 +14,26 @@ from tests.test_models import reply
 from tests.test_tree_planning import DRAFT
 
 
-def simulate(case, arm, *, cap=False, fail=False, window=262144):
+def simulate(
+    case,
+    arm,
+    *,
+    cap=False,
+    fail=False,
+    window=262144,
+    root_answers=None,
+    question="What is the count for Blue?",
+    plan=study.ALLOCATION,
+):
     source = study.qasper.Packet(
-        "What is the count for Blue?\n\n" + study.qasper.CONTRACT,
+        question + "\n\n" + study.qasper.CONTRACT,
         "[E1] Blue 15 units.\n" * 2600,
         {},
         set(),
     )
 
     sent = 0
+    scripted = iter(root_answers or [])
 
     def post(url, payload, **kwargs):
         nonlocal sent
@@ -36,9 +47,11 @@ def simulate(case, arm, *, cap=False, fail=False, window=262144):
             text = (
                 DRAFT if not cap else 'MYRMIA {"read":0,"offset":' + str(len(messages) * 100) + "}"
             )
-        if "Summarize this passage" in prompt or "Merge ordered summaries" in prompt:
+        elif "Summarize this passage" in prompt or "Merge ordered summaries" in prompt:
             text = "Blue 15 units [E1]."
-        if "acceptance checker" in prompt.lower():
+        elif root_answers is not None:
+            text = next(scripted)
+        elif "acceptance checker" in prompt.lower():
             text = 'PASS "15" "E1"'
         value = reply(text)
         value["choices"][0]["message"]["role"] = "assistant"
@@ -55,10 +68,12 @@ def simulate(case, arm, *, cap=False, fail=False, window=262144):
         patch.object(adapter, "_get_json", return_value=ps),
         patch.object(adapter, "_post_json", side_effect=post),
     ):
-        observe.collect(source, arm, case, wire=live.Accounting())
+        observe.collect(source, arm, case, wire=live.Accounting(), plan=plan)
     raw = (case / "capture.json").read_bytes()
     data = json.loads(raw)
-    assert data["answer"] and data["input"] == data["calls"] * 120
+    if root_answers is None:
+        assert data["answer"]
+    assert data["input"] == data["calls"] * 120
     trial.save(case / "input.json", {"prompt": source.prompt, "text": source.text})
     trial.save(case / "closed.json", {"digest": trial.digest(raw)})
     assert data == grade.validate(case, trial.digest(raw), arm, source)

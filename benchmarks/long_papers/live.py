@@ -151,15 +151,20 @@ def validate_closures(folder, terminal):
             assert snapshot["idle_lanes"] and ".0" in snapshot["idle_lanes"]
 
 
-def rehearse():
+def rehearse(plan=study.ALLOCATION):
     from .run import invoke
 
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         packages = root / "packages"
-        frozen = study.build(packages, study.ALLOCATION)
+        frozen = study.build(packages, plan)
         for arm in "APD":
             folder = root / arm
             folder.mkdir()
-            invoke(folder, packages, arm, "-m", "tests.test_live_planning")
-        assert study.packages(packages, study.ALLOCATION) == frozen
+            module = (
+                "tests.test_format_trial"
+                if plan == study.FORMAT_TRIAL
+                else "tests.test_live_planning"
+            )
+            invoke(folder, packages, arm, "-m", module)
+        assert study.packages(packages, plan) == frozen
