@@ -80,7 +80,7 @@ def inline_thinking(text):
 
 def bare_summary(data, lookup):
     """Recognize an unexecuted workspace object, before marking a summary complete."""
-    from ..shared_pool import command_summary, headed_command
+    from ..shared_pool import abbreviated_command, command_summary, headed_command
 
     try:
         choice = data["choices"][0]
@@ -99,7 +99,7 @@ def bare_summary(data, lookup):
         lookup and re.match(r"^LOOKUP\s+\{", content.strip())
     ):
         return False
-    return command_summary(content) or headed_command(content)
+    return command_summary(content) or headed_command(content) or abbreviated_command(content)
 
 
 def marked_text(text):

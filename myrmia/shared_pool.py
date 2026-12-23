@@ -59,8 +59,16 @@ def headed_command(text):
     heading = re.fullmatch(
         r"#{1,6}[ \t]+(MYRMIA|LOOKUP)(?:[ \t]+#+)?", title.rstrip(), re.IGNORECASE | re.ASCII
     )
-    if not heading:
-        return False
+    return bool(heading and _summary_object(body, heading[1].upper()))
+
+
+def abbreviated_command(text):
+    """Match only an ellipsis and a single command example, never explanatory prose."""
+    prefix = re.match(r"^\s*(?:\.\.\.|…)", text)
+    return bool(prefix and _summary_object(text[prefix.end() :], None))
+
+
+def _summary_object(body, heading):
     body = body.strip()
     if body.startswith("```"):
         opening, _, rest = body.partition("\n")
@@ -72,13 +80,32 @@ def headed_command(text):
         raise ValueError(value)
 
     try:
-        obj = json.loads(body, object_pairs_hook=unique, parse_constant=invalid)
+        obj = json.loads(
+            body,
+            object_pairs_hook=unique,
+            parse_constant=invalid,
+            parse_float=invalid if heading is None else float,
+        )
     except (ValueError, RecursionError):
         return False
     if not isinstance(obj, dict):
         return False
     keys = obj.keys()
-    if heading[1].upper() == "LOOKUP":
+    if heading is None:
+        # Without a heading require a concrete operand. Do not broaden the
+        # planner or writer filters, or use the object to perform an action.
+        for key, value in obj.items():
+            if key in {"list", "read", "outline", "notes", "offset", "skip", "start", "end"}:
+                if type(value) is not int or value < 0:
+                    return False
+            elif key == "cells":
+                if type(value) is not bool:
+                    return False
+            elif not isinstance(value, str) or (key != "prefix" and not value.strip()):
+                return False
+        if keys & {"node", "query"}:
+            heading = "LOOKUP"
+    if heading == "LOOKUP":
         return ("query" in keys and keys <= {"query", "kind", "cursor"}) or (
             bool(keys & {"query", "node"})
             and keys <= {"query", "kind", "node", "scope", "skip", "offset"}

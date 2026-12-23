@@ -635,10 +635,16 @@ def summaries(page, url):
     page.unroute_all()
     page.goto("about:blank")
 
-    from tests.test_summary_command import GOOD, HEADED, SummaryCommands
+    from tests.test_summary_command import EXAMPLE, GOOD, HEADED, SummaryCommands
 
-    for pool, limit in ((False, 12), (True, 13), (True, 12)):
-        t = SummaryCommands().run_trial([HEADED] + GOOD, limit, pool)
+    for pool, limit, command in (
+        (False, 12, HEADED),
+        (True, 13, HEADED),
+        (True, 12, HEADED),
+        (False, 12, EXAMPLE),
+        (True, 12, EXAMPLE),
+    ):
+        t = SummaryCommands().run_trial([command] + GOOD, limit, pool)
         funded = limit == 12 + pool
         assert bool(t["result_manifest"]["publication"]) == funded
         feed(page, url, [t])

@@ -13,6 +13,7 @@ from tests.test_models import reply
 from tests.test_shared_pool import GOOD, LOOK
 from tests.test_tree_planning import FILES, LIST, QUESTION, rows
 
+EXAMPLE = '... {"note":"text"}'
 COMMAND = '{"list":19}'
 HEADED = '# MYRMIA\n\n{"list":0}'
 ENDPOINT = "http://127.0.0.1:18999/v1"
@@ -119,6 +120,95 @@ class SummaryCommands(TestCase):
             '# MYRMIA\n[{"list":0}]',
         ):
             self.assertFalse(headed_command(text), text)
+
+    def test_abbreviated_summary(self):
+        from myrmia.workers.openai_compat import bare_summary, _complete_plan
+
+        for text in (
+            EXAMPLE,
+            '…{"list":0}',
+            '... {"query":"phrase","kind":"source"}',
+            '... {"node":"n","offset":3}',
+            '... {"notes":2}',
+            '  … \n```json\n{"read":1,"offset":0}\n```',
+        ):
+            data = reply(text)
+            data["choices"][0]["message"]["role"] = "assistant"
+            self.assertTrue(bare_summary(data, False), text)
+            self.assertTrue(_complete_plan(data), text)
+        for text in (
+            '... {"note":"text","answer":1}',
+            '... {"note":"x","note":"y"}',
+            '... {"note":""}',
+            '... {"read":true}',
+            '... {"query":null}',
+            '... {"read":-1}',
+            '... {"read":1e309}',
+            '... {"read":0,"offset":NaN}',
+            '... {"read":Infinity}',
+            '... {"read":0,"offset":{"answer":"x"}}',
+            '... {"read":0,"find":[]}',
+            '... {"outline":0,"cells":2}',
+            '... {"query":"phrase","kind":[]}',
+            '... {"node":"n","skip":-1}',
+            '... {"answer":"yes","evidence":["E1"]}',
+            '... [{"list":0}]',
+            '... The manual shows {"list":0}.',
+            EXAMPLE + " is an example.",
+            'MYRMIA {"list":0}',
+            'LOOKUP {"query":"x"}',
+        ):
+            self.assertFalse(bare_summary(reply(text), True), text)
+        self.assertFalse(bare_summary(reply(EXAMPLE, finish="length"), False))
+        self.assertFalse(bare_summary(reply(EXAMPLE, tools=[{}]), False))
+
+    def test_abbreviated_correction(self):
+        for pool in (False, True):
+            for pos in (0, 8):
+                for funded in (False, True):
+                    saved = {}
+                    fixed = "The count was 15 for Blue."
+                    t = self.run_trial(
+                        GOOD[:pos] + [EXAMPLE, fixed] + GOOD[pos + 1 :],
+                        limit=11 + pool + funded,
+                        pool=pool,
+                        saved=saved,
+                    )
+                    sends = rows(t, "send")
+                    attempt = sends[pos]["role"]["attempt"]
+                    self.assertEqual(rows(t, "receive")[pos]["content"], EXAMPLE)
+                    self.assertTrue(rows(t, "receive")[pos]["summary_command"])
+                    self.assertEqual(rows(t, "service")[pos]["turn"], "incomplete")
+                    self.assertFalse(rows(t, "note") or rows(t, "workspace"))
+                    self.assertEqual(len(sends), 12 if funded else pos + 1)
+                    if not funded:
+                        self.assertNotIn(attempt, saved)
+                        self.assertFalse(t["result_manifest"]["publication"])
+                        continue
+                    self.assertEqual(t["run"]["status"], "completed")
+                    correction = sends[pos + 1]
+                    self.assertEqual(correction["role"], sends[pos]["role"])
+                    self.assertEqual(
+                        correction["payload"]["messages"][1],
+                        dict(role="assistant", content=EXAMPLE),
+                    )
+                    self.assertEqual(saved[attempt], [fixed])
+                    parent = sends[3 if not pos else 10]
+                    self.assertIn(fixed, str(parent["payload"]))
+                    self.assertNotIn(EXAMPLE, str(parent["payload"]))
+            repeated = self.run_trial([EXAMPLE, EXAMPLE] + GOOD, pool=pool)
+            self.assertEqual(repeated["balance"]["dispatched"], 2)
+            self.assertFalse(
+                repeated["results"] or rows(repeated, "note") or rows(repeated, "workspace")
+            )
+            writer = self.run_trial(GOOD[:9] + [EXAMPLE, 'PASS "note" "text"'], pool=pool)
+            self.assertEqual(writer["run"]["status"], "completed")
+            self.assertEqual(rows(writer, "receive")[-2]["content"], EXAMPLE)
+            reviewer = self.run_trial(GOOD[:10] + [EXAMPLE], pool=pool)
+            self.assertEqual(reviewer["run"]["status"], "failed")
+            self.assertEqual(rows(reviewer, "receive")[-1]["content"], EXAMPLE)
+            for trace in (writer, reviewer):
+                self.assertFalse(any(r.get("summary_command") for r in rows(trace, "receive")))
 
     def test_heading_at_final_merge(self):
         replacement = "Corrected summary with Blue 15."
