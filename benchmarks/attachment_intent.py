@@ -128,9 +128,17 @@ def observe(goal, files, *, route=False, check=None):
 
 def measure(cohort):
     results = {}
-    for key, goal, files, expected in requests(cohort):
-        row = observe(goal, files)
-        row.update(callback=observe(goal, files, route=True), expected=expected)
+    if cohort == "review":
+        packet = load(STUDY / "review.json")
+        entries = (
+            (key, r["goal"], packet["files"][r["files"]], r["expected"], r["check"])
+            for key, r in packet["requests"].items()
+        )
+    else:
+        entries = ((*entry, None) for entry in requests(cohort))
+    for key, goal, files, expected, check in entries:
+        row = observe(goal, files, check=check)
+        row.update(callback=observe(goal, files, route=True, check=check), expected=expected)
         results[key] = row
     return results
 
