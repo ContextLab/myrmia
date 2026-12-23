@@ -24,10 +24,14 @@ def history(page, url):
     page.locator(".walk-controls button.primary").wait_for()
 
 
-def open_stepper(page):
+def open_stepper(page, *, focused=False):
     page.locator(".walk-controls button.primary").press("Enter")
     page.locator(".walk-title").wait_for()
-    return page.locator(".walk-view")
+    view = page.locator(".walk-view")
+    mode = view.locator(".walk-mode")
+    if (mode.inner_text() == "Overview") != focused:
+        mode.click()
+    return view
 
 
 def advance(view):
@@ -37,6 +41,121 @@ def advance(view):
 
 def fits(view):
     assert view.evaluate("""e=>[e,e.closest('dialog')].every(x=>x.scrollWidth<=x.clientWidth+1)""")
+
+
+def part(view, label, model=None):
+    expect(view.locator(".walk-parts [aria-current]")).to_have_text(label)
+    expect(view.locator(".walk-model")).to_be_visible()
+    if model:
+        expect(view.locator(".walk-model")).to_contain_text(model)
+    cards = view.locator(".walk-box > strong").all_text_contents()
+    for name, title in (
+        ("Inputs", "Prompt, files and tools"),
+        ("Response", "Model response"),
+        ("Changes", "What changed"),
+    ):
+        assert (title in cards) == (label == name), cards
+    assert view.locator(".walk-next").evaluate(
+        "e => e.getBoundingClientRect().bottom <= innerHeight"
+    )
+    fits(view)
+
+
+def focused_calls(page, trace):
+    """Compare one visible part at a time with the saved messages and receipts."""
+    view = open_stepper(page, focused=True)
+    loc = view.locator
+    loc("select").select_option("0")
+    assert loc(".walk-goal").all_text_contents() == [
+        r["request"]["goal"] for r in trace["requests"]
+    ]
+    events = trace["events"]
+    sends = [e for e in events if e["kind"] == "send"]
+    for number, send in enumerate(sends, 1):
+        d = send["data"]
+        model = d["payload"]["model"]
+        advance(view)
+        assert loc("select").input_value() == str(number)
+        part(view, "Inputs", model)
+        expect(loc(".walk-next")).to_contain_text("Response")
+        texts = [
+            m["content"] for m in d["payload"]["messages"] if isinstance(m.get("content"), str)
+        ]
+        assert loc(".walk-message").all_text_contents() == texts
+        assert loc(".walk-message:visible").all_text_contents() == [t for t in texts if t]
+        if number == 1:
+            loc(".walk-jump").press("Enter")
+            expect(
+                view.get_by_text("Exact prompt", exact=False).filter(visible=True).last
+            ).to_be_visible()
+            assert view.evaluate(
+                "e => e.contains(document.activeElement) && document.activeElement.tagName === 'SUMMARY'"
+            )
+            loc(".walk-parts button").last.click()
+            part(view, "Changes", model)
+            loc(".walk-back").click()
+            part(view, "Response", model)
+            loc(".walk-mode").click()
+            assert loc(".walk-grid").is_visible()
+            loc(".walk-mode").click()
+            part(view, "Response", model)
+            page.locator(".walk-controls button:not(.primary)").click()
+            page.locator(".walk-controls button.primary").click()
+            part(view, "Response", model)
+            loc(".walk-back").press("Enter")
+            part(view, "Inputs", model)
+        if d["payload"].get("tools"):
+            expect(view).to_contain_text("Native tool definitions")
+        advance(view)
+        part(view, "Response", model)
+        linked = [
+            e
+            for e in events
+            if e["submission"] == send["submission"] and e["data"].get("call") == d["call"]
+        ]
+        [reply] = [e["data"] for e in linked if e["kind"] == "receive"]
+        if reply["content"]:
+            assert loc(".walk-reply:visible").text_content() == reply["content"]
+        if reply.get("tools"):
+            assert json.loads(loc(".walk-tools").text_content()) == reply["tools"]
+            for tool in reply["tools"]:
+                expect(view).to_contain_text("Requested " + tool["function"]["name"])
+        expect(loc(".walk-next")).to_contain_text("Changes")
+        advance(view)
+        part(view, "Changes", model)
+        for heading in (
+            "Shared storage",
+            "Other nodes",
+            "Artifacts and records",
+            "Resources and call records",
+        ):
+            expect(view).to_contain_text(heading)
+        stop = events.index(sends[number]) if number < len(sends) else len(events)
+        interval = events[events.index(send) : stop]
+        assert loc(".walk-note:visible").all_text_contents() == [
+            event["data"]["note"] for event in interval if event["kind"] == "note"
+        ]
+        for event in interval:
+            if event["kind"] == "workspace" and event["data"].get("result", {}).get("shared"):
+                expect(view).to_contain_text("Note shared")
+        for e in linked:
+            if e["kind"] == "tool_result" and (w := e["data"].get("write")):
+                expect(view).to_contain_text(f"Write receipt · {w['path']} · {w['size']} bytes")
+        if reply.get("summary_command"):
+            expect(loc(".walk-summary-decision")).to_be_visible()
+        if any(e["kind"] == "reply_command" for e in linked):
+            expect(loc(".walk-rejected-text")).to_be_visible()
+        if number == len(sends):
+            expect(loc(".walk-next")).to_contain_text("Outcome")
+    advance(view)
+    expect(loc(".walk-title")).to_have_text("Outcome")
+    if sends:
+        loc(".walk-back").click()
+        part(view, "Changes")
+        advance(view)
+    advance(view)
+    expect(loc(".walk-title")).to_have_text("Original request")
+    page.locator(".walk-controls button:not(.primary)").click()
 
 
 def compare(page, trace, *, review_stop=False, summary_followup=None):
@@ -318,6 +437,7 @@ def exercise(browser, folder, width):
             for sample in [rejected, trace, nested]:
                 select.select_option(sample["id"])
                 expect(page.locator("#draft-trace h4").first).to_contain_text(sample["id"])
+                focused_calls(page, sample)
                 compare(page, sample)
                 if sample is rejected:
                     assert client.trace(sample["id"]) == sample
@@ -435,6 +555,12 @@ def timing(page, url, folder):
     choose = feed(page, url, [actual, empty, continued, parallel])
     compare(page, actual, review_stop=True)
     choose(empty)
+    empty_view = open_stepper(page, focused=True)
+    advance(empty_view)
+    expect(empty_view.locator(".walk-title")).to_have_text("Outcome")
+    empty_view.locator(".walk-back").click()
+    expect(empty_view.locator(".walk-title")).to_have_text("Original request")
+    page.locator(".walk-controls button:not(.primary)").click()
     view = open_stepper(page)
     expect(view).to_contain_text("No send recorded")
     expect(view.locator(".walk-time-stop")).to_contain_text("Estimated wait for a slot")
@@ -495,6 +621,7 @@ def summaries(page, url):
         == [e["data"]["call"] for e in t["events"] if e["kind"] == "send"][-3]
     )
     feed(page, url, [t])
+    focused_calls(page, t)
     assert compare(page, t) == 13
     page.unroute_all()
     page.goto("about:blank")
@@ -506,6 +633,7 @@ def summaries(page, url):
         funded = limit == 12 + pool
         assert bool(t["result_manifest"]["publication"]) == funded
         feed(page, url, [t])
+        focused_calls(page, t)
         assert compare(page, t, summary_followup=funded) == (12 if funded else 1)
         page.unroute_all()
         page.goto("about:blank")
@@ -571,6 +699,7 @@ def shapes(page, url):
     a = dict(task="a", attempt="ax", kind="solve", model="first")
     b = dict(task="b", attempt="bx", kind="solve", model="second")
     put("error", sub="before", message="Earlier draft failed")
+    put("assignment", sub="before", fields=dict(subtasks=[{"title": "Intake"}]))
     put(
         "send",
         "classifier",
@@ -660,7 +789,30 @@ def shapes(page, url):
         ],
     )
     feed(page, url, [trace])
-    view = open_stepper(page)
+    view = open_stepper(page, focused=True)
+    expect(view.locator(".walk-assigned")).to_contain_text("Intake")
+    advance(view)
+    expect(view.locator(".walk-prompt")).to_be_visible()
+    assert not page.locator("#unlikely").count()
+    view.locator("select").select_option("3")
+    expect(view.locator(".walk-system")).to_be_visible()
+    assert len(view.locator(".walk-message:visible").all()) == 4
+    view.locator(".walk-parts button").last.click()
+    assert not view.locator(".walk-assigned").count()
+    expect(view).to_contain_text("Note pending")
+    advance(view)
+    advance(view)
+    expect(view.locator(".walk-model")).to_contain_text("Identity different")
+    advance(view)
+    expect(view.locator(".walk-assigned li")).to_have_text("Review")
+    expect(view).to_contain_text("Operation failed")
+    assert "Note pending" not in view.text_content()
+    view.locator("select").select_option(str(view.locator("option").count() - 2))
+    advance(view)
+    expect(view).to_contain_text("Myrmia withheld")
+    assert not view.locator(".walk-reply,.walk-tools").count()
+    view.locator("select").select_option("0")
+    view.locator(".walk-mode").click()
     assert view.locator(".walk-goal").all_text_contents() == [marker, "Updated"]
     advance(view)
     assert view.locator(".walk-prompt").text_content() == marker

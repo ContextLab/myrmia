@@ -2300,3 +2300,25 @@ dialog:has(.walk-view:not([hidden])) {
     padding: .6rem;
   }
 }
+.walk-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .6rem;
+}
+.walk-parts button {
+  flex: 1;
+  padding: .55rem .35rem;
+}
+.walk-parts [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.walk-assigned ul {
+  padding-left: 1.3rem;
+  margin-block: .35rem;
+}
+.walk-jump {
+  display: block;
+  margin-block: .5rem;
+}

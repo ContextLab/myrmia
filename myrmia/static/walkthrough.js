@@ -796,6 +796,87 @@ export function offerWalkthrough(container, trace) {
         "walk-summary-next",
       );
   }
+  // Keep the shared archive renderers above independent of the board controls.
+  const parts = ["Inputs", "Response", "Changes"];
+  let focused = true,
+    part = 0;
+
+  function intervalDetails(parent, events) {
+    for (const e of events) {
+      if (e.kind === "note" && typeof e.data.note === "string") {
+        const note = more(parent, "Shared note · event " + e.id);
+        note.open = true;
+        add(note, "small", "Recorded in this interval. The note may come from another call.");
+        literal(note, e.data.note, "walk-note");
+        raw(note, "Note record", e);
+      }
+      if (e.kind !== "assignment") continue;
+      const children = e.data.fields?.subtasks;
+      if (!Array.isArray(children) || !children.length) continue;
+      const row = add(parent, "div", null, "walk-assigned");
+      add(row, "b", "Assigned tasks · event " + e.id);
+      const list = add(row, "ul");
+      for (const child of children) add(list, "li", child?.title || "Title unavailable");
+      add(row, "small", "Recorded in this interval. Assignment alone cannot confirm execution.");
+    }
+  }
+
+  function focusCall(call, step, n, section) {
+    const grid = call.querySelector(".walk-grid");
+    const identity = grid.previousElementSibling;
+    const [input, reply] = grid.children;
+    const buttons = add(identity, "div", null, "walk-parts");
+    buttons.setAttribute("role", "group");
+    buttons.setAttribute("aria-label", "Parts of this call");
+    parts.forEach((label, i) => {
+      const b = button(buttons, label, () => show(n, i));
+      if (i === section) b.setAttribute("aria-current", "step");
+    });
+    if (section === 2) {
+      // Decisions, receipts and the activity interval all follow the grid.
+      grid.remove();
+      intervalDetails(call.lastElementChild, step.interval);
+      return;
+    }
+    if (section === 0) {
+      // Put the access information before the full transcript, even for very long files.
+      const preview = input.querySelector(".walk-preview");
+      if (preview) {
+        preview.previousElementSibling.remove();
+        preview.remove();
+      }
+      const transcript = Array.from(input.children).filter(
+        (el) =>
+          el.matches("details") &&
+          /^(System content|Exact prompt)( ·|$)/.test(el.firstElementChild.textContent),
+      );
+      if (transcript.length) {
+        const jump = button(
+          input,
+          "Go to exact prompt",
+          () => {
+            for (const block of transcript) block.open = true;
+            const target = transcript[0].firstElementChild;
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "start" });
+          },
+          "walk-jump",
+        );
+        input.firstElementChild.after(jump);
+        add(
+          input,
+          "small",
+          "The inventory describes the submission. The recorded prompt shows what Myrmia prepared. A send can be canceled.",
+        );
+        for (const block of transcript) {
+          block.open = true;
+          input.append(block);
+        }
+      }
+    }
+    call.replaceChildren(identity, section === 0 ? input : reply);
+  }
+
   const controller = add(container, "div", null, "walk-controls");
   const view = add(container, "div", null, "walk-view");
   view.hidden = true;
@@ -803,7 +884,12 @@ export function offerWalkthrough(container, trace) {
   let history,
     index = 0,
     select;
-  const open = button(controller, "Walk through this submission", () => show(index), "primary");
+  const open = button(
+    controller,
+    "Walk through this submission",
+    () => show(index, part),
+    "primary",
+  );
   const close = button(controller, "Back to records and downloads", () => {
     view.hidden = close.hidden = true;
     inspector.hidden = open.hidden = false;
@@ -828,7 +914,7 @@ export function offerWalkthrough(container, trace) {
     back.focus();
     back.scrollIntoView({ block: "center" });
   }
-  function show(n) {
+  function show(n, section = 0) {
     try {
       history ??= historyFor(trace);
       const last = history.steps.length + 1;
@@ -838,12 +924,17 @@ export function offerWalkthrough(container, trace) {
           : i === last
             ? "Outcome"
             : i + " · " + roleTitle(history.steps[i - 1]);
+      const inCall = n > 0 && n < last;
+      if (!inCall) section = 0;
+      const split = focused && inCall;
       const page = document.createDocumentFragment();
       const top = add(page, "div", null, "walk-top");
       const heading = add(
         top,
         "strong",
-        n > 0 && n < last ? "Step " + n + " of " + (last - 1) : title(n),
+        inCall
+          ? "Call " + n + " of " + (last - 1) + (split ? " · " + parts[section] : "")
+          : title(n),
         "walk-title",
       );
       heading.tabIndex = -1;
@@ -856,17 +947,47 @@ export function offerWalkthrough(container, trace) {
       }
       select.value = String(n);
       top.append(select);
+      button(
+        top,
+        focused ? "Overview" : "Step by step",
+        () => {
+          focused = !focused;
+          show(n, section);
+        },
+        "walk-mode",
+      );
       add(page, "small", "Snapshot · Reopen to refresh. This clears unsent answers.");
-      if (!n) start(page, trace, history);
-      else if (n === last) {
+      if (!n) {
+        start(page, trace, history);
+        intervalDetails(page.lastElementChild, history.setup);
+      } else if (n === last) {
         outcome(page, trace);
         button(page, "Open records and downloads", downloads, "walk-downloads");
       } else {
         const step = history.steps[n - 1];
-        callView(page, step, trace);
-        formatDecision(page, step);
-        summaryDecision(page, step, history.steps[n]);
-        for (const event of step.linked.filter((e) => e.kind === "reply_command")) {
+        const call = document.createDocumentFragment();
+        callView(call, step, trace);
+        if (!split || section === 2) {
+          formatDecision(call, step);
+          summaryDecision(call, step, history.steps[n]);
+        }
+        if (step.end?.kind === "not_sent" || step.ambiguous || !step.end) {
+          const identity = call.querySelector(".walk-grid").previousElementSibling;
+          add(
+            identity,
+            "small",
+            step.ambiguous
+              ? "Ambiguous link. No reply attributed."
+              : step.end
+                ? "Not sent. The request was canceled."
+                : "No matching terminal record in this snapshot.",
+          );
+        }
+        if (split) focusCall(call, step, n, section);
+        else intervalDetails(call.lastElementChild, step.interval);
+        page.append(call);
+        for (const event of step.linked) {
+          if ((split && section !== 2) || event.kind !== "reply_command") continue;
           const restriction = box(page, "File delivery");
           add(
             restriction,
@@ -879,28 +1000,49 @@ export function offerWalkthrough(container, trace) {
           raw(restriction, "Reply restriction · call ID", event);
         }
       }
-      const evidence = more(page, "Run and resource records");
-      events(
-        evidence,
-        "Guidance and allowance changes",
-        trace.run_events?.filter((e) =>
-          ["limits_updated", "intervention", "guidance", "guidance_added"].includes(e.type),
-        ),
-        true,
-      );
-      events(evidence, "Run events in their own order", trace.run_events, true);
-      for (const field of ["segments", "attempts", "transport_turns", "results", "balance", "run"])
-        if (trace[field] != null) raw(evidence, field, trace[field]);
-      if (n < last) nextCall(box(page, "What happened next"), history.steps[n]);
+      const endOfCall = !split || section === 2;
+      if (endOfCall) {
+        const evidence = more(page, "Run and resource records");
+        events(
+          evidence,
+          "Guidance and allowance changes",
+          trace.run_events?.filter((e) =>
+            ["limits_updated", "intervention", "guidance", "guidance_added"].includes(e.type),
+          ),
+          true,
+        );
+        events(evidence, "Run events in their own order", trace.run_events, true);
+        for (const field of [
+          "segments",
+          "attempts",
+          "transport_turns",
+          "results",
+          "balance",
+          "run",
+        ])
+          if (trace[field] != null) raw(evidence, field, trace[field]);
+        if (n < last) nextCall(box(page, "What happened next"), history.steps[n]);
+      }
       const nav = add(page, "div", null, "walk-nav");
-      if (n) button(nav, "← Back", () => show(n - 1), "walk-back");
+      if (n)
+        button(
+          nav,
+          "← Back",
+          () => {
+            if (split && section) show(n, section - 1);
+            else show(n - 1, focused && n > 1 ? 2 : 0);
+          },
+          "walk-back",
+        );
+      const next = n === last ? null : endOfCall ? title(n + 1) : parts[section + 1];
       button(
         nav,
-        n === last ? "Start again" : "Next · " + title(n + 1) + " →",
-        () => show(n === last ? 0 : n + 1),
+        n === last ? "Start again" : "Next · " + next + " →",
+        () => (endOfCall ? show(n === last ? 0 : n + 1) : show(n, section + 1)),
         "primary walk-next",
       );
       index = n;
+      part = section;
       view.replaceChildren(page);
       open.hidden = inspector.hidden = true;
       view.hidden = close.hidden = false;

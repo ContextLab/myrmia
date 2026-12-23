@@ -14,3 +14,15 @@ The user wants to follow each real model call, see its prompt, files and tools, 
 ## First review
 
 The snapshot tree cannot establish which children Myrmia assigned in a particular interval. Show recorded assignment titles, including those before the first send, beside the relevant controller activity. Label the interval and distinguish this evidence from receipts linked by call ID. Check actual names, a shared note, a tool request and a write receipt against the events, including overlapping activity. Test the distinction on the focused screens. Do not infer that assignment implies execution.
+
+## What changed
+
+The second plan review passed. The board now starts at **Original request**. Each **Next** steps through **Inputs**, **Response** and **Changes**. Each call section is full width with the same model and node details. **Go to exact prompt** focuses the first open transcript entry. The section buttons skip directly to a part of the same call. **Overview** shows the entire call. The menu jumps by call. The return button keeps the current position.
+
+Assignment titles and shared notes appear with event numbers and an explicit warning about timing. Linked receipts still use the original matching rules. A canceled or ambiguous request is flagged alongside model identity. A summary rejection appears under Changes. The shared renderer used for older reports is unchanged.
+
+## Browser checks
+
+Run `python -m tests.walkthrough_browser` and `python -m tests.project_browser` with Playwright and Chromium. Both use temporary data and scripted replies. The tests cover 390 and 1280 pixel widths, the full transcript, tool arguments and receipts, format and command failures, shared notes, assignments, ambiguous and withheld replies, overlap, skipped calls, controls, reconnects, draft preservation and downloads. The release examples remain under [the separate reader](focus.md).
+
+For an additional offline check, the collection machine served a copy of the [five-call recording](../isolated-worker/README.md#what-the-caller-got) to a disposable board through the browser test fixture. At both widths, the inputs and replies matched the saved trace, call 4 showed the rejected command, call 5 showed the requested note with 37 and Outcome showed the failure. This replay made no further model calls. It did not publish the note or repair the run.
