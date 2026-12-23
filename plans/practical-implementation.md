@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[A measured section can use part of the spare time](allocation/section-time.md). A controlled 560 ms response now finished with writing and review. A 750 ms response still timed out. The stress test also shows how a slower reader can leave less time for later work. No new live score.
+
 [The long-paper study stopped on assignment two](allocation/long-papers/README.md). The first merge saved a list command and its checker gave no verdict. The second request timed out on a reader with over nine minutes left. One closed assignment and no paired scores. The private replay includes all ten calls of the closed request.
 
 [Both operators reached Qwen on all four attachments](allocation/attachment-delivery/README.md). Only one of four delivered. Five of ten files arrived overall and both deliberate errors survived restart. [Follow the missing correction](allocation/attachment-delivery/walkthrough.html#B3/11) or [inspect the contradictory review](allocation/attachment-delivery/walkthrough.html#B2/5). The ordinary reader now rejects command-shaped summaries and can use one existing offer to correct them. Scripted verification only. Stage 1C and published benchmarks remain open.

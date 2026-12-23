@@ -6,6 +6,7 @@ from fractions import Fraction
 from graphlib import CycleError, TopologicalSorter
 from math import isclose, isfinite
 from statistics import median
+from typing import NamedTuple
 
 
 SINGLE_PAGE = re.compile(
@@ -255,8 +256,17 @@ def allocate(seconds, floors, *, protected=0):
 DISPATCH_TARGET = 0.25
 
 
-def service_windows(seconds, estimates, *, protected, weights=None, lower=None, dispatch=False):
-    """Price mandatory service. Only an isolated acquired slot may borrow for dispatch."""
+class ExtendedSection(NamedTuple):
+    """An active reader whose slot stays booked through its actual transport cutoff."""
+
+    start: float
+    cutoff: float
+
+
+def service_windows(
+    seconds, estimates, *, protected, weights=None, lower=None, dispatch=False, section=False
+):
+    """Price mandatory service. Only an isolated acquired slot may use extra time."""
     n = len(estimates)
     if not n or any(not isfinite(v) or v < 0 for v in (seconds, protected, *estimates)):
         raise ValueError("Invalid duration")
@@ -277,6 +287,7 @@ def service_windows(seconds, estimates, *, protected, weights=None, lower=None, 
                 protected=protected + sum(lower),
                 weights=weights,
                 dispatch=dispatch,
+                section=section,
             )
             result = [window + bound for window, bound in zip(windows, lower)]
             if any(
@@ -298,6 +309,9 @@ def service_windows(seconds, estimates, *, protected, weights=None, lower=None, 
     extra = 0
     if dispatch and 0 < estimates[0] < DISPATCH_TARGET:
         extra = min(DISPATCH_TARGET - estimates[0], spare / 100)
+    elif section and estimates[0] >= DISPATCH_TARGET:
+        extra = min(estimates[0] * (SERVICE_MARGIN - 1), spare / 100)
+    if extra:
         if not isclose(estimates[0] + extra - estimates[0], extra, rel_tol=1e-8):
             extra = 0
         share = (spare - extra) / unknown

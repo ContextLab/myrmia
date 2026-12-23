@@ -1295,8 +1295,13 @@ def _remaining_steps(store, graph, profile, bounds=None):
     for key, (op, deps) in graph.items():
         duration = profile.get(op, {}).get("conservative", (bounds or {}).get(op, 0))
         if key in active:
-            start, end = active[key]
-            duration = max(0, min(start + duration, end) - now)
+            interval = active[key]
+            start, end = interval
+            # A later submission must still see a reader using its extra time.
+            until = (
+                end if isinstance(interval, resources.ExtendedSection) else min(start + duration, end)
+            )
+            duration = max(0, until - now)
         continuation = bool(deps) and (
             op in ("verify", "medium:verify", "plain:verify", "single:verify")
             or key.endswith(("/discovery", "/write"))
@@ -1737,6 +1742,7 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     """Called after queueing. The current operation is included exactly once."""
     store = session.store
     rid = session.row["run_id"]
+    req.meta.pop("section_extra_s", None)
     if queued:
         req.meta.pop("recovery", None)
     doc_sizes = {}
@@ -1909,12 +1915,18 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                     weights[0] *= resources.SERVICE_MARGIN
             # The queue-only waiting count also controls the sum below.
             # A sibling must disable borrowing without enlarging that sum.
-            dispatch = (
+            section = (
+                not planning
+                and role["attempt"] in doc_sizes
+                and current.startswith("read:section:")
+                and floors[0] >= resources.DISPATCH_TARGET
+            )
+            isolated = (
                 not queued
                 and store.service_slots == 1
                 and not busy
                 and not unknown
-                and 0 < floors[0] < resources.DISPATCH_TARGET
+                and (section or 0 < floors[0] < resources.DISPATCH_TARGET)
                 and not all(floors)
                 and (
                     planning
@@ -1925,8 +1937,14 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
                 )
             )
             windows = windows_for(
-                protected=save + delay, weights=weights, lower=lower, dispatch=dispatch
+                protected=save + delay,
+                weights=weights,
+                lower=lower,
+                dispatch=isolated and not section,
+                section=isolated and section,
             )
+            if isolated and section and windows[0] > floors[0]:
+                req.meta["section_extra_s"] = windows[0] - floors[0]
             budget = sum(windows[: 1 + waiting]) + (delay if queued else 0)
     if queued:
         if seconds is not None and recovering:
@@ -1942,6 +1960,8 @@ def cutoff(session, req, role, worker, planning, *, queued=False):
     req.meta["booked_service"] = current
     details = {}
     if document:
+        if extra := req.meta.get("section_extra_s"):
+            details["section_extra_s"] = extra
         required = history.get(current, {}).get("conservative", 0)
         if not planning and role["attempt"] in graph:
             required = document_time.request_cost(graph, role["attempt"], history)

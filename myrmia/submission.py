@@ -12,6 +12,7 @@ import uuid
 from .balances import TERMINAL
 from . import (
     results,
+    resources,
     project,
     allocation,
     source_views,
@@ -806,6 +807,8 @@ class Submission:
                     if interval is None:
                         self.store.active_sends.pop(role["attempt"], None)
                     else:
+                        if req.meta.get("section_extra_s"):
+                            interval = resources.ExtendedSection(*interval)
                         self.store.active_sends[role["attempt"]] = interval
 
             req.meta["service"] = service
