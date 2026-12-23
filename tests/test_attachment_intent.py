@@ -19,7 +19,7 @@ class Admission(TestCase):
     def test_development(self):
         results = measure("development")
         self.assertEqual(len(results), 71)
-        positives = 0
+        positives = set()
         for key, row in results.items():
             with self.subTest(key=key):
                 if key.startswith("practice"):
@@ -36,10 +36,296 @@ class Admission(TestCase):
                     continue
                 self.assertEqual(row["names"], [row["expected"]])
                 if key.startswith("riders"):
-                    positives += int(row["root"] == row["expected"])
+                    if row["root"] == row["expected"]:
+                        positives.add(key)
                 else:
                     self.assertEqual(row["root"], row["expected"])
-        self.assertGreaterEqual(positives, 6)
+        self.assertTrue({"riders" + str(i) for i in (1, 4, 8, 10, 14, 15, 18)} <= positives)
+
+    def test_library(self):
+        # Retired development set. No score here establishes generalization.
+        results = measure("library")
+        self.assertEqual(len(results), 26)
+        correct = 0
+        for i, row in enumerate(results.values(), 1):
+            with self.subTest(i=i):
+                if i <= 10:
+                    self.assertEqual(row["names"], [row["expected"]])
+                    self.assertIn(row["root"], [None, row["expected"]])
+                    correct += int(row["root"] == row["expected"])
+                elif i <= 20:
+                    self.assertIsNone(row["root"])
+                    self.assertEqual(row["sends"], 0)
+                    self.assertEqual(row["callback"], i == 11)
+                elif i == 22:
+                    self.assertIsNone(row["root"])
+                else:
+                    self.assertEqual(row["root"], "response.txt")
+        self.assertGreaterEqual(correct, 6)
+
+    def test_factual_roles(self):
+        for clause in (
+            "Include the new departure times.",
+            "Include the fare in 25 words.",
+            "Use both attachments for the summary.",
+            "Use both attachments as sources.",
+            "List all the times in order.",
+            "Summarize the changes in three sentences.",
+            "Group the results by date.",
+            "Break the totals down by type and give the overall count.",
+            "Answer two common questions about fares.",
+            "Keep the names confidential.",
+            "List the sales and payments that arrived on Friday.",
+            "State what the store can put on a receipt.",
+            "Give the total, amount and reason for each return.",
+            "Read the data from the two files.",
+        ):
+            with self.subTest(clause=clause):
+                self.assertEqual(observe("Write note.txt. " + clause, SCHEDULE)["root"], "note.txt")
+
+    def test_facts_do_not_grant_permission(self):
+        for phrase in (
+            "Format the disk.",
+            "Thank the team in person.",
+            "Break the lock by force.",
+            "Name it something else.",
+            "Include the dates and give them numbers.",
+            "Give the results to the principal.",
+            "Keep the dates private and print a copy.",
+            "Answer three common questions about times in chat.",
+            "Explain the policy and put it on a website.",
+            "Include the counts and update timetable.txt.",
+            "Include the total on Saturday.",
+            "Include the times and wait for my reply.",
+        ):
+            for goal, check in [
+                ("Write note.txt. " + phrase, None),
+                ("Write note.txt with the fare.", phrase),
+            ]:
+                self.assert_stopped(goal, SCHEDULE, check)
+        for phrase in ("assuming I say so", "one fortnight from today"):
+            for stem in ("Write note.txt with the dates", "Write note.txt. Include the dates"):
+                self.assert_stopped(stem + " " + phrase + ".", SCHEDULE)
+            self.assert_stopped(
+                "Write note.txt with the dates.", SCHEDULE, "Include the dates " + phrase + "."
+            )
+
+    def assert_stopped(self, goal, files, check=None):
+        with self.subTest(goal=goal, check=check):
+            self.assertFalse(observe(goal, files, check=check, route=True))
+            row = observe(goal, files, check=check)
+            self.assertEqual((row["root"], row["sends"], row["outcome"]), (None, 0, "stopped"))
+
+    def test_followup_arguments(self):
+        for phrase in (
+            "Give the total to the manager who requested it.",
+            "Give the total by SMS.",
+            "Give the exact times to the person who called.",
+            "Group the results by date and respond on Slack.",
+            "Group the fares by date and prices in a new document.",
+            "Answer questions about fares and delays in a text message.",
+            "Answer questions about fares and delays in Slack.",
+            "Include the fares and respond in Teams.",
+            "Include the dates and block time.",
+            "Include the dates and reserve time.",
+            "Include the times and disable location.",
+            "Include the times and reset time.",
+            "List the fares and increase price.",
+            "Give the total should the fare change.",
+            "Read timetable.txt and sort it by time on disk.",
+            "Please include a memo as its own document.",
+            "Answer with the times in a message instead.",
+            "Read timetable.txt. Sort the original timetable by date on disk.",
+            "Sort the original timetable by time.",
+            "Answer questions about fares via Slack.",
+            "Answer questions about fares via SMS.",
+            "Group the bookings by date in a few weeks.",
+            "Please include a standalone memo for the cashier.",
+            "Include the times, naming the new document FINAL.",
+            "Include the times, naming the attachment FINAL.",
+        ):
+            self.assert_stopped("Write note.txt. " + phrase, SCHEDULE)
+            self.assert_stopped(
+                "Write note.txt with the fare.", SCHEDULE, "Include the fare and " + phrase
+            )
+        for phrase in (
+            "in plain English in three business days.",
+            "in plain English should the fare change.",
+            "in 50 words in the event that the fare changes.",
+            "in plain language in two business days.",
+        ):
+            self.assert_stopped("Write note.txt " + phrase, SCHEDULE)
+            self.assert_stopped(
+                "Write note.txt with the fare.", SCHEDULE, "Include the fare " + phrase
+            )
+
+    def test_source_counts(self):
+        for goal in ["Write note.txt from the two files.", "Write note.txt. Use both attachments."]:
+            for files in [{"timetable.txt": "data"}, dict(SCHEDULE, other="data")]:
+                self.assert_stopped(goal, files)
+        self.assert_stopped(
+            "Write note.txt in plain English. Give the exact times to the person who called.",
+            SCHEDULE,
+        )
+        self.assert_stopped(
+            "Write note.txt in plain English.", SCHEDULE, "Include the fares and respond in Teams."
+        )
+
+    def test_edits_are_not_read_relations(self):
+        for phrase in (
+            "with the fares deleted from both files.",
+            "with all names removed from the supplied files.",
+        ):
+            self.assert_stopped("Write note.txt " + phrase, SCHEDULE)
+
+    def test_source_and_content_complements(self):
+        for phrase in (
+            "Use Slack for delivery.",
+            "Include an extra attachment.",
+            "Include an attachment.",
+            "Summarize the changes as a distinct memo.",
+            "Summarize the changes as a supplemental document.",
+            "Summarize the changes as a distinct attachment.",
+            "Summarize the changes as a supplemental attachment.",
+            "Summarize the changes next quarter.",
+            "State the fares aloud.",
+            "Use the three attached logs.",
+            "Include the fares Friday.",
+            "Use all three accompanying attachments.",
+            "Include the fares only given my explicit assent.",
+            "Include the fares Friday morning.",
+            "Include a summary of the timetable. Include the fares as a new attachment.",
+            "Include the fares only given my say-so.",
+            "Use the third attachment.",
+        ):
+            for stem in ("Write note.txt in plain English.", "Write note.txt from the two files."):
+                self.assert_stopped(stem + " " + phrase, SCHEDULE)
+                self.assert_stopped(stem, SCHEDULE, "Include the fare. " + phrase)
+        for phrase in ("Use both of the attachments.", "Read both of the sources."):
+            self.assert_stopped(
+                "Write note.txt in plain English. " + phrase, {"timetable.txt": "data"}
+            )
+
+    def test_complete_directives(self):
+        for phrase in (
+            "Keep it short with the original sources corrected.",
+            "Keep it short with an accompanying memo.",
+            "Keep it short for creation this December.",
+            "Keep it short for Slack only.",
+            "Compare all three attached data sources.",
+            "Compare the fares whenever I say.",
+            "Check the internet.",
+            "Check Slack.",
+            "Verify the timetable against Wikipedia.",
+            "Include a duplicate of it.",
+            "Use both attachments and the missing logs.",
+            "Keep it short with the fares deleted from timetable.txt.",
+            "Compare the totals with prices corrected in timetable.txt.",
+            "Treat the fares as a distinct downloadable document.",
+            "Keep it short, including a distinct downloadable document for staff.",
+        ):
+            self.assert_stopped("Write note.txt in plain English. " + phrase, SCHEDULE)
+            self.assert_stopped(
+                "Write note.txt in plain English.", SCHEDULE, "Include the times. " + phrase
+            )
+        for tail in (
+            "with all names removed from both sources.",
+            "with an accompanying document.",
+            "for creation this December.",
+        ):
+            self.assert_stopped("Write note.txt as a summary " + tail, SCHEDULE)
+
+    def test_deferred_audience(self):
+        for tail in (
+            "as a summary for completion this December only.",
+            "for writing this December.",
+            "with a summary of the fares for writing this December.",
+        ):
+            self.assert_stopped("Write note.txt " + tail, SCHEDULE)
+
+    def test_ambiguous_channels(self):
+        for medium in ("our public blog", "Slack", "Teams", "the intranet"):
+            self.assert_stopped(
+                f"Write note.txt as a note on {medium}. Group the results by date.", SCHEDULE
+            )
+
+    def test_group_qualifiers(self):
+        for modifier in (
+            "only should you hear from me",
+            "one week from Friday",
+            "using Slack for delivery",
+            "only under my supervision",
+            "two weeks down the road",
+        ):
+            self.assert_stopped(
+                "Write note.txt in plain English.", SCHEDULE, "List the fares " + modifier + "."
+            )
+            ending = " the fares " + modifier + ". Group the results by date."
+            self.assert_stopped("Write note.txt with" + ending, SCHEDULE)
+            self.assert_stopped("Write note.txt with the fares.", SCHEDULE, "Include" + ending)
+        for check in (
+            "Include the date and time of departure.",
+            "Include the fares in bullet points.",
+        ):
+            self.assertEqual(
+                observe("Write note.txt with the fares.", SCHEDULE, check=check)["root"], "note.txt"
+            )
+
+    def test_order_modifiers(self):
+        for phrase in (
+            "Group fares by date and tweet.",
+            "Group fares by date and redistribute.",
+            "Group fares by date, then include them in a different document.",
+            "Include the fares on our public blog.",
+            "Include the times in exactly two days.",
+            "Include the fares 48 hours hence.",
+            "Include the fares one week from Friday.",
+            "Include the fares should prices rise.",
+            "Include the dates in a text message.",
+            "Use both attachments only should I opt in.",
+            "Use the attachments a week from Tuesday.",
+            "Include the times in about an hour.",
+            "Include the times in three calendar days.",
+            "Give the exact times in Slack.",
+            "Give the exact times by text.",
+            "Give the exact times in a different document.",
+        ):
+            goal = "Write note.txt in plain English."
+            self.assert_stopped(goal + " " + phrase, SCHEDULE)
+            self.assert_stopped(goal, SCHEDULE, "Include the fare. " + phrase)
+        self.assert_stopped(
+            "Write note.txt from the two files. Include the fares 48 hours hence.", SCHEDULE
+        )
+        for label in (
+            "both supplied attachments",
+            "both the attachments",
+            "both my attachments",
+            "both the attached sources",
+            "all three attachments",
+            "the 2 attachments",
+            "all three of the supplied attachments",
+            "both of the supplied attachments",
+        ):
+            goal = "Write note.txt in plain English."
+            instruction = "Use " + label + "."
+            files = {"timetable.txt": "data"}
+            self.assert_stopped(goal + " " + instruction, files)
+            self.assert_stopped(goal, files, "Include the fare. " + instruction)
+            supplied = SCHEDULE if "three" not in label else dict(SCHEDULE, extra="data")
+            self.assertEqual(observe(goal + " " + instruction, supplied)["root"], "note.txt")
+
+    def test_library_reversals(self):
+        for key, goal, files, name in list(requests("library"))[:10]:
+            for suffix in (
+                " and then email this to me.",
+                ", assuming I say so.",
+                " one fortnight from today.",
+                ". Change saturday-log.txt.",
+                ". Include a second file for staff.",
+                ". Just answer here.",
+            ):
+                self.assert_stopped(goal.rstrip(".") + suffix, files)
+                self.assert_stopped(goal, files, "Include the quantity" + suffix)
 
     def test_reversals(self):
         for key, goal, files, name in requests("development"):
@@ -70,6 +356,11 @@ class Admission(TestCase):
             "with a summary. Use timetable.txt. Omit bulletin.txt",
             "from timetable.txt bulletin.txt",
             "with the dates. Use information provided in timetable.txt",
+            "with the fare in plain text",
+            "with a list of departure times in bullet points",
+            "as a note on the fares",
+            "with fares. Include the date and time of departure",
+            "with times. List the fare and route",
             "with a summary of the provided data",
             "with the date and contact details",
             "with the new fare of $2.50",

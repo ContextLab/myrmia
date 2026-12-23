@@ -203,7 +203,7 @@ def attachment_order(goal, check, name, sources):
             return False
         for m in reversed(paths):
             rest = rest[: m.start()] + " § " + rest[m.end() :]
-        view = attachment_content.directions(rest, check=bool(index))
+        view = attachment_content.directions(rest, source_count=len(sources), check=bool(index))
         if view is None or veto(view, _CONFLICT):
             return False
     return not delivery_scope.assess(fields, [name], [])
