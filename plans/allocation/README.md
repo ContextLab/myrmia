@@ -1,6 +1,8 @@
 # Did Myrmia finish more work?
 
-[Planner agreement](route-agreement/results.md) passed 7/16 in each setting and changed no filenames. All 103 calls used local Qwen4 35B. The [pool notice](route-agreement/walkthrough.html#w4A/0) exposed an earlier fault. Both settings staged closure.txt despite deferred approval. Neither published it. Keep the experiment disabled. Address present permission at intake before expanding automatic delivery.
+[Permission check](permission/results.md) passed 4/12 fresh requests versus 3/12. It recovered the [inventory answer](permission/walkthrough.html#p11B/0), missed a withdrawal and blocked two requested files. Neither setting fulfilled any of the six file requests. Original intake published intro.md after cancellation. Keep it disabled. The [print shop](permission/walkthrough.html#p6A/0) and roster drafts failed review when the checker quoted a filename heading Myrmia had added. Separate the body from the label and test detection of incorrect contents before changing review. Stage 1C remains open.
+
+[Planner agreement](route-agreement/results.md) passed 7/16 in each setting and changed no filenames. All 103 calls used local Qwen4 35B. The [pool notice](route-agreement/walkthrough.html#w4A/0) exposed an earlier fault. Both settings staged closure.txt despite deferred approval. Neither published it. Keep the experiment disabled. The next comparison tested present permission.
 
 [Seven unassisted requests](child-assignment/results.md) passed 1/4 with natural wording and 3/3 with explicit first-sentence paths. All planners chose direct work. The experimental preflight was never exercised. [Inspect the two real writes](child-assignment/walkthrough.html#theater/0) or [the missing garden files](child-assignment/walkthrough.html#garden/0). Next, address intake before scheduling. Keep preflight disabled and Stage 1C open.
 

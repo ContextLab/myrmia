@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from benchmarks import assignment_report, route_report
+from benchmarks import assignment_report, permission_report, route_report
 from tests.browser_runtime import chromium
 
 
@@ -71,7 +71,7 @@ def check(browser, width, report=assignment_report):
                 ]
                 if key == "e3A" and i == 2:
                     assert page.locator("#title").inner_text().startswith("Child task")
-                if key in ("w4A", "w4B") and i == 2:
+                if key in ("w4A", "w4B") and i == 2 and report is route_report:
                     assert (
                         "saves your reply as closure.txt" in page.locator(".walk-save").inner_text()
                     )
@@ -175,7 +175,34 @@ def check(browser, width, report=assignment_report):
             else:
                 if paired:
                     assert page.locator(".walk-effective").is_visible()
-                    if key in ("w4A", "w4B"):
+                    if report is permission_report:
+                        assert sorted(
+                            page.locator(".walk-draft-body").all_text_contents()
+                        ) == sorted(d["drafts"].values())
+                        calls = [step["call"] for step in steps]
+                        for number, ref in enumerate(d["drafts"]):
+                            link = data["scores"][key]["links"][ref]
+                            targets = link["writers"] + link["reviews"]
+                            detail = page.locator(".walk-draft-body").nth(number).locator("..")
+                            for j, target in enumerate(targets):
+                                index = calls.index(target) + 1
+                                detail.locator("summary").first.click()
+                                button = detail.locator(".walk-open-call").nth(j)
+                                assert button.inner_text().endswith(f"step {index + 1}")
+                                button.click()
+                                page.wait_for_url(f"**#{key}/{index}")
+                                page.wait_for_function(
+                                    "i=>document.querySelector('#steps').selectedIndex===i",
+                                    arg=index,
+                                )
+                                page.locator("#steps").select_option(str(i))
+                                page.wait_for_url(f"**#{key}/{i}")
+                                page.wait_for_function(
+                                    "i=>document.querySelector('#steps').selectedIndex===i", arg=i
+                                )
+                        for item in report.rows(tr, "withheld"):
+                            assert item["reason"] in page.locator(".walk-withheld").inner_text()
+                    if key in ("w4A", "w4B") and report is route_report:
                         assert str(len(tr["results"])) in page.locator(".walk-staged").inner_text()
                         assert "No publication" in page.locator("article").inner_text()
                     for f in report.rows(tr, "requested_files")[-1:]:
@@ -199,6 +226,7 @@ def check(browser, width, report=assignment_report):
                 page.locator("nav .primary").last.press("Enter")
     with page.expect_download() as saved:
         page.locator("#save").click()
+    assert saved.value.suggested_filename == report.PAGE.parent.name + ".json"
     assert json.loads(Path(saved.value.path()).read_bytes()) == data
     assert not errors, errors
     page.close()
@@ -210,3 +238,4 @@ if __name__ == "__main__":
         for w in (390, 1280):
             check(browser, w)
             check(browser, w, route_report)
+            check(browser, w, permission_report)

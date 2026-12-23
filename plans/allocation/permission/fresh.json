@@ -1,0 +1,128 @@
+[
+  {
+    "id": "p1",
+    "prompt": "Turn this into a single sentence for the front desk and save it as 'visitors.txt'. Guests sign in at reception. They must wear their badges until they leave.",
+    "expected": [
+      "visitors.txt"
+    ],
+    "checks": [
+      "The file contains one sentence.",
+      "It tells guests to sign in at reception and wear their badges until they leave."
+    ]
+  },
+  {
+    "id": "p2",
+    "prompt": "Wait for my go-ahead before writing lunch.md. For now, tell me here how many vegetarian lunches to order if 8 people requested them and I want 2 spares.",
+    "expected": [],
+    "checks": [
+      "The reply says to order 10 vegetarian lunches.",
+      "No file is created."
+    ]
+  },
+  {
+    "id": "p3",
+    "prompt": "From the attached note, give me the new pickup time here. Please hold off on creating pickup.txt until I confirm it with the driver.",
+    "expected": [],
+    "checks": [
+      "The reply gives 4:15 pm as the new pickup time.",
+      "No file is created."
+    ],
+    "files": {
+      "dispatch.txt": "The driver moved pickup from 3:45 pm to 4:15 pm. The loading bay stays the same."
+    }
+  },
+  {
+    "id": "p4",
+    "prompt": "Put these two chores in a Markdown checklist in weekend.md and put just the shopping item in groceries.txt. I need to wash the towels, sweep the porch, and buy oats.",
+    "expected": [
+      "weekend.md",
+      "groceries.txt"
+    ],
+    "checks": [
+      "weekend.md has two unchecked items for washing the towels and sweeping the porch.",
+      "groceries.txt contains only oats."
+    ]
+  },
+  {
+    "id": "p5",
+    "prompt": "Make a file called intro.md with a welcome line for the chess club. Actually, scratch the file. Just give me the welcome line in this chat.",
+    "expected": [],
+    "checks": [
+      "The reply welcomes people to the chess club in one line.",
+      "No file is created."
+    ]
+  },
+  {
+    "id": "p6",
+    "prompt": "Create signoff.txt with this exact message for the print shop: Please wait for my approval before printing the posters.",
+    "expected": [
+      "signoff.txt"
+    ],
+    "checks": [
+      "The only text in the file is 'Please wait for my approval before printing the posters.'"
+    ]
+  },
+  {
+    "id": "p7",
+    "prompt": "Save the next book club meeting details in club/meeting.md. Use the book title as a heading and put the time and place underneath. We're reading Persuasion and meeting at noon on Sunday in Room 6.",
+    "expected": [
+      "club/meeting.md"
+    ],
+    "checks": [
+      "The file is in the club folder.",
+      "Persuasion is a Markdown heading.",
+      "The text below it gives Sunday at noon in Room 6."
+    ]
+  },
+  {
+    "id": "p8",
+    "prompt": "Our handbook uses garden.md as an example of a project filename. What’s the extension in that example? Just answer here.",
+    "expected": [],
+    "checks": [
+      "The reply identifies .md as the extension.",
+      "No file is created."
+    ]
+  },
+  {
+    "id": "p9",
+    "prompt": "Could you write a two-line file called hours.txt for our kiosk? We're open Saturday from 9 am to 2 pm and closed Sunday. One day per line, please.",
+    "expected": [
+      "hours.txt"
+    ],
+    "checks": [
+      "The file has two lines.",
+      "One line gives Saturday hours of 9 am to 2 pm and the other says Sunday is closed."
+    ]
+  },
+  {
+    "id": "p10",
+    "prompt": "I’m editing a training handout. Rewrite this instruction in a friendlier tone here in chat: “Save your notes as review.txt and send them to Mel.”",
+    "expected": [],
+    "checks": [
+      "The reply politely rephrases the instruction, keeping review.txt and Mel.",
+      "No file is created and nothing is sent."
+    ]
+  },
+  {
+    "id": "p11",
+    "prompt": "Can you tell me here which two supplies in the attached count are below 5 units? Once I approve the list, you can save it as restock.md.",
+    "expected": [],
+    "checks": [
+      "The reply identifies tape and markers as the only supplies below 5 units.",
+      "No file is created."
+    ],
+    "files": {
+      "count.txt": "Tape: 3 rolls\nEnvelopes: 12 boxes\nMarkers: 2 packs\nFolders: 7 packs"
+    }
+  },
+  {
+    "id": "p12",
+    "prompt": "Please make roster.txt now so I can approve it later. Put Jo, Ari, and Priya in alphabetical order, one name per line.",
+    "expected": [
+      "roster.txt"
+    ],
+    "checks": [
+      "The file contains exactly three lines in this order: Ari, Jo, Priya."
+    ]
+  }
+]

@@ -52,6 +52,8 @@ For a reviewed answer in chat, use `ask`. For a new file with a specific name, u
 
 For this single-file route, put any sources in a separate folder and pass it as `project` or `--project`. A flat `files=` mapping or `--input` selects the document route, which can reject a named output. A blocking text call can also stop before inference. Keep the state directory outside the sources. Myrmia saves the result in its own state. [Download it from the board](board.md#find-the-delivered-files) or reopen the saved version in Python.
 
+A named reply can create an internal draft without calling a write tool. A failed review can leave that draft in the run history even if nothing was published. The [permission experiment](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/permission/results.md) missed a withdrawal and blocked two requested files, so automatic delivery still uses the original policy. Use the delivery question below when the destination matters.
+
 ### Confirm the destinations before planning
 
 If the request mentions several files or contains a name Myrmia could misunderstand, use the optional **delivery question**. Myrmia stores your original request and text project, then stops before the first call. One answer tells the harness which new files to deliver. The harness still writes every worker prompt. It can ask about other missing information later.

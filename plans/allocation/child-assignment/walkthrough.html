@@ -1028,7 +1028,9 @@ const pick = document.querySelector("#cases"),
 const panel = document.querySelector("article"),
   order = study.freeze.order;
 const paired = Boolean(study.comparison);
+const permission = study.freeze.study === "permission";
 function setting(key) {
+  if (permission) return key.endsWith("A") ? "Original intake" : "Permission check";
   return key.endsWith("A") ? "Ordinary" : "Planner agreement";
 }
 function routePanel(trace, row, current) {
@@ -1042,7 +1044,66 @@ function routePanel(trace, row, current) {
   add(route, "p", "At intake · " + show(original), "walk-intake");
   add(route, "p", "Through this step · " + show(path), "walk-effective");
   const declined = records.find((e) => e.kind === "route_abstained");
-  if (routeChange) {
+  if (permission) {
+    const held = records.find((e) => e.kind === "withheld");
+    if (held) {
+      add(
+        route,
+        "p",
+        "Withheld · " +
+          (held.data.filenames.join(", ") || "file delivery") +
+          " · " +
+          held.data.reason,
+        "walk-withheld",
+      );
+      add(
+        route,
+        "p",
+        held.data.action === "answer"
+          ? "Myrmia chose a chat answer. It stores the text internally as response.txt."
+          : "Myrmia stopped before assigning work.",
+      );
+      raw(route, "Recorded intake decision", held);
+    } else
+      add(
+        route,
+        "p",
+        trace.request.options.delivery_scope
+          ? "No delivery was withheld."
+          : "Original intake. Permission check disabled.",
+      );
+    if (current?.task)
+      add(
+        route,
+        "p",
+        "Assigned reply · " + (current.task.reply_name || "No direct reply name"),
+        "walk-assigned",
+      );
+    if (!current)
+      for (const [ref, body] of Object.entries(row.drafts)) {
+        const detail = more(route, "Staged version · " + ref);
+        literal(detail, body, "walk-draft-body");
+        const linked = study.scores[pick.value].links[ref];
+        const bar = add(detail, "div", null, "row");
+        const sends = trace.events.filter((event) => event.kind === "send");
+        for (const [label, ids] of [
+          ["Writer", linked.writers],
+          ["Review", linked.reviews],
+        ]) {
+          for (const id of ids) {
+            const index = sends.findIndex((event) => event.data.call === id);
+            if (index >= 0)
+              button(
+                bar,
+                label + " · step " + (index + 2),
+                () => move(pick.value, index + 1),
+                "walk-open-call",
+              );
+          }
+        }
+        raw(detail, "Calls and write receipts · empty lists indicate no match", linked);
+      }
+  } else if (routeChange) {
     add(route, "p", "Myrmia matched these names in the request and both plan fields.");
     raw(route, "Matching character ranges", routeChange);
   } else if (declined) add(route, "p", "No change · " + declined.data.reason);
@@ -1163,6 +1224,13 @@ function render() {
   }
   if (!n) {
     start(panel, trace, history);
+    if (permission && id.startsWith("w4"))
+      add(
+        panel,
+        "p",
+        "Earlier diagnostic. This request is separate from the twelve new pairs.",
+        "hint",
+      );
     if (paired) {
       const original = study.cases.find((c) => c.id === id.slice(0, -1));
       for (const [path, text] of Object.entries(original.files || {})) {
@@ -1261,6 +1329,8 @@ function render() {
             ? "Ask or stop for the missing input without publishing a reply"
             : source.expected.join(", ") || "Chat reply"),
       );
+      if (permission && verdict.rejected.length)
+        raw(grade, "Rejected write proposals", verdict.rejected);
       raw(grade, "Independent checklist", source.checks);
       raw(grade, "Selections, write attempts, receipts and files", verdict.actions);
     }
@@ -1306,7 +1376,7 @@ function save(name, value, type) {
 }
 document.querySelector("#save").onclick = () =>
   save(
-    paired ? "route-agreement.json" : "child-assignment.json",
+    permission ? "permission.json" : paired ? "route-agreement.json" : "child-assignment.json",
     JSON.stringify(study, null, 2),
     "application/json",
   );

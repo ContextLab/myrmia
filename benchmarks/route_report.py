@@ -100,17 +100,21 @@ def assemble_pairs(cases, base, out, compare, extra=(), score=None):
 
 
 def verify(data):
-    assert shared.digest(data) == STAMP
+    return verify_pairs(data, STAMP, HEAD, ROOT, study, grading)
+
+
+def verify_pairs(data, stamp, head, root, protocol, scorer):
+    assert shared.digest(data) == stamp
     freeze = data["freeze"]
-    assert freeze["head"] == HEAD and freeze["digest"] == trial.DIGEST
+    assert freeze["head"] == head and freeze["digest"] == trial.DIGEST
     assert all(trial.digest(Path(k).read_bytes()) == v for k, v in freeze["inputs"].items())
-    assert data["cases"] == study.questions(ROOT)
+    assert data["cases"] == protocol.questions(root)
     order = study.schedule(data["cases"])
     assert list(data["records"]) == freeze["order"] == list(order)
     count = 0
     for key, case in order.items():
         row = data["records"][key]
-        count += study.verify_case(case, row, key[-1])
+        count += protocol.verify_case(case, row, key[-1])
         assert data["excerpts"][key] == excerpts(case, row["trace"])
         for phase in ("before", "after"):
             info = data["resources"][key][phase]
@@ -120,8 +124,8 @@ def verify(data):
             if phase == "before":
                 assert info["memory"] >= 15 and info["disk"] >= 20 * 2**30
         result = data["scores"][key]
-        assert result == grading.score(case, row, result["votes"])
-    assert data["comparison"] == grading.compare(data["cases"], data["scores"])
+        assert result == scorer.score(case, row, result["votes"])
+    assert data["comparison"] == scorer.compare(data["cases"], data["scores"])
     return count
 
 
@@ -138,8 +142,8 @@ def total(records, field):
     return None if None in values else round(sum(values), 2)
 
 
-def summarize(data):
-    for group in ("e", "w", "s", ""):
+def summarize(data, groups=("e", "w", "s", "")):
+    for group in groups:
         for arm in "AB":
             keys = [k for k in data["records"] if k.startswith(group) and k.endswith(arm)]
             scores = [data["scores"][k] for k in keys]

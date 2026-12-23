@@ -141,19 +141,28 @@ def render(data):
     code = history + "\n" + view + "\n" + (HERE / "assignment_view.js").read_text()
     html = (HERE / "work_order/view.html").read_text()
     paired = "comparison" in data
+    permission = data["freeze"].get("study") == "permission"
     return (
         html.replace(
             "@@TITLE@@",
-            "Output decisions · Myrmia" if paired else "From request to delivery · Myrmia",
+            "File permission · Myrmia"
+            if permission
+            else "Output decisions · Myrmia"
+            if paired
+            else "From request to delivery · Myrmia",
         )
         .replace(
             "@@SUBTITLE@@",
-            "16 paired requests · Qwen4 35B" if paired else "Seven unassisted requests · Qwen4 35B",
+            "12 new pairs + pool notice · Qwen4 35B"
+            if permission
+            else "16 paired requests · Qwen4 35B"
+            if paired
+            else "Seven unassisted requests · Qwen4 35B",
         )
         .replace(" / &nbsp; Planning", " / &nbsp; Delivery")
         .replace(
             "@@FOOTER@@",
-            "Replay 32 submissions offline. Compare opens the other setting at its request or outcome. Save record exports the whole study."
+            f"Replay {len(data['records'])} submissions offline. Compare opens the other setting at its request or outcome. Save record exports the whole study."
             if paired
             else "Offline replay of recorded calls. Save record exports all seven submissions, results and grades.",
         )
