@@ -31,7 +31,7 @@ function messages(input, send, direct, guides) {
   const last = send.payload.messages.at(-1).content.split("\n").at(-1);
   const limited =
     !direct &&
-    /No spare calls\.|Finish now without another request|Do not send another command/.test(last);
+    /No spare calls\.|Finish now\. Final call\. No more tools\.|Finish now without another request|Do not send another command/.test(last);
   const commands = field(
     input,
     "Text commands",

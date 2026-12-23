@@ -19,7 +19,12 @@ def check_access(page, tx, d, i):
     access = page.locator(".access")
     commands = access.locator(".input").filter(has_text="Text commands").inner_text()
     last = messages[-1]["content"].splitlines()[-1]
-    if last.startswith("No spare calls.") or last.endswith("Finish now without another request."):
+    if (
+        "No spare calls." in last
+        or "Finish now. Final call. No more tools." in last
+        or "Finish now without another request" in last
+        or "Do not send another command" in last
+    ):
         assert "finish without another request" in commands
     else:
         for name in ("MYRMIA", "LOOKUP"):
@@ -47,7 +52,7 @@ def check_access(page, tx, d, i):
         assert f"{tx['balance']['optional']} optional" in access.inner_text()
 
 
-def check(browser, path, width, *, festival=False):
+def check(browser, path, width, *, title=None):
     records = record(path.read_text())
     errors = []
     count = downloads = 0
@@ -64,13 +69,15 @@ def check(browser, path, width, *, festival=False):
         for key, row in records.items():
             page.goto(path.as_uri() + "#" + key + "/0/start")
             section(page, key, 0, "start")
+            if title:
+                assert "Original request and attachment." in loc("article").inner_text()
             assert loc(".goal:visible").text_content() == row["source"]["prompt"]
             assert loc(".file").text_content() == row["source"]["inputs"]["paper.txt"]
             number = int(key.split("-")[0]) + 1
-            title = "Festival" if festival else f"Paper {number}"
-            if festival and path.name == "diagnostic.html":
-                title += " · Interrupted · Excluded"
-            assert f"{title} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
+            label = title or f"Paper {number}"
+            if title and path.name == "diagnostic.html":
+                label += " · Interrupted · Excluded"
+            assert f"{label} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
             d = row["data"]
             direct = row["arm"] == "D"
             for i in range(1, d["calls"] + 1):
@@ -89,7 +96,7 @@ def check(browser, path, width, *, festival=False):
                     m["content"] for m in tx["payload"]["messages"] if m.get("content")
                 ]
                 if direct:
-                    assert ("Full packet inline" if festival else "Full paper inline") in loc(
+                    assert ("Full packet inline" if title else "Full paper inline") in loc(
                         ".access"
                     ).inner_text()
                 else:
@@ -120,7 +127,7 @@ def check(browser, path, width, *, festival=False):
                 count += 1
             advance(page)
             section(page, key, d["calls"] + 1, "outcome")
-            if festival and not direct and d["trace"]["run"] is None:
+            if title and not direct and d["trace"]["run"] is None:
                 [error] = rows(d["trace"]["events"], "error")
                 assert error["message"] in loc("article").inner_text()
                 assert (
@@ -176,10 +183,10 @@ def series_page():
     return ROOT / "review/0/walkthrough.html"
 
 
-def run(path, *, festival=False):
+def run(path, *, title=None):
     with sync_playwright() as engine, closing(chromium(engine)) as browser:
         for width in (390, 1280):
-            check(browser, path, width, festival=festival)
+            check(browser, path, width, title=title)
 
 
 if __name__ == "__main__":
@@ -194,13 +201,25 @@ if __name__ == "__main__":
 
         run(
             ROOT / ("diagnostic.html" if sys.argv[1] == "diagnostic" else "walkthrough.html"),
-            festival=True,
+            title="Festival",
         )
+    elif sys.argv[1:] == ["photo-scripted"]:
+        from tests.test_photo_day import simulate
+
+        for read_pages in (False, True):
+            with TemporaryDirectory() as folder:
+                root = Path(folder) / "photo-day"
+                simulate(root, read_pages=read_pages)
+                run(root / "walkthrough.html", title="Family Photo Day")
+    elif sys.argv[1:] == ["photo-day"]:
+        from benchmarks.long_papers.photo_day import ROOT
+
+        run(ROOT / "walkthrough.html", title="Family Photo Day")
     elif sys.argv[1:] == ["series"]:
         run(series_page())
     elif not sys.argv[1:]:
         run(report.experiment.ROOT / "walkthrough.html")
     else:
         raise SystemExit(
-            "Use scripted, festival, diagnostic, series or omit the argument for the saved page"
+            "Use scripted, festival, diagnostic, photo-scripted, photo-day, series or omit the argument for the saved page"
         )

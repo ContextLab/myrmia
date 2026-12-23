@@ -17,7 +17,7 @@ from tests.test_models import reply
 
 
 @contextmanager
-def rehearsal(root, *, interrupt=False, read_pages=False):
+def rehearsal(root, *, interrupt=False, read_pages=False, case=festival.CASE):
     @contextmanager
     def isolated(folder):
         with fake(folder) as server:
@@ -47,7 +47,7 @@ def rehearsal(root, *, interrupt=False, read_pages=False):
         return result
 
     def command(*args):
-        return {"--porcelain": "", "HEAD:myrmia": festival.PRODUCT, "HEAD": "test"}[args[-1]]
+        return {"--porcelain": "", "HEAD:myrmia": case.product, "HEAD": "test"}[args[-1]]
 
     with (
         patch.object(festival, "ROOT", root),
