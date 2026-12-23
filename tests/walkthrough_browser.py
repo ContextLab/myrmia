@@ -48,6 +48,8 @@ def part(view, label, model=None):
     expect(view.locator(".walk-model")).to_be_visible()
     if model:
         expect(view.locator(".walk-model")).to_contain_text(model)
+    if label != "Changes":
+        assert not view.locator(".walk-local-format").count()
     cards = view.locator(".walk-box > strong").all_text_contents()
     for name, title in (
         ("Inputs", "Prompt, files and tools"),
@@ -59,6 +61,17 @@ def part(view, label, model=None):
         "e => e.getBoundingClientRect().bottom <= innerHeight"
     )
     fits(view)
+
+
+def local_checks(trace, send):
+    return [
+        detail
+        for event in trace.get("run_events", [])
+        if event["type"] == "check"
+        and (detail := json.loads(event["detail"])).get("local_format")
+        and detail["attempt"] == send["role"].get("attempt")
+        and detail["draft_call"] == send["call"]
+    ]
 
 
 def focused_calls(page, trace):
@@ -123,6 +136,9 @@ def focused_calls(page, trace):
         expect(loc(".walk-next")).to_contain_text("Changes")
         advance(view)
         part(view, "Changes", model)
+        assert loc(".walk-local-format:visible").all_text_contents() == [
+            check["evidence"] for check in local_checks(trace, d)
+        ]
         for heading in (
             "Shared storage",
             "Other nodes",
@@ -189,14 +205,7 @@ def compare(page, trace, *, review_stop=False, summary_followup=None):
             expect(view.locator(".walk-model")).to_contain_text(label + r["model"])
         if r["content"] is not None:
             assert view.locator(".walk-reply").text_content() == r["content"]
-        local = [
-            json.loads(event["detail"])
-            for event in trace.get("run_events", [])
-            if event["type"] == "check"
-            and json.loads(event["detail"]).get("local_format")
-            and json.loads(event["detail"])["attempt"] == d["role"].get("attempt")
-            and json.loads(event["detail"])["draft_call"] == d["call"]
-        ]
+        local = local_checks(trace, d)
         expect(view.locator(".walk-local-format")).to_have_count(len(local))
         if local:
             expect(view.locator(".walk-local-format")).to_be_visible()
