@@ -1,5 +1,7 @@
 # One reviewed file from text attachments
 
+[Live comparison](live.md) · [Step through the 12 original requests](walkthrough.html#A1/0) · [Scripted controls](results.md)
+
 ## Decision to test
 
 The next delivery trial must exercise a real product change. A caller with text attachments should be able to queue one new text result without moving the sources to a directory or choosing a lower-level API. Keep the full document hierarchy, access controls, reservations and review. Preserve the measured distinction between a script testing the harness and an unassisted model producing a correct result.

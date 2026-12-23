@@ -1,6 +1,8 @@
 # Implementing Myrmia for real projects
 
-[One reviewed file from attachments](allocation/operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name. Live delivery, recovery and resource use still need independent Stage 1C testing.
+[Two operators received four of ten files](allocation/operator-return/live.md). Both got the inline caption and the choir reminder from a directory. All four individual attachment requests stopped before inference. Both missing inputs gave durable errors. [Walk through the orchard lookup](allocation/operator-return/walkthrough.html#A5/0). Neither orchard run exhausted its calls. Stage 1C and live hierarchical delivery remain open. Next test the wording check while preserving permission and scope controls.
+
+[One reviewed file from attachments](allocation/operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name.
 
 [Writer instructions](allocation/writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](allocation/writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. [Separating commands from finished text](allocation/reply-boundary/results.md) fixed four scripted failures. No collision was found in the archived downloads. Stage 1C remains open.
 

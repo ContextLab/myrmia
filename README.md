@@ -28,6 +28,8 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 
 **[Follow a real request one step at a time](docs/_static/walkthrough.html)**. Download the HTML file and open it in a browser. Start with the baggage display and click **Next**. Each step shows the model, node, exact prompt, files, tools, reply and changes. Choose **Garden tour** for two child tasks or **Theater** for two file writes. The same reader includes all 40 submissions from the writer study. Try [a revision after a failed check](docs/_static/walkthrough.html#writer-r1A/0), [a missing pickup time](docs/_static/walkthrough.html#writer-h2A/0) or [a question that never reached the user](docs/_static/walkthrough.html#writer-h6A/0). [How the recordings were selected and checked](plans/allocation/guided/README.md).
 
+[Compare a successful file and a stopped request](plans/allocation/operator-return/walkthrough.html#A4/0). Choose **A4** for a choir reminder, **A2** for the same task with individual attachments, or **A5** and **B5** for two searches of a long orchard log. [Read the results for both operators](plans/allocation/operator-return/live.md).
+
 To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download an offline replay and open it in your browser.
 
 <details>

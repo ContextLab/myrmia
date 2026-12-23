@@ -5,6 +5,7 @@ include examples/oz/oz.zip examples/oz/README.md
 recursive-include benchmarks *.py *.html
 include benchmarks/recheck_report.js benchmarks/single_effort_report.js
 include benchmarks/single_return/replay.js
+include benchmarks/field_return/reader.js
 include benchmarks/work_order/view.js benchmarks/work_order/widgets.js
 include benchmarks/planner_action/view.js benchmarks/child_role/view.js benchmarks/work_order/navigate.js
 include plans/task-graph/README.md plans/task-graph/IMPLEMENTATION.md
@@ -32,6 +33,7 @@ include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
 
 recursive-include plans/allocation *.md *.json *.html
 include plans/allocation/operator-return/packet.txt
+include plans/allocation/operator-return/observations.sha256
 include plans/allocation/route-agreement/cases.sha256
 include plans/allocation/permission/cases.sha256
 include plans/allocation/reopened/cases.sha256
