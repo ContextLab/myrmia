@@ -727,6 +727,23 @@ function outcome(parent, trace) {
 // The existing inspector owns decisions, artifact links and downloads. Keep
 // it mounted so returning from the guide preserves an unfinished answer.
 export function offerWalkthrough(container, trace) {
+  function formatDecision(page, step) {
+    if (step.end?.kind !== "receive" || !step.end.data.call) return;
+    for (const event of step.records.filter((e) => e.type === "check")) {
+      let check;
+      try {
+        check = JSON.parse(event.detail);
+      } catch {
+        continue;
+      }
+      if (!check?.local_format || check.draft_call !== step.end.data.call) continue;
+      const decision = box(page, "Local JSON check · draft rejected");
+      page.querySelector(".walk-grid").after(decision);
+      add(decision, "p", check.evidence, "walk-local-format");
+      add(decision, "small", "Myrmia released the unused review call. No model reviewed this draft.");
+      raw(decision, "Local check record", event);
+    }
+  }
   function summaryDecision(page, step, following) {
     const receipt = step.end;
     if (
@@ -847,6 +864,7 @@ export function offerWalkthrough(container, trace) {
       } else {
         const step = history.steps[n - 1];
         callView(page, step, trace);
+        formatDecision(page, step);
         summaryDecision(page, step, history.steps[n]);
         for (const event of step.linked.filter((e) => e.kind === "reply_command")) {
           const restriction = box(page, "File delivery");

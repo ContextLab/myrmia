@@ -152,7 +152,13 @@ def publication_bytes(store, task, attempt, root, paths):
     if len(paths) != 1:
         raise ValueError("Reviewed answer changed before publication.")
     raw = Path(root, paths[0]).read_bytes()
-    body = review_text(session, raw.decode())
+    from . import document_format
+
+    body = (
+        raw.decode()
+        if document_format.applies(session, task)
+        else review_text(session, raw.decode())
+    )
     if fingerprint(body) != contract.get("answer_sha256"):
         raise ValueError("Reviewed answer changed before publication.")
     return raw

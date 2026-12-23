@@ -70,6 +70,19 @@ def compare(page, trace, *, review_stop=False, summary_followup=None):
             expect(view.locator(".walk-model")).to_contain_text(label + r["model"])
         if r["content"] is not None:
             assert view.locator(".walk-reply").text_content() == r["content"]
+        local = [
+            json.loads(event["detail"])
+            for event in trace.get("run_events", [])
+            if event["type"] == "check"
+            and json.loads(event["detail"]).get("local_format")
+            and json.loads(event["detail"])["attempt"] == d["role"].get("attempt")
+            and json.loads(event["detail"])["draft_call"] == d["call"]
+        ]
+        expect(view.locator(".walk-local-format")).to_have_count(len(local))
+        if local:
+            expect(view.locator(".walk-local-format")).to_be_visible()
+            expect(view).to_contain_text(local[0]["evidence"])
+            expect(view).to_contain_text("No model reviewed this draft.")
         if r.get("summary_command"):
             expect(view.locator(".walk-grid + .walk-box > strong")).to_have_text("Summary rejected")
             expect(view.locator(".walk-grid + .walk-box + .walk-box > strong")).to_have_text(
@@ -469,6 +482,23 @@ def timing(page, url, folder):
 
 
 def summaries(page, url):
+    from tests.test_document_format import LIST, BODY, PASS, run_case
+
+    t = run_case(['MYRMIA {"list":0}', LIST, BODY, PASS], 13)
+    [rejection] = [
+        json.loads(e["detail"])
+        for e in t["run_events"]
+        if e["type"] == "check" and json.loads(e["detail"]).get("local_format")
+    ]
+    assert (
+        rejection["draft_call"]
+        == [e["data"]["call"] for e in t["events"] if e["kind"] == "send"][-3]
+    )
+    feed(page, url, [t])
+    assert compare(page, t) == 13
+    page.unroute_all()
+    page.goto("about:blank")
+
     from tests.test_summary_command import GOOD, HEADED, SummaryCommands
 
     for pool, limit in ((False, 12), (True, 13), (True, 12)):

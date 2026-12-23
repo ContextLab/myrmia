@@ -1,0 +1,441 @@
+{
+  "forms": {
+    "conforming": 6,
+    "fenced": 5,
+    "missing fields": 3,
+    "no draft": 1,
+    "other invalid": 2
+  },
+  "pair_fits_count": 5,
+  "rejected": 10,
+  "rows": [
+    {
+      "calls": 10,
+      "case": "original/0-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 21,
+      "optional": 6,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        10
+      ],
+      "same_child_summary": true,
+      "sha256": "a7c0ac7c9cb1f00a5af990b59f121c689e40b8098535b472dbb01b03b818ef74",
+      "verdict": "NO VERDICT",
+      "writer": 9
+    },
+    {
+      "calls": 10,
+      "case": "followup/0-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "other invalid",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 19,
+      "optional": 6,
+      "pair_fits_count": true,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        10
+      ],
+      "same_child_summary": true,
+      "sha256": "f6d907e1ba9c22d4d6f98d4007e5cc539945566b0d8990c07af18ef450f9c208",
+      "verdict": "NO VERDICT",
+      "writer": 9
+    },
+    {
+      "calls": 11,
+      "case": "followup/0-B",
+      "form": "no draft",
+      "recognized": true,
+      "returned": false
+    },
+    {
+      "calls": 16,
+      "case": "followup/1-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "fenced",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 21,
+      "optional": 0,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        16
+      ],
+      "same_child_summary": true,
+      "sha256": "69c9872c363f961f4b0c8ca21b49a23198cf1bee49ad888db6c4bab4edb7bf2d",
+      "verdict": "NO VERDICT",
+      "writer": 15
+    },
+    {
+      "calls": 16,
+      "case": "followup/1-B",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "fenced",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 21,
+      "optional": 0,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        16
+      ],
+      "same_child_summary": true,
+      "sha256": "3973100dd429e74ec21f229149867efc0775ddf9e75dd23fbcdd1658b813ed2a",
+      "verdict": "NO VERDICT",
+      "writer": 15
+    },
+    {
+      "calls": 16,
+      "case": "followup/2-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "fenced",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 0,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        16
+      ],
+      "same_child_summary": true,
+      "sha256": "202eba7dfe4139d114e4e6c09f87b42118e11450a4bf96b37029e463d55604ac",
+      "verdict": "FAIL",
+      "writer": 15
+    },
+    {
+      "calls": 16,
+      "case": "followup/2-B",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "other invalid",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 0,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        16
+      ],
+      "same_child_summary": true,
+      "sha256": "adaaac63ed29d6a8fe2ead6eb6e730e56edd7f0646050fe7e4dfd0700c521e04",
+      "verdict": "FAIL",
+      "writer": 15
+    },
+    {
+      "calls": 12,
+      "case": "followup/3-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 21,
+      "optional": 4,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        12
+      ],
+      "same_child_summary": true,
+      "sha256": "8ce076a7bef26ce3070cb8587707f9cff189709515ea97663d9370403631a9dc",
+      "verdict": "NO VERDICT",
+      "writer": 11
+    },
+    {
+      "calls": 10,
+      "case": "followup/3-B",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 21,
+      "optional": 6,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        10
+      ],
+      "same_child_summary": true,
+      "sha256": "32958518798639458537907ef79b8a6173706e13178fe997a25a42e4c80d7214",
+      "verdict": "NO VERDICT",
+      "writer": 9
+    },
+    {
+      "calls": 15,
+      "case": "followup/4-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 1,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        15
+      ],
+      "same_child_summary": true,
+      "sha256": "872909380eb6466d311dc2138206ed369b8bac3d9195a15c993dd228e4477435",
+      "verdict": "NO VERDICT",
+      "writer": 14
+    },
+    {
+      "calls": 13,
+      "case": "followup/4-B",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 3,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        13
+      ],
+      "same_child_summary": true,
+      "sha256": "1bcda483cd2d3bf732d822725f260a84b1acfca1bf47bae8d3a7b056eb8de334",
+      "verdict": "NO VERDICT",
+      "writer": 12
+    },
+    {
+      "calls": 9,
+      "case": "followup/5-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "conforming",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 13,
+      "optional": 7,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": false,
+      "returned": false,
+      "reviews": [
+        9
+      ],
+      "same_child_summary": true,
+      "sha256": "e6cf716ad4e6e303fece5aa73016759976583558bb28e15c86dcab530a829e6e",
+      "verdict": "NO VERDICT",
+      "writer": 8
+    },
+    {
+      "calls": 16,
+      "case": "followup/5-B",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "fenced",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 13,
+      "optional": 0,
+      "pair_fits_count": false,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        16
+      ],
+      "same_child_summary": true,
+      "sha256": "5601979626c197aeb2c5a49b6377dcd7bd8492b7290c314c610f815e0662ee43",
+      "verdict": "FAIL",
+      "writer": 15
+    },
+    {
+      "calls": 12,
+      "case": "allocation/0-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "missing fields",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 13,
+      "optional": 5,
+      "pair_fits_count": true,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        11,
+        12
+      ],
+      "same_child_summary": true,
+      "sha256": "f999ca187fbe9b878b64f413501a79cc312611b74b812c547b3f91559db027ac",
+      "verdict": "NO VERDICT",
+      "writer": 10
+    },
+    {
+      "calls": 11,
+      "case": "allocation/0-P",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "missing fields",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 13,
+      "optional": 5,
+      "pair_fits_count": true,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        11
+      ],
+      "same_child_summary": true,
+      "sha256": "e5b01a3d82b47471ed36957bcad09093c4e73cfe109a68792b85bbd861930f7f",
+      "verdict": "NO VERDICT",
+      "writer": 10
+    },
+    {
+      "calls": 13,
+      "case": "allocation/1-A",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "fenced",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 3,
+      "pair_fits_count": true,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        13
+      ],
+      "same_child_summary": true,
+      "sha256": "d613f6e03cc8abf57d74c4bcd76dcd9e0152ccca4dc60364882e13399363e496",
+      "verdict": "NO VERDICT",
+      "writer": 12
+    },
+    {
+      "calls": 12,
+      "case": "allocation/1-P",
+      "child_heading": [
+        true,
+        true
+      ],
+      "form": "missing fields",
+      "goal_visible": [
+        true,
+        true
+      ],
+      "matching_source_lines": 18,
+      "optional": 4,
+      "pair_fits_count": true,
+      "recognized": true,
+      "rejected": true,
+      "returned": false,
+      "reviews": [
+        12
+      ],
+      "same_child_summary": true,
+      "sha256": "e5b01a3d82b47471ed36957bcad09093c4e73cfe109a68792b85bbd861930f7f",
+      "verdict": "NO VERDICT",
+      "writer": 11
+    }
+  ],
+  "verdicts": {
+    "FAIL": 3,
+    "NO VERDICT": 13
+  }
+}

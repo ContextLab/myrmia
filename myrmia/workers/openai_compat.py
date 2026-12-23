@@ -839,6 +839,7 @@ class OpenAICompatWorker(Worker):
         without_matches = None
         planner_only = None
         sent_hint = None
+        evidence_span = None
         if revised and not image:
             guidance = communication.finish(pool)
             choices = [
@@ -897,6 +898,12 @@ class OpenAICompatWorker(Worker):
                         continue
                 if info or (matches and suffix == guidance + "\n" + matches):
                     sent_hint = info
+                    if info and request.meta.get("track_document_evidence"):
+                        # Mark just the fitted data inside the outgoing message. A repair
+                        # must never inherit the old call balance or tool instructions.
+                        text = suffix.removeprefix(guidance + "\n").removesuffix("\n" + guidance)
+                        start = len(prompt) + 1 + suffix.index(text)
+                        evidence_span = [start, start + len(text)]
                     if evidence and info and "source_evidence" in info:
                         block, refs = evidence
                         planner_only = (
@@ -984,6 +991,8 @@ class OpenAICompatWorker(Worker):
             outgoing = payload
             extra = dict(ack_fit)
             if sent_hint:
+                if evidence_span and not calls:
+                    extra["document_evidence_span"] = evidence_span
                 if "planner_evidence" in sent_hint or "source_evidence" in sent_hint:
                     extra.update(sent_hint)
                 else:

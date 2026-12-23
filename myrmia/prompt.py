@@ -708,7 +708,19 @@ def _complete(
     run.wait(only=True)
     if run.status != "completed":
         raise PromptError(run)
-    (result,) = run.artifacts()
+    artifacts = run.artifacts()
+    if session.request["options"].get("document_format"):
+        from . import document_format, file_sets
+
+        store = client._store
+        task = store.get_task(store.get_run(rid)["root_task_id"])
+        if document_format.applies(session, task):
+            if len(artifacts) != 1:
+                raise PromptError(run)
+            relative = artifacts[0].relative_to(Path(store.state_dir, "runs", rid).resolve())
+            checked = file_sets.require_publication(store, rid, relative.as_posix())
+            return checked[document_format.NAME].decode()
+    (result,) = artifacts
     return result.read_text(encoding="utf-8")
 
 

@@ -18,6 +18,7 @@ from . import (
     source_views,
     review_history,
     answer_checks,
+    document_format,
     shared_pool,
     communication,
     decisions,
@@ -118,6 +119,15 @@ def intake(store, origin, goal, **options):
         and options.get("mode") != "exact"
     ):
         options["delivery_scope"] = delivery_scope.VERSION
+    if (
+        origin == "ask"
+        and options.get("format") == "auto"
+        and not any(
+            options.get(k) for k in ("check", "has_project", "confirm_delivery", "page_data")
+        )
+        and (rule := document_format.recognize(goal))
+    ):
+        options["document_format"] = rule
     options["decision_version"] = decisions.VERSION
     if (
         origin == "ask"
@@ -1110,6 +1120,24 @@ class Submission:
         if "basis_inputs" in req.meta:
             req.meta["basis_prefix"] = req.prompt
         feedback = req.meta.pop("repair_feedback", "")
+        supplement = None
+        if (
+            not planning
+            and options.get("document_format")
+            and tid == owner
+            and role["kind"] == "integrate"
+        ):
+            req.meta["track_document_evidence"] = True
+        if (
+            not planning
+            and feedback
+            and role["kind"] == "repair"
+            and tid == owner
+            and options.get("document_format")
+        ):
+            task = self.store.get_task(tid)
+            if document_format.applies(self, task):
+                feedback, supplement = document_format.correction(self, task, role, feedback)
         reviews = req.meta.get("prior_reviews", [])
         if not planning and role["kind"] in ("solve", "integrate", "repair"):
             task = self.store.get_task(tid)
@@ -1557,6 +1585,8 @@ class Submission:
             from .workers.openai_compat import _request_bytes
 
             header = "\n\nReview feedback (check against the original evidence):\n"
+            if supplement:
+                header = "\n\nLocal format feedback (check against the original evidence):\n"
             messages = [dict(role="user", content=req.prompt + header)]
             if req.system:
                 messages.insert(0, dict(role="system", content=req.system))
@@ -1583,6 +1613,14 @@ class Submission:
                 self.event("review_history", role=role, count=len(reviews), omitted_bytes=omitted)
             else:
                 fitted_feedback, omitted = _fit_feedback(feedback, room - reply_reserve)
+            if supplement:
+                if omitted:
+                    raise ValueError(
+                        "Format correction does not fit alongside the request and evidence"
+                    )
+                fitted_feedback += document_format.fit(
+                    self, role, supplement, room - req.max_output_tokens - len(feedback.encode())
+                )
             if omitted:
                 self.event("feedback_shortened", role=role, omitted_bytes=omitted)
             req.prompt += header + fitted_feedback

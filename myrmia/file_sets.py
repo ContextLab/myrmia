@@ -371,6 +371,12 @@ def require_publication(store, rid, relative):
     from . import single_review
 
     names = assignment[1] if assignment else single_review.direct(store, task)
+    if not names and task.get("context_window"):
+        from . import document_format
+        from .submission import load
+
+        if document_format.applies(load(store, rid), task):
+            names = [document_format.NAME]
     if not names:
         return
     last = None
@@ -384,4 +390,4 @@ def require_publication(store, rid, relative):
             return
     if run["status"] != "completed" or not last or relative not in last["files"]:
         raise ValueError("No complete publication for this file")
-    checked_files(Path(store.state_dir, "runs", rid), last, names, published=True)
+    return checked_files(Path(store.state_dir, "runs", rid), last, names, published=True)

@@ -31,6 +31,7 @@ from . import (
     artifacts,
     browser,
     documents,
+    document_format,
     library,
     paged,
     pages,
@@ -1556,6 +1557,12 @@ class Controller:
                 return
             if self.store.has_submission(rid):
                 version = dict(attempt=att["id"], files=paths)
+                if task.get("context_window") and not task["parent_id"] and not direct:
+                    from .submission import load
+
+                    session = load(self.store, rid)
+                    if document_format.applies(session, task):
+                        version.update(document_format.binding(session, task, att["id"]))
                 if direct:
                     if single:
                         version["review_policy"] = ollama_review.SINGLE
@@ -1647,6 +1654,54 @@ class Controller:
                 repair=False,
             )
             return
+        formatted = None
+        if (
+            not task["parent_id"]
+            and task.get("context_window")
+            and not direct
+            and not assignment
+            and self.store.has_submission(rid)
+        ):
+            from .submission import load
+
+            session = load(self.store, rid)
+            if document_format.applies(session, task):
+                slot = att["id"] + "-review"
+                try:
+                    formatted = document_format.snapshot(
+                        session, task, att["id"], root, paths
+                    ).decode()
+                    rule = session.request["options"]["document_format"]
+                    problem = (
+                        None
+                        if self.store.list_guidance(rid)
+                        else document_format.problem(rule, formatted)
+                    )
+                except (OSError, RuntimeError, ValueError) as exc:
+                    with self.store.atomic():
+                        self.store.release(slot)
+                        self._finish_check(
+                            task, run, att["id"], paths, None, str(exc), repair=False
+                        )
+                    return
+                if problem:
+                    with self.store.atomic():
+                        if not self.store.release(slot):
+                            self._block(
+                                task, run, "Cannot release document review for local correction"
+                            )
+                            return
+                        self._finish_check(
+                            task,
+                            run,
+                            att["id"],
+                            paths,
+                            False,
+                            "Local JSON check failed. " + problem,
+                            local_format=True,
+                            draft_call=document_format.producer_call(session, att["id"]),
+                        )
+                    return
         if task.get("document"):
             passed, evidence = documents.check_summary(content, documents.summary_task(task))
         elif task["expected"]:
@@ -1663,7 +1718,9 @@ class Controller:
                     verdict = self.store.get_receipt(slot)
                     if not page and review["status"] == st.ATTEMPT_CHARGED and verdict is not None:
                         bodies = (
-                            reviewed
+                            formatted
+                            if formatted is not None
+                            else reviewed
                             if direct
                             else "\n".join(
                                 Path(root, name).read_text(errors="replace") for name in paths
@@ -1692,7 +1749,11 @@ class Controller:
                 files = [
                     (
                         artifacts.result_path(name).as_posix(),
-                        reviewed if direct else Path(root, name).read_text(errors="replace"),
+                        formatted
+                        if formatted is not None
+                        else reviewed
+                        if direct
+                        else Path(root, name).read_text(errors="replace"),
                     )
                     for name in paths
                 ]
@@ -1902,6 +1963,8 @@ class Controller:
         repair=True,
         regression=False,
         integration=False,
+        local_format=False,
+        draft_call=None,
     ):
         rid, tid = run["id"], task["id"]
         root = self._run_dir(rid)
@@ -1951,6 +2014,20 @@ class Controller:
                         checked_bytes = review_history.publication_bytes(
                             self.store, task, attempt, root, paths
                         )
+                    if (
+                        not direct
+                        and not grouped
+                        and task.get("context_window")
+                        and not task["parent_id"]
+                    ):
+                        from .submission import load
+
+                        session = load(self.store, rid)
+                        if document_format.applies(session, current_task):
+                            raw = document_format.snapshot(
+                                session, current_task, attempt, root, paths
+                            )
+                            checked_bytes = {document_format.NAME: raw}
                     if direct:
                         from .submission import load
 
@@ -2002,6 +2079,7 @@ class Controller:
                     files=paths,
                     browser=page and not regression and not integration,
                     **({"integration": True} if integration else {}),
+                    **({"local_format": True, "draft_call": draft_call} if local_format else {}),
                     **(
                         dict(
                             regression=regression,

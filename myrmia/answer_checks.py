@@ -266,6 +266,14 @@ def _bounded(text):
     return True
 
 
+def json_value(text):
+    if not _bounded(text):
+        raise ValueError("Excessive JSON nesting")
+    return json.loads(
+        text, object_pairs_hook=_unique, parse_constant=_invalid, parse_int=str, parse_float=str
+    )
+
+
 def conforms(shape, body):
     answer = body.strip()
     if shape == "line":
@@ -274,15 +282,9 @@ def conforms(shape, body):
         return bool(re.fullmatch("[+-]?[0-9]+", answer))
     if shape == "number":
         return bool(_NUMBER.fullmatch(answer))
-    if shape in ("object", "array") and _bounded(answer):
+    if shape in ("object", "array"):
         try:
-            obj = json.loads(
-                answer,
-                object_pairs_hook=_unique,
-                parse_constant=_invalid,
-                parse_int=str,
-                parse_float=str,
-            )
+            obj = json_value(answer)
         except (ValueError, RecursionError):
             return False
         return isinstance(obj, dict if shape == "object" else list)

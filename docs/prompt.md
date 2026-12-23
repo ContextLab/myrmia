@@ -46,6 +46,20 @@ with Client() as client:
 
 North took 1,500 ms. South was 550 ms faster. Change the second measurement and verify the result again. [Large inputs](document-processing.md) use the same reading tree as jobs on the board. Supply text by basename. Reserve `response.txt` for the answer, `index.html` for a page and `child-` prefixes for handoffs.
 
+### Request a JSON answer for a large document
+
+For an automatic text answer, put a simple format instruction in its own final paragraph.
+
+```text
+Which station had the most observations and how many did it record?
+
+Return one JSON object with "station" and "count".
+```
+
+When a large attachment needs a tree of readers, Myrmia can check the final draft before it spends a model call on review. It recognizes a narrow set of requests for one JSON object or array. A quoted list of required keys is optional. Duplicate keys, missing required keys or surrounding Markdown can trigger a correction. A model still needs to check the answer. The local check does not evaluate the field values, their types or their support in the source.
+
+If the local check fails, Myrmia releases the reserved review call. A correction and a new review need two available calls and enough time. A stopped request waits for you to resume it. Review the [actual prompts and decisions](board.md#walk-through-a-submission) before extending the budget. Extra evidence from a writer lookup may be missing from the reviewer's prompt. This automatic check skips explicit checks, named outputs and revised instructions. Complex or ambiguous wording can go straight to model review.
+
 ## Ask for a named text file
 
 For a reviewed answer in chat, use `ask`. For a new file with a specific name, use [queued Python](python.md#save-one-text-file) or [the queued CLI](cli.md#save-one-text-file). Keep automatic format. Give a direct instruction such as “Save status.txt with the color blue.” Check the recorded paths even when you wanted only a reply. Myrmia can miss an indirect request and assign `response.txt`. It can also treat a question, an example or a withdrawn instruction as a request to create a file. Inspect `myrmia --state-dir state results RUN_ID` (using your state directory) or the Python result manifest to see the targets and whether anything was published.
