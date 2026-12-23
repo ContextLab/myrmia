@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from decimal import Decimal
 
-from .. import decisions, diagnostics, file_sets, ollama_review
+from .. import decisions, diagnostics, file_sets, ollama_review, writer_handoff
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -31,7 +31,7 @@ class _ToolError(str):
     """A failed operation, distinct from the contents of a native file read."""
 
 
-def project_correction(role, native, can_read, *, pending, written, final):
+def project_correction(role, native, can_read, *, pending, written, final, handoff=False):
     if role in ("draft", "plan"):
         action = "Return the requested plan."
     elif role == "verify":
@@ -44,6 +44,8 @@ def project_correction(role, native, can_read, *, pending, written, final):
         action = "Return the assigned answer directly."
         if not final:
             action += " Use native tools only if needed."
+    elif handoff and role == "solve":
+        action = writer_handoff.CORRECTION
     else:
         action = (
             "Return the assigned answer directly. No file tools are available. "
@@ -1649,6 +1651,7 @@ class OpenAICompatWorker(Worker):
                             not final_turn
                             and rounds + 1 < page_limit
                             and request.meta.get("project_sources"),
+                            handoff=request.meta.get("writer_handoff", False),
                             pending=required_write and not wrote_file,
                             written=wrote_file,
                             final=final_turn or rounds + 1 >= page_limit,

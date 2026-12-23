@@ -35,7 +35,7 @@ WRITER_HINT = (
 )
 
 
-def writer_fallback(session, role, req, root):
+def writer_fallback(session, role, req, root, *, channel_only=False):
     """Restrict the hint to a confirmed new file. Never infer or alter a target."""
     from .resources import FILE_TOKEN
 
@@ -49,7 +49,10 @@ def writer_fallback(session, role, req, root):
         or "/" in name
         or req.meta.get("meter_project")
         or req.meta.get("pool")
-        or not req.prompt.startswith("# Goal\n" + session.request["goal"] + "\n")
+        or (
+            not channel_only
+            and not req.prompt.startswith("# Goal\n" + session.request["goal"] + "\n")
+        )
         or req.meta.get("section")
         or req.meta.get("document_window")
         or req.meta.get("budget")
@@ -82,6 +85,20 @@ def writer_fallback(session, role, req, root):
     goal = session.request["goal"]
     text = goal + "\n" + (session.request["options"].get("check") or "")
     sources = {f["path"] for f in session.files}
+    if channel_only:
+        # Version 2 describes how to reply if authorized. It makes no
+        # inference about permission from the wording of the brief.
+        from . import delivery_choice, project
+
+        if len(requests) != 1 or len(requirements) != 1 or session.events("file_set"):
+            return "other obligations"
+        if requested.get("outputs") != ["named file"] or req.meta.get("use_tools"):
+            return "route"
+        try:
+            project.validate_paths([name, *sources])
+        except ValueError:
+            return "source collision"
+        return None if delivery_choice.literal(goal, name, sources) else "unconfirmed name"
     # A second, missed destination can look like a single file contract.
     # Treat even an uncertain reference as a reason to keep the old instructions.
     normalized = text.translate(str.maketrans("“”‘’", "\"\"''"))

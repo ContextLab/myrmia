@@ -123,14 +123,13 @@ def medium(data, *, evidence=check_body):
     return calls
 
 
-def verify_case(case, data, arm, *, levels=LEVELS, evidence=check_body):
+def verify_case(case, data, arm, *, levels=LEVELS, evidence=check_body, writer_version=0):
     t = data["trace"]
     count = route_trial.verify_case(
         case, data, "A", level=levels[arm], project=bool(case.get("files"))
     )
-    assert not any(
-        t["request"]["options"].get(k) for k in ("writer_version", "file_verdict_version")
-    )
+    assert t["request"]["options"].get("writer_version", 0) == writer_version
+    assert not t["request"]["options"].get("file_verdict_version")
     assert not t["request"]["options"].get("delivery_scope") and not rows(t, "withheld")
     assert not rows(t, "route_bound")
     assert all("reply_name" in task for task in t["tasks"])
@@ -336,12 +335,12 @@ def blind():
     make_ballots(questions(), BASE, OUT, register, verify_case)
 
 
-def make_ballots(cases, base, out, registration, verify):
+def make_ballots(cases, base, out, registration, verify, *, prepare=packet):
     order = schedule(cases)
     assert registration() == read(out / "freeze.json")
     for key in order:
         check_recovery(out / key)
-    route_grades.make_packets(base, out, order, verify, prepare=packet)
+    route_grades.make_packets(base, out, order, verify, prepare=prepare)
     records = {k: read(out / k / "verified.json") for k in order}
     items = draft_items(cases, records)
     for reader in (1, 2):

@@ -19,6 +19,7 @@ from . import (
     shared_pool,
     communication,
     decisions,
+    writer_handoff,
     file_verdicts,
     delivery_scope,
 )
@@ -122,8 +123,8 @@ def intake(store, origin, goal, **options):
         and options.get("queue_only")
         and options.get("format") == "auto"
     ):
-        if decisions.WRITER_VERSION:
-            options["writer_version"] = decisions.WRITER_VERSION
+        if policy := decisions.WRITER_VERSION or writer_handoff.VERSION:
+            options["writer_version"] = policy
         if file_verdicts.VERSION:
             options["file_verdict_version"] = file_verdicts.VERSION
     request = dict(origin=origin, goal=goal, options=options)
@@ -1401,6 +1402,7 @@ class Submission:
             last = "\nRecent tentative note: " + project.compact(scratch[-1]["data"])
             if len((context + last).encode()) < room:
                 context += last
+        writer_tail = None
         # Never crowd a previously fitting request out of a small window.
         if req.meta.get("clarify") and options.get("decision_version") in (1, 2):
             prompt_hint = decisions.AFTER_CONSENT if approved else decisions.HINT
@@ -1435,6 +1437,7 @@ class Submission:
                         if reason is None:
                             updated = decisions.WRITER_HINT
                             prompt_hint = ""
+                    writer_tail = (len(prompt_hint) + len(req.prompt) - len(tail), updated)
                     req.prompt = req.prompt.removesuffix(tail) + updated
                 req.prompt = prompt_hint + req.prompt
             else:
@@ -1578,6 +1581,9 @@ class Submission:
             req.prompt += header + fitted_feedback
             if "compact_prompt" in req.meta:
                 req.meta["compact_prompt"] += header + fitted_feedback
+
+        if options.get("writer_version") == writer_handoff.HANDOFF and not planning:
+            writer_handoff.apply(self, req, role, owner, writer_tail)
 
         previous = set()
 
