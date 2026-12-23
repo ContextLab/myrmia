@@ -8,13 +8,13 @@ Run in order **A, W, D, S, P**. This alternates ordinary and shared assignments 
 
 | Key | Section bytes | Pool | Route |
 | --- | ---: | --- | --- |
-| A | 12,000 | Off | Ordinary tree with paragraph labels |
+| A | 12,000 | Off | Ordinary tree |
 | W | 96,000 | On | Large sections and pooled instructions |
 | D | Whole paper inline | None | One direct Qwen request |
 | S | 96,000 | Off | Large sections |
 | P | 12,000 | On | Ordinary sections and pooled instructions |
 
-For A, W, S and P submit the unchanged goal and paper.txt via Client.ask with the measured local worker, sole_model and paragraph_labels enabled, reasoning auto, default planning, 16 calls and ten minutes each. Set only shared_pool and DocumentOptions(section_bytes=...) according to the table. No answer hints, operator tools, manual splits, repairs or caller responses. All nodes remain automatic. Pool settings also affect prompts and planning. For D use the pinned direct payload, same goal plus blank line plus paper, 4096 generated tokens, 180 seconds, no help. Record only public replies and usage. For every call require the selected Qwen4 model, reasoning effort none and the pinned service.
+For A, W, S and P submit the unchanged goal and paper.txt via Client.ask with the measured local worker, sole_model enabled and paragraph_labels disabled, reasoning auto, default planning, 16 calls and ten minutes each. Set only shared_pool and DocumentOptions(section_bytes=...) according to the table. No answer hints, operator tools, manual splits, repairs or caller responses. All nodes remain automatic. Pool settings also affect prompts and planning. For D use the pinned direct payload, same goal plus blank line plus paper, 4096 generated tokens, 180 seconds, no help. Record only public replies and usage. For every call require the selected Qwen4 model, reasoning effort none and the pinned service.
 
 ## Observation
 
@@ -31,3 +31,8 @@ Before computing native scores, give two fresh independent reviewers the origina
 ## Review safeguards
 
 Retain the earlier paper observer alongside the private endpoint observer. Match response flags to actual calls and use observe.accepted on the publishing attempt. A flagged terminal reply, tool turn or incomplete finish remains ineligible even when delivered. Keep the caller count distinct. A clean subsequent repair can qualify. Exercise both before running. Before native grading, isolate only this question using grade.selected to avoid evaluating other annotations on the paper. Bind the question and rendered file hashes to the frozen manifest.
+
+
+## Before the first live call
+
+The rehearsal revealed that passage_links.prepare excludes shared_pool. The first draft of this protocol requested paragraph labels everywhere. That would enable extra labels only on the two fixed routes. Disable this experimental overlay for all four submissions and verify its absence on every send. Preserve all original IDs in the paper, the communication instructions of each setting and the earlier synthetic control. This change precedes any live assignment. Neither this study nor the synthetic control estimates the effect of adding labels.

@@ -122,7 +122,7 @@ class Observer:
             yield
 
 
-def collect(server, source):
+def collect(server, source, *, shared_pool=False, documents=None, paragraph_labels=True):
     state = server.folder / "state"
     observer = Observer(server)
     with patch.dict(
@@ -139,7 +139,9 @@ def collect(server, source):
                         files={"paper.txt": source.text},
                         worker=worker,
                         sole_model=True,
-                        paragraph_labels=True,
+                        paragraph_labels=paragraph_labels,
+                        shared_pool=shared_pool,
+                        documents=documents,
                     )
             except (ValueError, PromptError) as exc:
                 error = type(exc).__name__
@@ -195,7 +197,7 @@ def verify_usage(counts, limit):
     )
 
 
-def audit(data, wire, endpoint, source):
+def audit(data, wire, endpoint, source, *, paragraph_labels=True):
     trace = data["trace"]
     events = trace["events"]
 
@@ -209,7 +211,7 @@ def audit(data, wire, endpoint, source):
         and request["origin"] == "ask"
         and options["plan"]
         and options["sole_model"]
-        and options["paragraph_labels"]
+        and options.get("paragraph_labels", False) is paragraph_labels
         and options["max_calls"] == 16
         and options["deadline"] == "10m",
         "Request changed",
