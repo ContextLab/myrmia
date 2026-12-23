@@ -1,0 +1,108 @@
+{
+  "summary": {
+    "commit": "aa5637ed91fcf59bccd998c7e6168b4bbe890ac7",
+    "stopped": false,
+    "terminal": "527098ccfe2d93919777a449edf167a162825fd4fba0a7251479bf16d271c98a",
+    "review": "cdf35ce451dc47b54fe92249531d8535a450415f361f8a060f086e6854126573",
+    "arms": {
+      "A": {
+        "calls": 14,
+        "roles": {
+          "draft": 1,
+          "solve": 4,
+          "integrate": 3,
+          "repair": 4,
+          "verify": 2
+        },
+        "labels": 0,
+        "labels_omitted": {},
+        "metadata": 24,
+        "input": 26937,
+        "generated": 3314,
+        "seconds": 65.601,
+        "remaining": 2,
+        "status": "failed",
+        "caller_error": "PromptError",
+        "delivered": 0,
+        "continuations": 0,
+        "eligible": false,
+        "cached": 11607,
+        "reasoning": null,
+        "flagged": 0,
+        "state": "closed",
+        "reply": null,
+        "seal": "9a73534bb25ce6946f886fb6d7d05d6ef4b560bab3785605823de9312a625728",
+        "draft": [
+          0
+        ],
+        "assignment": [
+          0
+        ]
+      },
+      "D": {
+        "calls": 1,
+        "input": 3658,
+        "generated": 316,
+        "seconds": 9.773,
+        "delivered": 1,
+        "eligible": true,
+        "cached": 16,
+        "reasoning": null,
+        "flagged": 0,
+        "state": "closed",
+        "reply": "98c82df95167c6d82d5eb517e16c825cf76681efdea48ee4ddbaac58ce1aa224",
+        "seal": "e5af6e1066129619ea901946bdb363bd9fa45ea820726f38d6473d77568724b7"
+      },
+      "P": {
+        "calls": 7,
+        "roles": {
+          "draft": 1,
+          "solve": 2,
+          "repair": 3,
+          "integrate": 1
+        },
+        "labels": 0,
+        "labels_omitted": {},
+        "metadata": 16,
+        "input": 14967,
+        "generated": 2574,
+        "seconds": 52.992,
+        "remaining": 9,
+        "status": "failed",
+        "caller_error": "PromptError",
+        "delivered": 0,
+        "continuations": 0,
+        "eligible": false,
+        "cached": 754,
+        "reasoning": null,
+        "flagged": 0,
+        "state": "closed",
+        "reply": null,
+        "seal": "40ab462d0b82b8fa17d208aa880ded97487114db11ab3a1f5d2d6402a843aa93",
+        "draft": [
+          0
+        ],
+        "assignment": [
+          0
+        ]
+      }
+    }
+  },
+  "grades": {
+    "98c82df95167c6d82d5eb517e16c825cf76681efdea48ee4ddbaac58ce1aa224": [
+      {
+        "points": 9.5,
+        "accepted": false
+      },
+      {
+        "points": 9.5,
+        "accepted": false
+      }
+    ]
+  },
+  "outcomes": {
+    "A": "ineligible",
+    "D": "failed",
+    "P": "ineligible"
+  }
+}

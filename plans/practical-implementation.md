@@ -58,9 +58,9 @@ In [12 paired cases](allocation/body-review/results.md) at medium effort, Qwen a
 
 ## Current decision
 
-[Planner inputs](allocation/planner-inputs/README.md) now include the complete festival packet in a scripted test. The last planning call asks for a plan even after repeated reads. A refusal still stops the request. The original live attempt remains excluded. Next measure actual delivery on a new independent request.
+[Family Photo Day](allocation/photo-day/README.md) tested the [planner change](allocation/planner-inputs/README.md) with local Qwen4 35B. Both planners saw the packet and handed off after one call. Ordinary Myrmia failed verification with two calls left. Pooled Myrmia failed its summary size check with nine left. Direct Qwen scored 9.5/13 twice. Open `.benchmarks/photo-day/walkthrough.html` for the 22 calls. Next study the repeated repair prompt and missing verifier verdict. Stage 1C and formal evaluation remain open.
 
-[The festival planner](allocation/festival/README.md) spent 11 calls reading the first 10,240 bytes and stopped with five calls left. A reporting error interrupted the comparison. Keep the attempt excluded and both later assignments unstarted. Open `.benchmarks/festival/diagnostic.html` for the verified planner sequence. Next investigate the empty planner preview and handoff on unresolved output types.
+[The festival planner](allocation/festival/README.md) spent 11 calls reading the first 10,240 bytes and stopped with five calls left. A reporting error interrupted the comparison. Keep the attempt excluded and both later assignments unstarted. Open `.benchmarks/festival/diagnostic.html` for the verified planner sequence. The Photo Day study above follows up on the empty preview.
 
 [Automatic splits now warn that child notes can share sources](allocation/shared-evidence.md). Reader prompts and excerpt searches exclude the generated parent instruction. The paper replay retained 16 of 19 excerpts. Check whether repeated claims are actually verified in new work. Decision errors and end-to-end delivery remain open.
 

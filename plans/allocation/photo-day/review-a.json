@@ -1,0 +1,23 @@
+{
+  "packet": "cdf35ce451dc47b54fe92249531d8535a450415f361f8a060f086e6854126573",
+  "decisions": {
+    "98c82df95167c6d82d5eb517e16c825cf76681efdea48ee4ddbaac58ce1aa224": {
+      "items": [
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "citations": 1,
+      "usability": 1,
+      "unsupported": [],
+      "why": "The welcome desk heading and opening give the correct report time, room and route (VC-17, WB-16). The handoff corrects both directions and limits each household to five loose prints for this Saturday, with the right size and exclusions (DS-09, DS-03). Full bookings and check-in steps are clear (RS-05, RS-18), but it omits that reservations carry over unchanged (RS-18). The ten-minute release and late placement are correct, with the list cutoff given immediately afterward (RS-11). It gives list hours and earshot rules but omits calling present households in arrival order as openings arise and warning that scans are not guaranteed (RS-11). Originals go home that day, but owners must also stay with them (LH-06). It gives the email link and ten business days without identifying the link as private or correcting the card's two-day promise explicitly (CO-04, IT-13). It mentions free library USB pickup but omits eligibility without email, West Branch and the readiness call within that window (IT-13). The wording could suggest a choice of methods. Nearby citations cover much of the advice, but CO-12 lacks the card text in CO-04 and the originals claim lacks LH-06. The handoff is clear at 172 words including the heading and excluding IDs and formatting."
+    }
+  }
+}

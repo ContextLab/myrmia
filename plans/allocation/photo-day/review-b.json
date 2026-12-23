@@ -1,0 +1,25 @@
+{
+  "packet": "cdf35ce451dc47b54fe92249531d8535a450415f361f8a060f086e6854126573",
+  "decisions": {
+    "98c82df95167c6d82d5eb517e16c825cf76681efdea48ee4ddbaac58ce1aa224": {
+      "items": [
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "citations": 1,
+      "usability": 1,
+      "unsupported": [
+        "The handoff presents USB pickup as a general alternative and promises pickup within ten business days. IT-13 limits it to households without email and promises a call about readiness within that window."
+      ],
+      "why": "The welcome desk heading and report line together give the assignment, 9:15 arrival and correct room and entrance (VC-17, WB-16). The card directions and eight-print figure are explicitly corrected. Five per household and the loose print size and exclusions match DS-09 and DS-03. Full bookings and check-in steps are clear, but the handoff omits that reservations carry over unchanged (RS-18, RS-05). The ten-minute release, queue tail and adjacent list hours together cover late arrivals. Walk-ins know when to sign up and where to wait, but volunteers still need to call those present in arrival order as openings arise and explain that scans are not guaranteed (RS-11). Originals go home that day, but owners must also stay with them (LH-06). The email link and ten business days are useful, but the handoff omits privacy and fails to flag the card’s two-day error (CO-04, IT-13). It gives the free library USB option without the email restriction, West Branch location or readiness call (IT-13). Most IDs are close to their claims. CO-12 does not document the printed card as CO-04 does, and IT-13 does not support the return of originals (LH-06). The handoff is clear at 172 words including the heading and excluding IDs and formatting."
+    }
+  }
+}
