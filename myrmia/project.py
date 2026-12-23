@@ -206,6 +206,70 @@ def _fit_prefix(sample, remaining):
     return best
 
 
+# Two ordinary sections, with room for subsequent planner exchanges.
+PLANNER_INVENTORY = 24000
+PLANNER_HEADROOM = 16 * 8192
+
+
+def planner_inventory(session, worker, available, selected):
+    """Use spare local context only when a document reading pass is planned."""
+    from . import communication, resources
+
+    opts = session.request["options"]
+    if (
+        session.request["origin"] != "ask"
+        or not opts.get("plan")
+        or opts.get("format") not in ("auto", "text")
+        or any(opts.get(k) for k in ("has_project", "accounting", "project_tokenizer"))
+        or (opts.get("shared_pool") and opts.get("communication_version") != communication.VERSION)
+        or selected is not None
+        or not all(f["text"] and not f.get("derived") for f in session.files)
+        or available < PLANNER_INVENTORY + PLANNER_HEADROOM + 4096
+        or worker["kind"] != "openai"
+        or worker.get("provider")
+        or worker.get("credential_source")
+        or worker.get("est_cost_per_call") != 0
+        or worker.get("reasoning", "auto") not in ("auto", "none", "low", "medium", "high")
+    ):
+        return None
+    endpoint = resources.endpoint(worker)
+    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/v1", endpoint) or (
+        (worker.get("endpoint") or resources.DEFAULT_ENDPOINT).rstrip("/")
+        == os.getenv("MYRMIA_API_ENDPOINT")
+        and os.getenv("MYRMIA_API_KEY")
+    ):
+        return None
+    previews = session.events("preview")
+    windows = session.events("window")
+    if not previews or not previews[-1]["data"]["estimate"]["sections"] or not windows:
+        return None
+    measurement = windows[-1]["data"]
+    if (
+        measurement["source"] not in ("Ollama", "LM Studio", "llama.cpp /props")
+        or measurement["window"] < available
+    ):
+        return None
+    # Price a complete inventory directly. Equal per-file shares can truncate
+    # a large first file even when the entire set would fit.
+    entries = session.files
+    if sum(f["size"] for f in entries) <= PLANNER_INVENTORY:
+        index = listing(entries, room=PLANNER_INVENTORY)
+        if index["next"] is None:
+            samples = [
+                dict(
+                    id=f["id"],
+                    start=0,
+                    text=read(session.root, f, limit=PLANNER_INVENTORY).decode(),
+                    next=None,
+                )
+                for f in entries
+            ]
+            full = compact(dict(count=len(entries), **index, samples=samples))
+            if len(full.encode()) <= PLANNER_INVENTORY:
+                return full
+    return overview(session.root, entries, 3500, fit_prefix=True)
+
+
 def overview(root, entries, room, selected=None, *, fit_prefix=False):
     # Include full originals when small. Otherwise show names, sizes and bounded samples.
     # Keep original IDs when prioritizing an explicit selection. A request

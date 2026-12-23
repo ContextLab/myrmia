@@ -1311,7 +1311,14 @@ class Submission:
                     )
                 req.meta["needs_source"] = []
             if available >= 160:
-                overview = project.overview(
+                expanded = (
+                    project.planner_inventory(self, worker, available, selected_files)
+                    if planning
+                    else None
+                )
+                if expanded is not None:
+                    req.meta["tree_preview"] = True
+                overview = expanded or project.overview(
                     self.root,
                     self.files,
                     min(available, 3500 if planning else 1800),

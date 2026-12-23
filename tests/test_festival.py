@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from benchmarks.long_papers import festival
 from benchmarks.field_return.report import record
+from myrmia import planning
 from tests.test_capacity_trial import ANSWER, cap, fake
 from tests.test_models import reply
 
@@ -120,6 +121,12 @@ class Festival(TestCase):
             capture = cap.read(folder / "capture.json")
             trace = capture["trace"]
             self.assertEqual(len([e for e in trace["events"] if e["kind"] == "workspace"]), 10)
+            sends = [
+                e["data"]["payload"]["messages"] for e in trace["events"] if e["kind"] == "send"
+            ]
+            self.assertIn(planning.TREE_PLAN, sends[0][0]["content"])
+            self.assertIn(planning.FINAL_PLAN, sends[-1][0]["content"])
+            self.assertNotIn(planning.TREE_PLAN, sends[-1][0]["content"])
             original = cap.read(folder / "wire.json")
 
             def audit(data, wire=original):

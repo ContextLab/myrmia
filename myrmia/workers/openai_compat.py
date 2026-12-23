@@ -1960,8 +1960,13 @@ class OpenAICompatWorker(Worker):
                         + answer
                         + "\nContinue the original assignment."
                     )
+                    last_plan = request.meta.get("last_plan_system")
+                    if last_plan and (rounds + 1 >= page_limit or request.meta["final_turn"]()):
+                        # Only the next send changes. Keep prior payloads and source data intact.
+                        original[0] = dict(original[0], content=last_plan)
                     final_turn = not pool and (
                         (not lookups and "charge" not in request.meta)
+                        or (last_plan and rounds + 1 >= page_limit)
                         or request.meta.get("final_turn", lambda: False)()
                     )
                     if invalid_summary:

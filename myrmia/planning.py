@@ -40,6 +40,13 @@ def _bounded(value, low, high, default):
     return min(high, max(low, value if type(value) is int else default))
 
 
+FINAL_PLAN = "No further planning calls. Return only this JSON structure:"
+TREE_PLAN = (
+    "Section reads are planned. Leave checks for readers. "
+    "Send a MYRMIA command only for a gap or return only this JSON structure:"
+)
+
+
 TEXT_PLAN = """Plan a text response to the user's request. Do not answer it.
 Return only a JSON object with title, instructions, check (all strings) and subtasks (array).
 Only split if two to four independent analyses would materially improve the answer.
@@ -102,7 +109,7 @@ def draft(worker, goal, *, text_only=False, page_name=None, independent=False):
             request.meta["prefixed_draft"] = _prefixed_draft
             request.timeout_s = resources.ATTACHED_DRAFT_LIMIT
             operation = (
-                "No further planning calls. Return only this JSON structure:"
+                FINAL_PLAN
                 if session.last_planning_turn()
                 else "To inspect a source or share a note, return only a MYRMIA command as described below. Otherwise return only this JSON structure:"
             )
@@ -144,6 +151,10 @@ uncertainties and what the parent needs. Distinguish hypotheses from instruction
         session.attach(
             request, dict(kind="draft", worker=worker["id"]), planning=True, worker=worker
         )
+        if session.files and request.meta.get("tree_preview") and operation != FINAL_PLAN:
+            # The operation block is generated here and precedes any other guidance.
+            request.meta["last_plan_system"] = request.system.replace(operation, FINAL_PLAN, 1)
+            request.system = request.system.replace(operation, TREE_PLAN, 1)
     result = worker_from_row(worker).run(request)
     if session:
         session.remaining()

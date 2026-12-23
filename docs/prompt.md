@@ -48,6 +48,14 @@ North took 1,500 ms. South was 550 ms faster. Change the second measurement and 
 
 When the planner splits a request, the parent and its subtasks can receive the same summary. Two matching answers may come from one passage. The parent is asked to check repeated claims. In an ordinary reading tree, Myrmia uses your question and acceptance criteria to select excerpts. It keeps its own instructions for combining the answers out of that search. In the recorded messages, look for **No original excerpts were selected** when an automatic split passes along notes without matching excerpts. The notes can still be wrong.
 
+### What the planner sees
+
+For a large attachment, open **Inputs** on the first planner call. Find the file list and its samples in the user message. A sample starting at zero with `next` set to `null` contains the full file. A number gives the next byte offset. A listed file can have no sample. The model can request more pages while it has calls left.
+
+For automatic planning with a section reading pass, Myrmia can show all attached text up front if the complete list and samples take at most 24,000 UTF-8 bytes in JSON. This requires a measured local model with no per-call charge, no credentials and ample spare context. The planner must have at least 159,168 positions available after initial allowances. For larger inputs Myrmia fits an excerpt within the ordinary 3,500-byte inventory, accounting for escaped characters. Selected subsets, project folders and paid services keep their usual previews.
+
+Showing more text can slow down repeated calls. The section readers still have their own work. The planner can leave open questions for them. On its last available call it must return a plan. If Myrmia still cannot tell what to deliver, it can stop before starting any reader. You can see that stop under **Changes** even when the call balance shows a reserve for later work.
+
 ### Request a JSON answer for a large document
 
 For an automatic text answer, put a simple format instruction in its own final paragraph.
