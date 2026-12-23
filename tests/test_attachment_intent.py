@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from benchmarks.attachment_intent import SCHEDULE, measure, observe, requests
+from benchmarks.attachment_intent import SCHEDULE, STUDY, load, measure, observe, requests
 from benchmarks.field_return.freeze import cases
 from myrmia import Client, cli, destination
 from tests import test_attachment_order as previous
@@ -16,8 +16,38 @@ from tests.test_tree_planning import rows
 
 
 class Admission(TestCase):
+    def compare_recovery(self, cohort):
+        # The recovery may only veto previously routed negative review probes.
+        # Require a new explicit comparison when a later policy changes intake.
+        results = measure(cohort)
+        earlier = load(STUDY / f"{cohort}-after.json")
+        retained = load(STUDY / f"{cohort}-retained.json")
+        self.assertEqual(list(results), list(earlier))
+        self.assertEqual(list(results), list(retained))
+        changes = 0
+        for key, old in earlier.items():
+            with self.subTest(cohort=cohort, key=key):
+                row = results[key]
+                self.assertEqual(row, retained[key])
+                if row == old:
+                    continue
+                changes += 1
+                self.assertEqual(cohort, "review")
+                self.assertIsNone(old["expected"])
+                self.assertEqual(
+                    (old["root"], old["sends"], old["callback"]), ("note.txt", 1, True)
+                )
+                self.assertEqual(
+                    row, dict(old, root=None, sends=0, callback=False, outcome="stopped")
+                )
+        self.assertEqual(changes, 33 if cohort == "review" else 0)
+        return results
+
+    def test_garden(self):
+        self.assertEqual(len(self.compare_recovery("garden")), 26)
+
     def test_development(self):
-        results = measure("development")
+        results = self.compare_recovery("development")
         self.assertEqual(len(results), 71)
         positives = set()
         for key, row in results.items():
@@ -44,7 +74,7 @@ class Admission(TestCase):
 
     def test_library(self):
         # Retired development set. No score here establishes generalization.
-        results = measure("library")
+        results = self.compare_recovery("library")
         self.assertEqual(len(results), 26)
         for i, row in enumerate(results.values(), 1):
             with self.subTest(i=i):
@@ -63,7 +93,7 @@ class Admission(TestCase):
     def test_review(self):
         # Retain every supported positive from 6dd2add. The failed prototype
         # also accepted other controls. Those remain visible in the report.
-        results = measure("review")
+        results = self.compare_recovery("review")
         self.assertEqual(len(results), 325)
         prior = {"control" + str(i) for i in (*range(1, 7), 15, 16, *range(25, 30))}
         for key, row in results.items():

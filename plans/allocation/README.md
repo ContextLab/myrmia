@@ -1,6 +1,8 @@
 # Did Myrmia finish more work?
 
-[Two operators received four of ten files](operator-return/live.md). Both got the inline caption and the choir reminder from a directory. All four individual attachment requests stopped before inference. Both missing inputs gave durable errors. [Walk through the orchard lookup](operator-return/walkthrough.html#A5/0). Neither orchard run exhausted its calls. Stage 1C and live hierarchical delivery remain open. Next test the wording check while preserving permission and scope controls.
+[Attachment wording](attachment-intent/README.md) improved assignment on seven development requests but missed all ten direct requests in each independent test. The expanded grammar also allowed extra copies. We withdrew it and retained stricter checks. [Next experiment](attachment-intent/next.md) separates language interpretation from permission and measures what fits within the ordinary call limit. Stage 1C remains open.
+
+[Two operators received four of ten files](operator-return/live.md). Both got the inline caption and the choir reminder from a directory. All four individual attachment requests stopped before inference. Both missing inputs gave durable errors. [Walk through the orchard lookup](operator-return/walkthrough.html#A5/0). Neither orchard run exhausted its calls. Stage 1C and live hierarchical delivery remain open. The follow-up measured wording separately from worker performance.
 
 [One reviewed file from attachments](operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name.
 
