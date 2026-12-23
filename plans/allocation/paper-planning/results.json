@@ -1,0 +1,1101 @@
+{
+  "0-A": {
+    "capture": "d578e725fb3f2267abfc6948312dfa16f5154ce32a8b371ac057f3fb4aa2efa7",
+    "default": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "2401635566461e25f7fc0734f180267a344cddb9ff249302ea780dbdbe25d8ab"
+      ]
+    },
+    "protect": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "2401635566461e25f7fc0734f180267a344cddb9ff249302ea780dbdbe25d8ab"
+      ]
+    },
+    "historical": {
+      "calls": 10,
+      "left": 6,
+      "decision": "NO VERDICT",
+      "optional_at_review": 6,
+      "optional_spent": 1,
+      "unused_review_released": 0,
+      "net_spare_used": 1
+    }
+  },
+  "0-B": {
+    "capture": "31742c6a5e9a2d19e2f78f95334de63a28bb20003a97a57b9ef88b15210b5774",
+    "default": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "2401635566461e25f7fc0734f180267a344cddb9ff249302ea780dbdbe25d8ab"
+      ]
+    },
+    "protect": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "2401635566461e25f7fc0734f180267a344cddb9ff249302ea780dbdbe25d8ab"
+      ]
+    },
+    "historical": {
+      "calls": 11,
+      "left": 5,
+      "decision": null,
+      "optional_at_review": null,
+      "optional_spent": 3,
+      "unused_review_released": 1,
+      "net_spare_used": 2
+    }
+  },
+  "1-A": {
+    "capture": "f9bb9a6a553351cf8316cd3bac3e4bacd8c1335eda5e62fe7355b9e275867291",
+    "default": {
+      "planning_calls": 7,
+      "remaining": 9,
+      "mandatory": 9,
+      "spare": 0,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        null,
+        [
+          40519,
+          41543
+        ],
+        [
+          2648,
+          3672
+        ],
+        [
+          44301,
+          45325
+        ],
+        [
+          38753,
+          39777
+        ],
+        [
+          724,
+          1748
+        ]
+      ],
+      "visible_bytes": 6744,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "bd8d941b7e5ca575bf0c8e8f53bc9733205f56711b4fd19a758592b489f8e5df",
+        "0e9c999463e2367415e4396ea213144a3045e7b2f1009b7a2b4e3b74d0abfe0e",
+        "d230045da1068a2b24f0ba14db37ac93945569019d440e6da374f8cb14ac4d67",
+        "a3c262747b477691d5a63e968dfa00a13640e0047ff30374f216ee28a16903a8",
+        "1ef8050b9b7ec477976fb300c3251ed1707bf261f3253420acbb4f58927b0203",
+        "c6c557cf6c92972e241706dab9b8ade7773d2cce1cf0fc4208b5245a650e579f",
+        "a0c0acbaae5d0881da1849cccf466b551d1c72d93e8d95a45a15de16ccd3deed"
+      ]
+    },
+    "protect": {
+      "planning_calls": 5,
+      "remaining": 11,
+      "mandatory": 9,
+      "spare": 2,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 9,
+        "margin": 2,
+        "draft_limit": 5
+      },
+      "first_changed_request": 5,
+      "last_request_refused": true,
+      "dropped_turns": 2,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        null,
+        [
+          40519,
+          41543
+        ],
+        [
+          2648,
+          3672
+        ],
+        [
+          44301,
+          45325
+        ]
+      ],
+      "visible_bytes": 5720,
+      "omitted_ranges": [
+        [
+          38753,
+          39777
+        ]
+      ],
+      "omitted_bytes": 1024,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "bd8d941b7e5ca575bf0c8e8f53bc9733205f56711b4fd19a758592b489f8e5df",
+        "0e9c999463e2367415e4396ea213144a3045e7b2f1009b7a2b4e3b74d0abfe0e",
+        "d230045da1068a2b24f0ba14db37ac93945569019d440e6da374f8cb14ac4d67",
+        "a3c262747b477691d5a63e968dfa00a13640e0047ff30374f216ee28a16903a8",
+        "68b7a830515dff92ffa7741a6bc20f5b19dc1aecfbaa9636a49b76859dd2ffae"
+      ]
+    },
+    "historical": {
+      "calls": 16,
+      "left": 0,
+      "decision": "NO VERDICT",
+      "optional_at_review": 0,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  },
+  "1-B": {
+    "capture": "8c5a2c9546d4624dac251a1a1ca0be7c0e47a534e103afa6d8c5badcb5cc29f4",
+    "default": {
+      "planning_calls": 7,
+      "remaining": 9,
+      "mandatory": 9,
+      "spare": 0,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        null,
+        [
+          40519,
+          41543
+        ],
+        [
+          2648,
+          3672
+        ],
+        [
+          44301,
+          45325
+        ],
+        [
+          38753,
+          39777
+        ],
+        [
+          724,
+          1748
+        ]
+      ],
+      "visible_bytes": 6744,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "bd8d941b7e5ca575bf0c8e8f53bc9733205f56711b4fd19a758592b489f8e5df",
+        "0e9c999463e2367415e4396ea213144a3045e7b2f1009b7a2b4e3b74d0abfe0e",
+        "d230045da1068a2b24f0ba14db37ac93945569019d440e6da374f8cb14ac4d67",
+        "a3c262747b477691d5a63e968dfa00a13640e0047ff30374f216ee28a16903a8",
+        "1ef8050b9b7ec477976fb300c3251ed1707bf261f3253420acbb4f58927b0203",
+        "c6c557cf6c92972e241706dab9b8ade7773d2cce1cf0fc4208b5245a650e579f",
+        "a0c0acbaae5d0881da1849cccf466b551d1c72d93e8d95a45a15de16ccd3deed"
+      ]
+    },
+    "protect": {
+      "planning_calls": 5,
+      "remaining": 11,
+      "mandatory": 9,
+      "spare": 2,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 9,
+        "margin": 2,
+        "draft_limit": 5
+      },
+      "first_changed_request": 5,
+      "last_request_refused": true,
+      "dropped_turns": 2,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        null,
+        [
+          40519,
+          41543
+        ],
+        [
+          2648,
+          3672
+        ],
+        [
+          44301,
+          45325
+        ]
+      ],
+      "visible_bytes": 5720,
+      "omitted_ranges": [
+        [
+          38753,
+          39777
+        ]
+      ],
+      "omitted_bytes": 1024,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "bd8d941b7e5ca575bf0c8e8f53bc9733205f56711b4fd19a758592b489f8e5df",
+        "0e9c999463e2367415e4396ea213144a3045e7b2f1009b7a2b4e3b74d0abfe0e",
+        "d230045da1068a2b24f0ba14db37ac93945569019d440e6da374f8cb14ac4d67",
+        "a3c262747b477691d5a63e968dfa00a13640e0047ff30374f216ee28a16903a8",
+        "68b7a830515dff92ffa7741a6bc20f5b19dc1aecfbaa9636a49b76859dd2ffae"
+      ]
+    },
+    "historical": {
+      "calls": 16,
+      "left": 0,
+      "decision": "NO VERDICT",
+      "optional_at_review": 0,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  },
+  "2-B": {
+    "capture": "5db431768781f9fcbff5bd8b6b3a56513b66a992c3b712e0f3ad40155d392cf4",
+    "default": {
+      "planning_calls": 8,
+      "remaining": 8,
+      "mandatory": 8,
+      "spare": 0,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          6060,
+          7084
+        ],
+        [
+          7807,
+          8831
+        ],
+        [
+          11889,
+          12913
+        ],
+        [
+          31209,
+          32233
+        ],
+        [
+          31390,
+          32414
+        ],
+        null
+      ],
+      "visible_bytes": 8651,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "afa38237420b6570d4c4ab8a9aefb4fd33fc5be43a27df8c75e12d10e1b96183",
+        "bd05a8bbbb479aa3fb35284e694f434ddd8d4c8c4c85e87aca161d3942b6e945",
+        "a776033a358af75a5ee3b11d53fadb006cb2947bba9a278897e6ea4c7ae89cec",
+        "c3f35a3a286b7d85ad19fd4c955ff1241d1a588379257f6859bcc117192648bc",
+        "0deef8e5fbdfabee366759fe9fd7bc5c6fe2d1d718773879cf54f64a8efe3d43",
+        "356b4c9bde4be874288126c134cc5c0927979485f69e3d5876d6f1b9af071680",
+        "49fe0aec304fceec0f050acb09b85782b7fd4b51c9a9a5bbb90ab7aaf91d62f7",
+        "7ffa79f860c79da4ddcf8a44d0fbfa7fecf39342b376cd356d920ed4a062cf90"
+      ]
+    },
+    "protect": {
+      "planning_calls": 6,
+      "remaining": 10,
+      "mandatory": 8,
+      "spare": 2,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": 6,
+      "last_request_refused": true,
+      "dropped_turns": 2,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          6060,
+          7084
+        ],
+        [
+          7807,
+          8831
+        ],
+        [
+          11889,
+          12913
+        ],
+        [
+          31209,
+          32233
+        ]
+      ],
+      "visible_bytes": 8470,
+      "omitted_ranges": [
+        [
+          32233,
+          32414
+        ]
+      ],
+      "omitted_bytes": 181,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "afa38237420b6570d4c4ab8a9aefb4fd33fc5be43a27df8c75e12d10e1b96183",
+        "bd05a8bbbb479aa3fb35284e694f434ddd8d4c8c4c85e87aca161d3942b6e945",
+        "a776033a358af75a5ee3b11d53fadb006cb2947bba9a278897e6ea4c7ae89cec",
+        "c3f35a3a286b7d85ad19fd4c955ff1241d1a588379257f6859bcc117192648bc",
+        "0deef8e5fbdfabee366759fe9fd7bc5c6fe2d1d718773879cf54f64a8efe3d43",
+        "90149258668d804ffe9a6e10f240ed46f653eb7b25ba935ca3787d0270df8fbb"
+      ]
+    },
+    "historical": {
+      "calls": 16,
+      "left": 0,
+      "decision": "FAIL",
+      "optional_at_review": 0,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  },
+  "2-A": {
+    "capture": "8fe2c10e31a3a7330d01ac24e2c0e36825121fb11c9edcb84e6cf20d59542cd4",
+    "default": {
+      "planning_calls": 8,
+      "remaining": 8,
+      "mandatory": 8,
+      "spare": 0,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          6060,
+          7084
+        ],
+        [
+          7807,
+          8831
+        ],
+        [
+          31209,
+          32233
+        ],
+        [
+          31396,
+          32420
+        ],
+        [
+          32454,
+          33478
+        ],
+        [
+          34795,
+          35819
+        ]
+      ],
+      "visible_bytes": 9681,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "afa38237420b6570d4c4ab8a9aefb4fd33fc5be43a27df8c75e12d10e1b96183",
+        "bd05a8bbbb479aa3fb35284e694f434ddd8d4c8c4c85e87aca161d3942b6e945",
+        "a776033a358af75a5ee3b11d53fadb006cb2947bba9a278897e6ea4c7ae89cec",
+        "c3f35a3a286b7d85ad19fd4c955ff1241d1a588379257f6859bcc117192648bc",
+        "b71b0f37e19b81a5c2dbac87f51f29b58d0c0be579c9c72d37724cbb3a57b86e",
+        "10a20c4c6a8b920bfa55f4cb9684af52adcad873d0d2e93e3c6b69495859e2e6",
+        "9dbd4ff8277a723ad8f30689074d0df5cf9e3030b9cc422caf2993dcaca74ced",
+        "ebc890ca58a36d9a7e35f83442ba0c841b13b3f4a6aa1ab8ad7a68f349bbe9f0"
+      ]
+    },
+    "protect": {
+      "planning_calls": 6,
+      "remaining": 10,
+      "mandatory": 8,
+      "spare": 2,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": 6,
+      "last_request_refused": true,
+      "dropped_turns": 2,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          6060,
+          7084
+        ],
+        [
+          7807,
+          8831
+        ],
+        [
+          31209,
+          32233
+        ],
+        [
+          31396,
+          32420
+        ]
+      ],
+      "visible_bytes": 7633,
+      "omitted_ranges": [
+        [
+          32454,
+          33478
+        ],
+        [
+          34795,
+          35819
+        ]
+      ],
+      "omitted_bytes": 2048,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "afa38237420b6570d4c4ab8a9aefb4fd33fc5be43a27df8c75e12d10e1b96183",
+        "bd05a8bbbb479aa3fb35284e694f434ddd8d4c8c4c85e87aca161d3942b6e945",
+        "a776033a358af75a5ee3b11d53fadb006cb2947bba9a278897e6ea4c7ae89cec",
+        "c3f35a3a286b7d85ad19fd4c955ff1241d1a588379257f6859bcc117192648bc",
+        "b71b0f37e19b81a5c2dbac87f51f29b58d0c0be579c9c72d37724cbb3a57b86e",
+        "517ca991afee44ac365173fdcf47c61419d1fa5c41e48184b8512e756146d07b"
+      ]
+    },
+    "historical": {
+      "calls": 16,
+      "left": 0,
+      "decision": "FAIL",
+      "optional_at_review": 0,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  },
+  "3-B": {
+    "capture": "befcf82fc01916377a386ed930eab06667204c1405298ca5f5e55ea88130d825",
+    "default": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 0,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "4e8f4ca9d0c398754e45798de35c25dccb8ed3223926c916d200f27bd9f87dad"
+      ]
+    },
+    "protect": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 0,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "4e8f4ca9d0c398754e45798de35c25dccb8ed3223926c916d200f27bd9f87dad"
+      ]
+    },
+    "historical": {
+      "calls": 10,
+      "left": 6,
+      "decision": "NO VERDICT",
+      "optional_at_review": 6,
+      "optional_spent": 1,
+      "unused_review_released": 0,
+      "net_spare_used": 1
+    }
+  },
+  "3-A": {
+    "capture": "c15750851cd14ea2a92a2a6dc8769de3afc80fec5d44fbd238910176bf0d7b56",
+    "default": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 0,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "4e8f4ca9d0c398754e45798de35c25dccb8ed3223926c916d200f27bd9f87dad"
+      ]
+    },
+    "protect": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": {
+        "active": true,
+        "reason": "leave room for repair and review",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 2,
+        "draft_limit": 6
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 0,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "4e8f4ca9d0c398754e45798de35c25dccb8ed3223926c916d200f27bd9f87dad"
+      ]
+    },
+    "historical": {
+      "calls": 12,
+      "left": 4,
+      "decision": "NO VERDICT",
+      "optional_at_review": 4,
+      "optional_spent": 3,
+      "unused_review_released": 0,
+      "net_spare_used": 3
+    }
+  },
+  "4-B": {
+    "capture": "9492982e357e5bd6449524f6e85ed7a3614fec85efd1694d758e7c71da1367e2",
+    "default": {
+      "planning_calls": 4,
+      "remaining": 12,
+      "mandatory": 8,
+      "spare": 4,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          23722,
+          24746
+        ],
+        [
+          23393,
+          24417
+        ]
+      ],
+      "visible_bytes": 5727,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "1023b6cedd5ec6f31c8350cc384bf177e49a2a635dc574c6aa9d5188a7ab7a6f",
+        "6e5ffaaedc819c8e2937e108aadfc717a0b99a802935f07bf68c0707dae2999c",
+        "81627841e67570db9220ec6fb23e81e14d0d7e8f4579118b70a43a9babc4c8e1",
+        "d50c06e84808f3bb90c2540ed473fdeae697ab4119c66590967534ffebf7586c"
+      ]
+    },
+    "protect": {
+      "planning_calls": 4,
+      "remaining": 12,
+      "mandatory": 8,
+      "spare": 4,
+      "policy": {
+        "active": false,
+        "reason": "explicit workflow",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 0,
+        "draft_limit": null
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          23722,
+          24746
+        ],
+        [
+          23393,
+          24417
+        ]
+      ],
+      "visible_bytes": 5727,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "1023b6cedd5ec6f31c8350cc384bf177e49a2a635dc574c6aa9d5188a7ab7a6f",
+        "6e5ffaaedc819c8e2937e108aadfc717a0b99a802935f07bf68c0707dae2999c",
+        "81627841e67570db9220ec6fb23e81e14d0d7e8f4579118b70a43a9babc4c8e1",
+        "d50c06e84808f3bb90c2540ed473fdeae697ab4119c66590967534ffebf7586c"
+      ]
+    },
+    "historical": {
+      "calls": 13,
+      "left": 3,
+      "decision": "NO VERDICT",
+      "optional_at_review": 3,
+      "optional_spent": 1,
+      "unused_review_released": 0,
+      "net_spare_used": 1
+    }
+  },
+  "4-A": {
+    "capture": "220ad46739ca31b8ea9f21d5c0cc50e6269ef2765dbeedc07b9e81420c69df05",
+    "default": {
+      "planning_calls": 4,
+      "remaining": 12,
+      "mandatory": 8,
+      "spare": 4,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          23722,
+          24746
+        ],
+        [
+          23393,
+          24417
+        ]
+      ],
+      "visible_bytes": 5727,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "1023b6cedd5ec6f31c8350cc384bf177e49a2a635dc574c6aa9d5188a7ab7a6f",
+        "6e5ffaaedc819c8e2937e108aadfc717a0b99a802935f07bf68c0707dae2999c",
+        "81627841e67570db9220ec6fb23e81e14d0d7e8f4579118b70a43a9babc4c8e1",
+        "d50c06e84808f3bb90c2540ed473fdeae697ab4119c66590967534ffebf7586c"
+      ]
+    },
+    "protect": {
+      "planning_calls": 4,
+      "remaining": 12,
+      "mandatory": 8,
+      "spare": 4,
+      "policy": {
+        "active": false,
+        "reason": "explicit workflow",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 0,
+        "draft_limit": null
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          23722,
+          24746
+        ],
+        [
+          23393,
+          24417
+        ]
+      ],
+      "visible_bytes": 5727,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "1023b6cedd5ec6f31c8350cc384bf177e49a2a635dc574c6aa9d5188a7ab7a6f",
+        "6e5ffaaedc819c8e2937e108aadfc717a0b99a802935f07bf68c0707dae2999c",
+        "81627841e67570db9220ec6fb23e81e14d0d7e8f4579118b70a43a9babc4c8e1",
+        "d50c06e84808f3bb90c2540ed473fdeae697ab4119c66590967534ffebf7586c"
+      ]
+    },
+    "historical": {
+      "calls": 15,
+      "left": 1,
+      "decision": "NO VERDICT",
+      "optional_at_review": 1,
+      "optional_spent": 3,
+      "unused_review_released": 0,
+      "net_spare_used": 3
+    }
+  },
+  "5-A": {
+    "capture": "33f170f96c4263d474b9ecda221ff02491b77c4697ca68263377e319fdcf13f8",
+    "default": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "a01f379f80bc60617c8f04e0e25f5b59f8e46eb23d966dcd06f90fae85d47d24"
+      ]
+    },
+    "protect": {
+      "planning_calls": 1,
+      "remaining": 15,
+      "mandatory": 8,
+      "spare": 7,
+      "policy": {
+        "active": false,
+        "reason": "explicit workflow",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 0,
+        "draft_limit": null
+      },
+      "first_changed_request": null,
+      "last_request_refused": false,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [],
+      "visible_bytes": 3350,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": true,
+      "owner_suggestion": true,
+      "payload_hashes": [
+        "a01f379f80bc60617c8f04e0e25f5b59f8e46eb23d966dcd06f90fae85d47d24"
+      ]
+    },
+    "historical": {
+      "calls": 9,
+      "left": 7,
+      "decision": "NO VERDICT",
+      "optional_at_review": 7,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  },
+  "5-B": {
+    "capture": "7b36d676d5423556cb9f8f38c713a9870cb6d93fdccbaa9166daaace3fbfe262",
+    "default": {
+      "planning_calls": 8,
+      "remaining": 8,
+      "mandatory": 8,
+      "spare": 0,
+      "policy": null,
+      "first_changed_request": null,
+      "last_request_refused": true,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          5043,
+          6067
+        ],
+        [
+          14118,
+          15142
+        ],
+        null,
+        [
+          1231,
+          2255
+        ],
+        [
+          15198,
+          16222
+        ],
+        [
+          21519,
+          22543
+        ]
+      ],
+      "visible_bytes": 8470,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "a01f379f80bc60617c8f04e0e25f5b59f8e46eb23d966dcd06f90fae85d47d24",
+        "65c22c8d5da394b7500337d8946236276c2e1a85c95adc3aca7dfbf4f1b7f4fd",
+        "a9243205eda722918dd0ea05e061588c5382b189380bb33c5ade2d734b9659d0",
+        "6b7e2d0e7083fb9ae3371316730586692c260e322fb45f78921e5b15f82a58c8",
+        "ed89de139c16d94f8f71fa4072d65d70565513ec84dc689a3303954849a3b56b",
+        "a8a05707a9f412b311e74b0a8a88c2f4555bd0c6b48cdc1cc6d9a550df5958ea",
+        "ca2b11366c511e6625169f4d0342e652b27e11e1833acd2212f0b5ce4676fb8e",
+        "d2a7fee603b260c868edbb45a76f2254084e4d000f786e54ec373c406096329a"
+      ]
+    },
+    "protect": {
+      "planning_calls": 8,
+      "remaining": 8,
+      "mandatory": 8,
+      "spare": 0,
+      "policy": {
+        "active": false,
+        "reason": "explicit workflow",
+        "remaining": 16,
+        "mandatory": 8,
+        "margin": 0,
+        "draft_limit": null
+      },
+      "first_changed_request": null,
+      "last_request_refused": true,
+      "dropped_turns": 0,
+      "held": 0,
+      "discrepancies": [],
+      "operations": [
+        [
+          3350,
+          4374
+        ],
+        [
+          5043,
+          6067
+        ],
+        [
+          14118,
+          15142
+        ],
+        null,
+        [
+          1231,
+          2255
+        ],
+        [
+          15198,
+          16222
+        ],
+        [
+          21519,
+          22543
+        ]
+      ],
+      "visible_bytes": 8470,
+      "omitted_ranges": [],
+      "omitted_bytes": 0,
+      "draft": false,
+      "owner_suggestion": false,
+      "payload_hashes": [
+        "a01f379f80bc60617c8f04e0e25f5b59f8e46eb23d966dcd06f90fae85d47d24",
+        "65c22c8d5da394b7500337d8946236276c2e1a85c95adc3aca7dfbf4f1b7f4fd",
+        "a9243205eda722918dd0ea05e061588c5382b189380bb33c5ade2d734b9659d0",
+        "6b7e2d0e7083fb9ae3371316730586692c260e322fb45f78921e5b15f82a58c8",
+        "ed89de139c16d94f8f71fa4072d65d70565513ec84dc689a3303954849a3b56b",
+        "a8a05707a9f412b311e74b0a8a88c2f4555bd0c6b48cdc1cc6d9a550df5958ea",
+        "ca2b11366c511e6625169f4d0342e652b27e11e1833acd2212f0b5ce4676fb8e",
+        "d2a7fee603b260c868edbb45a76f2254084e4d000f786e54ec373c406096329a"
+      ]
+    },
+    "historical": {
+      "calls": 16,
+      "left": 0,
+      "decision": "FAIL",
+      "optional_at_review": 0,
+      "optional_spent": 0,
+      "unused_review_released": 0,
+      "net_spare_used": 0
+    }
+  }
+}

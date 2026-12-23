@@ -219,6 +219,8 @@ With `protect_tree_recheck=True`, a local text request can limit optional planni
 
 Try this only on ordinary text attachments with a measured document hierarchy, a finite deadline and call limit, and a single local unpriced OpenAI-compatible service slot. Project, router, paged, HTML and earlier planning bypasses keep their existing behavior. The output classifier must recognize a reviewed text request. A longer description can be classified as unresolved even when it asks for a table. In that case the limit stays inactive. The English workflow check can also miss explicit requirements. If a plan needs more inspection, leave the experiment off.
 
+In an offline replay of twelve paper requests, the planner limit freed two calls on four histories. Each affected planner saw between 181 and 2,048 fewer unique bytes. One lost two relevant method names from its messages. All papers stayed attached. A question about the number of nodes in a computer cluster triggered the workflow exclusion. The replay stopped before execution, so the effect on live answers remains unknown.
+
 Inspect `tree_planning` for eligibility, the preview minimum and draft limit. When the setting applies, `tree_handoff` records actual remaining and required calls. A changed document tree may leave fewer than two spare. The margin applies only during planning. Readers can use it, and it does not guarantee enough time for a second answer and review. An incorrect approval may leave both calls unused.
 
 

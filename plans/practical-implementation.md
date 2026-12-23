@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[Replaying twelve paper plans](allocation/paper-planning/README.md) freed two calls at handoff on four of five exhausted histories. One planner lost access to two relevant method names in its messages. The paper stayed attached. The word “nodes” excluded the fifth history. Keep the setting opt-in and test actual repairs on fresh requests.
+
 [The document review reminder](allocation/paper-review/README.md) raised parsed decisions from 5 to 11 on eleven existing drafts. Neither prompt earned a fully justified decision on those drafts. The reminder stays disabled. Test planning limits separately, with visible evidence loss and actual repair capacity measured.
 
 [Six fresh QASPER training papers](allocation/paper-followup/README.md) produced no delivered answers on either Myrmia route. Direct Qwen returned six, two supported. Eight of eleven reviewers gave no verdict. Five requests spent all 16 calls. Keep the default unchanged and test review instructions separately from reserving repair calls. The private walkthrough covers all 166 calls.
