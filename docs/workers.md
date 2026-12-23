@@ -141,6 +141,28 @@ with Client() as client:
 
 Keep the worker ID for your [first reviewed prompt](install.md#try-the-same-check-in-python). It stays registered. For password-only SSH, ask inside the connected session or reconnect first. `disconnect()` closes all password-based SSH sessions in this Python process.
 
+### Use a separate local Ollama service
+
+If you already run a dedicated Ollama process, register its exact loaded model and loopback port once. For example, with one model loaded at port 21434, use the following Python code.
+
+```python
+from myrmia import Client
+
+with Client() as client:
+    worker = client.add_worker(
+        "qwen4:35b-a3b-dflash2-nvfp4",
+        endpoint="http://127.0.0.1:21434/v1",
+        ollama=True,
+    )
+    print(worker)
+```
+
+On later calls pass that ID as `worker` and set `sole_model=True` in `client.ask` to keep planning, writing and checking on the same model. The worker ID and service choice persist in the state directory. Registration does not start a server, reserve a port, load a model or prevent other clients from using it.
+
+Use the exact URL form above. The ordinary Ollama port 11434 needs no flag. Port 1234 is reserved for LM Studio. Other local ports retain their generic behavior unless explicitly registered with `ollama=True`. Choose an unpriced chat model with automatic reasoning, no credentials and no GGUF filename. Use byte accounting. The llama.cpp token counters and special medium file review modes are unavailable on this route.
+
+Myrmia checks the dedicated service's `/api/ps` when sizing inputs and again before each send. Exactly one loaded model must match the registered name and report a positive integer context length. A missing model, an extra model, unavailable metadata or a context smaller than the prepared request's window stops dispatch. Restore the intended service before starting a new request. In a submission trace, look for `ollama: true` on the selected worker. The same physical endpoint still shares a service lane.
+
 ## How Myrmia chooses a worker
 
 **Tier 1 goes first.** Pick a number from 1 to 99. A tier sets priority. It says nothing about accuracy, price or size. On the board, new local workers start at 1 and remote workers at 3. Python and CLI registration default to 3.

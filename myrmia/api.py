@@ -885,15 +885,25 @@ class Client:
         source: str = "env",
         tier: int = 3,
         reasoning: str | int | None = None,
+        ollama: bool = False,
     ) -> str:
         """Register a model and return its worker ID. Local defaults to Ollama.
 
         Use provider for cloud models, ssh or hf-endpoint. Only local and
         external servers accept endpoint. Use env, keychain or existing for source.
+        Set ollama=True for a dedicated loopback port with one loaded model.
         """
+        if type(ollama) is not bool:
+            raise TypeError("ollama must be boolean")
+        if ollama and (source != "env" or provider is not None or not endpoint):
+            raise ValueError("Explicit Ollama requires a local endpoint without credentials")
         with self._store.atomic():
             wid = self._change(
-                "workers", model=model, tier=tier, **_destination(endpoint, provider, source)
+                "workers",
+                model=model,
+                tier=tier,
+                ollama=ollama,
+                **_destination(endpoint, provider, source),
             )["id"]
             if reasoning is not None:
                 self._store.set_reasoning(wid, reasoning)

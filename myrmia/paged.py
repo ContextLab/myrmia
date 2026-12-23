@@ -29,12 +29,14 @@ class Budget:
             worker["id"] != config["worker"]
             or worker.get("model") != config["model"]
             or worker.get("endpoint") != config["endpoint"]
+            or bool(worker.get("ollama")) != config.get("ollama", False)
         ):
             raise ValueError("Document worker changed. Replan for the new model and context.")
         if config["tokenizer"] == "llama.cpp":
             endpoint = urlsplit(worker.get("endpoint") or "")
             if (
-                worker.get("provider")
+                worker.get("ollama")
+                or worker.get("provider")
                 or endpoint.scheme != "http"
                 or endpoint.hostname not in {"127.0.0.1", "localhost"}
                 or endpoint.path.rstrip("/") != "/v1"
@@ -170,6 +172,7 @@ def configuration(worker, options):
         worker=worker["id"],
         model=worker.get("model"),
         endpoint=worker.get("endpoint"),
+        **({"ollama": True} if worker.get("ollama") else {}),
     )
 
 

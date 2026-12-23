@@ -83,7 +83,8 @@ def _estimate(choice, reply, row):
     """Count only the public text. Never reconstruct provider-private tokens."""
     endpoint = choice.get("endpoint") or DEFAULT_ENDPOINT
     if (
-        row["provider"] != "local"
+        choice.get("ollama")
+        or row["provider"] != "local"
         or row["identity"] != "match"
         or not local_qwen_gguf(endpoint, row["model"], None)
         or reply.get("tools")

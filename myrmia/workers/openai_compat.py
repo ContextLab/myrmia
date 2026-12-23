@@ -19,7 +19,7 @@ import urllib.request
 from urllib.parse import urlsplit
 from decimal import Decimal
 
-from .. import decisions, diagnostics, file_sets, ollama_review, writer_handoff
+from .. import decisions, diagnostics, file_sets, local_ollama, ollama_review, writer_handoff
 from ..admission import QueueStop
 from ..resources import DEFAULT_ENDPOINT
 from .base import Worker, WorkerResult
@@ -260,13 +260,13 @@ def _generation(payload, key, target, room, level, role):
     )
 
 
-def disable_reasoning(endpoint, model, provider):
+def disable_reasoning(endpoint, model, provider, *, ollama=False):
     """These backends can otherwise spend the entire generation on thinking."""
     return (
         endpoint in ("http://127.0.0.1:1234/v1", "http://localhost:1234/v1")
         and model.lower().startswith("qwen/qwen4")
     ) or (
-        (provider == "ssh" or endpoint == "http://127.0.0.1:11434/v1")
+        (ollama or provider == "ssh" or endpoint == ollama_review.ENDPOINT)
         and model.lower().startswith(("qwen3:", "qwen3.5:", "qwen3.8:", "qwen4:"))
     )
 
@@ -527,7 +527,11 @@ def _get_json(url, headers=None, timeout=30.0):
     req = urllib.request.Request(url, headers=hdrs)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
     with opener.open(req, timeout=timeout) as resp:
-        hook = file_sets.unique if url == ollama_review.ENDPOINT[:-3] + "/api/ps" else None
+        hook = (
+            file_sets.unique
+            if url.startswith("http://127.0.0.1:") and url.endswith("/api/ps")
+            else None
+        )
         return json.loads(resp.read().decode(), object_pairs_hook=hook)
 
 
@@ -612,8 +616,23 @@ class OpenAICompatWorker(Worker):
         api_key=None,
         provider=None,
         est_cost_per_call=0.0,
+        *,
+        ollama=False,
         **config,
     ):
+        if type(ollama) is not bool or (ollama and api_key is not None):
+            raise ValueError("Explicit Ollama requires a boolean flag and no credentials")
+        self.ollama = ollama
+        if ollama:
+            self.service = dict(
+                kind="openai",
+                endpoint=endpoint,
+                model=model,
+                provider=provider,
+                est_cost_per_call=est_cost_per_call,
+                ollama=True,
+            )
+            local_ollama.validate(self.service)
         super().__init__(
             worker_id,
             name=name,
@@ -628,7 +647,7 @@ class OpenAICompatWorker(Worker):
         self.api_key = api_key
         if self.endpoint == "https://router.huggingface.co/v1":
             self.api_key = api_key or os.environ.get("HF_TOKEN")
-        elif not provider and self.endpoint == os.environ.get("MYRMIA_API_ENDPOINT"):
+        elif not ollama and not provider and self.endpoint == os.environ.get("MYRMIA_API_ENDPOINT"):
             self.api_key = api_key or os.environ.get("MYRMIA_API_KEY")
         self.est_cost_per_call = float(est_cost_per_call or 0)
 
@@ -765,7 +784,7 @@ class OpenAICompatWorker(Worker):
             payload.pop("temperature")
             if self.provider == "openai":
                 payload["max_completion_tokens"] = payload.pop("max_tokens")
-        if disable_reasoning(self.endpoint, self.model, self.provider):
+        if disable_reasoning(self.endpoint, self.model, self.provider, ollama=self.ollama):
             payload["reasoning_effort"] = "none"
         role = request.meta.get("submission_role")
         tunable = role and local_qwen_gguf(self.endpoint, self.model, self.provider)
@@ -1060,7 +1079,7 @@ class OpenAICompatWorker(Worker):
                 from .. import passage_links
 
                 if (
-                    self.endpoint == ollama_review.ENDPOINT
+                    (self.ollama or self.endpoint == ollama_review.ENDPOINT)
                     and self.model == ollama_review.MODEL
                     and not (
                         self.provider or self.api_key or budget or meter or pool or image or medium
@@ -1147,6 +1166,25 @@ class OpenAICompatWorker(Worker):
                         extra["review_window"] = dict(
                             active=window, required=required, limit=project_window
                         )
+                    elif self.ollama:
+                        # Recheck after admission on every send, even a worker test
+                        # or a continuation without a submission refresh callback.
+                        remaining = (
+                            min(queued + overall_wait, started + request.timeout_s)
+                            - time.monotonic()
+                        )
+                        try:
+                            size = local_ollama.active(self.service, _get_json, remaining, stopped)
+                            if size < (project_window or window or 0):
+                                raise ValueError("Active Ollama context shrank before dispatch")
+                        except ValueError as exc:
+                            if record:
+                                record("context_stop", reason=str(exc), previous=project_window)
+                            return WorkerResult(
+                                ok=False,
+                                error=str(exc),
+                                meta={"retryable": False, "context_stop": True},
+                            )
                     elif (
                         not meter
                         and project_window

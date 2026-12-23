@@ -150,7 +150,10 @@ def check_worker(row):
     from .workers.openai_compat import local_qwen_gguf, disable_reasoning
 
     require(
-        row["kind"] == "openai" and not row.get("provider") and not row.get("est_cost_per_call"),
+        row["kind"] == "openai"
+        and not row.get("ollama")
+        and not row.get("provider")
+        and not row.get("est_cost_per_call"),
         "Use an unpriced local llama-server worker",
     )
     endpoint = row.get("endpoint")

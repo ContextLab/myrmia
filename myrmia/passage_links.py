@@ -131,7 +131,10 @@ def prepare(session, worker, task, selected):
                 "queue_only",
             )
         )
-        or not ollama_review.eligible(worker)
+        or not (
+            ollama_review.eligible(worker)
+            or (worker.get("ollama") and worker.get("model") == ollama_review.MODEL)
+        )
         or worker.get("reasoning", "auto") != "auto"
         or task.get("reply_name") != "response.txt"
         or not _eligible(task)

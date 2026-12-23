@@ -85,6 +85,11 @@ def context(worker):
             session.event("window", source=method, window=size)
         return size
 
+    if worker.get("ollama"):
+        from . import local_ollama
+
+        return report(local_ollama.active(worker, _get_json), "Ollama")
+
     try:
         if endpoint == "http://127.0.0.1:1234/v1":
             models = probe(endpoint[:-3] + "/api/v1/models", timeout=3)["models"]

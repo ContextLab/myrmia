@@ -457,7 +457,7 @@ def cmd_workers(args):
             sys.exit(1)
         return
     if args.workers_cmd == "test":
-        from .workers import worker_from_row
+        from .workers import probe_registered, worker_from_row
 
         row = store.get_worker(args.id)
         if row is None:
@@ -474,12 +474,10 @@ def cmd_workers(args):
             from .admission import Capacity
             from functools import partial
 
-            result = worker.test(slot=partial(Capacity().lease, worker.endpoint))
+            slot = partial(Capacity().lease, worker.endpoint)
         else:
-            result = worker.test()
-        if row["provider"]:
-            result["cost_usd"] = None
-        store.record_worker_test(args.id, result)
+            slot = None
+        result = probe_registered(store, row, worker, slot=slot)
         print(json.dumps(result, indent=2))
         if not result["ok"]:
             sys.exit(1)

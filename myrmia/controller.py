@@ -1090,7 +1090,7 @@ class Controller:
 
     def _run_worker(self, worker_row, req, attempt_id):
         from . import submission
-        from .workers import worker_from_row
+        from .workers import registration_matches, worker_from_row
 
         attempt = self.store.get_attempt(attempt_id)
         try:
@@ -1102,6 +1102,8 @@ class Controller:
 
             return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
         if worker_row["kind"] == "openai":
+            # Trusted submit_plan runs may have no submission to bind a selection.
+            req.meta.setdefault("authorized", lambda: registration_matches(self.store, worker_row))
             if attempt and attempt["status"] == st.ATTEMPT_RESERVED:
                 req.meta["dispatch"] = lambda: self.store.mark_dispatched(attempt_id)
             if req.meta.get("budget"):

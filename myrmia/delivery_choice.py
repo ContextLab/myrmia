@@ -5,7 +5,7 @@ import re
 import unicodedata
 import uuid
 
-from . import allocation, decisions, project, resources
+from . import allocation, decisions, local_ollama, project, resources
 
 EXTENSIONS = (".md", ".csv", ".txt", ".json", ".tsv", ".js", ".py", ".xml", ".css")
 LEFT = " \r\t\n(\"'“‘`["
@@ -113,9 +113,12 @@ def check_worker(session, worker):
     if not session.request["options"].get("confirm_delivery"):
         return
     expected = session.events("selected")[0]["data"]
+    if worker:
+        local_ollama.validate(worker)
     if (
         not worker
         or not worker["enabled"]
+        or bool(worker.get("ollama")) != expected.get("ollama", False)
         or any(worker.get(k) != expected[v] for k, v in (("id", "worker"), ("kind", "adapter")))
         or any(
             worker.get(k, "auto") != expected[k]

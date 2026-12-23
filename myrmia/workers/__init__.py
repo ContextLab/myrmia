@@ -36,6 +36,9 @@ def register_scripted_responder(name, fn):
 
 def worker_from_row(row, scripted_responders=None):
     """Build a Worker instance from a workers-table row dict."""
+    from .. import local_ollama
+
+    local_ollama.validate(row)
     kind = row["kind"]
     wid = row["id"]
     name = row["name"]
@@ -76,6 +79,7 @@ def worker_from_row(row, scripted_responders=None):
             endpoint=row["endpoint"] or DEFAULT_ENDPOINT,
             model=row["model"] or "",
             api_key=key,
+            ollama=bool(row.get("ollama")),
             provider=provider,
             est_cost_per_call=row["est_cost_per_call"] or 0.0,
         )
@@ -89,6 +93,50 @@ def worker_from_row(row, scripted_responders=None):
             est_cost_per_call=row["est_cost_per_call"],
         )
     raise ValueError(f"unknown worker kind: {kind}")
+
+
+def registration_matches(store, row):
+    """Recheck the selected service after waiting for a slot."""
+    from .. import local_ollama
+
+    current = store.get_worker(row["id"])
+    if not current or any(
+        current.get(key) != row.get(key)
+        for key in (
+            "kind",
+            "model",
+            "endpoint",
+            "provider",
+            "credential_source",
+            "ollama",
+            "reasoning",
+            "est_cost_per_call",
+            "enabled",
+            "cmd_template",
+        )
+    ):
+        return False
+    try:
+        local_ollama.validate(current)
+    except ValueError:
+        return False
+    return True
+
+
+def probe_registered(store, row, worker, *, slot=None):
+    """Bind the probe and its receipt to the same registration."""
+
+    def unchanged():
+        return registration_matches(store, row)
+
+    result = worker.test(slot=slot, authorized=unchanged)
+    if row["provider"]:
+        result["cost_usd"] = None
+    with store.atomic():
+        if not unchanged():
+            raise ValueError("Worker registration changed during the test")
+        store.record_worker_test(row["id"], result)
+    return result
 
 
 def instantiate(rows, scripted_responders=None):

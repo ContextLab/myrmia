@@ -464,9 +464,13 @@ class Submission:
                 raise ValueError("Draft file set changed. Start a new request.")
             before = prior.events("selected")[-1]["data"]
             after = self.events("selected")[-1]["data"]
-            if before.get("reasoning", "auto") != after.get("reasoning", "auto") or any(
-                before[k] != after[k]
-                for k in ("worker", "model", "provider", "endpoint", "sole_model")
+            if (
+                before.get("ollama", False) != after.get("ollama", False)
+                or before.get("reasoning", "auto") != after.get("reasoning", "auto")
+                or any(
+                    before[k] != after[k]
+                    for k in ("worker", "model", "provider", "endpoint", "sole_model")
+                )
             ):
                 raise ValueError("Worker or model policy changed. Request a new draft.")
             cap = prior.events("limits")[-1]["data"]
@@ -498,7 +502,9 @@ class Submission:
                 self.event("note", **note["data"])
 
     def select(self, worker, allow_cloud, sole_model):
-        from . import ollama_review
+        from . import local_ollama, ollama_review
+
+        local_ollama.validate(worker)
 
         if ollama_review.enabled(worker) and not ollama_review.eligible(worker):
             raise ValueError(
@@ -513,6 +519,7 @@ class Submission:
             "selected",
             worker=worker["id"],
             adapter=worker["kind"],
+            **({"ollama": True} if worker.get("ollama") else {}),
             reasoning=worker.get("reasoning", "auto"),
             est_cost_per_call=worker["est_cost_per_call"],
             model=worker["model"],
@@ -621,6 +628,7 @@ class Submission:
             expected = selected[-1]["data"]
             if (
                 worker["id"] != expected["worker"]
+                or bool(worker.get("ollama")) != expected.get("ollama", False)
                 or worker["kind"] != expected.get("adapter", "openai")
                 or worker.get("reasoning", "auto") != expected.get("reasoning", "auto")
                 or any(
@@ -793,11 +801,18 @@ class Submission:
 
         def authorized():
             from .child_role import eligible
+            from . import local_ollama
 
             actual = self.store.get_worker(role["worker"])
+            if actual and actual.get("ollama"):
+                try:
+                    local_ollama.validate(actual)
+                except ValueError:
+                    return False
             return bool(
                 actual
                 and actual["enabled"]
+                and bool(actual.get("ollama")) == bool(worker.get("ollama"))
                 and (not check_route or eligible(actual))
                 and (not ollama_review.enabled(worker) or ollama_review.eligible(actual))
                 and actual.get("reasoning", "auto") == worker.get("reasoning", "auto")

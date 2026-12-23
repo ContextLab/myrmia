@@ -27,11 +27,12 @@ ANSWER = '{"answer":"15","evidence":["A17"]}'
 EXTRA = links.HEADER + "\npaper.txt:1 → [A17]"
 
 
-def delivery(enabled):
+def delivery(enabled, *, endpoint=trial.ENDPOINT, ollama=False):
     answers = iter(['MYRMIA {"read":0,"offset":0}', "bad", ANSWER, 'PASS "15" "A17"'])
     calls = []
 
     def post(url, payload, **kwargs):
+        assert url == endpoint + "/chat/completions" and not kwargs.get("headers")
         calls.append(json.loads(json.dumps(payload)))
         prompt = payload["messages"][0]["content"]
         if "subtasks" in prompt:
@@ -47,16 +48,21 @@ def delivery(enabled):
         )
 
     ps = {"models": [{"name": trial.MODEL, "context_length": 262144, "digest": trial.DIGEST}]}
+
+    def metadata(url, **kwargs):
+        assert url == endpoint[:-3] + "/api/ps"
+        return ps
+
     packet = study.qasper.Packet(GOAL, BODY, {}, set())
     with (
         TemporaryDirectory() as state,
         patch.dict(os.environ, HOME=state),
-        patch("myrmia.documents._get_json", return_value=ps),
-        patch.object(adapter, "_get_json", return_value=ps),
+        patch("myrmia.documents._get_json", side_effect=metadata),
+        patch.object(adapter, "_get_json", side_effect=metadata) as refresh,
         patch.object(adapter, "_post_json", side_effect=post),
     ):
         with Client(state) as client:
-            worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT)
+            worker = client.add_worker(trial.MODEL, endpoint=endpoint, ollama=ollama)
             answer = client.ask(
                 GOAL,
                 files={"paper.txt": BODY},
@@ -67,6 +73,9 @@ def delivery(enabled):
             saved = observe.read(client, packet)
         with Client(state) as client:
             assert saved == observe.read(client, packet)
+            assert bool(client.workers()[0]["ollama"]) == ollama
+        if ollama:
+            assert refresh.call_count == len(calls)
     trace, usage, delivered, drafts = saved
     assert answer == ANSWER and delivered == [answer] and "bad" in drafts.values()
     assert trace["request"]["goal"] == GOAL

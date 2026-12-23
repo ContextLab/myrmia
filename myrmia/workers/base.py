@@ -66,7 +66,7 @@ class Worker:
     def run(self, request):
         raise NotImplementedError
 
-    def test(self, timeout_s=30, *, slot=None):
+    def test(self, timeout_s=30, *, slot=None, authorized=None):
         """Smoke-test the worker with a tiny prompt. Returns a result dict."""
         req = WorkerRequest(
             prompt="Reply with exactly: OK",
@@ -75,6 +75,8 @@ class Worker:
             timeout_s=timeout_s,
             temperature=0,
         )
+        if authorized:
+            req.meta["authorized"] = authorized
         started = time.time()
         result = self.run(req)
         return {

@@ -1120,6 +1120,8 @@ def identity(worker, slots, session):
         worker.get("reasoning", "auto"),
         bool(session.request["options"].get("has_project")),
     ]
+    if worker.get("ollama"):
+        fields.append("ollama")
     return hashlib.sha256(
         json.dumps(
             [
@@ -1299,7 +1301,9 @@ def _remaining_steps(store, graph, profile, bounds=None):
             start, end = interval
             # A later submission must still see a reader using its extra time.
             until = (
-                end if isinstance(interval, resources.ExtendedSection) else min(start + duration, end)
+                end
+                if isinstance(interval, resources.ExtendedSection)
+                else min(start + duration, end)
             )
             duration = max(0, until - now)
         continuation = bool(deps) and (
@@ -1369,6 +1373,7 @@ def commitments(session, worker, *, running=()):
                 original = selected[-1]["data"]
                 other = {
                     **other,
+                    "ollama": original.get("ollama", False),
                     **{
                         k: original[k]
                         for k in ("model", "endpoint", "provider", "reasoning")

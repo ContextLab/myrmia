@@ -299,6 +299,7 @@ class Store:
             self._ensure_column("workers", "provider", "TEXT")
             self._ensure_column("workers", "reasoning", "TEXT NOT NULL DEFAULT 'auto'")
             self._ensure_column("workers", "credential_source", "TEXT")
+            self._ensure_column("workers", "ollama", "INTEGER NOT NULL DEFAULT 0")
             self._ensure_column("tasks", "repair_spec", "TEXT")
             self._ensure_column("runs", "title", "TEXT")
             self._ensure_column("tasks", "expected", "TEXT")
@@ -1671,11 +1672,43 @@ class Store:
         est_cost_per_call=None,
         provider=None,
         credential_source=None,
+        ollama=False,
     ):
+        if type(ollama) is not bool:
+            raise ValueError("ollama must be boolean")
+        if ollama:
+            from . import local_ollama
+
+            local_ollama.validate(
+                dict(
+                    ollama=True,
+                    kind=kind,
+                    endpoint=endpoint,
+                    model=model,
+                    provider=provider,
+                    credential_source=credential_source,
+                    est_cost_per_call=est_cost_per_call,
+                )
+            )
         now = time.time()
         caps = json.dumps(capabilities or [])
         with self.atomic():
             old = self.get_worker(wid)
+            if (
+                old
+                and (old["ollama"] or ollama)
+                and (old["ollama"], old["endpoint"], old["model"]) != (ollama, endpoint, model)
+                and self._conn.execute(
+                    "SELECT 1 FROM attempts WHERE worker_id=? AND status IN ('reserved','dispatched')"
+                    " UNION ALL SELECT 1 FROM tasks t JOIN runs r ON r.id=t.run_id"
+                    " WHERE t.worker_id=? AND r.status IN ('running','needs_test')"
+                    " AND t.status NOT IN ('done','failed','halted','blocked') LIMIT 1",
+                    (wid, wid),
+                ).fetchone()
+            ):
+                raise ValueError(
+                    "Cannot replace a dedicated service while tasks are queued or calls are reserved or running"
+                )
             if (
                 old
                 and old["provider"]
@@ -1694,13 +1727,13 @@ class Store:
                 raise ValueError("Enter a worker ID, name and valid cost")
             self._conn.execute(
                 "INSERT INTO workers (id, kind, name, endpoint, model, cmd_template,"
-                " tier, enabled, capabilities, est_cost_per_call, created_at,provider,credential_source)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                " tier, enabled, capabilities, est_cost_per_call, created_at,provider,credential_source,ollama)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, name=excluded.name,"
-                " reasoning=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model AND kind IS excluded.kind THEN reasoning ELSE 'auto' END,"
-                " last_test=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model THEN last_test END,"
-                " last_tested_at=CASE WHEN endpoint IS excluded.endpoint AND model IS excluded.model THEN last_tested_at END,"
-                " endpoint=excluded.endpoint, model=excluded.model,"
+                " reasoning=CASE WHEN ollama IS excluded.ollama AND endpoint IS excluded.endpoint AND model IS excluded.model AND kind IS excluded.kind THEN reasoning ELSE 'auto' END,"
+                " last_test=CASE WHEN ollama IS excluded.ollama AND endpoint IS excluded.endpoint AND model IS excluded.model THEN last_test END,"
+                " last_tested_at=CASE WHEN ollama IS excluded.ollama AND endpoint IS excluded.endpoint AND model IS excluded.model THEN last_tested_at END,"
+                " endpoint=excluded.endpoint, model=excluded.model, ollama=excluded.ollama,"
                 " cmd_template=excluded.cmd_template, tier=excluded.tier,"
                 " enabled=excluded.enabled, capabilities=excluded.capabilities,"
                 " est_cost_per_call=excluded.est_cost_per_call",
@@ -1718,6 +1751,7 @@ class Store:
                     now,
                     provider,
                     credential_source,
+                    int(ollama),
                 ),
             )
         self.log_event(None, None, "worker_upserted", {"id": wid, "kind": kind, "name": name})
@@ -1735,10 +1769,16 @@ class Store:
                 raise ValueError(
                     "Use auto, none, medium or medium-files for local Ollama file review"
                 )
-            if not ollama and (
-                not worker
-                or worker["kind"] != "openai"
-                or not local_qwen_gguf(endpoint(worker), worker["model"], worker["provider"])
+            if worker and worker.get("ollama") and level != "auto":
+                raise ValueError("Explicit Ollama workers require automatic reasoning")
+            if (
+                not ollama
+                and not (worker and worker.get("ollama"))
+                and (
+                    not worker
+                    or worker["kind"] != "openai"
+                    or not local_qwen_gguf(endpoint(worker), worker["model"], worker["provider"])
+                )
             ):
                 raise ValueError(
                     "Reasoning levels require a local Qwen4 GGUF worker or the supported zero-cost Ollama file reviewer without credentials"

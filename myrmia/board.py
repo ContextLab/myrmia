@@ -35,7 +35,7 @@ from .controller import parse_duration
 from .demo import submit_demo, submit_feedback
 from .reading import READERS, legacy_summary, submit_reading, unpack
 from .store import new_id
-from .workers import discover_models, worker_from_row
+from .workers import discover_models, probe_registered, worker_from_row
 from .workers.openai_compat import local_chat_model
 
 STATIC = Path(__file__).parent / "static"
@@ -921,6 +921,11 @@ def change(controller, path, body):
         models = [m for m in discover_models(endpoint, timeout=5) if local_chat_model(m)]
         return {"models": models}
     if path == "/api/workers":
+        ollama = body.get("ollama", False)
+        if type(ollama) is not bool:
+            raise ValueError("ollama must be boolean")
+        if ollama and ("provider" in body or "source" in body or not body.get("endpoint")):
+            raise ValueError("Explicit Ollama requires a local endpoint without credentials")
         if "provider" in body:
             return {
                 "id": cloud.register(
@@ -933,6 +938,8 @@ def change(controller, path, body):
                 )
             }
         endpoint = local_endpoint(body["endpoint"])
+        if ollama and body["endpoint"] != endpoint:
+            raise ValueError("Use the canonical http://127.0.0.1:PORT/v1 Ollama endpoint")
         model = body["model"].strip()
         tier = int(body["tier"])
         if not local_chat_model(model) or not 1 <= tier <= 99:
@@ -947,6 +954,7 @@ def change(controller, path, body):
                 endpoint=endpoint,
                 model=model,
                 tier=tier,
+                ollama=ollama,
                 est_cost_per_call=0,
             )
         }
@@ -963,13 +971,12 @@ def change(controller, path, body):
     elif path == "/api/test" and (local_worker(row) or row["provider"]):
         if row["provider"] and body.get("allow_cloud") is not True:
             raise ValueError("Confirm provider billing before testing this worker")
-        result = worker_from_row(row).test(
-            slot=lambda timeout, stopped: controller.transport_slot(row, timeout, stopped)
+        return probe_registered(
+            store,
+            row,
+            worker_from_row(row),
+            slot=lambda timeout, stopped: controller.transport_slot(row, timeout, stopped),
         )
-        if row["provider"]:
-            result["cost_usd"] = None
-        store.record_worker_test(wid, result)
-        return result
     else:
         raise ValueError("Unsupported action")
     return {"id": wid}
