@@ -80,7 +80,7 @@ def inline_thinking(text):
 
 def bare_summary(data, lookup):
     """Recognize an unexecuted workspace object, before marking a summary complete."""
-    from ..shared_pool import command_summary
+    from ..shared_pool import command_summary, headed_command
 
     try:
         choice = data["choices"][0]
@@ -99,7 +99,7 @@ def bare_summary(data, lookup):
         lookup and re.match(r"^LOOKUP\s+\{", content.strip())
     ):
         return False
-    return command_summary(content)
+    return command_summary(content) or headed_command(content)
 
 
 def marked_text(text):
@@ -1323,14 +1323,13 @@ class OpenAICompatWorker(Worker):
                                     ok=False, error=str(exc), meta={"retryable": False}
                                 )
                         withheld = guard and ambiguous_message(data)
-                        invalid_summary = bool(
+                        summary_command = bool(
                             not withheld
                             and exchange
-                            and not pool
                             and request.meta.get("section")
-                            and bare_summary(data, request.lookup)
+                            and bare_summary(data, request.lookup or (pool and request.scan))
                         )
-                        if not withheld and not invalid_summary:
+                        if not withheld and not summary_command:
                             turn = _turn_kind(
                                 data,
                                 self.provider,
@@ -1559,7 +1558,7 @@ class OpenAICompatWorker(Worker):
                     model=data.get("model"),
                     finish=finish,
                     native_finish=None if meter else data.get("native_finish"),
-                    **({"summary_command": True} if invalid_summary else {}),
+                    **({"summary_command": True} if summary_command else {}),
                     usage=project_tokens.counts(data.get("usage"))
                     if meter
                     else _visible(data.get("usage")),
@@ -1701,7 +1700,8 @@ class OpenAICompatWorker(Worker):
                     and re.match(r"^LOOKUP\s+\{", content.strip())
                 )
                 workspace = re.match(r"^MYRMIA\s+\{", content.strip())
-                bare = invalid_summary or bool(
+                invalid_summary = summary_command and not pool
+                bare = summary_command or bool(
                     pool
                     and not native
                     and not workspace

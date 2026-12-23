@@ -2,6 +2,7 @@
 
 import json
 from contextlib import nullcontext
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -13,11 +14,12 @@ from tests.test_shared_pool import GOOD, LOOK
 from tests.test_tree_planning import FILES, LIST, QUESTION, rows
 
 COMMAND = '{"list":19}'
+HEADED = '# MYRMIA\n\n{"list":0}'
 ENDPOINT = "http://127.0.0.1:18999/v1"
 
 
 class SummaryCommands(TestCase):
-    def run_trial(self, answers, limit=16, pool=False, *, block=False, compete=False):
+    def run_trial(self, answers, limit=16, pool=False, *, block=False, compete=False, saved=None):
         with TemporaryDirectory() as tmp, Client(tmp) as client:
             worker = client.add_worker("mock", endpoint=ENDPOINT)
             store = client._store
@@ -79,7 +81,123 @@ class SummaryCommands(TestCase):
                 client.close()
                 with Client(tmp) as reopened:
                     self.assertEqual(reopened.trace(trace["id"]), trace)
+                    if saved is not None:
+                        root = Path(reopened._store.state_dir) / "runs" / trace["run_id"]
+                        for e in trace["run_events"]:
+                            if e["type"] == "artifact_version":
+                                version = json.loads(e["detail"])
+                                saved[version["attempt"]] = [
+                                    (root / path).read_text() for path in version["files"]
+                                ]
                 return trace
+
+    def test_heading_shape_is_specific_to_summaries(self):
+        from myrmia.shared_pool import command_summary, headed_command
+
+        for text in (
+            HEADED,
+            ' ###### Myrmia ###\r\n\r\n```json\r\n{"note":"blue"}\r\n```',
+            '## LOOKUP\n{"query":"x","cursor":"y"}',
+            '# LOOKUP\n{"node":"n","offset":3}',
+            '# MYRMIA\n{"read":2,"offset":0}',
+        ):
+            self.assertTrue(headed_command(text), text)
+            self.assertFalse(command_summary(text), text)
+        for text in (
+            HEADED + "\nExplanation",
+            "Example\n" + HEADED,
+            HEADED.replace("# ", "####### "),
+            HEADED.replace("# ", "#"),
+            HEADED.replace("MYRMIA", "Summary"),
+            '# MYRMIA\n{"list":0,"list":1}',
+            '# MYRMIA\n{"list":NaN}',
+            '# MYRMIA\n{"note":"example","answer":15}',
+            '# MYRMIA\n{"query":"x"}',
+            '# LOOKUP\n{"query":"x","cursor":"y","offset":3}',
+            '# LOOKUP\n{"scope":"x"}',
+            '# MYRMIA\n```json\n{"list":0}',
+            '# MYRMIA\n[{"list":0}]',
+        ):
+            self.assertFalse(headed_command(text), text)
+
+    def test_heading_at_final_merge(self):
+        replacement = "Corrected summary with Blue 15."
+        for pool in (False, True):
+            for limit in (11, 12, 13):
+                with self.subTest(pool=pool, limit=limit):
+                    saved = {}
+                    t = self.run_trial(
+                        GOOD[:8] + [HEADED, replacement] + GOOD[-2:], limit, pool, saved=saved
+                    )
+                    sends = rows(t, "send")
+                    attempt = sends[8]["role"]["attempt"]
+                    receipt = rows(t, "receive")[8]
+                    self.assertEqual(receipt["content"], HEADED)
+                    self.assertTrue(receipt["summary_command"])
+                    self.assertEqual(rows(t, "service")[8]["turn"], "incomplete")
+                    self.assertFalse(rows(t, "workspace") or rows(t, "note"))
+                    if limit < 12 + pool:
+                        self.assertEqual(t["run"]["status"], "failed")
+                        self.assertEqual(len(sends), 9)
+                        self.assertNotIn(attempt, saved)
+                        self.assertIsNone(t["result_manifest"]["publication"])
+                        continue
+                    self.assertEqual(t["run"]["status"], "completed")
+                    self.assertEqual(len(sends), 12)
+                    self.assertEqual(sends[9]["role"], sends[8]["role"])
+                    if pool:
+                        self.assertEqual(sends[9]["pool_parent"], sends[8]["call"])
+                    original, prior, cue = sends[9]["payload"]["messages"]
+                    self.assertEqual([original], sends[8]["payload"]["messages"])
+                    self.assertEqual(prior, {"role": "assistant", "content": HEADED})
+                    self.assertIn("summary", cue["content"])
+                    self.assertIn(
+                        "Nothing was saved" if pool else "Nothing was executed", cue["content"]
+                    )
+                    self.assertEqual(saved[attempt], [replacement])
+                    writer = sends[10]["payload"]["messages"][0]["content"]
+                    self.assertIn(replacement, writer)
+                    self.assertNotIn(HEADED, writer)
+                    self.assertEqual(sends[-1]["role"]["kind"], "verify")
+
+    def test_repeated_heading_and_lost_capacity(self):
+        from myrmia.shared_pool import Pool
+
+        for pool in (False, True):
+            t = self.run_trial(
+                ['## MYRMIA\n```json\n{"note":"blue"}\n```', HEADED] + GOOD, pool=pool
+            )
+            self.assertEqual(t["balance"]["dispatched"], 2)
+            self.assertEqual(t["run"]["status"], "failed")
+            self.assertFalse(rows(t, "workspace") or rows(t, "note") or t["results"])
+        admitted = Pool.admitted
+
+        def withdrawn(p):
+            with patch.object(p, "balance", return_value=0):
+                return admitted(p)
+
+        with patch.object(Pool, "admitted", withdrawn):
+            t = self.run_trial([HEADED] + GOOD, pool=True)
+        self.assertEqual(t["balance"]["dispatched"], 1)
+        self.assertEqual(rows(t, "pool")[-1]["reason"], "capacity changed")
+        self.assertEqual(
+            self.run_trial([HEADED] + GOOD, 12, compete=True)["balance"]["dispatched"], 1
+        )
+
+    def test_heading_boundaries(self):
+        for pool in (False, True):
+            literal = '# MYRMIA\n{"answer":15}'
+            t = self.run_trial([literal] + GOOD[1:9] + [HEADED], pool=pool)
+            self.assertEqual(t["balance"]["dispatched"], 10)
+            self.assertEqual(rows(t, "receive")[-1]["content"], HEADED)
+            self.assertEqual(t["run"]["status"], "failed")
+            self.assertIn("Reply contains a MYRMIA command", t["run"]["error"])
+            self.assertEqual(len(rows(t, "reply_command")), 1)
+            self.assertFalse(any(r.get("summary_command") for r in rows(t, "receive")))
+            t = self.run_trial(['## LOOKUP\n{"query":"x"}'] + GOOD, pool=pool)
+            self.assertTrue(rows(t, "receive")[0]["summary_command"])
+            self.assertFalse(any(e["type"] == "document_lookup" for e in t["run_events"]))
+            self.assertEqual(t["run"]["status"], "completed")
 
     def test_budget(self):
         for pool in (False, True):
@@ -96,9 +214,8 @@ class SummaryCommands(TestCase):
                         self.assertFalse(rows(t, "workspace"))
                         self.assertFalse(rows(t, "note"))
                         self.assertEqual(rows(t, "receive")[pos]["content"], COMMAND)
-                        if not pool:
-                            self.assertTrue(rows(t, "receive")[pos]["summary_command"])
-                            self.assertEqual(rows(t, "service")[pos]["turn"], "incomplete")
+                        self.assertTrue(rows(t, "receive")[pos]["summary_command"])
+                        self.assertEqual(rows(t, "service")[pos]["turn"], "incomplete")
                         sends = rows(t, "send")
                         if passed:
                             self.assertEqual(sends[pos]["role"], sends[pos + 1]["role"])

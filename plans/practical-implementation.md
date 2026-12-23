@@ -1,5 +1,7 @@
 # Implementing Myrmia for real projects
 
+[The heading that hid a file-list command](allocation/heading.md) now triggers summary correction when funded. Both modes preserved the replacement in scripted checks. The original paper run remains unchanged. No new live score.
+
 [A measured section can use part of the spare time](allocation/section-time.md). A controlled 560 ms response now finished with writing and review. A 750 ms response still timed out. The stress test also shows how a slower reader can leave less time for later work. No new live score.
 
 [The long-paper study stopped on assignment two](allocation/long-papers/README.md). The first merge saved a list command and its checker gave no verdict. The second request timed out on a reader with over nine minutes left. One closed assignment and no paired scores. The private replay includes all ten calls of the closed request.

@@ -53,6 +53,39 @@ def command_summary(text):
     )
 
 
+def headed_command(text):
+    """Recognize a standalone command example in a summary. Never execute it."""
+    title, _, body = text.strip().partition("\n")
+    heading = re.fullmatch(
+        r"#{1,6}[ \t]+(MYRMIA|LOOKUP)(?:[ \t]+#+)?", title.rstrip(), re.IGNORECASE | re.ASCII
+    )
+    if not heading:
+        return False
+    body = body.strip()
+    if body.startswith("```"):
+        opening, _, rest = body.partition("\n")
+        body, _, closing = rest.rpartition("\n")
+        if opening.rstrip().lower() not in ("```", "```json") or closing.strip() != "```":
+            return False
+
+    def invalid(value):
+        raise ValueError(value)
+
+    try:
+        obj = json.loads(body, object_pairs_hook=unique, parse_constant=invalid)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(obj, dict):
+        return False
+    keys = obj.keys()
+    if heading[1].upper() == "LOOKUP":
+        return ("query" in keys and keys <= {"query", "kind", "cursor"}) or (
+            bool(keys & {"query", "node"})
+            and keys <= {"query", "kind", "node", "scope", "skip", "offset"}
+        )
+    return any(verb in keys and keys - {verb} <= options for verb, options in FIELDS.items())
+
+
 class Pool:
     def __init__(self, session, role, meta, planning):
         self.session = session
