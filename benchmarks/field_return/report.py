@@ -207,13 +207,13 @@ def record(html):
     return json.loads(html.split(START, 1)[1].split("</script>", 1)[0])
 
 
-def render(data):
+def render(data, *, reader=HERE / "reader.js"):
     """Keep the guided reader's layout and text-only rendering helpers."""
     template = (HERE.parent / "guided.html").read_text()
     head, rest = template.split("// Guide examples")
     _, controls = rest.split("// Shared reader controls")
     helpers, _ = controls.split("// Guide rendering")
-    script = (HERE / "reader.js").read_text()
+    script = (HERE / "calls.js").read_text() + reader.read_text()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return (
         head.rstrip().replace("@@RECORDS@@", payload)

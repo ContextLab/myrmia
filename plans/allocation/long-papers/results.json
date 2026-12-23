@@ -1,0 +1,619 @@
+{
+  "complete": false,
+  "revision": "1edd83a0e5c01d981b6f3918ce905e9644005c3b",
+  "rows": [
+    {
+      "item": {
+        "paper": "1710.06536",
+        "question": "3bf429633ecbbfec3d7ffbcfa61fa90440cc918b",
+        "order": "ABD",
+        "bytes": 54163,
+        "prompt": "dede31003e3bd010b5ade9955fddc7b7d468c3e5526877604c67583c8dd8ac7f",
+        "rendered": "03346f9452d1e6f208e76373674823cda58326cd1426f39cd46881312010b764",
+        "direct": "9e103c630a41204bf76ad49d0b2f2ef94decb0ab8a23cd24c6cc2e7cf51d518a",
+        "references": "8f8ca0ce1f059a0d07d52be8ee8697bbd8af5a070c3cbb2277c649c20e7d929d"
+      },
+      "A": {
+        "calls": 10,
+        "input": 20390,
+        "generated": 1438,
+        "seconds": 52.64817708398914,
+        "usd": 0.0,
+        "cached": 424,
+        "reasoning": null,
+        "returned": false,
+        "process": {
+          "roles": {
+            "draft": 1,
+            "Section reader": 6,
+            "Summary merge": 1,
+            "integrate": 1,
+            "verify": 1
+          },
+          "usage_by_role": {
+            "draft": {
+              "input": 538,
+              "generated": 97,
+              "service_s": 2.9284236250096
+            },
+            "Section reader": {
+              "input": 15827,
+              "generated": 935,
+              "service_s": 39.71850891696522
+            },
+            "Summary merge": {
+              "input": 1282,
+              "generated": 10,
+              "service_s": 2.488922165997792
+            },
+            "integrate": {
+              "input": 1284,
+              "generated": 198,
+              "service_s": 4.026562959013972
+            },
+            "verify": {
+              "input": 1459,
+              "generated": 198,
+              "service_s": 3.150204833014868
+            }
+          },
+          "activity": {
+            "Section reader": {
+              "repair_calls": 1,
+              "failed_checks": 1
+            },
+            "integrate": {
+              "failed_checks": 1
+            }
+          },
+          "document_retries": 1,
+          "commands": {},
+          "command_errors": {},
+          "nodes": 6,
+          "saved": 6,
+          "linked_sections": 5,
+          "linked_merges": 1,
+          "writer_inputs": 1,
+          "writer_excerpts": 21,
+          "writer": true,
+          "reviews": 1,
+          "bare": 0,
+          "revised_attempts": 0,
+          "followups": 0,
+          "complete": true,
+          "clean": true,
+          "left": 6,
+          "held": 0,
+          "windows": [
+            262144
+          ],
+          "service_s": 52.31262250000145,
+          "status": "linked",
+          "run": "failed"
+        },
+        "eligible": false,
+        "status": "observed",
+        "digest": "4961aa06d3b911583534c421e5640dd53333eeba1fe40811d31410d0a73ab5b1",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "B": {
+        "status": "quarantined",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1607.06025",
+        "question": "62c4c8b46982c3fcf5d7c78cd24113635e2d7010",
+        "order": "ADB",
+        "bytes": 47347,
+        "prompt": "47649db5330b7f3a63ec36d8f55009fe99f373d4247dee0901b125dcf10f6c4c",
+        "rendered": "0eaad0f5bee4ded85b38387eb7add81fe3317832cb638932169a75d9be8ec6d6",
+        "direct": "56b3e666ec18010ccf0e1dd857329c8463aa4d4eee99f64d7f3894a568afa274",
+        "references": "9ddc1b61fb7dc6d99b8f212df465e2135d94febb1ca3c89ee81f7702d0fbfa7a"
+      },
+      "A": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": true,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": true,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "B": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": true,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1606.06361",
+        "question": "75773ee868c0429ccb913eceb367ff0782eeda8a",
+        "order": "BAD",
+        "bytes": 51393,
+        "prompt": "a0c981c17aceb6568807681be7fe05aafbaf562290bf47217e6da170f390fba7",
+        "rendered": "6216fb8b5272f79e6b32bdf0f43d8bdbf123afa3adefe1fdcb0978323b7a5b2e",
+        "direct": "3b8dc0449b0cb4e2ac27e32249c7f987b4a46e6acce65ee13dc4f33e94b42b1e",
+        "references": "abef6c6141c3e9d04fa8da72e081ede3a0d03fdd5f5f95e2ce25efa52dd89efc"
+      },
+      "B": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "A": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1707.07048",
+        "question": "ba05a53f5563b9dd51cc2db241c6e9418bc00031",
+        "order": "BDA",
+        "bytes": 63503,
+        "prompt": "b34148466e1667d3ba46607b760e34e827e6bccd20f92574436baa1b232eea91",
+        "rendered": "ace8fb7c2b407993a51cb29cab0c4780fb4f56eff983196567dd6091c1df9319",
+        "direct": "d5d9c1aa3d6801a871feb6f5c8e9070c149298f9a15a4a5fc8a833e1ceacf4ae",
+        "references": "50f4238f341359e7e6c53458747d812fc54e4cdb5bd0fa390fcd1b59a7657ea9"
+      },
+      "B": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      },
+      "A": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1805.02400",
+        "question": "1a43df221a567869964ad3b275de30af2ac35598",
+        "order": "DAB",
+        "bytes": 61590,
+        "prompt": "bf63e6f0cddf9384fa2207d4ce458c50945b2c4cf2a388b61fd5cd3f59a0c1a0",
+        "rendered": "34e65b639728da470a27e9f18e9089f632ce3229c625b1932bbd388efbb8746c",
+        "direct": "6da47b875d1099d3d54dabcb929c76e2f9d4319cb345c7e7efc5b71b2e4fa3cc",
+        "references": "3679e15c7b6642073c64da8abd79d0bee1c5f6f959929b3bbd9751747fc0d2de"
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "A": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      },
+      "B": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 0,
+        "malformed": false
+      }
+    },
+    {
+      "item": {
+        "paper": "1701.06538",
+        "question": "f01a88e15ef518a68d8ca2bec992f27e7a3a6add",
+        "order": "DBA",
+        "bytes": 46962,
+        "prompt": "923dac19608529b0cab942ba5ed99921d2d6740a5d81feea296b37766c87541d",
+        "rendered": "dc3bc534f4a8cb1db943e37287daa99d5bc02fadc0e0dcf6b173ebac9f629cf7",
+        "direct": "1b8a634e401ab461093db135e7fb2d7b3cf2fb7019e4b301feb00e0d4ec46045",
+        "references": "04801a2e6226141aa758e20e477d750c225704eb3309f9ffb9629d9c1cce5222"
+      },
+      "D": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      },
+      "B": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      },
+      "A": {
+        "status": "unattempted",
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "media": false,
+        "unmapped": 2,
+        "malformed": false
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "assigned": {
+        "answer": 0.0,
+        "text_evidence": 0.0,
+        "full_evidence": 0.0
+      },
+      "attempted": {
+        "answer": 0.0,
+        "text_evidence": 0.0,
+        "full_evidence": 0.0
+      },
+      "closed": 1,
+      "attempted_with_receipts": 1,
+      "quarantined": 0,
+      "coverage": {
+        "cached": 1,
+        "reasoning": 0
+      },
+      "gradeable": 0,
+      "returns": 0,
+      "closed_totals": {
+        "calls": 10,
+        "input": 20390,
+        "generated": 1438,
+        "usd": 0.0,
+        "seconds": 52.64817708398914
+      },
+      "clean": 1
+    },
+    "B": {
+      "assigned": {
+        "answer": 0.0,
+        "text_evidence": 0.0,
+        "full_evidence": 0.0
+      },
+      "attempted": null,
+      "closed": 0,
+      "attempted_with_receipts": 0,
+      "quarantined": 1,
+      "coverage": {
+        "cached": 0,
+        "reasoning": 0
+      },
+      "gradeable": 0,
+      "returns": 0,
+      "closed_totals": {
+        "calls": 0,
+        "input": 0,
+        "generated": 0,
+        "usd": 0,
+        "seconds": 0
+      },
+      "clean": 0
+    },
+    "D": {
+      "assigned": {
+        "answer": 0.0,
+        "text_evidence": 0.0,
+        "full_evidence": 0.0
+      },
+      "attempted": null,
+      "closed": 0,
+      "attempted_with_receipts": 0,
+      "quarantined": 0,
+      "coverage": {
+        "cached": 0,
+        "reasoning": 0
+      },
+      "gradeable": 0,
+      "returns": 0,
+      "closed_totals": {
+        "calls": 0,
+        "input": 0,
+        "generated": 0,
+        "usd": 0,
+        "seconds": 0
+      }
+    },
+    "A-B": {
+      "answer": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "text_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "clean": {
+        "difference": 0.16666666666666666,
+        "interval": [
+          0,
+          0.5
+        ]
+      }
+    },
+    "A-D": {
+      "answer": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "text_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "B-D": {
+      "answer": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "text_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_evidence": {
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[The long-paper study stopped on assignment two](long-papers/README.md). The first merge saved a list command and its checker gave no verdict. The second request timed out on a reader with over nine minutes left. One closed assignment and no paired scores. The private replay includes all ten calls of the closed request.
+
 [Both operators reached Qwen on all four attachments](attachment-delivery/README.md). Only one of four delivered. Five of ten files arrived overall and both deliberate errors survived restart. [Follow the missing correction](attachment-delivery/walkthrough.html#B3/11) or [inspect the contradictory review](attachment-delivery/walkthrough.html#B2/5). The ordinary reader now rejects command-shaped summaries and can use one existing offer to correct them. Scripted verification only. Stage 1C and published benchmarks remain open.
 
 [The interpretation study stopped on call 32 of 52](interpretation/README.md) after Qwen returned a reasoning marker in its answer. [Follow both calls on request 16](interpretation/walkthrough.html#16/0). No scores. The public adapter now withholds marked Qwen replies on recognized local and SSH routes. This correction has scripted regression evidence. Stage 1C and the published benchmark work remain open.

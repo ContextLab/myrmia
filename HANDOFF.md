@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[The long-paper study stopped on assignment two](plans/allocation/long-papers/README.md). The first merge saved a list command and its checker gave no verdict. The second request timed out on a reader with over nine minutes left. One closed assignment and no paired scores. The private replay includes all ten calls of the closed request.
+
 [Walk through a pair of file writes](docs/_static/walkthrough.html#theater/0) or [follow a search](plans/allocation/operator-return/walkthrough.html#A5/0). Both readers now separate model inputs, replies and effects. The recorded outcomes are unchanged.
 
 [Both operators reached Qwen on all four attachments](plans/allocation/attachment-delivery/README.md). Only one of four delivered. Five of ten files arrived overall and both deliberate errors survived restart. [Follow the missing correction](plans/allocation/attachment-delivery/walkthrough.html#B3/11) or [inspect the contradictory review](plans/allocation/attachment-delivery/walkthrough.html#B2/5). The ordinary reader now rejects command-shaped summaries and can use one existing offer to correct them. Scripted verification only. Stage 1C and published benchmarks remain open.

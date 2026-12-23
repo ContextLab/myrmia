@@ -5,7 +5,7 @@ include examples/oz/oz.zip examples/oz/README.md
 recursive-include benchmarks *.py *.html
 include benchmarks/recheck_report.js benchmarks/single_effort_report.js
 include benchmarks/single_return/replay.js
-include benchmarks/field_return/reader.js
+include benchmarks/field_return/reader.js benchmarks/field_return/calls.js
 include benchmarks/work_order/view.js benchmarks/work_order/widgets.js
 include benchmarks/planner_action/view.js benchmarks/child_role/view.js benchmarks/work_order/navigate.js
 include plans/task-graph/README.md plans/task-graph/IMPLEMENTATION.md
@@ -60,4 +60,4 @@ include plans/stage-1/step-view.md plans/stage-1/board-walkthrough.md
 include benchmarks/assignment_view.js benchmarks/reopened_view.js
 include docs/_static/walkthrough.html
 include benchmarks/interpretation/reader.js
-include benchmarks/long_papers/guidance.patch
+include benchmarks/long_papers/guidance.patch benchmarks/long_papers/reader.js

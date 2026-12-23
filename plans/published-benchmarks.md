@@ -1,5 +1,7 @@
 # Published benchmarks for Myrmia
 
+[The long-paper study stopped on assignment two](allocation/long-papers/README.md). The first merge saved a list command and its checker gave no verdict. The second request timed out on a reader with over nine minutes left. One closed assignment and no paired scores. The private replay includes all ten calls of the closed request.
+
 [QASPER on short training papers](allocation/short-results/README.md) produced 7 returns from 12 Myrmia requests and 12 from Direct, including three malformed Direct replies. Neither method earned full answer and evidence credit on any question. All 51 calls contained their full requests. [Inspect the separate smoke example](allocation/short-results/walkthrough.html). The original pilot and validation work remain open.
 
 [One-minute plan](practical-plan.md) · [Evaluation protocol](practical-evaluation.md) · [Practical projects](practical-scope.md)
