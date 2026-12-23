@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[The six-paper comparison stopped on its first question](plans/allocation/paper-series/README.md). No supported delivery in four closed runs. One incomplete service check ended the series. Preserve the interrupted fifth run and all 25 unstarted assignments. Follow call 6 of 0-W in `.benchmarks/paper-series/review/0/walkthrough.html` for a child answer identical to the source summary. Next reproduce the incomplete metadata observation without a live model. Address placeholder summaries, copied evidence and malformed decisions separately. Stage 1C and formal evaluation remain open.
+
 [Follow the theater run](docs/_static/walkthrough.html#theater/0/start). Calls now keep one number and role across Inputs, Response and Changes. Select **What happened next** after the [two writes](docs/_static/walkthrough.html#theater/2/changes) to inspect the four messages on the next call. [Checks and scope](plans/allocation/guided/call-navigation.md). The recordings are unchanged.
 
 [Updated pooled call estimates](plans/allocation/pool-messages/README.md) matched the planner and reviewer balances in the seven-call offline comparison. A protected planner can see a lower number than the dispatch record. The original live recording remains unchanged. Test the reader deadline and updated messages on fresh papers before inferring live benefits. Stage 1C and formal benchmark evaluation remain open.

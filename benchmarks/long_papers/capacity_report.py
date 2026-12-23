@@ -80,7 +80,7 @@ def prepare(data, packet):
                 step["guides"].append(block.strip())
 
 
-def labels(script):
+def labels(script, *, series=False):
     # Older reports pin the original script. Match only the template, never
     # prompt text, and fail visibly if the template changes.
     edits = {
@@ -89,19 +89,28 @@ def labels(script):
         'link.node ? "Child summary" : "Merged summary"': 'd.steps[source]?.title === "Section reader" ? "Section summary" : "Child summary"',
         '"Calls at send"': '"Calls at dispatch"',
     }
+    if series:
+        edits['link.node ? "Child summary" : "Merged summary"'] = "child.label"
+        edits['summaries === 1 ? " summary" : " summaries"'] = (
+            'summaries === 1 ? " prior result" : " prior results"'
+        )
     for old, new in edits.items():
         require(script.count(old) == 1, "Paper reader changed")
         script = script.replace(old, new)
     return script
 
 
-def reading(folder, packet, results, grades):
+def reading(folder, packet, results, grades, *, index=None):
     records = {}
     for arm in results:
         data = experiment.read(folder / arm / "capture.json")
         if arm != "D":
             prepare(data, packet)
-        records["0-" + arm] = dict(
+            if index is not None:
+                from .series_files import enrich
+
+                enrich(data)
+        records[f"{index or 0}-{arm}"] = dict(
             arm=arm,
             context=262144,
             source=dict(prompt=packet.prompt, inputs={"paper.txt": packet.text}),
@@ -111,7 +120,13 @@ def reading(folder, packet, results, grades):
     html = guided.focus_on_open(format_reader.render(records))
     start, marker, rest = html.rpartition("const arms = ")
     require(marker and "function messages" in rest, "No labels")
-    html = start + marker + json.dumps(LABELS) + ";\n" + labels(rest.split("\n", 1)[1])
+    html = (
+        start
+        + marker
+        + json.dumps(LABELS)
+        + ";\n"
+        + labels(rest.split("\n", 1)[1], series=index is not None)
+    )
     require(report.record(html) == records, "Recording changed")
     return html
 

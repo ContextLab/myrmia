@@ -8,6 +8,8 @@ Myrmia helps small models tackle bigger jobs. Give it a goal and a way to check 
 
 [Documentation](https://myrmia.readthedocs.io/en/latest/) · [Tutorials](https://myrmia.readthedocs.io/en/latest/tutorials.html) · [Interactive gallery](https://myrmia.readthedocs.io/en/latest/gallery.html) · [Benchmark results](https://myrmia.readthedocs.io/en/latest/frontier.html)
 
+[The latest paper comparison](plans/allocation/paper-series/README.md) stopped on the first question. Three Myrmia callers got errors. Two independent readers found the direct reply unsupported. The local walkthrough traces a copied summary through two nodes.
+
 Follow [a JSON correction through review](plans/allocation/format-trial/README.md) or compare [six earlier long papers](plans/allocation/paper-followup/README.md) with direct Qwen. One writer fixed the format. No Myrmia caller received an answer. The [reviewer follow-up](plans/allocation/review-inputs/README.md) stopped after 15 verified replies. An [offline replay](plans/allocation/passage-labels/README.md#delivery-through-the-client) checks which paragraph IDs reach the writer and reviewer.
 
 For the experimental graph API, see [how Myrmia builds worker prompts and shares files and notes](docs/small-workers.md) and [what happened with three local models](plans/small-worker/README.md).

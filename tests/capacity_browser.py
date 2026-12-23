@@ -32,7 +32,17 @@ def check_access(page, tx, d, i):
             passage["start"], passage["end"] - 1, passage["message"]
         )
         assert labels.count(label) == 1
-    if "Shared optional calls now" in first:
+    matches = [r for r in d["flow"][i - 1]["children"] if r["message"]]
+    assert access.locator(".linked-summary").all_text_contents() == [
+        d["drafts"][child["path"]] for child in matches
+    ]
+    for child in matches:
+        if "filename" in child:
+            body = d["drafts"][child["path"]]
+            block = "## " + child["filename"] + "\n" + body + "\n"
+            assert block in messages[child["message"] - 1]["content"]
+            assert any(child["filename"] in label for label in labels)
+    if tx["balance"].get("required") is not None:
         assert "Calls at dispatch" in access.inner_text()
         assert f"{tx['balance']['optional']} optional" in access.inner_text()
 
@@ -56,7 +66,8 @@ def check(browser, path, width):
             section(page, key, 0, "start")
             assert loc(".goal:visible").text_content() == row["source"]["prompt"]
             assert loc(".file").text_content() == row["source"]["inputs"]["paper.txt"]
-            assert report.LABELS[row["arm"]] in loc("article").inner_text()
+            number = int(key.split("-")[0]) + 1
+            assert f"Paper {number} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
             d = row["data"]
             direct = row["arm"] == "D"
             for i in range(1, d["calls"] + 1):
@@ -78,7 +89,8 @@ def check(browser, path, width):
                     assert "Full paper inline" in loc(".access").inner_text()
                 else:
                     check_access(page, tx, d, i)
-                    if key == "0-W" and d["calls"] == 7 and i >= 4:
+                    archived = path == report.experiment.ROOT / "walkthrough.html"
+                    if archived and key == "0-W" and i >= 4:
                         assert "Section summary from call 3" in loc(".access").inner_text()
                         assert "Source excerpts · 18" in loc(".access").inner_text()
                 advance(page)
@@ -114,6 +126,29 @@ def check(browser, path, width):
                     not loc("a[download]").count()
                     and (d.get("error") or "No text returned.") in loc("article").inner_text()
                 )
+        if path == series_page():
+            for target, sources in [(4, [3]), (5, [3]), (6, [3, 4])]:
+                page.goto(path.as_uri() + f"#0-W/{target}/inputs")
+                section(page, "0-W", target, "inputs")
+                items = loc(".access details").filter(has=loc(".linked-summary"))
+                assert items.count() == len(sources)
+                if target == 5:
+                    assert loc(".draft").text_content() == loc(".linked-summary").text_content()
+                labels = items.locator("summary").all_text_contents()
+                assert "Section summary" in labels[0]
+                if target == 6:
+                    assert "2 prior results" in loc(".access > summary").inner_text()
+                    assert "Child answer" in labels[1]
+                    assert all("Identical contents" in x for x in labels)
+                for index, number in enumerate(sources):
+                    items.nth(index).locator("summary").click()
+                    items.nth(index).locator("button").click()
+                    section(page, "0-W", number, "inputs")
+                    page.go_back()
+                    section(page, "0-W", target, "inputs")
+            page.goto(path.as_uri() + "#0-W/6/changes")
+            section(page, "0-W", 6, "changes")
+            assert "A decision must be a standalone command" in loc(".flow").inner_text()
         if len(records) > 1:
             key, other = list(records)[:2]
             page.goto(path.as_uri() + "#" + key + "/0/start")
@@ -122,6 +157,12 @@ def check(browser, path, width):
             section(page, other, 0, "start")
         assert not errors, errors
     print(width, count, "calls", downloads, "downloads")
+
+
+def series_page():
+    from benchmarks.long_papers.paper_series import ROOT
+
+    return ROOT / "review/0/walkthrough.html"
 
 
 def run(path):
@@ -137,7 +178,9 @@ if __name__ == "__main__":
         with TemporaryDirectory() as folder:
             page, _ = rehearsal(Path(folder))
             run(page)
+    elif sys.argv[1:] == ["series"]:
+        run(series_page())
     elif not sys.argv[1:]:
         run(report.experiment.ROOT / "walkthrough.html")
     else:
-        raise SystemExit("Use scripted or omit the argument for the saved page")
+        raise SystemExit("Use scripted, series or omit the argument for the saved page")
