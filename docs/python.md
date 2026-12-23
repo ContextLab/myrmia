@@ -52,7 +52,7 @@ A returned Run can have `run.status == "failed"` even when Python raises no exce
 
 ### Save one text file
 
-Use `submit_prompt` with automatic format for a named text result. Keep the input directory separate from the state directory. Use `project="inputs"` for source material. A flat `files=` mapping is for document answers and can prevent delivery under a new name. This example assumes a local chat worker registered as `local` in `state`, as in the [CLI example](cli.md#save-one-text-file).
+Use `submit_prompt` with automatic format for a named text result. Keep the input directory separate from the state directory. Use `project="inputs"` for a directory. For [individual documents](prompt.md#ask-for-a-named-text-file) use a text mapping. Replace the goal in the example with `"Write result.txt with the color from paint.txt."` and add `files={"paint.txt": "blue\n"}` to that call. Check the manifest for `result.txt` in this case. This example assumes a local chat worker registered as `local` in `state`, as in the [CLI example](cli.md#save-one-text-file).
 
 ```python
 from myrmia import Client

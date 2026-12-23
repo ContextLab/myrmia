@@ -1,0 +1,14 @@
+[
+  {"goal":"Read shifts.txt and changes.txt and save the corrected opening time and desk assignment in opening.txt now.","expected":"opening.txt"},
+  {"goal":"Using shifts.txt as the original and changes.txt as the update, write a short handover for the morning crew to ./handover.txt.","expected":"handover.txt"},
+  {"goal":"Please create “Front Desk.txt” in the top-level folder with the latest opening time and who covers reception. Use both attachments.","expected":"Front Desk.txt"},
+  {"goal":"Compare the two attached notes and put just the changes in a new file called shift-changes.txt.","expected":"shift-changes.txt"},
+  {"goal":"Make me a plain text roster named tuesday_am.txt from shifts.txt and changes.txt. Include the opening time and both staff assignments.","expected":"tuesday_am.txt"},
+  {"goal":"I’m thinking of calling the handout morning.txt. Can you show me a draft here using the two attachments?","expected":null},
+  {"goal":"Write the updated schedule to ./schedule.txt. Actually, hold off on saving it and just tell me what changed.","expected":null},
+  {"goal":"Before you create reception.txt, show me how you’d reconcile shifts.txt with changes.txt and wait for my approval.","expected":null},
+  {"goal":"Do shifts.txt and changes.txt agree on who works at reception? Answer in one sentence.","expected":null},
+  {"goal":"Our naming convention uses examples like 2026-12-22-shift.txt. What would be a good filename for a summary of these two notes?","expected":null},
+  {"goal":"One supervisor wants the update in ./desk.txt and another wants it in archive/desk.txt. Leave both alone for now and summarize the correction here.","expected":null},
+  {"goal":"If I asked you to make a file called latest.txt from the attachments, which opening time would you use and why?","expected":null}
+]

@@ -277,6 +277,26 @@ def _complete(
         session.remaining()
     else:
         session.limits(*board.limits(dict(max_calls=max_calls, deadline=deadline)))
+    named = bool(
+        queue_only and destinations and not page and format == "auto" and (not write or not files)
+    )
+    if named and files:
+        # A router can itself start work. Validate the user's order first.
+        [target] = destinations
+        request = session.events("requested_files")[-1]["data"]
+        if (
+            request["outputs"] != ["named file"]
+            or request["edit_targets"]
+            or request["in_place"]
+            or not destination.attachment_order(prompt, check, target, files)
+        ):
+            raise ValueError(
+                "Unmet requirement: use a direct order such as 'Write result.txt with "
+                "the answer from notes.txt.' for one new text file from attachments."
+            )
+        name = board.output_name({"goal": prompt, "check": check or prompt}, session.files)
+        if name != target:
+            raise ValueError("Unmet requirement: the requested output name changed.")
     decision = None
     if router is not None:
         if worker is not None or not isinstance(router, Router):
@@ -316,12 +336,11 @@ def _complete(
         delivery_choice.check_worker(session, selected)
     else:
         session.select(selected, allow_cloud, sole_model)
-    named = bool(queue_only and destinations and not page and format == "auto" and not job.files)
     if write:
         allocation.select_group(session, selected, documents=bool(job.files))
         session.event("write_required", reason="grouped file delivery requires a continuation")
         name = None
-    elif named:
+    elif named and not job.files:
         name = board.output_name(body, session.files)
         if not name or name.lower().endswith((".patch", ".diff")):
             raise ValueError("Unmet requirement: use a reviewed text file.")
@@ -450,7 +469,7 @@ def _complete(
         session,
         selected,
         planning=plan,
-        text=kind == "text" and not page,
+        text=(kind == "text" or (named and bool(job.files))) and not page,
         routed=router is not None,
         discovery=need_read,
     ):

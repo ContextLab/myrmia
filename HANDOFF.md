@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[One reviewed file from attachments](plans/allocation/operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name. Live delivery, recovery and resource use still need independent Stage 1C testing.
+
 [Separating commands from delivered text](plans/allocation/reply-boundary/results.md) stopped four scripted mixed replies before review. No affected drafts or downloads appeared in six prior Qwen studies. No live gain established. Next return to Stage 1C and resource allocation using the original practical requirements. Keep the experimental writer off.
 
 [Follow the weaving revision](docs/_static/walkthrough.html#writer-r1A/0) in the guided reader. It now covers 45 submissions and 139 actual calls including all 40 writer study runs. [Reading guide](plans/allocation/guided/README.md). Presentation only. The original recordings, scores and runtime are unchanged.

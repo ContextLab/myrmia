@@ -65,8 +65,10 @@ class Queued(unittest.TestCase):
         self.assertTrue(all(not s.get("review_window") for s in sends))
 
     def single(self, responses, *, limit=10):
+        # Reach the checker with ordinary incorrect CSV. Mixed workspace
+        # commands in the writer reply are stopped before verification.
         self.post.side_effect = [
-            dict(reply(x), model="mock") for x in ["bad table\nMYRMIA {}", *responses]
+            dict(reply(x), model="mock") for x in ["stock,price\nRED,2.00", *responses]
         ]
         folder = self.root / "project"
         folder.mkdir(exist_ok=True)

@@ -391,8 +391,8 @@ class Queued(unittest.TestCase):
     def test_other_name_never_reaches_verification(self):
         save = artifacts.save_version
 
-        def other(root, task, attempt, content):
-            (path,) = save(root, task, attempt, content)
+        def other(root, task, attempt, content, *, allow_fallback=True):
+            (path,) = save(root, task, attempt, content, allow_fallback=allow_fallback)
             wrong = Path(path).with_name("other.md")
             (Path(root) / path).rename(Path(root) / wrong)
             return [str(wrong)]

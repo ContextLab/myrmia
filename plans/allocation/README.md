@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[One reviewed file from attachments](operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name. Live delivery, recovery and resource use still need independent Stage 1C testing.
+
 [Writer instructions](writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. [Separating commands from finished text](reply-boundary/results.md) fixed four scripted failures. No collision was found in the archived downloads. Stage 1C remains open.
 
 [Start with five examples and all 40 writer study submissions](../../docs/_static/walkthrough.html) to inspect the prompts, model replies and actions behind these results. [Reader notes](guided/README.md).

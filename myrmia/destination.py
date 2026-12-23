@@ -161,6 +161,75 @@ def before(text, match):
     return text[: match.start()].rstrip("`'\"")
 
 
+def attachment_order(goal, check, name, sources):
+    """Verify an existing intake match. Neither a review nor a plan can grant it."""
+    from . import delivery_choice, delivery_scope
+
+    fields = [goal] + ([check] if check else [])
+    if not delivery_choice.literal(goal, name, sources):
+        return False
+    # Keep the affirmative syntax short. Do not promote a later mention of
+    # a name, a source reference, or a partial path into an output.
+    order = re.match(
+        r"(?i)^\s*(?:please\s+)?(?:write|create|save|make)\s+"
+        r"(?:(?:me )?(?:a |the )?(?:new )?(?:plain text |text )?[\w-]+ (?:named|called|as) )?",
+        goal,
+    )
+    if not order or not goal.startswith(name, order.end()):
+        return False
+    tail = goal[order.end() + len(name) :]
+    if not re.match(
+        r"(?i)(?:$|[.!](?:\s|$)|\s+(?:with|using|from|for|containing|based on)\s)", tail
+    ):
+        return False
+    # Allow follow-up content and source constraints, not a second order.
+    clauses = re.split(r"(?:[.!;]+(?=\s|$)|\n)\s*", tail)
+    if any(
+        c and not re.match(r"(?i)^(?:use|include|list|keep|read|omit)\s", c) for c in clauses[1:]
+    ):
+        return False
+    allocation.check_group_fields([name], *fields)
+    for field in fields:
+        rest = tail if field == goal else field
+        # Check complete mentions before screening words. A source such as
+        # update.txt is data, not a request to update another file.
+        paths = mentions(rest)
+        if any(m[0] not in sources for m in paths):
+            return False
+        # A source list must finish its clause. Unrestricted trailing
+        # prose could qualify or defer the entire instruction.
+        for i, path in enumerate(paths):
+            suffix = rest[path.end() :]
+            if re.match(r"^(?:\s*$|[.!](?=\s|$))", suffix):
+                continue
+            if i + 1 == len(paths) or not re.fullmatch(
+                r"(?i)(?:,\s*|\s+)(?:and\s+)?", rest[path.end() : paths[i + 1].start()]
+            ):
+                return False
+        for m in reversed(paths):
+            rest = rest[: m.start()] + " source " + rest[m.end() :]
+        if field != goal and not re.match(
+            r"(?i)^\s*(?:check|verify|ensure|include|keep|list)\s", field
+        ):
+            return False
+        if any(
+            allocation.requested_edit(resources.lead(part), [])
+            for part in re.split(r"(?i)\b(?:and|then|also|please|to)\b|[,;.!?]\s+|\n", rest)
+        ):
+            return False
+        if veto(field, _CONFLICT) or re.search(
+            r"(?i)\b(?:write|create|make|save|produce|generate|export|copy|send|deliver|publish|"
+            r"scratch|defer|withdraw|later|postpone|abort|retract|delay|nevermind|forget|"
+            r"give|provide|supply|build|separate|signal|tomorrow|eventually|future|"
+            r"condition(?:al)?|changed (?:my|our) mind|say yes|next (?:day|week|month|year)|"
+            r"(?:on|this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+            r"show|draft first|first let|when|once|after|only (?:on|with)|provided that)\b",
+            " ".join(rest.split()),
+        ):
+            return False
+    return not delivery_scope.assess(fields, [name], [])
+
+
 def user_direction(goal, match, inputs):
     if not complete(goal, match) or veto(goal, _CONFLICT) or "```" in goal:
         return False

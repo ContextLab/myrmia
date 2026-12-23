@@ -47,6 +47,7 @@ class Boundary(TestCase):
             self.assertFalse(decisions.mixed_reply(text))
         for text in (
             MIXED,
+            "bad table\nMYRMIA {}",
             BETWEEN,
             BETWEEN.replace("~~~ text", "~~~ text with attributes"),
             BETWEEN.replace("~~~", "```"),

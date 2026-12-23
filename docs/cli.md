@@ -54,7 +54,15 @@ myrmia --state-dir state workers add --id local --kind openai --endpoint http://
 myrmia --state-dir state ask 'Save status.txt with the color blue.' --queue --worker local --sole-model
 ```
 
-The second command plans the work and prints a run ID if intake succeeds. For source files add `--project inputs` to that command with just the intended files in `inputs/`. Keep the default automatic format. The blocking form of `ask` returns text. Supplying individual files with `--input` can prevent delivery under a specific new name.
+The second command plans the work and prints a run ID if intake succeeds. Keep the default automatic format. Blocking `ask` returns text. For sources in a directory, add `--project inputs` with just the intended files in `inputs/`.
+
+For [individual text attachments](prompt.md#ask-for-a-named-text-file), start with the new name and use one `--input` per source. From a folder containing a UTF-8 file called `paint.txt` with the color, try
+
+```sh
+myrmia --state-dir state ask 'Write result.txt with the color from paint.txt.' --queue --worker local --sole-model --input paint.txt
+```
+
+Use `result.txt` as the expected target for this request. Large documents may require a higher `--max-calls` value for the readers and merges.
 
 Replace RUN_ID below. Run the inspection commands even if waiting reports a stop.
 

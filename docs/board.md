@@ -138,6 +138,8 @@ Use Tab and Enter or Space to activate buttons. The step menu lets you jump ahea
 
 ## Find the delivered files
 
+For a queued request with attachments, compare the original request with the name of the published file. In the [CLI example with paint.txt](cli.md#save-one-text-file), `paint.txt` is the input and `result.txt` is the deliverable. A reader summary, a draft or an answer under `response.txt` leaves that request unfulfilled.
+
 To reopen a [named file](prompt.md#ask-for-a-named-text-file), close any client using that directory. For a directory named `state`, run `myrmia --state-dir state serve` and visit the displayed address. Keep the same directory after a restart. Starting the server can advance queued work. For inspection alone, wait for the original run to stop or complete first.
 
 Open **Runs** and choose **Inspect submissions and drafts**. The selector shows a temporary list number, the last six characters of the submission ID and its status. The date and complete submission and run IDs appear below the selector, even when the trace is closed. Copy the full ID for later recovery. A failed intake or a pending delivery question may have no linked run. Select the submission and expand **Request and model calls** if needed. Check the recorded output paths. For a renamed edit, the arrow points from the source to its output. Expand **Current publication** to download the delivered files. An earlier publication, a child task or a candidate may have the same filename. Compare full paths and version labels. Open a summary with Enter when using the keyboard.

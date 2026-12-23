@@ -1390,6 +1390,7 @@ class OpenAICompatWorker(Worker):
                 return WorkerResult(ok=False, error=f"malformed response: {exc}", latency_s=latency)
             # A server without a parser can send private reasoning inline.
             # Never forward an ambiguous block to another role or a saved answer.
+            refused = any(part.get("refusal") for part in (data, choice, msg))
             inline = tunable and inline_thinking(msg.get("content"))
             if inline:
                 msg = {"content": None}
@@ -1412,6 +1413,7 @@ class OpenAICompatWorker(Worker):
                         if role == "draft" and request.meta.get("route_agreement") == 1
                         else {}
                     ),
+                    **({"refused": True} if refused else {}),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
                     **(
@@ -1502,6 +1504,12 @@ class OpenAICompatWorker(Worker):
                 question = decisions.parse(msg, finish, request.meta, attempted_write)
             except ValueError as exc:
                 return WorkerResult(ok=False, error=str(exc), meta={"retryable": False})
+            # A refusal can arrive alongside plausible text or tool calls.
+            # Never act on them or use the text as a draft or approval.
+            if refused:
+                return WorkerResult(
+                    ok=False, error="The provider refused the request.", meta={"retryable": False}
+                )
             if question:
                 return WorkerResult(
                     ok=False,

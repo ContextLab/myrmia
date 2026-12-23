@@ -63,6 +63,7 @@ def destination(session):
                 "confirm_delivery",
             )
         )
+        or (session.files and not options.get("has_project"))
         or session.events("file_set")
         or session.events("additional_edits")
     ):
