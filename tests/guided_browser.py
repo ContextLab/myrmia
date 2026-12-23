@@ -107,6 +107,10 @@ def check(browser, width):
             loc("nav .primary").click()
             arrive(f"**#{key}/{n}")
             assert loc("#step").input_value() == str(n)
+            if key == "writer-r1A" and n == 7:
+                for number in (4, 6):
+                    item = loc(".rail button").nth(number)
+                    assert item.get_attribute("aria-label") == f"Call {number} · Check the draft"
             assert s["reply"]["model"] in loc(".model").first.text_content()
             assert (s["send"]["role"].get("task") or "Before task assignment") in loc(
                 ".model"

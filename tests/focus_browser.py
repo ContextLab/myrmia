@@ -113,10 +113,17 @@ def check(browser, width):
             for tool in payload.get("tools", []):
                 assert tool["function"]["name"] in access
             assert "Text commands" in access and "Files in prompt" in access
-            for selector in ["h1", ".rail [aria-current]", "#step option:checked"]:
-                assert f"Call {n}" in loc(selector).text_content()
+            title = loc("h1").inner_text()
+            assert title.endswith(f" · Call {n}")
+            assert loc("#meter").inner_text().lower() == f"call {n} of {len(row['steps'])}"
+            assert loc("#step option:checked").text_content() == title
+            assert loc(".rail [aria-current]").get_attribute("aria-label") == title
+            assert loc(".rail [aria-current] span").text_content() == str(n)
+            assert loc(".jump button").all_text_contents() == ["Inputs", "Response", "Changes"]
+            assert not loc(".handoff").count()
             advance(page)
             section(page, key, n, "response")
+            assert loc("h1").inner_text() == title and not loc(".handoff").count()
             assert loc(".answer:visible").all_text_contents() == (
                 [reply["content"]] if reply["content"] else []
             )
@@ -125,6 +132,30 @@ def check(browser, width):
             ]
             assert loc(".reply-body").evaluate("e => e.scrollHeight <= e.clientHeight + 1")
             advance(page)
+            section(page, key, n, "changes")
+            assert loc("h1").inner_text() == title
+            link = loc(".handoff")
+            if n < len(row["steps"]):
+                following = row["steps"][n]
+                messages = following["send"]["payload"]["messages"]
+                tools = sum(m["role"] == "tool" for m in messages)
+                text = link.inner_text()
+                assert f"Call {n + 1}" in text and following["reply"]["model"] in text
+                assert f"{len(messages)} input message" in text
+                if tools:
+                    assert f"{tools} tool-role message" in text
+                else:
+                    assert "tool-role" not in text
+                if key == "e3A" and n == 3:
+                    assert "Guests" in title and "Writer · Staff · Call 4" in text
+            else:
+                assert "What the user received" in link.inner_text()
+            if width == 390:
+                link.click()
+            else:
+                link.press("Enter")
+            section(page, key, n + 1, "inputs" if n < len(row["steps"]) else "outcome")
+            page.go_back()
             section(page, key, n, "changes")
             effects = loc(".effect:visible").all_inner_texts()
             assert len(effects) >= 5

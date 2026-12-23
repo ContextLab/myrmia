@@ -4,7 +4,7 @@
 
 * **Inputs** identifies the model and node, files, function tools and commands in the messages. Use **Go to exact prompt** for the transcript. In Overview, open **Exact prompt** once to keep the messages open as you advance. **Request details** contains the original user prompt, identifiers and raw model request.
 * **Response** shows the public reply, including any tool requests. A request to write a file is only the first step. Follow [the theater writer](../../../docs/_static/walkthrough.html#theater/2) to find the two write confirmations.
-* **Changes** separates shared storage, other nodes, changes to the active task, artifacts, records and other activity. Open the underlying records to inspect the sequence. The last step shows the result and any available downloads. The [layout plan and checks](steps.md) explain the scope.
+* **Changes** separates shared storage, other nodes, changes to the active task, artifacts, records and other activity. Open the underlying records to inspect the sequence. [What happened next](call-navigation.md) opens the next call or the user outcome with any available downloads. The [layout plan and checks](steps.md) explain the scope.
 
 ## What readers asked for
 
@@ -25,7 +25,7 @@ Show intake filenames before planning. On each planner page distinguish the sugg
 
 ## Read or reproduce the examples
 
-[Open the standalone reader](../../../docs/_static/walkthrough.html). On GitHub use Download raw file and open the saved HTML locally. Select **Exact prompt** once to keep messages open through subsequent calls. The transcript uses the model adapter's role labels. Myrmia can put its own instructions and tool feedback in a user message. The original request is always step one. Use the step menu to return there. The last page offers downloads only for files that were actually recovered.
+[Open the standalone reader](../../../docs/_static/walkthrough.html). On GitHub use Download raw file and open the saved HTML locally. Select **Exact prompt** once to keep messages open through subsequent calls. The transcript uses the model adapter's role labels. Myrmia can put its own instructions and tool feedback in a user message. The original request comes before call 1. Use the step menu to return there. The last page offers downloads only for files that were actually recovered.
 
 | Example | Calls | Original study |
 | --- | ---: | --- |

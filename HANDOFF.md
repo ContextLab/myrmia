@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Follow the theater run](docs/_static/walkthrough.html#theater/0/start). Calls now keep one number and role across Inputs, Response and Changes. Select **What happened next** after the [two writes](docs/_static/walkthrough.html#theater/2/changes) to inspect the four messages on the next call. [Checks and scope](plans/allocation/guided/call-navigation.md). The recordings are unchanged.
+
 [Updated pooled call estimates](plans/allocation/pool-messages/README.md) matched the planner and reviewer balances in the seven-call offline comparison. A protected planner can see a lower number than the dispatch record. The original live recording remains unchanged. Test the reader deadline and updated messages on fresh papers before inferring live benefits. Stage 1C and formal benchmark evaluation remain open.
 
 [The reader deadline change](plans/allocation/reader-deadlines/README.md) recovered a controlled 700 ms read through final review. The 1% borrowing cap still applies. Five readers using every available second could leave 34 fewer seconds for later work. No live recovery is established. Keep the interrupted assignment untouched. Next check fresh paper requests and the stale planner and reviewer balances separately. Stage 1C and formal benchmark evaluation remain open.

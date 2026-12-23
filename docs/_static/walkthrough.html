@@ -954,6 +954,15 @@
         raw(log, "Submission events from this send until the next send or end", s.events);
         raw(log, "Run events after this reply until the next send or end", s.run);
       }
+      function callLabel(row, i) {
+        const role = row.steps[i - 1].send.role;
+        const child = role.task?.endsWith("part-1")
+          ? " · Guests"
+          : role.task?.endsWith("part-2")
+            ? " · Staff"
+            : "";
+        return roles[role.kind] + child + " · Call " + i;
+      }
       function render() {
         const [part, index] = location.hash.slice(1).split("/");
         const id = Object.hasOwn(records, part) ? part : "r2A",
@@ -965,16 +974,7 @@
         ];
         const last = names.length - 1,
           n = /^\d+$/.test(index) && Number(index) <= last ? Number(index) : 0;
-        function upcoming(i) {
-          if (i === last) return names[i];
-          const role = row.steps[i - 1].send.role;
-          const child = role.task?.endsWith("part-1")
-            ? " · Guests"
-            : role.task?.endsWith("part-2")
-              ? " · Staff"
-              : "";
-          return roles[role.kind] + child + " · Call " + i;
-        }
+        const upcoming = (i) => i === last ? names[i] : callLabel(row, i);
         startStep(id, n, names, upcoming);
         if (n === 0) {
           const intro = box(panel, "User prompt", "intro");
@@ -994,7 +994,8 @@
           add(
             intro,
             "p",
-            "Follow all " + row.steps.length + " calls in the order Myrmia sent them.",
+            "Use Next to follow all " + row.steps.length +
+            " calls. For each call, see the inputs, the model’s response and what changed.",
             "sub",
           );
           raw(intro, "Intake records", row.intake);
@@ -1090,7 +1091,7 @@
       window.onhashchange = render;
       render();
     </script>
-  <style>
+    <style>
   .route {
     color: var(--muted);
     font-size: 14px;
@@ -1492,5 +1493,78 @@
   window.addEventListener("hashchange", presentStep);
   presentStep();
 </script>
-</body>
+
+    <style>
+      .handoff {
+        display: grid;
+        width: 100%;
+        text-align: left;
+        gap: 4px;
+        padding: 12px 15px;
+        border-left: 4px solid var(--accent);
+        margin-top: 12px;
+      }
+      .handoff small {
+        font-size: 14px;
+        font-weight: 450;
+        color: var(--muted);
+      }
+    </style>
+    <script>
+      // Public guide only. Older paper reports use the shared reader separately.
+      function callNavigation() {
+        const [id, position] = panel.dataset.position.split("/");
+        const n = Number(position);
+        const row = records[id];
+        const total = row.steps.length;
+        const call = n > 0 && n <= total;
+        const focused = !!panel.dataset.part;
+        const rail = document.querySelector(".rail");
+        document.querySelector("#meter").textContent = call
+          ? "Call " + n + " of " + total
+          : total + (total === 1 ? " call" : " calls");
+        for (let i = 0; i <= total + 1; i++) {
+          const item = rail.children[i];
+          const badge = item.firstElementChild;
+          const numbered = i > 0 && i <= total;
+          badge.textContent = numbered ? i : "·";
+          badge.setAttribute("aria-hidden", "true");
+          const name = numbered && focused ? callLabel(row, i) : item.lastChild.textContent;
+          if (numbered && focused) {
+            item.replaceChildren(badge, name.replace(/ · Call [0-9]+$/, ""));
+          }
+          step.options[i].text = numbered && !focused && i <= n ? "Call " + i + " · " + name : name;
+          if (numbered) item.setAttribute("aria-label", step.options[i].text);
+        }
+        if (!focused || !call) return;
+        const route = panel.querySelector(".route");
+        route.textContent = route.textContent.replace(/^Call [0-9]+ of [0-9]+ · /, "");
+        const title = panel.querySelector("h1");
+        title.textContent = callLabel(row, n);
+        const current = panel.querySelector(".jump [aria-current]");
+        for (const button of panel.querySelectorAll(".jump button"))
+          button.textContent = button.textContent.replace(/^\d+ · /, "");
+        title.setAttribute("aria-label", title.textContent + " · " + current.textContent);
+        if (panel.dataset.part !== "changes") return;
+
+        nav.querySelector("b").remove();
+        const next = row.steps[n];
+        const destination = next ? callLabel(row, n + 1) : "What the user received";
+        const link = btn(panel, null, () => move(id, n + 1), "handoff");
+        add(link, "span", "What happened next → " + destination);
+        if (next) {
+          const messages = next.send.payload.messages;
+          const tools = messages.filter((m) => m.role === "tool").length;
+          const details = [
+            next.reply.model,
+            messages.length + (messages.length === 1 ? " input message" : " input messages"),
+          ];
+          if (tools) details.push(tools + (tools === 1 ? " tool-role message" : " tool-role messages"));
+          add(link, "small", details.join(" · "));
+        }
+      }
+      window.addEventListener("hashchange", callNavigation);
+      callNavigation();
+    </script>
+  </body>
 </html>

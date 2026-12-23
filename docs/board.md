@@ -124,7 +124,9 @@ Try the <a href="_static/walkthrough.html#theater/0/start">step-by-step reader</
 2. **Response** shows the full public reply, including any tool requests and their arguments.
 3. **Changes** shows shared storage, other tasks, artifacts, records and other activity. A tool receipt confirms a write. A nearby event may belong to another task. Expand the underlying records to check the order.
 
-**Next** then names the next call or takes you to what the user received. Choose **Overview** to see the three parts together. Open **Exact prompt** in that view to keep messages expanded across calls. **Step by step** returns to the individual screens.
+The call number stays the same across those screens. Under **Changes**, click **What happened next** to open the next model’s inputs or the final delivery. In <a href="_static/walkthrough.html#theater/2/changes">theater call 2</a>, Myrmia confirmed two writes. The link opens call 3 with four messages, including two labeled `tool`. Myrmia can also send feedback in a `user` message. The link counts only messages labeled `tool` in its tool total.
+
+**Next** follows the same path from the bottom of the screen. Choose **Overview** to see the three parts together. Open **Exact prompt** in that view to keep messages expanded across calls. **Step by step** returns to the individual screens.
 
 Follow <a href="_static/walkthrough.html#theater/0/start">Theater</a> for a pair of writes, **Garden tour** for two children or **Postcard** for a scratchpad update. In <a href="_static/walkthrough.html#writer-r1A/0/start">r1A · Weaving pattern</a>, compare the first draft, reviewer feedback, revision and final file. In <a href="_static/walkthrough.html#writer-h6A/0/start">h6A · Museum</a> the writer returns an incomplete command. Compare h6B for a saved question.
 

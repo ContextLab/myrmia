@@ -316,7 +316,10 @@ def focus_on_open(page):
 
 def render():
     raw = json.dumps(build(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return focus_on_open(present((HERE / "guided.html").read_text().replace("@@RECORDS@@", raw)))
+    page = (
+        (HERE / "guided.html").read_text().replace("@@TURNS@@", (HERE / "turns.html").read_text())
+    )
+    return focus_on_open(page.replace("@@RECORDS@@", raw))
 
 
 if __name__ == "__main__":
