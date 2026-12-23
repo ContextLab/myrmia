@@ -6,12 +6,13 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from benchmarks import assignment_report as report
+from benchmarks import assignment_report, route_report
 from tests.browser_runtime import chromium
 
 
-def check(browser, width):
+def check(browser, width, report=assignment_report):
     data = report.record()
+    paired = "comparison" in data
     page = browser.new_page(
         viewport=dict(width=width, height=840), offline=True, accept_downloads=True
     )
@@ -25,18 +26,23 @@ def check(browser, width):
     url = report.PAGE.resolve().as_uri()
     count = downloads = 0
     page.goto(url)
-    assert page.locator("#cases").input_value() == "theater"
+    key0 = data["freeze"]["order"][0] if paired else "theater"
+    assert page.locator("#cases").input_value() == key0
     assert (
         page.locator(".walk-goal").text_content()
-        == data["records"]["theater"]["trace"]["request"]["goal"]
+        == data["records"][key0]["trace"]["request"]["goal"]
     )
-    page.goto(url + "#theater/2")
+    page.goto(url + "#" + key0 + "/1")
     assert not errors, errors
-    assert page.locator("#cases").input_value() == "theater"
+    assert page.locator("#cases").input_value() == key0
     page.get_by_role("button", name="Back").last.click()
-    page.wait_for_url("**#theater/1")
+    page.wait_for_url("**#" + key0 + "/0")
+    if paired:
+        page.get_by_role("button", name="Compare").click()
+        page.wait_for_url("**#" + key0[:-1] + "B/0")
     for key, d in data["records"].items():
         tr = d["trace"]
+        case = next(c for c in data["cases"] if c["id"] == (key[:-1] if paired else key))
         steps = report.rows(tr, "send")
         replies = {r["call"]: r for r in report.rows(tr, "receive")}
         page.locator("#cases").select_option(key)
@@ -52,7 +58,29 @@ def check(browser, width):
                 assert steps[i]["payload"]["model"] in page.locator(".walk-following").inner_text()
             if i == 0:
                 assert page.locator(".walk-goal").text_content() == tr["request"]["goal"]
+                if paired:
+                    assert page.locator(".walk-original").all_text_contents() == list(
+                        case.get("files", {}).values()
+                    )
             elif i <= len(steps):
+                assert page.locator(".walk-shortcuts button").all_text_contents() == [
+                    "Exact prompt",
+                    "Model response",
+                    "What changed",
+                    "What happened next",
+                ]
+                if key == "e3A" and i == 2:
+                    assert page.locator("#title").inner_text().startswith("Child task")
+                if key in ("w4A", "w4B") and i == 2:
+                    assert (
+                        "saves your reply as closure.txt" in page.locator(".walk-save").inner_text()
+                    )
+                if paired and tr["files"]:
+                    found = data["excerpts"][key][i - 1]
+                    visible = page.locator(".walk-visible").inner_text()
+                    for fid, start, end, view, msg in found["ranges"]:
+                        label = {"literal original": "literal text", "original": "sample"}[view]
+                        assert f"{label} · bytes [{start}, {end}) · message {msg}" in visible
                 s = steps[i - 1]
                 r = replies[s["call"]]
                 assert (
@@ -106,7 +134,7 @@ def check(browser, width):
                     "Shared storage",
                     "Other nodes",
                     "Artifacts and records",
-                    "No attachments.",
+                    "Submission files" if tr["files"] else "No attachments.",
                 ):
                     assert field in body, (key, i, field)
                 assert (
@@ -135,7 +163,9 @@ def check(browser, width):
                             if e["data"]["result"].get("shared")
                             else "Operation failed"
                         )
-                        assert status in body
+                        if "notes" in e["data"]["result"]:
+                            status = "Notes returned · " + str(len(e["data"]["result"]["notes"]))
+                        assert status in body, (key, i, status)
                 page.get_by_role("button", name="What happened next").click()
                 assert (
                     "No further sends recorded in this snapshot."
@@ -143,11 +173,21 @@ def check(browser, width):
                     else f"Recorded call {i + 1} of {len(steps)}"
                 ) in body
             else:
+                if paired:
+                    assert page.locator(".walk-effective").is_visible()
+                    if key in ("w4A", "w4B"):
+                        assert str(len(tr["results"])) in page.locator(".walk-staged").inner_text()
+                        assert "No publication" in page.locator("article").inner_text()
+                    for f in report.rows(tr, "requested_files")[-1:]:
+                        assert (
+                            ", ".join(f["filenames"])
+                            in page.locator(".walk-effective").inner_text()
+                        )
                 assert page.locator(".walk-result").all_text_contents() == list(d["files"].values())
                 for path, text in d["files"].items():
                     with page.expect_download() as saved:
                         page.get_by_role("button", name="Download " + path, exact=True).click()
-                    assert saved.value.suggested_filename == path
+                    assert saved.value.suggested_filename == Path(path).name
                     assert Path(saved.value.path()).read_bytes() == text.encode()
                     downloads += 1
                 assert all(
@@ -169,3 +209,4 @@ if __name__ == "__main__":
     with sync_playwright() as p, closing(chromium(p)) as browser:
         for w in (390, 1280):
             check(browser, w)
+            check(browser, w, route_report)

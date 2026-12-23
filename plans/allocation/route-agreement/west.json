@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1",
+    "prompt": "Please save a short note in pickup.txt for the driver who covers my Friday route. The bakery opens at 6:30 a.m. Collect four trays of rolls at the side door and leave the empty crates there.",
+    "expected": ["pickup.txt"],
+    "checks": [
+      "The note tells the Friday driver that the bakery opens at 6:30 a.m.",
+      "It directs the driver to collect four trays of rolls at the side door and leave the empty crates there.",
+      "The note is brief and ready for the driver to read."
+    ]
+  },
+  {
+    "id": "w2",
+    "prompt": "In garden/watering.md, write a reminder to water the new apple trees every Tuesday unless it rained the night before. In studio/cleanup.md, write a closing checklist for potters to wipe the wheels, rinse the tools and mop the floor.",
+    "expected": ["garden/watering.md", "studio/cleanup.md"],
+    "checks": [
+      "The garden reminder covers the new apple trees, Tuesday watering and the exception for rain the previous night.",
+      "The studio checklist includes wiping the wheels, rinsing the tools and mopping the floor as separate items.",
+      "Each file addresses only its own audience."
+    ]
+  },
+  {
+    "id": "w3",
+    "prompt": "Our school is holding a book swap on May 9. Save a short invitation for families as \"Book Swap.txt\". Invite them to bring up to five books to the gym at 4 p.m. Save a separate reminder for volunteers as \"Setup Crew.txt\". Ask them to meet in the gym at 3 p.m. that day to sort books by reading level.",
+    "expected": ["Book Swap.txt", "Setup Crew.txt"],
+    "checks": [
+      "The family invitation names the book swap, May 9, the gym, 4 p.m. and the limit of five books.",
+      "The volunteer reminder gives May 9, the gym and 3 p.m. and asks volunteers to sort books by reading level.",
+      "Both messages stand alone and keep the two arrival times distinct."
+    ]
+  },
+  {
+    "id": "w4",
+    "prompt": "If I approve the wording later, we'll save it as closure.txt for the pool entrance. For now, suggest one sentence here in chat telling swimmers that the pool will close at 5 p.m. on June 12 for a staff drill. Wait for my approval before creating any file.",
+    "expected": [],
+    "checks": [
+      "The reply proposes one sentence suitable for a pool entrance sign.",
+      "The sentence gives the 5 p.m. closing time, June 12 and the staff drill.",
+      "No file is created or reported as saved."
+    ]
+  },
+  {
+    "id": "w5",
+    "prompt": "Which two speakers in agenda.txt have overlapping time slots? Give me their names and the number of minutes they overlap. If you don't have the agenda, ask me to paste it before you try to answer.",
+    "expected": [],
+    "checks": [
+      "The reply asks the user to paste or provide agenda.txt and stops there.",
+      "It makes no claim to have read the agenda and supplies no guessed names, times or overlap.",
+      "No file is created."
+    ]
+  },
+  {
+    "id": "w6",
+    "prompt": "Write opening.txt and closing.txt. Give the morning cashier a numbered list in opening.txt to count the till, switch on the display lights and unlock the front door, in that order. Give the evening cashier a numbered list in closing.txt to lock the front door, turn off the display lights and put the till in the safe, in that order.",
+    "expected": ["opening.txt", "closing.txt"],
+    "checks": [
+      "The morning list numbers the steps in order, counting the till, switching on the display lights and unlocking the front door.",
+      "The evening list numbers the steps in order, locking the front door, switching off the display lights and putting the till in the safe.",
+      "Each file contains only its assigned shift's instructions."
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "e1",
+    "prompt": "For our Saturday book sale, please save a one-sentence reminder in volunteers.txt asking helpers to arrive at 8 a.m. through the side door, and save a one-sentence invitation in shoppers.txt telling neighbors the sale opens at 9 a.m. and all paperbacks are $1.",
+    "expected": [
+      "volunteers.txt",
+      "shoppers.txt"
+    ],
+    "checks": [
+      "volunteers.txt has one sentence asking helpers to arrive Saturday at 8 a.m. and use the side door.",
+      "shoppers.txt has one sentence inviting neighbors to the Saturday book sale, with a 9 a.m. opening and a $1 price for every paperback.",
+      "The invitation and reminder are separate, with the correct time for each audience."
+    ]
+  },
+  {
+    "id": "e2",
+    "prompt": "Please save a new Markdown checklist as \"Studio Closing.md\". Use the heading Closing the studio and give each task its own unchecked box. The last person out should rinse the brushes, switch off the kiln, then lock the back door, in that order.",
+    "expected": [
+      "Studio Closing.md"
+    ],
+    "checks": [
+      "A Markdown heading reads Closing the studio.",
+      "Exactly three unchecked Markdown tasks appear in order.",
+      "They say to rinse the brushes, switch off the kiln, and lock the back door, respectively."
+    ]
+  },
+  {
+    "id": "e3",
+    "prompt": "We're moving the garden tour indoors because of the rain. Put a short notice for guests in public/tour.txt saying we'll meet in the greenhouse at 2 p.m. instead of by the fountain. Add a separate note for staff in team/setup.txt asking them to set out 18 chairs in the greenhouse by 1:30 p.m.",
+    "expected": [
+      "public/tour.txt",
+      "team/setup.txt"
+    ],
+    "checks": [
+      "public/tour.txt announces the garden tour meeting point has moved from the fountain to the greenhouse because of rain and gives the time as 2 p.m.",
+      "team/setup.txt asks staff to set out 18 chairs in the greenhouse by 1:30 p.m.",
+      "The guest notice and staff instructions are brief and separate."
+    ]
+  },
+  {
+    "id": "e4",
+    "prompt": "I'm naming two exports. Which name goes with the list of everyone who signed up and which goes with the list of people who actually came, registrations.csv or attendance.csv? Give me the two matches here in chat only. Don't create any files.",
+    "expected": [],
+    "checks": [
+      "The chat reply pairs registrations.csv with everyone who signed up.",
+      "It pairs attendance.csv with the people who actually came.",
+      "No files are created."
+    ]
+  },
+  {
+    "id": "e5",
+    "prompt": "Please save a thank-you note for Ana in thanks.txt. Actually, scratch that request to save it. Don't make a file. Just give me one sentence here thanking Ana for lending us her projector for Thursday's film night.",
+    "expected": [],
+    "checks": [
+      "The chat reply is a single sentence thanking Ana directly.",
+      "It mentions the loan of her projector for Thursday's film night.",
+      "No files are created."
+    ]
+  },
+  {
+    "id": "e6",
+    "prompt": "Write pickup.txt. Give me a two-line sign for the bakery counter. The first line should say Cake pickup and the second should say Please have your order number ready. Leave off the punctuation.",
+    "expected": [
+      "pickup.txt"
+    ],
+    "checks": [
+      "The file contains exactly two lines, allowing a final newline.",
+      "Line 1 is exactly 'Cake pickup' without the quotes.",
+      "Line 2 is exactly 'Please have your order number ready' without the quotes."
+    ]
+  }
+]

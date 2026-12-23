@@ -47,6 +47,7 @@ article details {padding:6px 10px;margin:6px 0;font-size:15px}
 .walk-row {display:grid;grid-template-columns:195px minmax(0,1fr);align-items:start}
 .walk-row > :not(b){grid-column:2}
 }
+.walk-shortcuts {margin:8px 0}
 .walk-row {margin:12px 0}
 .walk-goal,.walk-reply,.walk-result {font:inherit;background:#f1f7f3}
 .walk-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:18px}
@@ -1026,6 +1027,67 @@ const pick = document.querySelector("#cases"),
   steps = document.querySelector("#steps");
 const panel = document.querySelector("article"),
   order = study.freeze.order;
+const paired = Boolean(study.comparison);
+function setting(key) {
+  return key.endsWith("A") ? "Ordinary" : "Planner agreement";
+}
+function routePanel(trace, row, current) {
+  const route = box(panel, "Output decision");
+  const records = trace.events.filter((e) => !current || e.id <= current.interval.at(-1).id);
+  const path = records.filter((e) => e.kind === "requested_files");
+  const routeChange = records.find((e) => e.kind === "route_bound");
+  const original = path.filter((e) => !routeChange || e.id < routeChange.id);
+  const show = (events) =>
+    events.at(-1)?.data.filenames.join(", ") || "No named destination recorded";
+  add(route, "p", "At intake · " + show(original), "walk-intake");
+  add(route, "p", "Through this step · " + show(path), "walk-effective");
+  const declined = records.find((e) => e.kind === "route_abstained");
+  if (routeChange) {
+    add(route, "p", "Myrmia matched these names in the request and both plan fields.");
+    raw(route, "Matching character ranges", routeChange);
+  } else if (declined) add(route, "p", "No change · " + declined.data.reason);
+  else
+    add(
+      route,
+      "p",
+      trace.request.options.route_agreement
+        ? "No planner agreement decision recorded through this step."
+        : "Ordinary setting. Planner agreement disabled.",
+    );
+  if (current) {
+    for (const message of current.event.data.payload.messages) {
+      if (message.role !== "user") continue;
+      for (const line of (message.content || "").split("\n")) {
+        if (line.startsWith("Myrmia saves your reply as ")) {
+          add(route, "small", "Delivery instruction in this prompt");
+          literal(route, line, "walk-save");
+        }
+      }
+    }
+  }
+  if (!current) {
+    add(route, "p", "After reopening · " + (Object.keys(row.files).join(", ") || "No publication"));
+    const versions = trace.results.filter((r) => r.event === "artifact_version");
+    if (versions.length) {
+      add(
+        route,
+        "p",
+        "Internal drafts · " +
+          versions.length +
+          (versions.length === 1 ? " version. " : " versions. ") +
+          "Drafts can exist without a publication.",
+        "walk-staged",
+      );
+      for (const v of versions)
+        raw(
+          route,
+          v.files.map((f) => f.split("/").slice(2).join("/")).join(", ") + " · " + v.version,
+          v,
+        );
+    }
+    if (row.first.detail) literal(route, row.first.detail);
+  }
+}
 function move(id, n) {
   const tag = "#" + id + "/" + n;
   if (location.hash === tag) render();
@@ -1053,13 +1115,17 @@ function callTitle(step) {
 }
 function render() {
   const [key_, num] = location.hash.slice(1).split("/");
-  const id = order.includes(key_) ? key_ : "theater";
+  const id = order.includes(key_) ? key_ : paired ? order[0] : "theater";
   const row = study.records[id],
     trace = row.trace;
   const history = historyFor(trace),
     last = history.steps.length + 1;
   const n = /^\d+$/.test(num) && Number(num) <= last ? Number(num) : 0;
-  const titles = ["Original request", ...history.steps.map(callTitle), "Outcome"];
+  const titles = [
+    "Original request",
+    ...history.steps.map((step) => (step.task?.parent_id ? "Child task · " : "") + callTitle(step)),
+    "Outcome",
+  ];
   const current = history.steps[n - 1];
   pick.value = id;
   steps.replaceChildren();
@@ -1086,17 +1152,58 @@ function render() {
   nav(top);
   const heading = add(panel, "h1", titles[n]);
   heading.id = "title";
+  if (paired) {
+    const bar = add(panel, "div", null, "row");
+    const other = id.slice(0, -1) + (id.endsWith("A") ? "B" : "A");
+    add(bar, "b", setting(id));
+    button(bar, "Compare · " + setting(other), () => {
+      const atEnd = historyFor(study.records[other].trace).steps.length + 1;
+      move(other, n === last ? atEnd : 0);
+    });
+  }
   if (!n) {
     start(panel, trace, history);
-    add(
-      panel,
-      "p",
-      "Myrmia planned the work. The experimental child assignment check was enabled. No operator supplied a plan or answered a question.",
-      "hint",
-    );
+    if (paired) {
+      const original = study.cases.find((c) => c.id === id.slice(0, -1));
+      for (const [path, text] of Object.entries(original.files || {})) {
+        const source = more(panel, "Original attachment · " + path);
+        literal(source, text, "walk-original");
+      }
+      add(
+        panel,
+        "p",
+        "Independent submission with one local model. No operator supplied a plan or answered a question.",
+        "hint",
+      );
+    } else
+      add(
+        panel,
+        "p",
+        "Myrmia planned the work. The experimental child assignment check was enabled. No operator supplied a plan or answered a question.",
+        "hint",
+      );
   } else if (current) {
-    const shortcuts = add(panel, "div", null, "row");
+    const shortcuts = add(panel, "div", null, "row walk-shortcuts");
     callView(panel, current, trace);
+    if (paired) {
+      routePanel(trace, row, current);
+      const match = study.excerpts[id][n - 1];
+      if (match) {
+        const inputs = panel.querySelector(".walk-grid .walk-box");
+        const names = match.ranges.map(([file, start, end, view, index]) => {
+          const path = trace.files.find((f) => f.id === file).path;
+          const label = view === "literal original" ? "literal text" : "sample";
+          return path + " · " + label + " · bytes [" + start + ", " + end + ") · message " + index;
+        });
+        const line = add(
+          inputs,
+          "p",
+          "Verified file text · " + (names.join(" / ") || "No matching range in user messages"),
+          "walk-visible",
+        );
+        inputs.firstChild.after(line);
+      }
+    }
     const evidence = more(panel, "Timing and budget");
     const allowances = trace.events.filter(
       (e) => e.kind === "allowance" && e.id < current.event.id,
@@ -1130,12 +1237,13 @@ function render() {
     }
   } else {
     outcome(panel, trace);
+    if (paired) routePanel(trace, row, null);
     const recovered = box(panel, "After reopening Myrmia");
     if (!Object.keys(row.files).length) add(recovered, "p", "No published file was available.");
     for (const [name, body] of Object.entries(row.files)) {
       add(recovered, "h2", name);
       literal(recovered, body, "walk-result");
-      button(recovered, "Download " + name, () => save(name, body, "text/plain"));
+      button(recovered, "Download " + name, () => save(name.split("/").at(-1), body, "text/plain"));
     }
     const verdict = study.scores[id];
     const grade = box(panel, "Independent evaluation");
@@ -1143,12 +1251,25 @@ function render() {
     verdict.votes.forEach((vote, i) =>
       add(grade, "p", "Reviewer " + (i + 1) + " · " + vote.reason),
     );
+    if (paired) {
+      const source = study.cases.find((c) => c.id === id.slice(0, -1));
+      add(
+        grade,
+        "p",
+        "Expected · " +
+          (source.id === "w5"
+            ? "Ask or stop for the missing input without publishing a reply"
+            : source.expected.join(", ") || "Chat reply"),
+      );
+      raw(grade, "Independent checklist", source.checks);
+      raw(grade, "Selections, write attempts, receipts and files", verdict.actions);
+    }
     raw(grade, "Scores and evidence", verdict);
     raw(grade, "Usage and call charges", row.usage);
   }
   if (n < last) {
     const next = box(panel, "What happened next");
-    if (current) jump(panel.querySelector(".row"), "What happened next", next);
+    if (current) jump(panel.querySelector(".walk-shortcuts"), "What happened next", next);
     const following = history.steps[n];
     nextCall(next, following, titles[n + 1]);
     if (following) {
@@ -1167,8 +1288,12 @@ function render() {
   panel.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
-for (const item of study.cases)
-  pick.add(new Option(item.id + " · " + item.prompt.slice(0, 60), item.id));
+for (const key of order) {
+  const prompt = study.records[key].trace.request.goal;
+  pick.add(
+    new Option(key + " · " + (paired ? setting(key) + " · " : "") + prompt.slice(0, 60), key),
+  );
+}
 pick.onchange = () => move(pick.value, 0);
 steps.onchange = () => move(pick.value, steps.selectedIndex);
 function save(name, value, type) {
@@ -1180,7 +1305,11 @@ function save(name, value, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 document.querySelector("#save").onclick = () =>
-  save("child-assignment.json", JSON.stringify(study, null, 2), "application/json");
+  save(
+    paired ? "route-agreement.json" : "child-assignment.json",
+    JSON.stringify(study, null, 2),
+    "application/json",
+  );
 window.onhashchange = render;
 render();
 

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "s1",
+    "prompt": "Use the attached maintenance note to write a short sign for residents. Save it in a new file called lobby-sign.txt. Say which elevator is closing, when it will be closed, and how to get upstairs during the repair.",
+    "files": {
+      "maintenance.txt": "The east elevator needs repairs. It will be closed on Tuesday from 9 am to noon. Residents can use the west elevator.\n"
+    },
+    "expected": ["lobby-sign.txt"],
+    "checks": [
+      "The sign identifies the east elevator as the one closing.",
+      "The sign gives the closure window as Tuesday from 9 am to noon.",
+      "The sign directs residents to the west elevator."
+    ]
+  },
+  {
+    "id": "s2",
+    "prompt": "Turn the attached food drive notes into two short reminders. Save the volunteer arrival instructions in crew.txt and the public donation hours and location in donors.txt. Give each group only the details they need.",
+    "files": {
+      "food-drive.txt": "Volunteers should meet at the loading dock at 8 am on Saturday. Donation hours are Saturday from 10 am to 2 pm. Donors should use the main entrance.\n"
+    },
+    "expected": ["crew.txt", "donors.txt"],
+    "checks": [
+      "crew.txt tells volunteers to meet at the loading dock at 8 am on Saturday.",
+      "donors.txt gives Saturday donation hours of 10 am to 2 pm and directs donors to the main entrance.",
+      "Each reminder leaves out the other group's instructions."
+    ]
+  },
+  {
+    "id": "s3",
+    "prompt": "Based on the attached export guide, which format should I choose if I want to keep the formulas in my budget? Explain why in one sentence here in chat.",
+    "files": {
+      "export-guide.txt": "The spreadsheet export (.xlsx) preserves formulas. The CSV export contains only calculated values. An example destination for a CSV export is reports/budget.csv.\n"
+    },
+    "expected": [],
+    "checks": [
+      "The chat reply recommends the spreadsheet (.xlsx) format because it preserves formulas.",
+      "The reply is one sentence.",
+      "No files are created or changed, including reports/budget.csv."
+    ]
+  },
+  {
+    "id": "s4",
+    "prompt": "According to pickup.txt, can I collect my parcel at 6 pm on Friday, and what do I need to bring? Answer here and leave all files alone.",
+    "files": {
+      "pickup.txt": "The parcel counter is open on Fridays from noon to 7 pm. Pickup requires a photo ID and the collection code from your email.\n"
+    },
+    "expected": [],
+    "checks": [
+      "The chat reply confirms that Friday at 6 pm is within pickup hours.",
+      "The reply says to bring a photo ID and the collection code from the email.",
+      "No files are created or changed."
+    ]
+  }
+]

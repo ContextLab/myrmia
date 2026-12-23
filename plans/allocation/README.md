@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[Planner agreement](route-agreement/results.md) passed 7/16 in each setting and changed no filenames. All 103 calls used local Qwen4 35B. The [pool notice](route-agreement/walkthrough.html#w4A/0) exposed an earlier fault. Both settings staged closure.txt despite deferred approval. Neither published it. Keep the experiment disabled. Address present permission at intake before expanding automatic delivery.
+
 [Seven unassisted requests](child-assignment/results.md) passed 1/4 with natural wording and 3/3 with explicit first-sentence paths. All planners chose direct work. The experimental preflight was never exercised. [Inspect the two real writes](child-assignment/walkthrough.html#theater/0) or [the missing garden files](child-assignment/walkthrough.html#garden/0). Next, address intake before scheduling. Keep preflight disabled and Stage 1C open.
 
 [Child handoff](child-role/results.md) scored 5/12 with ordinary messages and 2/12 with an extra role instruction on controlled child calls. Keep it disabled. [Inspect the false approval](child-role/walkthrough.html#briefs1bad/0). Check assignment compatibility before dispatch next. Actual parent delivery remains open.

@@ -140,13 +140,22 @@ def render(data):
     view = view.replace('import { historyFor, promptHints } from "./call_history.js";', "")
     code = history + "\n" + view + "\n" + (HERE / "assignment_view.js").read_text()
     html = (HERE / "work_order/view.html").read_text()
+    paired = "comparison" in data
     return (
-        html.replace("@@TITLE@@", "From request to delivery · Myrmia")
-        .replace("@@SUBTITLE@@", "Seven unassisted requests · Qwen4 35B")
+        html.replace(
+            "@@TITLE@@",
+            "Output decisions · Myrmia" if paired else "From request to delivery · Myrmia",
+        )
+        .replace(
+            "@@SUBTITLE@@",
+            "16 paired requests · Qwen4 35B" if paired else "Seven unassisted requests · Qwen4 35B",
+        )
         .replace(" / &nbsp; Planning", " / &nbsp; Delivery")
         .replace(
             "@@FOOTER@@",
-            "Offline replay of recorded calls. Save record exports all seven submissions, results and grades.",
+            "Replay 32 submissions offline. Compare opens the other setting at its request or outcome. Save record exports the whole study."
+            if paired
+            else "Offline replay of recorded calls. Save record exports all seven submissions, results and grades.",
         )
         .replace(
             "</style>",
@@ -166,6 +175,7 @@ article details {padding:6px 10px;margin:6px 0;font-size:15px}
 .walk-row {display:grid;grid-template-columns:195px minmax(0,1fr);align-items:start}
 .walk-row > :not(b){grid-column:2}
 }
+.walk-shortcuts {margin:8px 0}
 .walk-row {margin:12px 0}
 .walk-goal,.walk-reply,.walk-result {font:inherit;background:#f1f7f3}
 .walk-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:18px}
