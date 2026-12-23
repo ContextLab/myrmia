@@ -1,8 +1,10 @@
 # Did Myrmia finish more work?
 
+[Writer instructions](writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. Next address commands mixed with finished text. Stage 1C remains open.
+
 [Start with the five recorded examples](../../docs/_static/walkthrough.html) to inspect the prompts, model replies and actions behind these results. [Reader notes](guided/README.md).
 
-[Quoting file lines](line-review/results.md) yielded 3/12 correct files versus 6/12 with the original on reused development requests. Two losses occurred before any review. [Follow the baggage display](line-review/walkthrough.html#r2B/0) to see the checker echo a file description instead of approving the right line. Neither gain involved identical reviewed bytes. Keep the experiment off. Test the writer’s handoff next, including mixed note commands, repeated operations and genuine questions. Stage 1C remains open.
+[Quoting file lines](line-review/results.md) yielded 3/12 correct files versus 6/12 with the original on reused development requests. Two losses occurred before any review. [Follow the baggage display](line-review/walkthrough.html#r2B/0) to see the checker echo a file description instead of approving the right line. Neither gain involved identical reviewed bytes. Keep the experiment off. The next comparison tested the writer’s handoff, including mixed commands and genuine questions. Stage 1C remains open.
 
 [Ordinary file delivery](reopened/results.md) succeeded on 4/12 requests with medium review and 3/12 with auto. [Follow the stripe correction](reopened/walkthrough.html#r1B/0) from the original request through repair, review and download. All 24 submissions reopened. Nine good drafts stayed internal after unclear checks. One medium publication was disputed. Keep medium review opt-in. The next comparison tested a way to choose evidence from the file body. Stage 1C remains open.
 

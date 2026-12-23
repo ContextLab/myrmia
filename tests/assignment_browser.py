@@ -12,13 +12,15 @@ from benchmarks import (
     route_report,
     reopened_report,
     line_report,
+    handoff_report,
 )
 from tests.browser_runtime import chromium
 
 
 def check(browser, width, report=assignment_report):
     data = report.record()
-    lines = report is line_report
+    handoff = report is handoff_report
+    lines = handoff or report is line_report
     reopened = lines or data["freeze"].get("study") == "reopened"
     paired = "comparison" in data
     page = browser.new_page(
@@ -63,7 +65,7 @@ def check(browser, width, report=assignment_report):
             count += 1
             assert page.locator("#cases").input_value() == key
             if lines:
-                audit = key == "r9A" and i in (2, len(steps) + 1)
+                audit = not handoff and key == "r9A" and i in (2, len(steps) + 1)
                 assert page.locator(".walk-audit").count() == int(audit)
                 if audit:
                     proposal = json.loads(replies[steps[1]["call"]]["content"].splitlines()[-1][7:])
@@ -138,14 +140,25 @@ def check(browser, width, report=assignment_report):
                     sent = {v["call"] for v in steps[: i - 1]}
                     visible_drafts = page.locator(".walk-prompt-draft").all_text_contents()
                     if lines:
+                        if handoff:
+                            if s["role"]["kind"] == "solve":
+                                event = handoff_report.study.exposure(tr, s)
+                                actual = (
+                                    "Conditional handoff"
+                                    if event and not event["fallback"]
+                                    else "Original instructions"
+                                )
+                                assert actual in page.locator(".walk-writer").inner_text()
+                            assert page.locator(".walk-rejected").count() == sum(
+                                p["call"] == s["call"] for p in data["scores"][key]["rejected"]
+                            )
                         timeline = data["timeline"][key][s["call"]]
                         assert visible_drafts == [d["drafts"][ref] for ref in timeline["drafts"]]
                         if s["call"] in data["scores"][key]["medium"]:
                             assert len(visible_drafts) == 1
                             assert (
-                                data["freeze"]["frames"][key[-1]]
-                                in page.locator(".walk-format").inner_text()
-                            )
+                                "Original" if handoff else data["freeze"]["frames"][key[-1]]
+                            ) in page.locator(".walk-format").inner_text()
                         else:
                             assert not page.locator(".walk-format").count()
                     else:
@@ -374,6 +387,11 @@ def check(browser, width, report=assignment_report):
                             ", ".join(f["filenames"])
                             in page.locator(".walk-effective").inner_text()
                         )
+                if handoff and handoff_report.study.decision(case):
+                    assert (
+                        "Ask for " + case["decision"] + " before drafting"
+                        in page.locator("article").inner_text()
+                    )
                 assert page.locator(".walk-result").all_text_contents() == list(d["files"].values())
                 for path, text in d["files"].items():
                     with page.expect_download() as saved:
@@ -405,3 +423,4 @@ if __name__ == "__main__":
             check(browser, w, permission_report)
             check(browser, w, reopened_report)
             check(browser, w, line_report)
+            check(browser, w, handoff_report)

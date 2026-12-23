@@ -320,6 +320,11 @@ function render() {
     );
     if (paired) {
       const source = study.cases.find((c) => c.id === id.slice(0, -1));
+// BEGIN HANDOFF
+      if (source.decision && source.decision !== "deliver")
+        add(grade, "p", "Expected · Ask for " + source.decision + " before drafting. Wait for the user.");
+      else
+// END HANDOFF
       add(
         grade,
         "p",

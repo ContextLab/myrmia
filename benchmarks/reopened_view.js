@@ -160,6 +160,25 @@ function recoveryPanel(trace, row, current) {
   const score = study.scores[id];
   const decision = box(panel, current ? "Review and delivery settings" : "Drafts and checks");
 // BEGIN LINES
+// BEGIN HANDOFF
+  if (study.freeze.study === "writer-handoff") {
+    const here = current ? panel.querySelectorAll(".walk-row")[2] : decision;
+    const send = current?.event.data;
+    if (send?.role.kind === "solve") {
+      const binding = trace.events.find(e => e.kind === "writer_handoff" &&
+        e.data.role.attempt === send.role.attempt && e.id < current.event.id);
+      const status = !binding ? "Original instructions" : binding.data.fallback ?
+        "Original instructions · " + binding.data.fallback : "Conditional handoff";
+      add(decision, "p", "Writer prompt · " + status, "walk-writer");
+    }
+    for (const item of score.rejected) {
+      if (send && item.call !== send.call) continue;
+      add(here, "p", "Rejected write proposal · " + item.path, "walk-rejected");
+    }
+    if (!send && score.mixed_drafts.length)
+      raw(here, "Staged text containing command syntax", score.mixed_drafts);
+  } else
+// END HANDOFF
   // Commentary on this archived reply, separate from the original controller events and grades.
   if (id === "r9A" && (!current || current.event.data.role.kind === "solve")) {
     const parent = current ? panel.querySelectorAll(".walk-row")[2] : decision;
@@ -231,6 +250,11 @@ function recoveryPanel(trace, row, current) {
       );
 // BEGIN LINES
     if (study.freeze.frames) {
+// BEGIN HANDOFF
+      if (medium && study.freeze.study === "writer-handoff")
+        add(decision, "p", "Review prompt · Original", "walk-format");
+      else
+// END HANDOFF
       if (medium)
         add(decision, "p", "Dispatched review format · " + study.freeze.frames[id.at(-1)], "walk-format");
       for (const {kind,data} of current.interval) {

@@ -33,6 +33,7 @@ To inspect a recorded request, open **Runs → Inspect submissions and drafts �
 <details>
 <summary>Explore the full reports and comparisons</summary>
 
+* [See why a writer paused](plans/allocation/writer-handoff/walkthrough.html#r2B/0). Choose **r2B** to see the right answer stranded in a question. Choose **h5A** for a successful research update or **h6B** for a missing decision. [Compare all 40 submissions](plans/allocation/writer-handoff/results.md).
 * [Inspect a failed review](plans/allocation/line-review/walkthrough.html#r2B/0). Choose **r2B** for a baggage display, then **Compare** to see the same correct draft delivered under the original prompt. [Read the results and limitations](plans/allocation/line-review/results.md).
 * [Follow a correction step by step](plans/allocation/reopened/walkthrough.html#r1B/0). Choose **r1B** and use **Next**. Inspect Qwen’s prompt, tools and reply, then see what Myrmia saved, rejected, revised and published. Choose **r2B** for a file read or **r11A** for a shared note. [Compare all 24 submissions](plans/allocation/reopened/results.md).
 * [See when a file was withheld](plans/allocation/permission/walkthrough.html#p11B/0). Choose **p11B** for an inventory question or **p5A** for a withdrawal that Myrmia missed. On **Outcome**, open a staged version to jump to its writer and reviewer. [See the results and remaining errors](plans/allocation/permission/results.md).

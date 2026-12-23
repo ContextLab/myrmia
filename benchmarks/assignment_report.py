@@ -143,24 +143,30 @@ def render(data):
     html = (HERE / "work_order/view.html").read_text()
     paired = "comparison" in data
     permission = data["freeze"].get("study") == "permission"
-    lines = data["freeze"].get("study") == "line-review"
+    handoff = data["freeze"].get("study") == "writer-handoff"
+    lines = handoff or data["freeze"].get("study") == "line-review"
     reopened = lines or data["freeze"].get("study") == "reopened"
     # Omit the new sections entirely when reproducing earlier archived pages.
     if reopened:
         code = (HERE / "reopened_view.js").read_text() + "\n" + code
     else:
         code = re.sub(r"(?ms)^ *// BEGIN REOPENED\n.*?^ *// END REOPENED\n", "", code)
+    if not handoff:
+        code = re.sub(r"(?ms)^ *// BEGIN HANDOFF\n.*?^ *// END HANDOFF\n", "", code)
     if lines:
         # Instantiate the shared file walkthrough with this archive name.
-        code = code.replace('"reopened"', '"line-review"').replace(
-            '"reopened.json"', '"line-review.json"'
+        archive = data["freeze"]["study"]
+        code = code.replace('"reopened"', f'"{archive}"').replace(
+            '"reopened.json"', f'"{archive}.json"'
         )
     else:
         code = re.sub(r"(?ms)^ *// BEGIN LINES\n.*?^ *// END LINES\n", "", code)
     return (
         html.replace(
             "@@TITLE@@",
-            "File review · Myrmia"
+            "Writer handoff · Myrmia"
+            if handoff
+            else "File review · Myrmia"
             if lines
             else "File recovery · Myrmia"
             if reopened
@@ -172,7 +178,7 @@ def render(data):
         )
         .replace(
             "@@SUBTITLE@@",
-            "12 paired requests · Qwen4 35B"
+            f"{len(data['cases'])} paired requests · Qwen4 35B"
             if reopened
             else "12 new pairs + pool notice · Qwen4 35B"
             if permission
