@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -37,6 +38,10 @@ def invoke(folder, packages, arm, *args):
 
 
 def rehearse(plan=study.ORIGINAL):
+    if plan == study.ALLOCATION:
+        from .live import rehearse as exercise
+
+        return exercise()
     with TemporaryDirectory() as d:
         root = Path(d)
         packages = root / "copies"
@@ -77,8 +82,12 @@ def rehearse(plan=study.ORIGINAL):
         )
 
 
-def resources(folder, name, *, cold=False):
+def resources(folder, name, *, cold=False, locked=None):
     info = gate.resources(folder)
+    if locked is not None:
+        from .live import check_lanes
+
+        info["idle_lanes"] = check_lanes(locked, folder)
     trial.save(folder / (name + ".json"), info)
     gate.validate(info, before=True)
     if not cold:
@@ -91,20 +100,22 @@ def begin(folder):
     trial.save(folder / "start.json", {"utc": time.time()})
 
 
-def measure(case, packages, arm, index, plan):
-    resources(case, "before")
+def measure(case, packages, arm, index, plan, locked=None):
+    resources(case, "before", locked=locked)
     flags = ["--followup"] if plan == study.FOLLOWUP else []
+    if plan == study.ALLOCATION:
+        flags = ["--allocation"]
     start = time.monotonic()
     try:
         invoke(case, packages, arm, "-m", "benchmarks.long_papers.observe", str(index), *flags)
     except BaseException as error:
         try:
-            resources(case, "after")
+            resources(case, "after", locked=locked)
         except Exception as after:
             raise error from after
         raise
     elapsed = time.monotonic() - start
-    resources(case, "after")
+    resources(case, "after", locked=locked)
     return elapsed
 
 
@@ -115,11 +126,18 @@ def series(plan=study.ORIGINAL):
     intent.clean(frozen["revision"])
     subprocess.run([sys.executable, "-m", "benchmarks.long_papers.control"], check=True)
     folder.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    begin(folder)
-    packages = folder / "packages"
-    frozen["packages"] = study.build(packages, plan)
-    trial.save(folder / "freeze.json", frozen)
-    sweep(plan, frozen)
+    lane = nullcontext()
+    if plan == study.ALLOCATION:
+        from .live import service_lanes
+
+        lane = service_lanes()
+    # The child has a fresh home and takes its own ordinary service lease.
+    with lane as locked:
+        begin(folder)
+        packages = folder / "packages"
+        frozen["packages"] = study.build(packages, plan)
+        trial.save(folder / "freeze.json", frozen)
+        sweep(plan, frozen, locked)
 
 
 def progress(*parts):
@@ -129,19 +147,25 @@ def progress(*parts):
         pass  # The terminal record is independent of console availability.
 
 
-def sweep(plan, frozen):
+def sweep(plan, frozen, locked=None):
     folder = plan.series
     packages = folder / "packages"
     order = [f"{i}-{arm}" for i, row in enumerate(frozen["assigned"]) for arm in row["order"]]
     digests = {}
+    seals = {}
+    allocation = plan == study.ALLOCATION
+
+    def terminal():
+        return {"closures": {key: seals[key] for key in digests}} if allocation else {}
+
     try:
         tasks = study.tasks(plan)
         assert frozen["assigned"] == [item for item, _ in tasks]
-        info = resources(folder, "initial", cold=True)
+        info = resources(folder, "initial", cold=True, locked=locked)
         if not info["active"]:
             trial.save(folder / "load.json", {"utc": time.time()})
             trial.local("generate", {"model": trial.MODEL, "stream": False})
-        resources(folder, "loaded")
+        resources(folder, "loaded", locked=locked)
         for name in order:
             index, arm = name.split("-")
             packet = tasks[int(index)][1]
@@ -149,15 +173,22 @@ def sweep(plan, frozen):
             begin(case)
             progress("Starting", name)
             intent.clean(frozen["revision"])
-            assert study.packages(packages) == frozen["packages"]
+            assert study.packages(packages, plan) == frozen["packages"]
             trial.save(case / "input.json", {"prompt": packet.prompt, "text": packet.text})
-            elapsed = measure(case, packages, arm, index, plan)
+            elapsed = measure(case, packages, arm, index, plan, locked)
             intent.clean(frozen["revision"])
-            assert study.packages(packages) == frozen["packages"]
+            assert study.packages(packages, plan) == frozen["packages"]
             raw = (case / "capture.json").read_bytes()
             calls = json.loads(raw)["calls"]
             digest = trial.digest(raw)
-            trial.save(case / "closed.json", {"seconds": elapsed, "digest": digest})
+            closure = {"seconds": elapsed, "digest": digest}
+            if allocation:
+                from .live import closure_files
+
+                closure["files"] = closure_files(case)
+            trial.save(case / "closed.json", closure)
+            if allocation:
+                seals[name] = trial.digest((case / "closed.json").read_bytes())
             digests[name] = digest
             progress("Closed", name, calls, "calls", round(elapsed, 2), "s")
     except BaseException as exc:
@@ -166,6 +197,7 @@ def sweep(plan, frozen):
             trial.save(
                 folder / "stop.json",
                 {
+                    **terminal(),
                     "case": current,
                     "error": type(exc).__name__,
                     "captures": digests,
@@ -173,9 +205,11 @@ def sweep(plan, frozen):
                 },
             )
         else:
-            trial.save(folder / "finished.json", {"captures": digests, "utc": time.time()})
+            trial.save(
+                folder / "finished.json", {**terminal(), "captures": digests, "utc": time.time()}
+            )
         raise
-    trial.save(folder / "finished.json", {"captures": digests, "utc": time.time()})
+    trial.save(folder / "finished.json", {**terminal(), "captures": digests, "utc": time.time()})
 
 
 if __name__ == "__main__":

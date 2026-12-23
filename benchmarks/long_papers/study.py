@@ -38,12 +38,23 @@ FOLLOWUP = Protocol(
 )
 
 
+ALLOCATION = Protocol(
+    "be8d2e0c16720ea5f633242ead482ded99e9c76f",
+    ROOT / ".benchmarks/live-planning/series",
+    ROOT / "plans/allocation/paper-planning/live.md",
+    12,
+    ("DAP", "APD", "PDA", "DPA", "PAD", "ADP"),
+)
+
+
 def protocol(args):
     if not args:
         return ORIGINAL
     if args == ["--followup"]:
         return FOLLOWUP
-    raise SystemExit("Only --followup is supported")
+    if args == ["--allocation"]:
+        return ALLOCATION
+    raise SystemExit("Choose --followup or --allocation")
 
 
 def papers(train, plan=ORIGINAL):
@@ -87,20 +98,25 @@ def check_base(plan):
 def build(dest, plan=ORIGINAL):
     """Apply the candidate only in a disposable import tree."""
     check_base(plan)
-    for arm in "AB":
+    for arm in "A" if plan == ALLOCATION else "AB":
         folder = dest / arm
         folder.mkdir(parents=True)
         for name in trial.command("git", "-C", ROOT, "ls-files", "myrmia").splitlines():
             target = folder / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((ROOT / name).read_bytes())
+    if plan == ALLOCATION:
+        return packages(dest, plan)
     subprocess.run(
         ["git", "apply", "--no-index", str(HERE / "guidance.patch")], cwd=dest / "B", check=True
     )
     return packages(dest)
 
 
-def packages(dest):
+def packages(dest, plan=ORIGINAL):
+    if plan == ALLOCATION:
+        assert list(dest.iterdir()) == [dest / "A"]
+        return {"A": trial.files(dest / "A")}
     a, b = (trial.files(dest / arm) for arm in "AB")
     assert a.keys() == b.keys()
     assert {p for p in a if a[p] != b[p]} == {
@@ -116,7 +132,9 @@ def manifest(plan=ORIGINAL):
         "revision": trial.command("git", "rev-parse", "HEAD"),
         "python": sys.version,
         "plan": trial.digest(plan.plan.read_bytes()),
-        "patch": trial.digest((HERE / "guidance.patch").read_bytes()),
+        "patch": None
+        if plan == ALLOCATION
+        else trial.digest((HERE / "guidance.patch").read_bytes()),
         "model": trial.MODEL,
         "digest": trial.DIGEST,
         "service": "0.40.25",

@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -97,13 +98,14 @@ def read(client, packet):
     return trace, usage, delivered, drafts
 
 
-def check(trace, usage, worker, packet):
+def check(trace, usage, worker, packet, *, protect=False):
     request = trace["request"]
     assert request["origin"] == "ask" and request["goal"] == packet.prompt
     options = request["options"]
     assert options["worker"] == worker and options["sole_model"] and options["plan"]
     assert options["format"] == "auto" and options["check"] is None
     assert options["max_calls"] == 16 and options["deadline"] == "10m"
+    assert options.get("protect_tree_recheck", False) is protect
     assert not any(
         options.get(key)
         for key in (
@@ -113,7 +115,6 @@ def check(trace, usage, worker, packet):
             "shared_pool",
             "allow_cloud",
             "preserve_recheck",
-            "protect_tree_recheck",
             "project_tokenizer",
         )
     )
@@ -141,16 +142,20 @@ def accepted(trace, flags, answer):
     return answer
 
 
-def ordinary(packet, wire, state):
+def ordinary(packet, wire, state, *, protect=False):
     with Client(state) as client:
         assert not client.submissions()
         worker = client.add_worker(trial.MODEL, endpoint=trial.ENDPOINT)
         answer = error = None
         start = time.monotonic()
         try:
-            with patch.object(compat, "_post_json", wire):
+            with getattr(wire, "monitor", nullcontext)(), patch.object(compat, "_post_json", wire):
                 answer = client.ask(
-                    packet.prompt, files={"paper.txt": packet.text}, worker=worker, sole_model=True
+                    packet.prompt,
+                    files={"paper.txt": packet.text},
+                    worker=worker,
+                    sole_model=True,
+                    **({"protect_tree_recheck": True} if protect else {}),
                 )
         except (PromptError, ValueError) as exc:
             error = type(exc).__name__
@@ -160,7 +165,7 @@ def ordinary(packet, wire, state):
         assert read(client, packet) == first
     trace, usage, delivered, drafts = first
     flags = wire.check(trace)
-    calls = check(trace, usage, worker, packet)
+    calls = check(trace, usage, worker, packet, protect=protect)
     eligible = None
     if not error:
         assert delivered == [answer] and trace["run"]["status"] == "completed"
@@ -208,10 +213,14 @@ def direct(packet, wire):
     }
 
 
-def collect(packet, arm, folder):
-    wire = Wire()
+def collect(packet, arm, folder, *, wire=None):
+    wire = wire or Wire()
     try:
-        data = direct(packet, wire) if arm == "D" else ordinary(packet, wire, folder / "state")
+        data = (
+            direct(packet, wire)
+            if arm == "D"
+            else ordinary(packet, wire, folder / "state", protect=arm == "P")
+        )
         assert len(wire.calls) == data["calls"] and not wire.failed
         prior.screen(data)
         trial.save(folder / "capture.json", data)
@@ -221,8 +230,9 @@ def collect(packet, arm, folder):
             {
                 "phase": wire.phase,
                 "error": type(exc).__name__,
+                **(getattr(wire, "first_fault", None) or {}),
                 "started": len(wire.calls),
-                "known": [r["usage"] for r in wire.calls if "usage" in r],
+                "known": getattr(wire, "counts", [r["usage"] for r in wire.calls if "usage" in r]),
             },
         )
         raise
@@ -237,7 +247,7 @@ def claim(series, folder, index, arm):
     frozen = json.loads((series / "freeze.json").read_bytes())
     assert 0 <= index < len(frozen["assigned"])
     item = frozen["assigned"][index]
-    assert arm in ("A", "B", "D") and arm in item["order"]
+    assert arm in ("A", "B", "D", "P") and arm in item["order"]
     body = json.loads((folder / "input.json").read_bytes())
     assert set(body) == {"prompt", "text"}
     packet = study.qasper.Packet(body["prompt"], body["text"], {}, set())
@@ -255,8 +265,15 @@ if __name__ == "__main__":
 
     arm = os.environ["PAPER_ARM"]
     folder = Path.cwd()
-    series = study.protocol(sys.argv[2:]).series
+    plan = study.protocol(sys.argv[2:])
+    series = plan.series
     package = series / "packages" / ("B" if arm == "B" else "A")
     assert Path(myrmia.__file__).resolve() == package / "myrmia/__init__.py"
     packet = claim(series, folder, int(sys.argv[1]), arm)
-    collect(packet, arm, folder)
+    if plan == study.ALLOCATION:
+        from .live import Accounting
+
+        assert not compat.DOCUMENT_REMINDER
+        collect(packet, arm, folder, wire=Accounting())
+    else:
+        collect(packet, arm, folder)

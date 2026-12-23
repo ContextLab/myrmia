@@ -14,7 +14,7 @@ from benchmarks import short_papers as short
 from . import observe, process, study
 
 
-def metrics(rows, *, automatic=True):
+def metrics(rows, *, automatic=True, arms="ABD"):
     def means(group):
         return (
             {
@@ -26,7 +26,7 @@ def metrics(rows, *, automatic=True):
         )
 
     summary = {}
-    for arm in "ABD":
+    for arm in arms:
         group = [r[arm] for r in rows]
         attempted = [r for r in group if r.get("calls")]
         summary[arm] = {
@@ -48,7 +48,7 @@ def metrics(rows, *, automatic=True):
         }
         if arm != "D":
             summary[arm]["clean"] = sum(r.get("process", {}).get("clean", False) for r in group)
-    for a, b in combinations("ABD", 2):
+    for a, b in combinations(arms, 2):
         pairs = [(short.metrics(r[a]), short.metrics(r[b])) for r in rows]
         delta = {k: short.paired([x[k] - y[k] for x, y in pairs]) for k in pairs[0][0]}
         if automatic and b != "D":
@@ -76,7 +76,9 @@ def validate(case, digest, arm, packet):
     else:
         trace = data["trace"]
         worker = trace["request"]["options"]["worker"]
-        assert observe.check(trace, data["usage"], worker, packet) == data["calls"]
+        assert (
+            observe.check(trace, data["usage"], worker, packet, protect=arm == "P") == data["calls"]
+        )
     return data
 
 
@@ -85,7 +87,7 @@ def selected(paper, question):
     return dict(paper, qas=[qa])
 
 
-def coverage(rows):
+def coverage(rows, arms="ABD"):
     """No predictions, paired differences or intervals for unobserved items."""
     return {
         arm: {
@@ -97,16 +99,18 @@ def coverage(rows):
             ),
             "unattempted": sum(row[arm]["status"] == "unattempted" for row in rows),
         }
-        for arm in "ABD"
+        for arm in arms
     }
 
 
 def score(root, plan=study.ORIGINAL):
     frozen = json.loads((root / "freeze.json").read_bytes())
     intent.clean(frozen["revision"])
-    assert frozen == dict(study.manifest(plan), packages=study.packages(root / "packages"))
+    assert frozen == dict(study.manifest(plan), packages=study.packages(root / "packages", plan))
     tasks = study.tasks(plan)
-    followup = plan == study.FOLLOWUP
+    allocation = plan == study.ALLOCATION
+    arms = "APD" if allocation else "ABD"
+    followup = plan in (study.FOLLOWUP, study.ALLOCATION)
     assert frozen["assigned"] == [item for item, packet in tasks]
     complete = (root / "finished.json").exists()
     assert complete != (root / "stop.json").exists()
@@ -114,6 +118,10 @@ def score(root, plan=study.ORIGINAL):
     order = [f"{i}-{arm}" for i, (item, _) in enumerate(tasks) for arm in item["order"]]
     end = len(order) if complete else order.index(terminal["case"])
     assert list(terminal["captures"]) == order[:end]
+    if allocation:
+        from .live import validate_closures
+
+        validate_closures(root, terminal)
     train = json.loads(short.verified(study.DATA / study.qasper.TRAIN))
     native = short_grade.evaluator(study.DATA)
     rows, envelopes = [], []
@@ -170,9 +178,9 @@ def score(root, plan=study.ORIGINAL):
         "complete": complete,
         "revision": frozen["revision"],
         "rows": rows,
-        "summary": coverage(rows)
+        "summary": coverage(rows, arms)
         if followup and not complete
-        else metrics(rows, automatic=not followup),
+        else metrics(rows, automatic=not followup, arms=arms),
     }, envelopes
 
 
