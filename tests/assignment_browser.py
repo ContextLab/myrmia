@@ -6,13 +6,20 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from benchmarks import assignment_report, permission_report, route_report, reopened_report
+from benchmarks import (
+    assignment_report,
+    permission_report,
+    route_report,
+    reopened_report,
+    line_report,
+)
 from tests.browser_runtime import chromium
 
 
 def check(browser, width, report=assignment_report):
     data = report.record()
-    reopened = data["freeze"].get("study") == "reopened"
+    lines = report is line_report
+    reopened = lines or data["freeze"].get("study") == "reopened"
     paired = "comparison" in data
     page = browser.new_page(
         viewport=dict(width=width, height=840), offline=True, accept_downloads=True
@@ -55,6 +62,23 @@ def check(browser, width, report=assignment_report):
             assert not errors, errors
             count += 1
             assert page.locator("#cases").input_value() == key
+            if lines:
+                audit = key == "r9A" and i in (2, len(steps) + 1)
+                assert page.locator(".walk-audit").count() == int(audit)
+                if audit:
+                    proposal = json.loads(replies[steps[1]["call"]]["content"].splitlines()[-1][7:])
+                    assert proposal["kind"] == "write" and proposal["filename"] == "fares.md"
+                    assert "fares.md" in page.locator(".walk-audit").inner_text()
+                    assert not d["drafts"] and not d["files"]
+                    if i == len(steps) + 1:
+                        page.get_by_role("button", name="Inspect the mixed reply").click()
+                        page.wait_for_url("**#r9A/2")
+                        page.locator("#steps").select_option(str(i))
+                        page.wait_for_url(f"**#{key}/{i}")
+                assert (
+                    data["freeze"]["frames"][key[-1]]
+                    in page.locator("article .row b").first.inner_text()
+                )
             if i < len(steps):
                 assert steps[i]["payload"]["model"] in page.locator(".walk-following").inner_text()
             if i == 0:
@@ -113,18 +137,30 @@ def check(browser, width, report=assignment_report):
                     ]
                     sent = {v["call"] for v in steps[: i - 1]}
                     visible_drafts = page.locator(".walk-prompt-draft").all_text_contents()
-                    assert len(visible_drafts) == int(s["role"]["kind"] in {"repair", "verify"})
-                    assert visible_drafts == [
-                        body
-                        for ref, body in d["drafts"].items()
-                        if data["versions"][key][ref]["writers"][-1] in sent and body in prompts
-                    ]
+                    if lines:
+                        timeline = data["timeline"][key][s["call"]]
+                        assert visible_drafts == [d["drafts"][ref] for ref in timeline["drafts"]]
+                        if s["call"] in data["scores"][key]["medium"]:
+                            assert len(visible_drafts) == 1
+                            assert (
+                                data["freeze"]["frames"][key[-1]]
+                                in page.locator(".walk-format").inner_text()
+                            )
+                        else:
+                            assert not page.locator(".walk-format").count()
+                    else:
+                        assert len(visible_drafts) == int(s["role"]["kind"] in {"repair", "verify"})
+                        assert visible_drafts == [
+                            body
+                            for ref, body in d["drafts"].items()
+                            if data["versions"][key][ref]["writers"][-1] in sent and body in prompts
+                        ]
                     staged = []
                     expected = []
                     for ref, info in data["versions"][key].items():
-                        if info["writers"][-1] == s["call"]:
+                        if ref in timeline["writes"] if lines else info["writers"][-1] == s["call"]:
                             staged.append(d["drafts"][ref])
-                        if info["reviews"][-1] == s["call"]:
+                        if ref in timeline["checks"] if lines else info["reviews"][-1] == s["call"]:
                             expected.extend(c["verdict"] for c in info["checks"])
                     assert page.locator(".walk-staged-text").all_text_contents() == staged
                     assert page.locator(".walk-hold").count() == expected.count("NO VERDICT")
@@ -136,12 +172,14 @@ def check(browser, width, report=assignment_report):
                         any("recorded " + v + " for " in x for x in changes) for v in expected
                     )
                     assert any("Myrmia published" in x for x in changes) == (
-                        bool(d["files"]) and i == len(steps)
+                        bool(timeline["published"])
+                        if lines
+                        else (bool(d["files"]) and i == len(steps))
                     )
                     for question in report.rows(tr, "question"):
                         if question["call"] == s["call"]:
                             assert any(question["question"] in x for x in changes)
-                    if s["role"]["kind"] == "draft":
+                    if s["role"]["kind"] == "draft" and not lines:
                         assert any("one root task" in x for x in changes)
                     settings = page.locator(".walk-setting").inner_text()
                     assert (
@@ -366,3 +404,4 @@ if __name__ == "__main__":
             check(browser, w, route_report)
             check(browser, w, permission_report)
             check(browser, w, reopened_report)
+            check(browser, w, line_report)

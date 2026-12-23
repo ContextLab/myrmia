@@ -8,6 +8,9 @@ const paired = Boolean(study.comparison);
 const permission = study.freeze.study === "permission";
 function setting(key) {
 // BEGIN REOPENED
+// BEGIN LINES
+  if (study.freeze.frames) return study.freeze.frames[key.at(-1)] + " · medium-files";
+// END LINES
   if (study.freeze.study === "reopened") return "Worker setting · " + study.freeze.levels[key.at(-1)];
 // END REOPENED
   if (permission) return key.endsWith("A") ? "Original intake" : "Permission check";

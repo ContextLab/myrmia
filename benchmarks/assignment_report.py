@@ -143,16 +143,26 @@ def render(data):
     html = (HERE / "work_order/view.html").read_text()
     paired = "comparison" in data
     permission = data["freeze"].get("study") == "permission"
-    reopened = data["freeze"].get("study") == "reopened"
+    lines = data["freeze"].get("study") == "line-review"
+    reopened = lines or data["freeze"].get("study") == "reopened"
     # Omit the new sections entirely when reproducing earlier archived pages.
     if reopened:
         code = (HERE / "reopened_view.js").read_text() + "\n" + code
     else:
         code = re.sub(r"(?ms)^ *// BEGIN REOPENED\n.*?^ *// END REOPENED\n", "", code)
+    if lines:
+        # Instantiate the shared file walkthrough with this archive name.
+        code = code.replace('"reopened"', '"line-review"').replace(
+            '"reopened.json"', '"line-review.json"'
+        )
+    else:
+        code = re.sub(r"(?ms)^ *// BEGIN LINES\n.*?^ *// END LINES\n", "", code)
     return (
         html.replace(
             "@@TITLE@@",
-            "File recovery · Myrmia"
+            "File review · Myrmia"
+            if lines
+            else "File recovery · Myrmia"
             if reopened
             else "File permission · Myrmia"
             if permission

@@ -309,6 +309,8 @@ A [follow-up comparison](https://github.com/ContextLab/myrmia/blob/task-object-v
 
 In [twelve paired submissions](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/reopened/results.md), four medium-files requests and three auto requests delivered a file that passed all checks after reopening. Medium review caught a repeated pattern and Myrmia repaired it. One medium delivery lost credit for an unsupported claim. Reviewers sometimes quoted the filename heading Myrmia added to the prompt, leaving correct files unpublished. Keep this setting optional.
 
+A [second delivery comparison](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/line-review/results.md) kept medium review in both settings. Showing the file as a list of JSON strings yielded 3/12 successful deliveries versus 6/12 for the original review prompt. On two one-line files Qwen echoed the JSON without giving a verdict. The experimental format is disabled.
+
 ### Loopback GGUF controls
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.
