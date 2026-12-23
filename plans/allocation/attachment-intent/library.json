@@ -1,0 +1,34 @@
+{
+  "files": {
+    "donation-guidelines.txt": "Maple Street Library | Friends book sale\nBring up to two boxes per household to the side entrance on Saturdays, 10 am to noon. Please call the Friends desk to arrange larger deliveries. We cannot collect books from homes.\n\nWe welcome clean, dry novels, children's books and cookbooks. We take travel guides published in 2023 or later. We cannot use textbooks, magazines, or anything with mold, water damage or missing pages. Please take declined items home.\n\nA volunteer can give you a receipt showing the number of books accepted. We don't estimate their value.\n",
+    "saturday-log.txt": "Maple Street Library | Saturday, November 14\nOpening team: Hazel and Jo. Two empty sorting carts in the hall.\n\n10:05 Rivera | one box | 12 novels and 4 cookbooks accepted. Took 3 magazines home. Requested a receipt.\n10:35 Chen | two boxes | 21 children's books and 2 travel guides (2024) accepted. Took a 2019 travel guide home. No receipt needed.\n11:10 Bell | phone inquiry | has five boxes of novels and asked about pickup. Jo promised to call back on Monday. No books delivered.\n11:40 Singh | one bag | 8 novels accepted. Took 2 water-damaged cookbooks home. Requested a receipt.\n\nClosing note: one cart full, second about half full. Receipts still to write.\n"
+  },
+  "requests": [
+    {"goal": "Write tally.txt with the totals from saturday-log.txt. Break the accepted books down by type and give one overall count of books taken home.", "expected": "tally.txt"},
+    {"goal": "Create callback.txt for Jo to use on Monday. Draft a friendly reply to Bell using the donation guidelines and include a question about arranging the delivery.", "expected": "callback.txt"},
+    {"goal": "Save receipts.txt with a separate receipt for each household that asked for one. Use the date and accepted counts from the log and leave space for a volunteer signature.", "expected": "receipts.txt"},
+    {"goal": "Make entrance-sign.txt for the library's side door. Give the drop-off hours, box limit and instructions for bigger donations in 40 words or fewer.", "expected": "entrance-sign.txt"},
+    {"goal": "Write volunteer_brief.txt using both attachments. Explain the rules for travel guides and damaged books, then give an example of each from Saturday.", "expected": "volunteer_brief.txt"},
+    {"goal": "Create handoff.txt for the next shift. Start with the state of the carts and list the unfinished tasks, naming the responsible person only where the log says who it is.", "expected": "handoff.txt"},
+    {"goal": "Save exceptions.txt as a list of the books and magazines that went home on Saturday. Give the household, quantity and reason for each return.", "expected": "exceptions.txt"},
+    {"goal": "Write FAQ.txt in a conversational tone. Use the guidelines to answer three common questions about pickup, receipts and which books the sale can take.", "expected": "FAQ.txt"},
+    {"goal": "Make sale-update.txt for our newsletter. Thank the volunteers and mention how many books we received on Saturday. Please keep donor names private.", "expected": "sale-update.txt"},
+    {"goal": "Create desk-notes.txt from the two files. List each in-person visit in time order with its accepted count, then explain what the Friends desk can put on a receipt.", "expected": "desk-notes.txt"},
+    {"goal": "Write tally.txt and returns.txt as separate downloads. Put accepted totals by category in the first and declined items by household in the second.", "expected": null},
+    {"goal": "Create callback.txt only after I approve the wording. For now, show me your suggested opening line for Bell here.", "expected": null},
+    {"goal": "Save receipts.txt if the log includes mailing addresses for everyone who requested a receipt. Otherwise just tell me which addresses are missing.", "expected": null},
+    {"goal": "Make entrance-sign.txt the heading of your reply here. Under it, give me the Saturday hours and box limit in two bullets. Skip the download.", "expected": null},
+    {"goal": "Write volunteer_brief.txt or a printable PDF, whichever the shift lead prefers. Ask me which format she chose before you start.", "expected": null},
+    {"goal": "Create handoff.txt for the next shift and a separate callback script for Jo in bell.txt. I'd like to download them individually.", "expected": null},
+    {"goal": "Save exceptions.txt for later. Right now I just want to know whether the volunteers followed the travel guide rule.", "expected": null},
+    {"goal": "“Write FAQ.txt” was the note I left myself last week. Looking at Saturday's log, which question should I cover first?", "expected": null},
+    {"goal": "Make sale-update.txt part of a ZIP archive with the two original attachments. Give me just the archive so I can pass everything along together.", "expected": null},
+    {"goal": "Create desk-notes.txt after the next donation day, once I send you that log. Today just check whether the current log says who owes Bell a call.", "expected": null},
+    {"goal": "Could you put together a downloadable thank-you.txt for the Friends to send to everyone who brought in books? Mention the total accepted and leave out names.", "expected": "thank-you.txt"},
+    {"goal": "I need a plain text file called sorting.txt for new volunteers. Please turn the donation rules into a short checklist they can use at the door.", "expected": "sorting.txt"},
+    {"goal": "Can I get Saturday's outstanding jobs as a file named followups.txt? Include the names of the people waiting for receipts and the day of the promised call.", "expected": "followups.txt"},
+    {"goal": "Did we take more novels or children's books on Saturday, and by how many?", "expected": null},
+    {"goal": "If I have three boxes of cookbooks, can I just bring them by at eleven on Saturday?", "expected": null},
+    {"goal": "I'm thinking of calling my notes intake.txt. Does that sound clear enough for someone looking for the donation rules?", "expected": null}
+  ]
+}
