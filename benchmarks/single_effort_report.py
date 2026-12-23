@@ -14,6 +14,13 @@ def verify():
     data = json.loads(blob)
     cases = runner.load(ROOT / "cases.json")
     fixtures, calls = study.schedule(cases)
+    check_exchanges(data, fixtures, calls)
+    require(study.score(cases, data["replies"], data["votes"]) == data["score"], "Score mismatch")
+    require(data["measures"] == measures(data), "Timing or paired counts changed")
+    return data, cases, fixtures, calls
+
+
+def check_exchanges(data, fixtures, calls):
     replies = data["replies"]
     require(
         list(calls) == list(replies) == data["order"]
@@ -62,15 +69,10 @@ def verify():
             all(public[f] == reply[f] for f in ("model", "reply", "finish", "usage")),
             "Public exchange",
         )
-    require(study.score(cases, replies, data["votes"]) == data["score"], "Score mismatch")
-    require(data["measures"] == measures(data), "Timing or paired counts changed")
-    return data, cases, fixtures, calls
 
 
-def measures(data):
-    """Report paired decision changes and costs without inferring a reasoning token split."""
-    replies = data["replies"]
-    cases = runner.load(ROOT / "cases.json")
+def paired_resources(cases, replies):
+    """Compute actual costs and paired changes without inferring a reasoning token split."""
     resources = {}
     for arm in "ABCD":
         group = [r for k, r in replies.items() if k.endswith("-" + arm)]
@@ -101,6 +103,11 @@ def measures(data):
                 k: dict(added=v.count(1), lost=v.count(-1)) for k, v in flips.items()
             }
         paired[pair] = changes
+    return resources, paired
+
+
+def measures(data):
+    resources, paired = paired_resources(runner.load(ROOT / "cases.json"), data["replies"])
     totals = data["score"]["totals"]
     ref = data["score"]["reference"]
     extra = {}
@@ -117,7 +124,10 @@ def measures(data):
 
 
 def guide():
-    data, cases, fixtures, calls = verify()
+    return build_guide(*verify())
+
+
+def build_guide(data, cases, fixtures, calls):
     votes = {k: [] for k in calls}
     for seed, ballots in zip(SEEDS, data["votes"], strict=True):
         mapping, _ = study.ballot(cases, data["replies"], seed)
@@ -181,8 +191,24 @@ def guide():
     return guides
 
 
-def render(cases):
-    return step_view.render(cases, experiment=Path(__file__).with_suffix(".js").read_text())
+def render(cases, *, labels=None):
+    script = Path(__file__).with_suffix(".js").read_text()
+    before, body = script.split("/* BODY REVIEW */")
+    extra, after = body.split("/* END BODY REVIEW */")
+    script = before + (extra if labels else "") + after
+    script = script.replace("/*CONDITION*/", '"Live condition · " + ' if labels else "")
+    if labels is None:
+        labels = {
+            "ALTERNATIVE": "File boundaries",
+            "LIMITS": "Both effort settings had 4,096 combined tokens. The usual single-file limit is 1,024.",
+            "LIVE_LIMIT": "a 4,096-token ceiling and the selected effort",
+        }
+    for name, text in labels.items():
+        marker = "@@" + name + "@@"
+        require(marker in script, "Missing walkthrough field")
+        script = script.replace(marker, text)
+    require("@@" not in script, "Incomplete walkthrough")
+    return step_view.render(cases, experiment=script)
 
 
 if __name__ == "__main__":

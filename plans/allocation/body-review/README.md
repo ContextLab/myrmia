@@ -1,5 +1,7 @@
 # Can a reviewer distinguish a file from its label?
 
+[Read the results](results.md) or [open the offline walkthrough](walkthrough.html#08-good-B/walk/0). The plan below preceded the run.
+
 The [print shop and roster](../permission/results.md) produced correct drafts but Myrmia rejected both approvals. Its checker copied the generated filename heading. In the [earlier diagnostic](../single-effort/results.md) a different ending confused the checker five times. Medium effort helped there, but the none control had four times its normal allowance. Neither a more permissive parser nor stripping parts of the review would establish correctness.
 
 ## What to test

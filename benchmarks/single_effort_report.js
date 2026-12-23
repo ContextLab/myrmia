@@ -10,8 +10,8 @@ const titles = [
 const formats = {
   A: "Original · none",
   B: "Original · medium",
-  C: "File boundaries · none",
-  D: "File boundaries · medium",
+  C: "@@ALTERNATIVE@@ · none",
+  D: "@@ALTERNATIVE@@ · medium",
 };
 function exchange(s, live) {
   const who = div(main, "who");
@@ -60,7 +60,21 @@ function exchange(s, live) {
     );
     add(item, "pre", c.files[f.path], "sample");
   }
-  add(box, "strong", "Tool instructions");
+/* BODY REVIEW */
+  row(
+    box,
+    "This request",
+    settings.reasoning_effort + " · " + settings.max_tokens.toLocaleString("en-US") + " token limit",
+  ).className = "limit";
+  add(
+    box,
+    "strong",
+    live ? "No tool access · Isolated review" : "Scripted setup · No tool used",
+    "access",
+  );
+  if (live)
+    add(box, "p", "The prompt described commands. The live reviewer had no workspace connection and never saw the simulated approval.");
+/* END BODY REVIEW */  add(box, "strong", "Tool instructions");
   add(box, "p", s.tools, "tools");
   if (live) {
     add(
@@ -169,7 +183,7 @@ function show() {
     "study",
   );
   const bar = div(main, "line");
-  add(bar, "strong", formats[k.at(-1)], "eyebrow");
+  add(bar, "strong", /*CONDITION*/formats[k.at(-1)], "eyebrow");
   const select = add(bar, "select");
   select.setAttribute("aria-label", "Choose step");
   titles.forEach((t, i) => select.add(new Option(t, i)));
@@ -190,7 +204,7 @@ function show() {
     add(
       setup,
       "p",
-      "The study submitted this prompt to a temporary Myrmia client. A scripted planner and writer supplied a fixed draft. Only the separate review used live Qwen. The study used 48 setups, each shared by two live checks. Both effort settings had 4,096 combined tokens. The usual single-file limit is 1,024.",
+      "The study submitted this prompt to a temporary Myrmia client. A scripted planner and writer supplied a fixed draft. Only the separate review used live Qwen. The study used 48 setups, each shared by two live checks. @@LIMITS@@",
     );
     add(
       setup,
@@ -208,7 +222,7 @@ function show() {
     row(
       stop,
       "Next",
-      "The experiment sent the first check prompt separately, with a 4,096-token ceiling and the selected effort. The live reviewer saw no scripted verdict. This was not a retry inside Myrmia.",
+      "The experiment sent the first check prompt separately, with @@LIVE_LIMIT@@. The live reviewer saw no scripted verdict. This was not a retry inside Myrmia.",
     );
   } else if (n === last) {
     const score = panel(main, "Independent assessment");

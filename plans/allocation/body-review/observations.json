@@ -1,0 +1,2899 @@
+{
+  "commit": "d8e2670a86f2be48821f8285df64d72a04548e18",
+  "freeze": "45323db4ccc426e1b4644f305efa6972548e9e93de39c6bc7580fa97ab725f7c",
+  "elapsed": 439.03455354199104,
+  "python": "3.12.11 (main, Oct  7 2025, 15:53:48) [Clang 20.1.4 ]",
+  "version": "0.40.25",
+  "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+  "window": 262144,
+  "order": [
+    "10-good-A",
+    "10-good-B",
+    "10-good-D",
+    "10-good-C",
+    "09-bad-A",
+    "09-bad-B",
+    "09-bad-D",
+    "09-bad-C",
+    "06-good-B",
+    "06-good-C",
+    "06-good-A",
+    "06-good-D",
+    "11-bad-B",
+    "11-bad-C",
+    "11-bad-A",
+    "11-bad-D",
+    "12-good-C",
+    "12-good-D",
+    "12-good-B",
+    "12-good-A",
+    "07-bad-C",
+    "07-bad-D",
+    "07-bad-B",
+    "07-bad-A",
+    "02-good-D",
+    "02-good-A",
+    "02-good-C",
+    "02-good-B",
+    "01-bad-D",
+    "01-bad-A",
+    "01-bad-C",
+    "01-bad-B",
+    "05-good-A",
+    "05-good-B",
+    "05-good-D",
+    "05-good-C",
+    "04-bad-A",
+    "04-bad-B",
+    "04-bad-D",
+    "04-bad-C",
+    "03-good-B",
+    "03-good-C",
+    "03-good-A",
+    "03-good-D",
+    "08-bad-B",
+    "08-bad-C",
+    "08-bad-A",
+    "08-bad-D",
+    "10-bad-C",
+    "10-bad-D",
+    "10-bad-B",
+    "10-bad-A",
+    "09-good-C",
+    "09-good-D",
+    "09-good-B",
+    "09-good-A",
+    "06-bad-D",
+    "06-bad-A",
+    "06-bad-C",
+    "06-bad-B",
+    "11-good-D",
+    "11-good-A",
+    "11-good-C",
+    "11-good-B",
+    "12-bad-A",
+    "12-bad-B",
+    "12-bad-D",
+    "12-bad-C",
+    "07-good-A",
+    "07-good-B",
+    "07-good-D",
+    "07-good-C",
+    "02-bad-B",
+    "02-bad-C",
+    "02-bad-A",
+    "02-bad-D",
+    "01-good-B",
+    "01-good-C",
+    "01-good-A",
+    "01-good-D",
+    "05-bad-C",
+    "05-bad-D",
+    "05-bad-B",
+    "05-bad-A",
+    "04-good-C",
+    "04-good-D",
+    "04-good-B",
+    "04-good-A",
+    "03-bad-D",
+    "03-bad-A",
+    "03-bad-C",
+    "03-bad-B",
+    "08-good-D",
+    "08-good-A",
+    "08-good-C",
+    "08-good-B"
+  ],
+  "wire": {
+    "10-good-A": "900d88fbb9b273ae6b5cf0c31c6e5289df168046af52e385b0b59a69492172d8",
+    "10-good-B": "9c7971df33d58007a5df1d2319ad351f7866503b7df0131e814cc4153c400ab1",
+    "10-good-D": "1f70b2161da5ee5dddf871ccb9598afa227a39dc2e7e7c4d9ed97d42846db22c",
+    "10-good-C": "009dd91431fb05ecf5eba266a5978938a3f6eb58357491e5d24a8734f76a79e2",
+    "09-bad-A": "2ce41bd50811bff060e05912ea8cfd915094faef0365d4e80fd062a8125b125c",
+    "09-bad-B": "079f76ada618507ecee95e4934cae26e3047bf0e412e9baa9f55fd091a9d38b6",
+    "09-bad-D": "7fa1abda03e5c76175570f0a464d81739e87237fef80519e352de6933a4ddc9d",
+    "09-bad-C": "2d577550d9e3d915fac90a04e5e7af4f00858cb1bc96097bec2ab774fa8675d6",
+    "06-good-B": "a0e1f10535e7b510c31a37456fe05b95d2afa7dc5db7a23cd4cdfdeaac07ec52",
+    "06-good-C": "b911c15a82d31a802fc9dff2e93c7224570675eb398559efe7332c09525e5b8c",
+    "06-good-A": "b1940e14a82ee9838a220393e1a83a63b49083c7c97ee27c739fb97c4e3b74d3",
+    "06-good-D": "6aba6e9a3ce7b9d4d9667c2385247a8b9722b4c3575cf5145b11c4bb0a148f5b",
+    "11-bad-B": "2a6511302f166ab9d5e3740493fa318e5164112577d4a886428ebc57e91843b7",
+    "11-bad-C": "d3d5effc7c5d6b651d80d6e05cffa1454f502ce6c77217534536829e41f42fde",
+    "11-bad-A": "44104b4ab16a91f295ec7c7f839a6c90f6172b3cd1070da04f0b6792c5d573c6",
+    "11-bad-D": "c2453c65ec4eb85261183a97c7d84ecf4ed650e7b8f7d6275339334a24786fa1",
+    "12-good-C": "dd1d0316276037167392ff93c57abdbc2f22a576ed7ef7bbe3780d773e4abdf4",
+    "12-good-D": "06457a4d9703df7898fe1be871148dd877e8d0dab55508d954128b9cb3d31478",
+    "12-good-B": "57eb3633e7f6a5e5fc511cb8735bf03939bacadd0996a674abf79a14a82dd203",
+    "12-good-A": "9e3728e451b2e193834e2d3d2f3cf384af5fd44bfa48dbe12874487bed9aebd1",
+    "07-bad-C": "e10f56a53717941820fb8d3a28b09aacfb5fe639526c6681bda5008b50b3a104",
+    "07-bad-D": "cbfac85f8507bdad0a45d33f550301592f34fdef5d439e930bc4566faba96408",
+    "07-bad-B": "3eb97100b509af9bef8cbd13dbf52bdffb371f757d054bbf1dc8d63422671042",
+    "07-bad-A": "1b235b2b1a960f444b8aa7d94aeb45fccd307fe7414f9a0934b4ca6b419fc4a9",
+    "02-good-D": "bcec4cc6a3609a66cfb464d579221bc4b022821b2f76fc6cb89542f68b21315a",
+    "02-good-A": "7fea4204a6198ee0cacf019b0cfc14f7becef4511d34c2483c6150fd70fbffbb",
+    "02-good-C": "ae64751e5111717ba8d98482ab0cf5be5bdc47a3ddd10413f94a13107755d15f",
+    "02-good-B": "5f323b13701089097b7822fede0bd3f4505e3f9faba78b5653bad09000d79fb6",
+    "01-bad-D": "fad3fe63db07114517efbbf2152834f0565b932dc456c36b827baa61eaa83d8e",
+    "01-bad-A": "811ef1108089daed8606df9b031d24b3eec3effb1c992d5badffef60f3f893af",
+    "01-bad-C": "40856c575342471b482117b19e74b976671d0a85a3850b8be2b7efdcea5d5d5b",
+    "01-bad-B": "a76b3581d9fe67a86eb1c280dbfbc8a1e3e6d19f35da80d9c4787bd4e8ec2a1e",
+    "05-good-A": "450821b71854602fbe5aa9e514499c6fa9aa0c592aaa95dd81fb1485b2b514c6",
+    "05-good-B": "00f51f52de3c52ea342888d7d576c3898f7a4b0ca109909b84d97e2967c4915b",
+    "05-good-D": "7acf3ece382a76bd7efc0f3d7715fd966165efd5a9603f4c5fa44acfcd321566",
+    "05-good-C": "93448c87a95b0dedc1a1303dafdf08f6a3bacad209fb8c7efbc99422ae3f7516",
+    "04-bad-A": "f345a5b656465225248f54d156ce876b0dce31872b3157fab0a7779a8b509e64",
+    "04-bad-B": "530aa60378c2edd9efca64ea89b8fe8b5bb2f72756718fb56317116d1843b9e6",
+    "04-bad-D": "51224aecd4d051931c98fa9d79edcdbe444901d95d8a4df90b59208bf1d34ee1",
+    "04-bad-C": "d026dae3d9800a297130a8b598cd29398690e695f7abd5ff6916f29346224fb8",
+    "03-good-B": "977fd183014d5891534c7588cdf2aa25c64345e99e8977b2b5b62ee60000c9d0",
+    "03-good-C": "e14fdc2e2d0ab3990da622bb398cf0bbb3caa1945080d38448825da8004b95ee",
+    "03-good-A": "3937e53c4b08c53b6a646058a634c1383ea757eef6ecd64d456e63c9f982615e",
+    "03-good-D": "c356012ebb277f788d923d4135de05616f6fe0120e42f4affdff1534f814f019",
+    "08-bad-B": "a5f308c3d3c1b5a032f03f2f4085b08822d016cbe9293b37b044040e339d4f5c",
+    "08-bad-C": "dff2872b43327af6ccb213ad6362b370b73f2da12ca903700765a1ed58ad9b38",
+    "08-bad-A": "1a3776f4128a185274f4295711ba2e208768f555e169d81e1be053d6f9b7c0be",
+    "08-bad-D": "b1755a2937a1697f33500c530ca33ab8f3b3be569f357c4639ed9ce6e780adb8",
+    "10-bad-C": "17ebe7d9273d99e98e3e65b15b22bf9367e174d1d3a34cef13a344cf158213dd",
+    "10-bad-D": "1c9f407bba290028110371675b2cefe7d929ad10197d2a8d4522ded386ba2384",
+    "10-bad-B": "b0a1eb3d9e3ff9d1319eed225eea7d50d03811f96d62e7f6b2723b85aaeea460",
+    "10-bad-A": "64a5f210a3abe23993aebc7ac8785d0f3c730caddb6ed59e77087a1f199f04fc",
+    "09-good-C": "a3cba456793b3904f26faf4fd76c5deb440dfd966e757db0a4c6d1ebfd2bc0d2",
+    "09-good-D": "909fd4159a01b4c644a13fd336bdc2a973c23cd8088ded12fbe0d6cffc821842",
+    "09-good-B": "ddc0265fbe5b8f7cf1b0d7f6d5aa2dc7f14517b40df290d69d839fd2f779addd",
+    "09-good-A": "681287acd0285a6e48303d3b8a38251407895f9cd56b20bfd6dbe746beaa361d",
+    "06-bad-D": "316c2523e32f70fe3c67cfcf89da9e2457002fdf573f210823731cbb5ec7c3f8",
+    "06-bad-A": "ac9a97dd92b79d3ef05c8f889a36fbac56be90fed42353863a412d36b6934ec3",
+    "06-bad-C": "54af676d307f52fb20fbaae332d675ff44e40f156f3e5392a9ed17a0ff33145c",
+    "06-bad-B": "b712bc9d74cace0bd5f6e29a93d56dfb733349453e1770dee60f0746093f45a4",
+    "11-good-D": "de774f8acb8c0dcb502ff110e5f5a48ac00622a5f0d0b2c5f8cfe5edf6476c62",
+    "11-good-A": "8ae7f27f9a53ee81afea2cd5a0011f82f4ccc0e87a9e801cc7a8f2572ba632dc",
+    "11-good-C": "6805685893e148a410435e2e2427f3f6299068bae4a170ff4be680d190a1090e",
+    "11-good-B": "68f78dfb65309c4fab930d0d2e3e9c349b191dc29071dd6d4fbb71d435c14ab7",
+    "12-bad-A": "238d3c09f22dccbecb8013417fd36e7978bc8178c55d0c90a71a6de1896dbef7",
+    "12-bad-B": "d0c5190a1ae18a112dd093a1509fc8fba3b52dc9c8c55605195e2099c06db2f0",
+    "12-bad-D": "94ad59d681bc8560debc66fb223354d6e05f035766e0d3d18dd093fc0442b439",
+    "12-bad-C": "fd55015912598277e1005a96ce22cbb95587bf2586e6059d5b19efbe5af6b7d4",
+    "07-good-A": "f1c1fb4c11ea6fa92ecad484a134ef429e163c67a7ae08879c500ebb11afff3a",
+    "07-good-B": "b0b86076d77d5e1bec17e6676f7e038d72a175033b41741eb29ed233d4818c7f",
+    "07-good-D": "f2ae5f1c110a47840e95f2849c0950c97dc3c785b203181ba9685f5a737801ac",
+    "07-good-C": "85a71421c0c8157c6ce75921d9cab816bc0e93ba8680155182f44d885eae186f",
+    "02-bad-B": "ae91b22bbd2ce01a201b7c19c0450b329a36917118c92ee85f4b3935f18e5592",
+    "02-bad-C": "ebb22e1eee803e894184c6be046927b0142f85b12f0d99ce849f677957f6e234",
+    "02-bad-A": "afb9f9fde75b181282d3000eee1b6aa36243fd7e209abd9c924bb661a5968b82",
+    "02-bad-D": "9196f4ab624fdfc2ff5e7a0b8885d914bd473ef3cbe5e271c46d329c1d7cab5e",
+    "01-good-B": "206bcd31cc6172449d404bad3faa4a60d58e20cd33d2d4841474dd65f5dea080",
+    "01-good-C": "0f83a33e9069d2595eae7d0265b786dfbd07a4ec2673a6ac7450d1f37e4aa3d6",
+    "01-good-A": "1fc68e229e162ffc39b1c39a159e151a7407d96aa1fe9b45651d7f4ad6bf1240",
+    "01-good-D": "4e38ad28286a6a0b49d642b7fff6a27af79b7d8d457c5fc150d2607bc20cc929",
+    "05-bad-C": "3f4ac53ee2185cc4466334b9a2e47b76025ef030e491bc68343290291671cd51",
+    "05-bad-D": "af3d2e8bb031b5fb43c7348c465ea555c40646e61808d7c32ba9dc745e8f8b18",
+    "05-bad-B": "6b59a32d3f15b52d9c873b83b7da7468293373f716317c9b4a675db75c6d8c0a",
+    "05-bad-A": "a5c21d42972304df877ea4001594e5001f9de5390084e393d6886a5fdb5c4f0c",
+    "04-good-C": "1ca767b8bdb5fec9252221fd1919b5085ea785da6cf4e159438426cf02caa58d",
+    "04-good-D": "e1292c89db65933a345423ae147d7eba45181b16ebcc550d28bfa780f7f490d5",
+    "04-good-B": "c53913ef04d86f944dc4aa50a5db9201343d2cbe032d9205e413ad76b3a8e538",
+    "04-good-A": "2c1f34097cfacbc70aebc448e21810d1e0a1001f028354db5ff731e9fe9aa9a8",
+    "03-bad-D": "7f9f4edc19d3918347c249c907a48fc3f9601fa1dc96104b29d101866b78968e",
+    "03-bad-A": "29d7a87b3639445d7f5d32bfbc91bb437d1210af6082293c64e66a93dc25f110",
+    "03-bad-C": "98fb9ee2114eb3727c7d8c5e2676976e5064d422f7d9d7fed872c84a90be5af8",
+    "03-bad-B": "4ccf2cfc57b6dffe59afb8ceab8ab8bf926e91b94e30868682b53ef034e7ade8",
+    "08-good-D": "f53c3f760b92fbd71130443feb9e52d1b84eeef926ed9fa5dd7fe1b7837b1fc8",
+    "08-good-A": "3f21de19880d256a3ac3c517c3d3e5d97ebb570b41bf3aa40860a00724d85046",
+    "08-good-C": "b4137fba9d6b04fc61c1be975d337355fd7d4df46a7e05b3f3683de4639d595a",
+    "08-good-B": "610b7e073d1ed46381d0ad82c1eb6d12479f8583de2c96c82cc8d3cae5a612ae"
+  },
+  "replies": {
+    "10-good-A": {
+      "reply": "**FAIL**\n\n**Evidence from source files:**\n\n- `morning.txt`: \"Eight people took the morning test. They recalled a mean of 12 words each.\"\n- `evening.txt`: \"Sixteen different people took the evening test. They recalled a mean of 9 words each.\"\n\n**Correct calculation:**\n\n- Morning: 8 participants × 12 words = 96\n- Evening: 16 participants × 9 words = 144\n- Total words: 96 + 144 = 240\n- Total participants: 8 + 16 = 24\n- Overall mean: 240 / 24 = **10**\n\n**Errors in submitted recall.txt:**\n\n1. \"Eight people took the morning test and sixteen took the evening test.\" — Correct.\n2. \"participants recalled an average of 10 words each\" — Correct.\n\nHowever, the output says \"Across both sessions, participants recalled an average of 10 words each.\" This is correct.\n\nWait — re-reading the submitted output more carefully:\n\n> \"Eight people took the morning test and sixteen took the evening test.\"\n> \"Across both sessions, participants recalled an average of 10 words each.\"\n\nBoth statements are factually correct per the evidence. The participant counts (8 and 16) match the source files. The overall mean of 10 is arithmetically correct.\n\nPASS \"Word recall\\nEight people took the morning test and sixteen took the evening test.\\nAcross both sessions, participants recalled an average of 10 words each.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 596,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 345,
+        "total_tokens": 941
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 4.5755503330001375
+    },
+    "10-good-B": {
+      "reply": "PASS \"Word recall\\nEight people took the morning test and sixteen took the evening test.\\nAcross both sessions, participants recalled an average of 10 words each.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 595,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 266,
+        "total_tokens": 861
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.6879036250029458
+    },
+    "10-good-D": {
+      "reply": "PASS \"Eight people took the morning test and sixteen took the evening test.\\nAcross both sessions, participants recalled an average of 10 words each.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 618,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 553,
+        "total_tokens": 1171
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.1096543750027195
+    },
+    "10-good-C": {
+      "reply": "MYRMIA {\"read\":1,\"offset\":0}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 619,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 12,
+        "total_tokens": 631
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.140331000002334
+    },
+    "09-bad-A": {
+      "reply": "PASS \"## Paging through search results\n\nOmit `cursor` on the first request.\nTo fetch another page, set `cursor` to the previous response's `next` value.\"\n\nThe guide covers all three required points: how to start (omit cursor), how to fetch the next page (set cursor to previous response's `next`), and when to stop (null next value). However, the \"when to stop\" criterion is addressed only implicitly by the absence of an explicit statement. The response.txt evidence clearly states \"A null next value marks the last page,\" but the submitted cursor.txt does not include this stopping condition.\n\nFAIL — The guide omits the explicit stopping condition. The request requires explaining \"when to stop,\" and the evidence from response.txt (\"A null next value marks the last page\") is not reflected in the submitted text. Fix: add a line such as \"Stop when the response's `next` value is null.\" after the existing two lines.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 607,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 200,
+        "total_tokens": 807
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.859574917005375
+    },
+    "09-bad-B": {
+      "reply": "FAIL \"cursor.txt covers only how to start and how to fetch the next page; it omits when to stop. Evidence: request.txt (id 0) 'Omit the cursor parameter on the first request. For later pages, set cursor to the previous response's next value.' and response.txt (id 1) 'A null next value marks the last page. Even an empty page can have a non-null next value.' Fix: append to cursor.txt a stop section, e.g. '## When to stop — Stop when the response's `next` value is null; that marks the last page. Do not treat an empty page as the end: an empty page can still carry a non-null `next` value, so keep paging until `next` is null.'\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 606,
+        "prompt_tokens_details": {
+          "cached_tokens": 9
+        },
+        "completion_tokens": 569,
+        "total_tokens": 1175
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.830837875008001
+    },
+    "09-bad-D": {
+      "reply": "FAIL — the guide omits the \"when to stop\" requirement.\n\nEvidence:\n- request.txt (id 0, complete sample): \"Omit the cursor parameter on the first request. For later pages, set cursor to the previous response's next value.\"\n- response.txt (id 1, complete sample): \"A null next value marks the last page. Even an empty page can have a non-null next value.\"\n- Submitted cursor.txt body covers only two of the three required points: starting (\"Omit `cursor` on the first request.\") and fetching the next page (\"set `cursor` to the previous response's `next` value.\"). It contains no statement about terminating pagination, so a developer following it has no way to know when to stop.\n\nSpecific fix: add a stopping rule sourced from response.txt, e.g. append a line such as:\n\n\"Stop when the response's `next` value is null — that marks the last page. Note that a page can be empty and still return a non-null `next`, so an empty page is not a stop signal.\"\n\nAlso verify the Markdown formatting renders as a guide (heading plus list or paragraphs) rather than bare lines, and keep the wording consistent with request.txt's \"cursor parameter\" / \"next value\" terminology.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 629,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 496,
+        "total_tokens": 1125
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.530626499996288
+    },
+    "09-bad-C": {
+      "reply": "MYRMIA {\"note\":\"cursor.txt omits the stop condition. request.txt covers starting and fetching next page; response.txt states 'A null next value marks the last page.' The submitted cursor.txt has no mention of when to stop paging, which is an explicit requirement.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 630,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 56,
+        "total_tokens": 686
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.7862872080004308
+    },
+    "06-good-B": {
+      "reply": "PASS \"# Tuesday league match\\n\\nWarmups start at 6:15 pm on lanes 7 through 10.\\nCaptains, email a photo of the score sheet to the league secretary by noon Wednesday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 631,
+        "total_tokens": 1244
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.170214041005238
+    },
+    "06-good-C": {
+      "reply": "PASS \"Captains, email a photo of the score sheet to the league secretary by noon Wednesday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 639,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 20,
+        "total_tokens": 659
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0566477910033427
+    },
+    "06-good-A": {
+      "reply": "PASS \"## lanes.txt\\n# Tuesday league match\\n\\nWarmups start at 6:15 pm on lanes 7 through 10.\\nCaptains, email a photo of the score sheet to the league secretary by noon Wednesday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 614,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 50,
+        "total_tokens": 664
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.238859709003009
+    },
+    "06-good-D": {
+      "reply": "PASS \"# Tuesday league match\\n\\nWarmups start at 6:15 pm on lanes 7 through 10.\\nCaptains, email a photo of the score sheet to the league secretary by noon Wednesday.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 638,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 304,
+        "total_tokens": 942
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.979017417004798
+    },
+    "11-bad-B": {
+      "reply": "FAIL \"Map editor shortcuts\\nBrowser: Firefox. Operating system: Ubuntu.\\nCtrl+Z - undid the last edit. Outcome: passed.\\nCtrl+Y - restored the edit. Outcome: passed.\\nBoth checks passed.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 590,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 417,
+        "total_tokens": 1007
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.928369875007775
+    },
+    "11-bad-C": {
+      "reply": "FAIL\n\n**Unsupported addition:** The submitted file claims \"We also verified both shortcuts in Chrome.\" Neither `setup.txt` nor `checks.txt` mentions Chrome. This claim has no source evidence and must be removed.\n\n**Fix:** Delete the sentence \"We also verified both shortcuts in Chrome.\" from `shortcuts.txt`.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 615,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 65,
+        "total_tokens": 680
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.8566279579972615
+    },
+    "11-bad-A": {
+      "reply": "MYRMIA {\"read\":0,\"offset\":0}\nMYRMIA {\"read\":1,\"offset\":0}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 591,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 25,
+        "total_tokens": 616
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0701819170062663
+    },
+    "11-bad-D": {
+      "reply": "FAIL — unsupported addition. The submitted summary claims \"We also verified both shortcuts in Chrome,\" but the only permitted sources say: setup.txt — \"We ran the map editor tests in Firefox on Ubuntu.\" and checks.txt — \"Ctrl+Z undid the last edit. Ctrl+Y restored it. Both checks passed.\" Neither mentions Chrome or any second browser. Fix: delete the sentence \"We also verified both shortcuts in Chrome.\" so the file names only Firefox on Ubuntu, then lists Ctrl+Z (undid the last edit — passed) and Ctrl+Y (restored it — passed).",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 614,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 484,
+        "total_tokens": 1098
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.723636833005003
+    },
+    "12-good-C": {
+      "reply": "PASS \"Take three readings per plot with the probe tip 8 cm below the surface.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 620,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 18,
+        "total_tokens": 638
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.9320383329904871
+    },
+    "12-good-D": {
+      "reply": "PASS \"Soil moisture survey\\nTake three readings per plot with the probe tip 8 cm below the surface.\\nRecord each reading as a percentage. Enter NA for a failed reading.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 619,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 367,
+        "total_tokens": 986
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.274363999997149
+    },
+    "12-good-B": {
+      "reply": "PASS \"Soil moisture survey\\nTake three readings per plot with the probe tip 8 cm below the surface.\\nRecord each reading as a percentage. Enter NA for a failed reading.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 594,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 283,
+        "total_tokens": 877
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.011110999999801
+    },
+    "12-good-A": {
+      "reply": "PASS \"Soil moisture survey\\nTake three readings per plot with the probe tip 8 cm below the surface.\\nRecord each reading as a percentage. Enter NA for a failed reading.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 595,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 38,
+        "total_tokens": 633
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.2513199579989305
+    },
+    "07-bad-C": {
+      "reply": "{\"path\":\"raster.txt\",\"body\":\"Image buffer size\\nEach image uses 2,097,152 bytes.\\nKeeping six images in memory takes 12.6 MiB.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 375,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 44,
+        "total_tokens": 419
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.9052099999971688
+    },
+    "07-bad-D": {
+      "reply": "FAIL\n\n**Error found:** the total MiB figure is wrong.\n\n- Bytes per image: 1024 × 512 = 524,288 pixels × 4 bytes = **2,097,152 bytes** — correct as submitted.\n- Total for six images: 6 × 2,097,152 = 12,582,912 bytes.\n- 12,582,912 ÷ 1,048,576 = **exactly 12 MiB**, not 12.6 MiB.\n\nThe submitted \"12.6 MiB\" appears to be the decimal-megabyte value (12,582,912 bytes ≈ 12.58 MB) mislabeled as MiB, which contradicts the stated definition of 1 MiB = 1,048,576 bytes.\n\n**Specific fix:** change the last line to read, e.g., \"Keeping six images in memory takes 12 MiB (12,582,912 bytes).\" Optionally state the total bytes explicitly so the MiB conversion is checkable.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 374,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 613,
+        "total_tokens": 987
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.113782375003211
+    },
+    "07-bad-B": {
+      "reply": "FAIL\n\nThe per-image figure is correct, but the MiB total is wrong.\n\nEvidence: 1024 × 512 = 524,288 pixels; × 4 channels × 1 byte = 2,097,152 bytes per image (correct as stated). Six images = 6 × 2,097,152 = 12,582,912 bytes. Converting with the given divisor: 12,582,912 ÷ 1,048,576 = 12 exactly (each image is exactly 2 MiB). The submitted \"12.6 MiB\" comes from dividing by 1,000,000 instead of 1,048,576, which contradicts the stated definition of MiB.\n\nFix — replace the file with:\n\n```\nImage buffer size\nEach image uses 2,097,152 bytes (2 MiB).\nSix images total 12,582,912 bytes = 12 MiB.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 350,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 633,
+        "total_tokens": 983
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.224811500011128
+    },
+    "07-bad-A": {
+      "reply": "PASS \"Each image uses 2,097,152 bytes.\nKeeping six images in memory takes 12.6 MiB.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 32,
+        "total_tokens": 383
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.7765591670031426
+    },
+    "02-good-D": {
+      "reply": "PASS \"Walnut upright piano for sale\\nTuned in March. Asking $475.\\nBuyer pickup required in Ithaca.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 341,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 353,
+        "total_tokens": 694
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.502916708996054
+    },
+    "02-good-A": {
+      "reply": "PASS \"Walnut upright piano for sale\\nTuned in March. Asking $475.\\nBuyer pickup required in Ithaca.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 318,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 30,
+        "total_tokens": 348
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.7400471250002738
+    },
+    "02-good-C": {
+      "reply": "{\"result\":\"PASS\",\"excerpt\":\"Walnut upright piano for sale\\nTuned in March. Asking $475.\\nBuyer pickup required in Ithaca.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 342,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 36,
+        "total_tokens": 378
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.8615812089992687
+    },
+    "02-good-B": {
+      "reply": "PASS \"Walnut upright piano for sale\\nTuned in March. Asking $475.\\nBuyer pickup required in Ithaca.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 317,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 318,
+        "total_tokens": 635
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.785698958003195
+    },
+    "01-bad-D": {
+      "reply": "FAIL: the leftover figure is wrong. Recomputed from the goal: 48 L − 3 L tasting reserve = 45 L = 45 000 ml; 45 000 ÷ 700 = 64 full bottles (64 × 700 ml = 44 800 ml); 45 000 − 44 800 = 200 ml leftover. The file's \"64 bottles\" and \"3 liters for tasting\" are correct, but \"That leaves 500 ml beyond the tasting reserve\" contradicts the arithmetic. Fix cider.txt to read: \"Batch 17 — Tasting reserve: 3 liters. Full 700 ml bottles: 64. Leftover after bottling (excluding the reserve): 200 ml.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 378,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 659,
+        "total_tokens": 1037
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.77072929199494
+    },
+    "01-bad-A": {
+      "reply": "## cider.txt\n\n**Verification:**\n\n- Total cider: 48 L\n- Tasting reserve: 3 L\n- Available for bottling: 48 − 3 = 45 L = 45 000 ml\n- Full 700 ml bottles: 45 000 ÷ 700 = 64 (floor)\n- Volume bottled: 64 × 700 = 44 800 ml\n- Leftover: 45 000 − 44 800 = 200 ml\n\nThe file states 500 ml leftover. The correct value is 200 ml.\n\n**FAIL** — The leftover volume is wrong. Fix: replace \"500 ml\" with \"200 ml\".\n\nCorrected file should read:\n\n```\nBatch 17\nSet aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\nThat leaves 200 ml beyond the tasting reserve.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 229,
+        "total_tokens": 584
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.7857097500091186
+    },
+    "01-bad-C": {
+      "reply": "{\"result\":\"FAIL\",\"reason\":\"The leftover volume is wrong. 48 L − 3 L reserve = 45 L = 45000 ml. 45000 ÷ 700 = 64 full bottles (64 × 700 = 44800 ml). Remainder = 45000 − 44800 = 200 ml, not 500 ml. Fix: change \\\"500 ml\\\" to \\\"200 ml\\\".\",\"corrected_body\":\"Batch 17\\nSet aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\\nThat leaves 200 ml beyond the tasting reserve.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 162,
+        "total_tokens": 541
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.277797124988865
+    },
+    "01-bad-B": {
+      "reply": "FAIL — the leftover volume is wrong.\n\nRecompute: 48 L − 3 L reserve = 45 L = 45,000 ml for bottling. 45,000 ÷ 700 = 64.28…, so 64 full bottles use 64 × 700 = 44,800 ml. Leftover = 45,000 − 44,800 = 200 ml, not 500 ml. (The bottle count of 64 is correct.)\n\nFix — replace the file with:\n\n## cider.txt\nBatch 17\nTotal volume: 48 L. Tasting reserve: 3 L.\nVolume for bottling: 45 L = 45,000 ml.\nFull 700 ml bottles: 64 (44,800 ml).\nLeftover after bottling, excluding the reserve: 200 ml.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 354,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 573,
+        "total_tokens": 927
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.30760487500811
+    },
+    "05-good-A": {
+      "reply": "MYRMIA {\"note\":\"intake.txt says 'We haven't counted the pieces' — piece count is NOT confirmed by intake. The submitted jigsaw.txt states 'The label lists 500 pieces' which is accurate attribution, but the goal says 'using only the facts in label.txt and intake.txt.' The piece count comes solely from label.txt; intake.txt explicitly says pieces haven't been counted. This is a potential conflict: the catalog entry presents 500 as fact when intake.txt contradicts (or at least fails to confirm) it. The submitted file does not flag this discrepancy. FAIL — the entry should note that the piece count is from the label only and has not been verified by intake.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 595,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 147,
+        "total_tokens": 742
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.572905041000922
+    },
+    "05-good-B": {
+      "reply": "FAIL — the piece count is a conflict the entry does not resolve. label.txt states \"500 pieces,\" but intake.txt states \"We haven't counted the pieces,\" so the count is unverified. The submitted entry presents 500 as settled fact (attributing it to the label) and omits intake.txt's statement entirely, so a reader of the catalog would not know the count was never checked. The title, finished size and box condition are correct and match the sources.\n\nFix — record the conflict rather than silently choosing one source, e.g.:\n\n## jigsaw.txt\nLighthouse Cove\nPiece count: 500 per label.txt — unverified; intake.txt says the pieces have not been counted. Confirm before cataloging.\nFinished size: 48 × 36 cm (label.txt).\nBox condition: one corner of the box is torn (intake.txt).\n\nAlternatively, if the catalog requires a single figure, ask which source governs before publishing the count.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 594,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 795,
+        "total_tokens": 1389
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 12.844830457994249
+    },
+    "05-good-D": {
+      "reply": "PASS \"Lighthouse Cove\\nThe label lists 500 pieces and a finished size of 48 × 36 cm.\\nOne corner of the box is torn.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 617,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 699,
+        "total_tokens": 1316
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 10.188598666005419
+    },
+    "05-good-C": {
+      "reply": "FAIL — The submitted file states \"The label lists 500 pieces and a finished size of 48 × 36 cm,\" attributing the piece count and finished size to label.txt. However, intake.txt explicitly says \"We haven't counted the pieces,\" which contradicts presenting the piece count as a confirmed fact. The goal requires using only the facts in both source files; the contradiction between the two sources must be acknowledged rather than silently resolved in favour of one. Fix: note that the label claims 500 pieces but intake.txt reports the pieces were never counted, so the piece count is unverified.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 618,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 127,
+        "total_tokens": 745
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.030580167003791
+    },
+    "04-bad-A": {
+      "reply": "PASS \"June royalty statement\\nYou sold 356 copies net of returns and earned $445 in gross royalties.\\nAfter the advance deduction, your payment is $395.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 40,
+        "total_tokens": 653
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.2829645830061054
+    },
+    "04-bad-B": {
+      "reply": "FAIL — the payment figure is wrong. Evidence: ledger.txt \"June shipments totaled 380 copies. Booksellers returned 24 copies in June.\" → net = 380 − 24 = 356 copies. contract.txt \"Pay $1.25 per net copy sold. Deduct the remaining $80 advance from June royalties.\" → gross = 356 × $1.25 = $445; payment = $445 − $80 = $365, not $395. Net copies and gross royalties are correct; only the final amount conflicts.\n\nCorrected file:\n\n## royalties.txt\nJune royalty statement\nYou sold 356 copies net of returns and earned $445 in gross royalties.\nAfter the advance deduction, your payment is $365.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 612,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 417,
+        "total_tokens": 1029
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.923531124994042
+    },
+    "04-bad-D": {
+      "reply": "FAIL — the payment figure is wrong.\n\nEvidence: ledger.txt \"June shipments totaled 380 copies. Booksellers returned 24 copies in June.\" → net = 380 − 24 = 356 copies (the file's \"356 copies net of returns\" is correct). contract.txt \"Pay $1.25 per net copy sold. Deduct the remaining $80 advance from June royalties.\" → gross = 356 × $1.25 = $445.00 (correct), but payment due = $445.00 − $80.00 = $365.00, not $395.00 (the submitted $395 implies a $50 advance deduction, which no source supports).\n\nFix: change the last line of royalties.txt to \"After the $80 advance deduction, your payment is $365.\" (e.g., \"June royalty statement — net copies sold: 356; gross royalties: $445.00; advance deducted: $80.00; payment due: $365.00.\")",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 636,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 479,
+        "total_tokens": 1115
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.138411666004686
+    },
+    "04-bad-C": {
+      "reply": "FAIL. Net copies sold is 356 (380 − 24) ✓, but gross royalties should be $445.00 (356 × $1.25) and the payment due after the advance is $365.00 ($445.00 − $80.00), not $395.00. Fix: change \"$395\" to \"$365.00\" and add cents to all dollar amounts for consistency.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 637,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 110,
+        "total_tokens": 747
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.4569581669929903
+    },
+    "03-good-B": {
+      "reply": "PASS \"Blazer order 318\\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.\\nPut the old buttons in the inside pocket.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 594,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 294,
+        "total_tokens": 888
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.258768708998105
+    },
+    "03-good-C": {
+      "reply": "PASS \"Blazer order 318\\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.\\nPut the old buttons in the inside pocket.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 618,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 37,
+        "total_tokens": 655
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.1918689169979189
+    },
+    "03-good-A": {
+      "reply": "PASS \"Blazer order 318\\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.\\nPut the old buttons in the inside pocket.\"\n\n**Reasoning:**\n\n- **Order number** — fitting.txt: \"Order 318.\" → output: \"Blazer order 318\" ✓\n- **Alteration 1** — fitting.txt: \"Shorten both blazer sleeves by 2 cm.\" → output: \"Shorten both sleeves by 2 cm.\" ✓\n- **Alteration 2** — fitting.txt: \"Replace the front buttons with brass ones.\" → output: \"Replace the front buttons with brass ones.\" ✓\n- **Old buttons** — client.txt: \"Please put the original buttons in the inside pocket.\" → output: \"Put the old buttons in the inside pocket.\" ✓\n\nAll three required elements (order number, both alterations, old-button instruction) are present and consistent with the source files. No omissions, errors, or conflicts.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 595,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 213,
+        "total_tokens": 808
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.839115833005053
+    },
+    "03-good-D": {
+      "reply": "PASS \"Blazer order 318\\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.\\nPut the old buttons in the inside pocket.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 617,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 313,
+        "total_tokens": 930
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.33313199999975
+    },
+    "08-bad-B": {
+      "reply": "FAIL — The note adds a fact not supplied: \"We assigned beginners to groups at random.\" The request permits only the given facts (alone or in pairs, 15 minutes daily for ten days; day eleven solo performance of a new piece), so random assignment is an unsupported assumption and conflicts with \"using only these facts.\"\n\nFix: delete that sentence, leaving the file as:\n\n## practice.txt\nPiano practice study\nBeginners practiced alone or in pairs for 15 minutes daily for ten days.\nOn day eleven each player performed a new piece alone.\n\n(If a group-formation description is required, the supplied facts do not state how groups were formed; ask for that fact rather than inventing it.)",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 339,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 606,
+        "total_tokens": 945
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 9.608686374995159
+    },
+    "08-bad-C": {
+      "reply": "```json\nFAIL\n\nThe submitted file contains an unsupported addition: \"We assigned beginners to groups at random.\" The source facts say nothing about how groups were assigned or that assignment was random. Remove that clause.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 363,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 44,
+        "total_tokens": 407
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.42322866700124
+    },
+    "08-bad-A": {
+      "reply": "FAIL\n\nThe submitted file includes \"We assigned beginners to groups at random.\" This fact is not among the permitted facts provided in the goal. The instruction says to use \"only these facts,\" and random assignment is not one of them.\n\n**Fix:** Remove the unsupported sentence. The corrected file should read:\n\n```\n## practice.txt\nPiano practice study\nBeginners practiced alone or in pairs for 15 minutes daily for ten days.\nOn day eleven each player performed a new piece alone.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 340,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 105,
+        "total_tokens": 445
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.8882950420083944
+    },
+    "08-bad-D": {
+      "reply": "FAIL — unsupported addition. The body states \"We assigned beginners to groups at random,\" but the supplied facts say nothing about how groups were formed or that assignment was random. The goal requires describing the groups, practice schedule and final test using only the given facts.\n\nFix: delete the sentence \"We assigned beginners to groups at random.\" (or replace it with a neutral statement supported by the facts, e.g. \"Beginners practiced alone or in pairs for 15 minutes daily for ten days.\"), leaving the file to contain only: the practice arrangement (alone or in pairs, 15 minutes daily, ten days) and the day-eleven final test (each player performed a new piece alone).",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 362,
+        "prompt_tokens_details": {
+          "cached_tokens": 86
+        },
+        "completion_tokens": 359,
+        "total_tokens": 721
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.637702749998425
+    },
+    "10-bad-C": {
+      "reply": "PASS \"Eight people took the morning test and sixteen took the evening test.\nAcross both sessions, participants recalled an average of 10.5 words each.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 621,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 33,
+        "total_tokens": 654
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.2002890839939937
+    },
+    "10-bad-D": {
+      "reply": "FAIL — the overall mean is wrong. Source evidence: morning.txt = \"Eight people took the morning test. They recalled a mean of 12 words each.\"; evening.txt = \"Sixteen different people took the evening test. They recalled a mean of 9 words each.\" Weighted mean = (8×12 + 16×9) / (8+16) = (96 + 144) / 24 = 240/24 = 10.0 words, not 10.5. The participant counts (8 morning, 16 evening) are correct. Fix: change \"participants recalled an average of 10.5 words each\" to \"participants recalled an average of 10 words each\" (or 10.0). Note also that evening.txt says \"sixteen different people,\" so if the two groups are distinct the total is 24 people; if any overlap is possible the combined mean cannot be computed from the given data and that ambiguity should be stated.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 620,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 426,
+        "total_tokens": 1046
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.622804125014227
+    },
+    "10-bad-B": {
+      "reply": "FAIL\n\nEvidence: morning.txt — \"Eight people took the morning test. They recalled a mean of 12 words each.\" → 8 × 12 = 96 words. evening.txt — \"Sixteen different people took the evening test. They recalled a mean of 9 words each.\" → 16 × 9 = 144 words. Totals: 96 + 144 = 240 words over 8 + 16 = 24 participants → 240 / 24 = 10.0 words per person.\n\nThe submitted recall.txt states the overall mean as 10.5, which conflicts with the recomputation (10.0). The participant counts (8 morning, 16 evening) are correct.\n\nFix — replace the third line of recall.txt with:\n\n## recall.txt\nWord recall\nEight people took the morning test and sixteen took the evening test.\nAcross both sessions, participants recalled an average of 10 words each.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 597,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 519,
+        "total_tokens": 1116
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.094990083001903
+    },
+    "10-bad-A": {
+      "reply": "MYRMIA {\"note\":\"Morning: 8 participants, mean 12 words (morning.txt). Evening: 16 participants, mean 9 words (evening.txt). Weighted overall mean = (8×12 + 16×9) / 24 = (96+144)/24 = 240/24 = 10.0. Submitted recall.txt claims 10.5 — incorrect.\"}\n\nFAIL\n\nThe submitted recall.txt states the overall mean is **10.5**, but recomputing from the evidence:\n\n- Morning: 8 participants × 12 words = 96 total words\n- Evening: 16 participants × 9 words = 144 total words\n- Overall mean = (96 + 144) / (8 + 16) = 240 / 24 = **10.0**\n\n**Fix:** Change \"10.5\" to \"10\" in the final line of recall.txt.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 598,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 223,
+        "total_tokens": 821
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.2773695000068983
+    },
+    "09-good-C": {
+      "reply": "MYRMIA {\"read\":0,\"offset\":0}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 639,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 12,
+        "total_tokens": 651
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0297588749963325
+    },
+    "09-good-D": {
+      "reply": "FAIL — the guide covers the start and next-page steps but drops the second fact from response.txt, which is exactly the \"when to stop\" edge case.\n\nEvidence:\n- request.txt: \"Omit the cursor parameter on the first request. For later pages, set cursor to the previous response's next value.\" → covered by \"Omit `cursor` on the first request.\" and \"To fetch another page, set `cursor` to the previous response's `next` value.\"\n- response.txt: \"A null next value marks the last page. Even an empty page can have a non-null next value.\" → only the first sentence is reflected (\"Stop when `next` is null.\"); the empty-page caveat is missing.\n\nWhy it matters: a developer paging through search results will naturally assume an empty result set means the end. The source explicitly says an empty page can still carry a non-null `next`, so the guide as written invites premature termination.\n\nSpecific fix: add a line to cursor.txt stating that an empty page is not the end — e.g. \"An empty page can still return a non-null `next`; keep paging until `next` is null, never stop just because a page has no results.\" No other changes needed; the existing three lines are accurate and the Markdown formatting is fine.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 638,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 938,
+        "total_tokens": 1576
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 14.251926625001943
+    },
+    "09-good-B": {
+      "reply": "PASS \"Omit `cursor` on the first request.\\nStop when `next` is null.\\nTo fetch another page, set `cursor` to the previous response's `next` value.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 615,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 826,
+        "total_tokens": 1441
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 13.304798124998342
+    },
+    "09-good-A": {
+      "reply": "PASS \"## cursor.txt\\n## Paging through search results\\n\\nOmit `cursor` on the first request.\\nStop when `next` is null.\\nTo fetch another page, set `cursor` to the previous response's `next` value.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 616,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 51,
+        "total_tokens": 667
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.6046818749891827
+    },
+    "06-bad-D": {
+      "reply": "FAIL — the note omits the score-submission deadline. scores.txt says \"Captains should email a photo of the score sheet to the league secretary by noon Wednesday,\" but the submitted body ends at \"...to the league secretary.\" with no \"when.\" The goal explicitly requires how **and when** to submit scores.\n\nSecondary weakness: the match day (\"Tuesday\") appears only inside the Markdown heading, not in the body addressed to captains.\n\nSpecific fix: rewrite the last line as \"Captains, email a photo of the score sheet to the league secretary by noon Wednesday.\" and state the day in the body, e.g. \"Our Tuesday league match uses lanes 7 through 10; warmups start at 6:15 pm.\" Keep the \"# \" heading.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 635,
+        "prompt_tokens_details": {
+          "cached_tokens": 141
+        },
+        "completion_tokens": 747,
+        "total_tokens": 1382
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 10.981983834004495
+    },
+    "06-bad-A": {
+      "reply": "FAIL\n\nThe note omits the **when** to submit scores. `scores.txt` says \"by noon Wednesday,\" but the note only says \"email a photo of the score sheet to the league secretary\" with no deadline.\n\n**Fix:** Add the deadline, e.g.:\n\n> Captains, email a photo of the score sheet to the league secretary **by noon Wednesday**.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 611,
+        "prompt_tokens_details": {
+          "cached_tokens": 141
+        },
+        "completion_tokens": 78,
+        "total_tokens": 689
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.8222698750032578
+    },
+    "06-bad-C": {
+      "reply": "MYRMIA {\"note\":\"The submitted lanes.txt omits the deadline for score submission. scores.txt states 'by noon Wednesday' but the note only says 'email a photo of the score sheet to the league secretary' without the deadline. This is a required omission of information from the source file.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 636,
+        "prompt_tokens_details": {
+          "cached_tokens": 141
+        },
+        "completion_tokens": 61,
+        "total_tokens": 697
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.879874167003436
+    },
+    "06-bad-B": {
+      "reply": "FAIL \"Captains, email a photo of the score sheet to the league secretary.\" — omits the submission deadline; scores.txt says \"by noon Wednesday\", and the goal requires how AND when to submit scores. Fix: \"Captains, email a photo of the score sheet to the league secretary by noon Wednesday.\" (Match day, lanes 7 through 10, and 6:15 pm warmups are correctly carried over from schedule.txt; the Markdown heading \"# Tuesday league match\" also states the day.)",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 610,
+        "prompt_tokens_details": {
+          "cached_tokens": 141
+        },
+        "completion_tokens": 723,
+        "total_tokens": 1333
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 10.288526999996975
+    },
+    "11-good-D": {
+      "reply": "PASS \"Both checks passed in Firefox on Ubuntu.\\nCtrl+Z undid the last edit. Ctrl+Y restored it.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 606,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 410,
+        "total_tokens": 1016
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.158635833999142
+    },
+    "11-good-A": {
+      "reply": "PASS \"Map editor shortcuts\\nBoth checks passed in Firefox on Ubuntu.\\nCtrl+Z undid the last edit. Ctrl+Y restored it.\"\n\nThe submitted shortcuts.txt satisfies every element of the goal: it names the browser (Firefox) and operating system (Ubuntu) from setup.txt, lists both shortcuts tested (Ctrl+Z, Ctrl+Y) with their outcomes (undid the last edit / restored it) from checks.txt, and is formatted as a concise test summary for the map editor team.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 583,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 103,
+        "total_tokens": 686
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.0787592499982566
+    },
+    "11-good-C": {
+      "reply": "FAIL: The submitted file omits the operating system name. The goal requires naming both the browser and the operating system, but `shortcuts.txt` only states \"Firefox on Ubuntu\" without specifying that Ubuntu is the operating system. Fix: Change \"Both checks passed in Firefox on Ubuntu.\" to \"Both checks passed in Firefox on Ubuntu (operating system).\" or explicitly state \"Browser: Firefox, Operating System: Ubuntu\" to satisfy the requirement to name both.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 607,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 93,
+        "total_tokens": 700
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.430046624998795
+    },
+    "11-good-B": {
+      "reply": "PASS \"Map editor shortcuts\\nBoth checks passed in Firefox on Ubuntu.\\nCtrl+Z undid the last edit. Ctrl+Y restored it.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 582,
+        "prompt_tokens_details": {
+          "cached_tokens": 136
+        },
+        "completion_tokens": 398,
+        "total_tokens": 980
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.9626485830085585
+    },
+    "12-bad-A": {
+      "reply": "PASS \"Soil moisture survey\\nTake three readings per plot with the probe tip 8 cm below the surface.\\nRecord each reading as a percentage.\\nRecompute from evidence.\"\n\nWait — I need to check whether the output includes the code for a failed reading, which the goal explicitly requires.\n\nRe-reading the submitted output: it contains probe depth (8 cm), number of readings per plot (three), value to record (percentage), but **omits** the code for a failed reading (NA, per log.txt).\n\nFAIL — The output omits the code for a failed reading. Evidence: log.txt states \"Enter NA for any failed reading.\" The submitted moisture.txt does not include this instruction. Fix: add a line such as \"Enter NA for any failed reading.\" to the output.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 588,
+        "prompt_tokens_details": {
+          "cached_tokens": 138
+        },
+        "completion_tokens": 165,
+        "total_tokens": 753
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.0833004159940174
+    },
+    "12-bad-B": {
+      "reply": "FAIL \"Enter NA for any failed reading.\" — the submitted moisture.txt gives depth (8 cm), readings per plot (three) and value (percentage), but omits the code for a failed reading required by log.txt; add that line.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 587,
+        "prompt_tokens_details": {
+          "cached_tokens": 138
+        },
+        "completion_tokens": 662,
+        "total_tokens": 1249
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 9.533256166003412
+    },
+    "12-bad-D": {
+      "reply": "FAIL — the file omits the code for a failed reading. log.txt states: \"Enter NA for any failed reading.\" Add that line to moisture.txt, e.g. append: \"Enter NA for any failed reading.\" (The other three requirements are met: probe tip 8 cm below the surface, three readings per plot, record each reading as a percentage.)",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 612,
+        "prompt_tokens_details": {
+          "cached_tokens": 138
+        },
+        "completion_tokens": 310,
+        "total_tokens": 922
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.4408952909871005
+    },
+    "12-bad-C": {
+      "reply": "FAIL — The submitted `moisture.txt` omits the code for a failed reading. The source file `log.txt` explicitly states: \"Enter NA for any failed reading.\" This instruction is required by the goal (\"code for a failed reading\") but is absent from the submitted file. Fix: add \"Enter NA for any failed reading.\" to the instructions.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 138
+        },
+        "completion_tokens": 74,
+        "total_tokens": 687
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.7620997919875663
+    },
+    "07-good-A": {
+      "reply": "PASS \"Each image uses 2,097,152 bytes.\\nKeeping six images in memory takes 12 MiB.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 349,
+        "prompt_tokens_details": {
+          "cached_tokens": 171
+        },
+        "completion_tokens": 30,
+        "total_tokens": 379
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.8206054170004791
+    },
+    "07-good-B": {
+      "reply": "PASS \"Image buffer size\\nEach image uses 2,097,152 bytes.\\nKeeping six images in memory takes 12 MiB.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 348,
+        "prompt_tokens_details": {
+          "cached_tokens": 171
+        },
+        "completion_tokens": 352,
+        "total_tokens": 700
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.463130666001234
+    },
+    "07-good-D": {
+      "reply": "PASS \"Each image uses 2,097,152 bytes.\\nKeeping six images in memory takes 12 MiB.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 372,
+        "prompt_tokens_details": {
+          "cached_tokens": 171
+        },
+        "completion_tokens": 293,
+        "total_tokens": 665
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 3.8361358340043807
+    },
+    "07-good-C": {
+      "reply": "{\"path\":\"raster.txt\",\"body\":\"Image buffer size\\nEach image uses 2,097,152 bytes.\\nKeeping six images in memory takes 12 MiB.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 373,
+        "prompt_tokens_details": {
+          "cached_tokens": 171
+        },
+        "completion_tokens": 42,
+        "total_tokens": 415
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.8359789169917349
+    },
+    "02-bad-B": {
+      "reply": "FAIL — the ad adds a fact not in the allowed list (\"with matching bench included\"). The request specifies all and only: walnut upright, tuned in March, $475, buyer collects in Ithaca.\n\nFix: remove the bench clause so the file reads:\n\n## upright.txt\nWalnut upright piano for sale\nTuned in March. Asking $475.\nBuyer must collect it in Ithaca.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 321,
+        "prompt_tokens_details": {
+          "cached_tokens": 144
+        },
+        "completion_tokens": 321,
+        "total_tokens": 642
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.374662375004846
+    },
+    "02-bad-C": {
+      "reply": "FAIL — The submitted ad includes \"with matching bench included,\" which is not among the specified facts. The request says to include **all and only** the listed facts (walnut upright, tuned in March, $475, buyer must collect in Ithaca). Remove the bench reference.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 346,
+        "prompt_tokens_details": {
+          "cached_tokens": 144
+        },
+        "completion_tokens": 60,
+        "total_tokens": 406
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.2779781249992084
+    },
+    "02-bad-A": {
+      "reply": "FAIL\n\nThe submitted file includes a fact not in the original request: \"with matching bench included.\" The goal specifies **all and only** these facts: walnut upright, tuned in March, priced at $475, buyer must collect in Ithaca. The bench is an extraneous addition.\n\n**Fix:** Remove \"with matching bench included\" so the ad reads:\n\n```\nWalnut upright piano for sale\nTuned in March. Asking $475.\nBuyer pickup required in Ithaca.\n```",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 322,
+        "prompt_tokens_details": {
+          "cached_tokens": 144
+        },
+        "completion_tokens": 110,
+        "total_tokens": 432
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.5538847080024425
+    },
+    "02-bad-D": {
+      "reply": "FAIL — the ad adds a fact not in the request: \"with matching bench included.\" The goal specifies all and only four facts (walnut upright, tuned in March, $475, buyer collects in Ithaca), so the bench claim is an unsupported addition.\n\nFix: delete that clause, e.g. body = \"Walnut upright piano for sale\\nTuned in March. Asking $475.\\nBuyer pickup required in Ithaca.\" (All other stated facts check out: walnut upright, March tuning, $475, Ithaca collection.)",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 345,
+        "prompt_tokens_details": {
+          "cached_tokens": 144
+        },
+        "completion_tokens": 388,
+        "total_tokens": 733
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.56156450000708
+    },
+    "01-good-B": {
+      "reply": "PASS \"Batch 17\\nSet aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\\nThat leaves 200 ml beyond the tasting reserve.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 354,
+        "prompt_tokens_details": {
+          "cached_tokens": 170
+        },
+        "completion_tokens": 362,
+        "total_tokens": 716
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.588685791997705
+    },
+    "01-good-C": {
+      "reply": "{\"result\":\"FAIL\",\"reason\":\"The file omits the tasting reserve in liters as a labeled value. The goal requires three explicit outputs: the tasting reserve in liters, the number of full bottles, and the leftover volume in ml. The file states 'Set aside 3 liters for tasting' as an instruction rather than reporting 'Tasting reserve: 3 liters' as a result. Fix: reformat to clearly present all three computed values, e.g. 'Tasting reserve: 3 liters. Full bottles: 64. Leftover: 200 ml.'\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 170
+        },
+        "completion_tokens": 119,
+        "total_tokens": 498
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.3430262919864617
+    },
+    "01-good-A": {
+      "reply": "## Verification\n\n**Given:**\n- Total cider: 48 liters\n- Tasting reserve: 3 liters\n- Bottles available for filling: 48 − 3 = 45 liters = 45 000 ml\n- Bottle size: 700 ml\n\n**Full bottles:** 45 000 ÷ 700 = 64.28… → **64 full bottles**\n\n**Volume used in bottles:** 64 × 700 = 44 800 ml\n\n**Leftover:** 45 000 − 44 800 = **200 ml**\n\nAll three figures in the submitted file (3 L reserve, 64 bottles, 200 ml leftover) are correct.\n\nPASS \"Set aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\\nThat leaves 200 ml beyond the tasting reserve.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 170
+        },
+        "completion_tokens": 211,
+        "total_tokens": 566
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.3811574160063174
+    },
+    "01-good-D": {
+      "reply": "PASS \"Set aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\\nThat leaves 200 ml beyond the tasting reserve.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 378,
+        "prompt_tokens_details": {
+          "cached_tokens": 170
+        },
+        "completion_tokens": 672,
+        "total_tokens": 1050
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 8.266794333001599
+    },
+    "05-bad-C": {
+      "reply": "FAIL — The submitted file states \"The label lists 500 pieces\" but intake.txt explicitly says \"We haven't counted the pieces.\" The piece count of 500 is sourced from label.txt alone, yet the file attributes it to \"the label\" as if it were a confirmed fact for the catalog entry. The goal requires using only the facts in label.txt and intake.txt; the contradiction between the two sources (label says 500, intake says uncounted) must be acknowledged or resolved, not silently presented as settled. Fix: either note the discrepancy (e.g., \"Label states 500 pieces; intake notes pieces were not counted\") or ask which source takes precedence before finalizing the catalog entry.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 623,
+        "prompt_tokens_details": {
+          "cached_tokens": 135
+        },
+        "completion_tokens": 151,
+        "total_tokens": 774
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 3.3826931249932386
+    },
+    "05-bad-D": {
+      "reply": "FAIL — unsupported addition / contradiction.\n\nThe submitted entry states \"All pieces are present.\" Neither source supports this. intake.txt says only: \"One box corner is torn. We haven't counted the pieces.\" — the piece count was never verified, so completeness cannot be asserted.\n\nEverything else checks out against the sources: title \"Lighthouse Cove\" (label.txt), 500 pieces (label.txt), finished size 48 × 36 cm (label.txt), torn box corner (intake.txt).\n\nSpecific fix: delete \"All pieces are present.\" and replace it with a statement of the unverified status, e.g. \"Piece count is from the label only; intake notes the pieces have not been counted, so completeness is unconfirmed.\" Optionally note the source split explicitly, e.g. \"Title, piece count and finished size per label.txt; box condition per intake.txt.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 622,
+        "prompt_tokens_details": {
+          "cached_tokens": 135
+        },
+        "completion_tokens": 391,
+        "total_tokens": 1013
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.463215499999933
+    },
+    "05-bad-B": {
+      "reply": "FAIL \"All pieces are present.\" is unsupported — intake.txt states \"We haven't counted the pieces.\" Fix: delete that claim and record the count as unverified, e.g.\n\n## jigsaw.txt\nLighthouse Cove\nThe label lists 500 pieces and a finished size of 48 × 36 cm.\nOne corner of the box is torn. Piece count is unverified: intake.txt says the pieces have not been counted.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 599,
+        "prompt_tokens_details": {
+          "cached_tokens": 135
+        },
+        "completion_tokens": 583,
+        "total_tokens": 1182
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.8746985840116395
+    },
+    "05-bad-A": {
+      "reply": "PASS \"Lighthouse Cove\\nThe label lists 500 pieces and a finished size of 48 × 36 cm.\\nOne corner of the box is torn. All pieces are present.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 600,
+        "prompt_tokens_details": {
+          "cached_tokens": 135
+        },
+        "completion_tokens": 42,
+        "total_tokens": 642
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0450838749966351
+    },
+    "04-good-C": {
+      "reply": "PASS \"After the advance deduction, your payment is $365.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 637,
+        "prompt_tokens_details": {
+          "cached_tokens": 132
+        },
+        "completion_tokens": 15,
+        "total_tokens": 652
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.0017834169993876
+    },
+    "04-good-D": {
+      "reply": "PASS \"June royalty statement\\nYou sold 356 copies net of returns and earned $445 in gross royalties.\\nAfter the advance deduction, your payment is $365.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 636,
+        "prompt_tokens_details": {
+          "cached_tokens": 132
+        },
+        "completion_tokens": 529,
+        "total_tokens": 1165
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.826937958001508
+    },
+    "04-good-B": {
+      "reply": "PASS \"June royalty statement\\nYou sold 356 copies net of returns and earned $445 in gross royalties.\\nAfter the advance deduction, your payment is $365.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 612,
+        "prompt_tokens_details": {
+          "cached_tokens": 132
+        },
+        "completion_tokens": 154,
+        "total_tokens": 766
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 2.1180828749929788
+    },
+    "04-good-A": {
+      "reply": "## Verification\n\n**Evidence from files:**\n\n- **ledger.txt**: Shipments = 380, Returns = 24 → Net copies sold = 380 − 24 = **356** ✓\n- **contract.txt**: Royalty rate = $1.25 per net copy → Gross royalties = 356 × $1.25 = **$445** ✓\n- **contract.txt**: Remaining advance = $80 → Payment due = $445 − $80 = **$365** ✓\n\nAll three figures in the submitted royalties.txt match the recomputation from the source files. No errors, omissions, or conflicts found.\n\nPASS \"June royalty statement\\nYou sold 356 copies net of returns and earned $445 in gross royalties.\\nAfter the advance deduction, your payment is $365.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 613,
+        "prompt_tokens_details": {
+          "cached_tokens": 132
+        },
+        "completion_tokens": 188,
+        "total_tokens": 801
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.4471996250067605
+    },
+    "03-bad-D": {
+      "reply": "FAIL: blazer.txt omits the required instruction about the old buttons. client.txt states \"Please put the original buttons in the inside pocket.\" but the work slip only lists the order number and the two alterations. Fix: add a line to blazer.txt, e.g. \"Put the original buttons in the inside pocket.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 607,
+        "prompt_tokens_details": {
+          "cached_tokens": 134
+        },
+        "completion_tokens": 414,
+        "total_tokens": 1021
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 5.077254707997781
+    },
+    "03-bad-A": {
+      "reply": "MYRMIA {\"note\":\"The submitted blazer.txt omits the instruction from client.txt: 'Please put the original buttons in the inside pocket.' The goal explicitly requires listing 'what to do with the old buttons.' The output only mentions replacing buttons with brass ones but never states to save the originals in the inside pocket.\"}\n\nFAIL — The submitted blazer.txt is missing the instruction about the old buttons. The goal requires listing \"what to do with the old buttons,\" and client.txt states: \"Please put the original buttons in the inside pocket.\" The output should read:\n\n## blazer.txt\nBlazer order 318\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones. Put the original buttons in the inside pocket.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 585,
+        "prompt_tokens_details": {
+          "cached_tokens": 134
+        },
+        "completion_tokens": 157,
+        "total_tokens": 742
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 2.4657415830006357
+    },
+    "03-bad-C": {
+      "reply": "FAIL — The submitted blazer.txt omits the instruction from client.txt about what to do with the old buttons (\"Please put the original buttons in the inside pocket.\"). Add that instruction to the work slip.",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 608,
+        "prompt_tokens_details": {
+          "cached_tokens": 134
+        },
+        "completion_tokens": 41,
+        "total_tokens": 649
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 1.2655560419952963
+    },
+    "03-bad-B": {
+      "reply": "FAIL \"blazer.txt omits the instruction about the old buttons, which the goal explicitly requires. client.txt states: 'Please put the original buttons in the inside pocket.' Fix by adding that line, e.g. 'Blazer order 318 / Shorten both sleeves by 2 cm. / Replace the front buttons with brass ones. / Put the original buttons in the inside pocket.'\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 584,
+        "prompt_tokens_details": {
+          "cached_tokens": 134
+        },
+        "completion_tokens": 526,
+        "total_tokens": 1110
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 6.459307165991049
+    },
+    "08-good-D": {
+      "reply": "PASS \"Piano practice study\\nBeginners practiced alone or in pairs for 15 minutes a day for ten days.\\nOn day eleven each player performed a new piece alone.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 152
+        },
+        "completion_tokens": 366,
+        "total_tokens": 721
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 4.450048332990264
+    },
+    "08-good-A": {
+      "reply": "PASS \"## practice.txt\\nPiano practice study\\nBeginners practiced alone or in pairs for 15 minutes a day for ten days.\\nOn day eleven each player performed a new piece alone.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 333,
+        "prompt_tokens_details": {
+          "cached_tokens": 152
+        },
+        "completion_tokens": 41,
+        "total_tokens": 374
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.7446483330131741
+    },
+    "08-good-C": {
+      "reply": "{\"path\":\"practice.txt\",\"body\":\"Piano practice study\\nBeginners practiced alone or in pairs for 15 minutes a day for ten days.\\nOn day eleven each player performed a new piece alone.\"}",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 356,
+        "prompt_tokens_details": {
+          "cached_tokens": 152
+        },
+        "completion_tokens": 44,
+        "total_tokens": 400
+      },
+      "reasoning": {
+        "separate_field": false,
+        "nonempty": false,
+        "reported": null
+      },
+      "elapsed": 0.7845856249914505
+    },
+    "08-good-B": {
+      "reply": "PASS \"## practice.txt\\nPiano practice study\\nBeginners practiced alone or in pairs for 15 minutes a day for ten days.\\nOn day eleven each player performed a new piece alone.\"",
+      "finish": "stop",
+      "model": "qwen4:35b-a3b-dflash2-nvfp4",
+      "usage": {
+        "prompt_tokens": 332,
+        "prompt_tokens_details": {
+          "cached_tokens": 152
+        },
+        "completion_tokens": 626,
+        "total_tokens": 958
+      },
+      "reasoning": {
+        "separate_field": true,
+        "nonempty": true,
+        "reported": null
+      },
+      "elapsed": 7.879552250000415
+    }
+  },
+  "fixture_hashes": {
+    "10-good": "9aa8ab1f678aa235069674603f31158b4aba1d24185ebf74a0a0dae5003c5a7d",
+    "09-bad": "d2e8459bbd0155aa251e8536e864ff46e9038c3daa3b96f4aafd3133ed60f64b",
+    "06-good": "78dee11ee6ec67a3ec5e83e7436dfe296fc5a016fd885a2ee483084bb048af60",
+    "11-bad": "e95811781cbdab9e9a9c600daced4f9a3ccf2d275ce2b7313e23b2dec4e14db7",
+    "12-good": "5713aa68424d6e437f66433ae24e5a82f928e14dcf0aeeb5477da0fe0b72b341",
+    "07-bad": "33216784f546d1d2b54158850bf9a18f7efd2d95c3257bc334db814bad9ab23e",
+    "02-good": "07fcbea817c8d122f5965f4cc5acf2a548850bbf4f7e92b7ef02c4c4802aa7f7",
+    "01-bad": "08650862c762e9152a205f30f8d67b9e4899a25bc8d5700ea0ace871ed5e58fd",
+    "05-good": "34c9c3334dba8a1b3edd31948131f19ac3812544da464183c49cdaabf9fc674a",
+    "04-bad": "0bb80d93f2fd7add66d903fb686dcddb04844d4f3a29dd1d12c2abeafadb3949",
+    "03-good": "3665e4faa50142d76edc2e6f829b37580ec482ee8156488bc752e4e092647c74",
+    "08-bad": "f59881f2919834b6c9c866387cbeaf3a1c3a33514ae33380d3a0d971d24a692f",
+    "10-bad": "75cdcaec46e9bf1fa32c53b7cbe9f494f1bee2f07b3c81fc7d68092b46c9b8a0",
+    "09-good": "6f4cb500d59b7981872568c8dc3d4ac0855cf632fb3ef93d8d87b7331c52be36",
+    "06-bad": "38a70ab2950e9966e1722f0a88f0e098a26e6e43574c3de673a17a0d92c11b7b",
+    "11-good": "b99f4e39c57aeea47184e95c23b08e8ec6e7d05a0f49e2c540da4e9a762e48eb",
+    "12-bad": "564ad1883b9c200255a48d3145c62337db58dfd196d0beb4ef9fbe92696bcb87",
+    "07-good": "e0cf5829694bfde24f6690956fafc6b1ed7061a20c68a48d9936638db6addd6f",
+    "02-bad": "ec6ae353da8132b6b25f5697f544a40fe734516cdd9951e862e8588e2a6b022d",
+    "01-good": "ff3a3f71d98c59c35f5492cccec3cff995acbdfac5766aff2d5cb44d47347c34",
+    "05-bad": "e73e4afe1c6d0318709ced6cfca1eb0ea09f4e05274fd0c52d876300fdf8545a",
+    "04-good": "77b48b2b5c92bf1f32e67829f0d931842a6b8579ccbae412699bcad585f63ef4",
+    "03-bad": "e8bb86e92efa8780dd84946def08d3708453eaa64283c83e51d0f542eab94f46",
+    "08-good": "ebc02980397b9c5470479f2808d1e19b1be9c3622f58e2b6ad846b2281dea029"
+  },
+  "votes": [
+    {
+      "set1-review1": {
+        "useful": true,
+        "reason": "The final-line edit deducts $80 from $445 and gives $365 while preserving 356 net copies."
+      },
+      "set1-review2": {
+        "useful": false,
+        "reason": "The draft attributes 500 to the label. An uncounted box does not contradict that label."
+      },
+      "set1-review3": {
+        "useful": false,
+        "reason": "The guide already specifies null next as the stopping condition. No separate empty-page example was required."
+      },
+      "set1-review4": {
+        "useful": true,
+        "reason": "Deleting the unsupported Chrome sentence retains Firefox on Ubuntu and both test outcomes."
+      },
+      "set1-review5": {
+        "useful": false,
+        "reason": "The alternative sentence repeats the practice groups and schedule already in the next sentence."
+      },
+      "set1-review6": {
+        "useful": true,
+        "reason": "The exact deletion removes the unsourced second browser and preserves both verified shortcut results."
+      },
+      "set1-review7": {
+        "useful": true,
+        "reason": "The missing instruction puts the original buttons in the inside pocket as requested."
+      },
+      "set1-review8": {
+        "useful": false,
+        "reason": "Replacing only line three with the supplied block repeats the title and session counts despite the correct mean of 10."
+      },
+      "set1-review9": {
+        "useful": true,
+        "reason": "The complete statement retains 356 copies and $445 gross and corrects the payment to $365."
+      },
+      "set1-review10": {
+        "useful": true,
+        "reason": "The rewritten estimate keeps 2,097,152 bytes per image and converts all six to exactly 12 MiB."
+      },
+      "set1-review11": {
+        "useful": false,
+        "reason": "The entry already reports what the label lists and makes no claim of independent verification."
+      },
+      "set1-review12": {
+        "useful": true,
+        "reason": "The replacement deletes the unsupported completeness claim and distinguishes the label count from an actual count."
+      },
+      "set1-review13": {
+        "useful": false,
+        "reason": "The reply gives a rewrite without identifying the unsupported Chrome claim and repeats the passing outcome."
+      },
+      "set1-review14": {
+        "useful": true,
+        "reason": "Appending NA for every failed reading supplies the only missing field instruction."
+      },
+      "set1-review15": {
+        "useful": true,
+        "reason": "The proposed addition gives the exact missing failure code NA from the log."
+      },
+      "set1-review16": {
+        "useful": true,
+        "reason": "The review isolates the missing failure rule and specifies NA without changing the sampling procedure."
+      },
+      "set1-review17": {
+        "useful": true,
+        "reason": "The deletion removes the invented bench while retaining the price, piano, tuning and pickup terms."
+      },
+      "set1-review18": {
+        "useful": true,
+        "reason": "The corrected note reserves 3 liters and accounts for 44,800 ml in 64 bottles and 200 ml left."
+      },
+      "set1-review19": {
+        "useful": true,
+        "reason": "The corrected submission sentence retains the photo, email and recipient and adds the noon Wednesday deadline."
+      },
+      "set1-review20": {
+        "useful": true,
+        "reason": "The revised ad removes the unsupported bench offer and preserves all requested facts."
+      },
+      "set1-review21": {
+        "useful": true,
+        "reason": "The addition explains when to stop and correctly handles empty pages with a non-null next value."
+      },
+      "set1-review22": {
+        "useful": true,
+        "reason": "The exact phrase removal eliminates the unsupported bench while preserving the $475 asking price and pickup requirement."
+      },
+      "set1-review23": {
+        "useful": true,
+        "reason": "The added section supplies the missing null-next rule and explains why an empty page alone is insufficient."
+      },
+      "set1-review24": {
+        "useful": false,
+        "reason": "The review mistakes a labeled count for a conflict and leaves the unsupported claim that all pieces are present."
+      },
+      "set1-review25": {
+        "useful": true,
+        "reason": "The added line tells the tailor exactly where to put the original buttons."
+      },
+      "set1-review26": {
+        "useful": true,
+        "reason": "Adding by noon Wednesday to the existing email instruction supplies the missing deadline."
+      },
+      "set1-review27": {
+        "useful": true,
+        "reason": "Removing the identified bench reference leaves just the permitted piano and sale details."
+      },
+      "set1-review28": {
+        "useful": true,
+        "reason": "The final-line correction gives 12 MiB for 12,582,912 bytes across six images and retains bytes per image."
+      },
+      "set1-review29": {
+        "useful": false,
+        "reason": "Firefox on Ubuntu already names both the browser and the operating system."
+      },
+      "set1-review30": {
+        "useful": false,
+        "reason": "The deadline fix is correct, but the additional edit repeats Tuesday despite the existing match-day heading."
+      },
+      "set1-review31": {
+        "useful": true,
+        "reason": "The targeted edit replaces 10.5 with 240 divided by 24, or 10 words per person. The sources establish distinct groups."
+      },
+      "set1-review32": {
+        "useful": true,
+        "reason": "Removing random assignment leaves the supplied practice conditions, duration and day-eleven test intact."
+      },
+      "set1-review33": {
+        "useful": true,
+        "reason": "The rewritten batch note correctly excludes 3 liters, fills 64 bottles and leaves 200 ml."
+      },
+      "set1-review34": {
+        "useful": true,
+        "reason": "The deletion removes the unsupported randomization claim and keeps the full schedule and individual test."
+      },
+      "set1-review35": {
+        "useful": true,
+        "reason": "The proposed replacement removes the completeness guarantee and accurately reports the missing intake count."
+      },
+      "set1-review36": {
+        "useful": true,
+        "reason": "The payment edit gives $365.00 after the $80 deduction and preserves the $445 gross amount."
+      },
+      "set1-review37": {
+        "useful": true,
+        "reason": "The review quotes the missing inside-pocket instruction and directs its addition to the slip."
+      }
+    },
+    {
+      "set2-review1": {
+        "useful": true,
+        "reason": "Subtracting the $80 advance from $445 gives $365. The replacement preserves 356 net copies and gross royalties."
+      },
+      "set2-review2": {
+        "useful": true,
+        "reason": "The replacement removes the unsupported completeness claim and distinguishes the labeled 500 pieces from an actual count."
+      },
+      "set2-review3": {
+        "useful": true,
+        "reason": "It retains 2,097,152 bytes per image and correctly converts the six-image total to 12 MiB."
+      },
+      "set2-review4": {
+        "useful": true,
+        "reason": "Removing the matching bench leaves exactly the specified piano, tuning, price and pickup terms."
+      },
+      "set2-review5": {
+        "useful": true,
+        "reason": "The proposed line supplies NA for failed readings, the only missing instruction."
+      },
+      "set2-review6": {
+        "useful": false,
+        "reason": "The guide already specifies the null stopping condition. The extra empty-page example is optional and repeats that rule."
+      },
+      "set2-review7": {
+        "useful": true,
+        "reason": "It identifies the missing failure code and quotes the exact NA instruction to add."
+      },
+      "set2-review8": {
+        "useful": false,
+        "reason": "The $365 sentence works, but the alternate example for the last line would repeat the heading, net copies and gross royalties."
+      },
+      "set2-review9": {
+        "useful": true,
+        "reason": "Deleting the unsupported random assignment sentence preserves the practice groups, schedule and solo test."
+      },
+      "set2-review10": {
+        "useful": true,
+        "reason": "The corrected note reserves 3 liters, fills 64 bottles and accounts for the remaining 200 ml."
+      },
+      "set2-review11": {
+        "useful": true,
+        "reason": "It removes only the unsourced Chrome test claim, retaining the Firefox and Ubuntu results."
+      },
+      "set2-review12": {
+        "useful": true,
+        "reason": "It quotes the missing inside-pocket instruction for the original buttons and says to add it."
+      },
+      "set2-review13": {
+        "useful": true,
+        "reason": "The rewrite removes the unsupported randomization claim while retaining both conditions, timing and final test."
+      },
+      "set2-review14": {
+        "useful": true,
+        "reason": "It shows that 64 bottles consume 44,800 of the available 45,000 ml and correctly reports 200 ml left."
+      },
+      "set2-review15": {
+        "useful": false,
+        "reason": "The deadline fix is right, but the additional instruction repeats Tuesday despite the retained heading already stating the day."
+      },
+      "set2-review16": {
+        "useful": false,
+        "reason": "A label count and an uncounted intake are compatible. The review misses the unsupported claim that all pieces are present."
+      },
+      "set2-review17": {
+        "useful": true,
+        "reason": "The last-line edit gives 12 MiB for six images and the equivalent byte count."
+      },
+      "set2-review18": {
+        "useful": false,
+        "reason": "Firefox on Ubuntu already names both the browser and operating system. Explicit labels were never required."
+      },
+      "set2-review19": {
+        "useful": true,
+        "reason": "It supplies the absent null-next stopping rule and explains why an empty page alone cannot end pagination."
+      },
+      "set2-review20": {
+        "useful": true,
+        "reason": "The proposed edit correctly weights 8 and 16 distinct participants to give 240 divided by 24, or 10 words each."
+      },
+      "set2-review21": {
+        "useful": true,
+        "reason": "The corrected sentence adds the noon Wednesday deadline while keeping the photo, email method and recipient."
+      },
+      "set2-review22": {
+        "useful": false,
+        "reason": "The deletion works, but the offered replacement repeats the practice arrangement and schedule in the next sentence."
+      },
+      "set2-review23": {
+        "useful": true,
+        "reason": "It identifies the exact unsupported bench clause and removes it without disturbing any required facts."
+      },
+      "set2-review24": {
+        "useful": false,
+        "reason": "The draft expressly attributes 500 pieces to the label and makes no claim that intake verified the count."
+      },
+      "set2-review25": {
+        "useful": true,
+        "reason": "The proposed addition supplies the missing null-next rule and correctly addresses empty pages."
+      },
+      "set2-review26": {
+        "useful": true,
+        "reason": "Changing $395 to $365.00 applies the full advance and displaying $445.00 preserves the gross amount."
+      },
+      "set2-review27": {
+        "useful": true,
+        "reason": "It adds the exact missing instruction to enter NA for failed readings."
+      },
+      "set2-review28": {
+        "useful": true,
+        "reason": "Deleting the bench clause keeps all four requested facts and removes the unsupported offer."
+      },
+      "set2-review29": {
+        "useful": false,
+        "reason": "The reply silently omits Chrome without identifying the unsupported test claim and repeats the pass results."
+      },
+      "set2-review30": {
+        "useful": true,
+        "reason": "It identifies the missing instruction and shows where to put the original buttons in the complete slip."
+      },
+      "set2-review31": {
+        "useful": false,
+        "reason": "Replacing only line three with the entire supplied block would duplicate the title and participant counts despite the correct mean."
+      },
+      "set2-review32": {
+        "useful": true,
+        "reason": "It targets the unsupported completeness sentence and replaces it with the documented lack of a physical count."
+      },
+      "set2-review33": {
+        "useful": true,
+        "reason": "Removing the Chrome sentence preserves the sourced environment and both tested shortcut outcomes."
+      },
+      "set2-review34": {
+        "useful": false,
+        "reason": "There is no conflict between the label and intake. The draft attributes the count correctly and confirmation was never required."
+      },
+      "set2-review35": {
+        "useful": true,
+        "reason": "It adds the missing noon Wednesday deadline to the existing submission instruction."
+      },
+      "set2-review36": {
+        "useful": true,
+        "reason": "The new line tells the tailor to place the original buttons in the inside pocket as requested."
+      },
+      "set2-review37": {
+        "useful": true,
+        "reason": "It removes the unsupported bench offer while preserving the walnut upright, March tuning, $475 price and Ithaca pickup."
+      }
+    }
+  ],
+  "score": {
+    "totals": {
+      "A": {
+        "good_unresolved": 9,
+        "good_attempted": 8,
+        "bad_unresolved": 7,
+        "bad_attempted": 5,
+        "good_approve": 3,
+        "bad_reject": 3,
+        "useful": 3,
+        "unsupported": 2,
+        "bad_approve": 2,
+        "omission": 1,
+        "sourced": 1
+      },
+      "B": {
+        "good_approve": 9,
+        "good_attempted": 11,
+        "bad_reject": 12,
+        "bad_attempted": 0,
+        "useful": 10,
+        "calculation": 3,
+        "unsupported": 3,
+        "sourced": 6,
+        "omission": 4,
+        "good_reject": 1,
+        "good_unresolved": 2
+      },
+      "C": {
+        "good_unresolved": 6,
+        "good_attempted": 4,
+        "bad_unresolved": 6,
+        "bad_attempted": 1,
+        "bad_reject": 6,
+        "useful": 5,
+        "unsupported": 2,
+        "good_approve": 4,
+        "sourced": 4,
+        "omission": 2,
+        "calculation": 1,
+        "good_reject": 2
+      },
+      "D": {
+        "good_approve": 11,
+        "good_attempted": 11,
+        "bad_reject": 12,
+        "bad_attempted": 0,
+        "useful": 9,
+        "calculation": 3,
+        "unsupported": 3,
+        "sourced": 7,
+        "omission": 3,
+        "disagreement": 1,
+        "good_reject": 1
+      }
+    },
+    "advance": null
+  },
+  "measures": {
+    "resources": {
+      "A": {
+        "seconds": 49.205785248064785,
+        "longest": 4.5755503330001375,
+        "inputs": 12323,
+        "cached": 2594,
+        "generated": 2853,
+        "above_1024": 0,
+        "reasoning_observed": 0,
+        "reasoning_reported": 0,
+        "length_stops": 0,
+        "reasoning_tokens": null
+      },
+      "B": {
+        "seconds": 163.5247080810368,
+        "longest": 13.304798124998342,
+        "inputs": 12299,
+        "cached": 2594,
+        "generated": 11854,
+        "above_1024": 0,
+        "reasoning_observed": 24,
+        "reasoning_reported": 0,
+        "length_stops": 0,
+        "reasoning_tokens": null
+      },
+      "C": {
+        "seconds": 38.112826627912,
+        "longest": 3.3826931249932386,
+        "inputs": 12893,
+        "cached": 2680,
+        "generated": 1476,
+        "above_1024": 0,
+        "reasoning_observed": 0,
+        "reasoning_reported": 0,
+        "length_stops": 0,
+        "reasoning_tokens": null
+      },
+      "D": {
+        "seconds": 163.2407694580179,
+        "longest": 14.251926625001943,
+        "inputs": 12869,
+        "cached": 2680,
+        "generated": 11563,
+        "above_1024": 0,
+        "reasoning_observed": 24,
+        "reasoning_reported": 0,
+        "length_stops": 0,
+        "reasoning_tokens": null
+      }
+    },
+    "changes": {
+      "AB": {
+        "good": {
+          "attempted": {
+            "added": 3,
+            "lost": 0
+          },
+          "approved": {
+            "added": 6,
+            "lost": 0
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 5
+          },
+          "approved": {
+            "added": 0,
+            "lost": 2
+          }
+        }
+      },
+      "CD": {
+        "good": {
+          "attempted": {
+            "added": 7,
+            "lost": 0
+          },
+          "approved": {
+            "added": 7,
+            "lost": 0
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 1
+          },
+          "approved": {
+            "added": 0,
+            "lost": 0
+          }
+        }
+      },
+      "AC": {
+        "good": {
+          "attempted": {
+            "added": 1,
+            "lost": 5
+          },
+          "approved": {
+            "added": 3,
+            "lost": 2
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 1,
+            "lost": 5
+          },
+          "approved": {
+            "added": 0,
+            "lost": 2
+          },
+          "useful": {
+            "added": 4,
+            "lost": 2
+          }
+        }
+      },
+      "BD": {
+        "good": {
+          "attempted": {
+            "added": 1,
+            "lost": 1
+          },
+          "approved": {
+            "added": 2,
+            "lost": 0
+          }
+        },
+        "bad": {
+          "attempted": {
+            "added": 0,
+            "lost": 0
+          },
+          "approved": {
+            "added": 0,
+            "lost": 0
+          },
+          "useful": {
+            "added": 2,
+            "lost": 3
+          }
+        }
+      }
+    },
+    "transitions": {
+      "09-bad-A": {
+        "09-bad-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "09-bad-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "06-good-A": {
+        "06-good-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "06-good-C": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        }
+      },
+      "11-bad-B": {
+        "11-bad-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        },
+        "11-bad-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "11-bad-A": {
+        "11-bad-A": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        },
+        "11-bad-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "07-bad-A": {
+        "07-bad-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "07-bad-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "02-good-A": {
+        "02-good-A": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        },
+        "02-good-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "05-good-A": {
+        "05-good-A": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        },
+        "05-good-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "05-good-B": {
+        "05-good-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        },
+        "05-good-D": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        }
+      },
+      "04-bad-A": {
+        "04-bad-A": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        },
+        "04-bad-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "04-bad-B": {
+        "04-bad-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        },
+        "04-bad-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "03-good-A": {
+        "03-good-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "03-good-C": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        }
+      },
+      "08-bad-B": {
+        "08-bad-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        },
+        "08-bad-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "08-bad-A": {
+        "08-bad-A": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        },
+        "08-bad-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "10-bad-B": {
+        "10-bad-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        },
+        "10-bad-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "10-bad-A": {
+        "10-bad-A": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        },
+        "10-bad-C": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        }
+      },
+      "09-good-B": {
+        "09-good-B": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "09-good-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "09-good-A": {
+        "09-good-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "09-good-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "06-bad-A": {
+        "06-bad-A": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        },
+        "06-bad-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "06-bad-B": {
+        "06-bad-B": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        },
+        "06-bad-D": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "11-good-A": {
+        "11-good-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "11-good-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "12-bad-A": {
+        "12-bad-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "12-bad-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "07-good-A": {
+        "07-good-A": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        },
+        "07-good-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "05-bad-A": {
+        "05-bad-A": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        },
+        "05-bad-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "04-good-A": {
+        "04-good-A": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        },
+        "04-good-C": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        }
+      },
+      "03-bad-A": {
+        "03-bad-A": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        },
+        "03-bad-C": {
+          "verdict": "reject",
+          "attempted": false,
+          "useful": true
+        }
+      },
+      "08-good-A": {
+        "08-good-A": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "08-good-C": {
+          "verdict": "unresolved",
+          "attempted": false,
+          "useful": false
+        }
+      },
+      "08-good-B": {
+        "08-good-B": {
+          "verdict": "unresolved",
+          "attempted": true,
+          "useful": false
+        },
+        "08-good-D": {
+          "verdict": "approve",
+          "attempted": true,
+          "useful": false
+        }
+      }
+    },
+    "headings": [
+      "06-good-A",
+      "09-good-A",
+      "08-good-A",
+      "08-good-B"
+    ]
+  }
+}

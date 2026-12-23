@@ -305,6 +305,8 @@ Keep traces private. They include the request and can contain file contents. On 
 
 The extra setting excludes ordinary text answers, edits, document inputs through `files=`, shared-pool runs, the project tokenizer and alternate single-file prompts. Caller confirmation is incompatible with these medium workers. Use `medium` to keep only grouped reviews at medium, or `auto` to disable both. The original first-review experiment used fixed drafts, allowed the same 4,096 tokens at both effort levels and executed no tools. It found no net gain in correct approvals on requests with attachments. It does not establish that this setting improves delivery.
 
+A [follow-up comparison](https://github.com/ContextLab/myrmia/blob/task-object-verification/plans/allocation/body-review/results.md) tested a JSON file description and revised instructions at the usual limits. At medium effort the reviewer approved two more correct drafts and supplied one fewer usable correction. Only the reviews were live. The experimental instructions remain outside the product.
+
 ### Loopback GGUF controls
 
 For a loopback Qwen4 GGUF server, set `reasoning` on `Client.add_worker` or `Client.configure_worker`. This applies to new submissions. Keep the setting fixed through review. A change can invalidate an active request. Other models keep their existing behavior.
