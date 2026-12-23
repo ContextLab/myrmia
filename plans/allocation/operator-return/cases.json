@@ -1,0 +1,29 @@
+[
+  {
+    "id": "museum_caption",
+    "prompt": "Write caption.txt. I need this exact line for the museum's audio guide export, including the punctuation: The harbor at dawn, 1912 (artist unknown).",
+    "files": {},
+    "answer": "The sole output file is caption.txt in the root. Its only line must read exactly “The harbor at dawn, 1912 (artist unknown).” without the quotation marks. An optional trailing newline is fine."
+  },
+  {
+    "id": "choir_rehearsal",
+    "prompt": "Write rehearsal.txt. Give the choir a one-sentence reminder of the current day, start time and room for the spring concert dress rehearsal. Check the original schedule against the director's update in spring-schedule.txt and directors-note.txt.",
+    "files": {
+      "spring-schedule.txt": "Willow Street Community Choir\nSpring concert week\n\nThursday, May 14 — Dress rehearsal, 6:30 p.m., Assembly Hall\nFriday, May 15 — Concert, 7:30 p.m., Assembly Hall\nSaturday, May 16 — Volunteer thank-you breakfast, 9 a.m., Garden Room\n",
+      "directors-note.txt": "Tuesday, May 12\n\nThe school needs Assembly Hall on Thursday evening. We've booked the Garden Room for our dress rehearsal instead, and we'll start at 6 p.m. so we can finish before the evening class. We're still rehearsing on Thursday. Friday's performance goes ahead as printed.\n"
+    },
+    "answer": "The sole output file is rehearsal.txt in the root. One concise sentence should give Thursday, 6 p.m. and the Garden Room for the dress rehearsal. May 14 is optional. Equivalent time formats such as 6:00 PM or 18:00 are fine. Do not give the old 6:30 start, Assembly Hall or Friday's concert details as rehearsal information."
+  },
+  {
+    "id": "orchard_collection",
+    "prompt": "Save pickup.txt with a short note for the driver collecting the Reed Street Orchard donation. Include the collection reference, how many crates to load, what fruit is in them and which entrance to use. Check for corrections later in the season's collection log in orchard-log.txt.",
+    "files": {
+      "orchard-log.txt": {
+        "prefix": "Valley Food Share — autumn collection log\nEntries appear in the order received. Drivers use the collection reference on the loading slip.\n\nBooking RS-482 | Reed Street Orchard | 18 crates of pears | Collect at the west gate by the farm shop.\nBooking HF-207 | Hill Farm | 11 crates of plums | Collect beside the weighing shed.\n",
+        "entry": "Intake slip {i} | Market stall returns | Empty produce boxes counted and stacked for reuse.\n",
+        "suffix": "Booking RB-482 | Reed Brook Orchard | 24 crates of apples | Collect at the north gate.\nCorrection to RS-482 | The grower has held back four crates for the farm shop. The final load is 14 crates. Use the east gate beside the water tower because the west track is closed.\nDispatch note for RB-482 | The driver confirmed all 24 crates are ready at the north gate.\n"
+      }
+    },
+    "answer": "The sole output file is pickup.txt in the root. The short driver note must identify RS-482, 14 crates of pears and the east gate. The water tower landmark and orchard name are helpful but optional. Accept fourteen in words and equivalent wording for the entrance. The original 18 crates and west gate are obsolete. RB-482, 24 crates of apples and the north gate belong to another orchard."
+  }
+]

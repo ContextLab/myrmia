@@ -31,6 +31,7 @@ include plans/published-benchmarks.md
 include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
 
 recursive-include plans/allocation *.md *.json *.html
+include plans/allocation/operator-return/packet.txt
 include plans/allocation/route-agreement/cases.sha256
 include plans/allocation/permission/cases.sha256
 include plans/allocation/reopened/cases.sha256
