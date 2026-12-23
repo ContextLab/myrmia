@@ -562,6 +562,7 @@ class Client:
         plan: bool = True,
         preserve_recheck: bool = False,
         protect_tree_recheck: bool = False,
+        paragraph_labels: bool = False,
         shared_pool: bool = False,
         project_tokenizer: str | None = None,
         router: Router | None = None,
@@ -581,6 +582,9 @@ class Client:
         With protect_tree_recheck=True, a local document tree can limit optional
         planning to leave room for the same pair. Readers can use the spare calls.
         The time available for that pair is not guaranteed.
+        Experimental paragraph_labels=True offers source line to paragraph ID
+        matches on eligible sole-model local Qwen4 document answers and reviews.
+        Labels use spare context only. See the prompt guide for limitations.
         With no document files and at least 12 calls, HTML planning can delegate
         up to three JavaScript functions. Supply page_data as a mapping of global
         variable names to JSON values for HTML without files. All values are
@@ -606,6 +610,7 @@ class Client:
             plan=plan,
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
+            paragraph_labels=paragraph_labels,
             shared_pool=shared_pool,
             project_tokenizer=project_tokenizer,
             router=router,

@@ -1056,6 +1056,24 @@ class OpenAICompatWorker(Worker):
                     )
                 else:
                     extra["child_role"] = dict(version=1, included=False, reason="unsupported")
+            if labels := request.meta.get("paragraph_labels"):
+                from .. import passage_links
+
+                if (
+                    self.endpoint == ollama_review.ENDPOINT
+                    and self.model == ollama_review.MODEL
+                    and not (
+                        self.provider or self.api_key or budget or meter or pool or image or medium
+                    )
+                    and window
+                    and project_window
+                    and outgoing.get("reasoning_effort") == "none"
+                ):
+                    outgoing, extra["paragraph_labels"] = passage_links.fit(
+                        outgoing, labels, min(window, project_window)
+                    )
+                else:
+                    extra["paragraph_labels"] = dict(included=False, reason="unsupported")
             cid = uuid.uuid4().hex
             queued = time.monotonic()
             stopped = request.meta.get("stopped", lambda: False)

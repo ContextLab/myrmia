@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from benchmarks.field_return.report import rows
-from benchmarks.long_papers import passage_links as links
+from myrmia import passage_links as links
 from myrmia import documents
 from tests.test_live_planning import live, simulate, study
 
@@ -82,17 +82,19 @@ class Links(TestCase):
         }
         payload = {"messages": [m], "max_tokens": 512, "tools": [{"name": "lookup"}]}
         original = json.dumps(payload)
-        out = links.add(payload, t, extra)
+        out = links.fit(payload, (documents.evidence(t), extra), t["context_window"])[0]
         self.assertEqual(json.dumps(payload), original)
         self.assertEqual(out["tools"], payload["tools"])
         self.assertEqual(out["max_tokens"], 512)
         self.assertIn(extra, out["messages"][0]["content"])
         limit = links._request_bytes(out["messages"], out) + 512 + 144
-        self.assertIs(links.add(payload, task(t["source_notes"], limit - 1), extra), payload)
-        self.assertEqual(links.add(payload, task(t["source_notes"], limit), extra), out)
-        self.assertEqual(links.add(payload, task(t["source_notes"], limit + 1), extra), out)
+        self.assertIs(links.fit(payload, (documents.evidence(t), extra), limit - 1)[0], payload)
+        self.assertEqual(links.fit(payload, (documents.evidence(t), extra), limit)[0], out)
+        self.assertEqual(links.fit(payload, (documents.evidence(t), extra), limit + 1)[0], out)
         repeated = dict(payload, messages=[m, m])
-        self.assertIs(links.add(repeated, t, extra), repeated)
+        self.assertIs(
+            links.fit(repeated, (documents.evidence(t), extra), t["context_window"])[0], repeated
+        )
         self.assertTrue(
             documents.quote_error(
                 'PASS x.md:1 "[AB9]" "Blue" "15"', "Blue 15", t["source_notes"], minimum=2
@@ -119,7 +121,7 @@ class Links(TestCase):
             post = wire.post
 
             def scripted(url, payload, **kwargs):
-                revised = links.add(payload, t, extra)
+                revised = links.fit(payload, (documents.evidence(t), extra), t["context_window"])[0]
                 if revised is not payload:
                     delivered.append(revised)
                 return post(url, revised, **kwargs)
@@ -145,7 +147,7 @@ class Links(TestCase):
             sends = rows(data["trace"]["events"], "send")
             for send, actual in zip(sends[-2:], delivered, strict=True):
                 request = send["payload"]
-                updated = links.add(request, t, extra)
+                updated = links.fit(request, (documents.evidence(t), extra), t["context_window"])[0]
                 self.assertEqual(updated, actual)
                 self.assertNotEqual(updated, request)
                 text = updated["messages"][0]["content"]

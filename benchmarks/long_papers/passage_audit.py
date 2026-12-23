@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 
 from benchmarks.field_return.report import rows
 from myrmia import documents
+from myrmia import passage_links as links
 
-from . import passage_links as links
 from . import role_inputs as sources
 
 
@@ -98,7 +98,7 @@ def replay(key, case, item):
             continue
         payload = send["payload"]
         before = json.dumps(payload)
-        new = links.add(payload, task, extra)
+        new = links.fit(payload, (documents.evidence(task), extra), task["context_window"])[0]
         assert new != payload and json.dumps(payload) == before
         assert len(new["messages"]) == len(payload["messages"])
         assert dict(new, messages=payload["messages"]) == payload

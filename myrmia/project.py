@@ -98,10 +98,19 @@ def snapshot(root, items):
     return result
 
 
-def read(root, entry):
+def read(root, entry, *, limit=None):
     if entry.get("derived"):
+        if limit is not None:
+            raise ValueError("A bounded original read requires a source file")
         return source_views.read_view(root, entry)
-    data = (root / str(entry["id"])).read_bytes()
+    path = root / str(entry["id"])
+    if limit is None:
+        data = path.read_bytes()
+    else:
+        with path.open("rb", buffering=0) as stream:
+            if not 0 <= os.fstat(stream.fileno()).st_size <= limit:
+                raise ValueError("The archived input exceeds the read limit")
+            data = stream.read(limit)
     if hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise ValueError("The archived input has changed")
     return data

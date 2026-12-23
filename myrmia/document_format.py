@@ -173,6 +173,11 @@ def _results(sends):
         ]
         if not user:
             continue
+        # The optional label list fits independently on each wire request.
+        # Compare the underlying prompts, preserving actual source/tool results.
+        if span := send.get("paragraph_labels", {}).get("span"):
+            start, end = span
+            user[0] = user[0][:start] + user[0][end:]
         if not base:
             base = user[0]
             if span := send.get("document_evidence_span"):

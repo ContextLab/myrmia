@@ -127,6 +127,8 @@ def web_parts(prompt):
 
 
 def complete(client, prompt, *, project=None, input_paths=(), **options):
+    if options.get("paragraph_labels") is False:
+        options.pop("paragraph_labels")
     if options.get("confirm_delivery") is False:
         options.pop("confirm_delivery")
     if options.get("project_tokenizer") is None:
@@ -208,9 +210,12 @@ def _complete(
     queue_only=False,
     preserve_recheck=False,
     protect_tree_recheck=False,
+    paragraph_labels=False,
     shared_pool=False,
     project_tokenizer=None,
 ):
+    if type(paragraph_labels) is not bool:
+        raise ValueError("Use a boolean paragraph_labels setting")
     if type(shared_pool) is not bool:
         raise ValueError("Use a boolean shared_pool setting")
     if type(protect_tree_recheck) is not bool:
@@ -741,6 +746,7 @@ def ask(
     plan: bool = True,
     preserve_recheck: bool = False,
     protect_tree_recheck: bool = False,
+    paragraph_labels: bool = False,
     shared_pool: bool = False,
     project_tokenizer: str | None = None,
     router: Router | None = None,
@@ -767,6 +773,7 @@ def ask(
             plan=plan,
             preserve_recheck=preserve_recheck,
             protect_tree_recheck=protect_tree_recheck,
+            paragraph_labels=paragraph_labels,
             shared_pool=shared_pool,
             project_tokenizer=project_tokenizer,
             router=router,

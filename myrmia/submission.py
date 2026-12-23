@@ -1166,6 +1166,19 @@ class Submission:
         if not document and goal not in task_prompt:
             context += "\nOriginal brief (context only): " + goal
         selected_files = project.selection(self, task=role.get("task"))
+        if (
+            options.get("paragraph_labels") is True
+            and not planning
+            and tid == owner
+            and document
+            and not budget
+            and role["kind"] in ("solve", "integrate", "repair", "verify")
+        ):
+            from . import passage_links
+
+            labels = passage_links.prepare(self, worker, self.store.get_task(tid), selected_files)
+            if labels is not None:
+                req.meta["paragraph_labels"] = labels
         source_allowed = True
         if (
             pool

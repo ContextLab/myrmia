@@ -1,6 +1,6 @@
 # Can the prompt keep both the passage and its paragraph ID?
 
-**Yes, on 184 of 186 missing associations in these saved reviews.** A separate line-to-ID list left the source excerpts intact. Putting labels back inside the original text allowance would have displaced 18 passages. This is an offline measurement. The ordinary client still uses its existing prompts. We have no evidence yet that a model uses the additional IDs correctly.
+**Yes, on 184 of 186 missing associations in these saved reviews.** A separate line-to-ID list left the source excerpts intact. Putting labels back inside the original text allowance would have displaced 18 passages. This is an offline measurement. Default requests still use their existing prompts. See [delivery through the client](#delivery-through-the-client) for the subsequent opt-in experiment. We have no evidence yet that a model uses the additional IDs correctly.
 
 [Protocol](plan.md) · [Per-request measurements](results.json) · [Why this matters in review](../review-inputs/README.md)
 
@@ -33,3 +33,17 @@ The prototype scans already authorized plain text or Markdown only, up to 128 fi
 Both cohorts cleared the 90% coverage threshold without a false association in these papers. The next decision is how to test an opt-in version on actual deliveries, including citation validity, answer quality, time and context pressure. Keep production behavior unchanged until that comparison.
 
 Run the synthetic tests with `python -m unittest tests.test_passage_links`. On the collection machine with both private paper archives, run `python -m benchmarks.long_papers.passage_audit` and compare stdout to `results.json`. This uses earlier captures independent of any subsequent reviewer experiment.
+
+## Delivery through the client
+
+[Plan and review amendment](delivery.md) · [Results by call](delivery.json) · [Client option](../../../docs/prompt.md#keep-paragraph-ids-with-excerpts)
+
+**The new list reached the simulated service on 24 of 143 requests.** These were all 13 root writer sends, one root repair and ten reviewer sends. The other 119 calls covered planning and intermediate work. Two runs ended before the root writer. No Qwen inference ran in this test. Both settings reproduced all 12 original caller errors. Holding the responses fixed makes this a check of delivery and bookkeeping. It cannot tell us whether Qwen uses labels correctly.
+
+We repeated each Myrmia assignment in the [six-paper study](../format-trial/README.md) twice through `Client.ask`, with labels off and on. We used the same goals, attachments, worker identity, context size, planning settings and limits. A simulated service returned the original replies and usage in order. We compared the requests it received with the saved submission events and the original provider payloads. Only the generated run ID in child filenames needed normalization. All 143 controls matched. Removing exactly the reported label spans restored all 143 original payloads in the opt-in arm. The recorded task per call, final status, draft contents and empty delivery also matched. The replay uses the original training questions, selected for earlier studies. It adds no benchmark observations.
+
+The 24 lists consumed 6,294 additional UTF-8 bytes. Of 212 line-to-ID entries counting repeated sends, 27 already appeared together in another excerpt for the same locator. A total of 28 IDs including those 27 already appeared in brackets somewhere in the original messages. That leaves **185 newly explicit associations** counting repeats. The earlier 184/186 figure measures missing labels per fragment across two collections of selected drafts. The two counts have different denominators. Neither measures citation accuracy.
+
+On the collection machine open `.benchmarks/paragraph-runtime/walkthrough.html#5-A/13`. Follow the original writer, local JSON rejection, repair and reviewer with **Next**. Beneath each affected call, expand **Separate offline test** to inspect the list and the exact request received by the simulated service. The original prompts, responses and effects stay separate. The private HTML includes the complete papers. The separate scripted test uses a synthetic file and a scripted approval to exercise a successful delivery and reopen the saved state.
+
+Run `python -m unittest tests.test_passage_links tests.test_paragraph_delivery` without any model. With the private format-trial archives, run `python -m benchmarks.long_papers.passage_replay` and compare stdout to `delivery.json`. This also builds the private walkthrough. Run `python -m tests.passage_replay_browser` with Playwright and Chromium. Keep the previous stopped reviewer series closed. A new live comparison requires fresh prompts and an isolated service.

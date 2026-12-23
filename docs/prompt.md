@@ -229,6 +229,16 @@ The default keeps the existing planning policy. In a local experiment, set `pres
 
 Look for `draft_choice` if a request reached that decision. Compare `proposed_skip` with `skip`. The screen allows for repeated sources, prompt formatting and generation. Myrmia checks the rendered input again before sending it. An unknown repair duration means two calls might fit the count and still exceed the available time. No repair is forced and a missing verdict still stops publication. The workflow screen uses English cues and may miss requirements. Leave this experimental setting off for normal work. The development trial did not meet the threshold for advancing it.
 
+### Keep paragraph IDs with excerpts
+
+If an attachment labels its paragraphs, a short excerpt taken from the middle of a paragraph may lose its ID. Try `paragraph_labels=True` in `ask` or `Client.ask` to supply a separate list such as `paper.txt:185 → [E78]`. This says the original line starts with that label. The line number and the paragraph number can differ.
+
+Use `files`, `sole_model=True`, the default automatic format and a local unpriced `qwen4:35b-a3b-dflash2-nvfp4` worker at `http://127.0.0.1:11434/v1` with automatic reasoning. The experiment applies to the final text writer, its repairs and its reviewer on the hierarchical document route. It is off by default. Projects, the shared pool, paid or credentialed workers, paged documents, structured record excerpts and exact-command requests bypass the experiment.
+
+Myrmia considers selected original `.txt` and `.md` attachments with simple filenames. It skips collections with more than 128 files and scans up to 1 MiB per eligible attempt. It looks for unique bracketed labels of 2–24 characters that begin with a letter and contain a digit. It skips ambiguous matches, including a line number shared by excerpts from different lines. Missing labels do not establish that a paragraph is absent.
+
+On each eligible send, the list gets at most 512 extra bytes. Myrmia keeps the original excerpts and reply allowance. Check `paragraph_labels` on the submission's `send` event for inclusion, UTF-8 bytes and the character interval in the first user message, or a reason for omission. Ineligible routes can omit the field. Only the original excerpts count for quote checks. Offline replays verify message contents. The effect on answer quality is unknown.
+
 ### Leave room for a repair when reading large attachments
 
 With `protect_tree_recheck=True`, a local text request can limit optional planning calls. For example, if six sections, three merges, a writer and a checker require eleven of sixteen calls, the planner gets up to three. It can read attachments and share notes before its final turn. Myrmia declines tool requests on the last planning turn and optional splits that would use the remaining two calls. The original attachments and question still go through the normal document process. The setting is off by default and is separate from `preserve_recheck`.
