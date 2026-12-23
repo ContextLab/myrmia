@@ -14,14 +14,22 @@ class Guided(unittest.TestCase):
 
     def test_rebuild(self):
         self.assertEqual(guided.PAGE.read_bytes(), guided.render().encode())
-        self.assertEqual(sum(len(r["steps"]) for r in self.reader.values()), 24)
+        self.assertEqual(len(self.reader), 45)
+        self.assertEqual(sum(len(r["steps"]) for r in self.reader.values()), 139)
 
     def test_faithful(self):
-        for key, (module, _, _) in guided.CASES.items():
-            row = module.record()["records"][key]
+        writers = guided.handoff_report.record()
+        self.assertEqual(len(writers["records"]), 40)
+        for key, guide in self.reader.items():
+            if key.startswith("writer-"):
+                original = key.removeprefix("writer-")
+                row = writers["records"][original]
+                self.assertEqual(guide["assessment"], writers["scores"][original])
+            else:
+                row = guided.CASES[key][0].record()["records"][key]
             trace = row["trace"]
-            guide = self.reader[key]
             self.assertEqual(guide["prompt"], trace["request"]["goal"])
+            self.assertEqual(guide["questions"], trace["pending"])
             self.assertEqual(guide["files"], row["files"])
             self.assertEqual(
                 guide["intake"] + [e for s in guide["steps"] for e in s["events"]], trace["events"]
@@ -43,6 +51,8 @@ class Guided(unittest.TestCase):
                         "artifact_published",
                         "blocked",
                         "task_created",
+                        "release",
+                        "attempt_failed",
                     }
                 ],
                 [
@@ -55,9 +65,45 @@ class Guided(unittest.TestCase):
                         "artifact_published",
                         "blocked",
                         "task_created",
+                        "release",
+                        "attempt_failed",
                     }
                 ],
             )
+
+    def test_writer_records(self):
+        data = guided.handoff_report.record()
+        for key, row in data["records"].items():
+            guide = self.reader["writer-" + key]
+            for step in guide["steps"]:
+                refs = data["timeline"][key][step["send"]["call"]]["drafts"]
+                self.assertEqual(
+                    step.get("drafts", {}),
+                    {f.split("/", 2)[2]: row["drafts"][f] for f in refs},
+                )
+        self.assertEqual(self.reader["writer-r5A"]["files"].keys(), {"pilot.txt"})
+        self.assertFalse(self.reader["writer-r5A"]["assessment"]["passed"])
+        self.assertIn("—", self.reader["writer-r8A"]["attachments"]["photographers.txt"])
+        for key in ("r10A", "r10B", "r11B"):
+            self.assertEqual(self.reader["writer-" + key]["steps"][-1]["publication"], "root")
+        self.assertEqual(self.reader["e3A"]["steps"][-1]["publication"], "staff")
+        data["records"]["r10A"]["files"]["response.txt"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "delivered text"):
+            guided.example("r10A", data, writer=True)
+
+    def test_reject_wrong_turn(self):
+        data = guided.handoff_report.record()
+        trace = data["records"]["h6B"]["trace"]
+        trace["segments"][0]["kind"] = "resume"
+        with self.assertRaisesRegex(ValueError, "unattended"):
+            guided.example("h6B", data, writer=True)
+        trace["segments"][0]["kind"] = "initial"
+        trace["pending"].clear()
+        with self.assertRaisesRegex(ValueError, "pending question"):
+            guided.example("h6B", data, writer=True)
+        guided.one(trace["events"], "question")["call"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "question attribution"):
+            guided.example("h6B", data, writer=True)
 
     def test_reject_bad_evidence(self):
         for kind, field in (

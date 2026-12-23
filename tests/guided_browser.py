@@ -1,4 +1,4 @@
-"""Offline Chromium check of the five-example introduction at two widths."""
+"""Offline Chromium check of every guided recording at two widths."""
 
 import json
 from contextlib import closing
@@ -40,6 +40,27 @@ def check(browser, width):
     loc("nav button").first.click()
     arrive("**#r2A/2")
     count = downloads = 0
+    page.goto(url + "#writer-r1A/5")
+    arrive("**#writer-r1A/5")
+    assert "Reviser" in loc(".model").last.inner_text()
+    assert "four times" in loc(".feedback").text_content()
+    assert "with review feedback" in loc(".transcript").text_content()
+    assert "four times" not in loc(".draft").text_content()
+    assert loc(".draft").text_content().count("blue") == 4
+    assert loc(".answer").text_content().count("blue") == 2
+    if width < 720:
+        for i, label in enumerate(["Prompt, files and tools", "Model response", "What changed"]):
+            loc(".jump button").nth(i).click()
+            assert loc("h2:focus").inner_text() == label
+            assert 0 <= loc("h2:focus").bounding_box()["y"] < 790
+    page.goto(url + "#writer-h6A/2")
+    arrive("**#writer-h6A/2")
+    assert "Malformed decision" in loc(".right").inner_text()
+    assert "No question was saved" in loc(".right").inner_text()
+    loc("nav .primary").click()
+    arrive("**#writer-h6A/3")
+    loc("button", has_text="Same request").click()
+    arrive("**#writer-h6B/0")
     for key, row in build().items():
         if loc("#example").input_value() == key:
             loc("#step").select_option("0")
@@ -64,6 +85,16 @@ def check(browser, width):
             assert loc(".message").all_text_contents() == [
                 m["content"] or "" for m in p["messages"]
             ]
+            assert loc(".draft").all_text_contents() == list(s.get("drafts", {}).values())
+            assert len(loc(".transcript .source").all_text_contents()) == len(p["messages"])
+            if key == "writer-r11A" and n == 5:
+                assert loc(".shared-note").text_content() == "finding"
+            if key in {"writer-r10B", "writer-r11B"} and s["send"]["role"]["kind"] == "solve":
+                assert "Original instructions used" in loc(".cols").first.inner_text()
+            assert not loc("article").get_by_text("Independent assessment after the run").count()
+            assert loc(".question").all_text_contents() == (
+                [s["question"]["question"]] if s.get("question") else []
+            )
             assert loc(".answer").all_text_contents() == (
                 [s["reply"]["content"]] if s["reply"]["content"] else []
             )
@@ -71,6 +102,8 @@ def check(browser, width):
                 t["function"]["arguments"] for t in s["reply"]["tools"] or []
             ]
             inputs = loc(".cols > section").first.inner_text()
+            if key == "theater" and n in (2, 3):
+                assert "request permission" in inputs and "request a revised brief" in inputs
             if key == "theater" and n == 3:
                 assert inputs.count("earlier write request") == 2
                 assert loc(".prior-write").all_text_contents() == list(row["files"].values())
@@ -101,7 +134,9 @@ def check(browser, width):
                 if e["kind"] == "workspace":
                     result = e["data"]["result"]
                     assert (
-                        result.get("error") or result.get("text") or "shared this note"
+                        result.get("error")
+                        or result.get("text")
+                        or ("found 0" if "notes" in result else "shared this note")
                     ) in changes
                 if e["kind"] == "tool_result":
                     assert e["data"]["write"]["path"] in changes
@@ -114,8 +149,11 @@ def check(browser, width):
                     assert "staged" in changes
                 if e["type"] == "artifact_published":
                     assert "published" in changes
+                    assert ("staff child only" in changes) == (key == "e3A")
                 if e["type"] == "blocked":
                     assert "blocked" in changes
+                if e["type"] == "release" and key.startswith("writer-"):
+                    assert "released the reserved review" in changes
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert loc("nav .primary").bounding_box()["y"] < 810
             count += 1
@@ -123,6 +161,13 @@ def check(browser, width):
         arrive(f"**#{key}/{len(row['steps']) + 1}")
         assert loc(".file").all_text_contents() == list(row["files"].values())
         assert loc("a[download]").count() == len(row["files"])
+        assert loc(".question").all_text_contents() == [q["question"] for q in row["questions"]]
+        if row["assessment"]:
+            assert "study criteria" not in loc("article").inner_text()
+            loc("article summary").first.click()
+            expected = "Met" if row["assessment"]["passed"] else "Missed"
+            assert expected + " the study criteria" in loc("article").inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         for name, body in row["files"].items():
             with page.expect_download() as pending:
                 loc(f'a[download="{name}"]').click()

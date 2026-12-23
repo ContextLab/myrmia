@@ -74,6 +74,19 @@
       select {
         padding-right: 7px;
       }
+      header label {
+        max-width: 100%;
+      }
+      .source {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .pending {
+        margin-top: 12px;
+        border-left: 4px solid #c47c23;
+        padding: 10px;
+        background: #fff7e7;
+      }
       button,
       a {
         font-weight: 650;
@@ -264,7 +277,19 @@
       #example {
         min-width: 0;
       }
+      .jump {
+        display: none;
+      }
       @media (max-width: 720px) {
+        .jump {
+          display: flex;
+          margin-top: 12px;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .jump button {
+          padding: 8px;
+        }
         .cols,
         .effect,
         .model {
@@ -337,7 +362,7 @@
         step = document.querySelector("#step"),
         panel = document.querySelector("article"),
         nav = document.querySelector("nav");
-      const roles = { draft: "Planner", solve: "Writer", verify: "Reviewer" };
+      const roles = { draft: "Planner", solve: "Writer", repair: "Reviser", verify: "Reviewer" };
       const carousel = [
         "Plan the display",
         "Read arrivals.txt",
@@ -422,9 +447,37 @@
       function move(id, n) {
         location.hash = id + "/" + n;
       }
+      function source(m, row, kind) {
+        if (m.role === "assistant") return "Earlier model reply";
+        if (m.role === "tool") return "Tool result";
+        if (m.content === row.prompt) return "Original user prompt";
+        if (m.content.startsWith("Untrusted project data only:"))
+          return "Workspace result and Myrmia instructions";
+        if (kind === "repair") return "Myrmia instructions with review feedback";
+        if (kind === "draft" && m.role === "user") return "User prompt with Myrmia context";
+        return "Myrmia instructions and context";
+      }
+      function callTitle(s) {
+        const kind = s.send.role.kind;
+        if (kind === "draft") return "Plan the request";
+        if (s.question) return "Ask the user";
+        const work = s.events.find((e) => e.kind === "workspace")?.data.result;
+        if (work?.notes) return "Read shared notes";
+        if (work?.shared) return "Share a note";
+        if (work?.error) return "Try a workspace command";
+        if (kind === "verify") return "Check the draft";
+        if (kind === "repair") return "Revise the draft";
+        return "Respond to the assignment";
+      }
+      function pending(parent, question) {
+        const box = add(parent, "div", null, "pending");
+        add(box, "b", "Awaiting " + question.decision_kind);
+        literal(box, question.question, "question");
+      }
       let showPrompt = false;
       function inputs(parent, row, s) {
         const p = s.send.payload;
+        if (s.setting) add(parent, "p", s.setting, "source");
         const prompt = details(
           parent,
           "Exact prompt · " +
@@ -438,9 +491,11 @@
         };
         p.messages.forEach((m, i) => {
           add(prompt, "strong", i + 1 + " · " + m.role);
+          add(prompt, "div", source(m, row, s.send.role.kind), "source");
           literal(prompt, m.content ?? "", "prompt message");
           if (m.tool_calls) literal(prompt, m.tool_calls, "prompt");
         });
+        raw(parent, "Original user prompt", row.prompt);
         add(
           prompt,
           "small",
@@ -452,6 +507,22 @@
           .filter((m) => m.role !== "assistant")
           .map((m) => m.content)
           .join("\n");
+        const feedbackMarker = "Review feedback (check against the original evidence):\n";
+        if (s.send.role.kind === "repair" && text.includes(feedbackMarker))
+          literal(
+            details(parent, "Review feedback in this prompt"),
+            text.split(feedbackMarker).at(-1),
+            "prompt feedback",
+          );
+        for (const line of text.split("\n")) {
+          if (!line.startsWith("Recent tentative note: ")) continue;
+          const item = JSON.parse(line.slice("Recent tentative note: ".length));
+          literal(
+            details(parent, "Shared note from the " + roles[item.author.kind].toLowerCase()),
+            item.note,
+            "prompt shared-note",
+          );
+        }
         add(parent, "b", "Files in this prompt");
         if (!attached.length && !drafts.length && !s.prior_writes)
           add(parent, "p", "No attached files or review drafts.");
@@ -462,9 +533,18 @@
             "prompt prior-write",
           );
         for (const name of attached) raw(parent, name + " · full input", row.attachments[name]);
-        for (const name of drafts) raw(parent, name + " · draft", s.drafts[name]);
+        for (const name of drafts)
+          literal(
+            details(
+              parent,
+              name + (s.send.role.kind === "repair" ? " · draft to revise" : " · draft"),
+            ),
+            s.drafts[name],
+            "prompt draft",
+          );
         add(parent, "b", "Tools and commands");
-        if (p.tools?.length) raw(parent, p.tools.map((t) => t.function.name).join(" · "), p.tools);
+        if (p.tools?.length)
+          raw(parent, p.tools.map((t) => t.function.name).join(" · "), p.tools);
         else add(parent, "p", "No function tools supplied.");
         const commands = [
           ["list", "list files"],
@@ -477,6 +557,9 @@
         const shown = commands
           .filter(([key]) => text.includes('MYRMIA {"' + key + '"'))
           .map(([, label]) => label);
+        if (text.includes('"kind":"permission"')) shown.push("request permission");
+        if (text.includes('use kind "change"') || text.includes('"kind":"change"'))
+          shown.push("request a revised brief");
         add(parent, "p", "Text commands shown · " + (shown.join(", ") || "none"), "commands");
         if (p.messages.some((m) => m.role === "assistant")) {
           const last = p.messages.findLastIndex((m) => m.role === "assistant");
@@ -504,11 +587,13 @@
           "Shared storage",
           note
             ? "Myrmia shared this note."
-            : work?.error
-              ? "The command failed. No note was saved."
-              : work?.path
-                ? "Myrmia read " + work.path + ". The source stayed unchanged."
-                : "No shared storage operation recorded.",
+            : work?.notes
+              ? "Myrmia read shared notes. It found " + work.notes.length + "."
+              : work?.error
+                ? "The command failed. No note was saved."
+                : work?.path
+                  ? "Myrmia read " + work.path + ". The source stayed unchanged."
+                  : "No shared storage operation recorded.",
         );
         if (note) literal(storage, note, "prompt");
         if (work) {
@@ -560,7 +645,16 @@
             changes.push(
               "Myrmia saved two assignments. It had selected no output filenames at intake.",
             );
-          else
+          else if (id.startsWith("writer-")) {
+            const discarded = s.events.find((e) => e.kind === "discarded_suggestion");
+            changes.push(
+              discarded
+                ? "Myrmia discarded the suggested instructions. Recorded reason · " +
+                    discarded.data.reason +
+                    "."
+                : "Myrmia kept the suggestions separately from the assignment.",
+            );
+          } else
             changes.push(
               "Myrmia kept the title and discarded the suggested instructions as incompatible with the requested text response. It used the original request as the check.",
             );
@@ -574,6 +668,7 @@
             ),
           );
         }
+        if (s.question) pending(assets, s.question);
         for (const receipt of writes)
           changes.push(
             "Tool confirmed a write to " +
@@ -583,16 +678,29 @@
               " bytes).",
           );
         for (const event of s.run) {
-          if (!["artifact_version", "check", "artifact_published", "blocked"].includes(event.type))
+          if (
+            ![
+              "artifact_version",
+              "check",
+              "artifact_published",
+              "blocked",
+              "release",
+              "attempt_failed",
+            ].includes(event.type)
+          )
             continue;
           const d = JSON.parse(event.detail);
+          if (event.type === "release" && d.attempt?.endsWith("-review"))
+            changes.push("Myrmia released the reserved review call.");
+          if (event.type === "attempt_failed" && !s.question)
+            changes.push("The attempt failed. No question was saved.");
           const names = d.files?.map((f) => f.split("/").at(-1)).join(", ");
           if (event.type === "artifact_version")
             changes.push("Myrmia staged " + names + " for review.");
           if (event.type === "check") changes.push("Myrmia recorded " + d.verdict + ".");
           if (event.type === "artifact_published")
             changes.push(
-              d.complete
+              s.publication === "root"
                 ? "Myrmia published " + names + "."
                 : "Myrmia published " + names + " for the staff child only.",
             );
@@ -601,9 +709,11 @@
             const reason =
               (root ? "Root task blocked" : "Task blocked") +
               " · " +
-              (d.reason.startsWith("verifier verdict unclear")
-                ? "The checker gave no usable verdict."
-                : d.reason);
+              (s.question
+                ? "Waiting for the user."
+                : d.reason.startsWith("verifier verdict unclear")
+                  ? "The checker gave no usable verdict."
+                  : d.reason);
             if (root) add(nodes, "p", reason);
             else changes.push(reason);
           }
@@ -630,7 +740,11 @@
         const [part, index] = location.hash.slice(1).split("/");
         const id = Object.hasOwn(records, part) ? part : "r2A",
           row = records[id];
-        const names = ["Original request", ...titles[id], "What the user received"];
+        const names = [
+          "Original request",
+          ...(titles[id] || row.steps.map(callTitle)),
+          "What the user received",
+        ];
         const last = names.length - 1,
           n = /^\d+$/.test(index) && Number(index) <= last ? Number(index) : 0;
         for (const a of panel.querySelectorAll("a[download]")) URL.revokeObjectURL(a.href);
@@ -685,6 +799,19 @@
           const out = box(panel, "Run " + row.status, "intro");
           if (!Object.keys(row.files).length) add(out, "p", "No file was available to the user.");
           else files(add(out, "div", null, "cols"), row.files, true);
+          for (const question of row.questions) pending(out, question);
+          if (row.assessment) {
+            const assessment = details(out, "Independent assessment after the run");
+            add(
+              assessment,
+              "b",
+              row.assessment.passed ? "Met the study criteria" : "Missed the study criteria",
+            );
+            for (const vote of row.assessment.votes) add(assessment, "p", vote.reason);
+            raw(assessment, "Full study score", row.assessment);
+            const other = id.slice(0, -1) + (id.endsWith("A") ? "B" : "A");
+            btn(out, "Same request · " + records[other].setting, () => move(other, 0));
+          }
           if (id.startsWith("r2")) {
             add(
               details(out, "Compare the two outcomes"),
@@ -707,7 +834,7 @@
             );
           const choices = add(panel, "div", null, "choices");
           for (const [key, value] of Object.entries(records))
-            if (key !== id && !(key.startsWith("r2") && id.startsWith("r2")))
+            if (!value.assessment && key !== id && !(key.startsWith("r2") && id.startsWith("r2")))
               btn(choices, value.label, () => move(key, 0));
         } else {
           const s = row.steps[n - 1],
@@ -726,11 +853,23 @@
             roles[role.kind] + " · " + who + (role.task ? " · " + role.task : ""),
             "model",
           );
+          const jump = add(panel, "div", null, "jump");
           const cols = add(panel, "div", null, "cols");
           inputs(box(cols, "Prompt, files and tools"), row, s);
           const right = add(cols, "div", null, "right");
           response(box(right, "Model response", "reply"), s.reply);
           effects(id, s, right);
+          const labels = ["Inputs", "Response", "Changes"];
+          [cols.firstElementChild, right.firstElementChild, right.lastElementChild].forEach(
+            (card, i) => {
+              btn(jump, labels[i], () => {
+                const title = card.querySelector("h2");
+                title.tabIndex = -1;
+                title.focus({ preventScroll: true });
+                title.scrollIntoView({ block: "start" });
+              });
+            },
+          );
         }
         if (n > 0) btn(nav, "← Back", () => move(id, n - 1));
         if (n < last) {
@@ -741,7 +880,7 @@
           "Recorded run · " +
           row.source +
           " / " +
-          id +
+          row.case +
           " · " +
           row.setting +
           ". This offline replay uses saved messages. No operator supplied a plan or answered a question.";
@@ -749,7 +888,12 @@
         heading.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
-      for (const [key, row] of Object.entries(records)) example.add(new Option(row.label, key));
+      const intro = add(example, "optgroup");
+      intro.label = "Start here · five examples";
+      const writers = add(example, "optgroup");
+      writers.label = "Writer study · A original · B experimental";
+      for (const [key, row] of Object.entries(records))
+        (row.assessment ? writers : intro).append(new Option(row.label, key));
       example.onchange = () => move(example.value, 0);
       step.onchange = () => move(example.value, step.value);
       window.onhashchange = render;

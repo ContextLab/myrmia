@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Follow the weaving revision](docs/_static/walkthrough.html#writer-r1A/0) in the guided reader. It now covers 45 submissions and 139 actual calls including all 40 writer study runs. [Reading guide](plans/allocation/guided/README.md). Presentation only. The original recordings, scores and runtime are unchanged.
+
 [Writer instructions](plans/allocation/writer-handoff/results.md) delivered 3/16 correct files versus 7/16 for the original. Four earlier successes stopped before review. [Compare the baggage replies](plans/allocation/writer-handoff/walkthrough.html#r2B/2). Required pauses scored 3/4 versus 2/4, with the one difference arising during planning. Keep the experiment disabled. Next address commands mixed with finished text. Stage 1C remains open.
 
 [Follow a request](docs/_static/walkthrough.html) gives readers one starting point for five archived submissions and 24 Qwen calls. [Reproduction and scope](plans/allocation/guided/README.md). This changes presentation only.

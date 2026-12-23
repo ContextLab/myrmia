@@ -1,5 +1,7 @@
 # A simpler way to follow a submission
 
+Start with [the baggage display](../../../docs/_static/walkthrough.html). The reader covers five introductory examples and all 40 [writer study submissions](../writer-handoff/results.md), totaling 139 recorded calls. The original request is step one. **Next** advances to the named role. On a phone, use **Response** and **Changes** to skip over a long prompt. On any screen, open **Exact prompt** once to keep the transcript visible. Each message keeps its recorded role alongside a source label.
+
 ## What readers asked for
 
 Open on the user's actual words. At each step identify the model and node, prompt, accessible files and tools, exact response, changes to shared storage, other nodes and artifacts, other records, and a clickable next step. Keep commentary separate. No assistant edits to the run.
@@ -29,6 +31,14 @@ Show intake filenames before planning. On each planner page distinguish the sugg
 | Garden tour | 7 | [e3A](../route-agreement/walkthrough.html#e3A/0) |
 | Postcard | 5 | [r7B](../line-review/walkthrough.html#r7B/0) |
 
+### Exploring the writer study
+
+* [r1A · Weaving pattern](../../../docs/_static/walkthrough.html#writer-r1A/0) shows the writer reading an empty scratchpad. On step six, open **Review feedback in this prompt** and **loom.txt · draft to revise** to compare the earlier file with the revision.
+* [h2A · Lanterns](../../../docs/_static/walkthrough.html#writer-h2A/0) shows a question saved for the user. [h6A · Museum](../../../docs/_static/walkthrough.html#writer-h6A/0) shows a question that never reached the user. On the last step, **Same request** opens the other setting.
+* [r5A · Hiking study](../../../docs/_static/walkthrough.html#writer-r5A/0) shows why publication alone cannot establish correctness. On the last step, open **Independent assessment after the run** to see how the readers scored it.
+
+The [extension plan](extension.md) describes the checks. IDs starting with `writer-` select the writer study. A uses original instructions. B requests the experiment. On two B submissions Myrmia followed a different route and kept the original instructions. Each writer call identifies what it received.
+
 Run these commands from the source tree. The last command requires Playwright and Chromium.
 
 ```sh
@@ -37,4 +47,4 @@ python -m unittest tests.test_guided
 python -m tests.guided_browser
 ```
 
-The generator pins the three archive digests. It checks file contents, task and attempt identifiers, matching tool receipts, and the order of replies and changes for these serial calls. The short titles and explanations are annotations. Each call exposes the raw submission events starting at its send and the run events recorded after its reply up to the next send or the end. This grouping alone cannot establish causation. Notes and project reads lack a call ID and are matched by role, command and interval. These checks depend on the saved records. They do not measure network traffic, reveal private reasoning or generalize to concurrent dispatch. The reader uses the published examples only. Use the board for your own runs.
+The generator pins the four archive digests. It checks file contents, task and attempt identifiers, matching tool receipts, and the order of replies and changes for these serial calls. The short titles and explanations are annotations. Each call exposes the raw submission events starting at its send and the run events recorded after its reply up to the next send or the end. This grouping alone cannot establish causation. Notes and project reads lack a call ID and are matched by role, command and interval. These checks depend on the saved records. They do not measure network traffic, reveal private reasoning or generalize to concurrent dispatch. The reader uses the published examples only. Use the board for your own runs.

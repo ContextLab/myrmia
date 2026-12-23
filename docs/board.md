@@ -118,7 +118,7 @@ A request such as “Save a file as report.md” can use a direct text reply sav
 
 ## Walk through a submission
 
-Try the <a href="_static/walkthrough.html">offline walkthrough</a> first. Click **Next** to see the planner, writer and reviewer in order. Open **Exact prompt** to keep every message visible as you advance. A message marked `user` can include instructions from Myrmia. The first step shows the original user prompt separately. Select **Garden tour** to see two children or **Postcard** to see a scratchpad update.
+Try the <a href="_static/walkthrough.html">offline walkthrough</a> first. Click **Next** to see the planner, writer and reviewer in order. Open **Exact prompt** to keep every message visible as you advance. A message marked `user` can include instructions from Myrmia. The first step shows the original user prompt separately. Select **Garden tour** to see two children or **Postcard** to see a scratchpad update. In the same menu, choose <a href="_static/walkthrough.html#writer-r1A/0">r1A · Weaving pattern</a> to see the first draft, reviewer feedback, revision and final file. In <a href="_static/walkthrough.html#writer-h6A/0">h6A · Museum</a> the writer returns an incomplete command. Compare h6B to see what an actual saved question looks like.
 
 Open **Runs → Inspect submissions and drafts**. Choose a submission and select **Walk through this submission** under **Request and model calls**. That panel opens automatically when you enter the inspector. For a plan you are editing in **New run**, expand **Inspect local draft calls** instead. The walkthrough uses the private snapshot already open on your computer. Walking through it makes no model calls. Keep private prompts, source material and downloads local.
 

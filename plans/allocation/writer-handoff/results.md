@@ -2,7 +2,9 @@
 
 **Keep the original writer.** It delivered 7 of 16 files correctly. The experimental instructions delivered 3. Myrmia recorded unnecessary pending questions on five actionable requests under B and one under A. The trial never exercised the revised error message on a live call.
 
-[Open the offline walkthrough](walkthrough.html#r2B/0) in a browser. Choose **r2B** and click **Next** to follow the baggage display from the original request. The writer [put the correct line inside a permission question](walkthrough.html#r2B/2). Myrmia stopped. **Compare** opens the other submission. Its [writer returned the line](walkthrough.html#r2A/2), and Myrmia checked and delivered it. Use **Exact prompt** to see all messages and **What changed** to inspect receipts.
+[Follow one call at a time in the simpler reader](../../../docs/_static/walkthrough.html#writer-r2B/0). All 40 submissions are in the **Example** menu. Try [a revision](../../../docs/_static/walkthrough.html#writer-r1A/0), [a missing pickup time](../../../docs/_static/walkthrough.html#writer-h2A/0) or [a malformed question](../../../docs/_static/walkthrough.html#writer-h6A/0). Download the HTML and open it locally if viewing on GitHub.
+
+[Open the detailed comparison](walkthrough.html#r2B/0) in a browser. Choose **r2B** and click **Next** to follow the baggage display from the original request. The writer [put the correct line inside a permission question](walkthrough.html#r2B/2). Myrmia stopped. **Compare** opens the other submission. Its [writer returned the line](walkthrough.html#r2A/2), and Myrmia checked and delivered it. Use **Exact prompt** to see all messages and **What changed** to inspect receipts.
 
 | Outcome | A · Original | B · Conditional handoff |
 | --- | ---: | ---: |
