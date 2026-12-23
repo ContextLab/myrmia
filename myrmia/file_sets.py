@@ -97,6 +97,10 @@ def verify_assignment(item, task, meta=None):
     """Match both the stored route and outgoing write authority to the caller."""
     from .allocation import grouped
 
+    if item and item.request["options"].get("route_agreement"):
+        from .route_agreement import verify
+
+        verify(item, task, meta)
     if not item or not item.request["options"].get("confirm_delivery"):
         return None
     records = item.events("requested_files")

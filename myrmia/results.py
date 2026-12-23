@@ -203,4 +203,16 @@ def read(store, key):
                 ),
                 Path(store.state_dir, "runs", rid),
             )
+            if (
+                db.execute(
+                    "SELECT 1 FROM submission_events WHERE submission=? AND kind='route_bound'",
+                    (row["id"],),
+                ).fetchone()
+                or sum(e["kind"] == "requirements" for e in events) > 1
+            ):
+                from . import route_agreement, submission
+
+                session = submission.load(store, row["id"])
+                if session.request["options"].get("route_agreement"):
+                    route_agreement.check_publication(session, store.get_task(root["id"]), history)
         return describe(row, run, root, events, history)

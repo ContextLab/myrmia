@@ -17,6 +17,7 @@ from . import (
     delivery_choice,
     project as sources,
     resources,
+    route_agreement,
     board,
     openjev,
     planning,
@@ -161,6 +162,7 @@ def complete(client, prompt, *, project=None, input_paths=(), **options):
         **({"communication_version": communication.VERSION} if options.get("shared_pool") else {}),
         **({"project_guide": 1} if guide else {}),
         **child_assignment.intake(options, project, input_paths),
+        **route_agreement.intake(options, project, input_paths),
         has_project=project is not None,
         **board._context({}, options.get("documents")),
     ) as session:
@@ -450,6 +452,7 @@ def _complete(
         discovery=need_read,
     ):
         plan = False
+    agreement = None
     adaptive = bool(
         page
         and plan
@@ -540,6 +543,13 @@ def _complete(
                 body = proposed
             elif session.planning_margin:
                 session.document_roles, session.document_dependencies = original_roles
+        agreement = route_agreement.consider(session, selected, draft, readers)
+        if agreement:
+            destinations = agreement["filenames"]
+            write = allocation.grouped(destinations)
+            name = None if write else destinations[0]
+            allocation.protect_plan(session, readers=readers, write=write)
+            hints = False
         if hints and draft.get("instructions") and (not parts or body.get("subtasks")):
             # The text route cannot adopt a new artifact request from a planner.
             suggestions = dict(instructions=draft["instructions"], check=draft.get("check", ""))
@@ -609,6 +619,10 @@ def _complete(
             raise ValueError("The request is no longer awaiting assignment.")
         if confirmed:
             delivery_choice.check_worker(current, board.selected_worker(client._controller, body))
+        if agreement:
+            route_agreement.bind(
+                current, agreement, board.selected_worker(client._controller, body)
+            )
         if resolution:
             if "name" in resolution:
                 name = destination.bind(current, resolution)

@@ -312,6 +312,10 @@ class Submission:
             run_events,
             Path(self.store.state_dir, "runs", rid) if rid else None,
         )
+        if root and self.request["options"].get("route_agreement"):
+            from .route_agreement import check_publication
+
+            check_publication(self, root, history)
         contract = (event for event in events if event["submission"] == self.id)
         trace = dict(
             prior=[item.id for item in lineage[1:]],
@@ -607,6 +611,8 @@ class Submission:
                 req.meta["sole_model"] = expected["model"]
         role = dict(role, model=worker["model"], provider=worker["provider"] or "local")
         req.meta["submission_role"] = role["kind"]
+        if planning and self.request["options"].get("route_agreement") == 1:
+            req.meta["route_agreement"] = 1
         req.meta["reasoning"] = worker.get("reasoning", "auto")
         from . import ollama_review, single_review
 
@@ -756,11 +762,16 @@ class Submission:
 
         req.meta["cancelled"] = cancelled
 
+        check_route = self.request["options"].get("route_agreement") and self.events("route_bound")
+
         def authorized():
+            from .child_role import eligible
+
             actual = self.store.get_worker(role["worker"])
             return bool(
                 actual
                 and actual["enabled"]
+                and (not check_route or eligible(actual))
                 and (not ollama_review.enabled(worker) or ollama_review.eligible(actual))
                 and actual.get("reasoning", "auto") == worker.get("reasoning", "auto")
                 and all(
@@ -830,6 +841,13 @@ class Submission:
             self, req, role, worker, planning, queued=True
         )
         req.meta["allowance"] = lambda: allocation.cutoff(self, req, role, worker, planning)
+        if self.request["options"].get("route_agreement") and not planning and tid == owner:
+            from .child_role import eligible
+            from .route_agreement import verify
+
+            if check_route and not eligible(worker):
+                raise ValueError("The selected delivery worker changed")
+            verify(self, self.store.get_task(owner), None if role["kind"] == "verify" else req.meta)
         if self.request["options"].get("confirm_delivery") and (planning or tid == owner):
             from .delivery_choice import context as delivery_context
 

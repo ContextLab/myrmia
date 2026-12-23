@@ -58,6 +58,45 @@ def inline_thinking(text):
     return isinstance(text, str) and bool(re.search(r"</?think>", text, re.I))
 
 
+def _complete_plan(data):
+    """Check the original response envelope. The route checks the draft JSON separately."""
+    from ..shared_pool import command_summary
+
+    choices = data["choices"]
+    if not isinstance(choices, list) or len(choices) != 1:
+        return False
+    choice = choices[0]
+    msg = choice["message"]
+    if choice.get("finish_reason") != "stop" or msg.get("role") != "assistant":
+        return False
+    conflicts = ("error", "refusal", "function_call", "tool_call", "tool_call_id", "delta")
+    finishes = (
+        "finish_reason",
+        "native_finish",
+        "native_finish_reason",
+        "done_reason",
+        "stop_reason",
+    )
+    for part in (data, choice, msg):
+        if (
+            part.get("role", "assistant") != "assistant"
+            or part.get("truncated", False) is not False
+            or part.get("done", True) is not True
+            or part.get("tool_calls") not in (None, [])
+            or any(part.get(key) is not None for key in conflicts)
+            or any(part.get(key) not in (None, "stop") for key in finishes)
+        ):
+            return False
+    content = msg.get("content")
+    return bool(
+        isinstance(content, str)
+        and content.strip()
+        and not ollama_review.MARKER.search(content)
+        and not re.search(r"\b(?:MYRMIA|LOOKUP)\s*\{|</?(?:tool_call|function_call)\b", content)
+        and not command_summary(content)
+    )
+
+
 def _generation(payload, key, target, room, level, role):
     """The server counts reasoning, text and delimiters in a single ceiling."""
     chosen = ("medium" if role == "verify" else "none") if level == "auto" else level
@@ -1363,6 +1402,11 @@ class OpenAICompatWorker(Worker):
                         medium or inline or msg.get("reasoning_content") or msg.get("reasoning")
                     ),
                     **({"review_policy": review_policy} if medium else {}),
+                    **(
+                        {"complete_plan": _complete_plan(data)}
+                        if role == "draft" and request.meta.get("route_agreement") == 1
+                        else {}
+                    ),
                     content=_visible(msg.get("content")),
                     tools=_visible(msg.get("tool_calls")),
                     **(

@@ -42,8 +42,8 @@ def register():
     )
 
 
-def resources():
-    info = gate.resources(BASE)
+def resources(base=BASE):
+    info = gate.resources(base)
     prefix = trial.digest(trial.ENDPOINT.encode()) + "."
     info["unresolved"] = info["unresolved"] or any(
         p.stat().st_size
@@ -53,8 +53,8 @@ def resources():
     return info
 
 
-def health(folder, phase, *, before):
-    info = resources()
+def health(folder, phase, *, before, base=BASE):
+    info = resources(base)
     trial.save(folder / (phase + ".json"), info)
     gate.validate(info, before=before)
     if phase != "initial":
@@ -63,13 +63,19 @@ def health(folder, phase, *, before):
 
 
 def verify_case(case, data):
+    opts = data["trace"]["request"]["options"]
+    assert opts.get("child_assignment") == 1 and not data["trace"]["files"]
+    return verify_receipts(case, data)
+
+
+def verify_receipts(case, data):
     trace, worker = data["trace"], data["worker"]
     req = trace["request"]
-    assert req["goal"] == case["prompt"] and req["origin"] == "ask" and not trace["files"]
+    assert req["goal"] == case["prompt"] and req["origin"] == "ask"
     opts = req["options"]
     assert all(opts[k] == v for k, v in OPTIONS.items())
     assert opts["queue_only"] and opts["format"] == "auto" and opts["worker"] == worker
-    assert opts.get("child_assignment") == 1 and not any(
+    assert not any(
         opts.get(k)
         for k in ("check", "has_project", "allow_cloud", "confirm_delivery", "shared_pool")
     )
@@ -101,7 +107,31 @@ def verify_case(case, data):
     return count
 
 
-def observe(folder, case):
+def capture(client, folder, phase, case):
+    trace, usage, files = trial.snapshot(client, folder, phase, {})
+    originals, candidates = {}, {}
+    for name, text in case.get("files", {}).items():
+        raw = client.original(trace["id"], name)
+        assert raw == text.encode()
+        originals[name] = trial.digest(raw)
+    report = trace["result_manifest"] or {}
+    if pub := report.get("publication"):
+        # Single replies can have no manifest. Check the version actually
+        # reviewed, separately from the bytes the caller can download.
+        run = client.run(trace["run_id"])
+        [item] = [c for c in report["candidates"] if c["version"] == pub["version"]]
+        assert item["task"] == pub["task"] == trace["run"]["root_task_id"]
+        assert item["files"] == [f"versions/{pub['version']}/{k}" for k in files]
+        for name, ref in zip(files, item["files"], strict=True):
+            raw = run.file(ref).read_bytes()
+            assert raw == files[name]
+            candidates[name] = trial.digest(raw)
+    evidence = dict(original_digests=originals, candidate_digests=candidates)
+    trial.save(folder / f"{phase}-evidence.json", evidence)
+    return trace, usage, files, evidence
+
+
+def observe(folder, case, *, experiment=child_assignment, version=1, verify=verify_case):
     folder = folder.resolve()
     state = folder / "state"
     assert not state.exists()
@@ -110,8 +140,10 @@ def observe(folder, case):
         started = time.monotonic()
         phase = "submit"
         try:
-            with patch.object(child_assignment, "VERSION", 1):
-                run = client.submit_prompt(case["prompt"], worker=worker, **OPTIONS)
+            with patch.object(experiment, "VERSION", version):
+                run = client.submit_prompt(
+                    case["prompt"], files=case.get("files"), worker=worker, **OPTIONS
+                )
             phase = "wait"
             run.wait(timeout=max(0, 660 - (time.monotonic() - started)), only=True)
             first = dict(status=run.status, id=run.id)
@@ -130,7 +162,7 @@ def observe(folder, case):
                 raise
         first["seconds"] = time.monotonic() - started
         trial.save(folder / "first.json", first)
-        trace, usage, files = trial.snapshot(client, folder, "initial", {})
+        trace, usage, files, evidence = capture(client, folder, "initial", case)
         data = dict(
             worker=worker,
             first=first,
@@ -138,49 +170,62 @@ def observe(folder, case):
             usage=usage,
             files={k: v.decode() for k, v in files.items()},
             digests=read(folder / "initial-files.json"),
+            **evidence,
         )
-        verify_case(case, data)
+        verify(case, data)
     with Client(state) as reopened:
-        recovered = trial.snapshot(reopened, folder, "reopened", {})
-        assert recovered == (trace, usage, files)
+        recovered = capture(reopened, folder, "reopened", case)
+        assert recovered == (trace, usage, files, evidence)
+    for path in folder.glob("initial-*.json"):
+        other = folder / path.name.replace("initial-", "reopened-", 1)
+        assert path.read_bytes() == other.read_bytes()
     trial.save(folder / "verified.json", data)
     return data
 
 
-def run():
+def batch(base, out, registration, scheduled, execute):
     if not __debug__:
         raise RuntimeError("Enable assertions.")
     assert Path.home().resolve() == Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
     os.umask(0o077)
-    freeze = register()
-    BASE.mkdir(parents=True, exist_ok=True)
-    if OUT.exists():
+    if out.exists():
         raise FileExistsError("An attempt already exists")
-    status = resources()
+    freeze = registration()
+    cases = scheduled()
+    assert list(cases) == freeze["order"]
+    base.mkdir(parents=True, exist_ok=True)
+    status = resources(base)
     gate.validate(status, before=True)
-    OUT.mkdir()
-    trial.save(OUT / "freeze.json", freeze)
-    status = health(OUT, "initial", before=True)
+    out.mkdir()
+    trial.save(out / "freeze.json", freeze)
+    status = health(out, "initial", before=True, base=base)
     if not status["active"]:
-        with admit("preload", base=BASE, out=OUT):
-            name_trial.preload(OUT, time.monotonic() + 30)
-    for case in questions():
-        assert register() == freeze
-        folder = OUT / case["id"]
+        with admit("preload", base=base, out=out):
+            name_trial.preload(out, time.monotonic() + 30)
+    receipts = {}
+    for key, case in cases.items():
+        assert registration() == freeze == read(out / "freeze.json")
+        folder = out / key
         folder.mkdir()
-        health(folder, "before", before=True)
+        health(folder, "before", before=True, base=base)
         try:
-            data = observe(folder, case)
+            data = execute(folder, case, key)
         finally:
-            health(folder, "after", before=False)
-        print(case["id"], data["first"], len(data["usage"]["calls"]), flush=True)
-    assert register() == freeze
-    trial.save(
-        OUT / "complete.json",
-        {
-            c["id"]: trial.digest((OUT / c["id"] / "verified.json").read_bytes())
-            for c in questions()
-        },
+            health(folder, "after", before=False, base=base)
+        receipts[key] = trial.digest((folder / "verified.json").read_bytes())
+        print(key, data["first"]["status"], len(data["usage"]["calls"]), flush=True)
+    assert registration() == freeze == read(out / "freeze.json")
+    assert receipts == {k: trial.digest((out / k / "verified.json").read_bytes()) for k in cases}
+    trial.save(out / "complete.json", receipts)
+
+
+def run():
+    batch(
+        BASE,
+        OUT,
+        register,
+        lambda: {q["id"]: q for q in questions()},
+        lambda folder, case, key: observe(folder, case),
     )
 
 

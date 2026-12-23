@@ -700,7 +700,15 @@ def select_group(session, worker, *, documents=False):
     )
     recorded = session.events("requested_files")[-1]["data"]
     if (
-        documents
+        (
+            documents
+            and not (
+                options.get("route_agreement") == 1
+                and session.events("route_bound")
+                and not options.get("has_project")
+                and supplied(session)
+            )
+        )
         or options.get("mode") in ("page", "exact")
         or options.get("project_tokenizer")
         or options.get("accounting")
@@ -1558,6 +1566,12 @@ def confirm(session, worker, plan):
     nodes = (plan or {}).get("tasks", [])
     document_roles(session, nodes)
     readers = sum(bool(node.get("document")) for node in nodes)
+    if (
+        nodes
+        and session.request["options"].get("route_agreement")
+        and session.events("route_bound")
+    ):
+        raise ValueError("Document scope changed after planning")
     route = dict(
         session.route,
         parts=len(nodes) - readers,
