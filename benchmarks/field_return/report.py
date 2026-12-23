@@ -69,6 +69,14 @@ def step_records(trace, sources):
                 storage.append(f"Read shared notes · {len(r['notes'])} returned.")
             elif r.get("shared") is True:
                 assert rows(group, "note")
+            elif r.get("pending") is True:
+                storage.append("Note pending. Publication depends on a valid follow-up.")
+            elif r.get("shared") is False:
+                storage.append("Note declined. No publication.")
+            elif "ranges" in r:
+                storage.append(f"Read an outline · {len(r['ranges'])} ranges returned.")
+            elif r.get("unsupported"):
+                storage.append("Unsupported file. No contents returned.")
             elif "files" in r:
                 storage.append(f"Listed {len(r['files'])} files. No contents returned.")
             elif r.get("found") is False:
@@ -76,6 +84,9 @@ def step_records(trace, sources):
             else:
                 assert "error" in r
                 storage.append("Command rejected · " + r["error"] + ". No source returned.")
+        for decision in rows(group, "pool"):
+            if decision["decision"] == "note cancelled":
+                storage.append("Pending note cancelled. No publication.")
         for note in rows(group, "note"):
             storage.append("Shared a note · " + note["note"])
         nodes = []

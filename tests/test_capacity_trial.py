@@ -24,7 +24,7 @@ ANSWER = '{"answer":"15","evidence":["E1"]}'
 
 
 @contextmanager
-def fake(root, *, flag=False, repair=False, broken=False):
+def fake(root, *, flag=False, repair=False, broken=False, note=False):
     home = root / "client-home"
     home.mkdir()
     server = SimpleNamespace(
@@ -47,14 +47,15 @@ def fake(root, *, flag=False, repair=False, broken=False):
     writers = 0
 
     def post(url, payload, **kw):
-        nonlocal writers
+        nonlocal writers, note
         assert url == server.endpoint + "/chat/completions"
         msg = payload["messages"][0]["content"]
         flagged = False
         if "subtasks" in msg:
             text = DRAFT
         elif "Summarize this passage" in msg or "Merge ordered summaries" in msg:
-            text = "Blue 15 units [E1]."
+            text = 'MYRMIA {"note":"Blue 15"}' if note else "Blue 15 units [E1]."
+            note = False
         elif "acceptance checker" in msg.lower():
             text = 'PASS "15" "E1"'
         else:
