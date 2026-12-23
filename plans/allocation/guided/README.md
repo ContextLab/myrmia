@@ -16,3 +16,25 @@ The README offers eleven separate reports. The paired report starts with an expe
 The five planners have no task ID. Label them as planning before node assignment. Use named destinations in navigation and allow readers to move between the two baggage runs. Keep the full message transcript available while moving from step to step. Identify the source report and case for each example.
 
 Show intake filenames before planning. On each planner page distinguish the suggestion from Myrmia's accepted assignment and allocation. Explain the discarded suggestions in the line study, lowercase theater filenames fixed at intake and the rejected single-writer option in the garden tour. Expose intake, discard or retained suggestion, allocation, assignment and task creation events for comparison.
+
+## Read or reproduce the examples
+
+[Open the standalone reader](../../../docs/_static/walkthrough.html). On GitHub use Download raw file and open the saved HTML locally. Select **Exact prompt** once to keep messages open through subsequent calls. The transcript uses the model adapter's role labels. Myrmia can put its own instructions and tool feedback in a user message. The original request is always step one. Use the step menu to return there. The last page offers downloads only for files that were actually recovered.
+
+| Example | Calls | Original study |
+| --- | ---: | --- |
+| Baggage display, original check | 4 | [r2A](../line-review/walkthrough.html#r2A/0) |
+| Baggage display, JSON lines | 4 | [r2B](../line-review/walkthrough.html#r2B/0) |
+| Theater | 4 | [theater](../child-assignment/walkthrough.html#theater/0) |
+| Garden tour | 7 | [e3A](../route-agreement/walkthrough.html#e3A/0) |
+| Postcard | 5 | [r7B](../line-review/walkthrough.html#r7B/0) |
+
+Run these commands from the source tree. The last command requires Playwright and Chromium.
+
+```sh
+python -m benchmarks.guided
+python -m unittest tests.test_guided
+python -m tests.guided_browser
+```
+
+The generator pins the three archive digests. It checks file contents, task and attempt identifiers, matching tool receipts, and the order of replies and changes for these serial calls. The short titles and explanations are annotations. Each call exposes the raw submission events starting at its send and the run events recorded after its reply up to the next send or the end. This grouping alone cannot establish causation. Notes and project reads lack a call ID and are matched by role, command and interval. These checks depend on the saved records. They do not measure network traffic, reveal private reasoning or generalize to concurrent dispatch. The reader uses the published examples only. Use the board for your own runs.

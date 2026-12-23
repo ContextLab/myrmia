@@ -4,6 +4,7 @@ Myrmia helps small models tackle bigger jobs. Give it a goal and a way to check 
 
 - **[Try the board](install.md)** with a customer feedback demo. No account or model required.
 - **[Ask a question](prompt.md)** using a [local or remote model](workers.md).
+- <a href="_static/walkthrough.html"><strong>Follow a real request</strong></a> one model call at a time. See what Qwen received, how it replied and what changed.
 - **[Read a collection](evidence.md)** and trace each assertion to the original passages.
 - **[Explore the gallery](gallery.md)** to compare five apps made with and without a team. Try each version in your browser, then see how it was built.
 

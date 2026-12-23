@@ -54,3 +54,4 @@ include plans/allocation/single-return/packet.txt
 include plans/allocation/ordinary-return/packet.txt plans/stage-1/report-plan.md
 include plans/stage-1/step-view.md plans/stage-1/board-walkthrough.md
 include benchmarks/assignment_view.js benchmarks/reopened_view.js
+include docs/_static/walkthrough.html

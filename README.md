@@ -26,7 +26,12 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 
 [Choose a default model](https://myrmia.readthedocs.io/en/latest/workers.html#how-myrmia-chooses-a-worker), [connect a chat client](https://myrmia.readthedocs.io/en/latest/prompt.html#plug-into-an-existing-chat-client) or [compare five apps built from the same prompts with and without a team](https://myrmia.readthedocs.io/en/latest/gallery.html).
 
+**[Follow a real request one step at a time](docs/_static/walkthrough.html)**. Download the HTML file and open it in a browser. Start with the baggage display and click **Next**. Each step shows the model, node, exact prompt, files, tools, reply and changes. Choose **Garden tour** for two child tasks or **Theater** for two file writes. [How the five recordings were selected and checked](plans/allocation/guided/README.md).
+
 To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download an offline replay and open it in your browser.
+
+<details>
+<summary>Explore the full reports and comparisons</summary>
 
 * [Inspect a failed review](plans/allocation/line-review/walkthrough.html#r2B/0). Choose **r2B** for a baggage display, then **Compare** to see the same correct draft delivered under the original prompt. [Read the results and limitations](plans/allocation/line-review/results.md).
 * [Follow a correction step by step](plans/allocation/reopened/walkthrough.html#r1B/0). Choose **r1B** and use **Next**. Inspect Qwen’s prompt, tools and reply, then see what Myrmia saved, rejected, revised and published. Choose **r2B** for a file read or **r11A** for a shared note. [Compare all 24 submissions](plans/allocation/reopened/results.md).
@@ -39,6 +44,8 @@ To inspect a recorded request, open **Runs → Inspect submissions and drafts �
 * In a separate [controlled test of child reviews](plans/allocation/child-role/walkthrough.html#briefs1bad/0), choose **Fox caption · Child review · incorrect sample** to see how Qwen approved a wrong caption.
 * [Compare the two seed swap plans](plans/allocation/work-order/walkthrough.html#a03/0) in a planning-only experiment. Inspect the full prompts and files, what Qwen wrote and what the parser recognized. [Read the results](plans/allocation/work-order/results.md).
 * [Follow a scheduling question](plans/allocation/planner-action/walkthrough.html#c4/0) through two planner calls and see how the generated check changed the question. [Read the protocol results](plans/allocation/planner-action/results.md).
+
+</details>
 
 ## Try the board
 
