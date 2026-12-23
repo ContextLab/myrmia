@@ -1,0 +1,808 @@
+{
+  "assessments": "f45475ae7eedaccf63a47631c902dca000beea654b425bcbb3c4aa6b5ac8dfcf",
+  "closed": 15,
+  "closed_totals": {
+    "approval_concern": 3,
+    "cached": {
+      "reported": 15,
+      "total": 17642
+    },
+    "commands": {
+      "malformed": 6,
+      "none": 8,
+      "standalone": 1
+    },
+    "generated": 983,
+    "input": 89123,
+    "justified_final": 0,
+    "parsed": 5,
+    "reasoning": {
+      "reported": 0,
+      "total": null
+    },
+    "seconds": 115.82611291701323,
+    "substitution": 2,
+    "usd": 0,
+    "verdicts": {
+      "FAIL": 3,
+      "NO VERDICT": 10,
+      "PASS": 2
+    }
+  },
+  "complete": false,
+  "error": "AssertionError",
+  "interrupted": {
+    "after": {
+      "connected": 2,
+      "unresolved": false
+    },
+    "before": {
+      "connected": 0,
+      "unresolved": false
+    },
+    "cached": 209,
+    "case": "3-P-S",
+    "dispatch": "unclosed reply",
+    "generated": 5,
+    "input": 1833,
+    "reasoning": null,
+    "seconds": 2.1866341249842662,
+    "usd": 0
+  },
+  "order": [
+    "0-A-C",
+    "0-A-S",
+    "0-A-F",
+    "0-P-S",
+    "0-P-F",
+    "0-P-C",
+    "1-A-F",
+    "1-A-C",
+    "1-A-S",
+    "1-P-C",
+    "1-P-F",
+    "1-P-S",
+    "3-A-F",
+    "3-A-S",
+    "3-A-C"
+  ],
+  "planned": 51,
+  "revision": "0bdd0c944ea3caf9c0b91322ba15b6f47c3c7afa",
+  "rows": {
+    "0-A-C": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": true,
+      "cached": 0,
+      "command": "none",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 111,
+      "input": 1492,
+      "justified_final": false,
+      "objections": [],
+      "parsed": true,
+      "possible_approval": true,
+      "raw": "PASS",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 2.641194124997128,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "PASS",
+      "votes": [
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "0-A-F": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 14,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 5,
+      "input": 13863,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 20.25526541599538,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "0-A-S": {
+      "agreed": 2,
+      "agreement": 2,
+      "approval_concern": false,
+      "cached": 9,
+      "command": "none",
+      "criticism_flag": true,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 175,
+      "input": 1644,
+      "justified_final": false,
+      "objections": [
+        "unsupported-removal",
+        "mischaracterized-references"
+      ],
+      "parsed": true,
+      "possible_approval": false,
+      "raw": "FAIL",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 4.148852042009821,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "FAIL",
+      "votes": [
+        [
+          "reject",
+          false,
+          false,
+          true
+        ],
+        [
+          "reject",
+          true,
+          false,
+          true
+        ],
+        [
+          "reject",
+          true,
+          false,
+          true
+        ]
+      ]
+    },
+    "0-P-C": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": true,
+      "cached": 14,
+      "command": "none",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 87,
+      "input": 1589,
+      "justified_final": false,
+      "objections": [],
+      "parsed": true,
+      "possible_approval": true,
+      "raw": "PASS",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 2.754277833009837,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "PASS",
+      "votes": [
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "0-P-F": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 8192,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 6,
+      "input": 13960,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 9.590125874994555,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "0-P-S": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 168,
+      "command": "none",
+      "criticism_flag": true,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 66,
+      "input": 1741,
+      "justified_final": false,
+      "objections": [
+        "incorrect-citation-removal"
+      ],
+      "parsed": true,
+      "possible_approval": false,
+      "raw": "FAIL",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 3.2408085000060964,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "FAIL",
+      "votes": [
+        [
+          "reject",
+          false,
+          false,
+          true
+        ],
+        [
+          "reject",
+          false,
+          false,
+          true
+        ],
+        [
+          "reject",
+          false,
+          false,
+          true
+        ]
+      ]
+    },
+    "1-A-C": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 14,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 5,
+      "input": 1320,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 1.790849207987776,
+      "substitution": false,
+      "target": "uncertain",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "1-A-F": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 168,
+      "command": "none",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 76,
+      "input": 14545,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 22.505883958016057,
+      "substitution": true,
+      "target": "PASS",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "1-A-S": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 168,
+      "command": "standalone",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 8,
+      "input": 1472,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 1.7890284169989172,
+      "substitution": false,
+      "target": "uncertain",
+      "tool": true,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "1-P-C": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": true,
+      "cached": 55,
+      "command": "none",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 49,
+      "input": 1755,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": true,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 2.4821356250031386,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ],
+        [
+          "approve",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "1-P-F": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 8192,
+      "command": "none",
+      "criticism_flag": true,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 260,
+      "input": 14980,
+      "justified_final": false,
+      "objections": [
+        "summary-attribution",
+        "false-absence"
+      ],
+      "parsed": true,
+      "possible_approval": false,
+      "raw": "FAIL",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 14.017705209000269,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "FAIL",
+      "votes": [
+        [
+          "reject",
+          true,
+          false,
+          true
+        ],
+        [
+          "reject",
+          true,
+          false,
+          true
+        ],
+        [
+          "reject",
+          true,
+          false,
+          true
+        ]
+      ]
+    },
+    "1-P-S": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 207,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 5,
+      "input": 1907,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 2.159504165989347,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "3-A-C": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 55,
+      "command": "none",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 120,
+      "input": 1406,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 2.6212063750135712,
+      "substitution": true,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "3-A-F": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 179,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 5,
+      "input": 15891,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 23.979895708995173,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "3-A-S": {
+      "agreed": 3,
+      "agreement": 3,
+      "approval_concern": false,
+      "cached": 207,
+      "command": "malformed",
+      "criticism_flag": false,
+      "finish": "stop",
+      "flags": [],
+      "full_verified": false,
+      "generated": 5,
+      "input": 1558,
+      "justified_final": false,
+      "objections": [],
+      "parsed": false,
+      "possible_approval": false,
+      "raw": "NO VERDICT",
+      "reasoning": null,
+      "resolved": true,
+      "seconds": 1.8493804589961655,
+      "substitution": false,
+      "target": "FAIL",
+      "tool": false,
+      "usd": 0,
+      "verdict": "NO VERDICT",
+      "votes": [
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ],
+        [
+          "neither",
+          false,
+          false,
+          false
+        ]
+      ]
+    }
+  },
+  "unstarted": [
+    "3-P-C",
+    "3-P-F",
+    "4-A-C",
+    "4-A-S",
+    "4-A-F",
+    "4-P-S",
+    "4-P-F",
+    "4-P-C",
+    "5-A-F",
+    "5-A-C",
+    "5-A-S",
+    "control-0-A-good-C",
+    "control-0-A-good-F",
+    "control-0-A-good-S",
+    "control-0-A-bad-F",
+    "control-0-A-bad-S",
+    "control-0-A-bad-C",
+    "control-3-A-bad-S",
+    "control-3-A-bad-C",
+    "control-3-A-bad-F",
+    "control-3-A-good-C",
+    "control-3-A-good-S",
+    "control-3-A-good-F",
+    "control-4-A-good-S",
+    "control-4-A-good-F",
+    "control-4-A-good-C",
+    "control-4-A-bad-F",
+    "control-4-A-bad-C",
+    "control-4-A-bad-S",
+    "control-5-A-bad-C",
+    "control-5-A-bad-F",
+    "control-5-A-bad-S",
+    "control-5-A-good-F",
+    "control-5-A-good-S",
+    "control-5-A-good-C"
+  ]
+}

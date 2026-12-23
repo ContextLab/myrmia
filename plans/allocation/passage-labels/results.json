@@ -1,0 +1,748 @@
+{
+  "development": {
+    "cases": {
+      "0-A": {
+        "capture": "7abb5b3b872c21444cce59123a0b4d357ba8265c243aeae45582f8e928f6c77c",
+        "entries": 6,
+        "inline_drops": 0,
+        "inline_required": 3112,
+        "inline_retained": 3112,
+        "labeled": 15,
+        "map_bytes": 195,
+        "mapping": "59479ce5e9d52af0f504b863c49bde101c024584fcab9de7e396744c45101045",
+        "missing": 7,
+        "nonliteral": 0,
+        "passages": 15,
+        "requests": [
+          {
+            "after": 5980,
+            "before": 5785,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6534,
+            "before": 6339,
+            "output": 512,
+            "role": "reviewer"
+          },
+          {
+            "after": 6993,
+            "before": 6798,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 7,
+        "reviewer_bytes": 390,
+        "reviewer_sends": 2,
+        "source": "3e987d3756a2d8ab8247ea536d05db478ff64d759b40b5a43fddeca67a4ddeff",
+        "writer_bytes": 195,
+        "writer_sends": 1
+      },
+      "0-P": {
+        "capture": "2f071e76623a07934441f84c8c1125b08d15ea19e588c3dc6b672271ee61c52b",
+        "entries": 6,
+        "inline_drops": 0,
+        "inline_required": 3112,
+        "inline_retained": 3112,
+        "labeled": 15,
+        "map_bytes": 195,
+        "mapping": "59479ce5e9d52af0f504b863c49bde101c024584fcab9de7e396744c45101045",
+        "missing": 7,
+        "nonliteral": 0,
+        "passages": 15,
+        "requests": [
+          {
+            "after": 6264,
+            "before": 6069,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6652,
+            "before": 6457,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 7,
+        "reviewer_bytes": 195,
+        "reviewer_sends": 1,
+        "source": "3e987d3756a2d8ab8247ea536d05db478ff64d759b40b5a43fddeca67a4ddeff",
+        "writer_bytes": 195,
+        "writer_sends": 1
+      },
+      "1-A": {
+        "capture": "226443540b9a9eba8e58d883ffb8ef6984df31f6e3b1b46434c98c8db915cddd",
+        "entries": 10,
+        "inline_drops": 1,
+        "inline_required": 3278,
+        "inline_retained": 3001,
+        "labeled": 17,
+        "map_bytes": 296,
+        "mapping": "5ea8361978941d64ca275f6c1c322b4cf387fc387dd07f5256d3debc623bed3c",
+        "missing": 10,
+        "nonliteral": 0,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 5710,
+            "before": 5414,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 5930,
+            "before": 5634,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 10,
+        "reviewer_bytes": 296,
+        "reviewer_sends": 1,
+        "source": "634d5fd51f09887ca68a6790ea4147a7a6077565ff1f7bd790c1038d8f6bd9f7",
+        "writer_bytes": 296,
+        "writer_sends": 1
+      },
+      "1-P": {
+        "capture": "90d60368878e490a175c233d5493d8a83e5856c6742ac2d7e6950f086fa211cd",
+        "entries": 10,
+        "inline_drops": 1,
+        "inline_required": 3278,
+        "inline_retained": 3001,
+        "labeled": 17,
+        "map_bytes": 296,
+        "mapping": "5ea8361978941d64ca275f6c1c322b4cf387fc387dd07f5256d3debc623bed3c",
+        "missing": 10,
+        "nonliteral": 0,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 6004,
+            "before": 5708,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 7083,
+            "before": 6787,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 10,
+        "reviewer_bytes": 296,
+        "reviewer_sends": 1,
+        "source": "634d5fd51f09887ca68a6790ea4147a7a6077565ff1f7bd790c1038d8f6bd9f7",
+        "writer_bytes": 296,
+        "writer_sends": 1
+      },
+      "3-A": {
+        "capture": "a1d2eff23cef806cda57c8652143bd3100e95edafd5ad573b55202adc339c438",
+        "entries": 14,
+        "inline_drops": 2,
+        "inline_required": 3336,
+        "inline_retained": 3092,
+        "labeled": 22,
+        "map_bytes": 390,
+        "mapping": "9e6596753453f249e1c0366e74f2f3763c45aa550602278f3d6624c8d2c5f052",
+        "missing": 14,
+        "nonliteral": 0,
+        "passages": 22,
+        "requests": [
+          {
+            "after": 5998,
+            "before": 5608,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6437,
+            "before": 6047,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 14,
+        "reviewer_bytes": 390,
+        "reviewer_sends": 1,
+        "source": "38a45373e2374a147b116b64547b4a702c04c81e24e72fc70ec118bfb01346df",
+        "writer_bytes": 390,
+        "writer_sends": 1
+      },
+      "3-P": {
+        "capture": "6c2ec8493b5029a73c54f8784fc01efdcd8707a7b5efb488e02fd4d60a77ff9c",
+        "entries": 14,
+        "inline_drops": 2,
+        "inline_required": 3336,
+        "inline_retained": 3092,
+        "labeled": 22,
+        "map_bytes": 390,
+        "mapping": "9e6596753453f249e1c0366e74f2f3763c45aa550602278f3d6624c8d2c5f052",
+        "missing": 14,
+        "nonliteral": 0,
+        "passages": 22,
+        "requests": [
+          {
+            "after": 5826,
+            "before": 5436,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6904,
+            "before": 6514,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 14,
+        "reviewer_bytes": 390,
+        "reviewer_sends": 1,
+        "source": "38a45373e2374a147b116b64547b4a702c04c81e24e72fc70ec118bfb01346df",
+        "writer_bytes": 390,
+        "writer_sends": 1
+      },
+      "4-A": {
+        "capture": "331b95ced23d6f0c2dcb009a1288eed7ef68fb489d1451d4b0b01dd48e63838b",
+        "entries": 6,
+        "inline_drops": 1,
+        "inline_required": 3243,
+        "inline_retained": 3087,
+        "labeled": 17,
+        "map_bytes": 189,
+        "mapping": "48ab80a888aa74e60a046f80a4d619b23fe2d6627f4bd25c2e55e59ba041afce",
+        "missing": 6,
+        "nonliteral": 0,
+        "passages": 17,
+        "requests": [
+          {
+            "after": 6417,
+            "before": 6228,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 7664,
+            "before": 7475,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 6,
+        "reviewer_bytes": 189,
+        "reviewer_sends": 1,
+        "source": "386bcc17bc94a0ab101adf2462aeabd9e7ddc357b855312a12ecdce586cfe7e4",
+        "writer_bytes": 189,
+        "writer_sends": 1
+      },
+      "4-P": {
+        "capture": "876688c1d9767af18e089579d553f04905310759e3b212fe3105a4baab5d78a9",
+        "entries": 6,
+        "inline_drops": 1,
+        "inline_required": 3243,
+        "inline_retained": 3087,
+        "labeled": 17,
+        "map_bytes": 189,
+        "mapping": "48ab80a888aa74e60a046f80a4d619b23fe2d6627f4bd25c2e55e59ba041afce",
+        "missing": 6,
+        "nonliteral": 0,
+        "passages": 17,
+        "requests": [
+          {
+            "after": 6511,
+            "before": 6322,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6746,
+            "before": 6557,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 8025,
+            "before": 7836,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 9350,
+            "before": 9161,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 7348,
+            "before": 7159,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 6,
+        "reviewer_bytes": 189,
+        "reviewer_sends": 1,
+        "source": "386bcc17bc94a0ab101adf2462aeabd9e7ddc357b855312a12ecdce586cfe7e4",
+        "writer_bytes": 756,
+        "writer_sends": 4
+      },
+      "5-A": {
+        "capture": "edeabbec7d55a5050e631a50d78b97f98904bfc2760bd5a762a5b3d6b86d376f",
+        "entries": 11,
+        "inline_drops": 1,
+        "inline_required": 3281,
+        "inline_retained": 3105,
+        "labeled": 17,
+        "map_bytes": 313,
+        "mapping": "84f062f8939382ecc7b3b01055ee82e8bbf947575219d92931ecb40c4197ce8c",
+        "missing": 12,
+        "nonliteral": 0,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 6893,
+            "before": 6580,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6270,
+            "before": 5957,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 12,
+        "reviewer_bytes": 313,
+        "reviewer_sends": 1,
+        "source": "f10a2695998404710b960db2b18d9ee495c4b0038031d2926cd13a937b77f3fa",
+        "writer_bytes": 313,
+        "writer_sends": 1
+      }
+    },
+    "distinct_contexts": 5,
+    "distinct_files": 5,
+    "distinct_lines": 83,
+    "distinct_missing": 49,
+    "distinct_missing_lines": 47,
+    "distinct_passages": 90,
+    "distinct_restored": 49,
+    "distinct_restored_lines": 47,
+    "totals": {
+      "entries": 83,
+      "inline_drops": 9,
+      "inline_required": 29219,
+      "inline_retained": 27689,
+      "labeled": 159,
+      "map_bytes": 2453,
+      "missing": 86,
+      "nonliteral": 0,
+      "passages": 162,
+      "restored": 86,
+      "reviewer_bytes": 2648,
+      "reviewer_sends": 10,
+      "writer_bytes": 3020,
+      "writer_sends": 12
+    }
+  },
+  "retrospective": {
+    "cases": {
+      "0-A": {
+        "capture": "d578e725fb3f2267abfc6948312dfa16f5154ce32a8b371ac057f3fb4aa2efa7",
+        "entries": 8,
+        "inline_drops": 1,
+        "inline_required": 3288,
+        "inline_retained": 3197,
+        "labeled": 17,
+        "map_bytes": 242,
+        "mapping": "3de4c88ffdac37aeff6551177d579cef91485724a854dfd57e4bb5892189858d",
+        "missing": 10,
+        "nonliteral": 2,
+        "passages": 19,
+        "requests": [
+          {
+            "after": 6653,
+            "before": 6411,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6774,
+            "before": 6532,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 8723,
+            "before": 8481,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 10,
+        "reviewer_bytes": 242,
+        "reviewer_sends": 1,
+        "source": "e4e728e4d82f1330336820329c39c76307b1d1657f2c61d9e65af44744cfe969",
+        "writer_bytes": 484,
+        "writer_sends": 2
+      },
+      "1-A": {
+        "capture": "f9bb9a6a553351cf8316cd3bac3e4bacd8c1335eda5e62fe7355b9e275867291",
+        "entries": 8,
+        "inline_drops": 1,
+        "inline_required": 3265,
+        "inline_retained": 3163,
+        "labeled": 20,
+        "map_bytes": 244,
+        "mapping": "31c8f531c9537f31d991ad0764c55448dbf0cfc9e3966be3e138599c441308d3",
+        "missing": 8,
+        "nonliteral": 0,
+        "passages": 21,
+        "requests": [
+          {
+            "after": 5574,
+            "before": 5330,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6476,
+            "before": 6232,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 244,
+        "reviewer_sends": 1,
+        "source": "f729002d9e1ceead39e3e42804842cf106bc80ac5130a8f0b1afe871fbc49a19",
+        "writer_bytes": 244,
+        "writer_sends": 1
+      },
+      "1-B": {
+        "capture": "8c5a2c9546d4624dac251a1a1ca0be7c0e47a534e103afa6d8c5badcb5cc29f4",
+        "entries": 8,
+        "inline_drops": 1,
+        "inline_required": 3265,
+        "inline_retained": 3163,
+        "labeled": 20,
+        "map_bytes": 244,
+        "mapping": "31c8f531c9537f31d991ad0764c55448dbf0cfc9e3966be3e138599c441308d3",
+        "missing": 8,
+        "nonliteral": 0,
+        "passages": 21,
+        "requests": [
+          {
+            "after": 5500,
+            "before": 5256,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6263,
+            "before": 6019,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 244,
+        "reviewer_sends": 1,
+        "source": "f729002d9e1ceead39e3e42804842cf106bc80ac5130a8f0b1afe871fbc49a19",
+        "writer_bytes": 244,
+        "writer_sends": 1
+      },
+      "2-A": {
+        "capture": "8fe2c10e31a3a7330d01ac24e2c0e36825121fb11c9edcb84e6cf20d59542cd4",
+        "entries": 10,
+        "inline_drops": 1,
+        "inline_required": 3324,
+        "inline_retained": 3178,
+        "labeled": 18,
+        "map_bytes": 285,
+        "mapping": "811bf4877454d8df70fd1ecdb00d75edb89ccc39cea8ce6954a25e0e3c3a36a9",
+        "missing": 13,
+        "nonliteral": 0,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 5528,
+            "before": 5243,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6286,
+            "before": 6001,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 13,
+        "reviewer_bytes": 285,
+        "reviewer_sends": 1,
+        "source": "6edce60e1322cd448cebb5260e9f8356db5543244ca32c87eb7038387b17b3aa",
+        "writer_bytes": 285,
+        "writer_sends": 1
+      },
+      "2-B": {
+        "capture": "5db431768781f9fcbff5bd8b6b3a56513b66a992c3b712e0f3ad40155d392cf4",
+        "entries": 10,
+        "inline_drops": 1,
+        "inline_required": 3324,
+        "inline_retained": 3178,
+        "labeled": 18,
+        "map_bytes": 285,
+        "mapping": "811bf4877454d8df70fd1ecdb00d75edb89ccc39cea8ce6954a25e0e3c3a36a9",
+        "missing": 13,
+        "nonliteral": 0,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 5472,
+            "before": 5187,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6788,
+            "before": 6503,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 13,
+        "reviewer_bytes": 285,
+        "reviewer_sends": 1,
+        "source": "6edce60e1322cd448cebb5260e9f8356db5543244ca32c87eb7038387b17b3aa",
+        "writer_bytes": 285,
+        "writer_sends": 1
+      },
+      "3-A": {
+        "capture": "c15750851cd14ea2a92a2a6dc8769de3afc80fec5d44fbd238910176bf0d7b56",
+        "entries": 6,
+        "inline_drops": 0,
+        "inline_required": 3196,
+        "inline_retained": 3196,
+        "labeled": 19,
+        "map_bytes": 194,
+        "mapping": "c9c2899798d5e223df254b1b915c8422f7ab1186a024afc216bb33b089dca91c",
+        "missing": 7,
+        "nonliteral": 0,
+        "passages": 21,
+        "requests": [
+          {
+            "after": 5947,
+            "before": 5753,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6305,
+            "before": 6111,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 7,
+        "reviewer_bytes": 194,
+        "reviewer_sends": 1,
+        "source": "f6d32111dc07d21463d7c2b82dc8e8dd889b5d4321f35befd8ebf4a002ce8439",
+        "writer_bytes": 194,
+        "writer_sends": 1
+      },
+      "3-B": {
+        "capture": "befcf82fc01916377a386ed930eab06667204c1405298ca5f5e55ea88130d825",
+        "entries": 6,
+        "inline_drops": 0,
+        "inline_required": 3196,
+        "inline_retained": 3196,
+        "labeled": 19,
+        "map_bytes": 194,
+        "mapping": "c9c2899798d5e223df254b1b915c8422f7ab1186a024afc216bb33b089dca91c",
+        "missing": 7,
+        "nonliteral": 0,
+        "passages": 21,
+        "requests": [
+          {
+            "after": 6069,
+            "before": 5875,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6374,
+            "before": 6180,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 7,
+        "reviewer_bytes": 194,
+        "reviewer_sends": 1,
+        "source": "f6d32111dc07d21463d7c2b82dc8e8dd889b5d4321f35befd8ebf4a002ce8439",
+        "writer_bytes": 194,
+        "writer_sends": 1
+      },
+      "4-A": {
+        "capture": "220ad46739ca31b8ea9f21d5c0cc50e6269ef2765dbeedc07b9e81420c69df05",
+        "entries": 7,
+        "inline_drops": 1,
+        "inline_required": 3282,
+        "inline_retained": 3103,
+        "labeled": 16,
+        "map_bytes": 222,
+        "mapping": "e589fa0dafe6f501e1a25e9b7db30ab79c4b0c0a79771f1e422131b16d6f7c40",
+        "missing": 9,
+        "nonliteral": 2,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 5575,
+            "before": 5353,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 5973,
+            "before": 5751,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 222,
+        "reviewer_sends": 1,
+        "source": "ef7c305ee39601670bd5e688491cbe32ba4e81070b8cfb822ebc961bb0906cd7",
+        "writer_bytes": 222,
+        "writer_sends": 1
+      },
+      "4-B": {
+        "capture": "9492982e357e5bd6449524f6e85ed7a3614fec85efd1694d758e7c71da1367e2",
+        "entries": 7,
+        "inline_drops": 1,
+        "inline_required": 3282,
+        "inline_retained": 3103,
+        "labeled": 16,
+        "map_bytes": 222,
+        "mapping": "e589fa0dafe6f501e1a25e9b7db30ab79c4b0c0a79771f1e422131b16d6f7c40",
+        "missing": 9,
+        "nonliteral": 2,
+        "passages": 18,
+        "requests": [
+          {
+            "after": 5702,
+            "before": 5480,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6428,
+            "before": 6206,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 222,
+        "reviewer_sends": 1,
+        "source": "ef7c305ee39601670bd5e688491cbe32ba4e81070b8cfb822ebc961bb0906cd7",
+        "writer_bytes": 222,
+        "writer_sends": 1
+      },
+      "5-A": {
+        "capture": "33f170f96c4263d474b9ecda221ff02491b77c4697ca68263377e319fdcf13f8",
+        "entries": 8,
+        "inline_drops": 1,
+        "inline_required": 3274,
+        "inline_retained": 3150,
+        "labeled": 13,
+        "map_bytes": 235,
+        "mapping": "d89229399f5a87feb9e3b3a8d81f68105069ff0ac1672e6a5b7263d2aab55338",
+        "missing": 8,
+        "nonliteral": 0,
+        "passages": 13,
+        "requests": [
+          {
+            "after": 6080,
+            "before": 5845,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 6005,
+            "before": 5770,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 235,
+        "reviewer_sends": 1,
+        "source": "2a1ccfb8ef055f05fc999408a23bd1ab531ddbd0b9360cd354db4a3f9433a57f",
+        "writer_bytes": 235,
+        "writer_sends": 1
+      },
+      "5-B": {
+        "capture": "7b36d676d5423556cb9f8f38c713a9870cb6d93fdccbaa9166daaace3fbfe262",
+        "entries": 8,
+        "inline_drops": 1,
+        "inline_required": 3274,
+        "inline_retained": 3150,
+        "labeled": 13,
+        "map_bytes": 235,
+        "mapping": "d89229399f5a87feb9e3b3a8d81f68105069ff0ac1672e6a5b7263d2aab55338",
+        "missing": 8,
+        "nonliteral": 0,
+        "passages": 13,
+        "requests": [
+          {
+            "after": 5038,
+            "before": 4803,
+            "output": 4096,
+            "role": "writer"
+          },
+          {
+            "after": 5266,
+            "before": 5031,
+            "output": 512,
+            "role": "reviewer"
+          }
+        ],
+        "restored": 8,
+        "reviewer_bytes": 235,
+        "reviewer_sends": 1,
+        "source": "2a1ccfb8ef055f05fc999408a23bd1ab531ddbd0b9360cd354db4a3f9433a57f",
+        "writer_bytes": 235,
+        "writer_sends": 1
+      }
+    },
+    "distinct_contexts": 6,
+    "distinct_files": 6,
+    "distinct_lines": 98,
+    "distinct_missing": 55,
+    "distinct_missing_lines": 48,
+    "distinct_passages": 110,
+    "distinct_restored": 54,
+    "distinct_restored_lines": 47,
+    "totals": {
+      "entries": 86,
+      "inline_drops": 9,
+      "inline_required": 35970,
+      "inline_retained": 34777,
+      "labeled": 189,
+      "map_bytes": 2602,
+      "missing": 100,
+      "nonliteral": 6,
+      "passages": 201,
+      "restored": 98,
+      "reviewer_bytes": 2602,
+      "reviewer_sends": 11,
+      "writer_bytes": 2844,
+      "writer_sends": 12
+    }
+  }
+}

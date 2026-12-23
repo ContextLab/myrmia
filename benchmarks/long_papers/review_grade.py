@@ -152,7 +152,7 @@ def comparisons(rows, keys):
 
 
 def stopped_usage(folder, terminal):
-    case = terminal["case"]
+    case = terminal.get("case")
     if not case or case in terminal["captures"]:
         return None
     path = folder / case
