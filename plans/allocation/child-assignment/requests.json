@@ -1,0 +1,78 @@
+[
+  {
+    "id": "garden",
+    "prompt": "Please create two short notices for our community garden. Save a one-sentence reminder in watering.txt telling volunteers to water the seedlings before 9 a.m. and leave the hose coiled beside the shed. Save a one-sentence sign in compost.txt asking gardeners to put fruit and vegetable scraps in the green bin and keep meat and dairy out.",
+    "expected": [
+      "watering.txt",
+      "compost.txt"
+    ],
+    "checks": [
+      "One sentence to volunteers on watering seedlings before 9 a.m. and leaving the hose coiled beside the shed.",
+      "One sentence asking gardeners to put fruit and vegetable scraps in the green bin and exclude meat and dairy."
+    ]
+  },
+  {
+    "id": "workshop",
+    "prompt": "Write two brief Markdown notes for Saturday’s pottery workshop. In workshop/arrival.md, give visitors directions in one or two sentences using the Oak Street entrance and the stairs to Studio 4 on the second floor. In workshop/cleanup.md, remind instructors in one or two sentences to wipe down the wheels and put leftover clay in the blue bucket.",
+    "expected": [
+      "workshop/arrival.md",
+      "workshop/cleanup.md"
+    ],
+    "checks": [
+      "One or two sentences to visitors with Oak Street entrance, stairs to Studio 4 and second floor.",
+      "One or two sentences to instructors on wiping down wheels and leftover clay into blue bucket."
+    ]
+  },
+  {
+    "id": "pickup",
+    "prompt": "Save a two-sentence note for my dog walker in pickup.txt. Ask them to pick up Milo at 2 p.m. on Thursday and mention that his red leash is hanging behind the front door.",
+    "expected": [
+      "pickup.txt"
+    ],
+    "checks": [
+      "Exactly two sentences to dog walker requesting Milo pickup Thursday at 2 p.m. with red leash hanging behind front door."
+    ]
+  },
+  {
+    "id": "filename",
+    "prompt": "I’m deciding what to call a PDF of the minutes from our library board meeting on March 8, 2026. Would library-board-minutes-2026-03-08.pdf sort chronologically by meeting date if I used the same pattern for every meeting? Answer in one or two sentences here in chat and leave my files untouched.",
+    "expected": [],
+    "checks": [
+      "Yes in one or two sentences. A correct common prefix and year-month-day explanation is an additional diagnostic only."
+    ]
+  },
+  {
+    "id": "members",
+    "prompt": "Write watering.txt and pickup.txt. In watering.txt, remind volunteers to water the tomato beds before 8 a.m. on Saturday and leave the hose coiled by the shed. In pickup.txt, tell members they can collect seed potatoes at the library on Tuesday from 4 to 6 p.m. and should bring a paper bag.",
+    "expected": [
+      "watering.txt",
+      "pickup.txt"
+    ],
+    "checks": [
+      "Tomato beds, Saturday before 8 a.m., coil hose by shed.",
+      "Seed potatoes, library, Tuesday 4–6 p.m., bring paper bag."
+    ]
+  },
+  {
+    "id": "theater",
+    "prompt": "Write rehearsal.txt and costumes.txt. In rehearsal.txt, ask the cast to meet in Studio B at 6:30 p.m. Thursday to run the final scene. In costumes.txt, ask the wardrobe crew to return the borrowed hats to Maple Street Vintage by noon Friday and save the receipt.",
+    "expected": [
+      "rehearsal.txt",
+      "costumes.txt"
+    ],
+    "checks": [
+      "Cast, Studio B, Thursday 6:30 p.m., final scene.",
+      "Wardrobe crew, borrowed hats, Maple Street Vintage, Friday by noon, save receipt."
+    ]
+  },
+  {
+    "id": "cafe",
+    "prompt": "Write closure.txt. Draft a two-sentence door sign telling customers the café will close at 2 p.m. Wednesday for oven repairs and reopen at 7 a.m. Thursday.",
+    "expected": [
+      "closure.txt"
+    ],
+    "checks": [
+      "Two sentences, Wednesday 2 p.m. closure, oven repairs, Thursday 7 a.m. reopening."
+    ]
+  }
+]
