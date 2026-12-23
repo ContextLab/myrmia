@@ -26,3 +26,28 @@ Using scripted answers and a fixed plan, both allowance settings produced these 
 These are counts under controlled replies. They provide no accuracy, token savings or time estimate. The source hierarchy and local window checks remain in force.
 
 Run `python -m unittest tests.test_reader_capacity tests.test_shared_pool` for the offline controls. On the collection machine, `python -m benchmarks.long_papers.reader_capacity` also verifies the private recording and pinned training data and reproduces the JSON. No inference is required. The caller now distinguishes an absent offer, a spent local allowance and a refusal by the pool. Older errors remain readable. No defaults changed.
+
+## Reproduce the checks
+
+The [one-paper protocol](live.md) and [evaluation procedure](analysis.md) keep service checks, independent reading and native scores separate. To exercise all three stages with scripted data in a checkout, use the existing [Playwright environment](../guided/README.md#exploring-the-writer-study).
+
+```sh
+python -m unittest tests.test_reader_capacity tests.test_shared_pool tests.test_capacity_trial tests.test_capacity_report
+python -m tests.capacity_browser scripted
+```
+
+The collector `python -m benchmarks.long_papers.capacity_trial run` is single-use on the collection Mac. It needs the pinned training files and the [private service prerequisites](../isolated-worker/smoke.md). Never restart an interrupted assignment or overwrite a measured series. The offline commands below require the private captures. They make no model requests.
+
+```sh
+python -m benchmarks.long_papers.capacity_trial replay
+python -m benchmarks.long_papers.capacity_report prepare
+```
+
+Give two independent readers only `.benchmarks/reader-capacity/blind.json` and the support criteria. The two private vote files are `review-1.json` and `review-2.json` in that directory. Each contains the packet digest reported by prepare under `packet` and a `decisions` object keyed by each reply digest. Each decision needs a `decision` value of `supported`, `unsupported` or `uncertain` and a nonempty explanation under `why`. When there are no parseable responses, no votes are required. Only after both readings, run the following commands.
+
+```sh
+python -m benchmarks.long_papers.capacity_report score
+python -m tests.capacity_browser
+```
+
+The first command prints the measurements and rebuilds `.benchmarks/reader-capacity/walkthrough.html`. The second checks the original requests, inputs, replies, effects, outcomes and any downloaded bytes in Chromium at 390 and 1280 pixels. The source package includes the scripts and public results. Papers, personal storage paths and raw logs stay on the collection machine.
