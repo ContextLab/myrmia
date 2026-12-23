@@ -47,7 +47,7 @@ def check_access(page, tx, d, i):
         assert f"{tx['balance']['optional']} optional" in access.inner_text()
 
 
-def check(browser, path, width):
+def check(browser, path, width, *, festival=False):
     records = record(path.read_text())
     errors = []
     count = downloads = 0
@@ -67,7 +67,8 @@ def check(browser, path, width):
             assert loc(".goal:visible").text_content() == row["source"]["prompt"]
             assert loc(".file").text_content() == row["source"]["inputs"]["paper.txt"]
             number = int(key.split("-")[0]) + 1
-            assert f"Paper {number} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
+            title = "Festival" if festival else f"Paper {number}"
+            assert f"{title} · {report.LABELS[row['arm']]}" in loc("article").inner_text()
             d = row["data"]
             direct = row["arm"] == "D"
             for i in range(1, d["calls"] + 1):
@@ -86,7 +87,9 @@ def check(browser, path, width):
                     m["content"] for m in tx["payload"]["messages"] if m.get("content")
                 ]
                 if direct:
-                    assert "Full paper inline" in loc(".access").inner_text()
+                    assert ("Full packet inline" if festival else "Full paper inline") in loc(
+                        ".access"
+                    ).inner_text()
                 else:
                     check_access(page, tx, d, i)
                     archived = path == report.experiment.ROOT / "walkthrough.html"
@@ -165,10 +168,10 @@ def series_page():
     return ROOT / "review/0/walkthrough.html"
 
 
-def run(path):
+def run(path, *, festival=False):
     with sync_playwright() as engine, closing(chromium(engine)) as browser:
         for width in (390, 1280):
-            check(browser, path, width)
+            check(browser, path, width, festival=festival)
 
 
 if __name__ == "__main__":
@@ -178,9 +181,13 @@ if __name__ == "__main__":
         with TemporaryDirectory() as folder:
             page, _ = rehearsal(Path(folder))
             run(page)
+    elif sys.argv[1:] == ["festival"]:
+        from benchmarks.long_papers.festival import ROOT
+
+        run(ROOT / "walkthrough.html", festival=True)
     elif sys.argv[1:] == ["series"]:
         run(series_page())
     elif not sys.argv[1:]:
         run(report.experiment.ROOT / "walkthrough.html")
     else:
-        raise SystemExit("Use scripted, series or omit the argument for the saved page")
+        raise SystemExit("Use scripted, festival, series or omit the argument for the saved page")

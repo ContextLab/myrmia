@@ -33,6 +33,7 @@ include benchmarks/worker_ten_a.json benchmarks/worker_ten_b.json
 
 recursive-include plans/allocation *.md *.json *.html
 include plans/allocation/operator-return/packet.txt
+include plans/allocation/festival/prompt.txt plans/allocation/festival/paper.txt
 include plans/allocation/operator-return/observations.sha256
 include plans/allocation/attachment-delivery/observations.sha256
 include plans/allocation/route-agreement/cases.sha256

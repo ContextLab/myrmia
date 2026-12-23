@@ -1,0 +1,99 @@
+"""The festival collector exercises the public attachment path, no live requests."""
+
+from contextlib import contextmanager, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from benchmarks.long_papers import festival
+from benchmarks.field_return.report import record
+from tests.test_capacity_trial import ANSWER, cap, fake
+
+
+@contextmanager
+def rehearsal(root, *, interrupt=False):
+    @contextmanager
+    def isolated(folder):
+        with fake(folder) as server:
+            yield server
+
+    arm = cap.run_arm
+
+    def run_one(server, path, packet, key):
+        result = arm(server, path, packet, key)
+        if interrupt and key == "D":
+            raise ValueError("Direct interrupted")
+        return result
+
+    def command(*args):
+        return {"--porcelain": "", "HEAD:myrmia": festival.PRODUCT, "HEAD": "test"}[args[-1]]
+
+    with (
+        patch.object(festival, "ROOT", root),
+        patch.object(cap.service, "isolated", isolated),
+        patch.object(cap, "run_arm", run_one),
+        patch.object(cap.trial, "command", command),
+        patch.object(
+            cap.service,
+            "resources",
+            return_value=dict(memory=90, disk=80 * 2**30, unwired=60 * 2**30),
+        ),
+        redirect_stdout(StringIO()),
+    ):
+        yield
+
+
+class Festival(TestCase):
+    def test_closed(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "festival"
+            folder = root / "series"
+            with rehearsal(root):
+                festival.run()
+                with self.assertRaisesRegex(ValueError, "Attempt exists"):
+                    festival.run()
+            data = festival.report(folder)
+            self.assertEqual(data, festival.report(folder))
+            self.assertFalse(data["stopped"])
+            self.assertEqual("".join(data["arms"]), "ADP")
+            for entry in data["arms"].values():
+                self.assertEqual(entry["state"], "closed")
+                self.assertEqual(entry["reply"], cap.trial.digest(ANSWER.encode()))
+            blind = cap.read(root / "blind.json")
+            self.assertEqual(list(blind["replies"].values()), [ANSWER])
+            html = (root / "walkthrough.html").read_text()
+            self.assertNotIn("QASPER training", html)
+            self.assertIn("Festival desk", html)
+            self.assertEqual(set(record(html)), {"0-A", "0-P", "0-D"})
+            for k in "AP":
+                tr = cap.read(folder / "0" / k / "capture.json")["trace"]
+                self.assertEqual(tr["request"]["goal"], blind["prompt"])
+                self.assertEqual(
+                    tr["files"][0]["sha256"], cap.trial.digest(blind["attachment"].encode())
+                )
+                self.assertEqual(data["arms"][k]["assignment"], [0])
+                self.assertNotIn(blind["key"], str(tr))
+            msg = cap.read(folder / "0/D/capture.json")["record"]["payload"]["messages"]
+            self.assertEqual(
+                msg, [dict(role="user", content=blind["prompt"] + "\n\n" + blind["attachment"])]
+            )
+            (folder / "0/P/capture.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "Changed series"):
+                festival.report(folder)
+
+    def test_interruption(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "festival"
+            with (
+                rehearsal(root, interrupt=True),
+                self.assertRaisesRegex(ValueError, "Direct interrupted"),
+            ):
+                festival.run()
+            data = festival.report(root / "series")
+            self.assertTrue(data["stopped"])
+            self.assertEqual(
+                [a["state"] for a in data["arms"].values()], ["closed", "interrupted", "unstarted"]
+            )
+            self.assertEqual(set(record((root / "walkthrough.html").read_text())), {"0-A"})

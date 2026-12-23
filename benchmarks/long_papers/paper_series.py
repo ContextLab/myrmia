@@ -129,7 +129,10 @@ def run():
 
 
 def replay(folder=SERIES):
-    items = assignments()
+    return replay_assignments(folder, assignments())
+
+
+def replay_assignments(folder, items):
     partial = (folder / "stop.json").exists()
     end = "stop.json" if partial else "complete.json"
     doc = read(folder / end)
