@@ -258,6 +258,13 @@ def frozen_input(out, record):
     return record
 
 
+def chat_limit(record):
+    """Legacy captures use 30 seconds. An attached draft can request its own cap."""
+    seconds = (record or {}).get("chat_limit", 30)
+    require(type(seconds) is int and seconds in (30, 300), "Unexpected diagnostic time limit")
+    return seconds
+
+
 def observe(out, name, body, deadline, *, verifier=False, frozen=None, validator=check):
     before = snapshot(out, name + " before", verifier)
     encoded = service.encoded(body)
@@ -276,9 +283,10 @@ def observe(out, name, body, deadline, *, verifier=False, frozen=None, validator
             "Diagnostic input changed",
         )
     at = time.monotonic()
+    seconds = chat_limit(frozen)
     if frozen is not None:
-        require(deadline - at >= 30, "Insufficient diagnostic time")
-    cutoff = min(deadline, at + 30)
+        require(deadline - at >= seconds, "Insufficient diagnostic time")
+    cutoff = min(deadline, at + seconds)
     trial.save(
         out / (name + "-intent.json"), dict(when=time.time(), service=before, remaining=cutoff - at)
     )
@@ -327,15 +335,22 @@ def run(out, *, register=None, verifier=False, seconds=1800, validator=check, ad
                     require(seconds == record["seconds"], "Changed deadline")
                     extra["frozen"] = record
                 for name in record["order"]:
-                    with admit(name):
+                    began = time.monotonic()
+                    bound = record.get("reading_limit")
+                    end = min(deadline, began + bound) if bound else deadline
+                    with limit(end) if bound else nullcontext(), admit(name):
                         observe(
                             out,
                             name,
                             record["calls"][name],
-                            deadline,
+                            end,
                             verifier=verifier,
                             validator=validator,
                             **extra,
+                        )
+                    if bound:
+                        trial.save(
+                            out / (name + "-reading.json"), dict(elapsed=time.monotonic() - began)
                         )
                     finished.append(name)
                     print(name, round(time.monotonic() - start, 2), flush=True)
@@ -417,10 +432,13 @@ def verified(out, *, register=None, verifier=False, validator=check, include_ela
             and trial.digest(sent) == record["request"]
             and trial.digest(raw) == record["response"]
             and load(out / (name + "-status.json")) == dict(status=200)
-            and 0 < record["elapsed"] <= intent_record["remaining"] <= 30
+            and 0 < record["elapsed"] <= intent_record["remaining"] <= chat_limit(frozen)
             and (
                 "wire" not in frozen
-                or (intent_record["remaining"] == 30 and frozen["wire"][name] == trial.digest(sent))
+                or (
+                    intent_record["remaining"] == chat_limit(frozen)
+                    and frozen["wire"][name] == trial.digest(sent)
+                )
             ),
             "Invalid exchange",
         )
@@ -432,6 +450,11 @@ def verified(out, *, register=None, verifier=False, validator=check, include_ela
         reply = validator(raw, body, verifier=verifier)
         require(reply.items() <= record.items(), "Reply mismatch")
         replies[name] = dict(reply, elapsed=record["elapsed"]) if include_elapsed else reply
+        if frozen.get("reading_limit"):
+            reading = load(out / (name + "-reading.json"))["elapsed"]
+            require(record["elapsed"] <= reading <= frozen["reading_limit"], "Reading deadline")
+            if include_elapsed:
+                replies[name]["reading"] = reading
     return frozen, replies
 
 
