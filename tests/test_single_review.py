@@ -259,6 +259,8 @@ from contextlib import nullcontext
 from unittest.mock import patch
 from pathlib import Path
 from tests.test_single_review import Client,review,ordinary,response,GO,BODY,OK,PS
+from myrmia import single_review
+single_review.VERSION=single_review.LINES if sys.argv[2].startswith("line_") else 0
 root=Path(sys.argv[1])
 client=Client(root,repair_limit=0)
 worker=client.add_worker(review.MODEL,endpoint=review.ENDPOINT,reasoning=review.FILES)
@@ -276,6 +278,8 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
 """
         for case in (
             "valid",
+            "line_valid",
+            "line_prompt",
             "selected",
             "assignment",
             "single_review",
@@ -298,7 +302,7 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
                 if case == "candidate":
                     [path] = (root / "runs" / rid / "versions").glob("*/hours.txt")
                     path.write_text("altered\n" + BODY)
-                elif case not in ("interrupted", "valid"):
+                elif case not in ("interrupted", "valid", "line_valid"):
                     with sqlite3.connect(root / "myrmia.db") as db:
                         if case == "artifact_version":
                             db.execute("DELETE FROM events WHERE type='artifact_version'")
@@ -331,7 +335,7 @@ with patch.object(client._store,"transport_slot",return_value=nullcontext()),pat
                     db.close()
                 with Client(root) as reopened:
                     r = reopened.run(rid).wait(5)
-                    self.assertEqual(bool(r.artifacts()), case == "valid")
+                    self.assertEqual(bool(r.artifacts()), case in ("valid", "line_valid"))
                     self.assertEqual(len(rows(r, "send")), 2)
                     self.assertEqual(r.snapshot()["run"]["calls_made"], 2)
                     self.post.assert_not_called()

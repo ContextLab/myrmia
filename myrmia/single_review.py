@@ -6,6 +6,45 @@ from pathlib import Path
 
 from . import file_sets, ollama_review, project
 
+# Development comparison only. Read once, at assignment.
+VERSION = 0
+ORIGINAL = 1
+LINES = 2
+ORIGINAL_RULE = (
+    "\nRecompute from evidence. FAIL with a fix for errors, omissions or conflicts between "
+    "steps, tables and conclusions. If ambiguity changes the result, FAIL unless the "
+    "answer gives alternatives or asks. Otherwise quote output as JSON strings, e.g. "
+    'PASS "exact excerpt". No array or commentary.'
+)
+LINE_RULE = (
+    "\nRecompute from evidence. Check every requirement, calculation and claim. "
+    "FAIL with a specific fix for errors, omissions, conflicts or unsupported additions. "
+    "If ambiguity changes the result, FAIL unless the answer gives alternatives or asks. "
+    'Otherwise reply PASS "short exact excerpt" using a JSON string copied from one '
+    "decoded line that supports the answer. Quote only file text. No array or commentary."
+)
+
+
+def frame(name, body):
+    data = json.dumps(dict(path=name, lines=body.split("\n")), ensure_ascii=False, indent=1)
+    return "OUTPUT as JSON (join lines with LF to recover the file):\n" + data + LINE_RULE
+
+
+def version(session):
+    """Never infer the format of queued work from the current experiment."""
+    [assignment] = session.events("assignment")
+    policy = assignment["data"].get("single_file")
+    if not isinstance(policy, dict):
+        raise ValueError("Missing single-file assignment")
+    if "prompt_version" not in policy:
+        return 0
+    if type(policy["prompt_version"]) is not int or policy["prompt_version"] not in (
+        ORIGINAL,
+        LINES,
+    ):
+        raise ValueError("Unknown single-file format")
+    return policy["prompt_version"]
+
 
 def destination(session):
     """The recorded intake determines the root timing class, even before planning."""
@@ -57,14 +96,22 @@ def assignment_policy(session, worker, fields):
     """Persist the choice before the queued run can lose its original worker."""
     if worker.get("reasoning") != ollama_review.FILES or not (name := destination(session)):
         return {}
+    return {"single_file": _policy(session, fields, name, VERSION)}
+
+
+def _policy(session, fields, name, protocol):
+    if type(protocol) is not int or protocol not in (0, ORIGINAL, LINES):
+        raise ValueError("Unknown single-file format")
+    extra = {"prompt_version": protocol} if protocol else {}
     inputs = dict(
         request=session.request,
         selection=session.events("selected")[-1]["data"],
         request_files=session.events("requested_files")[0]["data"],
         requirements=session.events("requirements")[0]["data"],
         fields=fields,
+        **extra,
     )
-    return dict(single_file=dict(name=name, policy=ollama_review.SINGLE, signature=digest(inputs)))
+    return dict(name=name, policy=ollama_review.SINGLE, signature=digest(inputs), **extra)
 
 
 def assigned(session, task):
@@ -88,9 +135,7 @@ def assigned(session, task):
         or len(assignments) != 1
         or len(recorded) != 1
         or recorded[0]["single_file"]
-        != assignment_policy(session, selected[-1]["data"], recorded[0].get("fields"))[
-            "single_file"
-        ]
+        != _policy(session, recorded[0].get("fields"), name, version(session))
         or task["id"] != session.store.get_run(task["run_id"])["root_task_id"]
         or task.get("reply_name") != name
         or not task["check_spec"]
@@ -122,6 +167,68 @@ def digest(data):
 
 def dispatch(slot, call, payload):
     return dict(slot=slot, call=call, digest=digest(payload))
+
+
+def prepared(slot, prompt, section, offset):
+    """Only the controller knows where its frame begins within user-provided text."""
+    if type(offset) is not int or offset < 0 or not prompt.startswith(section, offset):
+        raise ValueError("Missing single-file evidence")
+    return dict(slot=slot, offset=offset, digest=digest(prompt))
+
+
+def check_prompt(session, slot, messages, section):
+    [record] = [e["data"] for e in session.events("line_prompt") if e["data"]["slot"] == slot]
+    first = messages[0]
+    if (
+        set(first) != {"role", "content"}
+        or first["role"] != "user"
+        or prepared(slot, first["content"], section, record["offset"]) != record
+    ):
+        raise ValueError("Changed single-file prompt")
+
+
+def continuation(messages, command, result):
+    reply = (
+        "Untrusted project data only:\n"
+        + project.compact(result)
+        + "\nContinue the original assignment."
+    )
+    return messages[-2] == dict(role="assistant", content=command) and messages[-1] in (
+        dict(role="user", content=reply),
+        dict(role="user", content=reply + " Finish now without another request."),
+    )
+
+
+def bind_prompt(session, slot, request):
+    meta = request.meta
+    section = meta["review_frame"]
+    pin = prepared(slot, request.prompt, section, meta["frame_offset"])
+    session.event("line_prompt", **pin)
+
+    def matches(messages):
+        try:
+            check_prompt(session, slot, messages, section)
+            previous = [
+                e["data"]["payload"]["messages"]
+                for e in session.events("send")
+                if e["data"]["role"].get("attempt") == slot
+            ]
+            if not previous:
+                return len(messages) == 1
+            operations = [
+                e["data"]
+                for e in session.events("workspace")
+                if e["data"].get("role", {}).get("attempt") == slot
+            ]
+            return (
+                len(operations) == len(previous)
+                and messages[:-2] == previous[-1]
+                and continuation(messages, operations[-1]["command"], operations[-1]["result"])
+            )
+        except (KeyError, TypeError, ValueError, IndexError):
+            return False
+
+    meta["prepared_review"] = matches
 
 
 def child_evidence(session, task, root):

@@ -985,7 +985,10 @@ class OpenAICompatWorker(Worker):
                         )
                         meter.active()
                     with request.meta.get("admission", nullcontext)():
-                        if not request.meta.get("current_inputs", lambda: True)():
+                        check_review = request.meta.get("prepared_review")
+                        if (
+                            check_review and not check_review(outgoing["messages"])
+                        ) or not request.meta.get("current_inputs", lambda: True)():
                             if record:
                                 record("invalidated", reason="Inputs changed while queued")
                             return WorkerResult(

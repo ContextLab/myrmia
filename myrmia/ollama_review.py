@@ -212,8 +212,15 @@ def _validate_chain(session, task, slot, text, files, single):
     require(turns and len(events) == 3 * len(turns) - 1)
     policy_id = SINGLE if single else POLICY
     if single:
+        from . import single_review
+
         [(name, raw)] = files.items()
-        evidence = f"OUTPUT:\n## {name}\n{raw.decode()}"
+        protocol = single_review.version(session)
+        evidence = (
+            single_review.frame(name, raw.decode())
+            if protocol == single_review.LINES
+            else f"OUTPUT:\n## {name}\n{raw.decode()}"
+        )
     else:
         [binding] = [e["data"] for e in session.events("file_review") if e["data"]["slot"] == slot]
         require(binding.get("grammar") == 2 and binding.get("policy") == POLICY)
@@ -253,7 +260,11 @@ def _validate_chain(session, task, slot, text, files, single):
         payload = s["payload"]
         messages = payload["messages"]
         require(messages and messages[-1]["role"] == "user")
-        require(any(m["role"] == "user" and evidence in m["content"] for m in messages))
+        if single and protocol:
+            require(len(messages) == 1 + 2 * index)
+            single_review.check_prompt(session, slot, messages, evidence)
+        else:
+            require(any(m["role"] == "user" and evidence in m["content"] for m in messages))
         if single and index:
             require(messages[:-2] == events[index * 3 - 3]["data"]["payload"]["messages"])
         if index:
@@ -264,6 +275,8 @@ def _validate_chain(session, task, slot, text, files, single):
             result = lookup["result"]
             require(lookup["role"] == s["role"] and lookup["command"] == prev["content"])
             require("error" not in result and not result.get("unsupported"))
+            if single and protocol:
+                require(single_review.continuation(messages, prev["content"], result))
             require(messages[-2] == dict(role="assistant", content=prev["content"]))
             require(
                 messages[-1]["content"].startswith(

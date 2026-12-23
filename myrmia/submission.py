@@ -924,7 +924,9 @@ class Submission:
                 f"User revision {n['revision']}: {n['note']}" if n["id"] in linked else n["note"]
                 for n in rows
                 if n["id"] not in req.meta.get("embedded_guidance", ())
-                and (n["id"] in linked or n["note"] not in req.prompt)
+                and (
+                    n["id"] in linked or req.meta.get("review_frame") or n["note"] not in req.prompt
+                )
             )
             if revisions:
                 req.prompt = "User clarifications and revisions:\n" + revisions + "\n" + req.prompt
@@ -974,6 +976,10 @@ class Submission:
         # Only the unquoted task prompt can establish their presence.
         task_prompt = req.prompt
         req.prompt = quoted + req.prompt
+        if core := req.meta.get("review_core"):
+            if not req.prompt.endswith(core):
+                raise ValueError("Single-file prompt changed during preparation")
+            req.meta["frame_offset"] += len(req.prompt) - len(core)
         from .documents import active_window
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
@@ -1734,3 +1740,7 @@ def prepare(req, store, attempt, worker):
             ),
             worker=worker,
         )
+        if req.meta.get("review_frame"):
+            from . import single_review
+
+            single_review.bind_prompt(session, attempt["id"], req)

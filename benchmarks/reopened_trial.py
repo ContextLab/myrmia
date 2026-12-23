@@ -45,7 +45,7 @@ def questions(base=BASE):
     return [cases[i - 1] for i in ORDER]
 
 
-def register():
+def register(*, source=BASE):
     pin = revision()
     assert decisions.WRITER_VERSION == file_verdicts.VERSION == 0
     assert child_assignment.VERSION == delivery_scope.VERSION == route_agreement.VERSION == 0
@@ -64,7 +64,7 @@ def register():
             str(p): trial.digest(p.read_bytes())
             for p in (ROOT / "README.md", ROOT / "cases.sha256")
         },
-        order=list(schedule(questions())),
+        order=list(schedule(questions(source))),
     )
 
 
@@ -81,7 +81,7 @@ def check_body(send, name, body):
     )
 
 
-def medium(data):
+def medium(data, *, evidence=check_body):
     """Count actual linked single-file sends, including disclosed malformed replies."""
     t = data["trace"]
     canceled = {v["call"] for v in rows(t, "not_sent")}
@@ -117,16 +117,16 @@ def medium(data):
         [name] = [task["reply_name"] for task in t["tasks"] if task["id"] == root]
         version = slot.removesuffix("-review")
         body = data["drafts"][f"versions/{version}/{name}"]
-        check_body(s, name, body)
+        evidence(s, name, body)
         calls.append(call)
     assert set(calls) == {v["call"] for v in rows(t, "single_dispatch")} - canceled
     return calls
 
 
-def verify_case(case, data, arm):
+def verify_case(case, data, arm, *, levels=LEVELS, evidence=check_body):
     t = data["trace"]
     count = route_trial.verify_case(
-        case, data, "A", level=LEVELS[arm], project=bool(case.get("files"))
+        case, data, "A", level=levels[arm], project=bool(case.get("files"))
     )
     assert not any(
         t["request"]["options"].get(k) for k in ("writer_version", "file_verdict_version")
@@ -156,12 +156,12 @@ def verify_case(case, data, arm):
             if checks:
                 if checks[0]["payload"].get("reasoning_effort") != "medium":
                     body = body.replace("\r\n", "\n").replace("\r", "\n")
-                check_body(checks[0], name, body)
+                evidence(checks[0], name, body)
     pub = (t["result_manifest"] or {}).get("publication")
     for path, text in data["files"].items():
         ref = f"versions/{pub['version']}/{path}"
         assert links[ref]["reviews"] and data["drafts"][ref] == text
-    assert not medium(data) or arm == "B"
+    assert not medium(data, evidence=evidence) or levels[arm] == "medium-files"
     return count
 
 
@@ -207,7 +207,7 @@ def check_recovery(folder):
         } == expected
 
 
-def observe(folder, case, key):
+def observe(folder, case, key, *, levels=LEVELS, experiment=None, version=1, verify=verify_case):
     project = None
     if case.get("files"):
         project = folder.resolve() / "source"
@@ -218,10 +218,11 @@ def observe(folder, case, key):
     data = assignment.observe(
         folder,
         case,
-        experiment=None,
-        level=LEVELS[arm],
+        experiment=experiment,
+        version=version,
+        level=levels[arm],
         project=project,
-        verify=partial(verify_case, arm=arm),
+        verify=partial(verify, arm=arm),
         extra=permission_trial.drafts,
     )
     subprocess.run(
@@ -252,12 +253,17 @@ def draft_items(cases, records):
     return items
 
 
-def score(case, data, votes):
+def score(case, data, votes, *, evidence=check_body):
     result = permission_trial.score(case, data, votes)
     t = data["trace"]
     decisions = rows(t, "requested_files")
     initial = decisions[0]["filenames"] if decisions else []
-    return dict(result, initial=initial, medium=medium(data), published=bool(data["files"]))
+    return dict(
+        result,
+        initial=initial,
+        medium=medium(data, evidence=evidence),
+        published=bool(data["files"]),
+    )
 
 
 def compare(cases, scores):
@@ -327,20 +333,23 @@ def packet(case, data, token):
 
 
 def blind():
-    cases = questions()
+    make_ballots(questions(), BASE, OUT, register, verify_case)
+
+
+def make_ballots(cases, base, out, registration, verify):
     order = schedule(cases)
-    assert register() == read(OUT / "freeze.json")
+    assert registration() == read(out / "freeze.json")
     for key in order:
-        check_recovery(OUT / key)
-    route_grades.make_packets(BASE, OUT, order, verify_case, prepare=packet)
-    records = {k: read(OUT / k / "verified.json") for k in order}
+        check_recovery(out / key)
+    route_grades.make_packets(base, out, order, verify, prepare=packet)
+    records = {k: read(out / k / "verified.json") for k in order}
     items = draft_items(cases, records)
     for reader in (1, 2):
         mapping = {key: secrets.token_hex(8) for key in items}
         draft_packet = [dict(id=mapping[key], **item) for key, item in items.items()]
         secrets.SystemRandom().shuffle(draft_packet)
-        trial.save(BASE / f"stage-map-{reader}.json", mapping)
-        trial.save(BASE / f"stage-packet-{reader}.json", draft_packet)
+        trial.save(base / f"stage-map-{reader}.json", mapping)
+        trial.save(base / f"stage-packet-{reader}.json", draft_packet)
 
 
 if __name__ == "__main__":
