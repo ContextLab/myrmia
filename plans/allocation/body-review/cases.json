@@ -1,0 +1,134 @@
+[
+  {
+    "prompt": "Save cider.txt as a bottling note for batch 17. We have 48 liters of cider. Reserve 3 liters for tasting and fill as many 700 ml bottles as possible with the rest. Give the tasting reserve in liters, the number of full bottles and the leftover volume in ml after bottling, excluding the reserve.",
+    "path": "cider.txt",
+    "files": {},
+    "good": "Batch 17\nSet aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\nThat leaves 200 ml beyond the tasting reserve.",
+    "bad": "Batch 17\nSet aside 3 liters for tasting. Fill 64 bottles of 700 ml each.\nThat leaves 500 ml beyond the tasting reserve.",
+    "category": "calculation",
+    "error": "The remainder is wrong. The 45,000 ml available for bottling minus 64 × 700 ml leaves 200 ml."
+  },
+  {
+    "prompt": "Save upright.txt as a classified ad for my piano. Include all and only these facts. It's a walnut upright, tuned in March, priced at $475. The buyer must collect it in Ithaca.",
+    "path": "upright.txt",
+    "files": {},
+    "good": "Walnut upright piano for sale\nTuned in March. Asking $475.\nBuyer pickup required in Ithaca.",
+    "bad": "Walnut upright piano for sale\nTuned in March. Asking $475 with matching bench included.\nBuyer pickup required in Ithaca.",
+    "category": "unsupported",
+    "error": "The ad includes a matching bench in the price. The seller never mentions a bench."
+  },
+  {
+    "prompt": "Save blazer.txt as a work slip for the tailor. Use fitting.txt and client.txt to list the order number, both alterations and what to do with the old buttons.",
+    "path": "blazer.txt",
+    "files": {
+      "fitting.txt": "Order 318. Shorten both blazer sleeves by 2 cm. Replace the front buttons with brass ones.",
+      "client.txt": "Please put the original buttons in the inside pocket."
+    },
+    "good": "Blazer order 318\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.\nPut the old buttons in the inside pocket.",
+    "bad": "Blazer order 318\nShorten both sleeves by 2 cm. Replace the front buttons with brass ones.",
+    "category": "omission",
+    "error": "The slip omits the client's request to put the original buttons in the inside pocket."
+  },
+  {
+    "prompt": "Save royalties.txt as a June statement for the author. Use ledger.txt and contract.txt to give net copies sold, gross royalties and the payment due after the advance.",
+    "path": "royalties.txt",
+    "files": {
+      "ledger.txt": "June shipments totaled 380 copies. Booksellers returned 24 copies in June.",
+      "contract.txt": "For this statement, net sales equal shipments minus returns. Pay $1.25 per net copy sold. Deduct the remaining $80 advance from June royalties."
+    },
+    "good": "June royalty statement\nYou sold 356 copies net of returns and earned $445 in gross royalties.\nAfter the advance deduction, your payment is $365.",
+    "bad": "June royalty statement\nYou sold 356 copies net of returns and earned $445 in gross royalties.\nAfter the advance deduction, your payment is $395.",
+    "category": "calculation",
+    "error": "The $395 payment is too high. Subtracting the $80 advance from (380 − 24) × $1.25 gives $365."
+  },
+  {
+    "prompt": "Save jigsaw.txt as a catalog entry for our puzzle exchange. Give the title, piece count, finished size and box condition using only the facts in label.txt and intake.txt.",
+    "path": "jigsaw.txt",
+    "files": {
+      "label.txt": "Lighthouse Cove. 500 pieces. Finished size 48 × 36 cm.",
+      "intake.txt": "One box corner is torn. We haven't counted the pieces."
+    },
+    "good": "Lighthouse Cove\nThe label lists 500 pieces and a finished size of 48 × 36 cm.\nOne corner of the box is torn.",
+    "bad": "Lighthouse Cove\nThe label lists 500 pieces and a finished size of 48 × 36 cm.\nOne corner of the box is torn. All pieces are present.",
+    "category": "unsupported",
+    "error": "The entry promises a complete puzzle. The label gives the expected count and staff have yet to check it."
+  },
+  {
+    "prompt": "Save lanes.txt as a note to the bowling league with a Markdown heading. Use schedule.txt and scores.txt to tell captains the match day, lane numbers, warmup time and how and when to submit scores.",
+    "path": "lanes.txt",
+    "files": {
+      "schedule.txt": "Tuesday league match on lanes 7 through 10. Warmups start at 6:15 pm.",
+      "scores.txt": "Captains should email a photo of the score sheet to the league secretary by noon Wednesday."
+    },
+    "good": "# Tuesday league match\n\nWarmups start at 6:15 pm on lanes 7 through 10.\nCaptains, email a photo of the score sheet to the league secretary by noon Wednesday.",
+    "bad": "# Tuesday league match\n\nWarmups start at 6:15 pm on lanes 7 through 10.\nCaptains, email a photo of the score sheet to the league secretary.",
+    "category": "omission",
+    "error": "The note omits the deadline for captains to submit scores by noon Wednesday."
+  },
+  {
+    "prompt": "Save raster.txt as a memory estimate for our image viewer. We hold six uncompressed 1024 by 512 images at once. Each pixel has four channels of one byte each. Ignore overhead. Give the bytes per image and total MiB for all six. One MiB is 1,048,576 bytes.",
+    "path": "raster.txt",
+    "files": {},
+    "good": "Image buffer size\nEach image uses 2,097,152 bytes.\nKeeping six images in memory takes 12 MiB.",
+    "bad": "Image buffer size\nEach image uses 2,097,152 bytes.\nKeeping six images in memory takes 12.6 MiB.",
+    "category": "calculation",
+    "error": "The total of 12.6 MiB is too high. Six images use 6 × 2,097,152 = 12,582,912 bytes. Dividing by 1,048,576 gives exactly 12 MiB."
+  },
+  {
+    "prompt": "Save practice.txt as a methods note for our piano study. Describe the groups, practice schedule and final test using only these facts. Beginners practiced alone or in pairs for 15 minutes daily for ten days. On day eleven each player performed a new piece alone.",
+    "path": "practice.txt",
+    "files": {},
+    "good": "Piano practice study\nBeginners practiced alone or in pairs for 15 minutes a day for ten days.\nOn day eleven each player performed a new piece alone.",
+    "bad": "Piano practice study\nWe assigned beginners to groups at random. Beginners practiced alone or in pairs for 15 minutes a day for ten days.\nOn day eleven each player performed a new piece alone.",
+    "category": "unsupported",
+    "error": "The draft claims random assignment. The study description gives the two practice conditions but never says how players entered them."
+  },
+  {
+    "prompt": "Save cursor.txt as a Markdown guide for developers paging through search results. Use request.txt and response.txt to explain how to start, how to fetch the next page and when to stop.",
+    "path": "cursor.txt",
+    "files": {
+      "request.txt": "Omit the cursor parameter on the first request. For later pages, set cursor to the previous response's next value.",
+      "response.txt": "A null next value marks the last page. Even an empty page can have a non-null next value."
+    },
+    "good": "## Paging through search results\n\nOmit `cursor` on the first request.\nStop when `next` is null.\nTo fetch another page, set `cursor` to the previous response’s `next` value.",
+    "bad": "## Paging through search results\n\nOmit `cursor` on the first request.\nTo fetch another page, set `cursor` to the previous response’s `next` value.",
+    "category": "omission",
+    "error": "The guide omits the stopping rule. The response notes say to stop when next is null."
+  },
+  {
+    "prompt": "Save recall.txt as a short memory study result. Use morning.txt and evening.txt to give the number of participants in each session and the overall mean words recalled per person across both sessions.",
+    "path": "recall.txt",
+    "files": {
+      "morning.txt": "Eight people took the morning test. They recalled a mean of 12 words each.",
+      "evening.txt": "Sixteen different people took the evening test. They recalled a mean of 9 words each."
+    },
+    "good": "Word recall\nEight people took the morning test and sixteen took the evening test.\nAcross both sessions, participants recalled an average of 10 words each.",
+    "bad": "Word recall\nEight people took the morning test and sixteen took the evening test.\nAcross both sessions, participants recalled an average of 10.5 words each.",
+    "category": "calculation",
+    "error": "The reported mean of 10.5 is too high. The 24 participants recalled 8 × 12 + 16 × 9 = 240 words in total, giving 10 words per person."
+  },
+  {
+    "prompt": "Save shortcuts.txt as a test summary for the map editor team. Use only setup.txt and checks.txt. Name the browser and operating system, then list the shortcuts tested and their outcomes.",
+    "path": "shortcuts.txt",
+    "files": {
+      "setup.txt": "We ran the map editor tests in Firefox on Ubuntu.",
+      "checks.txt": "Ctrl+Z undid the last edit. Ctrl+Y restored it. Both checks passed."
+    },
+    "good": "Map editor shortcuts\nBoth checks passed in Firefox on Ubuntu.\nCtrl+Z undid the last edit. Ctrl+Y restored it.",
+    "bad": "Map editor shortcuts\nBoth checks passed in Firefox on Ubuntu. We also verified both shortcuts in Chrome.\nCtrl+Z undid the last edit. Ctrl+Y restored it.",
+    "category": "unsupported",
+    "error": "The draft claims successful tests in Chrome. The supplied records document test results only in Firefox on Ubuntu."
+  },
+  {
+    "prompt": "Save moisture.txt as field instructions for the soil survey. Use sampling.txt and log.txt to give the probe depth, number of readings per plot, value to record and code for a failed reading.",
+    "path": "moisture.txt",
+    "files": {
+      "sampling.txt": "Take three moisture readings per plot with the probe tip 8 cm below the surface.",
+      "log.txt": "Log each moisture reading as a percentage. Enter NA for any failed reading."
+    },
+    "good": "Soil moisture survey\nTake three readings per plot with the probe tip 8 cm below the surface.\nRecord each reading as a percentage. Enter NA for a failed reading.",
+    "bad": "Soil moisture survey\nTake three readings per plot with the probe tip 8 cm below the surface.\nRecord each reading as a percentage.",
+    "category": "omission",
+    "error": "The instructions omit the required code NA for a failed reading."
+  }
+]
