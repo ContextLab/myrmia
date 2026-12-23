@@ -107,7 +107,7 @@ def verify_receipts(case, data):
     return count
 
 
-def capture(client, folder, phase, case):
+def capture(client, folder, phase, case, extra=None):
     trace, usage, files = trial.snapshot(client, folder, phase, {})
     originals, candidates = {}, {}
     for name, text in case.get("files", {}).items():
@@ -127,11 +127,15 @@ def capture(client, folder, phase, case):
             assert raw == files[name]
             candidates[name] = trial.digest(raw)
     evidence = dict(original_digests=originals, candidate_digests=candidates)
+    if extra:
+        evidence.update(extra(client, trace))
     trial.save(folder / f"{phase}-evidence.json", evidence)
     return trace, usage, files, evidence
 
 
-def observe(folder, case, *, experiment=child_assignment, version=1, verify=verify_case):
+def observe(
+    folder, case, *, experiment=child_assignment, version=1, verify=verify_case, extra=None
+):
     folder = folder.resolve()
     state = folder / "state"
     assert not state.exists()
@@ -162,7 +166,7 @@ def observe(folder, case, *, experiment=child_assignment, version=1, verify=veri
                 raise
         first["seconds"] = time.monotonic() - started
         trial.save(folder / "first.json", first)
-        trace, usage, files, evidence = capture(client, folder, "initial", case)
+        trace, usage, files, evidence = capture(client, folder, "initial", case, extra)
         data = dict(
             worker=worker,
             first=first,
@@ -174,7 +178,7 @@ def observe(folder, case, *, experiment=child_assignment, version=1, verify=veri
         )
         verify(case, data)
     with Client(state) as reopened:
-        recovered = capture(reopened, folder, "reopened", case)
+        recovered = capture(reopened, folder, "reopened", case, extra)
         assert recovered == (trace, usage, files, evidence)
     for path in folder.glob("initial-*.json"):
         other = folder / path.name.replace("initial-", "reopened-", 1)

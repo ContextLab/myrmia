@@ -309,7 +309,8 @@ class Observation(unittest.TestCase):
                 self.assertFalse(trial.check_delivery(trace, data))
 
     def test_single_file_despite_requested_set(self):
-        with TemporaryDirectory() as name:
+        # Never use a real inference lease for the mock endpoint.
+        with TemporaryDirectory() as name, patch.dict("os.environ", HOME=name):
             folder = Path(name).resolve()
             with (
                 trial.Client(folder / "state") as client,

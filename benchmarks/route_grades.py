@@ -44,21 +44,26 @@ def blind():
     if not __debug__:
         raise RuntimeError("Enable assertions")
     cases = schedule(questions())
-    complete = read(OUT / "complete.json")
-    assert list(complete) == list(cases) and len(cases) == 32
+    assert len(cases) == 32
+    make_packets(BASE, OUT, cases, verify_case)
+
+
+def make_packets(base, out, cases, verify):
+    complete = read(out / "complete.json")
+    assert list(complete) == list(cases)
     results = {}
     for key, case in cases.items():
-        path = OUT / key / "verified.json"
+        path = out / key / "verified.json"
         assert trial.digest(path.read_bytes()) == complete[key]
         results[key] = read(path)
-        verify_case(case, results[key], key[-1])
+        verify(case, results[key], key[-1])
     for reader in (1, 2):
         labels = {key: secrets.token_hex(8) for key in cases}
         assert len(set(labels.values())) == len(cases)
         items = [packet(c, results[k], labels[k]) for k, c in cases.items()]
         secrets.SystemRandom().shuffle(items)
-        trial.save(BASE / f"mapping-{reader}.json", labels)
-        trial.save(BASE / f"packet-{reader}.json", items)
+        trial.save(base / f"mapping-{reader}.json", labels)
+        trial.save(base / f"packet-{reader}.json", items)
 
 
 def writes(trace):

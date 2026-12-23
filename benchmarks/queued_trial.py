@@ -245,6 +245,10 @@ def accounting(trace, usage, worker, request, *, medium=False, ordinary=False, c
         version = trace["request"]["options"]["file_verdict_version"]
         assert type(version) is int and version == 1
         options["file_verdict_version"] = version
+    if "delivery_scope" in trace["request"]["options"]:
+        version = trace["request"]["options"]["delivery_scope"]
+        assert type(version) is int and version == 1
+        options["delivery_scope"] = version
     assert trace["request"]["options"] == options
     limit = dict(calls=16, deadline=trace["created"] + 600)
     assert rows("limits") == [limit]

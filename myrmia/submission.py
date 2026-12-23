@@ -20,6 +20,7 @@ from . import (
     communication,
     decisions,
     file_verdicts,
+    delivery_scope,
 )
 
 current = ContextVar("submission", default=None)
@@ -107,6 +108,13 @@ def recover(store):
 def intake(store, origin, goal, **options):
     started = time.monotonic()
     sid = "sub-" + uuid.uuid4().hex
+    if (
+        delivery_scope.VERSION
+        and origin in ("ask", "draft", "preview", "submit")
+        and "confirm_delivery" not in options
+        and options.get("mode") != "exact"
+    ):
+        options["delivery_scope"] = delivery_scope.VERSION
     options["decision_version"] = decisions.VERSION
     if (
         origin == "ask"
@@ -152,6 +160,7 @@ def processing(session):
                     "confirm_delivery" not in session.request["options"]
                     and origin in ("ask", "draft", "preview", "submit")
                     and not session.events("requested_files")
+                    and not session.events("withheld")
                 ):
                     allocation.record_targets(session, validate=False)
                 session.restore_events()
@@ -335,6 +344,7 @@ class Submission:
                     for key in (
                         "id",
                         "parent_id",
+                        "reply_name",
                         "title",
                         "goal",
                         "check_spec",
@@ -431,6 +441,8 @@ class Submission:
                 )
             ):
                 raise ValueError("Draft unavailable or inputs changed. Request a new draft.")
+            if delivery_scope.held(prior) and not delivery_scope.held(self):
+                raise ValueError("Withheld delivery changed. Start a new request.")
             previous = allocation.targets(prior)
             current_names = allocation.targets(self)
             if (

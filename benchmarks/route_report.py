@@ -41,20 +41,23 @@ def excerpts(case, trace):
 
 
 def assemble():
-    cases = study.questions(ROOT)
-    freeze = read(OUT / "freeze.json")
-    complete = read(OUT / "complete.json")
+    return assemble_pairs(study.questions(ROOT), BASE, OUT, grading.compare)
+
+
+def assemble_pairs(cases, base, out, compare, extra=(), score=None):
+    freeze = read(out / "freeze.json")
+    complete = read(out / "complete.json")
     assert list(complete) == freeze["order"] == list(study.schedule(cases))
-    initial = read(OUT / "initial.json")
+    initial = read(out / "initial.json")
     gate.validate(initial, before=True)
     if not initial["active"]:
         from benchmarks.name_trial import validate_load
 
-        validate_load(read(OUT / "load.json"))
-        gate.validate(read(OUT / "preload-resources.json"), before=True)
+        validate_load(read(out / "load.json"))
+        gate.validate(read(out / "preload-resources.json"), before=True)
     records, resources = {}, {}
     for key in freeze["order"]:
-        folder = OUT / key
+        folder = out / key
         path = folder / "verified.json"
         assert trial.digest(path.read_bytes()) == complete[key]
         row = read(path)
@@ -67,7 +70,7 @@ def assemble():
             assert row["trace"] == read(folder / f"{phase}-trace.json")
             assert row["usage"] == read(folder / f"{phase}-usage.json")
             assert row["digests"] == read(folder / f"{phase}-files.json")
-            assert {k: row[k] for k in ("original_digests", "candidate_digests")} == read(
+            assert {k: row[k] for k in ("original_digests", "candidate_digests", *extra)} == read(
                 folder / f"{phase}-evidence.json"
             )
             for ref in ((row["trace"]["result_manifest"] or {}).get("publication") or {}).get(
@@ -78,16 +81,20 @@ def assemble():
                 ].encode()
         records[key] = row
     readers = [
-        [read(BASE / f"{name}-{i}.json") for name in ("mapping", "packet", "votes")] for i in [1, 2]
+        [read(base / f"{name}-{i}.json") for name in ("mapping", "packet", "votes")] for i in [1, 2]
     ]
     scores = grading.bind_votes(cases, records, readers)
+    if score:
+        scores = {
+            k: score(c, records[k], scores[k]["votes"]) for k, c in study.schedule(cases).items()
+        }
     return dict(
         freeze=freeze,
         cases=cases,
         records=records,
         scores=scores,
         resources=resources,
-        comparison=grading.compare(cases, scores),
+        comparison=compare(cases, scores),
         excerpts={k: excerpts(c, records[k]["trace"]) for k, c in study.schedule(cases).items()},
     )
 

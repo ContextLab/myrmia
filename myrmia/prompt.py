@@ -15,6 +15,7 @@ from . import (
     diagnostics,
     destination,
     delivery_choice,
+    delivery_scope,
     project as sources,
     resources,
     route_agreement,
@@ -235,8 +236,10 @@ def _complete(
         raise ValueError(
             "Unmet requirement: multiple or nested output files require automatic queued delivery."
         )
+    held = delivery_scope.held(session)
     page = (
-        not confirmed
+        not held
+        and not confirmed
         and not write
         and (
             format == "html"
@@ -543,7 +546,8 @@ def _complete(
                 body = proposed
             elif session.planning_margin:
                 session.document_roles, session.document_dependencies = original_roles
-        agreement = route_agreement.consider(session, selected, draft, readers)
+        if not held:
+            agreement = route_agreement.consider(session, selected, draft, readers)
         if agreement:
             destinations = agreement["filenames"]
             write = allocation.grouped(destinations)
@@ -579,7 +583,7 @@ def _complete(
             except ValueError:
                 # Optional hints never add a prerequisite to an accepted job.
                 incompatible = True
-            if incompatible:
+            if incompatible or held:
                 session.event(
                     "discarded_suggestion", reason="incompatible with the requested text route"
                 )
@@ -603,6 +607,7 @@ def _complete(
     resolution = None
     if (
         not confirmed
+        and not held
         and plan
         and name == "response.txt"
         and not job.files

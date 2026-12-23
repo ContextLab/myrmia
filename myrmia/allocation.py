@@ -7,7 +7,7 @@ import platform
 import re
 import time
 
-from . import document_time, resources
+from . import delivery_scope, document_time, resources
 
 
 # Use the same action vocabulary for a standalone instruction and one
@@ -559,9 +559,27 @@ def record_targets(session, *, validate=True):
         for field in fields
     ]
     names = list(dict.fromkeys(name for found, _ in groups for name in found))
+    required = list(dict.fromkeys(item for _, items in groups for item in items))
+    if fields and options.get("delivery_scope"):
+        decision = delivery_scope.assess(
+            fields,
+            names,
+            required,
+            page=any(resources.page_request(f) for f in fields),
+            instructions=options.get("instructions"),
+            workspace=session.request["origin"] != "ask",
+        )
+        if decision:
+            if options.get("format") == "html" or options.get("mode") == "page":
+                decision["action"] = "stop"
+            session.event("withheld", **decision)
+            if validate and decision["action"] == "stop":
+                raise ValueError(
+                    "File delivery withheld. Specify the work to do now in a separate request."
+                )
+            return
     if not names:
         return
-    required = list(dict.fromkeys(item for _, items in groups for item in items))
     if any(resources.page_request(v) for v in fields) and not any(
         resources.html_output(name) for name in names
     ):
@@ -771,6 +789,22 @@ def outputs(goal, files, instructions=None, check=None, *, allowed=None):
 
 def root_outputs(session, goal, files, instructions, check):
     """A caller decision replaces tentative filenames only at the root."""
+    if delivery_scope.held(session):
+        from . import project
+
+        fields = list(dict.fromkeys(v for v in (goal, instructions, check) if v))
+        if (
+            goal != session.request["goal"]
+            or session.events("withheld")[-1]["data"]["action"] != "answer"
+        ):
+            raise ValueError("Withheld file delivery conflicts with the request")
+        text = "\n".join(fields)
+        project.require_inputs(files, text, project.exclusive(files, text))
+        for field in fields:
+            kind, output = _classify(field, files, [], [])
+            if kind == "binary":
+                return kind, output, None, []
+        return "text", "reviewed response", None, []
     if session and session.request["options"].get("confirm_delivery"):
         events = session.events("requested_files")
         if (
@@ -838,7 +872,8 @@ def contract(session, *, text_only, instructions=None, check=None):
         instructions_range=[0, len(instructions.encode())] if instructions else None,
         evidence=[f["id"] for f in session.files],
         unreadable=[f["id"] for f in session.files if not f["text"]],
-        reviewed_text_only=text_only,
+        reviewed_text_only=text_only or delivery_scope.held(session),
+        **({"answer_only": True} if delivery_scope.held(session) else {}),
     )
     if kind == "binary":
         raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
@@ -1561,6 +1596,7 @@ def decide(
 
 def confirm(session, worker, plan):
     """Price the actual tree and competing work inside the creation transaction."""
+    delivery_scope.check_plan(session, plan)
     if not session or not session.route:
         return
     nodes = (plan or {}).get("tasks", [])

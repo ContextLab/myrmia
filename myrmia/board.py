@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from . import (
     resources,
     allocation,
+    delivery_scope,
     catalog,
     cloud,
     documents,
@@ -134,6 +135,8 @@ def needs_write(body, files, name, options=None):
     if name or body.get("mode") in ("exact", "page"):
         return False
     session = submission.current.get()
+    if delivery_scope.held(session):
+        return False
     if session and session.events("file_set"):
         return True
     kind, *_ = allocation.outputs(body["goal"], files, body.get("instructions"), body.get("check"))
@@ -148,7 +151,9 @@ def needs_write(body, files, name, options=None):
 def check_assignments(parts, files):
     for part in parts or ():
         if isinstance(part, dict) and isinstance(part.get("goal"), str):
-            if (session := submission.current.get()) and session.events("file_set"):
+            session = submission.current.get()
+            delivery_scope.check_handoff(session, part["goal"], part.get("check"))
+            if session and session.events("file_set"):
                 allocation.check_group_fields(
                     allocation.targets(session), part["goal"], part.get("check")
                 )
@@ -184,6 +189,10 @@ def output_name(body, files):
     if kind == "binary":
         raise ValueError(f"Unmet requirement: {output}. Supply a readable text source.")
     check_assignments(body.get("subtasks"), files)
+    if delivery_scope.held(session):
+        if session.request["options"].get("draft_id"):
+            delivery_scope.check_handoff(session, body.get("instructions"), body.get("check"))
+        name = "response.txt"
     if grouped:
         if required != ["named file"] or any(
             resources.page_request(v or "")
@@ -207,7 +216,7 @@ def output_name(body, files):
         allocation.validate_destinations([exact_name])
         project.validate_paths([exact_name, *(f["path"] for f in files)])
         return None
-    if (
+    if not delivery_scope.held(session) and (
         body.get("mode") == "page"
         or resources.page_request(goal)
         or resources.page_request(body.get("check") or "")
