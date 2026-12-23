@@ -10,6 +10,7 @@ from os import PathLike
 
 from . import (
     allocation,
+    child_assignment,
     communication,
     diagnostics,
     destination,
@@ -159,6 +160,7 @@ def complete(client, prompt, *, project=None, input_paths=(), **options):
         **{k: v for k, v in options.items() if k not in ("files", "router", "page_data")},
         **({"communication_version": communication.VERSION} if options.get("shared_pool") else {}),
         **({"project_guide": 1} if guide else {}),
+        **child_assignment.intake(options, project, input_paths),
         has_project=project is not None,
         **board._context({}, options.get("documents")),
     ) as session:
@@ -498,20 +500,21 @@ def _complete(
         session.event("draft", fields=draft)
         draft = draft or {"title": job.title, "subtasks": []}
         body["title"] = draft["title"]
-        if draft["subtasks"]:
+        parts, hints = child_assignment.prepare(session, selected, draft, qualified=qualified)
+        if parts:
             proposed = dict(
                 body,
-                subtasks=draft["subtasks"],
+                subtasks=parts,
                 instructions="Use the independent analyses as notes. Return the answer in the user's requested format.",
             )
             original_roles = session.document_roles, session.document_dependencies
             try:
                 if named:
-                    board.check_assignments(draft["subtasks"], session.files)
+                    board.check_assignments(parts, session.files)
                 revised = board.submit(
                     client._controller, proposed, True, options=job.documents, reply_name=name
                 )
-                discovery = allocation.discovery(session, parts=draft["subtasks"])
+                discovery = allocation.discovery(session, parts=parts)
                 session.event(
                     "proposal_tree",
                     estimate=dict(revised, minimum=revised["minimum"] + discovery + int(write)),
@@ -523,7 +526,7 @@ def _complete(
                 selected_parts = allocation.decide(
                     session,
                     selected,
-                    parts=len(draft["subtasks"]),
+                    parts=len(parts),
                     readers=revised["sections"] + revised["merges"] + discovery,
                     eligible=qualified,
                     write=write,
@@ -537,7 +540,7 @@ def _complete(
                 body = proposed
             elif session.planning_margin:
                 session.document_roles, session.document_dependencies = original_roles
-        if draft.get("instructions") and (not draft["subtasks"] or body.get("subtasks")):
+        if hints and draft.get("instructions") and (not parts or body.get("subtasks")):
             # The text route cannot adopt a new artifact request from a planner.
             suggestions = dict(instructions=draft["instructions"], check=draft.get("check", ""))
             page_terms = r"(?i)\b(?:web\s*(?:page|site|app)|html|interactive app)\b"
