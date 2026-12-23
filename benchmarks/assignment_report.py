@@ -4,7 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from benchmarks.assignment import BASE, OUT, ROOT, gate, read, rows, trial, verify_case, questions
+from benchmarks.archive_board import scripts
+from benchmarks.assignment import BASE, OUT, ROOT, gate, questions, read, rows, trial, verify_case
 from benchmarks.work_order.protocol import decode
 
 PAGE = ROOT / "walkthrough.html"
@@ -135,10 +136,7 @@ def verify(data):
 def render(data):
     # Share the board's call matching and display functions. Keep the standalone
     # page independent of the board service and the application's private state.
-    static = HERE.parent / "myrmia/static"
-    history = (static / "call_history.js").read_text().replace("export function ", "function ")
-    view = (static / "walkthrough.js").read_text().split("export function offerWalkthrough")[0]
-    view = view.replace('import { historyFor, promptHints } from "./call_history.js";', "")
+    history, view = scripts(data["records"])
     code = history + "\n" + view + "\n" + (HERE / "assignment_view.js").read_text()
     html = (HERE / "work_order/view.html").read_text()
     paired = "comparison" in data

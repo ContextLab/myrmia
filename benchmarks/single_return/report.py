@@ -2,13 +2,15 @@
 
 import json
 from pathlib import Path
-from benchmarks.queued_trial import digest, DIGEST, MODEL, ENDPOINT
+
+from benchmarks.archive_board import scripts
 from benchmarks.paired_recovery import rows
+from benchmarks.queued_trial import DIGEST, ENDPOINT, MODEL, digest
+
 from .explain import describe
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path("plans/allocation/single-return")
-STATIC = Path("myrmia/static")
 START = '<script id="study" type="application/json">'
 IDS = [p + str(n) for p in "ABCD" for n in range(1, 4)]
 
@@ -19,9 +21,7 @@ def record(html):
 
 def render(data):
     # Use only the pure read-only parts of the board. No application or server.
-    history = (STATIC / "call_history.js").read_text().replace("export function ", "function ")
-    board = (STATIC / "walkthrough.js").read_text().split("export function offerWalkthrough")[0]
-    board = board.replace('import { historyFor, promptHints } from "./call_history.js";', "")
+    history, board = scripts(data["rows"])
     template = (HERE / "replay.html").read_text()
     js = (HERE / "replay.js").read_text()
     data = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

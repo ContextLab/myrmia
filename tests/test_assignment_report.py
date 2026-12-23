@@ -1,10 +1,26 @@
 """Replay the development batch without connecting to Ollama."""
 
 from unittest import TestCase
+
 from benchmarks import assignment_report as report
 
 
 class Evidence(TestCase):
+    def test_legacy_templates_require_literal_replies(self):
+        import json
+
+        from benchmarks.single_return import report as single
+
+        trace = {"events": [{"kind": "receive", "data": {"withheld": "inline_reasoning"}}]}
+        with self.assertRaisesRegex(ValueError, "current board"):
+            report.render({"records": {"case": {"trace": trace}}})
+        row = {"trace": trace, "trace_text": json.dumps(trace)}
+        with self.assertRaisesRegex(ValueError, "current board"):
+            single.render({"rows": {"case": row}})
+        row["trace"] = {"events": []}
+        with self.assertRaisesRegex(ValueError, "download differs"):
+            single.render({"rows": {"case": row}})
+
     def test_results(self):
         data = report.record()
         self.assertEqual(report.verify(data), 27)

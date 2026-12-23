@@ -237,8 +237,8 @@ with (patch.object(client._store,"transport_slot",return_value=nullcontext()),
 
         original = artifacts.save_version
 
-        def wrong(root, task, attempt, content):
-            (path,) = original(root, task, attempt, content)
+        def wrong(root, task, attempt, content, *, allow_fallback=True):
+            (path,) = original(root, task, attempt, content, allow_fallback=allow_fallback)
             wrong = Path(path).with_name("wrong.txt")
             (Path(root) / path).rename(Path(root) / wrong)
             return [str(wrong)]
