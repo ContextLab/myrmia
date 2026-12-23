@@ -357,6 +357,29 @@ def _request_bytes(messages, payload):
     )
 
 
+# Paired study only. No change to ordinary submissions pending confirmation.
+DOCUMENT_REMINDER = False
+REVIEW_END = (
+    "\n\nYou are checking the proposed ANSWER. The user's requested format applies to "
+    "that answer. Planner suggestions are context only. Verify every claim, citation "
+    "and format requirement against the request and original evidence. "
+    "If offered and necessary, a standalone tool request may precede your verdict. "
+    "Otherwise give only the verdict. For a defect, reply FAIL with the specific "
+    "problem and fix. For full approval, reply PASS followed only by exact excerpts "
+    "from the ANSWER as JSON strings. Give proof for each point with at least two "
+    "distinct excerpts in total."
+)
+
+
+def document_review_payload(payload, window):
+    """Preserve the evidence and the entire generation allowance."""
+    [message] = payload["messages"]
+    updated = [dict(message, content=message["content"] + REVIEW_END)]
+    if _request_bytes(updated, payload) + payload["max_tokens"] + 144 > window:
+        return payload
+    return dict(payload, messages=updated)
+
+
 def _fit_ack(messages, payload, pages, window, origin):
     """Only discard whole older exchanges. Keep the triggering write group intact."""
     before = used = _request_bytes(messages, payload)
@@ -883,6 +906,20 @@ class OpenAICompatWorker(Worker):
                     without_matches = dict(messages[-1], content=prompt + "\n" + guidance)
                 messages[:] = updated
                 break
+        if (
+            DOCUMENT_REMINDER
+            and role == "verify"
+            and request.meta.get("document_quotes")
+            and not (self.provider or self.api_key or image or budget or pool or use_tools or meter)
+            and self.endpoint == ollama_review.ENDPOINT
+            and self.model == ollama_review.MODEL
+            and project_window
+            and window
+            and len(messages) == 1
+            and payload.get("reasoning_effort") == "none"
+        ):
+            payload = document_review_payload(payload, min(window, project_window))
+            messages = payload["messages"]
         original = list(messages)
         project_pages = []
         base_evidence = evidence_tokens
