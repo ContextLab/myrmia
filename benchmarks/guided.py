@@ -305,9 +305,18 @@ def present(page):
     return before + (HERE / "turns.html").read_text() + "</body>" + after
 
 
+def focus_on_open(page):
+    """Select the first section on a plain file open, preserving all explicit links."""
+    before, selector, after = page.rpartition('    const part = location.hash.split("/")[2];')
+    require(selector and "function presentStep()" in after, "Section selector changed")
+    return (
+        before + '    const part = location.hash ? location.hash.split("/")[2] : "start";' + after
+    )
+
+
 def render():
     raw = json.dumps(build(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return present((HERE / "guided.html").read_text().replace("@@RECORDS@@", raw))
+    return focus_on_open(present((HERE / "guided.html").read_text().replace("@@RECORDS@@", raw)))
 
 
 if __name__ == "__main__":

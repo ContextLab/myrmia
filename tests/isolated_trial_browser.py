@@ -25,8 +25,17 @@ def inspect(browser, width, path):
             "request",
             lambda r: None if r.url.startswith(("file:", "blob:")) else errors.append(r.url),
         )
-        page.goto(path.as_uri() + "#0-A/0/start")
         loc = page.locator
+        page.goto(path.as_uri())
+        section(page, "0-A", 0, "start")
+        advance(page)
+        section(page, "0-A", 1, "inputs")
+        page.go_back()
+        section(page, "0-A", 0, "start")
+        assert page.url == path.as_uri()
+        page.goto(path.as_uri() + "#0-A/0")
+        loc('article[data-position="0-A/0"]:not([data-part])').wait_for()
+        loc(".reading-mode").click()
         section(page, "0-A", 0, "start")
         assert loc(".goal:visible").text_content() == source.prompt
         assert loc(".file").text_content() == source.text

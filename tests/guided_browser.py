@@ -19,7 +19,7 @@ def check(browser, width):
     )
     page.set_default_timeout(3500)
     url = PAGE.as_uri()
-    page.goto(url)
+    page.goto(url + "#r2A/0")
     loc = page.locator
 
     def arrive(pattern):

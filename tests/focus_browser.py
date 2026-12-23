@@ -45,7 +45,15 @@ def check(browser, width):
     )
     url = PAGE.as_uri()
     loc = page.locator
+    page.goto(url)
+    section(page, "r2A", 0, "start")
+    advance(page)
+    section(page, "r2A", 1, "inputs")
+    page.go_back()
+    section(page, "r2A", 0, "start")
+    assert page.url == url
     page.goto(url + "#theater/0")
+    loc('article[data-position="theater/0"]:not([data-part])').wait_for()
     loc(".reading-mode").click()
     section(page, "theater", 0, "start")
     advance(page)

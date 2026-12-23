@@ -11,7 +11,7 @@ import traceback
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from benchmarks import queued_trial as trial, short_observe, group_review
+from benchmarks import queued_trial as trial, short_observe, group_review, guided
 from benchmarks.field_return import report
 from myrmia import Client, PromptError, balances, documents, usage, local_ollama
 from myrmia.workers import openai_compat as adapter
@@ -434,7 +434,7 @@ def render(data, source):
         data=followup.prepare(data, source),
     )
     records = {"0-A": record}
-    page = format_reader.render(records)
+    page = guided.focus_on_open(format_reader.render(records))
     head, sep, code = page.rpartition("const titleOf = (key) =>")
     require(sep and "function messages" in code, "Reader template changed")
     code = code[code.index("function messages") :]

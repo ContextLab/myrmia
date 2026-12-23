@@ -1345,7 +1345,7 @@
     const names = ["Inputs", "Response", "Changes"];
     const last = step.options.length - 1;
     if (last < 2) return;
-    const part = location.hash.split("/")[2];
+    const part = location.hash ? location.hash.split("/")[2] : "start";
     const index = parts.indexOf(part);
     const call = n > 0 && n < last;
     const firstPart = (i) => i === 0 ? "start" : i === last ? "outcome" : "inputs";

@@ -37,9 +37,9 @@ Show intake filenames before planning. On each planner page distinguish the sugg
 
 ### Exploring the writer study
 
-* [r1A · Weaving pattern](../../../docs/_static/walkthrough.html#writer-r1A/0) shows the writer reading an empty scratchpad. On step six, open **Review feedback in this prompt** and **loom.txt · draft to revise** to compare the earlier file with the revision.
-* [h2A · Lanterns](../../../docs/_static/walkthrough.html#writer-h2A/0) shows a question saved for the user. [h6A · Museum](../../../docs/_static/walkthrough.html#writer-h6A/0) shows a question that never reached the user. On the last step, **Same request** opens the other setting.
-* [r5A · Hiking study](../../../docs/_static/walkthrough.html#writer-r5A/0) shows why publication alone cannot establish correctness. On the last step, open **Independent assessment after the run** to see how the readers scored it.
+* [r1A · Weaving pattern](../../../docs/_static/walkthrough.html#writer-r1A/0/start) shows the writer reading an empty scratchpad. On step six, open **Review feedback in this prompt** and **loom.txt · draft to revise** to compare the earlier file with the revision.
+* [h2A · Lanterns](../../../docs/_static/walkthrough.html#writer-h2A/0/start) shows a question saved for the user. [h6A · Museum](../../../docs/_static/walkthrough.html#writer-h6A/0/start) shows a question that never reached the user. On the last step, **Same request** opens the other setting.
+* [r5A · Hiking study](../../../docs/_static/walkthrough.html#writer-r5A/0/start) shows why publication alone cannot establish correctness. On the last step, open **Independent assessment after the run** to see how the readers scored it.
 
 The [extension plan](extension.md) describes the checks. IDs starting with `writer-` select the writer study. A uses original instructions. B requests the experiment. On two B submissions Myrmia followed a different route and kept the original instructions. Each writer call identifies what it received.
 

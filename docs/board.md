@@ -126,7 +126,7 @@ Try the <a href="_static/walkthrough.html#theater/0/start">step-by-step reader</
 
 **Next** then names the next call or takes you to what the user received. Choose **Overview** to see the three parts together. Open **Exact prompt** in that view to keep messages expanded across calls. **Step by step** returns to the individual screens.
 
-Follow <a href="_static/walkthrough.html#theater/0">Theater</a> for a pair of writes, **Garden tour** for two children or **Postcard** for a scratchpad update. In <a href="_static/walkthrough.html#writer-r1A/0">r1A · Weaving pattern</a>, compare the first draft, reviewer feedback, revision and final file. In <a href="_static/walkthrough.html#writer-h6A/0">h6A · Museum</a> the writer returns an incomplete command. Compare h6B for a saved question.
+Follow <a href="_static/walkthrough.html#theater/0/start">Theater</a> for a pair of writes, **Garden tour** for two children or **Postcard** for a scratchpad update. In <a href="_static/walkthrough.html#writer-r1A/0/start">r1A · Weaving pattern</a>, compare the first draft, reviewer feedback, revision and final file. In <a href="_static/walkthrough.html#writer-h6A/0/start">h6A · Museum</a> the writer returns an incomplete command. Compare h6B for a saved question.
 
 Open **Runs → Inspect submissions and drafts**. Choose a submission and select **Walk through this submission** under **Request and model calls**. That panel opens automatically when you enter the inspector. For a plan you are editing in **New run**, expand **Inspect local draft calls** instead. The walkthrough uses the private snapshot already open on your computer. Walking through it makes no model calls. Keep private prompts, source material and downloads local.
 
