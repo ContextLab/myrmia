@@ -30,7 +30,7 @@ With a local model running, try `myrmia ask "Why does the Moon have phases?"` or
 
 * [Theater](docs/_static/walkthrough.html#theater/0) shows two file writes and the later review. [Garden tour](docs/_static/walkthrough.html#e3A/0) follows two child tasks. [Postcard](docs/_static/walkthrough.html#r7B/0) shows a shared note and a rejected repeat.
 * The same reader covers all 40 writer study submissions. Try [a revision](docs/_static/walkthrough.html#writer-r1A/0) or [an unsaved question](docs/_static/walkthrough.html#writer-h6A/0). [How the recordings were checked](plans/allocation/guided/README.md).
-* [Compare two operators](plans/allocation/operator-return/walkthrough.html#A4/0) in a second offline reader. Choose **A4** for a choir reminder, **A2** for the same request stopped before inference, or **A5** and **B5** to follow two searches of the same orchard log. [Results](plans/allocation/operator-return/live.md).
+* [Compare two operators](plans/allocation/operator-return/walkthrough.html#A4/0) using individual attachments and directory sources. Follow the search steps and compare what each user received. [Results](plans/allocation/operator-return/live.md).
 
 To inspect a recorded request, open **Runs → Inspect submissions and drafts → Walk through this submission** on the board. [Follow the original prompt, model calls and saved results](docs/board.md#walk-through-a-submission) or download an offline replay and open it in your browser.
 
