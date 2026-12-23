@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[The reader deadline change](reader-deadlines/README.md) recovered a controlled 700 ms read through final review. The 1% borrowing cap still applies. Five readers using every available second could leave 34 fewer seconds for later work. No live recovery is established. Keep the interrupted assignment untouched. Next check fresh paper requests and the stale planner and reviewer balances separately. Stage 1C and formal benchmark evaluation remain open.
+
 [One of three verified Myrmia runs delivered on a new QASPER training question](reader-capacity/results.md). Direct Qwen also delivered in less time. A fourth Myrmia attempt timed out during reading. Follow seven calls from planning to publication in the private walkthrough. This example leaves the effect of pooling unresolved.
 
 [The third reader spent its local allowance](reader-capacity/README.md). Replaying five replies let the shared pool fund a second follow-up. All five prompts also changed. Larger sections saved ten calls on a training paper with scripted replies. No live gain established.

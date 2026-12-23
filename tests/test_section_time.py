@@ -22,7 +22,7 @@ class Windows(TestCase):
             kw = {"protected": 3, "weights": [1, 1, 2, 3], "lower": [0, 0, 10, 2]}
             old = resources.service_windows(30 + spare, floors, **kw)
             a, b, c, d = resources.service_windows(30 + spare, floors, section=True, **kw)
-            self.assertAlmostEqual(a - 7, min(spare / 100, 1.75))
+            self.assertAlmostEqual(a - 7, min(spare / 100, 3.5))
             self.assertEqual(b, 8)
             self.assertGreater(c, 10)
             self.assertGreater(d, 2)
@@ -41,7 +41,7 @@ class Windows(TestCase):
             if floor < 0.25:
                 self.assertEqual(old, revised)
             else:
-                self.assertEqual(revised[0], floor * 1.25)
+                self.assertEqual(revised[0], floor * 1.5)
         for floors in ([0, 3], [2, 3]):
             self.assertEqual(
                 resources.service_windows(100, floors, protected=1),
@@ -77,10 +77,10 @@ class Windows(TestCase):
                     history.return_value = {role: {"conservative": 4}}
                     self.assertEqual(allocation.cutoff(*args, queued=True), 4)
                     self.assertNotIn("section_extra_s", req.meta)
-                    self.assertEqual(allocation.cutoff(*args), 5 if role == SECTION else 4)
-                self.assertEqual(req.meta["section_extra_s"], 1)
+                    self.assertEqual(allocation.cutoff(*args), 6 if role == SECTION else 4)
+                self.assertEqual(req.meta["section_extra_s"], 2)
                 self.assertEqual(req.meta["request_floor_s"], 4)
-                self.assertEqual(s.events("allowance")[-1]["data"]["section_extra_s"], 1)
+                self.assertEqual(s.events("allowance")[-1]["data"]["section_extra_s"], 2)
                 for slots, busy, unknown, sibling in (
                     (1, [], 1, False),
                     (1, [(0, 0, 2)], 0, False),

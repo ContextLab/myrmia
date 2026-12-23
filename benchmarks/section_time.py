@@ -119,7 +119,8 @@ def timed(enabled, delay, *, tool=False):
             assert all(not w["floors"][0] for w in rows("allowance")[:3])
             assert record["floors"][0] > 0
             assert math.isclose(
-                record.get("section_extra_s", 0), record["floors"][0] / 4 if enabled else 0
+                record.get("section_extra_s", 0),
+                record["floors"][0] * resources.SECTION_HEADROOM if enabled else 0,
             )
             balance = trace["balance"]
             assert not balance["discrepancies"] and not balance["held"]
@@ -157,7 +158,7 @@ def timed(enabled, delay, *, tool=False):
             }
 
 
-if __name__ == "__main__":
+def original_trial():
     if not __debug__:
         raise RuntimeError("Enable verification")
     windows = sizing()
@@ -184,3 +185,9 @@ if __name__ == "__main__":
     tool = timed(True, 0.45, tool=True)
     print("Tool", tool)
     assert tool["status"] == "completed"
+
+
+if __name__ == "__main__":
+    # Preserve the first study's rule when replaying its predictions.
+    with patch.object(resources, "SECTION_HEADROOM", 0.25):
+        original_trial()

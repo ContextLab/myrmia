@@ -254,6 +254,9 @@ def allocate(seconds, floors, *, protected=0):
 
 
 DISPATCH_TARGET = 0.25
+# Only for an active measured reader. This never increases the estimate for
+# later jobs, and the 1% cap on borrowing from unmeasured work still applies.
+SECTION_HEADROOM = 0.5
 
 
 class ExtendedSection(NamedTuple):
@@ -310,7 +313,7 @@ def service_windows(
     if dispatch and 0 < estimates[0] < DISPATCH_TARGET:
         extra = min(DISPATCH_TARGET - estimates[0], spare / 100)
     elif section and estimates[0] >= DISPATCH_TARGET:
-        extra = min(estimates[0] * (SERVICE_MARGIN - 1), spare / 100)
+        extra = min(estimates[0] * SECTION_HEADROOM, spare / 100)
     if extra:
         if not isclose(estimates[0] + extra - estimates[0], extra, rel_tol=1e-8):
             extra = 0
