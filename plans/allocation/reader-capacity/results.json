@@ -1,0 +1,340 @@
+{
+  "arms": {
+    "A": {
+      "cached": 3276,
+      "caller_error": "PromptError",
+      "calls": 9,
+      "continuations": 0,
+      "delivered": 0,
+      "eligible": false,
+      "flagged": 0,
+      "generated": 1450,
+      "input": 19503,
+      "labels": 0,
+      "labels_omitted": {},
+      "metadata": 18,
+      "process": {
+        "command_errors": {
+          "draft": 0
+        },
+        "commands": {
+          "draft": 2
+        },
+        "followups": 0,
+        "held": 0,
+        "linked_merges": 0,
+        "linked_sections": 5,
+        "nodes": 11,
+        "reviews": 0,
+        "roles": {
+          "Section reader": 6,
+          "draft": 3
+        },
+        "saved": 5,
+        "usage_by_role": {
+          "Section reader": {
+            "generated": 1245,
+            "input": 15024,
+            "service_s": 40.87878391597769
+          },
+          "draft": {
+            "generated": 205,
+            "input": 4479,
+            "service_s": 7.148581707995618
+          }
+        },
+        "writer": false,
+        "writer_excerpts": 0,
+        "writer_inputs": 0
+      },
+      "reasoning": null,
+      "receipt": "5e01f54e1c6ddfd376a9ac0d33a3e85b8e318c6b7edd78be6d02ea949d5be916",
+      "remaining": 7,
+      "roles": {
+        "draft": 3,
+        "solve": 6
+      },
+      "score": {
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "malformed": false,
+        "media": false,
+        "supported": false,
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "unmapped": 0,
+        "votes": []
+      },
+      "seconds": 49.327,
+      "state": "closed",
+      "status": "failed"
+    },
+    "D": {
+      "cached": 16,
+      "calls": 1,
+      "delivered": 1,
+      "eligible": true,
+      "flagged": 0,
+      "generated": 596,
+      "input": 17527,
+      "reasoning": null,
+      "receipt": "6fa0a70bd0e3ec2f06650b18731b3bfd65e0fa359ef8699b17e823af25182230",
+      "score": {
+        "full": {
+          "answer": 0.11501597444089456,
+          "evidence": 0.09523809523809523,
+          "missing": 0
+        },
+        "malformed": false,
+        "media": false,
+        "supported": true,
+        "text": {
+          "answer": 0.11501597444089456,
+          "evidence": 0.09523809523809523,
+          "missing": 0
+        },
+        "unanswerable": false,
+        "unmapped": 0,
+        "votes": [
+          "supported",
+          "supported"
+        ]
+      },
+      "seconds": 36.559,
+      "state": "closed"
+    },
+    "P": {
+      "state": "interrupted"
+    },
+    "S": {
+      "cached": 51367,
+      "caller_error": "PromptError",
+      "calls": 15,
+      "continuations": 0,
+      "delivered": 0,
+      "eligible": false,
+      "flagged": 0,
+      "generated": 951,
+      "input": 56849,
+      "labels": 0,
+      "labels_omitted": {},
+      "metadata": 20,
+      "process": {
+        "command_errors": {
+          "draft": 0
+        },
+        "commands": {
+          "draft": 12
+        },
+        "followups": 0,
+        "held": 0,
+        "linked_merges": 0,
+        "linked_sections": 1,
+        "nodes": 1,
+        "reviews": 0,
+        "roles": {
+          "Section reader": 1,
+          "draft": 13,
+          "integrate": 1
+        },
+        "saved": 1,
+        "usage_by_role": {
+          "Section reader": {
+            "generated": 190,
+            "input": 17669,
+            "service_s": 5.860981667006854
+          },
+          "draft": {
+            "generated": 415,
+            "input": 37925,
+            "service_s": 11.938393001066288
+          },
+          "integrate": {
+            "generated": 346,
+            "input": 1255,
+            "service_s": 5.179607832978945
+          }
+        },
+        "writer": true,
+        "writer_excerpts": 18,
+        "writer_inputs": 1
+      },
+      "reasoning": null,
+      "receipt": "02269b77da03b7b155e7a0141a1caa6efab35b392c34b0d2c67098aedc46c752",
+      "remaining": 1,
+      "roles": {
+        "draft": 13,
+        "integrate": 1,
+        "solve": 1
+      },
+      "score": {
+        "full": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "malformed": false,
+        "media": false,
+        "supported": false,
+        "text": {
+          "answer": 0.0,
+          "evidence": 0.0,
+          "missing": 1
+        },
+        "unanswerable": false,
+        "unmapped": 0,
+        "votes": []
+      },
+      "seconds": 24.07,
+      "state": "closed",
+      "status": "failed"
+    },
+    "W": {
+      "cached": 3191,
+      "caller_error": null,
+      "calls": 7,
+      "continuations": 2,
+      "delivered": 1,
+      "eligible": true,
+      "flagged": 0,
+      "generated": 821,
+      "input": 27175,
+      "labels": 0,
+      "labels_omitted": {},
+      "metadata": 14,
+      "process": {
+        "command_errors": {
+          "draft": 0,
+          "verify": 1
+        },
+        "commands": {
+          "draft": 1,
+          "verify": 1
+        },
+        "followups": 0,
+        "held": 0,
+        "linked_merges": 0,
+        "linked_sections": 1,
+        "nodes": 1,
+        "reviews": 2,
+        "roles": {
+          "Section reader": 1,
+          "draft": 2,
+          "integrate": 1,
+          "repair": 1,
+          "verify": 2
+        },
+        "saved": 1,
+        "usage_by_role": {
+          "Section reader": {
+            "generated": 260,
+            "input": 17860,
+            "service_s": 31.498423500015633
+          },
+          "draft": {
+            "generated": 155,
+            "input": 2714,
+            "service_s": 3.8592687500058673
+          },
+          "integrate": {
+            "generated": 54,
+            "input": 1458,
+            "service_s": 2.7111689590092283
+          },
+          "repair": {
+            "generated": 224,
+            "input": 1602,
+            "service_s": 3.656841624993831
+          },
+          "verify": {
+            "generated": 128,
+            "input": 3541,
+            "service_s": 3.515068665990839
+          }
+        },
+        "writer": true,
+        "writer_excerpts": 18,
+        "writer_inputs": 1
+      },
+      "reasoning": null,
+      "receipt": "f50f8b58b8f96934252087914fab43c915f5baf004cab61a0ca0e9e5c3c9f05e",
+      "remaining": 9,
+      "roles": {
+        "draft": 2,
+        "integrate": 1,
+        "repair": 1,
+        "solve": 1,
+        "verify": 2
+      },
+      "score": {
+        "full": {
+          "answer": 0.15789473684210525,
+          "evidence": 0.125,
+          "missing": 0
+        },
+        "malformed": false,
+        "media": false,
+        "supported": true,
+        "text": {
+          "answer": 0.15789473684210525,
+          "evidence": 0.125,
+          "missing": 0
+        },
+        "unanswerable": false,
+        "unmapped": 0,
+        "votes": [
+          "supported",
+          "supported"
+        ]
+      },
+      "seconds": 46.202,
+      "state": "closed",
+      "status": "completed"
+    }
+  },
+  "assignment": {
+    "bytes": 79164,
+    "commit": "825512ff94563b7ae3ae93d1e6edc79a368d1fa2",
+    "digest": "43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56",
+    "direct": "277eb1838cad87bf7bf09c2fa2a374cc5ecf09b1360c09df12e4455d8168693f",
+    "model": "qwen4:35b-a3b-dflash2-nvfp4",
+    "order": "AWDSP",
+    "paper": "1806.11322",
+    "plan": "422d20a883b861a2b87fbbf07f40ff4466f97de118f448e72205737d780e0870",
+    "prompt": "85e1fb29f3b957005cfd9ec37c408e696ef46ee8e62ed2a086ebc556a13169cb",
+    "question": "7426a6e800d6c11795941616fc4a243e75716a10",
+    "references": "e2790ad688ceab2ae61116488e43af4073f3970c3ff5d704c8138fa94c31276e",
+    "rendered": "9b121bf7338e4b143199fcf651c8023cd0678fac6a114b8819414743438169c8",
+    "settings": {
+      "A": {
+        "section_bytes": 12000,
+        "shared_pool": false
+      },
+      "D": null,
+      "P": {
+        "section_bytes": 12000,
+        "shared_pool": true
+      },
+      "S": {
+        "section_bytes": 96000,
+        "shared_pool": false
+      },
+      "W": {
+        "section_bytes": 96000,
+        "shared_pool": true
+      }
+    }
+  },
+  "receipt": "19120f10addb076cb7d4191d56bc43c37956aadeeb3d7eff0c92eeb2231649e7",
+  "reviews": [
+    "6916ecba606e4c1d52117a79e26cefa009c6d36b699a0ce3017969219a410deb",
+    "c2e20deb6194023d560f350bf4431ba0011720b3a6bc780b7cb8d114a6f9e1d4"
+  ]
+}

@@ -6,6 +6,7 @@ import sys
 
 from benchmarks import guided, short_grade, short_papers as short
 from benchmarks.field_return import report
+from myrmia import communication
 
 from . import capacity_trial as experiment, followup, format_reader, grade, process, study
 from .capacity_trial import require, trial
@@ -60,12 +61,46 @@ def scores(manifest, source, results, judgments):
     return out
 
 
+def prepare(data, packet):
+    """Extend the archived paper reader only for this comparison."""
+    followup.prepare(data, packet)
+    events = data["trace"]["events"]
+    for step, link in zip(data["steps"], data["flow"], strict=True):
+        # Passage assignment and literal matching can identify the very same
+        # bytes. Keep repeated reads in different messages visible.
+        passage = link.get("passage")
+        if passage and passage.get("message"):
+            span = (passage["start"], passage["end"], passage["message"])
+            step["ranges"] = [r for r in step["ranges"] if (r[1], r[2], r[4]) != span]
+        [send] = report.rows(events[slice(*step["span"])], "send")
+        messages = send["payload"]["messages"]
+        first = next(m["content"] for m in messages if m["role"] == "user")
+        for block in (communication.HELP, communication.DOCUMENT, communication.LOOKUP):
+            if block in first and block not in packet.text and block not in packet.prompt:
+                step["guides"].append(block.strip())
+
+
+def labels(script):
+    # Older reports pin the original script. Match only the template, never
+    # prompt text, and fail visibly if the template changes.
+    edits = {
+        '"The prompt contains command guidance. See Changes for any operations that ran."': '["MYRMIA", "LOOKUP"].filter(k => guides.some(g => g.includes(k))).join(" · ") + '
+        '" guidance in prompt. See Changes for operations."',
+        'link.node ? "Child summary" : "Merged summary"': 'd.steps[source]?.title === "Section reader" ? "Section summary" : "Child summary"',
+        '"Calls at send"': '"Calls at dispatch"',
+    }
+    for old, new in edits.items():
+        require(script.count(old) == 1, "Paper reader changed")
+        script = script.replace(old, new)
+    return script
+
+
 def reading(folder, packet, results, grades):
     records = {}
     for arm in results:
         data = experiment.read(folder / arm / "capture.json")
         if arm != "D":
-            followup.prepare(data, packet)
+            prepare(data, packet)
         records["0-" + arm] = dict(
             arm=arm,
             context=262144,
@@ -76,7 +111,7 @@ def reading(folder, packet, results, grades):
     html = guided.focus_on_open(format_reader.render(records))
     start, marker, rest = html.rpartition("const arms = ")
     require(marker and "function messages" in rest, "No labels")
-    html = start + marker + json.dumps(LABELS) + ";\n" + rest.split("\n", 1)[1]
+    html = start + marker + json.dumps(LABELS) + ";\n" + labels(rest.split("\n", 1)[1])
     require(report.record(html) == records, "Recording changed")
     return html
 

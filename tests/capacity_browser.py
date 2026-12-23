@@ -13,6 +13,30 @@ from tests.browser_runtime import chromium
 from tests.focus_browser import advance, section
 
 
+def check_access(page, tx, d, i):
+    messages = tx["payload"]["messages"]
+    first = next(m["content"] for m in messages if m["role"] == "user")
+    access = page.locator(".access")
+    commands = access.locator(".input").filter(has_text="Text commands").inner_text()
+    last = messages[-1]["content"].splitlines()[-1]
+    if last.startswith("No spare calls.") or last.endswith("Finish now without another request."):
+        assert "finish without another request" in commands
+    else:
+        for name in ("MYRMIA", "LOOKUP"):
+            assert (name in commands) == (name in first), (i, commands, name)
+    labels = access.locator("summary").all_text_contents()
+    assert "Merged summary" not in access.inner_text()
+    passage = d["flow"][i - 1]["passage"]
+    if passage and passage.get("message"):
+        label = "paper.txt · bytes {} to {} · message {}".format(
+            passage["start"], passage["end"] - 1, passage["message"]
+        )
+        assert labels.count(label) == 1
+    if "Shared optional calls now" in first:
+        assert "Calls at dispatch" in access.inner_text()
+        assert f"{tx['balance']['optional']} optional" in access.inner_text()
+
+
 def check(browser, path, width):
     records = record(path.read_text())
     errors = []
@@ -50,6 +74,13 @@ def check(browser, path, width):
                 assert loc(".message:visible").all_text_contents() == [
                     m["content"] for m in tx["payload"]["messages"] if m.get("content")
                 ]
+                if direct:
+                    assert "Full paper inline" in loc(".access").inner_text()
+                else:
+                    check_access(page, tx, d, i)
+                    if key == "0-W" and d["calls"] == 7 and i >= 4:
+                        assert "Section summary from call 3" in loc(".access").inner_text()
+                        assert "Source excerpts · 18" in loc(".access").inner_text()
                 advance(page)
                 section(page, key, i, "response")
                 assert loc(".answer:visible").all_text_contents() == (
@@ -65,6 +96,10 @@ def check(browser, path, width):
                     "Records",
                 ):
                     assert label in body
+                if not direct:
+                    for changes in d["steps"][i - 1]["changes"].values():
+                        for line in changes:
+                            assert line in body, (key, i, line)
                 count += 1
             advance(page)
             section(page, key, d["calls"] + 1, "outcome")

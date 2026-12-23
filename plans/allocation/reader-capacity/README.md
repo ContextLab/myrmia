@@ -1,5 +1,7 @@
 # What stopped the third reader?
 
+[Follow the live seven-call recovery on a training paper](results.md). The larger pooled run and direct Qwen each returned a supported answer. Two other runs ended in caller errors. A fifth timed out and lacks final verification. The controls below use the earlier library example and scripted replies.
+
 [Plan](plan.md) · [Controlled observations](controls.json) · [Original run](../isolated-worker/README.md#what-the-caller-got)
 
 **The local follow-up allowance ran out.** The original live Qwen run ended after five of sixteen calls. The reader had already spent its one extra call correcting a malformed command. The next note request contained the right number, but Myrmia never published it or delivered an answer.

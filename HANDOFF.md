@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Walk through seven live Qwen calls on a QASPER training paper](plans/allocation/reader-capacity/results.md). Open `.benchmarks/reader-capacity/walkthrough.html` and select **96 KB · shared pool · 0-W**. One of three closed Myrmia runs and direct Qwen delivered independently supported answers. Both had low F1. A fourth Myrmia attempt timed out on call 9 with over nine minutes left overall. Keep the partial records and unresolved private reservation intact. Next examine reader deadlines and stale optional-call counts, then test planning reserves separately. No defaults changed. Stage 1C and formal benchmark evaluation remain open.
+
 [Step through one call at a time](docs/_static/walkthrough.html#theater/0/start) with separate screens for inputs, reply and changes. [The private board](plans/allocation/guided/board-focus.md) now provides the same sequence on your own submissions, including recorded assignment titles and note text.
 
 [The private Qwen service completed its first live test](plans/allocation/isolated-worker/README.md#what-the-caller-got). All five calls matched the trace. **No answer reached the caller.** The third reader put the right answer in a note command after using its one follow-up. Eleven calls remained uncommitted at failure. Inspect calls 4 and 5 in `.benchmarks/isolated-worker/attempt/walkthrough.html`. Preserve that attempt. Investigate communication and local versus shared allowances before interpreting another live comparison. No defaults changed.
