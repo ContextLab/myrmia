@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[The board now shows summary rejections](plans/allocation/summary-display.md) and identifies when the next recorded request includes that reply for the same node. Archived examples retain the decisions made at the time.
+
 [The heading that hid a file-list command](plans/allocation/heading.md) now triggers summary correction when funded. Both modes preserved the replacement in scripted checks. The original paper run remains unchanged. No new live score.
 
 [A measured section can use part of the spare time](plans/allocation/section-time.md). A controlled 560 ms response now finished with writing and review. A 750 ms response still timed out. The stress test also shows how a slower reader can leave less time for later work. No new live score.

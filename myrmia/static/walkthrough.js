@@ -727,6 +727,58 @@ function outcome(parent, trace) {
 // The existing inspector owns decisions, artifact links and downloads. Keep
 // it mounted so returning from the guide preserves an unfinished answer.
 export function offerWalkthrough(container, trace) {
+  function summaryDecision(page, step, following) {
+    const receipt = step.end;
+    if (
+      receipt?.kind !== "receive" ||
+      receipt.data.summary_command !== true ||
+      receipt.data.withheld ||
+      !receipt.data.content ||
+      typeof receipt.data.content !== "string"
+    )
+      return;
+    const decision = box(page, "Summary rejected");
+    page.querySelector(".walk-grid").after(decision);
+    add(
+      decision,
+      "p",
+      "Myrmia recorded the reply as a command. It did not run it or save it as a summary.",
+      "walk-summary-decision",
+    );
+    raw(decision, "Model reply record", receipt);
+
+    // A parallel send can precede this receipt. Only describe the adjacent request.
+    const { call, role } = step.event.data;
+    const next = following?.event.data;
+    const messages = next?.payload?.messages;
+    if (
+      step.interval.includes(receipt) &&
+      role?.task &&
+      role.attempt &&
+      role.kind &&
+      next?.call &&
+      !following.ambiguous &&
+      following.submission === step.submission &&
+      receipt.id < following.event.id &&
+      following.end?.kind !== "not_sent" &&
+      ["kind", "task", "attempt", "worker", "model", "provider"].every(
+        (key) => role[key] === next.role?.[key],
+      ) &&
+      (next.pool_parent == null || next.pool_parent === call) &&
+      Array.isArray(messages) &&
+      messages.at(-2)?.role === "assistant" &&
+      messages.at(-2).content === receipt.data.content &&
+      messages.at(-1)?.role === "user" &&
+      typeof messages.at(-1).content === "string" &&
+      messages.at(-1).content.trim()
+    )
+      add(
+        decision,
+        "p",
+        "The next recorded request includes this reply for the same node.",
+        "walk-summary-next",
+      );
+  }
   const controller = add(container, "div", null, "walk-controls");
   const view = add(container, "div", null, "walk-view");
   view.hidden = true;
@@ -795,6 +847,7 @@ export function offerWalkthrough(container, trace) {
       } else {
         const step = history.steps[n - 1];
         callView(page, step, trace);
+        summaryDecision(page, step, history.steps[n]);
         for (const event of step.linked.filter((e) => e.kind === "reply_command")) {
           const restriction = box(page, "File delivery");
           add(

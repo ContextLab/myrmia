@@ -39,7 +39,7 @@ def fits(view):
     assert view.evaluate("""e=>[e,e.closest('dialog')].every(x=>x.scrollWidth<=x.clientWidth+1)""")
 
 
-def compare(page, trace, *, review_stop=False):
+def compare(page, trace, *, review_stop=False, summary_followup=None):
     view = open_stepper(page)
     sends = [e for e in trace["events"] if e["kind"] == "send"]
     assert view.locator(".walk-goal").all_text_contents() == [
@@ -70,6 +70,21 @@ def compare(page, trace, *, review_stop=False):
             expect(view.locator(".walk-model")).to_contain_text(label + r["model"])
         if r["content"] is not None:
             assert view.locator(".walk-reply").text_content() == r["content"]
+        if r.get("summary_command"):
+            expect(view.locator(".walk-grid + .walk-box > strong")).to_have_text("Summary rejected")
+            expect(view.locator(".walk-grid + .walk-box + .walk-box > strong")).to_have_text(
+                "What changed"
+            )
+            expect(view.locator(".walk-summary-decision")).to_contain_text("did not run")
+            if summary_followup is not None:
+                expect(view.locator(".walk-summary-next")).to_have_count(int(summary_followup))
+            record = view.get_by_text("Model reply record", exact=True)
+            record.press("Enter")
+            assert json.loads(record.locator("..").locator("pre").text_content())["data"] == r
+            fits(view)
+            record.press("Enter")
+        else:
+            expect(view.locator(".walk-summary-decision,.walk-summary-next")).to_have_count(0)
         if any(
             e["kind"] == "reply_command" and e["data"]["call"] == d["call"] for e in trace["events"]
         ):
@@ -119,7 +134,10 @@ def compare(page, trace, *, review_stop=False):
     expect(view.locator(".walk-title")).to_have_text("Outcome")
     if review_stop:
         expect(view.locator(".walk-time-stop")).to_contain_text("Controller stopped this turn")
-    if not trace["result_manifest"].get("publication"):
+    if (trace["result_manifest"].get("publication") or {}).get("current"):
+        expect(view).to_contain_text("Current publication recorded.")
+        expect(view).not_to_contain_text("No current publication")
+    else:
         expect(view).to_contain_text("No current publication")
     for result in trace["results"]:
         for path in result["files"]:
@@ -450,6 +468,66 @@ def timing(page, url, folder):
     fits(view)
 
 
+def summaries(page, url):
+    from tests.test_summary_command import GOOD, HEADED, SummaryCommands
+
+    for pool, limit in ((False, 12), (True, 13), (True, 12)):
+        t = SummaryCommands().run_trial([HEADED] + GOOD, limit, pool)
+        funded = limit == 12 + pool
+        assert bool(t["result_manifest"]["publication"]) == funded
+        feed(page, url, [t])
+        assert compare(page, t, summary_followup=funded) == (12 if funded else 1)
+        page.unroute_all()
+        page.goto("about:blank")
+
+    # Independent display controls. Identical words alone do not link two calls.
+    role = dict(task="a", attempt="x", kind="solve", model="test")
+    events, expected = [], []
+
+    def put(kind, call, **data):
+        events.append(dict(id=len(events) + 1, kind=kind, data=dict(call=call, **data)))
+
+    for case in ("overlap", "other", "parent", "duplicate", "missing", "untagged", "not_sent"):
+        first, second = case + "1", case + "2"
+        put("send", first, role=role, payload={})
+        receipt = dict(role=role, content=HEADED, summary_command=case != "untagged")
+        if case not in ("missing", "overlap"):
+            put("receive", first, **receipt)
+        if case == "duplicate":
+            put("receive", first, **receipt)
+        messages = [dict(role="assistant", content=HEADED), dict(role="user", content="Retry")]
+        put(
+            "send",
+            second,
+            role=dict(role, task="b") if case == "other" else role,
+            pool_parent="other" if case == "parent" else first,
+            payload=dict(messages=messages),
+        )
+        if case == "overlap":
+            put("receive", first, **receipt)
+        put("not_sent" if case == "not_sent" else "receive", second, content="ok")
+        expected.extend([case not in ("duplicate", "missing", "untagged"), False])
+    trace = dict(
+        id="summary",
+        created=1,
+        status="active",
+        run_id="r",
+        request=dict(goal="Example"),
+        files=[],
+        tasks=[],
+        events=events,
+        results=[],
+        run_events=[],
+    )
+    feed(page, url, [trace])
+    view = open_stepper(page)
+    for decision in expected:
+        advance(view)
+        expect(view.locator(".walk-summary-decision")).to_have_count(int(decision))
+        expect(view.locator(".walk-summary-next")).to_have_count(0)
+        fits(view)
+
+
 def shapes(page, url):
     """Synthetic display controls for incomplete and interleaved streams."""
     events = []
@@ -633,6 +711,9 @@ def main():
                 page.unroute_all()
                 page.goto("about:blank")
                 shapes(page, url)
+                page.unroute_all()
+                page.goto("about:blank")
+                summaries(page, url)
             assert not errors, errors
             page.close()
             exercise(browser, Path(tmp) / str(width), width)
