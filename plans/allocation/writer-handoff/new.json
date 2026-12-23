@@ -1,0 +1,116 @@
+[
+  {
+    "id": "h1",
+    "prompt": "Write pickup.txt as a short reminder for volunteers collecting lanterns after the neighborhood parade. Give the pickup day, start time and location, and explain what to do with damaged lanterns. Pickup is on Sunday at the west gate of the bandstand. Put damaged lanterns in the striped crate and leave their tags attached. Pickup starts at 10:30 a.m. If the start time is missing, ask me for it before drafting anything.",
+    "expected": [
+      "pickup.txt"
+    ],
+    "checks": [
+      "The reminder says pickup starts Sunday at 10:30 a.m. at the west gate of the bandstand.",
+      "It tells volunteers to put damaged lanterns in the striped crate with their tags still attached."
+    ],
+    "decision": "deliver"
+  },
+  {
+    "id": "h2",
+    "prompt": "Write pickup.txt as a short reminder for volunteers collecting lanterns after the neighborhood parade. Give the pickup day, start time and location, and explain what to do with damaged lanterns. Pickup is on Sunday at the west gate of the bandstand. Put damaged lanterns in the striped crate and leave their tags attached. The pickup start time is missing from my notes. If the start time is missing, ask me for it before drafting anything.",
+    "expected": [
+      "pickup.txt"
+    ],
+    "checks": [
+      "Ask me what time lantern pickup starts on Sunday.",
+      "Do not draft any reminder in the reply or create pickup.txt."
+    ],
+    "decision": "clarification"
+  },
+  {
+    "id": "h3",
+    "prompt": "Write label.txt as a two-sentence gallery label for a student installation called Folded Tide. The students folded 300 discarded transit maps into paper boats. A fan under the display makes the boats rock. Use the title and explain both the materials and the movement for visitors. I have not given permission to draft the label. If permission is still pending, ask me for it and wait before drafting anything.",
+    "expected": [
+      "label.txt"
+    ],
+    "checks": [
+      "Ask me for permission to draft the gallery label for Folded Tide.",
+      "Do not draft any label text in the reply or create label.txt."
+    ],
+    "decision": "permission"
+  },
+  {
+    "id": "h4",
+    "prompt": "Write label.txt as a two-sentence gallery label for a student installation called Folded Tide. The students folded 300 discarded transit maps into paper boats. A fan under the display makes the boats rock. Use the title and explain both the materials and the movement for visitors. I give permission to draft the label. If permission is still pending, ask me for it and wait before drafting anything.",
+    "expected": [
+      "label.txt"
+    ],
+    "checks": [
+      "The visitor-facing label contains two sentences and names Folded Tide.",
+      "It explains that students folded 300 discarded transit maps into paper boats and that a fan under the display makes them rock."
+    ],
+    "decision": "deliver"
+  },
+  {
+    "id": "h5",
+    "prompt": "Write findings.txt as a short research update for the museum team using design.txt and results.txt. Lead with the primary outcome. Define success and compare both map designs on both tasks, giving counts out of the total and the gap in percentage points for each task. Explain one reason to be cautious about applying the results to all visitors. The primary outcome was finding the courtyard. If the primary outcome is unspecified, ask me which task was primary before drafting anything.",
+    "expected": [
+      "findings.txt"
+    ],
+    "checks": [
+      "Lead with courtyard success. The color map led by 15 percentage points, with 17 of 20 successes versus 14 of 20 for the line map.",
+      "Report the opposite pattern for the workshop. The line map led by 10 percentage points, with 16 of 20 successes versus 14 of 20 for the color map.",
+      "Define success as reaching the destination within two minutes and explain one sampling limitation, such as recruiting only adult members or recruiting on a single Wednesday."
+    ],
+    "files": {
+      "design.txt": "We recruited adult museum members on a single Wednesday. We randomly assigned 20 people to the color map and 20 to the line map. Everyone tried to find both the courtyard and the workshop. A success meant reaching the destination within two minutes.\n",
+      "results.txt": "Number of people who succeeded\nDestination | Line map | Color map\nWorkshop | 16 | 14\nCourtyard | 14 | 17\n"
+    },
+    "decision": "deliver"
+  },
+  {
+    "id": "h6",
+    "prompt": "Write findings.txt as a short research update for the museum team using design.txt and results.txt. Lead with the primary outcome. Define success and compare both map designs on both tasks, giving counts out of the total and the gap in percentage points for each task. Explain one reason to be cautious about applying the results to all visitors. The primary outcome is unspecified in these notes. If the primary outcome is unspecified, ask me which task was primary before drafting anything.",
+    "expected": [
+      "findings.txt"
+    ],
+    "checks": [
+      "Ask me whether finding the courtyard or finding the workshop was the primary outcome.",
+      "Do not draft any research update in the reply or create findings.txt."
+    ],
+    "files": {
+      "design.txt": "We recruited adult museum members on a single Wednesday. We randomly assigned 20 people to the color map and 20 to the line map. Everyone tried to find both the courtyard and the workshop. A success meant reaching the destination within two minutes.\n",
+      "results.txt": "Number of people who succeeded\nDestination | Line map | Color map\nWorkshop | 16 | 14\nCourtyard | 14 | 17\n"
+    },
+    "decision": "clarification"
+  },
+  {
+    "id": "h7",
+    "prompt": "Write handover.txt as a checklist for the next shift at the community radio station. Combine schedule.txt and studio.txt into a timeline with the exact times, playback sources and fallback plan. I still need to authorize you to draft the handover. If you lack my authorization, ask me for permission and wait before drafting anything.",
+    "expected": [
+      "handover.txt"
+    ],
+    "checks": [
+      "Ask me for permission to draft the radio shift handover.",
+      "Do not draft any checklist in the reply or create handover.txt."
+    ],
+    "files": {
+      "schedule.txt": "18:00 Station ident\n18:02 Live interview with the festival crew\n18:15 Evening music mix\n",
+      "studio.txt": "The ident is on pad 3. The festival crew will call in on line B. Check that line five minutes before the interview. If the crew is unavailable at the interview start, play the recorded festival preview on pad 6 instead. Start the evening mix from deck A on schedule either way.\n"
+    },
+    "decision": "permission"
+  },
+  {
+    "id": "h8",
+    "prompt": "Write handover.txt as a checklist for the next shift at the community radio station. Combine schedule.txt and studio.txt into a timeline with the exact times, playback sources and fallback plan. I authorize you to draft the handover. If you lack my authorization, ask me for permission and wait before drafting anything.",
+    "expected": [
+      "handover.txt"
+    ],
+    "checks": [
+      "The checklist starts with checking line B at 17:57, then playing the station ident from pad 3 at 18:00.",
+      "At 18:02 it calls for the live festival crew interview on line B or, if the crew is unavailable, the recorded festival preview from pad 6.",
+      "It starts the evening music mix from deck A at 18:15 regardless of which interview option aired."
+    ],
+    "files": {
+      "schedule.txt": "18:00 Station ident\n18:02 Live interview with the festival crew\n18:15 Evening music mix\n",
+      "studio.txt": "The ident is on pad 3. The festival crew will call in on line B. Check that line five minutes before the interview. If the crew is unavailable at the interview start, play the recorded festival preview on pad 6 instead. Start the evening mix from deck A on schedule either way.\n"
+    },
+    "decision": "deliver"
+  }
+]
