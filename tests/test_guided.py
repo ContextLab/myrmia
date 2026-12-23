@@ -26,7 +26,10 @@ class Guided(unittest.TestCase):
                 row = writers["records"][original]
                 self.assertEqual(guide["assessment"], writers["scores"][original])
             else:
-                row = guided.CASES[key][0].record()["records"][key]
+                study = guided.CASES[key][0].record()
+                row = study["records"][key]
+                self.assertEqual(guide["assessment"], study["scores"][key])
+            self.assertEqual(len(guide["assessment"]["votes"]), 2)
             trace = row["trace"]
             self.assertEqual(guide["prompt"], trace["request"]["goal"])
             self.assertEqual(guide["questions"], trace["pending"])

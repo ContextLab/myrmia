@@ -56,7 +56,11 @@ def check(browser, width, data):
             dest = loc("nav .primary").inner_text()
             loc("nav .primary").press("Enter")
             arrive(key, pos)
-            assert loc("h1").inner_text() in dest
+            if pos <= len(row["steps"]):
+                assert "Call " + str(pos) in dest
+            else:
+                assert loc("h1").inner_text() in dest
+            assert loc(".rail [aria-current]").inner_text().endswith(loc("h1").inner_text())
             if pos > len(row["steps"]):
                 break
             count += 1
@@ -69,7 +73,18 @@ def check(browser, width, data):
             assert loc(".message").all_text_contents() == [
                 m["content"] for m in send["payload"]["messages"]
             ]
+            assert not loc(".transcript[open]").count()
+            if key == "A5" and pos == 1:
+                assert "never ran" not in loc("article").inner_text()
+                assert "Ask the user" not in loc(".rail").text_content()
+                assert "Read orchard" not in loc("#step").text_content()
+            if key == "A5" and pos == 5:
+                assert loc(".sequence").inner_text().count("user · Workspace result") == 3
             if key[1] == "5":
+                loc(".trace > summary").click()
+                assert "Absent from excerpts" not in loc(".trace").text_content()
+                assert "Absent from excerpts" not in loc("article").inner_text()
+                loc(".comparison > summary").click()
                 markers = (
                     loc(".effect")
                     .filter(has=page.get_by_text("In source excerpts", exact=True))
@@ -83,36 +98,92 @@ def check(browser, width, data):
                 "Model response",
                 "What changed",
             ]
+            loc(".transcript summary").press("Space")
             assert loc(".transcript").get_attribute("open") is not None
+            assert loc(".message").first.is_visible()
+            loc(".transcript summary").press("Space")
+            if send["role"]["kind"] in ("verify", "repair"):
+                assert loc(".draft").all_text_contents() == list(row["drafts"].values())
+            assert loc(".range").all_text_contents() == [
+                data["cases"][int(key[1]) - 1]["inputs"][
+                    next(f["path"] for f in row["trace"]["files"] if f["id"] == fid)
+                ]
+                .encode()[a:b]
+                .decode()
+                for fid, a, b, _, _ in step["ranges"]
+            ]
             events = row["trace"]["events"]
             next_index = step["span"][1]
             stop = events[next_index]["ts"] if next_index < len(events) else float("inf")
             start = next(e["ts"] for e in group if e["kind"] == "receive")
+            for title, expected in [
+                ("Submission events from this send until the next send or end", group),
+                (
+                    "Run events after this reply until the next send or end",
+                    [e for e in row["trace"]["run_events"] if start <= e["ts"] < stop],
+                ),
+            ]:
+                serialized = loc("summary").filter(has_text=title).locator("+ pre").text_content()
+                assert json.loads(serialized) == expected
             for event in row["trace"]["run_events"]:
                 if start <= event["ts"] < stop:
                     assert (
                         f"#{event['id']} · {event['type'].replace('_', ' ')} ·"
-                        in loc(".right").text_content()
+                        in loc(".flow").text_content()
                     )
                     if event["type"] in ("receipt", "charge", "dispatch"):
                         assert (
                             event["type"]
-                            in loc(".right .effect")
+                            in loc(".flow .effect")
                             .filter(has=page.get_by_text("Records", exact=True))
                             .inner_text()
                             .lower()
                         )
                     if event["type"] == "task_claimed":
                         detail = json.loads(event["detail"])
-                        assert f"{detail['from']} → {detail['to']}" in loc(".right").inner_text()
-            for label, changes in step["changes"].items():
-                assert loc(".right .effect").filter(
-                    has=page.get_by_text(label, exact=True)
-                ).locator("div").text_content() == (" ".join(changes) or "No recorded change.")
+                        assert f"{detail['from']} → {detail['to']}" in loc(".flow").inner_text()
+            current = send["role"].get("task", "") + " · "
+            changes_by_label = step["changes"].copy()
+            for event in group:
+                if event["kind"] == "source_read":
+                    assert event["ts"] < start
+                    access = event["data"]
+                    line = f"Logged source access · file {access['file']}, bytes {access['start']}–{access['end'] - 1}."
+                    assert (
+                        line + " Recorded before the reply."
+                        in loc(".flow section").first.inner_text()
+                    )
+                    changes_by_label["Records"] = [
+                        x for x in changes_by_label["Records"] if x != line
+                    ]
+                    assert line not in loc(".flow section").last.inner_text()
+            nodes = changes_by_label.pop("Nodes")
+            changes_by_label["Other nodes"] = [
+                line for line in nodes if not line.startswith(current)
+            ]
+            if any(line.startswith(current) for line in nodes):
+                changes_by_label["This node"] = [line for line in nodes if line.startswith(current)]
+            for label, changes in changes_by_label.items():
+                item = (
+                    loc(".flow .effect")
+                    .filter(has=page.get_by_text(label, exact=True))
+                    .locator("div")
+                )
+                if changes:
+                    assert item.locator("p").all_text_contents() == changes, (
+                        key,
+                        pos,
+                        label,
+                        changes,
+                    )
+                else:
+                    assert item.inner_text() == "No recorded change."
             if width == 390 and pos == 1:
-                for button in loc(".jump button").all():
+                for button, label in zip(
+                    loc(".jump button").all(), loc("h2").all_text_contents(), strict=True
+                ):
                     button.click()
-                    assert loc("h2:focus").inner_text() == button.inner_text()
+                    assert loc("h2:focus").inner_text() == label
         assert loc("a[download]").count() == len(row["files"])
         assert loc(".answer").all_text_contents() == [x["text"] for x in row["entry"]["streams"]]
         for name, body in row["files"].items():
@@ -128,14 +199,23 @@ def check(browser, width, data):
     arrive("A2", 1)
     loc(".choices button").last.click()
     arrive("A4", 0)
-    loc("#step").select_option("2")
+    if width < 861:
+        loc("#step").select_option("2")
+    else:
+        loc(".rail button").nth(2).press("Enter")
     arrive("A4", 2)
     loc(".transcript summary").press("Enter")
     loc("nav button").first.click()
     arrive("A4", 1)
-    assert loc(".transcript[open]").count() == 0
+    assert loc(".transcript[open]").count() == 1
     page.go_back()
     arrive("A4", 2)
+    if width == 1280:
+        page.set_viewport_size({"width": 1280, "height": 650})
+        page.goto(PAGE.resolve().as_uri() + "#A5/8")
+        arrive("A5", 8)
+        button = loc(".rail [aria-current]").bounding_box()
+        assert 0 <= button["y"] < button["y"] + button["height"] <= 650
     assert not errors, errors
     print(width, count, "calls", downloads, "downloads")
     page.close()

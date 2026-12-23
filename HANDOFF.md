@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Walk through a pair of file writes](docs/_static/walkthrough.html#theater/0) or [follow a search](plans/allocation/operator-return/walkthrough.html#A5/0). Both readers now separate model inputs, replies and effects. The recorded outcomes are unchanged. The [first attachment wording change](plans/allocation/attachment-intent/revision.md) admitted 7 of 10 direct development requests and none of 10 independent requests. The second approach still needs evaluation.
+
 [Two operators received four of ten files](plans/allocation/operator-return/live.md). Both got the inline caption and the choir reminder from a directory. All four individual attachment requests stopped before inference. Both missing inputs gave durable errors. [Walk through the orchard lookup](plans/allocation/operator-return/walkthrough.html#A5/0). Neither orchard run exhausted its calls. Stage 1C and live hierarchical delivery remain open. Next test the wording check while preserving permission and scope controls.
 
 [One reviewed file from attachments](plans/allocation/operator-return/results.md) now works in scripted queued CLI and Python runs, including a late correction across three merge levels. One of five independently phrased positive controls got its requested name.

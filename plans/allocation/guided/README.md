@@ -1,6 +1,10 @@
 # A simpler way to follow a submission
 
-Start with [the baggage display](../../../docs/_static/walkthrough.html). The reader covers five introductory examples and all 40 [writer study submissions](../writer-handoff/results.md), totaling 139 recorded calls. The original request is step one. **Next** advances to the named role. On a phone, use **Response** and **Changes** to skip over a long prompt. On any screen, open **Exact prompt** once to keep the transcript visible. Each message keeps its recorded role alongside a source label.
+Start with [the baggage display](../../../docs/_static/walkthrough.html). Click **Next** to follow one model call at a time, or use the numbered list on a computer and the step menu on a phone. The [two-operator reader](../operator-return/walkthrough.html#A4/0) uses the same controls. Together the two files contain 57 submissions and 165 calls. Six submissions stopped before any model call.
+
+* **Inputs** shows each message’s role and origin. Open **Exact prompt** once to keep the full messages open as you advance. Open a filename for its contents. The operator reader shows which byte ranges reached the model and which messages carried them. **Request details** contains the original user prompt, identifiers and raw model request.
+* **Response** shows the public reply, including any tool requests. A request to write a file is only the first step. Follow [the theater writer](../../../docs/_static/walkthrough.html#theater/2) to find the two write confirmations.
+* **Changes** separates shared storage, other nodes, changes to the active task, artifacts, records and other activity. Open the underlying records to inspect the sequence. The last step shows the result and any available downloads. The [layout plan and checks](steps.md) explain the scope.
 
 ## What readers asked for
 

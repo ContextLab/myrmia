@@ -191,17 +191,12 @@ def record(html):
 def render(data):
     """Keep the guided reader's layout and text-only rendering helpers."""
     template = (HERE.parent / "guided.html").read_text()
-    head = template.split("      const roles =")[0]
-    helpers = template[
-        template.index("      function add(") : template.index("      function callTitle(")
-    ]
+    head, rest = template.split("// Guide examples")
+    _, controls = rest.split("// Shared reader controls")
+    helpers, _ = controls.split("// Guide rendering")
     script = (HERE / "reader.js").read_text()
-    head = head.replace(
-        "    </style>",
-        "    .card, .model {overflow-wrap:anywhere} .message,.answer {max-height:320px;overflow:auto} .foot {padding-bottom:3em} .file{max-height:260px;overflow:auto} .choices{display:flex;gap:8px;flex-wrap:wrap} </style>",
-    )
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return head.replace("@@RECORDS@@", payload) + helpers + script + "\n</script></body></html>\n"
+    return head.rstrip().replace("@@RECORDS@@", payload) + helpers + script + "\n</script></body></html>\n"
 
 
 def score(row, n):

@@ -35,7 +35,10 @@ def check(browser, width):
     assert loc(".transcript[open]").count() == 1
     page.go_back()
     arrive("**#r2A/1")
-    loc("#step").select_option("3")
+    if width < 861:
+        loc("#step").select_option("3")
+    else:
+        loc(".rail button").nth(3).press("Enter")
     arrive("**#r2A/3")
     loc("nav button").first.click()
     arrive("**#r2A/2")
@@ -55,15 +58,18 @@ def check(browser, width):
             assert 0 <= loc("h2:focus").bounding_box()["y"] < 790
     page.goto(url + "#writer-h6A/2")
     arrive("**#writer-h6A/2")
-    assert "Malformed decision" in loc(".right").inner_text()
-    assert "No question was saved" in loc(".right").inner_text()
+    assert "Malformed decision" in loc(".flow").inner_text()
+    assert "No question was saved" in loc(".flow").inner_text()
     loc("nav .primary").click()
     arrive("**#writer-h6A/3")
     loc("button", has_text="Same request").click()
     arrive("**#writer-h6B/0")
     for key, row in build().items():
         if loc("#example").input_value() == key:
-            loc("#step").select_option("0")
+            if width < 861:
+                loc("#step").select_option("0")
+            else:
+                loc(".rail button").first.click()
         else:
             loc("#example").select_option(key)
         arrive("**#" + key + "/0")
@@ -79,6 +85,18 @@ def check(browser, width):
             assert (s["send"]["role"].get("task") or "Before task assignment") in loc(
                 ".model"
             ).last.text_content()
+            assert loc(".rail [aria-current]").inner_text().endswith(loc("h1").inner_text())
+            assert loc(".flow h2").all_text_contents() == [
+                "Prompt, files and tools",
+                "Model response",
+                "What changed",
+            ]
+            assert loc(".input > b").all_text_contents()[:4] == [
+                "Prompt",
+                "Files in prompt",
+                "Function tools",
+                "Text commands",
+            ]
             if not loc(".transcript[open]").count():
                 loc(".transcript summary").click()
             p = s["send"]["payload"]
@@ -86,11 +104,16 @@ def check(browser, width):
                 m["content"] or "" for m in p["messages"]
             ]
             assert loc(".draft").all_text_contents() == list(s.get("drafts", {}).values())
+            assert loc(".sequence strong").all_text_contents() == [
+                f"{j} {m['role']}" for j, m in enumerate(p["messages"], 1)
+            ]
+            if key == "theater" and n == 3:
+                assert "2 assistant · 2 earlier tool requests" in loc(".sequence").inner_text()
             assert len(loc(".transcript .source").all_text_contents()) == len(p["messages"])
             if key == "writer-r11A" and n == 5:
                 assert loc(".shared-note").text_content() == "finding"
             if key in {"writer-r10B", "writer-r11B"} and s["send"]["role"]["kind"] == "solve":
-                assert "Original instructions used" in loc(".cols").first.inner_text()
+                assert "Original instructions used" in loc(".flow").first.inner_text()
             assert not loc("article").get_by_text("Independent assessment after the run").count()
             assert loc(".question").all_text_contents() == (
                 [s["question"]["question"]] if s.get("question") else []
@@ -101,7 +124,7 @@ def check(browser, width):
             assert loc(".arguments").all_text_contents() == [
                 t["function"]["arguments"] for t in s["reply"]["tools"] or []
             ]
-            inputs = loc(".cols > section").first.inner_text()
+            inputs = loc(".flow > section").first.inner_text()
             if key == "theater" and n in (2, 3):
                 assert "request permission" in inputs and "request a revised brief" in inputs
             if key == "theater" and n == 3:
@@ -121,13 +144,14 @@ def check(browser, width):
                 *[t["function"]["name"] for t in p.get("tools", [])],
             ]:
                 assert name in inputs
-            assert loc(".effect > b").all_text_contents() == [
+            assert [x for x in loc(".effect > b").all_text_contents() if x != "This node"] == [
                 "Shared storage",
                 "Other nodes",
-                "Files and records",
+                "Artifacts",
+                "Records",
                 "Other activity",
             ]
-            changes = loc(".right section").last.inner_text()
+            changes = loc(".flow section").last.inner_text()
             for e in s["events"]:
                 if e["kind"] == "note":
                     assert e["data"]["note"] in changes
@@ -162,12 +186,14 @@ def check(browser, width):
         assert loc(".file").all_text_contents() == list(row["files"].values())
         assert loc("a[download]").count() == len(row["files"])
         assert loc(".question").all_text_contents() == [q["question"] for q in row["questions"]]
-        if row["assessment"]:
-            assert "study criteria" not in loc("article").inner_text()
-            loc("article summary").first.click()
-            expected = "Met" if row["assessment"]["passed"] else "Missed"
-            assert expected + " the study criteria" in loc("article").inner_text()
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert row["assessment"]
+        assert "study criteria" not in loc("article").inner_text()
+        loc("article summary").first.click()
+        expected = "Met" if row["assessment"]["passed"] else "Missed"
+        assert expected + " the study criteria" in loc("article").inner_text()
+        for vote in row["assessment"]["votes"]:
+            assert vote["reason"] in loc("article").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         for name, body in row["files"].items():
             with page.expect_download() as pending:
                 loc(f'a[download="{name}"]').click()
@@ -178,7 +204,7 @@ def check(browser, width):
             downloads += 1
         if key.startswith("r2"):
             assert "Both writers" not in loc("article").inner_text()
-            loc("article summary").click()
+            page.get_by_text("Compare the two outcomes", exact=True).click()
             assert "Both writers" in loc("article").inner_text()
         if not row["files"]:
             assert "No file was available" in loc("article").inner_text()

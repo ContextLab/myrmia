@@ -264,7 +264,7 @@ def example(key, data, *, writer=False):
     return {
         "case": key,
         "questions": questions,
-        "assessment": data["scores"][key] if writer else None,
+        "assessment": data["scores"][key],
         "label": label,
         "setting": setting,
         "source": module.PAGE.parent.name,

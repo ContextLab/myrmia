@@ -13,49 +13,65 @@
         box-sizing: border-box;
       }
       :root {
-        --ink: #142f31;
-        --muted: #496362;
-        --accent: #006653;
-        --line: #d4dfdb;
+        --ink: #172e37;
+        --muted: #526570;
+        --accent: #006758;
+        --line: #d7e1e3;
+        --paper: white;
+        --mist: #f3f6f7;
       }
       body {
         margin: 0;
-        background: #f5f6f1;
+        background: var(--mist);
         color: var(--ink);
         font:
-          16px/1.48 system-ui,
+          16px/1.45 system-ui,
           sans-serif;
       }
       header {
-        background: #123c39;
+        background: #143644;
         color: white;
       }
       header > div,
       main {
-        width: min(1060px, 94%);
+        width: min(1110px, 94%);
         margin: auto;
       }
       header > div,
       nav,
       .head,
-      .choices {
+      .choices,
+      .jump,
+      label,
+      .identity {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
       header > div,
       .head {
         justify-content: space-between;
-        padding: 16px 0;
+        padding: 12px 0;
       }
       header b {
-        font-size: 20px;
-        letter-spacing: -0.7px;
+        font-size: 21px;
+        letter-spacing: -0.8px;
       }
       header span {
-        color: #c2e6d9;
-        margin-left: 12px;
+        color: #b7dedb;
+        margin-left: 14px;
+      }
+      header label {
+        flex-wrap: nowrap;
+        font-size: 14px;
+      }
+      label,
+      select,
+      button,
+      a {
+        max-width: 100%;
+        min-width: 0;
       }
       button,
       select,
@@ -64,28 +80,11 @@
         font-size: 15px;
         background: white;
         color: var(--accent);
-        border: 1px solid #97b6ac;
+        border: 1px solid #aac1c0;
         border-radius: 8px;
-        padding: 9px 14px;
+        padding: 9px 13px;
         cursor: pointer;
-        max-width: 100%;
         text-decoration: none;
-      }
-      select {
-        padding-right: 7px;
-      }
-      header label {
-        max-width: 100%;
-      }
-      .source {
-        font-size: 14px;
-        color: var(--muted);
-      }
-      .pending {
-        margin-top: 12px;
-        border-left: 4px solid #c47c23;
-        padding: 10px;
-        background: #fff7e7;
       }
       button,
       a {
@@ -101,16 +100,98 @@
       a:hover {
         box-shadow: 0 0 0 2px #70bea4;
       }
+      summary:hover {
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #d18125;
+        outline-offset: 3px;
+      }
       h1:focus {
         outline: none;
       }
-      :focus-visible:not(h1) {
-        outline: 3px solid #e18b30;
-        outline-offset: 3px;
+      html {
+        scroll-padding-bottom: 125px;
+        scroll-padding-top: 14px;
       }
       main {
-        padding: 12px 0 44px;
+        padding: 20px 0 24px;
         overflow-wrap: anywhere;
+        display: grid;
+        grid-template-columns: 222px minmax(0, 1fr);
+        gap: 0 26px;
+      }
+      aside {
+        grid-row: span 3;
+        align-self: start;
+        position: sticky;
+        top: 12px;
+        max-height: calc(100vh - 100px);
+        overflow: auto;
+      }
+      .head {
+        padding: 6px 0 12px;
+      }
+      #step {
+        display: none;
+      }
+      .cap,
+      .identity b {
+        font-size: 12px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        font-weight: 750;
+        color: var(--accent);
+      }
+      .rail {
+        display: grid;
+        gap: 4px;
+      }
+      .rail button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        font-weight: 500;
+        line-height: 1.28;
+        color: var(--muted);
+        padding: 11px 8px;
+      }
+      .rail button:hover {
+        background: #e3ecee;
+      }
+      .rail span {
+        flex: none;
+        display: grid;
+        place-items: center;
+        border: 1px solid #b7c9ce;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: white;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .rail .done span {
+        background: #e1eeeb;
+        color: var(--accent);
+        border-color: #a2c7bc;
+      }
+      .rail [aria-current] {
+        background: #d8ede7;
+        color: #085948;
+        font-weight: 700;
+      }
+      .rail [aria-current] span {
+        color: white;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .rail :focus-visible {
+        outline-offset: -3px;
       }
       h1,
       h2,
@@ -118,44 +199,34 @@
         margin: 0;
       }
       h1 {
-        font-size: clamp(26px, 4vw, 36px);
+        font-size: clamp(23px, 3vw, 30px);
         line-height: 1.2;
-        letter-spacing: -0.8px;
+        letter-spacing: -0.7px;
       }
       h2 {
         font-size: 18px;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.35px;
       }
-      .cap {
-        font-size: 12px;
-        letter-spacing: 1.35px;
-        text-transform: uppercase;
-        font-weight: 750;
-        color: var(--accent);
+      #meter {
+        padding-left: 8px;
       }
-      .rail {
+      .identity {
+        margin-top: 10px;
+        gap: 4px 22px;
+      }
+      .model {
         display: flex;
-        gap: 4px;
-        margin: 0 0 20px;
-      }
-      .rail i {
-        background: #d5e1dc;
-        border-radius: 5px;
-        flex: 1;
-        height: 5px;
-      }
-      .rail .done {
-        background: #17836b;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 15px;
       }
       .card {
         background: white;
         border: 1px solid var(--line);
-        padding: 20px;
-        border-radius: 14px;
+        padding: 15px 20px;
+        border-radius: 12px;
         min-width: 0;
-      }
-      .intro {
-        margin-top: 18px;
+        margin-top: 13px;
       }
       .card > b,
       .card > small {
@@ -164,38 +235,43 @@
       .card > * + *,
       details > * + *,
       .choices {
-        margin-top: 10px;
+        margin-top: 9px;
       }
       .cols {
         display: grid;
-        gap: 14px;
-        grid-template-columns: 1fr 1fr;
-        margin: 14px 0;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .model,
-      .effect {
+      .cols .card {
+        background: var(--mist);
+      }
+      .effect,
+      .input {
         display: grid;
-        grid-template-columns: 155px minmax(0, 1fr);
-        gap: 6px;
-      }
-      .effect {
+        grid-template-columns: 147px minmax(0, 1fr);
+        gap: 8px;
         border-top: 1px solid var(--line);
-        padding-top: 10px;
+        padding-top: 8px;
+        font-size: 15px;
       }
-      .model {
-        margin-top: 16px;
-      }
-      .model b,
-      .effect b {
+      .effect b,
+      .input b {
         color: var(--accent);
       }
+      .effect p + p,
+      .effect div > p:not(:first-child) {
+        margin-top: 5px;
+      }
       .reply {
-        background: #eef9f4;
-        border-color: #bddbd0;
+        background: #e8f6f1;
+        border-color: #bcdcd1;
+      }
+      .reply .answer {
+        font-size: 15px;
       }
       pre {
         font:
-          14px/1.52 ui-monospace,
+          14px/1.5 ui-monospace,
           Menlo,
           monospace;
         white-space: pre-wrap;
@@ -203,106 +279,146 @@
         margin: 0;
         tab-size: 2;
       }
-      .literal {
-        font: inherit;
-        font-size: 18px;
-      }
       .goal {
         font:
-          500 clamp(19px, 3vw, 25px) / 1.5 system-ui,
+          500 clamp(18px, 2.4vw, 22px) / 1.48 system-ui,
           sans-serif;
-        max-width: 820px;
       }
-      .prompt {
-        padding: 12px;
-        background: #f4f6f5;
-        border-radius: 8px;
+      .prompt,
+      .arguments {
+        padding: 11px;
+        background: var(--mist);
+        border-radius: 7px;
       }
       summary {
         cursor: pointer;
         color: var(--accent);
-        font-weight: 650;
-        padding: 5px 0;
+        font-weight: 600;
+        padding: 3px 0;
+      }
+      .trace {
+        font-size: 14px;
+      }
+      .trace > summary {
+        color: var(--muted);
       }
       small,
-      .sub {
+      .sub,
+      .source,
+      .sequence {
         font-size: 14px;
         color: var(--muted);
       }
+      .sequence {
+        display: flex;
+        gap: 4px 12px;
+        flex-wrap: wrap;
+      }
+      .sequence span {
+        display: inline-block;
+      }
+      .sequence strong {
+        color: var(--ink);
+        font-weight: 650;
+      }
       details details {
-        margin-left: 8px;
+        margin-left: 4px;
       }
-      html {
-        scroll-padding-bottom: 126px;
+      .file,
+      .prompt,
+      .arguments {
+        max-height: 45vh;
+        overflow: auto;
       }
-      .right {
-        min-width: 0;
-      }
-      .right section + section {
-        margin-top: 14px;
-      }
-      .right .effect {
-        grid-template-columns: 122px minmax(0, 1fr);
-        font-size: 15px;
-      }
-      .cols {
-        align-items: start;
-      }
-      .model + .model {
-        margin-top: 4px;
+      .pending {
+        margin-top: 10px;
+        border-left: 4px solid #c47c23;
+        padding: 10px;
+        background: #fff7e7;
       }
       nav {
         position: sticky;
         bottom: 0;
         padding: 10px 0;
-        background: #f5f6f1;
+        background: var(--mist);
         border-top: 1px solid var(--line);
-        margin-top: 18px;
+        margin-top: 14px;
         justify-content: space-between;
+        gap: 8px;
       }
       nav .primary {
         margin-left: auto;
       }
+      nav b {
+        font-size: 14px;
+        color: var(--muted);
+        margin-left: auto;
+      }
+      nav b + .primary {
+        margin-left: 0;
+      }
       .foot {
-        margin-top: 24px;
-        border-top: 1px solid var(--line);
-        padding-top: 12px;
-      }
-      label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        max-width: 100%;
-      }
-      #example {
-        min-width: 0;
+        margin-top: 10px;
+        padding: 10px 0 30px;
       }
       .jump {
-        display: none;
+        margin-top: 10px;
+        gap: 6px;
       }
-      @media (max-width: 720px) {
-        .jump {
-          display: flex;
-          margin-top: 12px;
-          flex-wrap: wrap;
-          gap: 6px;
+      .jump button {
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+      .reply .answer {
+        max-height: 40vh;
+        overflow: auto;
+      }
+
+      @media (max-width: 860px) {
+        main {
+          display: block;
+          padding-top: 0;
         }
-        .jump button {
-          padding: 8px;
+        aside {
+          position: static;
+          overflow: visible;
         }
-        .cols,
-        .effect,
-        .model {
-          grid-template-columns: minmax(0, 1fr);
+        #step {
+          display: block;
+          flex: 1;
+          font-size: 14px;
         }
-        .card {
-          padding: 14px;
+        #meter {
+          padding: 0;
+          letter-spacing: 0.6px;
+        }
+        .rail {
+          display: none;
         }
         .head {
-          gap: 6px;
+          padding: 12px 0;
+          flex-wrap: nowrap;
         }
-        .right .effect {
+        .jump {
+          display: flex;
+          margin-top: 10px;
+          gap: 5px;
+        }
+        .jump button {
+          padding: 7px 10px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 640px) {
+        .cols,
+        .effect,
+        .input {
           grid-template-columns: minmax(0, 1fr);
+          gap: 3px;
+        }
+        .card {
+          padding: 13px;
+          margin-top: 10px;
         }
         nav b {
           display: none;
@@ -310,24 +426,30 @@
         nav .primary {
           flex: 1;
         }
-        nav {
-          gap: 8px;
-        }
-        nav button {
+        nav button,
+        select {
           font-size: 14px;
           padding: 9px;
         }
-        header > div {
-          gap: 8px;
+        header label {
+          width: 100%;
         }
-        .model {
-          gap: 2px;
+        #example {
+          flex: 1;
         }
         header span {
           font-size: 14px;
         }
-        select {
+        .model {
           font-size: 14px;
+        }
+        .sequence {
+          display: grid;
+          gap: 3px;
+        }
+        .identity {
+          display: grid;
+          gap: 4px;
         }
       }
     </style>
@@ -343,11 +465,13 @@
       </div>
     </header>
     <main>
-      <div class="head">
-        <div id="meter" class="cap"></div>
-        <select id="step" aria-label="Jump to step"></select>
-      </div>
-      <div class="rail" aria-hidden="true"></div>
+      <aside aria-label="Recorded steps">
+        <div class="head">
+          <div id="meter" class="cap"></div>
+          <select id="step" aria-label="Jump to step"></select>
+        </div>
+        <div class="rail"></div>
+      </aside>
       <article></article>
       <nav aria-label="What happened next"></nav>
       <footer class="foot sub"></footer>
@@ -362,6 +486,7 @@
         step = document.querySelector("#step"),
         panel = document.querySelector("article"),
         nav = document.querySelector("nav");
+      // Guide examples
       const roles = { draft: "Planner", solve: "Writer", repair: "Reviser", verify: "Reviewer" };
       const carousel = [
         "Plan the display",
@@ -395,6 +520,7 @@
           "Repeat the note again",
         ],
       };
+      // Shared reader controls
       function add(parent, tag, text, cls) {
         const node = document.createElement(tag);
         if (text != null) node.textContent = text;
@@ -448,6 +574,7 @@
         location.hash = id + "/" + n;
       }
       function source(m, row, kind) {
+        if (m.tool_calls?.length) return m.tool_calls.length + " earlier tool requests";
         if (m.role === "assistant") return "Earlier model reply";
         if (m.role === "tool") return "Tool result";
         if (m.content === row.prompt) return "Original user prompt";
@@ -457,6 +584,141 @@
         if (kind === "draft" && m.role === "user") return "User prompt with Myrmia context";
         return "Myrmia instructions and context";
       }
+      let showPrompt = false;
+      function startStep(id, n, labels, upcoming) {
+        for (const a of panel.querySelectorAll("a[download]")) URL.revokeObjectURL(a.href);
+        example.value = id;
+        step.replaceChildren();
+        panel.replaceChildren();
+        nav.replaceChildren();
+        const rail = document.querySelector(".rail");
+        rail.replaceChildren();
+        labels.forEach((label, i) => {
+          const name = i > n ? upcoming(i) : label;
+          step.add(new Option(i + 1 + " · " + name, i));
+          const item = btn(rail, null, () => move(id, i), i < n ? "done" : "");
+          add(item, "span", i + 1);
+          item.append(name);
+          if (i === n) item.setAttribute("aria-current", "step");
+        });
+        const sidebar = rail.parentElement;
+        const current = rail.children[n];
+        sidebar.scrollTop = Math.max(
+          0,
+          current.offsetTop + (current.offsetHeight - sidebar.clientHeight) / 2,
+        );
+        step.value = n;
+        document.querySelector("#meter").textContent = "Step " + (n + 1) + " of " + labels.length;
+        const title = add(panel, "h1", labels[n]);
+        title.tabIndex = -1;
+        if (n > 0) btn(nav, "← Back", () => move(id, n - 1));
+        if (n < labels.length - 1) {
+          add(nav, "b", "What happened next");
+          btn(nav, "Next · " + upcoming(n + 1) + " →", () => move(id, n + 1), "primary");
+        } else btn(nav, "Start again", () => move(id, 0), "primary");
+        panel.dataset.position = id + "/" + n;
+        title.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+
+      function callView(send, reply, node) {
+        const identity = add(panel, "div", null, "identity");
+        field(identity, "Model", reply.model, "model");
+        field(identity, "Node", node, "model");
+        const jump = add(panel, "div", null, "jump");
+        const flow = add(panel, "div", null, "flow");
+        const input = box(flow, "Prompt, files and tools");
+        const answer = box(flow, "Model response", "reply");
+        const effects = box(flow, "What changed");
+        for (const [i, section] of [input, answer, effects].entries()) {
+          btn(jump, ["Inputs", "Response", "Changes"][i], () => {
+            const title = section.querySelector("h2");
+            title.tabIndex = -1;
+            title.focus({ preventScroll: true });
+            title.scrollIntoView({ block: "start" });
+          });
+        }
+        if (reply.content) literal(answer, reply.content, "answer");
+        else add(answer, "p", "Tool requests only. No text reply.");
+        for (const t of reply.tools || []) {
+          add(answer, "strong", t.function.name);
+          literal(answer, t.function.arguments, "arguments");
+        }
+        raw(answer, "Full recorded response", reply);
+        add(
+          effects,
+          "p",
+          "Activity from the start of this call until the next call or the end of the run. Some events may be unrelated.",
+          "sub",
+        );
+        const evidence = details(input, "Request details");
+        evidence.className = "trace";
+        field(evidence, "Call ID", send.call, "input");
+        field(evidence, "Requested model", send.payload.model, "input");
+        field(evidence, "Reported model", reply.model, "input");
+        raw(evidence, "Exact request payload", send.payload);
+        return { input, effects, evidence };
+      }
+      function promptView(input, row, send) {
+        const messages = send.payload.messages;
+        const slot = field(input, "Prompt", "", "input");
+        const order = add(slot, "div", null, "sequence");
+        const d = details(
+          slot,
+          "Exact prompt · " + messages.length + (messages.length === 1 ? " message" : " messages"),
+        );
+        d.className = "transcript";
+        d.open = showPrompt;
+        d.ontoggle = () => {
+          if (d.isConnected) showPrompt = d.open;
+        };
+        messages.forEach((m, i) => {
+          const origin = source(m, row, send.role.kind);
+          const line = add(order, "span");
+          add(line, "strong", i + 1 + " " + m.role);
+          line.append(" · " + origin);
+          add(d, "strong", i + 1 + " · " + m.role);
+          add(d, "div", origin, "source");
+          literal(d, m.content ?? "", "prompt message");
+          if (m.tool_calls) literal(d, m.tool_calls, "prompt");
+        });
+        const files = field(input, "Files in prompt", "", "input");
+        const tools = field(input, "Function tools", "", "input");
+        if (send.payload.tools?.length)
+          raw(
+            tools,
+            send.payload.tools.map((t) => t.function.name).join(" · "),
+            send.payload.tools,
+          );
+        else tools.textContent = "None supplied.";
+        const lines = messages
+          .filter((m) => m.role !== "assistant")
+          .flatMap((m) =>
+            m.content
+              .split("\n")
+              .filter((l) => l.includes("MYRMIA") || l.startsWith("Replace word")),
+          );
+        const text = lines.join("\n");
+        const commands = [
+          ["list", "list files"],
+          ["read", "read a file"],
+          ["outline", "outline a file"],
+          ["note", "share a note"],
+          ["notes", "read notes"],
+          ["question", "ask the user"],
+        ];
+        const shown = commands
+          .filter(([key]) => text.includes('MYRMIA {"' + key + '"'))
+          .map(([, label]) => label);
+        if (text.includes('Optional "find"')) shown.push("find text within a read");
+        if (text.includes('"kind":"permission"')) shown.push("request permission");
+        if (text.includes('use kind "change"') || text.includes('"kind":"change"'))
+          shown.push("request a revised brief");
+        const cmd = field(input, "Text commands", shown.join(", ") || "None shown.", "input");
+        if (lines.length) raw(cmd, "Command instructions and mentions", lines);
+        return files;
+      }
+      // Guide rendering
       function callTitle(s) {
         const kind = s.send.role.kind;
         if (kind === "draft") return "Plan the request";
@@ -474,33 +736,11 @@
         add(box, "b", "Awaiting " + question.decision_kind);
         literal(box, question.question, "question");
       }
-      let showPrompt = false;
-      function inputs(parent, row, s) {
+      function inputs(parent, row, s, evidence) {
         const p = s.send.payload;
+        const fileList = promptView(parent, row, s.send);
         if (s.setting) add(parent, "p", s.setting, "source");
-        const prompt = details(
-          parent,
-          "Exact prompt · " +
-            p.messages.length +
-            (p.messages.length === 1 ? " message" : " messages"),
-        );
-        prompt.className = "transcript";
-        prompt.open = showPrompt;
-        prompt.ontoggle = () => {
-          if (prompt.isConnected) showPrompt = prompt.open;
-        };
-        p.messages.forEach((m, i) => {
-          add(prompt, "strong", i + 1 + " · " + m.role);
-          add(prompt, "div", source(m, row, s.send.role.kind), "source");
-          literal(prompt, m.content ?? "", "prompt message");
-          if (m.tool_calls) literal(prompt, m.tool_calls, "prompt");
-        });
-        raw(parent, "Original user prompt", row.prompt);
-        add(
-          prompt,
-          "small",
-          "Messages appear in order. Myrmia can also send instructions and feedback with the user role.",
-        );
+        raw(evidence, "Original user prompt", row.prompt);
         const attached = Object.keys(row.attachments);
         const drafts = Object.keys(s.drafts || {});
         const text = p.messages
@@ -523,62 +763,32 @@
             "prompt shared-note",
           );
         }
-        add(parent, "b", "Files in this prompt");
-        if (!attached.length && !drafts.length && !s.prior_writes)
-          add(parent, "p", "No attached files or review drafts.");
+        if (!attached.length && !drafts.length && !s.prior_writes?.length)
+          add(fileList, "p", "No attached files or review drafts.");
         for (const write of s.prior_writes || [])
           literal(
-            details(parent, write.path + " · earlier write request"),
+            details(fileList, write.path + " · earlier write request"),
             write.content,
             "prompt prior-write",
           );
-        for (const name of attached) raw(parent, name + " · full input", row.attachments[name]);
+        for (const name of attached) raw(fileList, name + " · full input", row.attachments[name]);
         for (const name of drafts)
           literal(
             details(
-              parent,
+              fileList,
               name + (s.send.role.kind === "repair" ? " · draft to revise" : " · draft"),
             ),
             s.drafts[name],
             "prompt draft",
           );
-        add(parent, "b", "Tools and commands");
-        if (p.tools?.length)
-          raw(parent, p.tools.map((t) => t.function.name).join(" · "), p.tools);
-        else add(parent, "p", "No function tools supplied.");
-        const commands = [
-          ["list", "list files"],
-          ["read", "read a file"],
-          ["outline", "outline a file"],
-          ["note", "share a note"],
-          ["notes", "read notes"],
-          ["question", "ask the user"],
-        ];
-        const shown = commands
-          .filter(([key]) => text.includes('MYRMIA {"' + key + '"'))
-          .map(([, label]) => label);
-        if (text.includes('"kind":"permission"')) shown.push("request permission");
-        if (text.includes('use kind "change"') || text.includes('"kind":"change"'))
-          shown.push("request a revised brief");
-        add(parent, "p", "Text commands shown · " + (shown.join(", ") || "none"), "commands");
         if (p.messages.some((m) => m.role === "assistant")) {
           const last = p.messages.findLastIndex((m) => m.role === "assistant");
           const feedback = details(parent, "Feedback received on this turn");
           for (const m of p.messages.slice(last + 1)) literal(feedback, m.content, "prompt");
         }
-        raw(parent, "Request settings and raw messages", p);
+        parent.append(evidence);
       }
-      function response(parent, reply) {
-        if (reply.content) literal(parent, reply.content, "answer");
-        else add(parent, "p", "Tool requests only. No text reply.");
-        for (const t of reply.tools || []) {
-          add(parent, "strong", t.function.name);
-          literal(parent, t.function.arguments, "arguments");
-        }
-        raw(parent, "Full recorded response", reply);
-      }
-      function effects(id, s, parent) {
-        const group = box(parent, "What changed");
+      function effects(id, s, group) {
         const work = s.events.find((e) => e.kind === "workspace")?.data.result;
         const note = s.events.find((e) => e.kind === "note")?.data.note;
         const writes = s.events.filter((e) => e.kind === "tool_result").map((e) => e.data);
@@ -633,7 +843,24 @@
             add(nodes, "p", name + " · " + status + (dispatched ? " · writer dispatched" : ""));
           }
         }
-        const assets = field(group, "Files and records", "");
+        const active = s.run.filter(
+          (e) => e.task_id === s.send.role.task && ["task_status", "task_claimed"].includes(e.type),
+        );
+        if (active.length)
+          field(
+            group,
+            "This node",
+            active
+              .map((e) => {
+                const d = JSON.parse(e.detail);
+                return d.status || d.from + " → " + d.to;
+              })
+              .join(" · "),
+          );
+        const assets = field(group, "Artifacts", "");
+        const records = field(group, "Records", "");
+        const files = [];
+
         const changes = [];
         if (planning) {
           const assignment = s.events.find((e) => e.kind === "assignment").data.fields;
@@ -668,9 +895,9 @@
             ),
           );
         }
-        if (s.question) pending(assets, s.question);
+        if (s.question) pending(records, s.question);
         for (const receipt of writes)
-          changes.push(
+          files.push(
             "Tool confirmed a write to " +
               receipt.write.path +
               " (" +
@@ -696,10 +923,10 @@
             changes.push("The attempt failed. No question was saved.");
           const names = d.files?.map((f) => f.split("/").at(-1)).join(", ");
           if (event.type === "artifact_version")
-            changes.push("Myrmia staged " + names + " for review.");
+            files.push("Myrmia staged " + names + " for review.");
           if (event.type === "check") changes.push("Myrmia recorded " + d.verdict + ".");
           if (event.type === "artifact_published")
-            changes.push(
+            files.push(
               s.publication === "root"
                 ? "Myrmia published " + names + "."
                 : "Myrmia published " + names + " for the staff child only.",
@@ -718,20 +945,11 @@
             else changes.push(reason);
           }
         }
-        for (const change of changes) add(assets, "p", change);
-        if (
-          !planning &&
-          !writes.length &&
-          !s.run.some((e) => ["artifact_version", "check", "artifact_published"].includes(e.type))
-        )
-          add(assets, "p", "No file write, staging, check or publication recorded.");
-        field(
-          group,
-          "Other activity",
-          "Model service took " +
-            s.service.toFixed(2) +
-            " seconds. Myrmia logged the request and reply.",
-        );
+        for (const change of files) add(assets, "p", change);
+        if (!files.length) assets.textContent = "No write, staging or publication recorded.";
+        for (const item of changes) add(records, "p", item);
+        add(records, "p", "Myrmia logged the request and reply.");
+        field(group, "Other activity", "Model service took " + s.service.toFixed(2) + " seconds.");
         const log = details(group, "Inspect the underlying records");
         raw(log, "Submission events from this send until the next send or end", s.events);
         raw(log, "Run events after this reply until the next send or end", s.run);
@@ -747,13 +965,6 @@
         ];
         const last = names.length - 1,
           n = /^\d+$/.test(index) && Number(index) <= last ? Number(index) : 0;
-        for (const a of panel.querySelectorAll("a[download]")) URL.revokeObjectURL(a.href);
-        example.value = id;
-        step.replaceChildren();
-        panel.replaceChildren();
-        nav.replaceChildren();
-        const rail = document.querySelector(".rail");
-        rail.replaceChildren();
         function upcoming(i) {
           if (i === last) return names[i];
           const role = row.steps[i - 1].send.role;
@@ -764,16 +975,10 @@
               : "";
           return roles[role.kind] + child + " · Call " + i;
         }
-        names.forEach((name, i) => {
-          step.add(new Option(i + 1 + " · " + (i > n ? upcoming(i) : name), i));
-          add(rail, "i", null, i <= n ? "done" : "");
-        });
-        step.value = n;
-        document.querySelector("#meter").textContent = "Step " + (n + 1) + " of " + names.length;
-        const heading = add(panel, "h1", names[n]);
-        heading.tabIndex = -1;
+        startStep(id, n, names, upcoming);
         if (n === 0) {
           const intro = box(panel, "User prompt", "intro");
+          add(intro, "p", "Myrmia received this request before any model call.", "sub");
           literal(intro, row.prompt, "goal");
           if (Object.keys(row.attachments).length)
             files(add(intro, "div", null, "cols"), row.attachments);
@@ -789,9 +994,7 @@
           add(
             intro,
             "p",
-            "No model has been called yet. Follow all " +
-              row.steps.length +
-              " calls in the order Myrmia sent them.",
+            "Follow all " + row.steps.length + " calls in the order Myrmia sent them.",
             "sub",
           );
           raw(intro, "Intake records", row.intake);
@@ -800,15 +1003,15 @@
           if (!Object.keys(row.files).length) add(out, "p", "No file was available to the user.");
           else files(add(out, "div", null, "cols"), row.files, true);
           for (const question of row.questions) pending(out, question);
-          if (row.assessment) {
-            const assessment = details(out, "Independent assessment after the run");
-            add(
-              assessment,
-              "b",
-              row.assessment.passed ? "Met the study criteria" : "Missed the study criteria",
-            );
-            for (const vote of row.assessment.votes) add(assessment, "p", vote.reason);
-            raw(assessment, "Full study score", row.assessment);
+          const assessment = details(out, "Independent assessment after the run");
+          add(
+            assessment,
+            "b",
+            row.assessment.passed ? "Met the study criteria" : "Missed the study criteria",
+          );
+          for (const vote of row.assessment.votes) add(assessment, "p", vote.reason);
+          raw(assessment, "Full study score", row.assessment);
+          if (id.startsWith("writer-")) {
             const other = id.slice(0, -1) + (id.endsWith("A") ? "B" : "A");
             btn(out, "Same request · " + records[other].setting, () => move(other, 0));
           }
@@ -834,12 +1037,16 @@
             );
           const choices = add(panel, "div", null, "choices");
           for (const [key, value] of Object.entries(records))
-            if (!value.assessment && key !== id && !(key.startsWith("r2") && id.startsWith("r2")))
+            if (
+              !key.startsWith("writer-") &&
+              key !== id &&
+              !(key.startsWith("r2") && id.startsWith("r2"))
+            )
               btn(choices, value.label, () => move(key, 0));
         } else {
           const s = row.steps[n - 1],
             role = s.send.role;
-          field(panel, "Model", s.reply.model + " · requested and reported", "model");
+
           const who = role.task
             ? id === "e3A"
               ? role.task.endsWith("part-1")
@@ -847,35 +1054,18 @@
                 : "Staff child"
               : "Root task"
             : "Before task assignment";
-          field(
-            panel,
-            "Node",
+          const {
+            input,
+            effects: changes,
+            evidence,
+          } = callView(
+            s.send,
+            s.reply,
             roles[role.kind] + " · " + who + (role.task ? " · " + role.task : ""),
-            "model",
           );
-          const jump = add(panel, "div", null, "jump");
-          const cols = add(panel, "div", null, "cols");
-          inputs(box(cols, "Prompt, files and tools"), row, s);
-          const right = add(cols, "div", null, "right");
-          response(box(right, "Model response", "reply"), s.reply);
-          effects(id, s, right);
-          const labels = ["Inputs", "Response", "Changes"];
-          [cols.firstElementChild, right.firstElementChild, right.lastElementChild].forEach(
-            (card, i) => {
-              btn(jump, labels[i], () => {
-                const title = card.querySelector("h2");
-                title.tabIndex = -1;
-                title.focus({ preventScroll: true });
-                title.scrollIntoView({ block: "start" });
-              });
-            },
-          );
+          inputs(input, row, s, evidence);
+          effects(id, s, changes);
         }
-        if (n > 0) btn(nav, "← Back", () => move(id, n - 1));
-        if (n < last) {
-          add(nav, "b", "What happened next");
-          btn(nav, "Next · " + upcoming(n + 1) + " →", () => move(id, n + 1), "primary");
-        } else btn(nav, "Start again", () => move(id, 0), "primary");
         document.querySelector("footer").textContent =
           "Recorded run · " +
           row.source +
@@ -884,16 +1074,13 @@
           " · " +
           row.setting +
           ". This offline replay uses saved messages. No operator supplied a plan or answered a question.";
-        panel.dataset.position = id + "/" + n;
-        heading.focus({ preventScroll: true });
-        window.scrollTo(0, 0);
       }
       const intro = add(example, "optgroup");
       intro.label = "Start here · five examples";
       const writers = add(example, "optgroup");
       writers.label = "Writer study · A original · B experimental";
       for (const [key, row] of Object.entries(records))
-        (row.assessment ? writers : intro).append(new Option(row.label, key));
+        (key.startsWith("writer-") ? writers : intro).append(new Option(row.label, key));
       example.onchange = () => move(example.value, 0);
       step.onchange = () => move(example.value, step.value);
       window.onhashchange = render;
