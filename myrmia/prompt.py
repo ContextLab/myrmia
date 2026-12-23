@@ -291,8 +291,9 @@ def _complete(
             or not destination.attachment_order(prompt, check, target, files)
         ):
             raise ValueError(
-                "Unmet requirement: use a direct order such as 'Write result.txt with "
-                "the answer from notes.txt.' for one new text file from attachments."
+                f"Unmet requirement: recognized {target!r}, but could not confirm a request "
+                "for one new text file from attachments now. Use a direct order such as "
+                "'Write result.txt with the answer from notes.txt.'"
             )
         name = board.output_name({"goal": prompt, "check": check or prompt}, session.files)
         if name != target:

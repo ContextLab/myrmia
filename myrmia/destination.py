@@ -163,9 +163,9 @@ def before(text, match):
 
 def attachment_order(goal, check, name, sources):
     """Verify an existing intake match. Neither a review nor a plan can grant it."""
-    from . import delivery_choice, delivery_scope
+    from . import attachment_content, delivery_choice, delivery_scope
 
-    fields = [goal] + ([check] if check else [])
+    fields = [goal] + ([check] if check and check != goal else [])
     if not delivery_choice.literal(goal, name, sources):
         return False
     # Keep the affirmative syntax short. Do not promote a later mention of
@@ -175,57 +175,36 @@ def attachment_order(goal, check, name, sources):
         r"(?:(?:me )?(?:a |the )?(?:new )?(?:plain text |text )?[\w-]+ (?:named|called|as) )?",
         goal,
     )
-    if not order or not goal.startswith(name, order.end()):
+    if (
+        not order
+        or not goal.startswith(name, order.end())
+        or veto(goal[: order.end() + len(name)], _CONFLICT)
+    ):
         return False
     tail = goal[order.end() + len(name) :]
-    if not re.match(
-        r"(?i)(?:$|[.!](?:\s|$)|\s+(?:with|using|from|for|containing|based on)\s)", tail
-    ):
-        return False
-    # Allow follow-up content and source constraints, not a second order.
-    clauses = re.split(r"(?:[.!;]+(?=\s|$)|\n)\s*", tail)
-    if any(
-        c and not re.match(r"(?i)^(?:use|include|list|keep|read|omit)\s", c) for c in clauses[1:]
-    ):
+    if tail and not re.match(r"(?:[.!](?=\s|$)|\s)", tail):
         return False
     allocation.check_group_fields([name], *fields)
-    for field in fields:
-        rest = tail if field == goal else field
-        # Check complete mentions before screening words. A source such as
-        # update.txt is data, not a request to update another file.
+    for index, field in enumerate(fields):
+        rest = field if index else tail
+        if "§" in rest or any(c in rest for c in ("/", "\\")):
+            return False
+        # Permit tight comma lists only between two complete input names.
         paths = mentions(rest)
-        if any(m[0] not in sources for m in paths):
-            return False
-        # A source list must finish its clause. Unrestricted trailing
-        # prose could qualify or defer the entire instruction.
-        for i, path in enumerate(paths):
-            suffix = rest[path.end() :]
-            if re.match(r"^(?:\s*$|[.!](?=\s|$))", suffix):
-                continue
-            if i + 1 == len(paths) or not re.fullmatch(
-                r"(?i)(?:,\s*|\s+)(?:and\s+)?", rest[path.end() : paths[i + 1].start()]
+        for left, right in reversed(list(zip(paths, paths[1:]))):
+            if (
+                rest[left.end() : right.start()] == ","
+                and left[0] in sources
+                and right[0] in sources
             ):
-                return False
+                rest = rest[: right.start()] + " " + rest[right.start() :]
+        paths = mentions(rest)
+        if any(m[0] not in sources or not complete(rest, m) for m in paths):
+            return False
         for m in reversed(paths):
-            rest = rest[: m.start()] + " source " + rest[m.end() :]
-        if field != goal and not re.match(
-            r"(?i)^\s*(?:check|verify|ensure|include|keep|list)\s", field
-        ):
-            return False
-        if any(
-            allocation.requested_edit(resources.lead(part), [])
-            for part in re.split(r"(?i)\b(?:and|then|also|please|to)\b|[,;.!?]\s+|\n", rest)
-        ):
-            return False
-        if veto(field, _CONFLICT) or re.search(
-            r"(?i)\b(?:write|create|make|save|produce|generate|export|copy|send|deliver|publish|"
-            r"scratch|defer|withdraw|later|postpone|abort|retract|delay|nevermind|forget|"
-            r"give|provide|supply|build|separate|signal|tomorrow|eventually|future|"
-            r"condition(?:al)?|changed (?:my|our) mind|say yes|next (?:day|week|month|year)|"
-            r"(?:on|this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
-            r"show|draft first|first let|when|once|after|only (?:on|with)|provided that)\b",
-            " ".join(rest.split()),
-        ):
+            rest = rest[: m.start()] + " § " + rest[m.end() :]
+        view = attachment_content.directions(rest, check=bool(index))
+        if view is None or veto(view, _CONFLICT):
             return False
     return not delivery_scope.assess(fields, [name], [])
 
