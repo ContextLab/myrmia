@@ -1,0 +1,128 @@
+{
+  "simulated": true,
+  "continuations": {
+    "recorded_replies": 5,
+    "fixed_remaining": 11,
+    "shared_prompts_changed": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "shared_optional_before": [
+      6,
+      5
+    ],
+    "shared_optional_after": 4,
+    "shared_remaining": 4,
+    "shared_simulated_tail": 7,
+    "shared_tail_stop": "verification"
+  },
+  "sizing": [
+    {
+      "bytes": 59249,
+      "section_bytes": 12000,
+      "shared_pool": false,
+      "sections": 6,
+      "merges": 1,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 10,
+      "uncommitted": 6
+    },
+    {
+      "bytes": 59249,
+      "section_bytes": 12000,
+      "shared_pool": true,
+      "sections": 6,
+      "merges": 1,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 10,
+      "uncommitted": 6
+    },
+    {
+      "bytes": 59249,
+      "section_bytes": 96000,
+      "shared_pool": false,
+      "sections": 1,
+      "merges": 0,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 4,
+      "uncommitted": 12
+    },
+    {
+      "bytes": 59249,
+      "section_bytes": 96000,
+      "shared_pool": true,
+      "sections": 1,
+      "merges": 0,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 4,
+      "uncommitted": 12
+    },
+    {
+      "bytes": 79164,
+      "section_bytes": 12000,
+      "shared_pool": false,
+      "sections": 8,
+      "merges": 3,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 14,
+      "uncommitted": 2
+    },
+    {
+      "bytes": 79164,
+      "section_bytes": 12000,
+      "shared_pool": true,
+      "sections": 8,
+      "merges": 3,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 14,
+      "uncommitted": 2
+    },
+    {
+      "bytes": 79164,
+      "section_bytes": 96000,
+      "shared_pool": false,
+      "sections": 1,
+      "merges": 0,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 4,
+      "uncommitted": 12
+    },
+    {
+      "bytes": 79164,
+      "section_bytes": 96000,
+      "shared_pool": true,
+      "sections": 1,
+      "merges": 0,
+      "root": [
+        "integrate",
+        "verify"
+      ],
+      "calls": 4,
+      "uncommitted": 12
+    }
+  ]
+}

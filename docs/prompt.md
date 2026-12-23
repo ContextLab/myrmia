@@ -250,6 +250,12 @@ In an offline replay of twelve paper requests, the planner limit freed two calls
 Inspect `tree_planning` for eligibility, the preview minimum and draft limit. When the setting applies, `tree_handoff` records actual remaining and required calls. A changed document tree may leave fewer than two spare. The margin applies only during planning. Readers can use it, and it does not guarantee enough time for a second answer and review. An incorrect approval may leave both calls unused.
 
 
+### Why a reader can stop with calls left
+
+The uncommitted total includes work that later tasks still need. In the ordinary document tree, a section reader or merge can receive at most one optional follow-up. If no follow-up was allocated, other tasks can already need the available calls. If a reader used its local allowance, look for its earlier operation and follow-up. Even correcting a malformed request can use that turn. With pooling enabled, “The shared pool has no optional call for this document reader” means no optional call was available to that reader at that point. The pool can also refuse a repeated failure or a correction with only one optional call left. A note request alone does not establish that the note was shared.
+
+For these stops, inspect `PromptError.task_id`, `category` and `hint`. Older records use “No spare project calls” for several cases. Compare the recorded requests and balance before deciding whether to increase the limit.
+
 ### Share optional calls across agents
 
 Pass `shared_pool=True` to Python `Client.ask` or `Client.submit_prompt` to try on-demand allocation. It is off by default. On linked OpenAI-compatible prompts it includes the planning protection above when eligible. Even when planning is skipped or the output type is uncertain, readers, merges, writers, child tasks and reviewers can draw from the same run for permitted workspace or document lookups. This does not change file access or enable new tools. Other entry points and adapters keep their usual rules.

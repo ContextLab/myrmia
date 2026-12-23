@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[The third reader spent its local allowance](reader-capacity/README.md). Replaying five replies let the shared pool fund a second follow-up. All five prompts also changed. Larger sections saved ten calls on a training paper with scripted replies. No live gain established.
+
 [The live paragraph-label comparison stopped on its first direct call](passage-trial/README.md). Only Qwen was loaded before the request. The service also had Llama loaded afterwards. One excluded receipt, 17 unstarted assignments and no Myrmia calls. Keep the series closed. Verify a dedicated local worker before more live trials. The opt-in setting has offline delivery evidence only.
 
 [Paragraph IDs now reach a simulated service through Client.ask](passage-labels/README.md#delivery-through-the-client). With fixed replies, the opt-in list appeared on all 24 root sends across 12 earlier paper runs. The other 119 sends matched the originals after accounting for run IDs. All 12 caller errors persisted. Inspect the separate comparison under each affected call. No defaults changed. Stage 1C and published benchmark work remain open.

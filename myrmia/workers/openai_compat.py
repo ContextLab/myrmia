@@ -1837,14 +1837,23 @@ class OpenAICompatWorker(Worker):
                         ):
                             return WorkerResult(
                                 ok=False,
-                                error="No spare project calls",
+                                error=diagnostics.READER_POOL
+                                if request.meta.get("section")
+                                else "No spare project calls",
                                 meta={"retryable": False, "continuation_limit": True},
                             )
                     elif "charge" not in request.meta:
                         if not lookups:
+                            reason = "No spare project calls"
+                            if request.meta.get("section"):
+                                reason = (
+                                    diagnostics.READER_SPENT
+                                    if request.meta.get("lookups")
+                                    else diagnostics.READER_NO_OFFER
+                                )
                             return WorkerResult(
                                 ok=False,
-                                error="No spare project calls",
+                                error=reason,
                                 meta={"retryable": False, "continuation_limit": True},
                             )
                         lookups -= 1

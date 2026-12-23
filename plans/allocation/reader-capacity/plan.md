@@ -20,3 +20,7 @@ Inspect actual public replies and inputs. Report calls, tokens, time, cancellati
 ## First review
 
 A fixed reader can start with no follow-up offered at all. Report that separately from using up an offer. Exercise both through Client.ask and compare with a shared-pool refusal. Keep the same transport limits and use the saved run and controller counts to explain why a remaining balance can exceed spendable capacity.
+
+## Regression fixture
+
+The first combined test run reported seven failures and one error in tests.test_file_sets.Versions. The fake worker inherited an existing endpoint occupancy block from outside its temporary state directory. All 22 file-set checks passed using an isolated home. Give this fixture a private home before constructing the client and keep it through subprocess and reopen checks. Verify both with the ordinary environment and in the isolated suite. Preserve other service reservations and production admission checks.

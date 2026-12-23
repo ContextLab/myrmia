@@ -191,6 +191,10 @@ class Versions(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        # Keep simulated endpoint leases separate from real workers and other tests.
+        home = patch.dict("os.environ", HOME=tmp.name, USERPROFILE=tmp.name)
+        home.start()
+        self.addCleanup(home.stop)
         self.state = self.root / "state"
         self.client = Client(self.state, repair_limit=0)
         self.addCleanup(self.client.close)

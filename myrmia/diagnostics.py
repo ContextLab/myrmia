@@ -4,6 +4,14 @@ import re
 
 PROJECT_STOP = "Stopped after two failed project operations"
 VERIFIER_STOP = "Verifier stopped after two failed project operations"
+READER_NO_OFFER = "No follow-up was allocated to this document reader"
+READER_SPENT = "This document reader used its local follow-up allowance"
+READER_POOL = "The shared pool has no optional call for this document reader"
+READER_HINTS = {
+    READER_NO_OFFER: "Check the calls needed by other tasks and outstanding lookup offers.",
+    READER_SPENT: "Check the reader’s earlier operation. A local allowance can end while the run still has calls.",
+    READER_POOL: "Check the shared balance after reservations and required work.",
+}
 
 
 def failed_operation(result):
@@ -36,6 +44,8 @@ def category(reason):
     ):
         return "verification"
     cause = reason.removeprefix("verifier failed: ").removeprefix("repeated worker failure: ")
+    if cause in READER_HINTS:
+        return "resource"
     if cause.startswith(
         (
             PROJECT_STOP,
@@ -108,7 +118,7 @@ def explain(reason, tasks):
         elif len(causes) > 1:
             return "unknown", None, HINTS["unknown"]
     kind = category(reason)
-    hint = HINTS[kind]
+    hint = READER_HINTS.get(reason, HINTS[kind])
     if reason.removeprefix("verifier failed: ") == "No spare project calls":
         hint = "Check this agent’s lookup allowance and the run’s uncommitted balance separately."
     return kind, task_id, hint
