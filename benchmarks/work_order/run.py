@@ -97,24 +97,24 @@ def register():
 
 
 @contextmanager
-def admit(name):
+def admit(name, *, base=BASE, out=None):
     # Never use the fixture's isolated HOME to bypass the account-wide lease.
     import pwd
 
     assert Path.home().resolve() == Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
-    status = gate.resources(BASE)
-    trial.save(OUT / (name + "-resources.json"), status)
+    status = gate.resources(base)
+    trial.save((out or OUT) / (name + "-resources.json"), status)
     gate.validate(status, before=True)
     with admission.Capacity().lease(trial.ENDPOINT, 0.02, lambda: False):
         yield
 
 
-def confirm_resources(freeze):
-    initial = read(OUT / "before.json")
+def confirm_resources(freeze, *, base=BASE, out=OUT):
+    initial = read(out / "before.json")
     labels = (["preload"] if not initial["active"] else []) + freeze["order"]
     for name in labels:
-        gate.validate(read(OUT / (name + "-resources.json")), before=True)
-    gate.validate(read(BASE / "after.json"), before=False)
+        gate.validate(read(out / (name + "-resources.json")), before=True)
+    gate.validate(read(base / "after.json"), before=False)
 
 
 def reconcile():
