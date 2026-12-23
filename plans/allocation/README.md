@@ -1,5 +1,7 @@
 # Did Myrmia finish more work?
 
+[The document review reminder](paper-review/README.md) raised parsed decisions from 5 to 11 on eleven existing drafts. Neither prompt earned a fully justified decision on those drafts. The reminder stays disabled. Test planning limits separately, with visible evidence loss and actual repair capacity measured.
+
 [Six fresh QASPER training papers](paper-followup/README.md) produced no delivered answers on either Myrmia route. Direct Qwen returned six, two supported. Eight of eleven reviewers gave no verdict. Five requests spent all 16 calls. Keep the default unchanged and test review instructions separately from reserving repair calls. The private walkthrough covers all 166 calls.
 
 [The heading that hid a file-list command](heading.md) now triggers summary correction when funded. Both modes preserved the replacement in scripted checks. The original paper run remains unchanged. No new live score.
