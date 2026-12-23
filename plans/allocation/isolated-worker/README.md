@@ -34,3 +34,18 @@ python -m benchmarks.long_papers.isolated_service .benchmarks/isolated-worker/co
 ```
 
 Use a fresh directory on the same APFS volume as the installed model. The launcher requires the pinned local manifests and the Mac app's Ollama executable. A TCP-only lsof query on this machine also warns about filesystem statistics on the Time Machine SMB mount. The check accepts only that specific mount warning, requires the selected port to belong to the new child, and rejects unexpected listeners or connections. Socket snapshots cannot exclude clients connecting between checks.
+
+## One document request
+
+The [live test design](smoke.md) fixes a 59,249-byte attachment containing 336 reports. Only R163 matches the requested branch and date. It records 37 large-print books. The client receives the question and file alone. The observation code keeps the expected passage out of the instructions and checks each saved request, public reply and usage count against the transport.
+
+To exercise the recorder and browser without inference, use the following commands with the [browser environment](../guided/README.md#exploring-the-writer-study).
+
+```sh
+python -m unittest tests.test_isolated_service tests.test_isolated_trial
+python -m tests.isolated_trial_browser scripted
+```
+
+Both browser widths showed the ten scripted calls and downloaded the exact delivered bytes. The first review led to stricter checks on cancellations, token counts, passage references and caller errors. The recorder also keeps a failure in a new attempt separate from existing evidence. The second review passed.
+
+On the collection machine, `python -m benchmarks.long_papers.isolated_trial run` reserves a fresh private directory under `.benchmarks/isolated-worker/attempt`. This command starts an actual service and may submit the question once. Keep that directory intact even after an interruption. For a completed capture, use `python -m tests.isolated_trial_browser` to check the saved observation and rebuild the walkthrough offline. Open `walkthrough.html` in the attempt directory. Each **Next** button advances from inputs to reply to changes and then the next call.
