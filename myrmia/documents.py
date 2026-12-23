@@ -19,6 +19,9 @@ from .workers.openai_compat import _get_json
 DEFAULT_CONTEXT = 4096
 MAX_SECTION = 12000
 MAX_SUMMARY = 1152
+NO_EXCERPTS = (
+    "No original excerpts were selected. Check the shared notes against available sources."
+)
 
 
 @dataclass(frozen=True)
@@ -222,7 +225,7 @@ def reader_background(goal):
     return re.sub(r"[^.!?\n]*\bLOOKUP\b[^.!?\n]*[.!?]?", "", goal)
 
 
-def build(paths, worker, goal, check, folder, window=None, options=None):
+def build(paths, worker, goal, check, folder, window=None, options=None, *, reader_goal=None):
     """Group leaves by worst-case summary size until one bounded digest remains."""
     if paths and options and options.evidence_fraction is not None:
         from . import paged
@@ -259,8 +262,14 @@ def build(paths, worker, goal, check, folder, window=None, options=None):
     if fanout < 2:
         raise ValueError("This context is too small for two document summaries.")
     # The final worker's retrieval directives are not section assignments.
-    goal_hint = reader_background(goal)
-    if check and check != goal and not check.startswith("Match the expected text in "):
+    # Reserve the full parent question above, even when the reader only
+    # needs the user's goal. Keep the same section boundaries as preview.
+    question = goal if reader_goal is None else reader_goal
+    goal_hint = reader_background(question)
+    # If the background filter removed a LOOKUP sentence, the original
+    # acceptance check may still contain the user's only search terms.
+    duplicate = check == (goal_hint if reader_goal is not None else goal)
+    if check and not duplicate and not check.startswith("Match the expected text in "):
         goal_hint += "\nReview criteria: " + check
     specs = []
     by_key = {}
@@ -388,8 +397,10 @@ def estimate(tree, parts, exact):
     )
 
 
-def attach(plan, paths, worker, goal, check, folder, title, calls, options=None):
-    tree = build(paths, worker, goal, check, folder, options=options)
+def attach(
+    plan, paths, worker, goal, check, folder, title, calls, options=None, *, reader_goal=None
+):
+    tree = build(paths, worker, goal, check, folder, options=options, reader_goal=reader_goal)
     if not tree:
         return plan, paths
     plan = plan or dict(root=dict(id="root", title=title or "Task", goal=goal))
@@ -412,11 +423,16 @@ def attach(plan, paths, worker, goal, check, folder, title, calls, options=None)
         part["window"] = tree["window"]
     root.setdefault("children", []).insert(0, tree["root"])
     root["originals"] = paths
+    question = goal if reader_goal is None else reader_goal
     root["source_notes"] = excerpts(
         paths,
-        goal + " " + (check or ""),
-        min(3200, tree["window"] // 4) if not EXACT_COMMANDS.search(goal) else 960,
+        question + " " + (check or ""),
+        min(3200, tree["window"] // 4) if not EXACT_COMMANDS.search(question) else 960,
     )
+    if reader_goal is not None and not root["source_notes"]:
+        # Preserve the multi-part review requirement even if the only
+        # matching terms came from the parent's handoff instructions.
+        root["source_notes"] = NO_EXCERPTS
     root["window"] = tree["window"]
     parts.extend(tree["tasks"])
     return plan, []
@@ -630,6 +646,8 @@ def excerpts(paths, query, budget=960):
 def evidence(task):
     if not task.get("source_notes"):
         return ""
+    if task["source_notes"] == NO_EXCERPTS:
+        return "\n\n" + NO_EXCERPTS
     commands = command_list(task)
     if commands:
         return (
@@ -695,7 +713,7 @@ def exact_commands(task, content):
 
 
 def needs_quotes(task):
-    """Require evidence for multi-part document rubrics with source excerpts."""
+    """Require proof for multi-part document rubrics, including an empty split selection."""
     return bool(
         task.get("source_notes")
         and not task.get("expected")

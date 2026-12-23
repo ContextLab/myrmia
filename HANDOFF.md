@@ -1,5 +1,7 @@
 # Myrmia research handoff
 
+[Automatic splits now warn that child notes can share sources](plans/allocation/shared-evidence.md). Reader prompts and excerpt searches exclude the generated parent instruction. The paper replay retained 16 of 19 excerpts. Check whether repeated claims are actually verified in new work. Decision errors and end-to-end delivery remain open.
+
 [The abbreviated command in the section reader](plans/allocation/summary-examples.md) now triggers one correction when the budget allows. In eight scripted runs, only corrected summaries reached the next task. The original recording still shows the failure. Copied evidence and malformed reviewer decisions remain open.
 
 [The six-paper comparison stopped on its first question](plans/allocation/paper-series/README.md). No supported delivery in four closed runs. One incomplete service check ended the series. Preserve the interrupted fifth run and all 25 unstarted assignments. Follow call 6 of 0-W in `.benchmarks/paper-series/review/0/walkthrough.html` for a child answer identical to the source summary. [Offline checks](plans/allocation/paper-series/observer.md) reproduced the incomplete observation. The benchmark now preserves the failure stage. Measure ownership latency before attempting more training questions. Stage 1C and formal evaluation remain open.

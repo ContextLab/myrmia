@@ -271,10 +271,22 @@ def output_name(body, files):
     return name
 
 
-def submit(controller, body, preview=False, *, options=None, scripted=False, reply_name=None):
+def submit(
+    controller,
+    body,
+    preview=False,
+    *,
+    options=None,
+    scripted=False,
+    reply_name=None,
+    automatic_parts=False,
+):
     if {"check_cmd", "plan", "inputs"} & body.keys():
         raise ValueError("Local paths, plans and shell checks require the CLI")
     goal, check = body["goal"].strip(), body["check"].strip()
+    # Keep generated integration advice on the parent. Explicit instructions
+    # from the board remain part of the reader's question, even if identical.
+    reader_goal = goal if automatic_parts else None
     instructions = body.get("instructions", "").strip()
     if goal and instructions:
         goal += "\n\n" + instructions
@@ -414,7 +426,9 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             for part in plan.get("tasks", []):
                 part["reply_name"] = "response.txt"
         if preview or narrowed:
-            tree = documents.build(inputs, worker, goal, check, None, options=options)
+            tree = documents.build(
+                inputs, worker, goal, check, None, options=options, reader_goal=reader_goal
+            )
             if narrowed and tree:
                 raise ValueError(
                     "A shared document digest cannot isolate child file selections. Use a project folder for independent selections."
@@ -432,7 +446,16 @@ def submit(controller, body, preview=False, *, options=None, scripted=False, rep
             }
             with tempfile.TemporaryDirectory(dir=tmp) as chunks:
                 plan, inputs = documents.attach(
-                    plan, inputs, worker, goal, check, chunks, body.get("title"), calls, options
+                    plan,
+                    inputs,
+                    worker,
+                    goal,
+                    check,
+                    chunks,
+                    body.get("title"),
+                    calls,
+                    options,
+                    reader_goal=reader_goal,
                 )
                 return start_run(
                     controller, body, worker, goal, check, calls, deadline, plan, inputs

@@ -147,8 +147,8 @@ class TreePlanning(unittest.TestCase):
     def test_actual_work_may_exceed_preview(self):
         attach = documents.attach
 
-        def more_sections(*args):
-            return attach(*args[:-1], documents.DocumentOptions(section_bytes=7500))
+        def more_sections(*args, **kwargs):
+            return attach(*args[:-1], documents.DocumentOptions(section_bytes=7500), **kwargs)
 
         with patch.object(documents, "attach", side_effect=more_sections):
             t = self.submit([LIST] * 3)

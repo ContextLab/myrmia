@@ -31,6 +31,9 @@ from .documents import DocumentOptions
 from .routing import Router
 
 
+SPLIT_INSTRUCTIONS = (
+    "Child notes may share sources. Check repeated claims. Honor the user's requested format."
+)
 PAGE_INSTRUCTIONS = (
     "Treat the original request as the creative brief. Implement one polished, "
     "responsive HTML page with inline CSS and JavaScript, no external resources. "
@@ -481,6 +484,7 @@ def _complete(
     ):
         plan = False
     agreement = None
+    automatic_parts = False
     adaptive = bool(
         page
         and plan
@@ -536,14 +540,19 @@ def _complete(
             proposed = dict(
                 body,
                 subtasks=parts,
-                instructions="Use the independent analyses as notes. Return the answer in the user's requested format.",
+                instructions=SPLIT_INSTRUCTIONS,
             )
             original_roles = session.document_roles, session.document_dependencies
             try:
                 if named:
                     board.check_assignments(parts, session.files)
                 revised = board.submit(
-                    client._controller, proposed, True, options=job.documents, reply_name=name
+                    client._controller,
+                    proposed,
+                    True,
+                    options=job.documents,
+                    reply_name=name,
+                    automatic_parts=True,
                 )
                 discovery = allocation.discovery(session, parts=parts)
                 session.event(
@@ -569,6 +578,7 @@ def _complete(
                 session.event("discarded_plan", reason=str(exc))
             if selected_parts:
                 body = proposed
+                automatic_parts = True
             elif session.planning_margin:
                 session.document_roles, session.document_dependencies = original_roles
         if not held:
@@ -669,9 +679,13 @@ def _complete(
         if not queue_only and not client._serving:
             allocation.check_isolation(session, selected)
         body["deadline"] = session.remaining()
-        rid = board.submit(client._controller, body, options=job.documents, reply_name=name)[
-            "run_id"
-        ]
+        rid = board.submit(
+            client._controller,
+            body,
+            options=job.documents,
+            reply_name=name,
+            automatic_parts=automatic_parts,
+        )["run_id"]
         if session.planning_margin:
             tree_planning.handoff(session, rid)
         session.finish("linked", rid)

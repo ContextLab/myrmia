@@ -96,6 +96,7 @@ def _eligible(task):
     notes = task.get("source_notes") or ""
     return (
         notes
+        and notes != documents.NO_EXCERPTS
         and not notes.startswith(record_excerpts.LABEL)
         and not documents.EXACT_COMMANDS.search(task["goal"])
     )

@@ -58,6 +58,8 @@ In [12 paired cases](allocation/body-review/results.md) at medium effort, Qwen a
 
 ## Current decision
 
+[Automatic splits now warn that child notes can share sources](allocation/shared-evidence.md). Reader prompts and excerpt searches exclude the generated parent instruction. The paper replay retained 16 of 19 excerpts. Check whether repeated claims are actually verified in new work. Decision errors and end-to-end delivery remain open.
+
 [The abbreviated command in the section reader](allocation/summary-examples.md) now triggers one correction when the budget allows. In eight scripted runs, only corrected summaries reached the next task. The original recording still shows the failure. Copied evidence and malformed reviewer decisions remain open.
 
 [The latest QASPER training comparison](allocation/paper-series/README.md) stopped after four verified outcomes. Three Myrmia calls to the public API ended in errors and direct Qwen lacked independent support. No route comparison justifies a default change. Keep all 30 assignments reserved. The [observer checks](allocation/paper-series/observer.md) reproduce the missing service record offline. The study found command examples accepted as summaries, duplicated evidence presented as consensus and malformed reviewer replies.

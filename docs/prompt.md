@@ -46,6 +46,8 @@ with Client() as client:
 
 North took 1,500 ms. South was 550 ms faster. Change the second measurement and verify the result again. [Large inputs](document-processing.md) use the same reading tree as jobs on the board. Supply text by basename. Reserve `response.txt` for the answer, `index.html` for a page and `child-` prefixes for handoffs.
 
+When the planner splits a request, the parent and its subtasks can receive the same summary. Two matching answers may come from one passage. The parent is asked to check repeated claims. In an ordinary reading tree, Myrmia uses your question and acceptance criteria to select excerpts. It keeps its own instructions for combining the answers out of that search. In the recorded messages, look for **No original excerpts were selected** when an automatic split passes along notes without matching excerpts. The notes can still be wrong.
+
 ### Request a JSON answer for a large document
 
 For an automatic text answer, put a simple format instruction in its own final paragraph.
