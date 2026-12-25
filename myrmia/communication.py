@@ -47,10 +47,18 @@ CORRECTION = (
 COMPACT = " Return plain summary text, no JSON. Report gaps only for this passage."
 
 
+def compact_summary(pool):
+    if pool.meta.get("merge_repair"):
+        return " Return merged notes, no JSON. Keep matches and corrections."
+    return COMPACT
+
+
 def finish(pool):
     if pool.planning:
         return "Finish with one JSON draft only. No solution or commentary after it."
     if pool.meta.get("section"):
+        if pool.meta.get("merge_repair"):
+            return "Merge the child notes. Keep matches and apply explicit corrections. " + SUMMARY
         if pool.role["kind"] == "integrate":
             return (
                 "Merge the supplied evidence. Keep positive matches from every child and apply explicit updates. "
@@ -71,6 +79,8 @@ def finish(pool):
 
 def correction(pool, problem):
     if problem == "bare":
+        if pool.meta.get("merge_repair"):
+            return " Command object rejected. Nothing was saved." + compact_summary(pool)
         return CORRECTION
     if problem == "invalid" and pool.specific:
         return pool.specific

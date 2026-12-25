@@ -328,7 +328,7 @@ class Pool:
         if last or (left is not None and left <= 0):
             if self.revised:
                 return " Finish now. Final call. No more tools. " + (
-                    communication.COMPACT
+                    communication.compact_summary(self)
                     if compact and self.meta.get("section")
                     else communication.finish(self)
                 )
@@ -346,7 +346,7 @@ class Pool:
             if self.revised:
                 if compact:
                     return (
-                        communication.COMPACT
+                        communication.compact_summary(self)
                         if self.meta.get("section")
                         else " No progress. Correct the operation or finish in the assigned format."
                     )
@@ -360,5 +360,5 @@ class Pool:
             else ""
         )
         if self.revised and self.meta.get("section"):
-            message += communication.COMPACT
+            message += communication.compact_summary(self)
         return message

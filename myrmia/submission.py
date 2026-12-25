@@ -688,6 +688,8 @@ class Submission:
                     slack = costs["uncommitted"] - costs["required"]
                     costs.update(optional=max(0, slack), shortfall=max(0, -slack))
                 data["source_version"] = self.source_version()
+                if basis := req.meta.get("summary_basis"):
+                    data["summary_basis"] = basis
             if (
                 event == "send"
                 and planning
@@ -1016,7 +1018,14 @@ class Submission:
         from .documents import active_window
 
         worker = dict(worker, _remaining=req.meta.get("remaining"))
-        req.meta["refresh_window"] = lambda cap: active_window(worker, cap)
+        measurement = {}
+
+        def refresh(cap):
+            if req.meta.get("summary_input"):
+                return active_window(worker, cap, measurement=measurement)
+            return active_window(worker, cap)
+
+        req.meta["refresh_window"] = refresh
         if req.meta.get("screenshot"):
             # Browser observations have their own evidence. Retain the user
             # revisions and window check without adding a file tool loop.
@@ -1082,7 +1091,11 @@ class Submission:
             self.draft_window = None
             size = min(measured, cap) if cap and verified else cap or measured
         else:
-            size = active_window(worker, cap)
+            size = refresh(cap)
+        if req.meta.get("summary_input") and not planning and not budget:
+            from . import summary_repair
+
+            summary_repair.prepare(self, worker, req, role, meta, version, size, measurement)
         if budget and budget.window > size:
             raise ValueError("Active window is smaller than the paged document budget")
         if options.get("project_tokenizer") == "llama.cpp":

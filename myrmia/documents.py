@@ -145,7 +145,7 @@ def context(worker):
     return report(DEFAULT_CONTEXT, "fallback")
 
 
-def active_window(worker, cap=None):
+def active_window(worker, cap=None, *, measurement=None):
     """An explicit or persisted size is a ceiling. Only a measured window can lower it."""
     from .submission import current
 
@@ -153,6 +153,8 @@ def active_window(worker, cap=None):
     if session := current.get():
         probe.setdefault("_remaining", session.remaining)
     size = context(probe)
+    if measurement is not None:
+        measurement["verified"] = probe["_verified"]
     return min(size, cap) if cap and probe["_verified"] else cap or size
 
 

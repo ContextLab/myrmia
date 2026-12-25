@@ -211,9 +211,31 @@ PLANNER_INVENTORY = 24000
 PLANNER_HEADROOM = 16 * 8192
 
 
+def free_local_chat(worker):
+    """Restrict optional context to known, uncredentialed loopback workers."""
+    from . import resources
+
+    if (
+        worker["kind"] != "openai"
+        or worker.get("provider")
+        or worker.get("credential_source")
+        or worker.get("est_cost_per_call") != 0
+        or worker.get("reasoning", "auto") not in ("auto", "none", "low", "medium", "high")
+    ):
+        return False
+    endpoint = resources.endpoint(worker)
+    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/v1", endpoint) or (
+        (worker.get("endpoint") or resources.DEFAULT_ENDPOINT).rstrip("/")
+        == os.getenv("MYRMIA_API_ENDPOINT")
+        and os.getenv("MYRMIA_API_KEY")
+    ):
+        return False
+    return True
+
+
 def planner_inventory(session, worker, available, selected):
     """Use spare local context only when a document reading pass is planned."""
-    from . import communication, resources
+    from . import communication
 
     opts = session.request["options"]
     if (
@@ -225,18 +247,7 @@ def planner_inventory(session, worker, available, selected):
         or selected is not None
         or not all(f["text"] and not f.get("derived") for f in session.files)
         or available < PLANNER_INVENTORY + PLANNER_HEADROOM + 4096
-        or worker["kind"] != "openai"
-        or worker.get("provider")
-        or worker.get("credential_source")
-        or worker.get("est_cost_per_call") != 0
-        or worker.get("reasoning", "auto") not in ("auto", "none", "low", "medium", "high")
-    ):
-        return None
-    endpoint = resources.endpoint(worker)
-    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/v1", endpoint) or (
-        (worker.get("endpoint") or resources.DEFAULT_ENDPOINT).rstrip("/")
-        == os.getenv("MYRMIA_API_ENDPOINT")
-        and os.getenv("MYRMIA_API_KEY")
+        or not free_local_chat(worker)
     ):
         return None
     previews = session.events("preview")

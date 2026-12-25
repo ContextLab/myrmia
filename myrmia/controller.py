@@ -781,8 +781,11 @@ class Controller:
                 ),
             )
         )
-        if doc and extra_prompt and not prepared:
-            prompt = "Keep this revision shorter and return plain notes only.\n" + prompt
+        if doc and not prepared:
+            # A repair must refer to this exact task and its supplied source block.
+            captured["summary_input"] = hashlib.sha256(prompt.encode()).hexdigest()
+            if extra_prompt:
+                prompt = "Keep this revision shorter and return plain notes only.\n" + prompt
         if (
             not prepared
             and task.get("context_window")

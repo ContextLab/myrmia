@@ -907,7 +907,7 @@ class OpenAICompatWorker(Worker):
                 choices.append((guidance + "\n" + matches, None))
             choices.append((guidance, None))
             if request.meta.get("section"):
-                choices.append((communication.COMPACT, None))
+                choices.append((communication.compact_summary(pool), None))
             for suffix, info in choices:
                 if not suffix:
                     break
@@ -1247,6 +1247,20 @@ class OpenAICompatWorker(Worker):
                                 error="Active context shrank before dispatch",
                                 meta={"retryable": False},
                             )
+                    if revision := request.meta.get("summary_revision"):
+                        from .. import summary_repair
+
+                        outgoing, info = summary_repair.fit(
+                            revision,
+                            outgoing,
+                            project_window,
+                            outgoing[output_key],
+                            credentialed=bool(self.api_key or self.provider),
+                        )
+                        if info:
+                            extra["summary_revision"] = info
+                        else:
+                            request.meta.pop("summary_revision")
                     # The queue share limits acquisition. Recalculate service
                     # after queueing, then charge any wait for admission against it.
                     request_end = min(queued + overall_wait, started + request.timeout_s)
