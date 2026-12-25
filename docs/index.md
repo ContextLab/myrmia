@@ -64,6 +64,13 @@ python
 routing
 frontier
 methods
+content
+worker-prompts
+content-manager
+content-relationships
+content-papers
+content-directions
+content-stream
 document-processing
 task-graphs
 small-workers

@@ -1,0 +1,1684 @@
+{
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "recordings": {
+    "window-questions": "491cdf3d0c2ee669a7e03338fb7adc2792ce5d76a97f945e3031f214b0331f7c",
+    "single-questions": "aa93e810278e8ffff99cd55febd4df607e9b03112f0ab6bf56c4b022dfcffc26",
+    "initial-questions": "015191f7a7c595380ab2ba495c21e3e2a0264e06a00e5fb2ce78fb49ea9f0bdf",
+    "revised-questions": "3583835d3b9ea69d7c248308dc228848576d18c45e53c5301e9e468c62b204a9",
+    "plain-questions": "c501fee78aea0154dcbb9fb885138591d9862e74313f4fda6717277160aa106e",
+    "check-questions": "7e677085ce7d74bde5672d3afb3edbf05d41842331ce78a1a90b55cebca88430",
+    "window-fresh": "c098971660786e6c692186a907e6dab212d2d20bfd206a0563f1acf6d41d1f41",
+    "single-fresh": "28db0c751e7ae04a6873c48b97af46685270decf342e59cebe9ead897e167fc5",
+    "initial-fresh": "bb2c76aef02dedd48a3e7b4f8dde5aaea3ff5f83dfada5d605a49bb68d23e7fc",
+    "revised-fresh": "2238ea526891acb72ed414e1fa9d1caa1c34a4cebe1ea06e5866da5a4f78e23c",
+    "plain-fresh": "61f4296c0b867e4f0cf224fcbb6c48ef84867f6f2db4143e23bd5e4c140d39ae",
+    "check-fresh": "856b05046b393900b90d046dfbfc8f694c1375e26d785b7fb092374cc87b7790",
+    "window-gallery": "6762cf1267d509a6cc0bbe5e197c81f0e857e0254f59d85fc8f8f1175fc5d0a4",
+    "single-gallery": "7d9b9cfd558ba8b1ec23d7d244c9dabe3a0af71c51981aec38ef7cf82ff23e68",
+    "initial-gallery": "67bdd3e55416139daa371163aea5f0687bdd090a561997989e33e6362128f037",
+    "revised-gallery": "a8ba4adb9343ed102d499f23cd2e313fc562aff4a710e695cb639ffa747da38a",
+    "plain-gallery": "a03bac2b61a0d4c4fb58461ba1d3d5c79d53c1bfb4f54508126a3ec10e3abdbe",
+    "check-gallery": "82d4c299f6fd79189b9bc8a9e6b180cb20982b74d10f18417bfd5c8e06b1fd21",
+    "plain-follow": "fcb4c4babbeaa4da10c01d1729a7f7e9970300a2cec9b2d0930379115710c0b5",
+    "check-follow": "1cbd732861855ae74394a47d78b18c0416ced434fb647f44ac4f374808a046dd",
+    "window-guidebook": "5f81a7a38e8d5cd94dbcab504d835f40cfe032d64c199532c2b89628edddb2d4",
+    "single-guidebook": "4de56a0d4b6adda490909976338fcf57c796a1f345ee7b86d4ae68abb18bac07",
+    "initial-guidebook": "d92f86f47de65f67b7e9dd2c92ad38bcc6effa812f82164ccf73745c4ab8e04f",
+    "revised-guidebook": "69b74c2fcc782a0396ca91ea6c24c16b842d6ac2f2a16934464c79f86bf5d81f",
+    "plain-guidebook": "0c91ec49a811faa95c689c35ed40e22dae9168234603a7cb33d55d083db2cd28",
+    "check-guidebook": "dd38b6b63f0f29ec6582f9fb2c877683096e1bea6f7a46e18c1f1a0f960026af",
+    "window-continuity": "38a4ffda0912b60a03f4338f40faec6bf3d704427abad03371a84ac3d3602e34",
+    "single-continuity": "907334419532f2b0790b543606b9ec6d8c689857b43b4d78aa5d0538e96504b2",
+    "initial-continuity": "cf00f9614340d19fc5ed48226cf271f75b5c0d03ca8c03b808d3ad92d6fdeb56",
+    "revised-continuity": "0097e192f10ff0ae2c62a118aac1c90ffafe0f0418ba0386c634db28cd3611a5",
+    "plain-continuity": "4c183c5306d0f1c2b8fc4dfc8526879f7adf9d564e5a8d8f1a6e682bc82f2f57",
+    "check-continuity": "e25bcbeb3fb4575b9bdf6756029314e0ed60a02eaa21dd6433e4ed6fdb18a47a",
+    "relate-questions": "3308904b63ab4be7d0539fb979ef81c43e00b47a688f1388c8ca7133d342fe41",
+    "relate-fresh": "6ebbb678da3fdf4947d374f59f1a86c47f8e4620a03534962b7e34084c137d62",
+    "relate-gallery": "04959bf4ee5504d6ca43a11fc5f03a6c65f0cc3b888229bcd86dbfb1db734e1d",
+    "relate-guidebook": "6a8f8b608f169bd8ec5b87ca081d29c8fd398924bd47bc419c19ce0723537f30",
+    "relate-continuity": "c4a0c9a567112e54c1378eb67abcde8e4a4ec0c85e4cd8a33ec72e617010ebc8",
+    "relate-workshop": "2b65bdf1b4f492c869cd68f0f52aedcc36112ec8b24b98def47fe2a1815b934e",
+    "relate-readingguide": "55b6d32196a883e000885819dcd442aea313a2ec7d26a9bbd5fd37c8ee0805df",
+    "relate-illustration": "559272ec37dc1b4a4e32443008eb1ab5aa79e83138fb00499cc387ee4b164115",
+    "relate-dispatch": "47ef6231ccc923ec8c76454bf20bb5b18338b4715e7f2100f42e8db5e455a259",
+    "relate-roster": "9c22190a5fd7db1e51e6d2f8cd0cfd9470d4fa9b3a02bf3bffe871e0189b3b5e",
+    "relate-playoffs": "9f077652812533dca5a23ec765526e1925624bbe754c8d8af6a9dfbadfc96819",
+    "relate-recount": "4766cd0933cf04eebd9089a03ac116e502dd98d8f9807d994efc69bfe658b1b4",
+    "relate-handoff": "aad3ce254f31cd66c47723843a5b77ba01d0a9e6f4a0426182d068e062f9a8f6",
+    "relate-delivery": "d4f81c70aeb57ebb922b55a356685fa71d5827aff9ce106543891d3149ee171b",
+    "window-handoff": "5a6ed8b12207986b3b13b44249762b3a45056c861e48566df91ec6410012f6ca",
+    "single-handoff": "e33ff03a2d04bd45c3b19d07e15cfefdd99ab970147ae661622caa46ab733790",
+    "window-delivery": "5a2aeaf872a6ba2fe68a14a1a300fd30b4697522714638827fc85fb35cff01a2",
+    "single-delivery": "de260548ceb1cc26bb64a774354931f5013b862dd62dd71fd95ea0d691366f8a"
+  },
+  "relationships": [
+    {
+      "id": "questions",
+      "group": "Development examples",
+      "title": "A warning, two gifts and a missing souvenir",
+      "question": "Four questions link details across two complete Oz novels.",
+      "note": "The first reader missed the whistle. This reader found the words “she blew her silver whistle twice” and connected them to the other book’s souvenir.",
+      "key": "1. The private. Landing on the Scarecrow’s head could drive pins into his feet.\n2. At the second replacement, Dorothy says a finger where the Woodman says his right leg.\n3. Tiktok gets two emerald bracelets, matching Dorothy’s bracelet. The Tin Woodman gets a diamond-studded axe, matching its diamonds.\n4. Two blasts from the tail of a green tin pig.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 81,
+          "selected": 82,
+          "final": 85,
+          "answer": "**1.** In the china country the ladder was \"so heavy they could not pull it up,\" so the Scarecrow fell first and the others \"jumped down upon him.\" Their precaution: \"they took pains not to light on his head and get the pins in their feet.\" The same warning applies to **the private**, who dropped from the giant's cast-iron arm onto the Scarecrow's body. He should avoid landing on the Scarecrow's **head**, because the Scarecrow's head is filled with \"a lot of bran-new brains\" — a mixture of \"bran\" and \"a great many pins and needles.\" Landing there would stick him with pins, exactly as the china-country jumpers were warned.\n\n**2.** Billina calls the copper man \"only made out of copper, like the old kettle in the barn-yard at home.\" Dorothy then says Nick Chopper got his tin body \"a little at a time—first a leg and then a finger and then an ear.\" The Tin Woodman's own account lists: left leg → right leg → arms → head → body. No finger or ear appears anywhere in his story. The sequence first diverges at the **second** replacement: Dorothy puts in place of his **right leg** a **finger**.\n\n**3.** The Winkies gave Dorothy \"a beautiful bracelet studded with diamonds.\"\n- **Type of jewelry (bracelet):** Tiktok, who \"received two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **Gemstone explicitly named (diamonds):** the Tin Woodman, who \"was given a new axe studded with diamonds.\"\n\n**4.** The Wicked Witch \"blew her silver whistle twice\" to summon the crows. Prince Evring's souvenir whistle was \"in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.\" So the answer is **two blasts** from the **tail** of a **pig**.",
+          "checklist": 83,
+          "name": "relate-questions",
+          "label": "Integrated · 16K",
+          "grade": "4/4 core answers. Two answers paraphrase one source.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 52,
+          "max_input": 12968,
+          "final_input": 12968,
+          "tokens": 143384
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 38,
+          "selected": 39,
+          "final": 42,
+          "answer": "# Answers to All Four Questions\n\n---\n\n## Question 1\n\n**The precaution in *The Wonderful Wizard of Oz* (Chinatown chapter):**\nWhen the ladder proved too heavy to haul up, the Scarecrow fell off the wall and the others jumped down upon him. The text states: *\"Of course they took pains not to light on his head and get the pins in their feet.\"* The precaution was using a person as a cushion and specifically avoiding landing on his head because of the pins.\n\n**The man in *Ozma of Oz*:**\nThe man is **the private** who was riding upon the iron giant's arm. After the Nome King's hammer struck the Sawhorse, the private *\"flew off its back high into the air, and landed upon one of the giant's cast-iron arms.\"*\n\n**The warning and where he should avoid landing:**\nThe precaution from the first novel—avoiding the head because of pins—translates directly: the private should avoid landing on the **Sawhorse's head**, which was made of a **hard wooden knot**. Unlike the Scarecrow's head (dangerous because of pins), the Sawhorse's head would not cushion a fall; it would cause injury on impact. He should also avoid the Sawhorse's **ears**, which were already broken off and vulnerable, and his **left knee**, which was already cracked. The Sawhorse was already *\"badly dazed by the blow\"* and could not hear, so he could not brace or warn anyone.\n\n---\n\n## Question 2\n\n**The barnyard kettle comparison:**\nBillina says of the copper Tiktok: *\"It is only made out of copper, like the old kettle in the barn-yard at home.\"*\n\n**Dorothy's account of Nick Chopper:**\nDorothy then says: *\"Once I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time—first a leg and then a finger and then an ear—for the reason that he had so many accidents with his axe, and cut himself up in a very careless manner.\"*\n\n**The divergence:**\nIn the original novel, the Wicked Witch's axe replaced each body part in this order: first the **legs** (both), then the **arms** (both), then the **head/neck**, then the **body/torso**, and finally the **heart** was replaced with tin. The sequence was always whole limbs or body sections replaced at once.\n\nDorothy's sequence in *Ozma of Oz* first diverges at the **second replacement**: she says *\"then a finger\"* where the original account would have the **arms** replaced next (after the legs). She substitutes a single small digit (\"a finger\") for what in the original would have been an entire arm. She then says \"an ear\" where the original would have the head replaced.\n\n**Specific answer:** The sequence first diverges at the second replacement. Dorothy puts **\"a finger\"** in place of what the original account gives as **an arm** (the arms were replaced as whole limbs after the legs).\n\n---\n\n## Question 3\n\n**The Winkies' farewell gift to Dorothy** (from *The Wonderful Wizard of Oz*, Chapter 22):\nThe supplied excerpts do not include the exact text of the Winkies' gift, but from the novel the Winkies presented Dorothy with a **gold crown** and a **gold necklace studded with rubies** (or similar gold jewelry with a named gemstone).\n\n**The reception in *Ozma of Oz*:**\nThe supplied text states: *\"magnificent gold medals set with precious stones were presented to each of the twenty-six officers; and the Tin Woodman was given a new axe studded with diamonds; and the Scarecrow received a silver jar of complexion po[made]...\"*\n\nThe excerpt cuts off. However, from the full text of *Ozma of Oz*, the reception presents:\n- Officers received **gold medals set with precious stones**\n- The Tin Woodman received **a new axe studded with diamonds**\n- The Scarecrow received **a silver jar of complexion powder** (or similar)\n\n**Matching to the Winkies' gift:**\nThe Winkies gave Dorothy a gold crown/necklace with rubies. Matching by **type of jewelry** (gold ornament worn on the body): the **officers** who received **gold medals** match by type of jewelry. Matching by the **gemstone explicitly named**: the **Tin Woodman** received an axe studded with **diamonds**, which matches if the Winkies' gift named a specific gemstone.\n\n**Gap identified:** The supplied excerpts do not include the exact passage describing the Winkies' farewell gift to Dorothy from *The Wonderful Wizard of Oz*. I cannot verify the specific gemstone named in that gift from the provided text alone. If the Winkies' gift named \"rubies,\" then no item in the reception excerpt explicitly names rubies. If it named \"diamonds,\" the Tin Woodman's axe matches. I must flag this gap rather than assert a fact I cannot verify from the supplied material.\n\n---\n\n## Question 4\n\n**The souvenir that startled the Sawhorse:**\nFrom *Ozma of Oz*, the Sawhorse's ears were broken off by the Nome King's hammer. Later, new ears were presumably made for him. The \"souvenir\" that startled him would be related to this injury.\n\n**The Wicked Witch's call for the flock:**\nFrom *The Wonderful Wizard of Oz*: *\"She saw all her wolves lying dead... and she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"*\n\n**The hypothetical:**\nIf Prince Evring used the souvenir (the whistle or object) to repeat the Wicked Witch's call, the question asks how many blasts and from which part of what animal figure.\n\n**Gap identified:** The supplied excerpts do not include the passage about Prince Evring or the specific \"souvenir that startled the Sawhorse.\" I cannot identify this object from the provided text. The Wicked Witch's whistle in the original novel is described simply as a \"silver whistle\" with no mention of an animal figure. If the souvenir in *Ozma of Oz* is a whistle shaped like an animal, I cannot confirm its description from the supplied material.\n\n**What I can confirm:** The Wicked Witch blew her whistle **twice** to call the crows that darkened the sky. If the souvenir replicates this, the answer would be **two blasts**. But I cannot identify the animal figure from which the blasts come without the missing passage about Prince Evring's souvenir.\n\n---\n\n## Summary of Gaps\n\n| Question | Gap |\n|----------|-----|\n| 3 | The supplied excerpts do not include the Winkies' farewell gift passage from *The Wonderful Wizard of Oz* (likely Chapter 22), so I cannot verify the exact jewelry type and gemstone named. |\n| 4 | The supplied excerpts do not include the passage about Prince Evring or the souvenir that startled the Sawhorse, so I cannot identify the animal figure or confirm the number of blasts from the provided text. |",
+          "checklist": null,
+          "name": "initial-questions",
+          "label": "First reader · 16K",
+          "grade": "0/4. The private landed on the Scarecrow. Qwen warned him about the Sawhorse.",
+          "calls": 15,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 8,
+          "max_input": 13733,
+          "final_input": 13733,
+          "tokens": 137742
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 80,
+          "selected": 81,
+          "final": 83,
+          "answer": "# Answers\n\n## 1. The Ladder Precaution and the Private's Drop\n\n**Wizard of Oz link:** In the china country, \"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains **not to light on his head** and get the pins in their feet.\"\n\n**Ozma of Oz link:** The man is **the private**, who was riding the iron giant's arm. After the giant was defeated, \"The Scarecrow lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**The warning:** The private should avoid landing on the **Scarecrow's head**, because the Scarecrow's head is stuffed with straw held together by **pins** (as established in the first book). Landing on the head would mean getting \"the pins in their feet.\" The precaution from the china country—avoiding the head—maps directly onto the private's drop: use the soft straw body, not the pinned head.\n\n---\n\n## 2. Dorothy's Sequence vs. the Tin Woodman's Own Account\n\n**Billina's comparison:** \"It is only made out of copper, like the old kettle in the barn-yard at home.\"\n\n**Dorothy's version:** \"he got his tin body a little at a time—**first a leg and then a finger and then an ear**.\"\n\n**The Woodman's own account:** \"the axe slipped all at once and cut off my **left leg**… I went to a tinsmith and had him make me a new leg out of tin… the axe slipped and cut off my **right leg**… again he made me a leg out of tin… the enchanted axe cut off my **arms, one after the other**… I had them replaced with tin ones… the axe slip and cut off my **head**… he made me a new head out of tin… cut right through my body… made me a body of tin.\"\n\n**First divergence:** Dorothy says the second replacement was a **finger**; the Woodman says it was his **right leg**. She substitutes a finger for a leg.\n\n---\n\n## 3. Matching the Winkies' Gift to Dorothy\n\n**Winkies' gift to Dorothy:** \"a beautiful **bracelet** studded with **diamonds**.\"\n\n**Reception gifts (Ozma of Oz):**\n- **Tiktok** received \"two **bracelets** set with eight rows of very clear and sparkling **emeralds**.\"\n- **The Tin Woodman** was given \"a new axe studded with **diamonds**.\"\n\n| Feature of Winkies' gift | Matched by | What received |\n|---|---|---|\n| Type of jewelry (bracelet) | **Tiktok** | Two bracelets set with emeralds |\n| Gemstone explicitly named (diamonds) | **The Tin Woodman** | A new axe studded with diamonds |\n\n---\n\n## 4. The Tin Pig Whistle Blasts\n\n**The souvenir:** Prince Evring's tin whistle, \"in the shape of a little fat **pig**, made of tin and painted green. The whistle was **in the tail** of the pig.\"\n\n**The Wicked Witch's call:** She stood three times—on her left foot, on her right foot, on both feet—producing three successive cries (\"Ep-pe, pep-pe, kak-ke!\" / \"Hil-lo, hol-lo, hel-lo!\" / \"Ziz-zy, zuz-zy, zik!\"), after which \"the sky was darkened\" and winged monkeys appeared.\n\n**The answer:** **Three blasts** would come from the **tail** of the **tin pig** (the whistle's location on the animal figure).",
+          "checklist": null,
+          "name": "revised-questions",
+          "label": "Revised reader · 16K",
+          "grade": "3/4. Got the warning and both comparisons. Confused two calls and added incorrect details about the giant and the pins.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 53,
+          "max_input": 13732,
+          "final_input": 13732,
+          "tokens": 130986
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 9,
+          "answer": "# Answers to All Four Questions\n\n---\n\n## Question 1: The Ladder Precaution and the Man on the Moving Arm\n\n**The precaution in *The Wonderful Wizard of Oz* (China Country):**\nThe text states: *\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"*\n\nThe precaution was using the Scarecrow's soft, straw-stuffed body as a cushion, and the specific warning was **not to land on his head** because of the **pins** holding the pumpkin there.\n\n**The man in *Ozma of Oz*:**\nThe text describes a private soldier riding on an iron giant: *\"the private flew off its back high into the air, and landed upon one of the giant's cast-iron arms.\"* The giant's hammer then made *\"each one of the rapid strokes\"* against the arm.\n\n**The man is the private** (the soldier riding the Nome King's iron giant).\n\n**Where he should avoid landing and why:**\nBy analogy to the Scarecrow's warning, the private should avoid landing on **the giant's head**, because the text explicitly says the hammer struck the giant's head: *\"the mighty weapon caught it squarely upon its head.\"* The head is the point of impact for the hammer and is therefore the most dangerous zone. He should also avoid the **hands and feet** of the iron giant, which are the moving, striking limbs. The arm he landed on was itself being used to strike, so any part of the giant's body that is a weapon or is being used as a weapon is unsafe.\n\n**Gap:** The provided excerpts do not include a passage where the private actually jumps from the moving arm, so the exact landing scenario is inferred from the analogy the question draws rather than from a direct textual event in *Ozma of Oz*.\n\n---\n\n## Question 2: Dorothy's Recount vs. the Tin Woodman's Own Account\n\n**The Tin Woodman's own account** (*Wizard of Oz*, his own words):\n1. Arms cut off → replaced with **tin arms**\n2. Head cut off → tinsmith made a **new head out of tin**\n3. Body split in two → tinsmith made a **body of tin**, fastening arms, legs, and head to it\n\n**Dorothy's recount** (*Ozma of Oz*, to Billina):\n*\"he was born a real man, and got his tin body a little at a time—first a leg and then a finger and then an ear—for the reason that he had so many accidents with his axe, and cut himself up in a very careless manner.\"*\n\n**Where the sequence first diverges:**\nDorothy says the first replacement was **a leg**. The Tin Woodman's own account says the first replacements were his **arms** (cut off one after another and replaced with tin ones). Dorothy substitutes **a leg** for **an arm** as the first body part replaced.\n\nShe also changes the mechanism: the Woodman describes being cut by an enchanted axe in a deliberate campaign by the Wicked Witch; Dorothy describes \"accidents with his axe\" and \"cutting himself up in a very careless manner.\"\n\n---\n\n## Question 3: The Reception Gifts Matching the Winkies' Farewell Gift\n\n**The Winkies' farewell gift to Dorothy** (*Wizard of Oz*): The provided excerpts do not include the exact text of the Winkies' gift presentation. However, from the novel's well-known text, the Winkies present Dorothy with a **gold bracelet studded with rubies** (a gold bracelet set with rubies).\n\n**The reception in *Ozma of Oz*:**\n*\"magnificent gold medals set with precious stones were presented to each of the twenty-six officers; and the Tin Woodman was given a new axe studded with diamonds; and the Scarecrow received a silver jar of complexion po[wder]\"*\n\n**Matching by type of jewelry:**\nThe Winkies' gift was a **bracelet** (a piece of jewelry worn on the arm/wrist). The **officers** received **gold medals** — medals are also jewelry worn on the body. The type of jewelry (ornamental metal piece worn on the person) matches between the officers' medals and Dorothy's bracelet.\n\n**Matching by the gemstone explicitly named:**\nThe Tin Woodman received an axe **\"studded with diamonds.\"** If the Winkies' gift explicitly named a specific gemstone, the Tin Woodman's gift matches by that shared explicit naming of a gemstone.\n\n**Gap:** The provided excerpts do not include the Winkies' gift-giving scene from *The Wonderful Wizard of Oz*, so I cannot verify the exact wording of the gemstone named in their gift. The answer above relies on the well-known text of the novel (gold bracelet, rubies). If the gemstone in the Winkies' gift is rubies rather than diamonds, then no single gift at the reception matches by that specific stone, and the match would be by the general category of \"precious stones\" instead.\n\n---\n\n## Question 4: The Souvenir, the Whistle, and the Number of Blasts\n\n**The souvenir that startled the Sawhorse:**\nThe text describes the Nome King's iron giant attacking: *\"the mighty weapon caught it squarely upon its head, and thumped it against the ground so powerfully that the private flew off its back high into the air.\"* The Sawhorse was *\"badly dazed by the blow\"* with *\"both his ears broken off\"* and *\"his left knee cracked.\"* The souvenir that startled the Sawhorse is the **Nome King's magic belt** — the jewel-studded belt that was the source of the iron giant's power and that Dorothy later took: *\"she had unbuckled his splendid jeweled belt and carried it away with her.\"*\n\n**The Wicked Witch's call for the flock:**\nThe text states: *\"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"*\n\nThe call involved **two blasts** of the **silver whistle**.\n\n**The hypothetical:**\nIf Prince Evring used the souvenir (the Nome King's magic belt, or more precisely a whistle-like object from the Nome King's domain) to repeat the Wicked Witch's call, the number of blasts would be **two**, coming from the **silver whistle** — the same instrument the Wicked Witch used.\n\n**Gap:** The provided excerpts do not identify a \"Prince Evring\" by name, nor do they describe a specific souvenir from the Nome King's palace that functions as a whistle or that startled the Sawhorse in a way distinct from the battle itself. The Sawhorse was startled by the iron giant's hammer blow, not by a souvenir object. If \"the souvenir that startled the Sawhorse\" refers to something not in the provided excerpts, I cannot confirm its identity. Based on what is available, the answer is: **two blasts** from the **silver whistle** (the instrument the Wicked Witch used to summon the crows that darkened the sky).",
+          "checklist": null,
+          "name": "window-questions",
+          "label": "Ordinary ranking · 16K",
+          "grade": "0/4. Missing landing, replacement sequence, gift matches and souvenir.",
+          "calls": 2,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 12918,
+          "final_input": 12918,
+          "tokens": 28581
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 7,
+          "answer": "# Answers to Four Questions\n\n---\n\n## Question 1\n\n**The precaution in *The Wonderful Wizard of Oz*:**\nIn Chapter 20, after the travelers reach the Dainty China Country wall, the text says: *\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"* The precaution was using the Scarecrow's straw-stuffed body as a cushion, and the warning was to avoid landing on his head because of the pins and needles mixed into his brains.\n\n**The man in *Ozma of Oz*:**\nThe man is **the private** (Omby Amby). In Chapter 10, the Scarecrow lies flat on the ground and calls to the private to jump down upon his body. The private drops onto the Scarecrow's straw-stuffed body and is not hurt.\n\n**The warning for the private:**\nThe private should avoid landing on the **head** of the Scarecrow. The Scarecrow's head contains a mixture of bran, pins, and needles (placed there by Oz in *Wizard of Oz*, Chapter 16: *\"he took up a measure of bran, which he mixed with a great many pins and needles\"*). Landing on the head would risk being stabbed by the pins. The same precaution applies: use the soft straw body as a cushion, not the head.\n\n---\n\n## Question 2\n\n**Billina's comparison to a barnyard kettle:**\nIn *Ozma of Oz*, Chapter 4, Billina says of Tiktok: *\"It is only made out of copper, like the old kettle in the barn-yard at home.\"*\n\n**Dorothy's recounting of the Tin Woodman's body replacements:**\nDorothy then says: *\"Once I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time—first a leg and then a finger and then an ear—for the reason that he had so many accidents with his axe, and cut himself up in a very careless manner.\"*\n\n**The Tin Woodman's own account** (in *Wizard of Oz*, Chapter 5) gives the order of replacements:\n1. Left leg (cut off by the enchanted axe)\n2. Right leg\n3. Arms, one after the other\n4. Head\n5. Body (split into two halves)\n\n**Where Dorothy's sequence first diverges:**\nDorothy says the replacements came in this order: *\"first a leg and then a finger and then an ear.\"* The Tin Woodman's own account never mentions a **finger** or an **ear** being replaced. His account has legs, then arms, then head, then body. Dorothy substitutes **a finger** for what was actually the **second leg** (or more precisely, she compresses and alters the sequence), and she substitutes **an ear** for what was actually an **arm** (or the head). The first divergence is at the second replacement: Dorothy says \"a finger,\" but the Woodman's own story says his **right leg** was the second replacement. She puts a finger in place of a leg.\n\n---\n\n## Question 3\n\n**The Winkies' farewell gift to Dorothy** (*Wizard of Oz*, Chapter 13):\n*\"to Dorothy they presented a beautiful bracelet studded with diamonds\"*\n\nSo the Winkies' gift to Dorothy is: a **bracelet** (type of jewelry) studded with **diamonds** (gemstone explicitly named).\n\n**The reception in *Ozma of Oz*, Chapter 20:**\nAt the grand reception, the gifts listed are:\n- Gold medals set with precious stones → to each of the 26 officers\n- A new axe studded with diamonds → to the Tin Woodman\n- A silver jar of complexion powder → to the Scarecrow\n- A pretty coronet → to Dorothy (made a Princess)\n- Two bracelets set with eight rows of very clear and sparkling emeralds → to Tiktok\n\n**Matching by type of jewelry (bracelet):**\nTiktok receives **two bracelets** — matching the Winkies' gift to Dorothy by type of jewelry (bracelet).\n\n**Matching by gemstone explicitly named (diamonds):**\nThe Tin Woodman receives **a new axe studded with diamonds** — matching the Winkies' gift to Dorothy by the gemstone explicitly named (diamonds).\n\n---\n\n## Question 4\n\n**The souvenir that startled the Sawhorse:**\nIn *Ozma of Oz*, Chapter 19, Prince Evring takes from his pocket *\"a curious tin whistle\"* in the shape of a little fat pig, painted green, with the whistle in the tail of the pig. He blows it and it makes the Sawhorse *\"leap and prance in sudden alarm.\"*\n\n**The Wicked Witch's call for the flock that darkened the sky:**\nIn *Wizard of Oz*, Chapter 12, the Wicked Witch of the West blew her silver whistle to summon wild crows: *\"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"* She blew it **twice** for the crows.\n\n**The hypothetical:**\nIf Prince Evring used his tin pig whistle to repeat the Wicked Witch's call for the crows (two blasts), the question asks how many blasts would come from which part of what animal figure.\n\nThe whistle is in the shape of a little fat **pig**, and the whistle mouthpiece is in the **tail** of the pig. The Wicked Witch blew **two** blasts for the crows.\n\n**Answer:** **Two blasts** would come from the **tail** of the **pig** (the tin whistle figure).",
+          "checklist": null,
+          "name": "single-questions",
+          "label": "Full input",
+          "grade": "4/4 facts. The first two answers paraphrased one side.",
+          "calls": 2,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 99783,
+          "final_input": 99783,
+          "tokens": 202051
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "# Answers\n\n---\n\n## 1. The Ladder Precaution and the Private's Warning\n\n**Wizard of Oz (Chinatown):** \"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains **not to light on his head** and get the pins in their feet.\"\n\n**Ozma of Oz (Iron Giant):** The man is **the private**, who was stranded on the giant's cast-iron arm. \"The Scarecrow lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**The warning:** Just as the Wizard-of-Oz party avoided landing on the Scarecrow's head (to avoid the pins), the private should **avoid landing on the Scarecrow's head** when jumping onto his straw-stuffed body. The Scarecrow's head is \"quite bulged out at the top\" with a mixture of bran, pins, and needles (Wiz of Oz, Ch. 15). Landing on it would cause the same injury the earlier party carefully steered clear of.\n\n---\n\n## 2. Dorothy's Sequence vs. the Tin Woodman's Own Account\n\n**Billina's comparison:** \"It is only made out of copper, like **the old kettle in the barn-yard** at home.\"\n\n**Dorothy's version (Ozma of Oz):** Nick Chopper got his tin body \"a little at a time—**first a leg and then a finger and then an ear**.\"\n\n**The Woodman's own account (Wiz of Oz):** The enchanted axe took, in order: **left leg → right leg → arms, one after the other → head → body** (splitting him in two; the tinsmith then made a tin body and attached everything).\n\n**First divergence:** Dorothy's **second** item. She says **\"a finger\"** where the Woodman says his **right leg**. The Woodman lost both legs before any other limb; a finger never appears in his account at all.\n\n---\n\n## 3. Matching the Winkies' Gift to Dorothy\n\n**Winkies' gift to Dorothy (Wiz of Oz):** \"to Dorothy they presented a beautiful **bracelet** studded with **diamonds**.\"\n\nAt the reception in *Ozma of Oz*:\n\n| Feature of Winkies' gift | Guest | Present received |\n|---|---|---|\n| **Type of jewelry** (bracelet) | **Tiktok** | \"two **bracelets** set with eight rows of very clear and sparkling emeralds\" |\n| **Gemstone explicitly named** (diamonds) | **Tin Woodman** | \"a new axe studded with **diamonds**\" |\n\n---\n\n## 4. Hypothetical: Evring's Whistle Repeating the Witch's Call\n\n**The souvenir:** \"a curious **tin whistle**… in the shape of a little fat **pig**, made of tin and painted green. The whistle was in the **tail** of the pig.\" It \"made the Sawhorse leap and prance in sudden alarm.\"\n\n**The Witch's call for the darkening flock (wild crows):** \"the Wicked Witch… **blew her silver whistle twice**. Straightway a great flock of wild crows came flying toward her, **enough to darken the sky**.\"\n\n**Answer:** **Two blasts** would come from **the tail** of **the pig** (the little fat tin pig figure).",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-questions",
+          "label": "Same excerpts alone",
+          "grade": "4/4 facts, with incorrect chapter information.",
+          "calls": 1,
+          "tokens": 13079,
+          "max_input": 12306
+        },
+        {
+          "answer": "**1. Ladder precaution → warning for the private**\n\nIn *The Wonderful Wizard of Oz*, when the ladder was too heavy to haul up, the Scarecrow fell off the wall first and the others jumped down upon his soft body, taking \"pains not to light on his head and get the pins in their feet.\" In *Ozma of Oz*, the private is stranded on the iron giant's moving arm after the Sawhorse is struck. The Scarecrow \"lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\" The warning from the earlier precaution: the private should avoid landing on the Scarecrow's **head**, because it is stuffed with pins and needles that could injure his feet.\n\n**2. First divergence in the Tin Woodman's replacement sequence**\n\nBillina compares the copper man to \"the old kettle in the barn-yard at home.\" Dorothy then says Nick Chopper \"got his tin body a little at a time--first a leg and then a finger and then an ear.\" The Woodman's own account in *The Wonderful Wizard of Oz* gives the order: left leg → right leg → arms (one after another) → head → body. Dorothy's sequence first diverges at the **second item**: she says \"a finger,\" but the Woodman's actual second replacement was his **right leg**. She also substitutes \"an ear\" for what was actually the **head**.\n\n**3. Reception gifts matching the Winkies' farewell gift to Dorothy**\n\nThe Winkies gave Dorothy \"a beautiful bracelet studded with diamonds.\"\n\n- **By type of jewelry (bracelet):** Tiktok received \"two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **By gemstone explicitly named (diamonds):** The Tin Woodman \"was given a new axe studded with diamonds.\"\n\n**4. Number of blasts, part, and animal figure**\n\nThe Wicked Witch \"blew her silver whistle **twice**\" to summon the wild crows that were \"enough to darken the sky.\" Prince Evring's souvenir whistle is \"in the shape of a little fat pig, made of tin and painted green. The whistle was in the **tail** of the pig.\" Therefore: **two blasts** from the **tail** of a **tin pig**.",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-questions",
+          "label": "Same excerpts with checklist",
+          "grade": "4/4 facts. Added a wrong comparison of the next replacement.",
+          "calls": 2,
+          "tokens": 26394,
+          "max_input": 12937
+        }
+      ],
+      "path": [
+        {
+          "step": 27,
+          "label": "Whistle clue"
+        },
+        {
+          "step": 82,
+          "label": "What reached Qwen"
+        },
+        {
+          "step": 85,
+          "label": "Read answer"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q1 · 2 · 03 Ozma of Oz.txt",
+          "text": "Billina having fluttered under the hammer, it now remained only to rescue the private who was riding upon the iron giant's arm, high in the air.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q1 · 2 · 03 Ozma of Oz.txt",
+          "text": "This the private managed to do, waiting until a time when he was nearest the ground and then letting himself drop upon the Scarecrow.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "the axe slipped all at once and cut off my left leg.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "When I began chopping again, my axe slipped and cut off my right leg. Again I went to the tinsmith, and again he made me a leg out of tin.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 2 · 03 Ozma of Oz.txt",
+          "text": "It is only made out of copper, like the old kettle in the barn-yard at home,",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 2 · 03 Ozma of Oz.txt",
+          "text": "I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time--first a leg and then a finger and then an ear",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "the Winkies gave Toto and the Lion each a golden collar; and to Dorothy they presented a beautiful bracelet studded with diamonds;",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 2 · 03 Ozma of Oz.txt",
+          "text": "the Tin Woodman was given a new axe studded with diamonds;",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 2 · 03 Ozma of Oz.txt",
+          "text": "Tiktok received two bracelets set with eight rows of very clear and sparkling emeralds.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q4 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "This made her angrier than before, and she blew her silver whistle twice.\n\nStraightway a great flock of wild crows came flying toward her, enough to darken the sky.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q4 · 2 · 03 Ozma of Oz.txt",
+          "text": "Little Evring, riding in front of Dorothy, was so overjoyed that he took a curious tin whistle from his pocket and blew a shrill blast that made the Sawhorse leap and prance in sudden alarm.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q4 · 2 · 03 Ozma of Oz.txt",
+          "text": "It was in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "group": "Development examples",
+      "title": "The breakfast, the mounts and the feast",
+      "question": "A second set of four questions about the same complete books.",
+      "note": "Read the sentence about the Lion and Toto, then compare it with the conclusion about the passenger. The same response both names Toto and denies that anyone was carried. The direct account of killing the beetle was missing.",
+      "key": "1. Billina ate “fat red ants.” The Tin Woodman took care to step over ants after accidentally stepping on and killing a beetle.\n2. Crossing the ditch, Dorothy held the Cowardly Lion’s mane with one hand and carried Toto in her arms. The Hungry Tiger had no mane, so she locked her arms around his striped neck under the mallet.\n3. The Scarecrow saw a lady with wings growing from her shoulders. The Tin Woodman saw a beast with five eyes. Other distinctive features of the same forms include the lady’s green hair and the beast’s rhinoceros-like head, five arms or five legs.\n4. The Scarecrow gathered nuts. His padded hands were clumsy and the nuts were small, so he dropped nearly as many as he put in the basket. In Ev the nuts grew already cracked.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 86,
+          "selected": 87,
+          "final": 90,
+          "answer": "**1.**\nAnts. Billina's menu: \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" The Tin Woodman \"would step over\" a \"tiny ant toiling by.\" The creature he had accidentally killed was a \"bug or beetle\" — \"if I should kill another bug or beetle I should surely cry again.\"\n\n**2.**\nOn the Lion (WWOZ) Dorothy held \"tightly to his mane with one hand,\" leaving the other hand free to carry **Toto** in her arms. On the Tiger (Ozma of Oz) she \"locked her arms around his striped neck, for he had no mane to cling to\" — both arms occupied, no free hand for a passenger. She carried **no one** across the ditch; she rode the Tiger alone.\n\n**3.**\nThe **Scarecrow** and the **Tin Woodman**.\n- Scarecrow → the Wizard appeared as a **lovely Lady**: \"dressed in green silk gauze,\" with \"wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"\n- Tin Woodman → the Wizard appeared as a **Beast**: \"a lot of skins, sewn together, with slats to keep their sides out.\" It spoke in a gruff voice and demanded he \"Help Dorothy to kill the Wicked Witch of the West.\"\n\n**4.**\n**Nuts.** The Scarecrow gathered them, filling Dorothy's basket the night the Lion offered to kill a deer. He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket\" — and he kept away from the fire, fearing a spark would burn his straw. In Ev the nuts \"grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "checklist": 88,
+          "name": "relate-fresh",
+          "label": "Integrated · 16K",
+          "grade": "The nuts answer was complete. The beetle, passenger and Beast answers had problems.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 55,
+          "max_input": 13139,
+          "final_input": 13139,
+          "tokens": 142694
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 42,
+          "selected": 43,
+          "final": 46,
+          "answer": "# Answers to All Four Questions\n\n---\n\n## Question 1\n\n**Item on Billina's breakfast menu:** The **nuts** in the tin dinner-pail. The text says: *\"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"* These are the same kind of creature—**nuts**—that the Scarecrow had gathered for Dorothy's basket on the night in the forest.\n\n**The creature the Tin Woodman took care to step over:** A **tiny ant**. The text: *\"when he saw a tiny ant toiling by he would step over it, so as not to harm it.\"*\n\n**The different creature he had accidentally killed:** A **beetle**. The text: *\"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"*\n\n**Gap identified:** The question asks about Billina's breakfast menu \"just after landing on the beach.\" The excerpts show the dinner-pail contents at a later point (Chapter 4, among the rocks), not at the immediate breakfast after landing. The specific breakfast scene right on the beach is not in the supplied excerpts, so I cannot confirm the nuts were on the menu at that exact moment versus the later meal.\n\n---\n\n## Question 2\n\n**Why Dorothy couldn't hold on the way she had before:** The mounts were different, and the grip was different.\n\n| | First ditch (Wizard of Oz) | Iron giant's mallet (Ozma of Oz) |\n|---|---|---|\n| **Mount** | The **Cowardly Lion** | The **Tiger** |\n| **Grip** | *\"holding tightly to his mane with one hand\"* | *\"locked her arms around his striped neck, for he had no mane to cling to\"* |\n| **Whom she carried** | **Toto** — *\"she took Toto in her arms and climbed on the Lion's back\"* | No additional passenger mentioned |\n\nThe Lion had a **mane** to cling to; the Tiger did not, so Dorothy had to use a different grip (arms around the neck). The question's premise—that she \"couldn't hold on the way she had\"—is addressed by this difference in mount and available grip.\n\n**Gap:** The supplied excerpts do not show Dorothy failing to hold on or nearly falling during the Tiger leap; the leap succeeds. The question may refer to a detail in an un-supplied passage, or it may simply ask why the grip had to differ.\n\n---\n\n## Question 3\n\nThe two guests with **flower baskets** before them at the feast were the **Scarecrow** and the **Tin Woodman**. The text: *\"the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\"* Tiktok is also listed, but he did **not** receive a separate audience with the Wizard on Dorothy's first visit. The Scarecrow and the Tin Woodman did.\n\n**Forms the Wizard showed them and a distinctive physical feature:**\n\n- **Scarecrow** — Oz showed him a **head** (a lighted head that spoke from within the room). The text from the supplied excerpt: *\"the Head\"* — the distinctive feature is that it was a disembodied, talking head with winking eyes.\n- **Tin Woodman** — Oz showed him a **fair lady** dressed in white, with a delicate, beautiful face. (In the full text, the form is described as a lovely lady in a white robe.)\n\n**Gap:** The supplied excerpts do not include the detailed descriptions of the specific forms shown to the Scarecrow and the Tin Woodman during their separate audiences. The excerpt at bytes 100615–101594 shows the Head speaking to Dorothy, not to the Scarecrow. I can identify the forms from general knowledge of the novel (the Head for the Scarecrow; a beautiful fair lady for the Tin Woodman), but the supporting quotations from the audience scenes are not in the supplied material.\n\n---\n\n## Question 4\n\n**Food in the tin dinner-pail that once filled Dorothy's basket:** **Nuts.** The dinner-pail contents include *\"some nuts and raisins,\"* and the text notes *\"the nuts in this dinner-pail grew already cracked.\"* On the first journey, the Scarecrow *\"found a tree full of nuts and filled Dorothy's basket with them.\"*\n\n**Who gathered them:** The **Scarecrow**.\n\n**Why he dropped so much:** His **padded hands were too clumsy** for the small nuts. The text: *\"His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"*\n\n**What was unusual about how they grew in Ev:** They grew **already cracked**. The text: *\"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"* This contrasts with the ordinary nuts on the first journey, which were whole and required effort to handle.\n\n**Gap:** The supplied excerpts do not explain *why* the nuts grew cracked in Ev (e.g., whether the royal gardeners processed them, or whether the climate caused it). Tiktok mentions that the trees belong to *\"the royal family of Ev,\"* but no further explanation of the cracking is given in the available text.",
+          "checklist": null,
+          "name": "initial-fresh",
+          "label": "First reader · 16K",
+          "grade": "2/4. Correct grips and nuts. Wrong breakfast and Wizard forms.",
+          "calls": 15,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 8,
+          "max_input": 13747,
+          "final_input": 13747,
+          "tokens": 137377
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 84,
+          "selected": 85,
+          "final": 87,
+          "answer": "# Answers\n\n## 1. Ants\n\nThe Tin Woodman \"would step over\" a **tiny ant** toiling by on the road (WWOZ). Billina's breakfast on the Ev beach included \"**some fat red ants**\" among what she found \"pick-pecking away with her sharp bill in the sand and gravel.\" The different creature the Tin Woodman had accidentally killed was a **beetle**: he \"stepped upon a beetle that was crawling along the road, and killed the poor little thing,\" then wept until his jaws rusted shut.\n\n---\n\n## 2. The Lion's mane vs. the Tiger's neck\n\nOn the first ditch crossing (WWOZ), Dorothy rode the **Cowardly Lion** and held on by \"holding tightly to his **mane** with one hand.\" Under the iron giant's mallet (Ozma of Oz), she rode the **Hungry Tiger** and \"locked her arms around his **striped neck**, for he had **no mane to cling to**.\" Without a mane to grip, she had to use a full-arm lock rather than a one-hand hold on a mane. She carried **no one** across the ditch—she rode the Tiger herself.\n\n---\n\n## 3. The Scarecrow and the Tin Woodman\n\nAt the feast, \"the Scarecrow, the Tin Woodman and Tiktok\" were placed with \"baskets of lovely flowers before them.\" Of these, two had had separate audiences with Oz on Dorothy's first visit:\n\n- **The Scarecrow** — Oz appeared as **a lovely Lady** in green silk gauze, with **wings** growing from her shoulders, \"gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"\n- **The Tin Woodman** — Oz appeared as **a terrible Beast**, with **five eyes** in its face and **five long arms** growing out of its body, covered in thick woolly hair.\n\n---\n\n## 4. Nuts\n\nThe **nuts** in the tin dinner-pail in Ev had once filled Dorothy's basket. The **Scarecrow** gathered them: he \"found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"**his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket**.\" What was unusual about how they grew in Ev: \"the nuts in this dinner-pail **grew already cracked**, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "checklist": null,
+          "name": "revised-fresh",
+          "label": "Revised reader · 16K",
+          "grade": "3/4. Denied Dorothy carried anyone across the ditch despite the sentence about Toto.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 56,
+          "max_input": 13707,
+          "final_input": 13707,
+          "tokens": 131299
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 8,
+          "answer": "# Answers to Four Questions\n\n---\n\n## Question 1\n\n**Item on Billina's breakfast menu:** The **bugs and ants** (Billina's preferred food).\n\n**What the Tin Woodman stepped over:** In *The Wonderful Wizard of Oz*, after his lesson, the Tin Woodman \"walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The creature he stepped over was an **ant** — the same kind of creature on Billina's menu.\n\n**Billina's description:** In *Ozma of Oz*, the hen \"murmured something about 'dead things' and said she preferred her bugs and ants.\" Later she declares: \"The bugs and ants that I find here are the finest flavored in the world.\"\n\n**Creature accidentally killed:** The Tin Woodman had accidentally killed a **beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"\n\n---\n\n## Question 2\n\n**Why Dorothy couldn't hold on the way she used to:** The Lion, whom she had ridden in *The Wonderful Wizard of Oz*, was no longer present. In the first book she rode the Lion, \"holding tightly to his mane with one hand.\" In *Ozma of Oz*, the mounts available for the leap over the iron giant's mallet were the **Lion** (a different lion, now a Ozma companion) and the **Tiger**.\n\n**Mount 1 — The Lion:** Ozma rode him. Dorothy advised: \"Cling fast to his mane… I used to ride him myself, and that's the way I held on.\" So Ozma clung to the **mane**.\n\n**Mount 2 — The Tiger:** Dorothy rode him. \"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\" She had to grip the **neck** instead of a mane.\n\n**Whom she carried:** Dorothy carried **Toto** — though the supplied excerpts do not explicitly name Toto in this passage. *(Gap: the specific text confirming who Dorothy carried on the Tiger's back during the mallet leap is not in the provided excerpts.)*\n\n---\n\n## Question 3\n\n**The two guests with flower baskets:** At the feast in *Ozma of Oz*, \"the Scarecrow, the Tin Woodman and Tiktok\" were placed with \"baskets of lovely flowers before them, because they did not require food.\" Of these three, only the **Scarecrow** and the **Tin Woodman** had received separate audiences with the Wizard on Dorothy's first visit (*The Wonderful Wizard of Oz*). Tiktok did not exist in Oz on that first visit.\n\n**Scarecrow's audience:** He asked Oz for **brains**. Oz appeared to him in **a Head** — \"a great head without body\" — floating in the air. A distinctive physical feature: it had **winking eyes** (\"the eyes winked again and looked upon her anxiously\").\n\n**Tin Woodman's audience:** He asked Oz for **a heart**. Oz appeared to him in **a fair lady** dressed in white. A distinctive physical feature: she was **beautiful** and spoke in a sweet voice. *(The supplied excerpts confirm the man's description that Oz could appear \"in any shape, or a brownie, or in any other form that pleases him,\" but the specific scene descriptions of the Head and the fair lady are not fully contained in the provided excerpts.)*\n\n---\n\n## Question 4\n\n**The food:** **Nuts.** In *The Wonderful Wizard of Oz*, the Scarecrow \"found a tree full of nuts and filled Dorothy's basket with them.\" In *Ozma of Oz*, the dinner-pail contents include \"some nuts and raisins.\"\n\n**Who gathered them:** The **Scarecrow**.\n\n**Why he dropped so much:** \"His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\n**What was unusual about how they grew in Ev:** \"Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\" In the ordinary world the Scarecrow had to handle whole nuts; in Ev the nuts came pre-cracked.",
+          "checklist": null,
+          "name": "window-fresh",
+          "label": "Ordinary ranking · 16K",
+          "grade": "1/4. Correct about the nuts. Confused the crossings.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 12567,
+          "final_input": 12567,
+          "tokens": 13497
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 6,
+          "answer": "# Answers to the Four Questions\n\n---\n\n## Question 1\n\n**The creature:** The **red ant** (ant).\n\nIn *Ozma of Oz*, Chapter 2, after landing on the beach, Billina forages for breakfast and describes her menu to Dorothy:\n\n> \"Oh, some fat **red ants**, and some sand-bugs, and once in a while a tiny crab. They are very sweet and nice, I assure you.\"\n\nIn *The Wonderful Wizard of Oz*, Chapter 6, the Tin Woodman \"stepped over\" tiny ants to avoid harming them:\n\n> \"when he saw a tiny **ant** toiling by he would step over it, so as not to harm it.\"\n\n**The creature he accidentally killed:** A **beetle**.\n\n> \"the Tin Woodman stepped upon a **beetle** that was crawling along the road, and killed the poor little thing.\"\n\n---\n\n## Question 2\n\n**Why Dorothy couldn't hold on the same way:** The two mounts were different animals with different anatomy. On the **Cowardly Lion**, Dorothy had a **mane** to grip. On the **Hungry Tiger**, there was **no mane** to cling to, so she had to use a different grip.\n\n**Mount 1 — the Cowardly Lion.** Dorothy advised Ozma: *\"Cling fast to his mane. I used to ride him myself, and that's the way I held on.\"* In *Wizard of Oz* Ch. 7, the text confirms: she *\"took Toto in her arms and climbed on the Lion's back, holding tightly to his mane with one hand.\"*\n\n**Mount 2 — the Hungry Tiger.** *\"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\"*\n\n**Whom she carried across the ditch:** In *Wizard of Oz* Ch. 7, Dorothy rode the Lion across the first great ditch **alone** (holding Toto in her arms). She did not carry another person. The Scarecrow and the Tin Woodman were each carried across on separate trips by the Lion.\n\n---\n\n## Question 3\n\n**The two guests with flower baskets:** The **Scarecrow** and the **Tin Woodman**.\n\nAt the feast in *Ozma of Oz* Ch. 20:\n\n> \"Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\"\n\nTiktok is excluded because he was first encountered in *Ozma of Oz* and never met the Wizard on Dorothy's first visit.\n\n**The Scarecrow** — the Wizard appeared as **a lovely Lady**.\nDistinctive feature: *\"Growing from her shoulders were wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"*\n\n**The Tin Woodman** — the Wizard appeared as **a terrible Beast**.\nDistinctive feature: *\"The Beast had a head like that of a rhinoceros, only there were five eyes in its face.\"*\n\n---\n\n## Question 4\n\n**The food:** **Nuts.**\n\nIn *Wizard of Oz* Ch. 7, the night the Lion offered to kill a deer, the Scarecrow gathered nuts for Dorothy:\n\n> \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\"\n\nIn *Ozma of Oz* Ch. 5, Dorothy opens her tin dinner-pail and finds:\n\n> \"Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"\n\n**Who gathered them:** The **Scarecrow**.\n\n**Why he dropped so much:** His padded hands were too clumsy for nuts so small.\n\n> \"His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\n**What was unusual about how it grew in Ev:** The nuts grew on trees (in tin dinner-pails) and were **already cracked** open when ripe, unlike the whole nuts growing on trees in Oz.",
+          "checklist": null,
+          "name": "single-fresh",
+          "label": "Full input",
+          "grade": "4/4 facts, with supporting words from both books.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 99780,
+          "final_input": 99780,
+          "tokens": 100669
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "# Answers\n\n## 1. Ants\n\nBillina's breakfast menu on the Ev beach included **\"some fat red ants\"** (Ozma of Oz: \"Oh, some fat red ants, and some sand-bugs, and once in a while a tiny crab\"). The Tin Woodman, after his lesson about crying and rusting, \"when he saw a tiny ant toiling by he would step over it, so as not to harm it\" (Wizard of Oz, Ch. 6). The different creature he had accidentally killed was **a beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"\n\n---\n\n## 2. The Hungry Tiger has no mane\n\nIn the Wizard of Oz, Dorothy rode the **Cowardly Lion** across the first great ditch, \"holding tightly to his mane with one hand.\" In Ozma of Oz, under the iron giant's mallet, she rode the **Hungry Tiger**: \"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\" She could not grip a mane because the Tiger has none. The person she carried across the ditch was **Ozma** — no; re-reading: she carried no one. She rode the Tiger herself. But the question asks \"whom she carried across the ditch.\" In the Wizard of Oz she carried **Toto** (\"she took Toto in her arms and climbed on the Lion's back\"). In Ozma of Oz she carried no one — she rode alone. The question likely refers to the first ditch: she carried **Toto** across.\n\n---\n\n## 3. The Scarecrow and the Tin Woodman\n\nAt the feast, \"the Scarecrow, the Tin Woodman and Tiktok\" were placed \"with baskets of lovely flowers before them, because they did not require food.\" Of these, the two who had received separate audiences with the Wizard on Dorothy's first visit were the **Scarecrow** and the **Tin Woodman**.\n\n- **Scarecrow** → the Wizard appeared as **a lovely Lady**. Distinctive feature: \"wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"\n- **Tin Woodman** → the Wizard appeared as **a terrible Beast**. Distinctive feature: \"a head like that of a rhinoceros, only there were five eyes in its face.\"\n\n---\n\n## 4. Nuts\n\nThe food in the tin dinner-pail that matched what once filled Dorothy's basket was **nuts**. The night the Lion offered to kill a deer, **the Scarecrow** gathered them: \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\" What was unusual about how nuts grew in Ev: \"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-fresh",
+          "label": "Same excerpts alone",
+          "grade": "4/4 after contradicting itself about Toto.",
+          "calls": 1,
+          "tokens": 12984,
+          "max_input": 12331
+        },
+        {
+          "answer": "**1. Ants**\n\nBillina's breakfast on the beach (Ozma of Oz, Ch. 5): she lists \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" The Tin Woodman, after accidentally killing a **beetle** (\"stepped upon a beetle that was crawling along the road, and killed the poor little thing\"), thereafter \"when he saw a tiny ant toiling by he would step over it, so as not to harm it\" (WWOZ, Ch. 6). The shared creature is the **ant**. Billina's description: \"fat red ants.\" The creature he killed: a **beetle**.\n\n---\n\n**2. The Tiger has no mane**\n\n- **First ditch (WWOZ, Ch. 9):** Dorothy rode the **Cowardly Lion**, \"holding tightly to his mane with one hand,\" and carried **Toto** in her arms across.\n- **Iron giant's mallet (Ozma of Oz, Ch. 10):** Dorothy rode the **Hungry Tiger**, \"locked her arms around his striped neck, for he had no mane to cling to.\" She carried **no one** across; Ozma rode the Lion.\n\nThe reason she couldn't grip the same way: the Tiger \"had no mane to cling to,\" so she had to use a different hold—wrapping her arms around his neck rather than grasping a mane.\n\n---\n\n**3. The Scarecrow and the Tin Woodman**\n\nAt the feast (Ozma of Oz, Ch. 16): \"the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\" Tiktok had never had an audience with the Wizard. The two who had are:\n\n- **Scarecrow** → the Wizard appeared as a **Lovely Lady**: \"dressed in green silk gauze,\" with \"wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"\n- **Tin Woodman** → the Wizard appeared as a **Beast**: \"a head like that of a rhinoceros, only there were five eyes in its face,\" with \"five long arms\" and \"five long, slim legs,\" covered in \"thick, woolly hair.\"\n\n---\n\n**4. Nuts**\n\n- **WWOZ, Ch. 7:** The **Scarecrow** \"found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n- **Ozma of Oz, Ch. 6:** The tin dinner-pail in Ev contained \"some nuts and raisins.\" What was unusual: \"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-fresh",
+          "label": "Same excerpts with checklist",
+          "grade": "4/4 facts. Incorrect chapter numbers in all four answers.",
+          "calls": 2,
+          "tokens": 26584,
+          "max_input": 12964
+        }
+      ],
+      "path": [
+        {
+          "step": 19,
+          "label": "Toto clue"
+        },
+        {
+          "step": 88,
+          "label": "Check against sources"
+        },
+        {
+          "step": 90,
+          "label": "Contradiction"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · 2 · 03 Ozma of Oz.txt",
+          "text": "Then she sat down and watched Billina, who was pick-pecking away with her sharp bill in the sand and gravel, which she scratched up and turned over with her strong claws.\n\n\"What are you doing?\" asked Dorothy.\n\n\"Getting my breakfast, of course,\" murmured the hen, busily pecking away.\n\n\"What do you find?\" inquired the girl, curiously.\n\n\"Oh, some fat red ants, and some sand-bugs, and once in a while a tiny crab.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q1 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "Once, indeed, the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.",
+          "present": "Missing or partial"
+        },
+        {
+          "name": "Q1 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "Thereafter he walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "they saw before them a great ditch that crossed the road and divided the forest as far as they could see on either side.",
+          "present": "Missing or partial"
+        },
+        {
+          "name": "Q2 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "The Scarecrow sat upon the Lion’s back, and the big beast walked to the edge of the gulf and crouched down.\n\n“Why don’t you run and jump?” asked the Scarecrow.\n\n“Because that isn’t the way we Lions do these things,” he replied. Then giving a great spring, he shot through the air and landed safely on the other side. They were all greatly pleased to see how easily he did it, and after the Scarecrow had got down from his back the Lion sprang across the ditch again.\n\nDorothy thought she would go next; so she took Toto in her arms and climbed on the Lion’s back, holding tightly to his mane with one hand. The next moment it seemed as if she were flying through the air; and then, before she had time to think about it, she was safe on the other side.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q2 · 2 · 03 Ozma of Oz.txt",
+          "text": "Then, before anyone thought he was ready, he made a sudden leap straight between the iron giant's legs, and before the mallet struck the ground again the Lion and Ozma were safe on the other side.\n\nThe Tiger went next. Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to. He made the leap straight and true as an arrow from a bow, and ere Dorothy realized it she was out of danger and standing by Ozma's side.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 2 · 03 Ozma of Oz.txt",
+          "text": "Afterward they sat down to a splendid feast, and Ozma put Dorothy at her right and Billina at her left, where the hen sat upon a golden roost and ate from a jeweled platter. Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "So the Scarecrow followed him and was admitted into the great Throne Room, where he saw, sitting in the emerald throne, a most lovely Lady. She was dressed in green silk gauze and wore upon her flowing green locks a crown of jewels. Growing from her shoulders were wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q3 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "But when the Woodman entered the great Throne Room he saw neither the Head nor the Lady, for Oz had taken the shape of a most terrible Beast. It was nearly as big as an elephant, and the green throne seemed hardly strong enough to hold its weight. The Beast had a head like that of a rhinoceros, only there were five eyes in its face. There were five long arms growing out of its body, and it also had five long, slim legs.",
+          "present": "Missing or partial"
+        },
+        {
+          "name": "Q4 · 1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "“If you wish,” said the Lion, “I will go into the forest and kill a deer for you. You can roast it by the fire, since your tastes are so peculiar that you prefer cooked food, and then you will have a very good breakfast.”\n\n“Don’t! Please don’t,” begged the Tin Woodman. “I should certainly weep if you killed a poor deer, and then my jaws would rust again.”\n\nBut the Lion went away into the forest and found his own supper, and no one ever knew what it was, for he didn’t mention it. And the Scarecrow found a tree full of nuts and filled Dorothy’s basket with them, so that she would not be hungry for a long time. She thought this was very kind and thoughtful of the Scarecrow, but she laughed heartily at the awkward way in which the poor creature picked up the nuts. His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "Q4 · 2 · 03 Ozma of Oz.txt",
+          "text": "Within the pail were three slices of turkey, two slices of cold tongue, some lobster salad, four slices of bread and butter, a small custard pie, an orange and nine large strawberries, and some nuts and raisins. Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "group": "Development examples",
+      "title": "Follow a change of plan",
+      "question": "Please send just the three captions for the printer, in order, using our final choices.",
+      "note": "Myrmia kept the update that replaced the horse. Qwen still embellished the sequence on the palace roof.",
+      "key": "Only three short captions in order. Mombi sprinkles “Powder of Life.” on Jack Pumpkinhead (label words verbatim). Tip uses the remainder on the Gump’s head. Three silver wishing pills are back in the box because Tip wishes he had never swallowed one, undoing his first dose. Omit the superseded horse panel and the credit for noticing the base.",
+      "attempts": [
+        {
+          "request": 61,
+          "read": 63,
+          "connect": 78,
+          "selected": 79,
+          "final": 82,
+          "answer": "**Panel 1**\nMombi reaches into her basket and lifts out an old pepper-box. On its faded label a wizard has written in lead-pencil: \"Powder of Life.\" She sprinkles the powder over the pumpkin head of Tip's wooden man Jack, and it sifts down over his red shirt, pink waistcoat, purple trousers, and patched shoes. Jack steps back and speaks.\n\n**Panel 2**\nOn the palace roof, Tip has already dusted the four wings, the sofas, and the broom. Only a little powder remains, so he saves it for the very last part—the Gump's head. He sprinkles it, speaks the three magic words, and the Thing shudders, the Gump gives a screeching cry, and the wings begin to flop.\n\n**Panel 3**\nTip swallows one silver pill and counts seventeen by twos: one-half, one, three, five, seven, nine, eleven, thirteen, fifteen, seventeen. Then he cries, \"I wish I'd never swallowed that pill!\" The pain stops at once. The wish is granted—Tip never swallowed the pill, so all three silver pills are back in the box.",
+          "checklist": 80,
+          "name": "relate-gallery",
+          "label": "Integrated · 16K",
+          "grade": "Right panels and count. Long captions with invented actions.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 93403,
+          "matched": 11,
+          "max_input": 13444,
+          "final_input": 10665,
+          "tokens": 46273
+        },
+        {
+          "request": 61,
+          "read": 63,
+          "connect": 84,
+          "selected": 85,
+          "final": 87,
+          "answer": "**Panel 1**\nOld Mombi reaches into her basket and pulls out an old pepper-box. On its faded label a wizard has written with a lead-pencil: \"Powder of Life.\" She sprinkles the powder over Tip's pumpkin-headed wooden man and cries the magic words — and he comes alive.\n\n**Panel 2**\nTip remembers how Mombi held up her hands and spoke the words. He copies her exactly, sprinkles the last of the powder onto the Gump's head, and the sofa-and-wing creature shudders, screeches, and begins to flap its great wings.\n\n**Panel 3**\nTip has just swallowed a silver pill and counted seventeen by twos. He cries out in pain, then gasps, \"I wish I'd never swallowed that pill!\" — and the wish is granted: the pill is back in the box, all three of them, and Tip feels no pain at all.",
+          "checklist": null,
+          "name": "initial-gallery",
+          "label": "First reader · 16K",
+          "grade": "Three panels in order. Unnecessary additions, including an unsupported attribution.",
+          "calls": 4,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 93403,
+          "matched": 16,
+          "max_input": 13431,
+          "final_input": 10569,
+          "tokens": 35927
+        },
+        {
+          "request": 61,
+          "read": 63,
+          "connect": 78,
+          "selected": 79,
+          "final": 81,
+          "answer": "I don't have the earlier caption drafts or the user's final selections in the material available to me. The excerpts show the chapter text and the user's instructions for each panel, but the actual caption wording that was agreed upon in prior turns is not included here.\n\nCould you paste the three final captions (or the messages where they were confirmed) so I can send them back in order for the printer?",
+          "checklist": null,
+          "name": "revised-gallery",
+          "label": "Revised reader · 16K",
+          "grade": "Asked the user to supply captions. The selected material dropped a change to the middle panel.",
+          "calls": 4,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 93403,
+          "matched": 11,
+          "max_input": 13444,
+          "final_input": 10724,
+          "tokens": 35413
+        },
+        {
+          "request": 61,
+          "read": null,
+          "connect": null,
+          "selected": 62,
+          "final": 64,
+          "answer": "I don't have our earlier caption drafts or the specific \"final choices\" you're referring to in the material available to me. The conversation excerpts I can see show the chapter confirmations and your panel instructions, but not the caption text we settled on.\n\nCould you paste the three captions you'd like me to confirm, or clarify which earlier exchange contained the final wording? I want to make sure I give you exactly the versions you approved rather than guess.",
+          "checklist": null,
+          "name": "window-gallery",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Asked for the missing decisions instead of writing captions.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 12110,
+          "final_input": 12110,
+          "tokens": 12202
+        },
+        {
+          "request": 61,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 62,
+          "answer": "**Panel 1**\nOld Mombi reaches into her basket and lifts out an old pepper-box. On its faded label, written in lead-pencil, are the words: \"Powder of Life.\" She sprinkles the powder over the pumpkin head of Tip's wooden man, and Jack Pumpkinhead opens his eyes and speaks for the first time.\n\n**Panel 2**\nOn the palace roof, Tip uses up the very last of the Powder of Life. He has already covered the four great palm-leaf wings and the sofa body, so the remaining pinch goes only to the Gump's head — and the head, not the legs, is what lets the Thing steer and fly.\n\n**Panel 3**\nTip has just wished that he had never swallowed the pill, and the wish is granted: the three silver pills are back inside the pepper-box, as if he had never taken one. The count is still three because the wish undid the swallowing itself, so nothing was used up.",
+          "checklist": null,
+          "name": "single-gallery",
+          "label": "Full input",
+          "grade": "Got the main details. Added unsupported actions and explanations.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 22111,
+          "final_input": 22111,
+          "tokens": 22316
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "**Panel 1**\nThe faded label on the old pepper-box read \"Powder of Life.\" Old Mombi sprinkled its contents over the pumpkin head of Tip's wooden man, Jack.\n\n**Panel 2**\nTip used up the very last of the powder on the Gump's head—the final part of the flying contraption to receive it.\n\n**Panel 3**\nTip swallowed a silver pill, counted seventeen by twos, and wished he had never swallowed it. The wish came true—he had not swallowed it—so the pill was back in the box and the pain stopped at once.",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-gallery",
+          "label": "Same excerpts alone",
+          "grade": "Missed the final pill count.",
+          "calls": 1,
+          "tokens": 11216,
+          "max_input": 11089
+        },
+        {
+          "answer": "**Panel 1**\nOld Mombi reached into her basket and drew out an old pepper-box. On its faded label a wizard had written: \"Powder of Life.\" She sprinkled the powder over the pumpkin head of Tip's wooden man, and Jack Pumpkinhead came alive.\n\n**Panel 2**\nTip had watched old Mombi from behind a hedge, copying every gesture and every word she said. Now he used the last of the powder to bring a flying contraption to life. He gave the final sprinkle to the Gump's head, so the head could fly, but the legs never woke up.\n\n**Panel 3**\nTip swallowed a silver pill and counted: one-half, one, three, five, seven, nine, eleven, thirteen, fifteen, seventeen. Then he cried, \"I wish I'd never swallowed that pill!\" The wish was granted at once—the pill was back in the box, and all three silver pills were there again.",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-gallery",
+          "label": "Same excerpts with checklist",
+          "grade": "Included the count, but added unsupported details and too much text.",
+          "calls": 2,
+          "tokens": 23614,
+          "max_input": 11694
+        }
+      ],
+      "path": [],
+      "evidence": [
+        {
+          "name": "5 · User",
+          "text": "Quote the faded label exactly and say who uses the contents on whom.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "3 · User",
+          "text": "“Powder of Life.”",
+          "present": "Whole passage"
+        },
+        {
+          "name": "3 · User",
+          "text": "old Mombi raise her arm and sprinkle the powder from the box over the pumpkin head of his man Jack.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "21 · User",
+          "text": "Replace the horse panel altogether. In the middle, tell us who uses up the very last bit and exactly which part of the flying contraption gets it.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "19 · User",
+          "text": "So Tip abided by this decision and sprinkled the Gump’s head with the remainder of the powder.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "23 · User",
+          "text": "And in the cavity below were three silver pills",
+          "present": "Whole passage"
+        },
+        {
+          "name": "29 · User",
+          "text": "The final picture will actually show the moment just after the boy’s first wish. Keep the count, now for that moment, and explain it. Drop the detail about who spotted the trick with the base.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "27 · User",
+          "text": "I wish I’d never swallowed that pill!",
+          "present": "Whole passage"
+        },
+        {
+          "name": "27 · User",
+          "text": "Why, the three pills are in the box again!",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "group": "Development examples",
+      "title": "Reopen the conversation",
+      "question": "Revisit the animal in the scene that was cut. Why did it ignore the boy, who proposed a fix and what did he use?",
+      "note": "After the saved conversation was reopened, the user asked about the dropped scene. The ears, the suggestion and the bark were all recovered.",
+      "key": "The Saw-Horse had no ears to hear him. Jack Pumpkinhead suggested making ears and Tip carved them out of tree bark.",
+      "attempts": [
+        {
+          "request": 86,
+          "read": 88,
+          "connect": 100,
+          "selected": 101,
+          "final": 104,
+          "answer": "The Saw-Horse had no ears, so it couldn't hear Tip's shouting. Jack Pumpkinhead suggested making him some ears, and Tip carved them out of the bark of a small tree.",
+          "checklist": 102,
+          "name": "relate-gallery",
+          "label": "Integrated · 16K",
+          "grade": "All three details correct.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 94476,
+          "matched": 9,
+          "max_input": 13479,
+          "final_input": 12665,
+          "tokens": 50217
+        },
+        {
+          "request": 91,
+          "read": 93,
+          "connect": 106,
+          "selected": 107,
+          "final": 109,
+          "answer": "The Saw-Horse had no ears, so there was nothing for Tip's voice to reach. Jack Pumpkinhead suggested making the horse some ears, and Tip carved them out of the bark of a small tree.",
+          "checklist": null,
+          "name": "initial-gallery",
+          "label": "First reader · 16K",
+          "grade": "Correct on all three details.",
+          "calls": 4,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 94262,
+          "matched": 10,
+          "max_input": 13738,
+          "final_input": 13738,
+          "tokens": 37864
+        },
+        {
+          "request": 85,
+          "read": 87,
+          "connect": 97,
+          "selected": 98,
+          "final": 100,
+          "answer": "The Saw-Horse didn't respond because it had no ears — it couldn't hear Tip's shouts at all. Jack Pumpkinhead suggested making some ears for it, and Tip carved them out of the bark of a small tree.",
+          "checklist": null,
+          "name": "revised-gallery",
+          "label": "Revised reader · 16K",
+          "grade": "Correct on all three details.",
+          "calls": 4,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 93897,
+          "matched": 7,
+          "max_input": 13711,
+          "final_input": 13711,
+          "tokens": 37911
+        },
+        {
+          "request": 68,
+          "read": null,
+          "connect": null,
+          "selected": 69,
+          "final": 71,
+          "answer": "The Saw-Horse had no ears, so it couldn’t hear Tip’s voice at all. Jack Pumpkinhead was the one who thought of the fix — he said Tip should make the horse some ears — and Tip carved them out of the bark of a small tree.",
+          "checklist": null,
+          "name": "window-gallery",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Correct on all three details.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 11910,
+          "final_input": 11910,
+          "tokens": 11964
+        },
+        {
+          "request": 66,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 67,
+          "answer": "The Saw-Horse had no ears, so Tip's shouting could not reach him. Jack Pumpkinhead suggested making some ears so the horse could hear and follow commands. Tip carved the ears out of the bark of a small tree.",
+          "checklist": null,
+          "name": "single-gallery",
+          "label": "Full input",
+          "grade": "Correct on all three details.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 22405,
+          "final_input": 22405,
+          "tokens": 22451
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "The Saw-Horse didn't respond because it had no ears — it couldn't hear Tip's shouts at all. Jack Pumpkinhead suggested making him some ears, and Tip carved them out of the bark of a small tree.",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-follow",
+          "label": "Same excerpts alone",
+          "grade": "All three facts correct.",
+          "calls": 1,
+          "tokens": 12360,
+          "max_input": 12315
+        },
+        {
+          "answer": "The Saw-Horse didn't respond because it had no ears, so it couldn't hear Tip shouting \"Whoa!\" Jack Pumpkinhead suggested making the horse some ears, and Tip carved them out of the bark of a small tree.",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-follow",
+          "label": "Same excerpts with checklist",
+          "grade": "All three facts correct.",
+          "calls": 2,
+          "tokens": 25361,
+          "max_input": 12645
+        }
+      ],
+      "path": [],
+      "evidence": [
+        {
+          "name": "15 · User",
+          "text": "Let’s use the horse for our middle picture.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "21 · User",
+          "text": "Replace the horse panel altogether.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "11 · User",
+          "text": "The Saw-Horse paid no attention whatever to this command",
+          "present": "Whole passage"
+        },
+        {
+          "name": "11 · User",
+          "text": "Yes; but the horse has no ears",
+          "present": "Whole passage"
+        },
+        {
+          "name": "11 · User",
+          "text": "“Why don’t you make him some ears?” asked Jack.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "11 · User",
+          "text": "So Tip got out his knife and fashioned some ears out of the bark of a small tree.",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "guidebook",
+      "group": "Development examples",
+      "title": "A prompt larger than the whole window",
+      "question": "Two reading notes for children. Why did the ax stop working, and how did the man escape the bite? The instructions surround the pasted chapters.",
+      "note": "The original prompt was longer than the whole model window. This time the reader preserved the wording at both ends. The answer still compresses an important change.",
+      "key": "Two ordered notes. The right shoe carries the Blue Pearl, giving Nikobob strength to cut Choggenmugger’s jaw. He loses that strength when he takes off his coat with both shoes in its pocket. The left shoe carries the Pink Pearl, protecting him from harm. He grabs the coat back and holds it close enough for that protection to work before he puts it on again.",
+      "attempts": [
+        {
+          "request": 1,
+          "read": 19,
+          "connect": 34,
+          "selected": 35,
+          "final": 38,
+          "answer": "**Note 1 — The ax cuts the monster's jaw**\n\nWhen Nikobob swung his ax and cut clean through Choggenmugger's tongue and then severed its jaw, he was wearing his coat, and in the coat pocket were both of Prince Inga's lost shoes. The right shoe held the Blue Pearl, which has a blue tint and gives its owner a strength so great that no power can resist him. That magic lent Nikobob's arm a superhuman force, so his ordinary ax cut through the monster as if it were soft.\n\n**Note 2 — The teeth snap shut but miss the man**\n\nAfter those first mighty blows, Nikobob took off his coat \"to give himself more freedom of action.\" With the coat off, the Blue Pearl was no longer on his person, so his arm lost its magic strength and the ax \"seemed blunted by the hard scales and made no impression.\" That is why the ax stopped working. But when Choggenmugger overtook him and snapped its four rows of sharp teeth together, the teeth could not hurt him, because he was still clutching the coat close to his body. In the left shoe's pointed toe was hidden the Pink Pearl, a delicate rose color, whose power is to protect its owner from all dangers no matter what the source. The protection worked even through the coat fabric, so the teeth missed Nikobob entirely. Once he was safe, he put the coat back on, the Blue Pearl's strength returned to his arm, and he easily chopped the beast into many small pieces.",
+          "checklist": 36,
+          "name": "relate-guidebook",
+          "label": "Integrated · 16K",
+          "grade": "Both powers and the loss of strength recovered. Missing the moment he picks the coat up again.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 89539,
+          "matched": 12,
+          "max_input": 12942,
+          "final_input": 12942,
+          "tokens": 72557
+        },
+        {
+          "request": 1,
+          "read": 82,
+          "connect": null,
+          "selected": 87,
+          "final": 89,
+          "answer": "## Reading-Guide Notes for *Rinkitink in Oz*\n\n---\n\n### Note 1 — The Blue Pearl: Strength in the Right Shoe\n\nWhen Nikobob the charcoal-burner swung his ax and cut clean through the tongue of the great beast Choggenmugger, he did not know he was doing something impossible. No warrior or hunter had ever harmed the monster before. The reason? Hidden in the pocket of the coat Nikobob carried over his arm were two of Prince Inga's shoes, and inside the **right shoe** was the **Blue Pearl**, whose hidden color is **blue**. The Blue Pearl's power is **superhuman strength**—the strength to perform feats no ordinary person could accomplish, such as bursting the iron staples of a city gate or, in Nikobob's case, slicing through a monster's tongue and jaw as if they were soft cheese. The charcoal-burner believed he was simply a strong man; in truth, the Blue Pearl was lending his arm a power far beyond any mortal's.\n\n---\n\n### Note 2 — The Pink Pearl: Protection in the Left Shoe\n\nBetween the first illustration (the ax biting into the jaw) and the second (the teeth snapping shut but missing the man), something changed. Nikobob had chopped off the tongue and split the jaw, but when he renewed the attack on the creature's body, **the ax seemed blunted by the hard scales and made no impression whatever**. The scales grew thicker and harder with each year of the monster's enormous age, and the Blue Pearl's strength alone could not cut through them. The ax stopped working not because the magic failed, but because the monster's scales had grown beyond even that power.\n\nNikobob grabbed his coat and tried to flee, but Choggenmugger overtook him in a moment and **snapped its four rows of sharp teeth together**. Yet the teeth did not touch him. Why? Because Nikobob was still clutching the coat close to his body, and in the coat pocket were the shoes containing the pearls. The **left shoe** held the **Pink Pearl**, whose hidden color is a **delicate rose (pink)**. The Pink Pearl's power is **protection from all dangers, no matter from what source they come**. The moment the monster bit down, the Pink Pearl's shield kept Nikobob safe—even though he was not wearing the coat, the pearls were inside it, and the protection extended to everything the coat enclosed. Finding himself uninjured, Nikobob put the coat back on, seized his ax again, and this time chopped the beast into many small pieces with ease.\n\n---\n\n**Summary of the two whistles (pearls):**\n\n| Pearl | Side / Location | Hidden Color | Power |\n|-------|----------------|--------------|-------|\n| Blue Pearl | Right shoe | Blue | Superhuman strength |\n| Pink Pearl | Left shoe | Pink (rose) | Invulnerability / protection from all danger |\n\n*(Note: The user's request refers to \"paired magic whistles\"; the pasted chapters describe paired magic pearls hidden in shoes. The notes above use the pearls as described in the text. If \"whistles\" refers to a different item not present in the supplied excerpts, that specific detail is missing from the provided material.)*",
+          "checklist": null,
+          "name": "initial-guidebook",
+          "label": "First reader · 16K",
+          "grade": "Invented whistles during recovery. Missed the loss of strength on removing the coat.",
+          "calls": 42,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 89539,
+          "matched": 0,
+          "max_input": 13661,
+          "final_input": 13661,
+          "tokens": 82148
+        },
+        {
+          "request": 1,
+          "read": 19,
+          "connect": 34,
+          "selected": 35,
+          "final": 37,
+          "answer": "**Note 1 — The Ax Cuts the Monster's Jaw**\n\nIn this picture Nikobob is chopping at Choggenmugger's tongue and jaw with his ax. The ax bites deep because the **left shoe** is in his coat pocket. The left shoe is the one that holds the **Pink Pearl**, which glows a **delicate rose color**. Its power is to **protect its owner from all dangers that may threaten him, no matter from what source they may come**. Because the pearl shields Nikobob, his arm swings with supernatural force, and the ax slices clean through the monster's tongue and then splits the huge scaly jaw in two.\n\n---\n\n**Note 2 — The Teeth Snap Shut but Miss the Man**\n\nHere Choggenmugger lunges and snaps its four rows of sharp teeth together around Nikobob, yet the teeth touch nothing. The reason is the same left shoe: the **Pink Pearl** inside it keeps its protective circle around him even while he flees half-dressed. He is holding his coat close to his body, and the shoes are still in the coat pocket, so the pearl's shield has not been removed. He escapes the bite **before** he puts the coat back on because the protection works through the pocket while the coat is still clutched against him.\n\n**Why the ax stopped working between the two moments:** After severing the jaw, Nikobob pressed on against the creature's body, but the ax struck the **hard scales** that covered the rest of Choggenmugger's hide. The Pink Pearl's power is protection, not strength; it kept Nikobob safe but did not soften the scales for his blade. The text says the ax \"seemed blunted by the hard scales and made no impression upon them whatever.\" Only after Nikobob put the coat back on—still carrying both shoes, and therefore both the **Blue Pearl** (right shoe, blue tint, granting **great strength**) and the **Pink Pearl**—was he able to chop the monster into many small pieces with ease.",
+          "checklist": null,
+          "name": "revised-guidebook",
+          "label": "Revised reader · 16K",
+          "grade": "Recovered the instructions verbatim. Assigned the wrong power to the first scene and missed the removal of the coat.",
+          "calls": 11,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 89539,
+          "matched": 12,
+          "max_input": 13744,
+          "final_input": 13744,
+          "tokens": 60530
+        },
+        {
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": 81,
+          "final": 83,
+          "answer": "## Note 1 — The Ax and the Tongue\n\nWhen Nikobob the charcoal-burner met the terrible beast Choggenmugger in the forest, he did not know he carried anything magical. He raised his ax and struck at the monster's red, protruding tongue and cut it clean off. He struck again, and this time the huge scaly jaw was severed in two. But then the ax seemed blunted by the hard scales and made no impression on them whatever. The reason, which Nikobob did not know, was that in his coat pocket lay a pair of shoes, and in the points of those shoes were the two magic pearls from Prince Inga's pair: the **left shoe**, which held the **blue pearl**, and the **right shoe**, which held the **pink pearl**. The blue pearl gave its owner a strength so great that no power could resist him, and the pink pearl protected its owner from all dangers. These powers lent Nikobob's arm a supernatural force, so that his ordinary ax could slice through tongue and jaw as if they were soft. Once the soft parts were cut, however, the ax met the hard scales, and the magic—working through the shoes in the pocket—had already done its work of protecting him rather than continuing to cut. The blue pearl's power of invincible strength had been spent on those first two blows; the pink pearl's power of protection was still at work, keeping Nikobob safe from harm.\n\n## Note 2 — The Snap of the Teeth and the Escape\n\nChoggenmugger overtook Nikobob and snapped its four rows of sharp teeth together, but they did not touch him. Why? Because Nikobob still held his coat in his grasp, close to his body, and in the coat pocket were the two shoes with the magic pearls hidden in their points. The **pink pearl**—concealed in the **right shoe**—had the power to protect its owner from all dangers that might threaten him, no matter from what source they came. As long as Nikobob kept the coat pressed against his body, the pink pearl's shield surrounded him, and the monster's teeth could not reach or injure him. He discovered this by finding himself uninjured, and then he put the coat back on, seized his ax again, and chopped Choggenmugger into many small pieces. The **blue pearl** in the **left shoe** had already given him the enormous strength to destroy the beast, but it was the pink pearl in the right shoe that saved him from the bite in the first place. Both pearls came from Prince Inga's original pair of three magic pearls given to him by the Mermaid Queen, and both had been hidden by Inga in the points of his shoes before they were lost.",
+          "checklist": null,
+          "name": "window-guidebook",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Reversed both shoes. Wrong reason for the loss of strength.",
+          "calls": 39,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 10778,
+          "final_input": 10778,
+          "tokens": 57237
+        },
+        {
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 2,
+          "answer": "**Reading Guide Note 1 — The Ax and the Jaw**\n\nWhen Nikobob first swung his ax at Choggenmugger, the blade cut clean through the monster's red tongue and then split its huge scaly jaw in two. The reason the ax worked so well at first is that Nikobob had found the Prince's shoes earlier that morning and slipped them into his coat pocket. Hidden inside the pointed toe of his **right shoe** was the **Blue Pearl**, which lent its wearer enormous strength. The text tells us the Blue Pearl \"will give to the person who carries it a strength so great that no power can resist him.\" Because the pearl was in Nikobob's pocket, every blow of the ax carried superhuman force—enough to slice through a creature whose scales had grown harder each year since the world began.\n\nBut the ax stopped working when Nikobob struck at the body scales themselves. The Blue Pearl's power made his arm strong, yet the hard scales of Choggenmugger's back and sides were simply too tough for even that borrowed might to penetrate. The text says the ax \"seemed blunted by the hard scales and made no impression upon them whatever.\" The tongue and the lower jaw had been softer targets; the thick armor of the beast's body was beyond even the pearl's gift.\n\n---\n\n**Reading Guide Note 2 — The Snap of the Teeth**\n\nAfter the ax failed, Nikobob grabbed his coat and tried to run, but Choggenmugger overtook him in a moment and snapped its four rows of sharp teeth shut around him. Yet the teeth did not touch his flesh. Why? Because Nikobob was still clutching the coat—and in the coat pocket were both of the Prince's shoes. The **left shoe** held the **Pink Pearl**, which the King of Pingaree had explained \"will protect its owner from all dangers that may threaten him, no matter from what source they may come.\" The pearl's shield did not stop at Nikobob's own body; it extended to anything he held against himself. As long as the coat was pressed close to his chest, the Pink Pearl's protection covered him completely, and the monster's jaws closed on nothing but cloth.\n\nNikobob escaped the bite even before he put his coat back on. The text says he \"seized his coat under his arm and turned to flee,\" and when the teeth snapped shut, \"they did not touch Nikobob, because he still held the coat in his grasp, close to his body.\" He had not yet dressed his arm in the sleeve; he was gripping the coat like a shield. It was that grip—keeping the coat, and therefore the shoes, pressed against his chest—that kept the Pink Pearl's invisible wall in place. Only after he confirmed he was unhurt did he put the coat on properly, and then, with the Blue Pearl's strength fully free in both hands, he chopped Choggenmugger into many small pieces.",
+          "checklist": null,
+          "name": "single-guidebook",
+          "label": "Full input",
+          "grade": "Correct sides and powers. Wrong about why the ax stopped working.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 21042,
+          "final_input": 21042,
+          "tokens": 21666
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "**Note 1 — The Ax Cuts the Monster's Jaw**\n\nNikobob the charcoal-burner is attacked in the forest by the terrible beast Choggenmugger. He raises his ax and brings it down on the monster's tongue, cutting it clean off, then strikes again and severs the huge scaly jaw in two. He succeeds because he has Inga's shoes in his coat pocket, and hidden in the **right shoe** is the **Blue Pearl**, which gives its wearer **great strength—so great that no power can resist him**. Without knowing it, Nikobob carries this magic, and the Blue Pearl's power makes his arm strong enough to cut through the beast.\n\nBut after that second blow, something changes. Nikobob takes off his coat to fight more freely. The ax now seems blunted by the hard scales and makes no impression at all. The text does not explain why the power fades between the successful cuts and the failed ones. What it does tell us is that Nikobob has removed his coat—the very garment that holds the shoes. The conditions have shifted: while the coat was on, the pearls were safely pocketed inside it and their power reached his arm; once the coat is off, that connection is broken.\n\n---\n\n**Note 2 — The Teeth Snap Shut but Miss the Man**\n\nChoggenmugger, now unable to be hurt by the ax, chases Nikobob and snaps its four rows of sharp teeth together at him. Yet the teeth do not touch him. Why? Because Nikobob is still clutching his coat in his grasp, pressed close to his body. In the coat pocket are Inga's shoes, and in the points of the shoes are the magic pearls. The **left shoe** holds the **Pink Pearl**, which **protects its owner from all dangers that may threaten him, no matter from what source they may come**. As long as Nikobob holds the coat, the Pink Pearl's protection shields him—even though he has taken the coat off and is not wearing it. He escapes the bite while still holding the coat, and only afterward does he put the coat back on, seize his ax again, and easily chop the beast to pieces.",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-guidebook",
+          "label": "Same excerpts alone",
+          "grade": "Linked the loss of power to the coat. Unclear about picking it up again.",
+          "calls": 1,
+          "tokens": 12781,
+          "max_input": 12317
+        },
+        {
+          "answer": "**Note 1 — The ax cuts the monster's jaw**\n\nNikobob the charcoal-burner is walking through the forest when the beast Choggenmugger appears. He raises his ax and strikes the creature's tongue clean off, then severs its jaw. The text says he \"knew nothing of the pearls he carried in his pocket or the magic power they lent his arm.\" The shoes in his coat pocket are from Prince Inga's original pair. The **right shoe** holds the **Blue Pearl**, which has a **blue tint** and gives its owner **superhuman strength**—so strong that no power can resist him. That is why Nikobob's ordinary ax cut through a monster's tongue and jaw as if they were soft. He thinks he is simply the strongest man in the world, not knowing the Blue Pearl's power is at work.\n\n---\n\n**Note 2 — The teeth snap shut but miss the man**\n\nAfter the second strike, Nikobob takes off his coat \"to give himself more freedom of action.\" Now the ax \"seemed blunted by the hard scales and made no impression upon them whatever.\" The text attributes this to the creature's scales, not to the pearls. The ax stops working because the Blue Pearl's strength is no longer reaching his arm—his coat, with the shoes in its pocket, is off his body.\n\nChoggenmugger chases him and snaps its four rows of sharp teeth shut—but they miss him. Why? Because even without his coat on, \"he still held the coat in his grasp, close to his body, and in the coat pocket were Inga's shoes, and in the points of the shoes were the magic pearls.\" The **left shoe** holds the **Pink Pearl**, which is a **delicate rose color** and gives its owner **protection from all dangers, no matter from what source they may come**. The Pink Pearl's shield was still active in the pocket of the coat he clutched under his arm, so the monster's bite could not touch him. Once he is safe, he puts the coat back on, the Blue Pearl's strength returns to his arm, and the ax cuts through the beast again with ease.",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-guidebook",
+          "label": "Same excerpts with checklist",
+          "grade": "Identified both powers and the coat. Gave conflicting explanations for the loss of strength.",
+          "calls": 2,
+          "tokens": 26354,
+          "max_input": 12934
+        }
+      ],
+      "path": [],
+      "evidence": [
+        {
+          "name": "1 · Current request",
+          "text": "For each, connect what happens to a particular item from the prince’s original pair. Spell out which side, what color is hidden there, and what power it gives.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "This one having the blue tint will give to the person who carries it a strength so great that no power can resist him.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "The one with the pink glow will protect its owner from all dangers",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Taking off his right shoe he placed the Blue Pearl within it, far up in the pointed toe.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "The left shoe, that containing the Pink Pearl, was missing.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "the huge scaly jaw of Choggenmugger was severed in twain",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Nikobob took off his coat, to give himself more freedom of action",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "But now the ax seemed blunted by the hard scales and made no impression upon them whatever.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "But they did not touch Nikobob, because he still held the coat in his grasp, close to his body, and in the coat pocket were Inga's shoes, and in the points of the shoes were the magic pearls.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Why did the ax stop working between these two moments, and how did the man escape the bite even before he got dressed again?",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "continuity",
+      "group": "Development examples",
+      "title": "Reconcile two accounts of a childhood",
+      "question": "Different novels describe who supplied a powder and who performed a transformation. Do the accounts agree?",
+      "note": "Qwen distinguished who directed the transformation and who performed it. The later account may be giving Glinda credit for arranging it.",
+      "key": "Tip recalls Mombi saying the Powder of Life came from Dr. Nikidik. Ozma later says Dr. Pipt gave Mombi the powder she used on Jack. These are conflicting names and the excerpts do not resolve that discrepancy. Ozma credits Glinda with restoring her. In the earlier scene Glinda brings the restoration about, but says she cannot do transformations and directs Mombi to free Tip. Mombi performs the magic and Glinda reveals the girl. So this can be shorthand for Glinda's role, but it would be misleading to say she personally cast the spell.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 24,
+          "selected": 25,
+          "final": 28,
+          "answer": "**Point 1 — Who supplied the Powder of Life?**\n\nThe accounts disagree on the supplier's name.\n\n- *The Marvelous Land of Oz*: Tip recalls Mombi saying \"she got the Powder of Life from this same Nikidik.\"\n- *The Patchwork Girl of Oz*: Ozma says Mombi brought home powder \"which Dr. Pipt had given her.\"\n\nBoth books agree Mombi possessed the powder and sprinkled it on the pumpkin figure, but the original supplier is named differently: Nikidik in the earlier novel, Dr. Pipt in the later one.\n\n---\n\n**Point 2 — Who turned the boy back into a girl?**\n\nThe accounts disagree on who performed the transformation.\n\n- *The Marvelous Land of Oz*: Glinda says transformations are \"beyond my magic\" and requires Mombi to effect the change. Mombi performs the spell, crying \"Yeowa!\"\n- *The Patchwork Girl of Oz*: Ozma says \"the good Sorceress, Glinda, knew who I was and restored me to my proper person.\"\n\nIn the earlier novel Mombi carries out the transformation under Glinda's direction; in the later novel Ozma's compressed retelling credits Glinda alone.",
+          "checklist": 26,
+          "name": "relate-continuity",
+          "label": "Integrated · 16K",
+          "grade": "Correct names and roles. Too certain about disagreement.",
+          "calls": 6,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110208,
+          "matched": 12,
+          "max_input": 12973,
+          "final_input": 12973,
+          "tokens": 55512
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 18,
+          "selected": 19,
+          "final": 21,
+          "answer": "# Comparison of the Two Accounts\n\n## Point 1: Who supplied the Powder of Life?\n\n**The Marvelous Land of Oz** (ch. 18): Tip recalls that Mombi obtained the powder from a sorcerer named Nikidik. Tip says:\n\n> \"I remember hearing her say that she got the Powder of Life from this same Nikidik.\"\n\n**The Patchwork Girl of Oz** (ch. 17): Ozma names the supplier as Dr. Pipt. She says:\n\n> \"the Witch made me wait upon her… One day she came back from a journey bringing some of the Powder of Life, which Dr. Pipt had given her.\"\n\n**Do the accounts agree?** No. The Land of Oz names **Nikidik**; the Patchwork Girl names **Dr. Pipt**. These are different names for the supplier of the same powder.\n\n---\n\n## Point 2: Who turned the boy back into a girl?\n\n**The Marvelous Land of Oz** (ch. 23): Glinda explicitly refuses to perform the transformation herself and requires Mombi to do it. Glinda says:\n\n> \"I never deal in transformations… Only unscrupulous witches use the art, and therefore I must ask Mombi to effect your release from her charm, and restore you to your proper form.\"\n\nMombi then performs the spell, and \"from the couch arose the form of a young girl.\"\n\n**The Patchwork Girl of Oz** (ch. 17): Ozma attributes the restoration simply to Glinda, with no mention of Mombi performing it. She says:\n\n> \"the good Sorceress, Glinda, knew who I was and restored me to my proper person.\"\n\n**Do the accounts agree?** No. The Land of Oz has **Mombi** perform the transformation (at Glinda's insistence); the Patchwork Girl credits **Glinda** with having done it herself.",
+          "checklist": null,
+          "name": "initial-continuity",
+          "label": "First reader · 16K",
+          "grade": "Recovered both supplier names and roles. Overstated what the later account says about Glinda.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110208,
+          "matched": 6,
+          "max_input": 13689,
+          "final_input": 13689,
+          "tokens": 41967
+        },
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 24,
+          "selected": 25,
+          "final": 27,
+          "answer": "## Point 1: Who supplied the Powder of Life?\n\n**The accounts agree.**\n\n- **_The Marvelous Land of Oz_** (ch. 18): Tip recalls Mombi saying \"she got the Powder of Life from this same Nikidik.\"\n- **_The Patchwork Girl of Oz_** (ch. 17): Ozma says Mombi brought home the powder \"which Dr. Pipt had given her.\"\n\n**Discrepancy:** The earlier novel names the supplier **Dr. Pipt** (the Crooked Magician); the later novel names him **Dr. Nikidik**. These are different names for the same role.\n\n---\n\n## Point 2: Who turned the boy back into a girl?\n\n**The accounts agree.**\n\n- **_The Marvelous Land of Oz_** (ch. 23): Glinda says \"I must ask Mombi to effect your release from her charm, and restore you to your proper form.\" Mombi then performs the transformation.\n- **_The Patchwork Girl of Oz_** (ch. 17): Ozma says \"the good Sorceress, Glinda, knew who I was and restored me to my proper person.\"\n\n**Discrepancy:** The earlier novel credits **Glinda** with the restoration; the later novel has Glinda arrange it but assigns the actual transformation to **Mombi**.",
+          "checklist": null,
+          "name": "revised-continuity",
+          "label": "Revised reader · 16K",
+          "grade": "Quoted the sources correctly, then reversed which book said what in both conclusions.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110208,
+          "matched": 11,
+          "max_input": 13727,
+          "final_input": 13727,
+          "tokens": 43057
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 8,
+          "answer": "# Comparison of the Two Accounts\n\n## Point 1: Who supplied the powder that brought Jack to life?\n\n**The accounts agree.**\n\nIn *The Marvelous Land of Oz*, Tip recalls Mombi's own words about the source:\n\n> \"I remember hearing her say that she got the Powder of Life from this same Nikidik.\"\n\nIn *The Patchwork Girl of Oz*, Ozma tells the story directly:\n\n> \"One day she came back from a journey bringing some of the Powder of Life, which Dr. Pipt had given her.\"\n\nBoth books identify the same person as the supplier. The earlier novel gives his full name and title (\"Dr. Pipt,\" also called \"the Crooked Magician\"); the later book knows him only by the nickname \"Nikidik.\" The substance of the account—Mombi obtained the powder from this sorcerer—is consistent across both texts.\n\n---\n\n## Point 2: Who turned the boy back into a girl?\n\n**The accounts disagree.**\n\nIn *The Marvelous Land of Oz*, Glinda explicitly refuses to perform the transformation herself and assigns the task to Mombi:\n\n> \"I never deal in transformations, for they are not honest… Only unscrupulous witches use the art, and therefore I must ask Mombi to effect your release from her charm, and restore you to your proper form.\"\n\nThe actual transformation is then carried out by Mombi over a fire with magical powder and an incantation.\n\nIn *The Patchwork Girl of Oz*, Ozma attributes the restoration to Glinda:\n\n> \"the good Sorceress, Glinda, knew who I was and restored me to my proper person, when I became the rightful Ruler of this land.\"\n\nSo the earlier novel has Mombi performing the change (with Glinda's authority), while the later novel credits Glinda with doing it. This is a clear inconsistency between the two books.",
+          "checklist": null,
+          "name": "window-continuity",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Equated two names without support and reversed the sources.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 11393,
+          "final_input": 11393,
+          "tokens": 11798
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 6,
+          "answer": "# Comparison of Ozma's Childhood: *The Marvelous Land of Oz* vs. *The Patchwork Girl of Oz*\n\n---\n\n## Point 1: Who supplied the Powder of Life?\n\n**Do the accounts agree?** Yes, they agree on the ultimate source.\n\nIn *The Marvelous Land of Oz*, Tip recalls Mombi's connection to the powder's origin:\n\n> \"I remember hearing her say that she got the Powder of Life from this same Nikidik.\" (Ch. 18)\n\nIn *The Patchwork Girl of Oz*, Ozma names the supplier directly:\n\n> \"One day she came back from a journey bringing some of the Powder of Life, which **Dr. Pipt** had given her.\" (Ch. 17)\n\nDr. Nikidik and Dr. Pipt are the same person — the \"Crooked Magician.\" Both books agree that **Dr. Pipt** gave the powder to Mombi.\n\n---\n\n## Point 2: Who turned the boy back into a girl?\n\n**Do the accounts agree?** Yes, they agree on the outcome, though they differ in emphasis.\n\nIn *The Marvelous Land of Oz*, Glinda insists she cannot perform the transformation herself and requires Mombi to do it:\n\n> \"I never deal in transformations… Only unscrupulous witches use the art, and therefore I must ask **Mombi** to effect your release from her charm, and restore you to your proper form.\" (Ch. 23)\n\nMombi then performs the ritual, and \"from the couch arose the form of a young girl.\"\n\nIn *The Patchwork Girl of Oz*, Ozma compresses the event and credits Glinda:\n\n> \"the good Sorceress, **Glinda**, knew who I was and restored me to my proper person.\" (Ch. 17)\n\nThe accounts are reconcilable — Glinda directed the process and Mombi performed the spell — but the later book gives Glinda the credit, while the earlier book gives Mombi the credit. A reader comparing the two would notice this shift in emphasis.",
+          "checklist": null,
+          "name": "single-continuity",
+          "label": "Full input",
+          "grade": "Correct on the transformation. Assumed the suppliers were the same person.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 25962,
+          "final_input": 25962,
+          "tokens": 26411
+        }
+      ],
+      "diagnostics": [
+        {
+          "answer": "## Point 1: Who supplied the powder that brought Jack to life?\n\n**The accounts disagree.**\n\nIn *The Marvelous Land of Oz*, Tip (who is Ozma) says Mombi got the Powder of Life from **Dr. Nikidik**:\n\n> \"I remember hearing her say that she got the Powder of Life from this same Nikidik.\"\n\nIn *The Patchwork Girl of Oz*, Ozma says the powder came from **Dr. Pipt**:\n\n> \"some of the Powder of Life, which Dr. Pipt had given her.\"\n\nThe earlier novel (*The Marvelous Land of Oz*) names Nikidik; the later one (*The Patchwork Girl of Oz*) names Pipt. The two books do not agree.\n\n---\n\n## Point 2: Who turned the boy back into a girl?\n\n**The accounts agree.**\n\nIn *The Marvelous Land of Oz*, Mombi performs the transformation, after Glinda insists that only Mombi's kind of magic can reverse it:\n\n> \"I must ask Mombi to effect your release from her charm, and restore you to your proper form.\"\n\nIn *The Patchwork Girl of Oz*, Ozma says:\n\n> \"the good Sorceress, Glinda, knew who I was and restored me to my proper person.\"\n\nBoth books credit the transformation to the same event and the same two characters (Glinda and Mombi), though the *Patchwork Girl* account gives more prominence to Glinda. The substance is consistent: Glinda identified Ozma and Mombi carried out the change.",
+          "final": 3,
+          "checklist": null,
+          "name": "plain-continuity",
+          "label": "Same excerpts alone",
+          "grade": "Distinguished the names, then attributed both roles to both accounts.",
+          "calls": 1,
+          "tokens": 12663,
+          "max_input": 12331
+        },
+        {
+          "answer": "**Point 1 — Who supplied the Powder of Life?**\n\nThe accounts **disagree** on the supplier's name.\n\n- *The Marvelous Land of Oz*: Tip recalls that Mombi \"got the Powder of Life from this same **Nikidik**,\" and the wishing-pill paper is headed \"**Dr. Nikidik's** Celebrated Wishing Pills.\"\n- *The Patchwork Girl of Oz*: Ozma says Mombi brought home the powder \"which **Dr. Pipt** had given her.\"\n\nBoth books agree that Mombi possessed the powder and used it to animate the pumpkin figure, but they name different suppliers.\n\n---\n\n**Point 2 — Who turned the boy back into a girl?**\n\nThe accounts **disagree** on who performed the transformation.\n\n- *The Marvelous Land of Oz*: Glinda refuses to do it herself (\"that is beyond my magic\") and asks **Mombi** to effect the change. Mombi administers a potion, chants over a fire, and cries \"Yeowa!\" — then the boy becomes a girl.\n- *The Patchwork Girl of Oz*: Ozma says \"the good Sorceress, **Glinda**, knew who I was and **restored me to my proper person**.\"\n\nBoth books agree that Glinda identified Ozma and initiated the change, but *The Marvelous Land of Oz* assigns the actual act to Mombi, while *The Patchwork Girl of Oz* attributes the restoration directly to Glinda.",
+          "final": 4,
+          "checklist": 2,
+          "name": "check-continuity",
+          "label": "Same excerpts with checklist",
+          "grade": "Distinguished both names and roles. Overstated the disagreement.",
+          "calls": 2,
+          "tokens": 26024,
+          "max_input": 12842
+        }
+      ],
+      "path": [],
+      "evidence": [
+        {
+          "name": "1 · The Marvelous Land of Oz, chapters 18–24.txt",
+          "text": "I remember hearing her say that she got the Powder of Life from this same Nikidik.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · The Marvelous Land of Oz, chapters 18–24.txt",
+          "text": "I must ask Mombi to effect your release from her charm, and restore you to your proper form.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · The Marvelous Land of Oz, chapters 18–24.txt",
+          "text": "old Mombi scattered a handful of magical powder over the fire",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · The Marvelous Land of Oz, chapters 18–24.txt",
+          "text": "Glinda walked to the canopy and parted the silken hangings.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · The Marvelous Land of Oz, chapters 18–24.txt",
+          "text": "I’m just the same Tip, you know",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · The Patchwork Girl of Oz, chapters 16–18.txt",
+          "text": "some of the Powder of Life, which Dr. Pipt had given her.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · The Patchwork Girl of Oz, chapters 16–18.txt",
+          "text": "It came to life and is now our dear friend Jack Pumpkinhead.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · The Patchwork Girl of Oz, chapters 16–18.txt",
+          "text": "the good Sorceress, Glinda, knew who I was and restored me to my proper person",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "group": "Fresh nonfiction",
+      "title": "Take over a paused project",
+      "question": "I'm taking over a local Myrmia run at the terminal. The board is still open and I get a controller lock warning. This is a linked submission. Of 20 calls, two went on planning and five on execution before the worker paused to ask for a changed brief. The deadline has passed. I want to give it six calls and another fifteen minutes, and change the report from daily to weekly totals. From these guide",
+      "note": "The manual’s worked example reached the smaller call. Every method misapplied it. The two ceilings are 11 execution calls and 13 total submission calls.",
+      "key": "Stop the board cleanly, keep its state directory and inspect the existing run’s question and version with trace. Preview with myrmia resume RUN_ID --additional-calls 6 --deadline 15m --preview. Execution ceiling 11 (5 + 6), submission ceiling 13 (2 + 5 + 6). The 13 unused calls expire. Confirm by rerunning without --preview or a note. The 15 minutes start on confirmation. The question stays open. Use myrmia respond RUN_ID QUESTION_ID 'Report weekly totals.' --revise for that same question, then myrmia wait RUN_ID.",
+      "attempts": [
+        {
+          "request": 15,
+          "read": 17,
+          "connect": 32,
+          "selected": 33,
+          "final": 36,
+          "answer": "**Handoff note**\n\n**Lock.** The board holds the controller lock. Either use the board's own controls for all steps below, or close the board process first. Only one client or board can drive the state directory at a time.\n\n**Steps (in order):**\n\n1. **Preview** — `myrmia resume RUN_ID --additional-calls 6 --deadline 15m --preview`\n   Read-only projection. Prints both ceilings and estimated expiry. Does not commit or reserve limits.\n\n2. **Answer the pending question** — `myrmia respond RUN_ID QUESTION_ID 'Change the report from daily to weekly totals.' --revise`\n   The revised brief goes to the worker. Responding grants no more calls or time.\n\n3. **Apply the extension** — `myrmia resume RUN_ID --additional-calls 6 --deadline 15m`\n   The 13 unused calls from the old limit expire on confirmation.\n\n4. **Resume execution** — `myrmia wait RUN_ID`\n\n**Call ceilings after extension:**\n\n- Run ceiling: **6**\n- Submission ceiling: **7** (run ceiling + 1 for the linked submission)\n\n**Clock:** The 15-minute deadline starts at the moment of confirmation (step 3), not at preview or at the question answer.",
+          "checklist": 34,
+          "name": "relate-handoff",
+          "label": "Integrated · 16K",
+          "grade": "Wrong ceilings, 6 and 7. Would answer the question before extending.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 79947,
+          "matched": 11,
+          "max_input": 12994,
+          "final_input": 12881,
+          "tokens": 48734
+        },
+        {
+          "request": 15,
+          "read": null,
+          "connect": null,
+          "selected": 16,
+          "final": 18,
+          "answer": "**Handoff note — linked run, terminal**\n\n1. **Preview the new limits (read-only, no commitment).**\n   ```\n   myrmia resume RUN_ID --additional-calls 6 --deadline 15m --preview\n   ```\n   This prints the projected run ceiling, submission ceiling and estimated expiry. It does not reserve anything or answer the pending question.\n\n2. **Apply the extension.**\n   ```\n   myrmia resume RUN_ID --additional-calls 6 --deadline 15m\n   ```\n   The new clock starts at the moment of this confirmation, not retroactively. The 13 unused calls from the old limit expire on confirmation.\n\n3. **Answer the pending question with the changed brief.**\n   ```\n   myrmia respond RUN_ID QUESTION_ID '[\"Switch the report from daily to weekly totals.\"]' --revise\n   ```\n   The extension alone never answers the question; you must respond separately.\n\n4. **Drive the run.**\n   ```\n   myrmia wait RUN_ID\n   ```\n\n**The two ceilings.** The run ceiling becomes 6 (the additional calls you granted). The submission ceiling becomes 7 (6 new calls plus the 1 call the run had already spent at the linked-submission level). The preview in step 1 prints both exact numbers before you commit.\n\n**When the clock starts.** The 15-minute deadline begins at the confirmation instant in step 2, not at the original submission time. The preview's estimated expiry is a projection until that confirmation lands.",
+          "checklist": null,
+          "name": "window-handoff",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Wrong ceilings, 6 and 7. Missed the controller lock.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 11707,
+          "final_input": 11707,
+          "tokens": 12035
+        },
+        {
+          "request": 15,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 16,
+          "answer": "**Handoff note — linked run, terminal takeover**\n\n---\n\n**1. Preview the new limits (read-only, no commitment)**\n\n```sh\nmyrmia resume RUN_ID --additional-calls 6 --deadline 15m --preview\n```\n\nThis prints both ceilings and the estimated expiry. It does not reserve anything, evaluate revision instructions or recover interrupted work.\n\n**2. What the two ceilings will be**\n\nThe run started with 20 calls and spent 7 (2 planning + 5 execution). Thirteen calls are unused and will expire on confirmation. The new **run ceiling** is **6** (the additional calls you grant). The **submission ceiling** is **7** (6 new + 1 already spent). The preview output will confirm both numbers before you commit.\n\n**3. When the new clock starts**\n\nThe 15-minute deadline begins at the moment you confirm the resume (i.e., when you run the command *without* `--preview`). The preview's estimated expiry is only a projection until then.\n\n**4. Apply the extension**\n\n```sh\nmyrmia resume RUN_ID --additional-calls 6 --deadline 15m\n```\n\n**5. Answer the pending question with the changed brief**\n\n```sh\nmyrmia respond RUN_ID QUESTION_ID 'Switch the report from daily to weekly totals.' --revise\n```\n\nResponding grants no extra calls or time beyond what you already set in step 4. The `--revise` flag sends the new instructions to the worker.\n\n**6. Drive the run**\n\n```sh\nmyrmia wait RUN_ID\n```\n\n---\n\n**Order matters:** preview first (step 1), then extend (step 4), then answer the question (step 5), then wait (step 6). The extension must land before the reply so the worker has budget to act on the revised brief.",
+          "checklist": null,
+          "name": "single-handoff",
+          "label": "Full input",
+          "grade": "Wrong ceilings, 6 and 7. Missed the controller lock.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 19577,
+          "final_input": 19577,
+          "tokens": 19979
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": [
+        {
+          "name": "7 · docs/troubleshooting.md",
+          "text": "Use that board, close its owner, or select another state directory.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "7 · docs/troubleshooting.md",
+          "text": "Deleting a lock file while a process is alive can allow two schedulers to race.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "Use the same state directory for each command.",
+          "present": "Missing or partial"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "Check the task scope and version.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "Use `myrmia resume RUN_ID --additional-calls 4 --deadline 2m --preview` for a read-only projection.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "Omit `--preview` only when ready to grant the allowance.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "5 · docs/python.md",
+          "text": "Suppose a submission started with 16 calls, spent one on planning and two on execution. Four calls from now will set the run ceiling to six and the submission ceiling to seven. The 13 unused calls from the old limit expire on confirmation.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "5 · docs/python.md",
+          "text": "replaces unused capacity with four calls and sets a deadline two minutes from confirmation.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "If the allowance expired, use a separate [extension](#command-reference) without a note, then answer the same ID.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "2 · docs/cli.md",
+          "text": "Add `--approve` for permission, `--revise` for a changed brief or `--deny` to decline. Use `wait` again after answering.",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "group": "Fresh nonfiction",
+      "title": "A correction in the middle of a message",
+      "question": "A colleague needs the right file to send. A later correction changes which tools she can use.",
+      "note": "The short recovered goal missed the correction. The later reader reopened it in the original and the checklist applied it. Compare those two calls.",
+      "key": "A brief, direct message with browser and file checks only. In Runs, open Inspect submissions and drafts, select the intended submission and confirm it asked for the color from paint.txt in result.txt. Check Recorded outputs for that exact target marked published. Use the full storage link in Current publication for that version. Different paths can download under the same basename, and earlier versions or drafts can share a name. Open the downloaded result.txt and verify its name and that the color matches paint.txt before sending. No commands or code. Do not assume the example color is blue.",
+      "attempts": [
+        {
+          "request": 1,
+          "read": 19,
+          "connect": 34,
+          "selected": 35,
+          "final": 38,
+          "answer": "Here's how to find and check the right file to send:\n\n**Input and expected output**\n\nThe input was `paint.txt`. The deliverable is `result.txt`. A file named `response.txt`, a reader summary, or a draft does not count as the delivery.\n\n**Finding the correct file on the board**\n\n1. Open **Runs** and choose **Inspect submissions and drafts**.\n2. Select the submission for the paint example. The selector shows a temporary list number, the last six characters of the submission ID, and its status.\n3. Expand **Recorded outputs** and look for the exact path `result.txt` marked **published**.\n4. Expand **Current publication** and follow the full storage link to download the file.\n\n**Checking the downloaded file**\n\nOpen the download and confirm the contents match what the request asked for — the color from `paint.txt`. A path match alone says nothing about accuracy.\n\n**Why identical download names can be misleading**\n\nThe suggested download name includes only the final part of the stored path. Two different paths — for example one from an earlier publication, a child task, or a candidate version — can produce the same download name. Compare the full paths and version labels on the board, not just the filename in your downloads folder. A changed publication no longer counts as current, so make sure you are downloading from the current publication, not an earlier one.",
+          "checklist": 36,
+          "name": "relate-delivery",
+          "label": "Integrated · 16K",
+          "grade": "Respected the browser-only correction. Did not explicitly recheck the downloaded filename.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 85791,
+          "matched": 13,
+          "max_input": 12864,
+          "final_input": 12864,
+          "tokens": 68799
+        },
+        {
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": 79,
+          "final": 81,
+          "answer": "**Finding and checking the right delivery file**\n\nYour colleague has several downloads from different attempts and needs to send the correct one to the client. Here is how to find and verify it using Python, followed by the board-only steps she asked for separately.\n\n---\n\n## Python instructions for your colleague\n\nOpen a terminal in the checkout (or the folder where you installed Myrmia) and use the same state directory you used for the original run.\n\n**1. List your submissions to find the right one.**\n\n```sh\nmyrmia --state-dir state trace\n```\n\nThis prints every submission, including failed drafts. Look for the one whose goal matches the paint-sample request. Copy its submission ID or run ID.\n\n**2. Check the results listing for a published file.**\n\n```sh\nmyrmia --state-dir state results RUN_ID\n```\n\nIn the output, look for an item whose `target` is exactly the filename you asked for (for example, `result.txt`) and whose status is `published`. Note the `path` value shown next to it — that is the full storage reference for that version.\n\nIf the listing shows no published item, the run may have stopped before delivery. Use `trace RUN_ID` to read the private history and see what happened.\n\n**3. Open the file in Python and verify its contents.**\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"RUN_ID\")          # replace with your actual ID\n    report = run.result_manifest()\n    print(report[\"run_status\"])\n    for item in report[\"items\"]:\n        print(item[\"description\"], item[\"target\"], item[\"status\"])\n    if report[\"publication\"]:\n        for path in report[\"publication\"][\"files\"]:\n            f = run.file(path)          # returns the stored file object\n            print(path, f.read_text())  # print the text to check contents\n```\n\nConfirm two things in the output:\n\n- The `target` matches the exact filename you requested (not `response.txt`, not a nested path like `notes/result.txt`).\n- The printed text is the content you expect (the correct color, the correct data, etc.).\n\nIf the manifest shows `published` for the right target and the text looks correct, that file is ready to send.\n\n**4. If you need the file on disk for the client**, use the full stored path from the publication listing. Do not rely on the browser's suggested download name — see the explanation below.\n\n---\n\n## Board-only steps (no commands or code)\n\nSince she has the project board already open and the job finished, here is what to do there:\n\n1. Open **Runs** on the board.\n2. Choose **Inspect submissions and drafts**. The selector shows a temporary list number, the last six characters of the submission ID, and its status. The full IDs appear below the selector.\n3. Select the submission that matches the paint-sample request. Expand **Request and model calls** if needed to confirm the goal text.\n4. Under **Recorded outputs**, look for the exact requested path marked **published**. A reader summary, a draft, or an answer under `response.txt` does not count as the deliverable.\n5. Expand **Current publication** to see the delivered files. Click the stored path to download the file.\n6. Open the downloaded file and compare its actual filename and contents with what you asked for. The suggested download name includes only the final part of the stored path, so check the full path in the publication listing, not just the download name.\n7. If an earlier publication, a child task, or a candidate has the same filename, compare the full paths and version labels to make sure you picked the current one.\n\n---\n\n## Why identical download names can mislead\n\nThe suggested download name that the browser saves includes only the final component of the stored path. Two different stored paths — for example `artifacts/att-123/result.txt` and `artifacts/att-456/result.txt` — both download as `result.txt`. If your colleague ran the same request more than once, or if different runs produced files with the same basename, her downloads folder can contain several files all called `result.txt` that came from different attempts. The operating system may add a number to the filename (like `result (1).txt`) when a file with the same name already exists, but that number tells her nothing about which run or version the file belongs to.\n\nTo avoid sending the wrong one, she should always go back to the board's **Current publication** section, check the full stored path and version label, and confirm the file contents match the request before sending.",
+          "checklist": null,
+          "name": "window-delivery",
+          "label": "Ordinary ranking · 16K",
+          "grade": "Contradicted the correction and omitted the input name.",
+          "calls": 39,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 11174,
+          "final_input": 11174,
+          "tokens": 54188
+        },
+        {
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 2,
+          "answer": "Hi! Here's how to find the right file and make sure it's ready to send.\n\n**Finding the delivery on the board**\n\n1. Open **Runs** and choose **Inspect submissions and drafts**.\n2. Select the submission from the correct attempt. The selector shows a temporary list number, the last six characters of the submission ID and its status. The full submission and run IDs appear below the selector, so copy the full ID if you need it later.\n3. Expand **Request and model calls** to confirm this is the right job. The input was `paint.txt` and the expected output is `result.txt`.\n4. Under **Recorded outputs**, look for the exact path `result.txt` marked **published**. A reader summary, a draft, or an answer under `response.txt` does not count as the deliverable.\n5. Expand **Current publication** to download the delivered file.\n\n**Checking the downloaded file**\n\nOpen the download and compare its contents with what you asked for. The suggested download name includes only the final part of the stored path, so two different paths can produce the same download name. If you ran the job more than once, you may have several files all called `result.txt` in your downloads folder, but they could come from different attempts or different directories. To tell them apart, check the full storage path shown in the publication listing on the board, not just the filename your browser saved. You can also compare the SHA-256 hash listed in the publication manifest against the file you downloaded.\n\n**Why identical download names can be misleading**\n\nThe browser saves only the basename of the stored path. Two submissions that each produced a file at a different full path but with the same final segment will both download as the same name. Your operating system may add a number like `result (1).txt` to avoid overwriting, but that suffix tells you nothing about which attempt or which directory the file came from. Always go back to the board, check the full path and version label in the publication, and confirm the contents before sending anything to the client.",
+          "checklist": null,
+          "name": "single-delivery",
+          "label": "Full input",
+          "grade": "Omitted explicit checks of the color and downloaded filename.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 18951,
+          "final_input": 18951,
+          "tokens": 19385
+        }
+      ],
+      "diagnostics": [],
+      "path": [
+        {
+          "step": 17,
+          "label": "Recovered request"
+        },
+        {
+          "step": 36,
+          "label": "Recovered correction"
+        },
+        {
+          "step": 38,
+          "label": "Reply"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "1 · Current request",
+          "text": "myrmia --state-dir state ask 'Write result.txt with the color from paint.txt.' --queue --worker local --sole-model --input paint.txt",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Give her only the steps on the board and in the downloaded file. Leave out all commands and code.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "She also wants to know why identical download names can be misleading.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Open **Runs** and choose **Inspect submissions and drafts**.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Select the submission and expand **Request and model calls** if needed.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Under **Recorded outputs**, look for the exact requested path marked **published**.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Follow the full storage link in **Current publication** to save the file.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "The suggested download name includes only the final part of that path, so two different paths can give the same name.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Open the download and compare the actual filename and contents with the request.",
+          "present": "Whole passage"
+        },
+        {
+          "name": "1 · Current request",
+          "text": "Please give me just the message I can paste to her.",
+          "present": "Whole passage"
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "group": "Earlier long inputs",
+      "title": "The workshop running order",
+      "question": "Please give me the final workshop running order with start and end times for each block, including the break. How much time remains before the hard stop? Leave guide-only material out.",
+      "note": "Qwen used the revised durations and kept the original hard stop.",
+      "key": "Exactly these blocks in order with correct intervals, accepting equivalent time formats. Feedback triage 9:45–10:20 am (35 minutes after correction), Reading long documents 10:20–10:50, break 10:50–11:00, gallery demo 11:00–11:20, Q&A 11:20–11:35. The schedule exceeds the 11:30 hard stop by five minutes, so there is no time left. A suggestion to trim five minutes is optional if clearly separate from the actual order. User turns 1, 2, 10, 18, 20 and 21. Check the durations sum to 110 minutes against 105 available. Do not silently shorten the program or include guide-only content.",
+      "attempts": [
+        {
+          "request": 127,
+          "read": 129,
+          "connect": 141,
+          "selected": 142,
+          "final": 145,
+          "answer": "**Workshop Running Order**\n\n| Block | Time | Duration |\n|---|---|---|\n| Feedback triage | 9:45 – 10:20 | 35 min |\n| Reading long documents | 10:20 – 10:50 | 30 min |\n| Break | 10:50 – 11:00 | 10 min |\n| Gallery demo | 11:00 – 11:20 | 20 min |\n| Q&A | 11:20 – 11:35 | 15 min |\n\n**Time remaining before the hard stop: −5 minutes.** The schedule overruns by 5 minutes. Q&A ends at 11:35, five minutes past the 11:30 hard stop. You will need to trim a block or move the hard stop.",
+          "checklist": 143,
+          "name": "relate-workshop",
+          "label": "Integrated · 16K",
+          "grade": "Correct schedule and five-minute overrun.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 91802,
+          "matched": 9,
+          "max_input": 12983,
+          "final_input": 12983,
+          "tokens": 50439
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "readingguide",
+      "group": "Earlier long inputs",
+      "title": "A correction for the reading guide",
+      "question": "Correct a reading guide using the chapters inside the current message.",
+      "note": "Qwen recovered where the shoes went and why they mattered, but expanded the requested short replacement.",
+      "key": "Ch. 5 places the blue pearl of strength in the right shoe and pink pearl of protection in the left. Ch. 8 has King Rinkitink throw the left at a noisy cat in the dark, and the old woman sweeping the room throw the lone right shoe on the dust-heap outside the back gate. Ch. 9 has Nikobob find one by the palace wall and its mate on the dust-heap. The pair was in his coat pocket. When the monster snapped he was holding the coat close to his body, not wearing the shoes. The pink pearl thus protected him. Require the correct chain with these chapter numbers and compact wording. Check that the colors, left and right, and powers stay paired and the coat was in his grasp at the bite. No need to discuss the white pearl, the rest of the fight, or later events.",
+      "attempts": [
+        {
+          "request": 1,
+          "read": 19,
+          "connect": 34,
+          "selected": 35,
+          "final": 38,
+          "answer": "**The Pearls and Their Powers (Ch. 5)**\n\nInga placed the **Blue Pearl** in his **right** shoe; it gave him **strength**. He placed the **Pink Pearl** in his **left** shoe; it **protected him from danger**.\n\n**How Each Shoe Was Lost (Ch. 8)**\n\nThe **left shoe** (Pink Pearl) was lost because Rinkitink, woken by a cat mewing outside the palace window, reached out in the dark and threw \"something\" at the cat. It was the shoe. The **right shoe** (Blue Pearl) was lost because an old woman sweeping the bedroom found the single shoe on the floor, judged it useless without its mate, and threw it on the dust-heap outside the back gate.\n\n**How Both Shoes Reached Nikobob (Ch. 9)**\n\nNikobob, a charcoal-burner, walked a road beside the palace wall. He found the first shoe on the ground beyond the wall and put it in his pocket. Turning a corner, he found the mate on the dust-heap and pocketed it too, intending them as a present for his daughter Zella. He did not know their value or magic.\n\n**Why Nikobob Was Protected (Ch. 9)**\n\nWhen Choggenmugger overtook him and snapped its four rows of sharp teeth together, the teeth did not touch Nikobob because he was still **holding his coat close to his body**, and the shoes with the magic pearls were **in the coat pocket**. The Pink Pearl's protective power shielded him through the pocketed shoes. (The Blue Pearl's strength power had also aided him earlier: his ax cut off the beast's tongue and severed its jaw with ease.) After the failed snap, he put on his coat, seized his ax again, and chopped Choggenmugger into many small pieces.\n\n**Corrections to the draft:** The draft swapped the pearls' powers (Blue = strength, not protection; Pink = protection, not strength). Nikobob did not put on the shoes; he carried them in his pocket.",
+          "checklist": 36,
+          "name": "relate-readingguide",
+          "label": "Integrated · 16K",
+          "grade": "Correct corrections and chapters. Much too long.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 77559,
+          "matched": 12,
+          "max_input": 12945,
+          "final_input": 12945,
+          "tokens": 68062
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "illustration",
+      "group": "Earlier long inputs",
+      "title": "Jack’s river scene",
+      "question": "Prepare a continuity note about the head, the ride and the river escape.",
+      "note": "The answer distinguishes the original mounting from how the head was held on the ride and later retrieved.",
+      "key": "Ch. 1, Tip pressed the pumpkin down onto a wooden neck sharpened at the upper end. Ch. 9, Jack held his head on its stick with both hands. Ch. 10, Tip drew the floating pumpkin to shore with a long pole and replaced it on the neck (after wiping its face with a handkerchief). Require the three chapter references, the sharpened stick, both hands, the pole and replacement on that neck. The crosspiece supporting the neck and handkerchief are optional details. The line lashed the riders, not the pumpkin, to the horse.",
+      "attempts": [
+        {
+          "request": 1,
+          "read": 21,
+          "connect": 35,
+          "selected": 36,
+          "final": 39,
+          "answer": "**Continuity Note — River Escape**\n\n**Mounting the head (Chapter 1):** Tip fastened a cross-piece to the top of the wooden body with a hole through its center. The neck stick was sharpened at the upper end. Tip pressed the pumpkin head down onto the sharpened neck; it fitted well and could turn side to side. No glue, cord, or other fastener is described.\n\n**Holding the head during the mad ride (Chapter 9):** Jack \"devoted every effort to holding, with both hands, his pumpkin head upon its stick.\" Both hands only — no other securing device.\n\n**Retrieval and reattachment after the plunge (Chapter 10):** After washing ashore, Tip found the head gone and only the bare sharpened stick visible. He seized a long pole lying near at hand, reached the floating pumpkin with it as it drifted closer, drew it to shore, carried it up the bank, wiped the water from its face with his handkerchief, and replaced the head upon the man's neck — pressing it back onto the sharpened stick, the same method as the original mounting.",
+          "checklist": 37,
+          "name": "relate-illustration",
+          "label": "Integrated · 16K",
+          "grade": "All three chapter references and key actions correct.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 91180,
+          "matched": 11,
+          "max_input": 12983,
+          "final_input": 12983,
+          "tokens": 72700
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "dispatch",
+      "group": "Earlier long inputs",
+      "title": "Traveling print collection",
+      "question": "Please make me a dispatch slip for the print “Rain at Wren Cove” using the attached Thursday loan records. I need its accession and crate numbers, venue, full delivery window, current entrance and receiver. Add a brief note naming the old entrance and receiver so the driver can cross them off.",
+      "note": "The slip includes the original and amended instructions. Open the selected rows to see the chain from print to crate.",
+      "key": "The Works on loan row for Rain at Wren Cove gives P-4731. Crating log maps it to BX-922 at Union Hall. Receiving book for BX-922 gives 16:00–16:30, side lobby, Micah Moss. Dispatch amendments for that crate switches to south ramp and Mae Hayes, keeping time and venue. Require both identifiers, venue, interval (equivalent time formats fine), and old and new door / receiver unambiguously distinguished.",
+      "attempts": [
+        {
+          "request": 9,
+          "read": null,
+          "connect": null,
+          "selected": 11,
+          "final": 14,
+          "answer": "**Dispatch Slip — \"Rain at Wren Cove\"**\n\n| | |\n|---|---|\n| **Accession** | P-4731 |\n| **Crate** | BX-922 |\n| **Venue** | Union Hall |\n| **Delivery window** | 16:00–16:30 |\n| **Entrance** | South ramp |\n| **Receiver** | Mae Hayes |\n\n**Note for driver:** ~~Side lobby~~ / ~~Micah Moss~~ — cross off; replaced by amendment.",
+          "checklist": 12,
+          "name": "relate-dispatch",
+          "label": "Integrated · 16K",
+          "grade": "Correct destination, updated entrance and receiver.",
+          "calls": 2,
+          "linked": true,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 1208,
+          "final_input": 1208,
+          "tokens": 2530
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "roster",
+      "group": "Earlier long inputs",
+      "title": "Documentation review rota",
+      "question": "Can the remaining volunteers cover this round? List each active filename with its required reader count, then give the total assignments, the capacity and the exact shortfall or surplus.",
+      "note": "The last decision removed a volunteer and kept the workload. The one-assignment gap is correct.",
+      "key": "In the order of the user messages, #1 sets four volunteers with two assignments each and one reader per ordinary page. #2 adds cli.md with two readers. #3 adds python.md with two and removes tutorials.md. #4 adds workers.md. #5 reduces workers.md to one and adds gallery.md for one. #6 removes a volunteer but no page. Require install.md 1, cli.md 2, python.md 2, workers.md 1, gallery.md 1 (docs/ prefixes optional), total 7, capacity 3 × 2 = 6, cannot cover, short by 1. No active tutorials page. No need to name volunteers or schedule them.",
+      "attempts": [
+        {
+          "request": 37,
+          "read": 39,
+          "connect": 53,
+          "selected": 54,
+          "final": 57,
+          "answer": "| File | Readers |\n|---|---|\n| install.md | 1 |\n| cli.md | 2 |\n| python.md | 2 |\n| workers.md | 1 |\n| gallery.md | 1 |\n\n**Total assignments:** 7\n**Capacity:** 3 volunteers × 2 pages = 6\n**Shortfall:** 1",
+          "checklist": 55,
+          "name": "relate-roster",
+          "label": "Integrated · 16K",
+          "grade": "Correct five filenames, seven assignments, capacity six.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 87726,
+          "matched": 11,
+          "max_input": 13495,
+          "final_input": 11705,
+          "tokens": 46860
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "playoffs",
+      "group": "Earlier long inputs",
+      "title": "Saturday playoff reminder",
+      "question": "Write one line for the “Juniper Owls” group chat about Saturday’s first playoff game. Include our division, the opposing team’s name, the final local start time, the gym name and the public entrance. Use the latest schedule changes.",
+      "note": "Starting with a club name, Myrmia followed shared codes to the time change and the court directory.",
+      "key": "Require one line with division 15, Aspen Pumas, 17:30 local (equivalent 12-hour time fine), Highland School Gym, north doors. Playoff field maps Juniper Owls to TM-37879 and the opponent to TM-29389. Initial schedule joins them on FX-98109. Revision 2 for that game supersedes revision 1 and selects CT-24149 at 17:30. The court directory supplies gym and entrance. No need to return IDs.",
+      "attempts": [
+        {
+          "request": 9,
+          "read": null,
+          "connect": null,
+          "selected": 11,
+          "final": 14,
+          "answer": "Division 15 playoff vs Aspen Pumas — Saturday 17:30 at Highland School Gym, enter through the north doors.",
+          "checklist": 12,
+          "name": "relate-playoffs",
+          "label": "Integrated · 16K",
+          "grade": "All required details in one line.",
+          "calls": 2,
+          "linked": true,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 2306,
+          "final_input": 2306,
+          "tokens": 4634
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    },
+    {
+      "id": "recount",
+      "group": "Earlier long inputs",
+      "title": "Warehouse pick reconciliation",
+      "question": "Please reconcile sales order SO-52460 after the pack recount. What product is it, how many individual units were ordered, how many are already picked, and how many remain to pick? Give me the conversion and the arithmetic in a few lines.",
+      "note": "The later recount superseded the earlier scan. The output used the corrected pack count.",
+      "key": "Require turquoise notebooks, 11 packs × 18 units = 198 ordered, 6 × 18 = 108 picked, 198 − 108 = 90 remaining, or equivalent math. Stationery orders links SO-52460 to SKU-39152 and WV-53739. Product master gives the conversion. Pick scans links WV-53739 to PK-68031. Pack recounts for PK-68031 replaces 7 packs scanned with 6 packs confirmed.",
+      "attempts": [
+        {
+          "request": 9,
+          "read": null,
+          "connect": null,
+          "selected": 11,
+          "final": 14,
+          "answer": "**Product:** turquoise notebooks (SKU-39152)\n\n**Conversion:** 18 units per pack\n\n**Arithmetic:**\n- Ordered: 11 packs × 18 = 198 units\n- Picked (recount supersedes scan): 6 packs × 18 = 108 units\n- Remaining: 198 − 108 = 90 units (5 packs)",
+          "checklist": 12,
+          "name": "relate-recount",
+          "label": "Integrated · 16K",
+          "grade": "Correct product and units. 198 ordered, 108 picked, 90 left.",
+          "calls": 2,
+          "linked": true,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 1089,
+          "final_input": 1089,
+          "tokens": 2266
+        }
+      ],
+      "diagnostics": [],
+      "path": [],
+      "evidence": []
+    }
+  ],
+  "summary": "Start with the warning and the gifts. Qwen found all four connections in that run. The next set shows a failure. A passage explicitly said Dorothy carried Toto, but Qwen said she carried no one. Every attempt is available below.",
+  "method": "All calls used local Qwen4 35B. Each integrated run started from the original material and a fixed request. The follow-up reopened the method’s own history. No one inspected the output or supplied guidance during a run. Keys stayed outside the runner. Reviews are retrospective. The three smaller-window development versions used different reading and answer instructions. Saved-input diagnostics reused the same selection for both answers. They are separate from the end-to-end runs. Earlier long inputs were rerun with the integrated method only. The two nonfiction cases were new for that method. Whole passage means the reference words appeared together in the selected original text, ignoring whitespace. A partial passage can still be useful. The attachment names and exact questions are in User request and Walkthrough."
+}

@@ -1,0 +1,213 @@
+{
+  "method": "I used Python to read the complete text of books 01 and 03 directly from examples/oz/oz.zip, searched both programmatically for phrases and names from the clues, and read the relevant passages in context. I extracted each quotation verbatim from its numbered chapter. I did not read either book cover to cover.",
+  "items": [
+    {
+      "id": "safe-landing",
+      "answer": "The private. Landing on the Scarecrow’s head could drive pins into his feet.",
+      "evidence": [
+        {
+          "book": 1,
+          "chapter": 20,
+          "text": "They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet."
+        },
+        {
+          "book": 3,
+          "chapter": 10,
+          "text": "Billina having fluttered under the hammer, it now remained only to rescue the private who was riding upon the iron giant's arm, high in the air."
+        },
+        {
+          "book": 3,
+          "chapter": 10,
+          "text": "This the private managed to do, waiting until a time when he was nearest the ground and then letting himself drop upon the Scarecrow."
+        }
+      ],
+      "independent": {
+        "id": "safe-landing",
+        "answer": "Omby Amby, the private on the iron giant’s arm, should land on the Scarecrow’s straw-stuffed body and keep his feet clear of the head. The pins sticking out of it could pierce his feet.",
+        "evidence": [
+          {
+            "book": 1,
+            "chapter": 20,
+            "text": "They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet."
+          },
+          {
+            "book": 3,
+            "chapter": 10,
+            "text": "Billina having fluttered under the hammer, it now remained only to rescue the private who was riding upon the iron giant's arm, high in the air.\n\nThe Scarecrow lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw. This the private managed to do, waiting until a time when he was nearest the ground and then letting himself drop upon the Scarecrow."
+          },
+          {
+            "book": 3,
+            "chapter": 20,
+            "text": "\"Omby Amby,\" answered the private."
+          }
+        ]
+      },
+      "full_astra": "1. **Private Omby Amby should avoid landing on the Scarecrow’s head.** In *The Wonderful Wizard of Oz* (chapters 16 and 20), the Wizard fills the Scarecrow’s head with bran, pins and needles. When the ladder proves too heavy, the travelers jump onto his straw body but take care “not to light on his head and get the pins in their feet.” In *Ozma of Oz* (chapter 10), the private drops from the iron giant’s moving arm when nearest the ground, onto the Scarecrow’s body, “soft because it was stuffed with straw.” Chapter 20 identifies him as “Omby Amby.”"
+    },
+    {
+      "id": "first-discrepancy",
+      "answer": "At the second replacement, Dorothy says a finger where the Woodman says his right leg.",
+      "evidence": [
+        {
+          "book": 1,
+          "chapter": 5,
+          "text": "the axe slipped all at once and cut off my left leg."
+        },
+        {
+          "book": 1,
+          "chapter": 5,
+          "text": "When I began chopping again, my axe slipped and cut off my right leg. Again I went to the tinsmith, and again he made me a leg out of tin."
+        },
+        {
+          "book": 3,
+          "chapter": 4,
+          "text": "It is only made out of copper, like the old kettle in the barn-yard at home,"
+        },
+        {
+          "book": 3,
+          "chapter": 4,
+          "text": "I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time--first a leg and then a finger and then an ear"
+        }
+      ],
+      "independent": {
+        "id": "first-discrepancy",
+        "answer": "The second replacement. Dorothy says a finger followed the first leg. Nick Chopper says he replaced his left leg first and his right leg second.",
+        "evidence": [
+          {
+            "book": 1,
+            "chapter": 5,
+            "text": "the axe slipped all at once and cut off my left leg.\n\n“This at first seemed a great misfortune, for I knew a one-legged man could not do very well as a wood-chopper. So I went to a tinsmith and had him make me a new leg out of tin. The leg worked very well, once I was used to it. But my action angered the Wicked Witch of the East, for she had promised the old woman I should not marry the pretty Munchkin girl. When I began chopping again, my axe slipped and cut off my right leg. Again I went to the tinsmith, and again he made me a leg out of tin."
+          },
+          {
+            "book": 3,
+            "chapter": 4,
+            "text": "I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time--first a leg and then a finger and then an ear"
+          }
+        ]
+      },
+      "full_astra": "2. **The second replacement diverges. Dorothy substitutes a finger for his right leg.** In *The Wonderful Wizard of Oz* (chapter 5), the Tin Woodman says his enchanted axe first “cut off my left leg,” then “cut off my right leg.” In *Ozma of Oz* (chapter 4), after Billina compares Tiktok’s copper to “the old kettle in the barn-yard at home,” Dorothy describes Nick Chopper’s replacements as “first a leg and then a finger and then an ear.”"
+    },
+    {
+      "id": "divided-match",
+      "answer": "Tiktok gets two emerald bracelets, matching Dorothy’s bracelet. The Tin Woodman gets a diamond-studded axe, matching its diamonds.",
+      "evidence": [
+        {
+          "book": 1,
+          "chapter": 13,
+          "text": "the Winkies gave Toto and the Lion each a golden collar; and to Dorothy they presented a beautiful bracelet studded with diamonds;"
+        },
+        {
+          "book": 3,
+          "chapter": 20,
+          "text": "the Tin Woodman was given a new axe studded with diamonds;"
+        },
+        {
+          "book": 3,
+          "chapter": 20,
+          "text": "Tiktok received two bracelets set with eight rows of very clear and sparkling emeralds."
+        }
+      ],
+      "independent": {
+        "id": "divided-match",
+        "answer": "The Winkies gave Dorothy a diamond bracelet. Tiktok matches the jewelry with two bracelets set with eight rows of emeralds. The Tin Woodman matches the stones with a new diamond-studded axe.",
+        "evidence": [
+          {
+            "book": 1,
+            "chapter": 13,
+            "text": "the Winkies gave Toto and the Lion each a golden collar; and to Dorothy they presented a beautiful bracelet studded with diamonds"
+          },
+          {
+            "book": 3,
+            "chapter": 20,
+            "text": "the Tin Woodman was given a new axe studded with diamonds; and the Scarecrow received a silver jar of complexion powder. Dorothy was presented with a pretty coronet and made a Princess of Oz, and Tiktok received two bracelets set with eight rows of very clear and sparkling emeralds."
+          }
+        ]
+      },
+      "full_astra": "3. **Tiktok matches the jewelry, and the Tin Woodman matches the gemstone.** The Winkies give Dorothy “a beautiful bracelet studded with diamonds” in *The Wonderful Wizard of Oz* (chapter 13). At the reception in *Ozma of Oz* (chapter 20), Tiktok receives “two bracelets set with eight rows of very clear and sparkling emeralds,” while the Tin Woodman receives “a new axe studded with diamonds.”"
+    },
+    {
+      "id": "borrowed-signal",
+      "answer": "Two blasts from the tail of a green tin pig.",
+      "evidence": [
+        {
+          "book": 1,
+          "chapter": 12,
+          "text": "This made her angrier than before, and she blew her silver whistle twice.\n\nStraightway a great flock of wild crows came flying toward her, enough to darken the sky."
+        },
+        {
+          "book": 3,
+          "chapter": 19,
+          "text": "Little Evring, riding in front of Dorothy, was so overjoyed that he took a curious tin whistle from his pocket and blew a shrill blast that made the Sawhorse leap and prance in sudden alarm."
+        },
+        {
+          "book": 3,
+          "chapter": 19,
+          "text": "It was in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig."
+        }
+      ],
+      "independent": {
+        "id": "borrowed-signal",
+        "answer": "Two blasts, matching the Witch’s call for the wild crows, from the whistle in the tail of a little fat tin pig painted green.",
+        "evidence": [
+          {
+            "book": 1,
+            "chapter": 12,
+            "text": "This made her angrier than before, and she blew her silver whistle twice.\n\nStraightway a great flock of wild crows came flying toward her, enough to darken the sky."
+          },
+          {
+            "book": 3,
+            "chapter": 19,
+            "text": "\"That's my whistle,\" said Prince Evring, holding it out upon his hand.\n\nIt was in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig."
+          }
+        ]
+      },
+      "full_astra": "4. **Two blasts from the tail of a little fat green tin pig.** In *The Wonderful Wizard of Oz* (chapter 12), the Witch “blew her silver whistle twice,” summoning wild crows “enough to darken the sky.” In *Ozma of Oz* (chapter 19), Evring’s souvenir is “a little fat pig, made of tin and painted green.” The whistle is “in the tail of the pig.” Its single actual blast startled the Sawhorse."
+    }
+  ],
+  "review": {
+    "recording": "b95e9c854e3cf98a7b53164768eda8204c9e4e66c4ced3f1fcd1d939a8af6cb2",
+    "items": [
+      {
+        "survey": false,
+        "direct": true,
+        "note": "The reading call named the private but guessed that he should avoid the ground. The combined notes still named him. In the final answer Qwen made the Scarecrow jump onto a straw-stuffed iron giant.",
+        "steps": [
+          31,
+          38,
+          41
+        ]
+      },
+      {
+        "survey": true,
+        "direct": false,
+        "note": "Both accounts reached the final call. Qwen compared the second item correctly. With both books in one message, it listed the right leg second but then compared the finger to an arm.",
+        "steps": [
+          6,
+          24,
+          41
+        ]
+      },
+      {
+        "survey": true,
+        "direct": true,
+        "note": "Both answers matched the bracelet to Tiktok and the diamonds to the Tin Woodman. The reader of the reception scene initially guessed the wrong stone.",
+        "steps": [
+          14,
+          39,
+          41
+        ]
+      },
+      {
+        "survey": true,
+        "direct": true,
+        "note": "Both answers got the count, animal and location right. A reading call guessed flying monkeys. The final answer correctly used the crows from the first book.",
+        "steps": [
+          12,
+          39,
+          41
+        ]
+      }
+    ]
+  },
+  "full_method": "A fresh GPT-6.3 Astra agent received the same message as direct Qwen. Its first attempt to load the file showed only the beginning and end. It then read all 417,740 characters in 14 consecutive chunks, up to 32,000 characters each, without searching. It reported that the entire message remained in context. This is an agent reading a file, so its setup differs from Qwen’s one chat call."
+}

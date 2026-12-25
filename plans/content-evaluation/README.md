@@ -1,0 +1,5 @@
+# Content experiments
+
+[Read the results and open the recordings](../../docs/content-stream.md#can-different-excerpts-or-instructions-fix-the-answer). The extra writing methods remain experimental. The [grade table](writer-grades.csv) preserves the two readers' decisions per case. P means complete, T means presentation only and F means failed. The four short columns use the earlier method, shorter instructions, more matches and both changes. The whole column uses the whole source. The last two columns preserve all six grades of each control across the three rounds, most recent first. Only the first five columns describe the latest independent reading. The [selection code](selection.py) shows how excerpts and assignment wording changed.
+
+The [LongBench v2 protocol](longbench.md) and [lookup implementation](lookup.py) describe the next test. No score is available. Local paths in the protocol refer to the experiment workspace described in the [handoff](../../HANDOFF.md). The tracked scripts preserve the source-selection methods separately from the local model runner and do not make model calls.

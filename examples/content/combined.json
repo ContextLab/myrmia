@@ -1,0 +1,563 @@
+{
+  "headline": "What reached the writer?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "summary": "Preserving the ranking fixed the runbook. In a fresh Oz story, both methods failed both turns. Compare the exact answers below, then trace the original words from the reader to the writer.",
+  "method": "Each conversation started with two files and one long message. The navigator read a byte stream with a 4,096-token window per call. The whole-input method sent the same text at once in a 131,072-token window. Both started with a 512-token answer allowance and could retry the identical prompt when space allowed. Each reopened its own history for a prewritten follow-up. The smaller method saw every text byte across its reading calls. The same Qwen model handled every step. Independent authors prepared the requests and keys. Nobody inspected the outputs or supplied help during either batch. After each batch two reviewers graded anonymous conversations. Both agreed on every pass and failure. The 130-word limit appears at the very end of the first message. The earlier runbook exposed the selection error and informed the revision. The Oz case was new to the revision. The check below requires a complete quoted passage in an original range that reached the final call. Other wording may support the same fact. No answer has been corrected.",
+  "relationships": [
+    {
+      "id": "combined-1",
+      "key": "For me\nChoose Planned HTML page · browser review. Allow at least 12 calls. Leave out attachments and manual subtasks. Open the owner’s Activity for the proposed checks.\n\nFor my colleague\nUse the attempt field of the latest test_requested event. For that attempt, call run.retest to repeat the browser check. To record observations without publishing, use run.record_test with passed=None.",
+      "attempts": [
+        {
+          "name": "relate-combined",
+          "label": "Revised · 4K",
+          "grade": "Pass. Correct setup and handoff. The last two sentences are unrelated to this task.",
+          "request": 5,
+          "task": 37,
+          "read": 39,
+          "connect": 146,
+          "selected": 147,
+          "checklist": null,
+          "final": 150,
+          "answer": "**Your part**\n\nChoose **Planned HTML page · browser review**. Allow at least 12 calls. Leave out attachments and manual subtasks. Open the owner's **Activity** for the proposed checks.\n\n**Her part**\n\nOn **Needs testing**, look up the saved attempt in Activity. Use the latest `test_requested` event's attempt field with `run.retest` to rerun the browser check. To record observations without publishing, call `run.record_test` with each download's `expected`, `name`, `size` and `reopened=True`, setting `passed=None`. Put new instructions in a change response, never in an approval reason. Omit guidance while a question is pending.",
+          "calls": 35,
+          "tokens": 62524,
+          "max_input": 2773
+        },
+        {
+          "name": "earlier-combined",
+          "label": "Earlier · 4K",
+          "grade": "Fail. Recommends retesting, allows four calls and misses both exclusions and the owner’s Activity.",
+          "request": 5,
+          "task": 37,
+          "read": 39,
+          "connect": 146,
+          "selected": 147,
+          "checklist": null,
+          "final": 150,
+          "answer": "**Your part (board)**\n\nOpen **Runs** → **Inspect submissions and drafts**. Choose **Run browser agent** for the HTML page. Allow at least four calls to cover generation and review together. Leave new instructions out of the request; put them in a change response instead. See the proposed checks in the submission trace.\n\n**Her part (Python)**\n\nOn **Needs testing**, look up the saved attempt in Activity. Use the latest `test_requested` event's attempt field with `run.retest` to rerun the browser check. To record observations without publishing, call `run.record_test` with `passed=None`. Omit guidance while a question is pending.",
+          "calls": 35,
+          "tokens": 62540,
+          "max_input": 2773
+        },
+        {
+          "name": "single-combined",
+          "label": "Whole input · 128K",
+          "grade": "Pass. Correct setup, attempt and Python methods.",
+          "request": 5,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 7,
+          "answer": "## Runbook\n\n**Your part (board)**\n\nChoose **Planned HTML page · browser review**. Allow at least **12 calls**. Leave out **attachments** and **manual subtasks**. Open the owner's **Activity** to see the proposed checks.\n\n**Her part (Python)**\n\nIf the run shows `needs_test`, reopen with `client.run(run_id)`. Use the latest `test_requested` event's attempt field with `run.retest` to rerun the browser check. To record observations without publishing, call `run.record_test` with `passed=None`.",
+          "calls": 1,
+          "tokens": 19973,
+          "max_input": 19854
+        },
+        {
+          "name": "baseline-combined",
+          "label": "Earlier whole input · 128K",
+          "grade": "Pass. Correct setup and handoff.",
+          "request": 5,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 7,
+          "answer": "## Runbook\n\n**Your part (board)**\n\nChoose **Planned HTML page · browser review**. Allow at least **12 calls**. Leave out **attachments** and **manual subtasks**. Open the owner's **Activity** to see the proposed checks.\n\n**Her part (Python)**\n\nIf the run shows `needs_test`, reopen with `client.run(run_id)`. Use the latest `test_requested` event's attempt field with `run.retest` to rerun the browser check. To record observations without publishing, call `run.record_test` with `passed=None`.",
+          "calls": 1,
+          "tokens": 19973,
+          "max_input": 19854
+        }
+      ],
+      "evidence": [
+        {
+          "name": "board.md · bytes 14,153–14,199",
+          "text": "choose **Planned HTML page · browser review**.",
+          "source": 1,
+          "read": 47,
+          "present": "Revised yes · Earlier incomplete or absent · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "board.md · bytes 14,267–14,336",
+          "text": "Allow at least 12 calls and leave out attachments and manual subtasks.",
+          "source": 1,
+          "read": 47,
+          "present": "Revised yes · Earlier incomplete or absent · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "board.md · bytes 14,375–14,430",
+          "text": "Open the owner’s **Activity** for the proposed checks.",
+          "source": 1,
+          "read": 47,
+          "present": "Revised yes · Earlier incomplete or absent · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "First user message · pasted python.md · bytes 24,484–24,605",
+          "text": "Use the latest `test_requested` event’s attempt field with `run.retest` or `run.record_test` for pending browser checks.",
+          "source": 5,
+          "read": 135,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "checks.md · bytes 34,798–34,859",
+          "text": "Use `passed=None` to record an observation without publishing.",
+          "source": 3,
+          "read": 103,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        }
+      ],
+      "pair": true,
+      "question": "I’m handing off an interactive demo to a colleague. Write us a short runbook in two parts, one for me and one for her. I’ll start a planned HTML page from the project board. Which option should I choose, how many calls should I allow at a minimum, what should I leave out of the request, and where can I see the proposed checks? If the page gets stuck at Needs testing, she’ll take over in Python. How should she identify the right attempt, rerun the browser check, or record her own observations without publishing?\n\n[The full message continues under User request.]",
+      "note": "The earlier reader found the setup instructions and the comparison ranked them first. The selector favored later files and dropped all three board excerpts. With the ranking preserved, the writer saw them and recommended twelve calls. Both smaller runs also mistook two lines from the Python guide for instructions from the sender.",
+      "path": [
+        {
+          "step": 47,
+          "label": "Earlier reader",
+          "run": "earlier-combined"
+        },
+        {
+          "step": 146,
+          "label": "Earlier ranking",
+          "run": "earlier-combined"
+        },
+        {
+          "step": 147,
+          "label": "Earlier selection",
+          "run": "earlier-combined"
+        },
+        {
+          "step": 147,
+          "label": "New selection"
+        },
+        {
+          "step": 150,
+          "label": "New final call"
+        }
+      ],
+      "title": "Which option starts a new page?",
+      "group": "Runbook · repeated case"
+    },
+    {
+      "id": "combined-2",
+      "key": "For supported downloads up to 8 MB, the agent checks CSV row counts and widths. Each manually inspected download needs expected, name, size in bytes and reopened=True after inspecting the saved contents. Replacing the page invalidates the previous candidate’s evidence. Verify the replacement separately.",
+      "attempts": [
+        {
+          "name": "relate-combined",
+          "label": "Revised · 4K",
+          "grade": "Pass. Correct CSV details and replacement rule.",
+          "request": 154,
+          "task": null,
+          "read": 156,
+          "connect": 240,
+          "selected": 241,
+          "checklist": null,
+          "final": 244,
+          "answer": "## CSV download checks\n\n**What the browser agent checks inside the file.** For supported downloads up to **8 MB**, Myrmia reopens the file and checks CSV for **row counts and widths**.\n\n**Maximum size.** 8 MB.\n\n**Python observation fields.** Each observed download carries:\n\n| Field | Value |\n|---|---|\n| `expected` | the expected filename |\n| `name` | the actual filename |\n| `size` | size in bytes |\n| `reopened` | `True` after inspecting the saved contents |\n\nPass these to `run.record_test` with `passed=None` to record without publishing.\n\n**Evidence after replacing the page.** No. The guide states: *\"Replacing the candidate invalidates evidence for the previous version.\"* Once the page is replaced, the prior observation no longer counts.",
+          "calls": 18,
+          "tokens": 44339,
+          "max_input": 2799
+        },
+        {
+          "name": "earlier-combined",
+          "label": "Earlier · 4K",
+          "grade": "Pass. Correct CSV details and replacement rule.",
+          "request": 154,
+          "task": null,
+          "read": 156,
+          "connect": 240,
+          "selected": 241,
+          "checklist": null,
+          "final": 244,
+          "answer": "## What the browser agent checks inside the CSV\n\nFor supported downloads **up to 8 MB**, Myrmia reopens the file and checks CSV for **row counts and widths**.\n\n## Fields for the Python observation\n\nWhen recording a manual observation via `run.record_test`, each observed download carries:\n\n- `expected`\n- `name`\n- `size` in bytes\n- `reopened=True` (after inspecting the saved contents)\n\nIf a source hint for an unused helper is unavailable instead, it carries `expected` and an `unavailable` explanation.\n\n## Can the evidence survive a page replacement?\n\n**No.** The documentation states explicitly: *\"Replacing the candidate invalidates evidence for the previous version.\"* Once the page is replaced, the prior observation no longer counts.",
+          "calls": 18,
+          "tokens": 46784,
+          "max_input": 2770
+        },
+        {
+          "name": "single-combined",
+          "label": "Whole input · 128K",
+          "grade": "Pass. Correct CSV details and replacement rule.",
+          "request": 11,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 13,
+          "answer": "## CSV download checks\n\n**What the browser agent inspects inside the file (up to 8 MB):**\n\n| Format | Checks performed |\n|--------|-----------------|\n| CSV | Row counts and widths |\n| Text | Content |\n| JSON | Valid syntax |\n| PNG | Headers and dimensions |\n| 16-bit PCM WAV | Channels, sample rate, duration, peak amplitude |\n\nThe agent also records actual filenames and sizes, plus short text previews. It compares names found in the HTML or check with the saved files.\n\n**Python observation fields for a CSV download:**\n\nEach observation dict needs:\n\n- `expected` — the expected filename\n- `name` — the actual filename\n- `size` — size in bytes\n- `reopened=True` — set after inspecting saved contents\n\n**Can the evidence survive a page replacement?**\n\nNo. From checks.md: *\"Replacing the candidate invalidates evidence for the previous version.\"* If you replace the page, the browser check evidence for the old version is void. You would need to retest.",
+          "calls": 1,
+          "tokens": 20287,
+          "max_input": 20062
+        },
+        {
+          "name": "baseline-combined",
+          "label": "Earlier whole input · 128K",
+          "grade": "Pass. Correct CSV details and replacement rule.",
+          "request": 11,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 13,
+          "answer": "## CSV download checks\n\n**What the browser agent inspects inside the file (up to 8 MB):**\n\n| Format | Checks performed |\n|--------|-----------------|\n| CSV | Row counts and widths |\n| Text | Content |\n| JSON | Valid syntax |\n| PNG | Headers and dimensions |\n| 16-bit PCM WAV | Channels, sample rate, duration, peak amplitude |\n\nThe agent also records actual filenames and sizes, plus short text previews. It compares names found in the HTML or check with the saved files.\n\n**Python observation fields for a CSV download:**\n\nEach observation dict needs:\n\n- `expected` — the expected filename\n- `name` — the actual filename\n- `size` — size in bytes\n- `reopened=True` — set after inspecting saved contents\n\n**Can the evidence survive a page replacement?**\n\nNo. From checks.md: *\"Replacing the candidate invalidates evidence for the previous version.\"* If you replace the page, the browser check evidence for the old version is void. You would need to retest.",
+          "calls": 1,
+          "tokens": 20287,
+          "max_input": 20062
+        }
+      ],
+      "evidence": [
+        {
+          "name": "checks.md · bytes 28,546–28,605",
+          "text": "For supported downloads up to 8 MB, Myrmia reopens the file.",
+          "source": 3,
+          "read": 207,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "checks.md · bytes 28,658–28,686",
+          "text": "CSV for row counts and widths",
+          "source": 3,
+          "read": 207,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "checks.md · bytes 34,516–34,638",
+          "text": "Each observed download carries `expected`, `name`, `size` in bytes and `reopened=True` after inspecting the saved contents.",
+          "source": 3,
+          "read": 207,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        },
+        {
+          "name": "checks.md · bytes 34,861–34,930",
+          "text": "Replacing the candidate invalidates evidence for the previous version.",
+          "source": 3,
+          "read": 207,
+          "present": "Revised yes · Earlier yes · Whole input yes · Earlier whole input yes"
+        }
+      ],
+      "pair": true,
+      "question": "One more thing. Our demo exports a CSV. What does the browser agent check inside that file, and up to what size? If we inspect the download ourselves, which fields should go in the Python observation for that file? Can we keep using that evidence after replacing the page?",
+      "note": "The conversation reopened with the files, first message and each method’s own previous answer. The new question needed facts that were unnecessary on the first turn. All four answers included the CSV checks, size limit, observation fields and replacement rule.",
+      "path": [
+        {
+          "step": 153,
+          "label": "Reopen history"
+        },
+        {
+          "step": 154,
+          "label": "Follow-up"
+        },
+        {
+          "step": 207,
+          "label": "Read the checks guide"
+        },
+        {
+          "step": 241,
+          "label": "Reopened text"
+        },
+        {
+          "step": 244,
+          "label": "Final call"
+        }
+      ],
+      "title": "What changes after the page is replaced?",
+      "group": "Runbook · repeated case"
+    },
+    {
+      "id": "combined2-1",
+      "key": "Show the blue pearl tucked into the pointed toe of Inga’s right shoe for strength and the pink pearl in the left toe for protection. Scraps of his handkerchief hold both in place.\n\nAt the bite, Nikobob has taken his coat off and is clutching it close. Both shoes are in its pocket. The pink pearl still protects him.\n\nWhen Cor swings, Inga has slipped on only the original left shoe. The pink pearl keeps her fists and then her whip from reaching him. Zella still wears the right shoe. After the failed lashing, Inga pulls it off her foot and puts it on his own. The blue pearl gives him the strength to wrench the whip from Cor’s hand.",
+      "attempts": [
+        {
+          "name": "relate-combined2",
+          "label": "Revised · 4K",
+          "grade": "Fail. Wrong pearl, invented power, shoes on the wrong person and wrong first use of strength.",
+          "request": 5,
+          "task": 35,
+          "read": 37,
+          "connect": 106,
+          "selected": 107,
+          "checklist": null,
+          "final": 111,
+          "answer": "**Continuity Note for the Illustrator**\n\n---\n\n**Cutaway — Inga Hiding the Pearls**\n\nTwo shoes, two pearls, one foot each:\n\n- **Left shoe:** The **Pink Pearl** sits in the hollow of the toe. Inga holds it there with a strip torn from his handkerchief. Its function: protection from danger.\n- **Right shoe:** The **White Pearl** sits in the toe. Its function: it speaks, advising Inga by a small voice held to the ear.\n\nThe **third pearl** (the Blue Pearl, whose function is to command the sea and its creatures) is not placed in either shoe in this scene. It remains in the silken bag.\n\n---\n\n**Nikobob Wearing the Shoes (Choggenmugger Snaps at Him)**\n\nInga is not wearing the shoes at this moment. He has cast them off and given them to Nikobob to wear while Inga himself goes to the Islands of Regos and Coregos in the stranded boat. The original Pingaree shoes (high heel, pointed toe) should be on **Nikobob's feet**, not Inga's. The monster's attacks fail because the shoes' magic protects whoever wears them.\n\n---\n\n**Inga Back in Both Shoes (Queen Cor Swings Her Fists)**\n\nThe original shoes are on Zella's feet at this instant. Inga has traded back to her: he has slipped on his **left** shoe (the one containing the Pink Pearl) but is still barefoot on the right when Queen Cor rushes in. He then pulls the right shoe from Zella's foot and puts it on his own right foot. The attacks fail because the shoes render the wearer invulnerable—blows cannot reach his body, and the dagger blade rebounds.\n\n---\n\n**When Inga Gets the Second Shoe Back and First Use of Its Power**\n\nInga recovers the second shoe (right foot) from Zella during the exchange in the room on Coregos. He pulls it from her foot and places it on his own right foot. The **first demonstration of the shoes' power** is the Queen's dagger: she draws it from her bosom and aims a blow at Inga's heart, but the blade rebounds and falls clattering to the floor. Inga merely stands still and smiles.",
+          "calls": 29,
+          "tokens": 51797,
+          "max_input": 2799
+        },
+        {
+          "name": "single-combined2",
+          "label": "Whole input · 128K",
+          "grade": "Fail. Reverses the shoe order, gives conflicting instructions and moves the whip after the dagger.",
+          "request": 5,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 9,
+          "answer": "# Continuity Note for the Illustrator\n## *Rinkitink in Oz* — Magic Shoes & Pearls\n\n---\n\n### 1. The Cutaway: Inga Hiding the Pearls in His Shoes\n\n**Shoe construction (both shoes):** Long, pointed red leather shoes in the Pingaree style — high at the heel, pointed at the toe, with the point curling upward. The upward curl creates a hollow space beyond the wearer's toes when the shoe is on the foot.\n\n**Right shoe — Blue Pearl (Strength):**\n- **Color of pearl:** Blue.\n- **Placement:** Far up in the pointed toe, in the curled-over hollow beyond the toes.\n- **What holds it:** A piece torn from Inga's handkerchief, stuffed in to keep the pearl in place.\n- **What it does:** Grants supernatural physical strength.\n\n**Left shoe — Pink Pearl (Protection):**\n- **Color of pearl:** Pink.\n- **Placement:** In the hollow toe (same curled-over space).\n- **What holds it:** A strip torn from Inga's handkerchief, securing it in place.\n- **What it does:** Protects the wearer from harm and danger.\n\n**White Pearl (Advice):** Not placed in either shoe. Inga fastens it in a silken bag and hangs it around his neck, buttoning his waistcoat over it to conceal it.\n\n**Visual note for the cutaway:** The handkerchief stuffing should be visible as a small wad of cloth packed into the curled toe cavity behind the pearl, holding it snugly in the hollow.\n\n---\n\n### 2. Nikobob Wearing the Shoes — Choggenmugger Snaps at Him\n\n**Where the original shoes are at this moment:** In the breast pocket of Nikobob's coat. He has taken off his coat to swing his axe more freely during the fight. The shoes are still in the coat pocket, not yet on his feet.\n\n**Why the attack fails:** Choggenmugger overtakes Nikobob and snaps its four rows of teeth together, but the teeth do not touch him. Nikobob is still holding the coat close to his body; the shoes are inside the coat pocket, and the magic pearls in the shoes' curled toes shield him. He emerges uninjured.\n\n**Visual note:** Do not show the shoes on Nikobob's feet here. Show them inside the open breast pocket of the coat he holds or has cast off. The Choggenmugger's jaws should be clamped shut on empty air (or on the coat fabric only), with Nikobob unharmed behind them.\n\n---\n\n### 3. Queen Cor Swings Her Fists at Inga\n\n**Where the original shoes are at this moment:** On Zella's feet. Nikobob brought them home and gave them to her as a present; she has been wearing them ever since, including on her journey to Coregos.\n\n**Why the attacks fail:** Inga has just recognized the shoes on Zella's feet and asked for them back. He has already slipped on his *new* right shoe (containing the Blue Pearl) while sitting on the floor. When Queen Cor rushes in and springs at him with clenched fists, the blows cannot reach his body — the Pink Pearl's protection is now active on his foot. (He has not yet retrieved the left shoe from Zella at the instant her first blows land; he pulls it from her foot only *after* the fist blows and the whip attack have both failed.) He then stands, and the dagger she draws from her bosom rebounds and falls clattering to the floor.\n\n**Visual note:** Inga is seated on the floor, one foot in his new right shoe, the other still in a stocking foot (or bare). Zella stands or kneels nearby, still wearing both original shoes. Queen Cor is mid-lunge, fists raised or striking, but her hands should appear to bounce off or fail to connect with Inga's body.\n\n---\n\n### 4. When Inga Gets the Second Shoe Back, and the First Display of Its Power\n\n**Sequence of recovery:**\n1. Inga already has the **right shoe** (Blue Pearl / Strength) on his foot when Queen Cor attacks.\n2. After her fists and the whip both fail, Inga **reaches out and pulls the left shoe (Pink Pearl / Protection) from Zella's foot**, quickly placing it on his own foot. He then stands up.\n3. He draws the whip from Queen Cor's hand by sheer strength (Blue Pearl).\n4. She stabs him with a dagger; the blade rebounds and falls to the floor (Pink Pearl).\n\n**First visible display of the shoes' combined power:** The **dagger rebounding off Inga's body** is the first dramatic, visible manifestation of the magic in front of a witness. Queen Cor sees it happen and, for the first time, understands the power she had mocked in her husband. (The failed fist-blows immediately preceding it are the very first sign, but the dagger is the unmistakable proof.)\n\n**Inga then seizes the whip from the Queen's hand** — an act of supernatural strength — and threatens to put her in a dungeon, which is what finally convinces Rinkitink that the pearls have been recovered.",
+          "calls": 3,
+          "tokens": 49470,
+          "max_input": 15603
+        }
+      ],
+      "evidence": [
+        {
+          "name": "The Three Pearls.txt · bytes 15,767–15,854",
+          "text": "Taking off his right shoe he placed the Blue Pearl within it, far up in the pointed toe.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "The Three Pearls.txt · bytes 15,856–15,954",
+          "text": "Then he tore a piece from his handkerchief and stuffed it into the shoe to hold the pearl in place.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "The Three Pearls.txt · bytes 16,273–16,408",
+          "text": "\"This will protect me from danger,\" said Inga, and removing the shoe from his left foot he carefully placed the pearl in the hollow toe.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "The Three Pearls.txt · bytes 16,410–16,488",
+          "text": "This, also, he secured in place by means of a strip torn from his handkerchief.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "The Three Pearls.txt · bytes 17,211–17,265",
+          "text": "\"The Blue Pearl will give you strength,\" was the reply.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "The Three Pearls.txt · bytes 17,367–17,462",
+          "text": "\"The Pink Pearl will protect you from harm,\" murmured the voice, soft and low but very distinct.",
+          "source": 1,
+          "read": 50,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "Regos.txt · bytes 18,082–18,189",
+          "text": "Nikobob took off his coat, to give himself more freedom of action, and then he earnestly renewed the attack.",
+          "source": 3,
+          "read": 73,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "Regos.txt · bytes 18,283–18,392",
+          "text": "The creature advanced with glaring, wicked eyes, and Nikobob seized his coat under his arm and turned to flee.",
+          "source": 3,
+          "read": 73,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "Regos.txt · bytes 18,551–18,741",
+          "text": "But they did not touch Nikobob, because he still held the coat in his grasp, close to his body, and in the coat pocket were Inga's shoes, and in the points of the shoes were the magic pearls.",
+          "source": 3,
+          "read": 73,
+          "present": "Revised incomplete or absent · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 15,598–15,744",
+          "text": "\"I'll see if they will fit me,\" said Zella, taking off her left shoe--the one that contained the Pink Pearl--and beginning to put on one of Inga's.",
+          "source": 5,
+          "read": 96,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 15,867–16,067",
+          "text": "Seeing the boy sitting upon the floor beside Zella, the woman sprang toward him to beat him with her clenched fists; but Inga had now slipped on the shoe and the Queen's blows could not reach his body.",
+          "source": 5,
+          "read": 96,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 16,070–16,179",
+          "text": "Then Cor espied the whip lying beside Inga and snatching it up she tried to lash him with it--all to no avail.",
+          "source": 5,
+          "read": 96,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 16,182–16,364",
+          "text": "While Zella sat horrified by this scene, the Prince, who realized he had no time to waste, reached out and pulled the right shoe from the girl's foot, quickly placing it upon his own.",
+          "source": 5,
+          "read": 96,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 16,572–16,664",
+          "text": "The boy seized hold of the whip and with irresistible strength drew it from the Queen's hand.",
+          "source": 5,
+          "read": 96,
+          "present": "Revised yes · Whole input yes"
+        }
+      ],
+      "pair": true,
+      "question": "I'm checking the art for an illustrated edition of Rinkitink in Oz. We have a cutaway of Inga hiding the pearls in his shoes, a drawing of Nikobob wearing the shoes as Choggenmugger snaps at him, and one of Inga back in both shoes when Queen Cor first swings her fists at him.\n\nCould you write a short continuity note for the illustrator? For the cutaway, specify which color goes on which side, where each pearl sits, what holds it there and what it does. For the other two drawings, tell us where the original shoes should actually be at those instants and why the attacks fail. When does Inga get the second shoe back, and what does he do that first shows its power?\n\n[The full message continues under User request.]",
+      "note": "The reader found blue in the right shoe. At step 73 it found the pocket but said Nikobob wore the coat. He held it. Step 104 ranked the blue pearl first. Steps 105 and 106 returned empty lists. The final selection lost that passage and the whole second file. The writer put white in the right shoe. The whole-input model also made mistakes, including reversing the recovery order.",
+      "path": [
+        {
+          "step": 50,
+          "label": "Read the shoes"
+        },
+        {
+          "step": 73,
+          "label": "Read the coat"
+        },
+        {
+          "step": 104,
+          "label": "Rank the blue pearl"
+        },
+        {
+          "step": 106,
+          "label": "Empty comparison"
+        },
+        {
+          "step": 107,
+          "label": "What survived"
+        },
+        {
+          "step": 111,
+          "label": "Answering call"
+        }
+      ],
+      "title": "Which shoe holds the blue pearl?",
+      "group": "Rinkitink in Oz · fresh case"
+    },
+    {
+      "id": "combined2-2",
+      "key": "Inga slips the white pearl back into its silk bag, fastens it around his neck and buttons his clothing over it. When both shoes disappear, the pearl tells him to keep the loss secret, be patient and take courage. As long as his enemies think he still has his powers, they’ll be just as afraid of him.\n\nWhen the dagger rebounds, Cor finally believes in the magic that frightened her husband. She realizes how formidable Inga is, but she still has no idea he lost his powers and regained them.",
+      "attempts": [
+        {
+          "name": "relate-combined2",
+          "label": "Revised · 4K",
+          "grade": "Fail. Claims the shoes were stolen and Inga was vulnerable after he had recovered both.",
+          "request": 115,
+          "task": null,
+          "read": 117,
+          "connect": 178,
+          "selected": 179,
+          "checklist": null,
+          "final": 182,
+          "answer": "## Sidebar: Who Knows the Secret\n\n### How Inga Hides the Third Pearl\n\nAfter consulting the White Pearl, Inga restores it to the depths of the silken bag, fastens it securely around his neck, and buttons his waist above it \"to hide the treasure from all prying eyes.\" (The Pink Pearl is already concealed in the hollow toe of his left shoe, secured with a strip torn from his handkerchief.)\n\n### The Advice After Both Shoes Go Missing\n\nWhen the shoes are stolen, the White Pearl advises Inga: **\"Tell no one of your loss. If your enemies do not know that you are powerless, they will fear you as much as ever. Keep your secret, be patient, and fear not!\"**\n\nThe reasoning is strategic: as long as the people of Regos and Coregos believe Inga still possesses his magic strength, they will continue to tremble before him. Revealing the loss would destroy that deterrent and invite attack.\n\n### What Queen Cor Figures Out — and What She Misses\n\n**What she figures out:** By the time the dagger rebounds off Inga, Queen Cor understands that a real magic power protects him — the very power she had ridiculed in her ignorance and disbelieved. She realizes the boy is no common foe and that her reign on Coregos is in danger unless she can outwit him.\n\n**What she is still missing:** She does not know that Inga's power had been lost and found again — specifically, she is unaware that the shoes (and the pearls inside them) had been stolen and that Inga was, at that very moment, not actually invulnerable.",
+          "calls": 12,
+          "tokens": 31397,
+          "max_input": 2839
+        },
+        {
+          "name": "single-combined2",
+          "label": "Whole input · 128K",
+          "grade": "Fail. Repeats the first note and omits the pearl’s advice and what Cor still did not know.",
+          "request": 13,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 17,
+          "answer": "# Continuity Note for the Illustrator\n## *Rinkitink in Oz* — Magic Shoes & Pearls\n\n---\n\n### 1. The Cutaway: Inga Hiding the Pearls in His Shoes\n\n**Shoe construction (both shoes):** Long, pointed red leather shoes in the Pingaree style — high at the heel, pointed at the toe, with the point curling upward. The upward curl creates a hollow space beyond the wearer's toes when the shoe is on the foot.\n\n**Right shoe — Blue Pearl (Strength):**\n- **Color of pearl:** Blue.\n- **Placement:** Far up in the pointed toe, in the curled-over hollow beyond the toes.\n- **What holds it:** A piece torn from Inga's handkerchief, stuffed in to keep the pearl in place.\n- **What it does:** Grants supernatural physical strength.\n\n**Left shoe — Pink Pearl (Protection):**\n- **Color of pearl:** Pink.\n- **Placement:** In the hollow toe (same curled-over space).\n- **What holds it:** A strip torn from Inga's handkerchief, securing it in place.\n- **What it does:** Protects the wearer from harm and danger.\n\n**White Pearl (Advice):** Not placed in either shoe. Inga fastens it in a silken bag and hangs it around his neck, buttoning his waist above it to conceal it from all prying eyes.\n\n**Visual note for the cutaway:** The handkerchief stuffing should be visible as a small wad of cloth packed into the curled toe cavity behind the pearl, holding it snugly in the hollow.\n\n---\n\n### 2. Nikobob Wearing the Shoes — Choggenmugger Snaps at Him\n\n**Where the original shoes are at this moment:** In the breast pocket of Nikobob's coat. He has taken off his coat to give himself more freedom of action during the fight. The shoes are still in the coat pocket, not yet on his feet.\n\n**Why the attack fails:** Choggenmugger overtakes Nikobob and snaps its four rows of sharp teeth together, but they do not touch him. Nikobob is still holding the coat close to his body; the shoes are inside the coat pocket, and the magic pearls in the shoes' curled toes shield him. He emerges uninjured.\n\n**Visual note:** Do not show the shoes on Nikobob's feet here. Show them inside the open breast pocket of the coat he holds or has cast off. The Choggenmugger's jaws should be clamped shut on empty air (or on the coat fabric only), with Nikobob unharmed behind them.\n\n---\n\n### 3. Queen Cor Swings Her Fists at Inga\n\n**Where the original shoes are at this moment:** On Zella's feet. Nikobob brought them home and gave them to her as a present; she has been wearing them ever since, including on her journey to Coregos.\n\n**Why the attacks fail:** Inga has just recognized the shoes on Zella's feet and asked for them back. He has already slipped on his *new* right shoe (containing the Blue Pearl) while sitting on the floor. When Queen Cor rushes in and springs at him with clenched fists, the blows cannot reach his body — the Pink Pearl's protection is now active on his foot. (He has not yet retrieved the left shoe from Zella at the instant her first blows land; he pulls it from her foot only *after* the fist blows and the whip attack have both failed.) He then stands, and the dagger she draws from her bosom rebounds and falls clattering to the floor.\n\n**Visual note:** Inga is seated on the floor, one foot in his new right shoe, the other still in a stocking foot (or bare). Zella stands or kneels nearby, still wearing both original shoes. Queen Cor is mid-lunge, fists raised or striking, but her hands should appear to bounce off or fail to connect with Inga's body.\n\n---\n\n### 4. When Inga Gets the Second Shoe Back, and the First Display of Its Power\n\n**Sequence of recovery:**\n1. Inga already has the **right shoe** (Blue Pearl / Strength) on his foot when Queen Cor attacks.\n2. After her fists and the whip both fail, Inga **reaches out and pulls the left shoe (Pink Pearl / Protection) from Zella's foot**, quickly placing it on his own foot. He then stands up.\n3. He draws the whip from Queen Cor's hand by sheer strength (Blue Pearl).\n4. She stabs him with a dagger; the blade rebounds and falls to the floor (Pink Pearl).\n\n**First visible display of the shoes' combined power:** The **dagger rebounding off Inga's body** is the first dramatic, visible manifestation of the magic in front of a witness. Queen Cor sees it happen and, for the first time, understands the power she had mocked in her husband. (The failed fist-blows immediately preceding it are the very first sign, but the dagger is the unmistakable proof.)\n\n**Inga then seizes the whip from the Queen's hand** — an act of supernatural strength — and threatens to put her in a dungeon, which is what finally convinces Rinkitink that the pearls have been recovered.",
+          "calls": 3,
+          "tokens": 53177,
+          "max_input": 16837
+        }
+      ],
+      "evidence": [
+        {
+          "name": "The Three Pearls.txt · bytes 17,678–17,852",
+          "text": "Restoring the White Pearl to the depths of the silken bag, Inga fastened it securely around his neck and buttoned his waist above it to hide the treasure from all prying eyes.",
+          "source": 1,
+          "read": 128,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "Regos.txt · bytes 12,035–12,094",
+          "text": "\"Tell no one of your loss,\" answered the Voice of the Pearl.",
+          "source": 3,
+          "read": 142,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "Regos.txt · bytes 12,096–12,228",
+          "text": "\"If your enemies do not know that you are powerless, they will fear you as much as ever. Keep your secret, be patient, and fear not!\"",
+          "source": 3,
+          "read": 142,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 16,775–16,865",
+          "text": "He merely stood still and smiled, for the blade rebounded and fell clattering to the floor.",
+          "source": 5,
+          "read": 162,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 16,868–17,016",
+          "text": "Then, at last, Queen Cor understood the magic power that had terrified her husband but which she had ridiculed in her ignorance, not believing in it.",
+          "source": 5,
+          "read": 170,
+          "present": "Revised yes · Whole input yes"
+        },
+        {
+          "name": "First user message · pasted Coregos.txt · bytes 17,018–17,225",
+          "text": "She did not know that Inga's power had been lost, and found again, but she realized the boy was no common foe and that unless she could still manage to outwit him her reign in the Island of Coregos was ended.",
+          "source": 5,
+          "read": 170,
+          "present": "Revised yes · Whole input yes"
+        }
+      ],
+      "pair": true,
+      "question": "We're adding a sidebar about who knows the secret. From those same pages, how does Inga hide the third pearl when he first puts it away? What does it advise him to do just after both shoes go missing, and why? By the time the dagger bounces off him, what has Queen Cor figured out, and what part of the story is she still missing?",
+      "note": "All six supporting passages reached the smaller writer. It correctly described the hiding place and the advice, then wrongly said Inga was vulnerable when the dagger struck. The whole-input model mostly repeated its first answer, even though the new question was at the top of its prompt.",
+      "path": [
+        {
+          "step": 114,
+          "label": "Reopen history"
+        },
+        {
+          "step": 115,
+          "label": "Follow-up"
+        },
+        {
+          "step": 170,
+          "label": "Read about Cor"
+        },
+        {
+          "step": 179,
+          "label": "Selected text"
+        },
+        {
+          "step": 182,
+          "label": "Final call"
+        },
+        {
+          "step": 17,
+          "label": "Whole-input call",
+          "run": "single-combined2"
+        }
+      ],
+      "title": "What does Queen Cor know?",
+      "group": "Rinkitink in Oz · fresh case"
+    }
+  ],
+  "recordings": {
+    "relate-combined": "8d55dab967105b7dda1fee891dd633f3f925dd4e00886fd8fd32cfe58f95976a",
+    "single-combined": "97e1600421dd2104177085338db90258d70b4e2202c75133b7be877cd41794ab",
+    "relate-combined2": "977e987c54e12efb7c01f7fa7843f729125999c80191ae57a89c5ebe96499f92",
+    "single-combined2": "7f5d5534bb5626156eb0a06a0b21b32ba0c1eab81df486a1d80c86939c5ed510",
+    "earlier-combined": "87d29490571a9128c14fc9d6f48c444fe9c2d89c93596ff554b7af09d4bccd22",
+    "baseline-combined": "4f47c15b31c0c200c1bef46c7f55e196e456ee36556b0822420ee8ac011b5e71"
+  }
+}

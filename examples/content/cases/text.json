@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gaps",
+    "title": "Finding free time",
+    "sources": [],
+    "request": "Write free_slots(busy, start, end) for my Python calendar app. Times are integer minutes. The workday runs from start up to but excluding end, with start < end. Busy is a list of (begin, finish) tuples with the same convention and begin < finish. Meetings may be unsorted, nested, overlapping, or outside the day. Return a chronological list of (begin, finish) tuples covering all maximal free periods of at least 15 minutes within the day. Leave the input untouched. Return just the function, with no Markdown."
+  },
+  {
+    "id": "garden",
+    "title": "Teaching percent change",
+    "sources": [],
+    "request": "A student says that if our school garden club grows by 25% and then shrinks by 25%, we end up back where we started. We began with 80 members. Write a short reply to the student in plain language. Show how many members join and leave, explain what's wrong with the prediction, then ask one new question about what percentage increase would restore the original membership. Put the answer to that question in a separate teacher note. Give an exact value."
+  },
+  {
+    "id": "captions",
+    "title": "Comparing caption styles",
+    "sources": [],
+    "request": "We want to know whether highlighting key words in captions changes how much viewers remember. We have 40 volunteers, two different five-minute videos A and B, and a short quiz for each video scored out of 10. Everyone must watch both videos exactly once and try both caption styles, plain and highlighted. Give me a small randomized study plan that balances both video order and caption order. Spell out which groups see what and how many people are in each. Explain when to quiz people, how to calculate one overall effect in quiz points, and one remaining limitation."
+  },
+  {
+    "id": "kiln",
+    "title": "Updating workshop attendees",
+    "sources": [],
+    "request": "Draft an email to people booked for our Saturday pottery class. Our original confirmation said 10 a.m. in Studio B. The class will now start at 11 a.m. in Studio D, and the optional studio tour is still at 10 a.m. in the lobby. Their bookings transfer automatically. Anyone who can't make the new time can reply by Thursday for a full refund. Give me a subject line and a friendly body under 80 words. Make the change clear without repeating the old room or implying that everyone has to arrive early. Don't add details."
+  }
+]

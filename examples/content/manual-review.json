@@ -1,0 +1,516 @@
+{
+  "headline": "Seven files or one long message?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "recordings": {
+    "verify-manual": "108fdfd35f51530959f656eaeb8abe98db697b0356130e5aee481b8247bd2beb",
+    "relate-manualpaste": "fa15ab2804dd4197f08b493719dde25e8e6c2da9e8e0b769d269cfaf3d44cab2",
+    "single-manual": "e9daffb98cdecd5dc88ad6ac45302d7cfdba18a3cfa7348ada2f7c08a6a5d795",
+    "single-manualpaste": "375a3762a14d338f074026c9bbbb6bafdbbee890268e0fe1f39b7b24b18e9dc4",
+    "relate-manual": "07686ed08abc86785d17be36da84f1b97d12ce57b85d462476bdb6e004e7f2f6",
+    "verify-manualpaste": "b5e73975a9d6f07040c28fb8e3e281d22021292aa8ed50711f20cdec98d48639"
+  },
+  "summary": "The smaller window delivered every reference passage in both formats. When a new question arrived, it found material left out the first time. The answers still omitted steps and sometimes overstated what the sources said.",
+  "method": "An independent author supplied seven unabridged guides and three questions. A follow-up was written before any answers. Each method ran alone with fresh storage, closed the database, then reopened its own history. One version received the files. Another received the same content with filenames, then the questions, as one message. The smaller calls had 16,384 tokens. The full calls got the entire history. There was no intervention. Two independent readers reviewed anonymized answers afterward. Passage checks compare original text after collapsing whitespace. The optional check never ran because the first replies had nested lists and each follow-up was a single question. Differences between the two smaller runs do not measure a benefit from verification.",
+  "relationships": [
+    {
+      "id": "manual",
+      "group": "Attachments",
+      "title": "Seven files",
+      "question": "I'm onboarding our QA team. Give a short answer to each question in order, with short supporting quotations from the guides.\n1. Why might myrmia workers discover and client.discover() list different local models on the same machine with default settings, and how do I make Python query the same service as the CLI?\n2. In an explicit Python plan, does a child inherit my root worker or switch to a stronger model after a failed check, and how do I specify who handles the correction?\n3. Our board connection test succeeded. What did that establish, and how do I set up the guide's initials exercise on the board in one call without an automatic draft?",
+      "note": "All twelve reference passages reached the final model. It still omitted the steps for starting a new run and selecting the worker. Its third answer contained another numbered list. The optional review could not pair the three questions with three answers.",
+      "key": "1. CLI discovery defaults to LM Studio, Python to Ollama. Use client.discover(endpoint=LM_STUDIO).\n2. Neither. Set worker per task. Give the repair task a title, goal and the intended worker ID.\n3. Only basic connectivity was shown. Start a new board run, select the worker, enter the title Initials first, choose Exact file contents for answer.txt expecting BA, set the goal to “Return only the uppercase initials of Botanical Atlas.” and Max calls to 1.",
+      "attempts": [
+        {
+          "name": "verify-manual",
+          "label": "Optional check skipped",
+          "grade": "Right defaults, repair and fields. Missing two setup steps.",
+          "request": 15,
+          "read": 17,
+          "connect": 32,
+          "selected": 33,
+          "checklist": 34,
+          "final": 36,
+          "answer": "**1. Discovery mismatch**\n\nThe CLI and Python default to different local services. The CLI defaults to LM Studio; Python defaults to Ollama.\n\n- CLI: `--endpoint URL` \"(default LM Studio)\" [cli.md]\n- Python: \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\" [workers.md]\n\nTo make Python query the same service the CLI uses, pass the endpoint explicitly: `client.discover(endpoint=LM_STUDIO)`.\n\n---\n\n**2. Child worker inheritance and repair**\n\nA child does **not** inherit the root's worker, and a failed check does **not** switch models.\n\n- \"A child does not inherit the root's choice.\" [workers.md]\n- \"A failed check alone never switches models.\" [workers.md, harness.md]\n\nTo specify who handles a correction, use the `repair` field on the plan task: \"One corrective task with a title and goal. You can also give it a worker and a check.\" [python.md] Or, as harness.md puts it: \"To use a different worker for a repair, name it in your plan.\"\n\n---\n\n**3. Connection test scope and initials exercise**\n\nThe test establishes connectivity only, not task capability.\n\n- \"A short `OK` checks connectivity only.\" [workers.md]\n- \"A short response proves basic connectivity.\" [troubleshooting.md]\n\nTo set up the initials exercise on the board in one call without an automatic draft:\n\n1. Enter `Initials` in **Title** first \"to skip the automatic local draft.\" [install.md]\n2. Choose **Exact file contents**. Enter `answer.txt` as the filename and `BA` as the expected text.\n3. Set **Goal** to `Return only the uppercase initials of Botanical Atlas.` and **Max calls** to 1.\n4. Confirm sharing and billing for remote work.\n5. Choose **Start run**.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 96287,
+          "matched": 13,
+          "max_input": 12876,
+          "final_input": 12876,
+          "tokens": 52396
+        },
+        {
+          "name": "relate-manual",
+          "label": "Ordinary navigator",
+          "grade": "Also omits starting the run and choosing the worker.",
+          "request": 15,
+          "read": 17,
+          "connect": 32,
+          "selected": 33,
+          "checklist": 34,
+          "final": 36,
+          "answer": "**1. Discovery mismatch**\n\nThe CLI and Python default to different local model services. The CLI defaults to LM Studio; Python defaults to Ollama.\n\n> CLI: \"Discovery accepts `--endpoint URL` (default LM Studio)\" [4]\n> Python: \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\" [2]\n\nTo make Python query the same service the CLI uses by default, pass `endpoint=LM_STUDIO`.\n\n---\n\n**2. Child worker inheritance and repair**\n\nA child does **not** inherit the root's worker, and a failed check does **not** switch models.\n\n> \"A child does not inherit the root's choice.\" [2]\n> \"A failed check alone never switches models.\" [2]\n\nSet `worker` on each step explicitly. To assign a repair worker, use the `repair` field:\n\n> \"`repair` | One corrective task with a title and goal. You can also give it a worker and a check.\" [5]\n\n---\n\n**3. Connection test scope and initials exercise**\n\nThe test establishes connectivity only, not task capability.\n\n> \"A short `OK` checks connectivity only.\" [2]\n\nTo set up the initials exercise without an automatic draft, enter `Initials` in **Title** first:\n\n> \"Enter `Initials` in **Title** first to skip the automatic local draft.\" [1]\n\nThen configure in one run: **Exact file contents** with filename `answer.txt` and expected text `BA`, **Goal** set to `Return only the uppercase initials of Botanical Atlas.`, and **Max calls** to 1. Choose **Start run**.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 96287,
+          "matched": 13,
+          "max_input": 12872,
+          "final_input": 12872,
+          "tokens": 52445
+        },
+        {
+          "name": "single-manual",
+          "label": "Full context",
+          "grade": "Includes the setup. Overstates the requirement to name a worker.",
+          "request": 15,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 16,
+          "answer": "## 1. Why CLI and Python `client.discover()` can list different local models, and how to align them\n\n**Why they differ:** The CLI's `workers discover` defaults to LM Studio, while Python's `client.discover()` defaults to Ollama. If both LM Studio and Ollama are running, each tool queries a different service by default.\n\n> **CLI:** \"Discovery accepts `--endpoint URL` (default LM Studio)\" — *cli.md*\n> **Python:** \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\" — *workers.md*\n\n**How to align them:** Pass the same endpoint explicitly. In Python, call `client.discover(endpoint=LM_STUDIO)` or `client.discover(endpoint=OLLAMA)` to match whichever service the CLI is querying. On the CLI side, use `myrmia workers discover --endpoint http://127.0.0.1:11434/v1` to target Ollama instead.\n\n---\n\n## 2. Does a child in an explicit plan inherit the root worker after a failed check?\n\n**No, it does not inherit.** Each task in an explicit plan must set its own `worker` independently. A failed check alone never switches models either.\n\n> \"Set `worker` on each task, including the root. A child does not inherit the root's choice.\" — *workers.md*\n> \"A failed check alone never switches models.\" — *workers.md*\n\n**How to specify who handles the correction:** Use the `repair` field on the task, which accepts its own `worker` and `check`.\n\n> \"`repair` — One corrective task with a title and goal. You can also give it a worker and a check.\" — *python.md*\n\n---\n\n## 3. What the board connection test established, and how to run the initials exercise in one call without an automatic draft\n\n**What the test established:** Only basic connectivity — not task-level correctness.\n\n> \"A short `OK` checks connectivity only.\" — *workers.md*\n> \"A short response proves basic connectivity.\" — *troubleshooting.md*\n\n**How to set up the initials exercise in one call without an automatic draft:** Enter `Initials` in the **Title** field first.\n\n> \"Choose **Project board → New run** and select that worker. Enter `Initials` in **Title** first to skip the automatic local draft.\" — *install.md*\n\nThen fill in the remaining fields as the guide describes: choose **Exact file contents**, set filename to `answer.txt` and expected text to `BA`, set the goal to `Return only the uppercase initials of Botanical Atlas.`, set **Max calls** to 1, and choose **Start run**.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 23030,
+          "final_input": 23030,
+          "tokens": 23622
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · docs/cli.md",
+          "text": "Discovery accepts `--endpoint URL` (default LM Studio)",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q1 · docs/workers.md",
+          "text": "`client.discover()` defaults to Ollama.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q1 · docs/workers.md",
+          "text": "Pass `endpoint=LM_STUDIO` for LM Studio.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/workers.md",
+          "text": "A child does not inherit the root’s choice.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/workers.md",
+          "text": "A failed check alone never switches models.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/python.md",
+          "text": "`repair` | One corrective task with a title and goal. You can also give it a worker",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/python.md",
+          "text": "Set it on each step to control who runs it.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/troubleshooting.md",
+          "text": "A short response proves basic connectivity.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Choose **Project board → New run** and select that worker.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Enter `Initials` in **Title** first to skip the automatic local draft.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Choose **Exact file contents**. Enter `answer.txt` as the filename and `BA` as the expected text.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Set **Goal** to `Return only the uppercase initials of Botanical Atlas.` and **Max calls** to 1.",
+          "present": "Whole passage in both small-window runs"
+        }
+      ],
+      "path": [
+        {
+          "step": 37,
+          "label": "Why no extra check?"
+        },
+        {
+          "step": 38,
+          "label": "Delivered answer"
+        }
+      ]
+    },
+    {
+      "id": "manual-follow",
+      "group": "Attachments",
+      "title": "After reopening the files",
+      "question": "In the Oz example, why could the first hit for “I married” mislead me, and how can I read the next page of the right source in Python without moving to another match? Give a short answer with supporting quotations.",
+      "note": "The two excerpts about the speakers were outside the first selection. Myrmia recovered them after restart along with both paging instructions. The answer gives the right Python call but assumes the order of search results.",
+      "key": "The Tin Woodman wonders about marrying her. Check Nimmie’s own chapter instead. With a nonempty next offset, use run.lookup(node=row[\"node\"], offset=row[\"next\"]) to stay in the same source. Use skip only for paging through matches.",
+      "attempts": [
+        {
+          "name": "verify-manual",
+          "label": "Optional check skipped",
+          "grade": "Correct operation. Overstates which result comes first.",
+          "request": 41,
+          "read": 43,
+          "connect": 56,
+          "selected": 57,
+          "checklist": 58,
+          "final": 60,
+          "answer": "**Why the first hit misleads**\n\nThe phrase \"I married\" appears in more than one context. The first result comes from the Tin Woodman's own speculation, not from Nimmie herself:\n\n> \"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her.\"\n\nThe correct evidence is elsewhere:\n\n> \"Restricting the evidence to Nimmie's chapter reveals her own answer. She married **Chopfyt**.\"\n\n**Paging within the right source**\n\nEach row carries identifying metadata:\n\n> \"Each row includes a source label, node ID and byte range in the normalized file.\"\n\nTo read the next page of that same source without jumping to another match, use the row's `node` and `next` offset:\n\n> \"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source.\"\n\nIf you are paging through summaries rather than source text, add `kind=\"summary\"`:\n\n> \"Include `kind=\"summary\"` when paging through a summary.\"",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 98606,
+          "matched": 9,
+          "max_input": 12835,
+          "final_input": 12835,
+          "tokens": 52010
+        },
+        {
+          "name": "relate-manual",
+          "label": "Ordinary navigator",
+          "grade": "Correct operation. The wording may suggest only one speaker uses the phrase.",
+          "request": 40,
+          "read": 42,
+          "connect": 55,
+          "selected": 56,
+          "checklist": 57,
+          "final": 59,
+          "answer": "**Why the first hit misleads**\n\nThe phrase \"I married\" appears in the Tin Woodman's own speculation, not in Nimmie's actual statement:\n\n> \"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her.\" [3]\n\nYou must restrict to the right chapter to get the real answer:\n\n> \"Restricting the evidence to Nimmie's chapter reveals her own answer. She married **Chopfyt**.\" [3]\n\n**How to page within the same source**\n\nEach result row carries a `node` ID and a `next` offset. To read the next page of that same source without jumping to another match:\n\n> \"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source.\" [5]\n\nFor summaries, add `kind=\"summary\"`. Note also that \"Overlap can return the same line twice.\" [5]",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 98354,
+          "matched": 9,
+          "max_input": 12819,
+          "final_input": 12819,
+          "tokens": 51924
+        },
+        {
+          "name": "single-manual",
+          "label": "Full context",
+          "grade": "Correct operation. Adds an unsupported claim about Book 1.",
+          "request": 20,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 21,
+          "answer": "## Why the first \"I married\" hit can mislead\n\nSearching the originals for `\"I married\"` returns a match from the Tin Woodman's own chapter in Book 1, where he speculates about marrying the Munchkin girl—not from Nimmie's own account in Book 12.\n\n> \"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her. Restricting the evidence to Nimmie's chapter reveals her own answer. She married **Chopfyt**.\" — *harness.md*\n\nThe phrase appears in a different speaker's voice in an earlier book, so the first hit is a false lead.\n\n---\n\n## How to page through the right source in Python\n\nEach lookup row carries a `node` and a `next` offset. Pass both back to `run.lookup` to read the continuation of that same source without jumping to a different match.\n\n> \"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source. Include `kind=\"summary\"` when paging through a summary.\" — *python.md*\n\nSo after identifying the correct row (e.g., the one from Nimmie's chapter), call:\n\n```python\nrun.lookup(node=row[\"node\"], offset=row[\"next\"])\n```\n\nThis reads the next page of that specific source in place.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 23702,
+          "final_input": 23702,
+          "tokens": 24003
+        }
+      ],
+      "evidence": [
+        {
+          "name": "docs/harness.md",
+          "text": "also finds the Tin Woodman wondering whether he would marry her.",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        },
+        {
+          "name": "docs/harness.md",
+          "text": "Restricting the evidence to Nimmie’s chapter reveals her own answer.",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        },
+        {
+          "name": "docs/python.md",
+          "text": "If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])`",
+          "present": "Whole passage in both small-window runs · also selected earlier"
+        },
+        {
+          "name": "docs/python.md",
+          "text": "Pass `skip` to page through matches.",
+          "present": "Whole passage in both small-window runs · also selected earlier"
+        }
+      ],
+      "path": [
+        {
+          "step": 40,
+          "label": "Restart"
+        },
+        {
+          "step": 61,
+          "label": "Why no extra check?"
+        },
+        {
+          "step": 62,
+          "label": "Delivered answer"
+        }
+      ]
+    },
+    {
+      "id": "manualpaste",
+      "group": "Pasted text",
+      "title": "One oversized message",
+      "question": "I'm onboarding our QA team. Give a short answer to each question in order, with short supporting quotations from the guides.\n1. Why might myrmia workers discover and client.discover() list different local models on the same machine with default settings, and how do I make Python query the same service as the CLI?\n2. In an explicit Python plan, does a child inherit my root worker or switch to a stronger model after a failed check, and how do I specify who handles the correction?\n3. Our board connection test succeeded. What did that establish, and how do I set up the guide's initials exercise on the board in one call without an automatic draft?",
+      "note": "The text below shows the question at the end of the message. Open User request for the exact full input. Myrmia recovered all three questions and all twelve passages. This time it included the two setup steps. The answer again included nested numbering and the review was skipped.",
+      "key": "1. CLI discovery defaults to LM Studio, Python to Ollama. Use client.discover(endpoint=LM_STUDIO).\n2. Neither. Set worker per task. Give the repair task a title, goal and the intended worker ID.\n3. Only basic connectivity was shown. Start a new board run, select the worker, enter the title Initials first, choose Exact file contents for answer.txt expecting BA, set the goal to “Return only the uppercase initials of Botanical Atlas.” and Max calls to 1.",
+      "attempts": [
+        {
+          "name": "verify-manualpaste",
+          "label": "Optional check skipped",
+          "grade": "Covers all three. Sharing and billing apply to remote work.",
+          "request": 1,
+          "read": 21,
+          "connect": 36,
+          "selected": 37,
+          "checklist": 38,
+          "final": 40,
+          "answer": "**1. Discovery mismatch**\n\n`client.discover()` defaults to Ollama, while the CLI defaults to LM Studio. From workers.md: \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\" From cli.md: \"Discovery accepts `--endpoint URL` (default LM Studio)\". To match the CLI in Python, pass `endpoint=LM_STUDIO`.\n\n---\n\n**2. Child worker in an explicit plan**\n\nA child does **not** inherit the root worker. From workers.md: \"Set `worker` on each task, including the root. A child does not inherit the root's choice.\" A failed check also does not switch models: \"A failed check alone never switches models.\" (workers.md, repeated in harness.md). To assign a different worker for a correction, use the `repair` field: from python.md it accepts \"One corrective task with a title and goal. You can also give it a worker and a check.\" Harness.md confirms: \"To use a different worker for a repair, name it in your plan.\"\n\n---\n\n**3. What the test established and the initials exercise**\n\nThe test established connectivity only. From workers.md: \"A short `OK` checks connectivity only.\" Troubleshooting.md adds: \"A short response proves basic connectivity.\"\n\nTo set up the initials exercise on the board without an automatic draft, follow install.md steps 2–5:\n\n1. Choose **Project board → New run**, select the worker, and \"Enter `Initials` in **Title** first to skip the automatic local draft.\"\n2. Choose **Exact file contents**. Enter `answer.txt` as the filename and `BA` as the expected text.\n3. Set **Goal** to `Return only the uppercase initials of Botanical Atlas.` and **Max calls** to 1.\n4. Confirm sharing and billing, then choose **Start run**.\n5. Under **Result**, download `answer.txt` and check for `BA`.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 97072,
+          "matched": 13,
+          "max_input": 12939,
+          "final_input": 12939,
+          "tokens": 77644
+        },
+        {
+          "name": "relate-manualpaste",
+          "label": "Ordinary navigator",
+          "grade": "Omits starting the run and choosing the worker.",
+          "request": 1,
+          "read": 21,
+          "connect": 36,
+          "selected": 37,
+          "checklist": 38,
+          "final": 40,
+          "answer": "**1. Discovery mismatch**\n\n`client.discover()` defaults to Ollama, while the CLI defaults to LM Studio. From workers.md: \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\" From cli.md: \"`workers discover` | Discovery accepts `--endpoint URL` (default LM Studio)\". To match the CLI default in Python, pass `endpoint=LM_STUDIO`.\n\n---\n\n**2. Child worker inheritance and repair**\n\nA child does **not** inherit the root's worker. From workers.md: \"Set `worker` on each task, including the root. A child does not inherit the root's choice.\" A failed check also does **not** switch to a stronger model: \"A failed check alone never switches models.\" To specify who handles the correction, use the `repair` field on the task. From the plan task fields: \"`repair` | One corrective task with a title and goal. You can also give it a worker and a check.\" As harness.md states: \"To use a different worker for a repair, name it in your plan.\"\n\n---\n\n**3. What the test established and the initials exercise**\n\nThe test established connectivity only. From workers.md: \"A short `OK` checks connectivity only.\" From troubleshooting.md: \"A short response proves basic connectivity.\"\n\nThe guide's initials exercise is a multi-step board procedure, not a single API call. The \"one call\" constraint refers to setting Max calls to 1. To skip the automatic draft, enter `Initials` in the Title field. From install.md: \"Enter `Initials` in **Title** first to skip the automatic local draft.\" Then choose **Exact file contents** with filename `answer.txt` and expected text `BA`, set **Goal** to `Return only the uppercase initials of Botanical Atlas.`, set **Max calls** to 1, and choose **Start run**.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 97072,
+          "matched": 13,
+          "max_input": 12923,
+          "final_input": 12902,
+          "tokens": 77687
+        },
+        {
+          "name": "single-manualpaste",
+          "label": "Full context",
+          "grade": "Also omits those steps. Only the Python default has a supporting quote.",
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 2,
+          "answer": "**1. Why `workers discover` and `client.discover()` can differ, and how to align them**\n\nThey can differ because the CLI defaults to LM Studio while the Python method defaults to Ollama.\n\n> \"`client.discover()` defaults to Ollama. Pass `endpoint=LM_STUDIO` for LM Studio.\"\n\nTo make Python query the same service the CLI would use, pass the endpoint explicitly:\n\n```python\nclient.discover(endpoint=LM_STUDIO)\n```\n\n---\n\n**2. Child worker inheritance and failed-check model switching in explicit plans**\n\nA child does **not** inherit the root's worker, and a failed check alone never switches models.\n\n> \"Set `worker` on each task, including the root. A child does not inherit the root's choice.\"\n\n> \"A failed check alone never switches models.\"\n\nTo specify who handles a correction, name the worker inside the `repair` task of your plan:\n\n> \"To use a different worker for a repair, name it in your plan.\"\n\nThe `repair` field accepts \"a worker and a check\" alongside its title and goal.\n\n---\n\n**3. What the connection test establishes, and the one-call initials exercise**\n\nThe test proves only basic connectivity, not task competence.\n\n> \"A short `OK` checks connectivity only.\"\n\nTo set up the initials exercise on the board in one call without an automatic local draft, enter `Initials` in the **Title** field first:\n\n> \"Enter `Initials` in **Title** first to skip the automatic local draft.\"\n\nThen choose **Exact file contents**, set filename to `answer.txt` and expected text to `BA`, set **Goal** to `Return only the uppercase initials of Botanical Atlas.`, set **Max calls** to 1, and choose **Start run**.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 22983,
+          "final_input": 22983,
+          "tokens": 23369
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · docs/cli.md",
+          "text": "Discovery accepts `--endpoint URL` (default LM Studio)",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q1 · docs/workers.md",
+          "text": "`client.discover()` defaults to Ollama.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q1 · docs/workers.md",
+          "text": "Pass `endpoint=LM_STUDIO` for LM Studio.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/workers.md",
+          "text": "A child does not inherit the root’s choice.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/workers.md",
+          "text": "A failed check alone never switches models.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/python.md",
+          "text": "`repair` | One corrective task with a title and goal. You can also give it a worker",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q2 · docs/python.md",
+          "text": "Set it on each step to control who runs it.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/troubleshooting.md",
+          "text": "A short response proves basic connectivity.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Choose **Project board → New run** and select that worker.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Enter `Initials` in **Title** first to skip the automatic local draft.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Choose **Exact file contents**. Enter `answer.txt` as the filename and `BA` as the expected text.",
+          "present": "Whole passage in both small-window runs"
+        },
+        {
+          "name": "Q3 · docs/install.md",
+          "text": "Set **Goal** to `Return only the uppercase initials of Botanical Atlas.` and **Max calls** to 1.",
+          "present": "Whole passage in both small-window runs"
+        }
+      ],
+      "path": [
+        {
+          "step": 19,
+          "label": "Recovered instructions"
+        },
+        {
+          "step": 41,
+          "label": "Why no extra check?"
+        },
+        {
+          "step": 42,
+          "label": "Delivered answer"
+        }
+      ]
+    },
+    {
+      "id": "manualpaste-follow",
+      "group": "Pasted text",
+      "title": "After reopening the message",
+      "question": "In the Oz example, why could the first hit for “I married” mislead me, and how can I read the next page of the right source in Python without moving to another match? Give a short answer with supporting quotations.",
+      "note": "None of the four complete reference passages was in the first selection. All four were in the follow-up selection. Check the exact Python call against the text. The answer could imply the phrase only occurs in one speaker’s words.",
+      "key": "The Tin Woodman wonders about marrying her. Check Nimmie’s own chapter instead. With a nonempty next offset, use run.lookup(node=row[\"node\"], offset=row[\"next\"]) to stay in the same source. Use skip only for paging through matches.",
+      "attempts": [
+        {
+          "name": "verify-manualpaste",
+          "label": "Optional check skipped",
+          "grade": "Correct operation. Potentially misleading wording about the speaker.",
+          "request": 45,
+          "read": 47,
+          "connect": 60,
+          "selected": 61,
+          "checklist": 62,
+          "final": 64,
+          "answer": "**Why the first hit misleads**\n\nThe phrase \"I married\" appears in the Tin Woodman's own words, not Nimmie's. As harness.md states: *\"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her.\"* The correct answer only emerges by *\"Restricting the evidence to Nimmie's chapter\"*—where she says she married **Chopfyt**.\n\n**Paging within the same source**\n\nEach result row carries a `next` offset. To read the continuation of that same source (not jump to another match), pass it back with the row's own node:\n\n> *\"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source.\"*\n\n(If you are paging through a summary rather than original text, add `kind=\"summary\"`.)",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 98803,
+          "matched": 8,
+          "max_input": 13250,
+          "final_input": 12711,
+          "tokens": 51875
+        },
+        {
+          "name": "relate-manualpaste",
+          "label": "Ordinary navigator",
+          "grade": "Distinguishes skip from next. Assumes a particular result order.",
+          "request": 44,
+          "read": 46,
+          "connect": 60,
+          "selected": 61,
+          "checklist": 62,
+          "final": 64,
+          "answer": "**Why the first hit misleads.** Searching for \"I married\" across all originals returns the Tin Woodman first, not Nimmie. From harness.md: *\"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her.\"* The correct evidence is in Nimmie's own chapter: *\"Restricting the evidence to Nimmie's chapter reveals her own answer. She married **Chopfyt**.\"*\n\n**How to page within the right source.** Each result row includes *\"a source label, node ID and byte range in the normalized file.\"* Pass that node ID back with the `next` offset to stay in the same source:\n\n> *\"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source.\"*\n\nThe `skip` parameter pages through *matches*; `node` + `offset` pages through *one source*. Add `kind=\"summary\"` only when paging through a summary rather than source text.",
+          "calls": 5,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 98781,
+          "matched": 11,
+          "max_input": 13234,
+          "final_input": 12703,
+          "tokens": 51609
+        },
+        {
+          "name": "single-manualpaste",
+          "label": "Full context",
+          "grade": "The extra code assumes a source label and uses next without checking it.",
+          "request": 6,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 7,
+          "answer": "**Why the first \"I married\" hit can mislead**\n\nThe phrase appears in the Tin Woodman's own speculation, not in Nimmie's answer. The guide warns:\n\n> \"Searching the originals for 'I married' also finds the Tin Woodman wondering whether he would marry her. Restricting the evidence to Nimmie's chapter reveals her own answer.\"\n\nSo the first match belongs to the wrong speaker. You must check which chapter each row comes from before trusting it.\n\n---\n\n**How to read the next page of the right source without jumping to another match**\n\nEach result row carries a `next` offset. Pass that offset together with the same `node` to continue that source:\n\n> \"If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])` for the next page of that source.\"\n\nIn practice:\n\n```python\nrows = run.lookup(\"I married\")\n# pick the row from Nimmie's chapter\nrow = next(r for r in rows if \"Nimmie\" in r.get(\"source\", \"\"))\n# read the next page of that same source\nmore = run.lookup(node=row[\"node\"], offset=row[\"next\"])\n```\n\nThis keeps you inside the correct source instead of advancing to the next match in the global result list.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 23454,
+          "final_input": 23454,
+          "tokens": 23739
+        }
+      ],
+      "evidence": [
+        {
+          "name": "docs/harness.md",
+          "text": "also finds the Tin Woodman wondering whether he would marry her.",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        },
+        {
+          "name": "docs/harness.md",
+          "text": "Restricting the evidence to Nimmie’s chapter reveals her own answer.",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        },
+        {
+          "name": "docs/python.md",
+          "text": "If a text result has a nonempty `next` offset, use `run.lookup(node=row[\"node\"], offset=row[\"next\"])`",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        },
+        {
+          "name": "docs/python.md",
+          "text": "Pass `skip` to page through matches.",
+          "present": "Whole passage in both small-window runs · missing or partial earlier"
+        }
+      ],
+      "path": [
+        {
+          "step": 44,
+          "label": "Restart"
+        },
+        {
+          "step": 65,
+          "label": "Why no extra check?"
+        },
+        {
+          "step": 66,
+          "label": "Delivered answer"
+        }
+      ]
+    }
+  ]
+}

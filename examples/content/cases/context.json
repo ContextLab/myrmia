@@ -1,0 +1,100 @@
+[
+  {
+    "id": "linocut",
+    "title": "Paper for a printmaking class",
+    "sources": [
+      [
+        "prompt",
+        "User",
+        "I have 19 students in my linocut class. Each needs three sheets, and we need six more sheets for a group demonstration. I have 12 usable sheets. The shop sells packs of 12 for $8 or 20 for $13, including tax. Find the cheapest purchase."
+      ],
+      [
+        "response",
+        "Assistant",
+        "Buy two packs of 20 and one of 12 for $34. You will have one sheet left over."
+      ],
+      [
+        "prompt",
+        "User",
+        "I mixed up the two class lists. There are actually 17 students, and four of the sheets in my stash are damaged. Everything else stands."
+      ]
+    ],
+    "request": "What should I buy now? Give the pack counts, total price and how many usable sheets will be left over. Briefly show why nothing cheaper works."
+  },
+  {
+    "id": "screening",
+    "title": "A revised film club announcement",
+    "sources": [
+      [
+        "prompt",
+        "User",
+        "Please draft a single paragraph for the film club newsletter. Mention the film, day, venue, doors, screening time, finish time including discussion, and free admission. We are showing Paper Moons at Harbor Hall this Saturday at 6:40 pm. Doors open 25 minutes before the screening. The film lasts 82 minutes and there is a 15-minute discussion immediately afterward."
+      ],
+      [
+        "response",
+        "Assistant",
+        "Join us at Harbor Hall this Saturday for Paper Moons. Doors open at 6:15 pm for a 6:40 pm screening. We wrap up at 8:17 pm after the discussion. Admission is free."
+      ],
+      [
+        "prompt",
+        "User",
+        "The hall double-booked us. We moved to the Loft and the screening will start 35 minutes later. Our discussion is now 10 minutes long. Keep the same lead time for doors."
+      ]
+    ],
+    "request": "Send me just the revised announcement in 40 words or fewer. Use local 12-hour times with am or pm."
+  },
+  {
+    "id": "mosaics",
+    "title": "Did the gallery get busier?",
+    "sources": [
+      [
+        "file",
+        "Gallery notes",
+        "People can visit more than once. For the month-end report, count a visitor once per month, across all our rooms. A scan starting with S is staff. Kiosk and desk tickets share the same ID system. Our new mosaic went up on May 1."
+      ],
+      [
+        "tool",
+        "Front desk export",
+        "April: A1 A1 B2 C3 D4 S4\nMay: A1 D4 E5 F6 F6 G7 S1"
+      ],
+      [
+        "tool",
+        "Back room kiosk",
+        "April: S4 D4 H8 H8\nMay: E5 G7 J9 J9 S4 K2"
+      ],
+      [
+        "file",
+        "Scanner maintenance",
+        "The May kiosk row ending in K2 includes a test scan. Remove K2. All other scans are genuine."
+      ]
+    ],
+    "request": "How did monthly unique public visitors change from April to May? Show the two ID lists so I can check the figures, give the percentage change, and say whether these records establish that the mosaic caused it."
+  },
+  {
+    "id": "birdsong",
+    "title": "Check a field recording caption",
+    "sources": [
+      [
+        "file",
+        "Exhibit draft",
+        "Caption for audio sample 14B: \"A dawn duet of two wood thrushes at Willow Pond in 1992, recorded by Lina Wu.\""
+      ],
+      [
+        "file",
+        "Reel log",
+        "Reel 14A | Willow Pond | June 1992 | dawn | recordist Lina Wu\nReel 14B | Alder Marsh | June 1993 | dusk | recordist Oren Kim"
+      ],
+      [
+        "file",
+        "Listening notes",
+        "14A: two wood thrushes singing.\n14B: a wood thrush is audible. A second sound could be an echo or another bird. No count possible."
+      ],
+      [
+        "file",
+        "Catalog correction",
+        "Reel log erratum for 14B only. Lina Wu was the recordist. Oren Kim made the digital transfer. All other log fields are accurate."
+      ]
+    ],
+    "request": "Fact-check the draft against our archive. Give a replacement caption of up to 25 words that includes the sample ID, species, place, time of day, month, year and recordist. Then explain in one sentence why the original claim about the number of birds is or isn’t justified."
+  }
+]

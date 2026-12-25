@@ -1,0 +1,583 @@
+{
+  "headline": "Does checking one question at a time help?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "recordings": {
+    "parts-questions": "38a7c27fd88b4cb7008e76a2401af200ae964b9e00d7e09a5654e844525e413f",
+    "single-questions": "aa93e810278e8ffff99cd55febd4df607e9b03112f0ab6bf56c4b022dfcffc26",
+    "window-questions": "491cdf3d0c2ee669a7e03338fb7adc2792ce5d76a97f945e3031f214b0331f7c",
+    "parts-fresh": "bd197249e3bb26ba7dc1eb3221989404cd9d3f7726980b251e3c94a619bcafda",
+    "single-fresh": "28db0c751e7ae04a6873c48b97af46685270decf342e59cebe9ead897e167fc5",
+    "window-fresh": "c098971660786e6c692186a907e6dab212d2d20bfd206a0563f1acf6d41d1f41",
+    "parts-fountain": "e118f66a26d5026fd92cc16d5b8b3f5cb7d75b148078cf060f39f4720d6ac3b5",
+    "single-fountain": "fb8e3521ee187d79ca5e9ac136b0c9856b721abb4a95441158c0393d62fb6a31",
+    "window-fountain": "16ac0279f54497891135fd6b6871c3f783fcb112699c9a6779ab574dfa666920"
+  },
+  "relationships": [
+    {
+      "id": "questions",
+      "group": "Earlier questions, fresh reading",
+      "title": "The warning and the whistle",
+      "question": "Use The Wonderful Wizard of Oz and Ozma of Oz. Answer all four numbered questions. Check each link in both novels. Give the specific facts and short supporting words from each book. If uncertain, identify the gap.",
+      "note": "Look at the final item. The reviewer found the correct number, but kept the old answer in its opening line. This is a self-correction, not a clean answer.",
+      "key": "1. The private. Landing on the Scarecrow’s head could drive pins into his feet.\n2. At the second replacement, Dorothy says a finger where the Woodman says his right leg.\n3. Tiktok gets two emerald bracelets, matching Dorothy’s bracelet. The Tin Woodman gets a diamond-studded axe, matching its diamonds.\n4. Two blasts from the tail of a green tin pig.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 82,
+          "selected": 83,
+          "final": 96,
+          "answer": "1. **The precaution in *The Wonderful Wizard of Oz* (China Country):**\n\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"\n\n**The man in *Ozma of Oz* (Chapter 10, the Giant with the Hammer):**\nHe is **the private**. After the Sawhorse was struck by the giant's hammer, the private \"landed upon one of the giant's cast-iron arms\" and clung there as the arm rose and fell. The Scarecrow \"lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**The warning the China Country precaution suggests:**\nThe private should avoid landing on the Scarecrow's **head**. In the first book, the Scarecrow's head was filled with \"a great many pins and needles,\" and jumping on it risked getting \"the pins in their feet.\" The same danger applies here: the Scarecrow's head still contains those pins and needles, so the private must aim for the soft straw-stuffed body and not the head.\n\n2. **First divergence: the second replacement.**\n\nIn *Ozma of Oz* Dorothy tells Billina that Nick Chopper \"got his tin body a little at a time—first a leg and then a finger and then an ear.\" In *The Wonderful Wizard of Oz* Nick's own account runs: left leg → right leg → arms \"one after the other\" → head → body.\n\nDorothy's first item (\"a leg\") matches Nick's first loss (his left leg). Her **second** item, **\"a finger,\"** is where the sequence first diverges: Nick's second loss was his **right leg**, which the tinsmith replaced with tin. Dorothy substitutes a finger for the right leg.\n\n3. **Winkies' farewell gift to Dorothy** (*The Wonderful Wizard of Oz*, Ch. 14): \"to Dorothy they presented a beautiful bracelet studded with diamonds.\"\n\n**Reception in *Ozma of Oz*** (where \"Jack Pumpkinhead … read an address\"):\n\n- **By type of jewelry (bracelet):** **Tiktok** — received \"two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **By gemstone explicitly named (diamonds):** **the Tin Woodman** — was given \"a new axe studded with diamonds.\"\n\n4. **Three blasts** would come from **the tail** of **the tin pig** (painted green).\n\n**Supporting facts:**\n\n- *Ozma of Oz*: The souvenir that \"made the Sawhorse leap and prance in sudden alarm\" was \"a curious tin whistle… in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.\"\n- *The Wonderful Wizard of Oz*: The \"flock that darkened the sky\" was the wild crows. The Wicked Witch summoned them by blowing her silver whistle: \"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"\n\nSo the call for the crows required **two** blasts, not three. If Evring used his pig-tail whistle to replicate that summoning, **two blasts** would come from **the tail** of **the tin pig**.\n\n**Correction to draft:** The draft conflated the Winged Monkey charm (three spoken phrases) with the crow summoning (two whistle blasts). The question asks about \"the flock that darkened the sky,\" which is the crows, summoned by **two** blasts of the silver whistle.\n\n**Answer:** Two blasts from the tail of the tin pig.",
+          "name": "parts-questions",
+          "label": "Review each item",
+          "grade": "4/4 by final conclusion. Item 4 contradicts its own opening. Item 3 mislabels a chapter.",
+          "calls": 17,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 53,
+          "max_input": 13010,
+          "final_input": 13010,
+          "tokens": 176823,
+          "before": "## 1. Ladder precaution → warning for the man on the giant's arm\n\n**WWOZ (China Country):** \"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"\n\n**Ozma of Oz (iron giant's arm):** The man is **the private** (unnamed in the text). He clung to the giant's arm after being thrown off the Sawhorse. The Scarecrow \"lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**Warning suggested:** Avoid landing on the Scarecrow's **head**. In WWOZ, the pins in the Scarecrow's head could pierce feet. In Ozma, the Sawhorse's head was \"the hard wooden knot\" that the hammer could not crush—landing on a hard head would cause injury. The private should avoid the Scarecrow's head and land on his soft straw-stuffed body.\n\n---\n\n## 2. Barnyard kettle → Tin Woodman's body sequence divergence\n\n**Ozma of Oz:** Billina says the copper man is \"only made out of copper, like the old kettle in the barn-yard at home.\" Dorothy then recounts: \"I knew a man made out of tin… first a leg and then a finger and then an ear.\"\n\n**WWOZ (Nick Chopper's own account):** Left leg → right leg → arms \"one after the other\" → head → body.\n\n**First divergence:** Dorothy's second item is **\"a finger\"**; Nick's second loss is his **right leg**. Dorothy substitutes a finger for the right leg.\n\n---\n\n## 3. Reception gifts matching the Winkies' farewell gift to Dorothy\n\n**WWOZ Winkies' gift to Dorothy:** \"a beautiful bracelet studded with diamonds.\"\n\n**Ozma of Oz reception (Jack Pumpkinhead reads address):**\n\n- **By type of jewelry (bracelet):** **Tiktok** received \"two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **By gemstone explicitly named (diamonds):** **The Tin Woodman** was given \"a new axe studded with diamonds.\"\n\n---\n\n## 4. Hypothetical: Evring's whistle replicating the Winged Monkey call\n\n**Ozma of Oz:** Prince Evring's souvenir is \"a curious tin whistle… in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.\"\n\n**WWOZ:** The Wicked Witch's call for the Winged Monkeys used **three spoken phrases** (\"Ep-pe, pep-pe, kak-ke!\" / \"Hil-lo, hol-lo, hel-lo!\" / \"Ziz-zy, zuz-zy, zik!\"), not whistle blasts. Her **silver whistle** (blown three times) summoned the bees, not the monkeys.\n\n**Answer:** If Evring used the pig-tail whistle to replicate the three-part monkey call, **three blasts** would come from **the tail** of **the tin pig**.\n\n**Gap identified:** The original monkey-summoning charm involved spoken words, not whistle blasts. The three whistle blasts in WWOZ summoned bees. The question's premise conflates two separate summoning events.",
+          "initial": 86,
+          "checklist": 84
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 7,
+          "answer": "# Answers to Four Questions\n\n---\n\n## Question 1\n\n**The precaution in *The Wonderful Wizard of Oz*:**\nIn Chapter 20, after the travelers reach the Dainty China Country wall, the text says: *\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"* The precaution was using the Scarecrow's straw-stuffed body as a cushion, and the warning was to avoid landing on his head because of the pins and needles mixed into his brains.\n\n**The man in *Ozma of Oz*:**\nThe man is **the private** (Omby Amby). In Chapter 10, the Scarecrow lies flat on the ground and calls to the private to jump down upon his body. The private drops onto the Scarecrow's straw-stuffed body and is not hurt.\n\n**The warning for the private:**\nThe private should avoid landing on the **head** of the Scarecrow. The Scarecrow's head contains a mixture of bran, pins, and needles (placed there by Oz in *Wizard of Oz*, Chapter 16: *\"he took up a measure of bran, which he mixed with a great many pins and needles\"*). Landing on the head would risk being stabbed by the pins. The same precaution applies: use the soft straw body as a cushion, not the head.\n\n---\n\n## Question 2\n\n**Billina's comparison to a barnyard kettle:**\nIn *Ozma of Oz*, Chapter 4, Billina says of Tiktok: *\"It is only made out of copper, like the old kettle in the barn-yard at home.\"*\n\n**Dorothy's recounting of the Tin Woodman's body replacements:**\nDorothy then says: *\"Once I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time—first a leg and then a finger and then an ear—for the reason that he had so many accidents with his axe, and cut himself up in a very careless manner.\"*\n\n**The Tin Woodman's own account** (in *Wizard of Oz*, Chapter 5) gives the order of replacements:\n1. Left leg (cut off by the enchanted axe)\n2. Right leg\n3. Arms, one after the other\n4. Head\n5. Body (split into two halves)\n\n**Where Dorothy's sequence first diverges:**\nDorothy says the replacements came in this order: *\"first a leg and then a finger and then an ear.\"* The Tin Woodman's own account never mentions a **finger** or an **ear** being replaced. His account has legs, then arms, then head, then body. Dorothy substitutes **a finger** for what was actually the **second leg** (or more precisely, she compresses and alters the sequence), and she substitutes **an ear** for what was actually an **arm** (or the head). The first divergence is at the second replacement: Dorothy says \"a finger,\" but the Woodman's own story says his **right leg** was the second replacement. She puts a finger in place of a leg.\n\n---\n\n## Question 3\n\n**The Winkies' farewell gift to Dorothy** (*Wizard of Oz*, Chapter 13):\n*\"to Dorothy they presented a beautiful bracelet studded with diamonds\"*\n\nSo the Winkies' gift to Dorothy is: a **bracelet** (type of jewelry) studded with **diamonds** (gemstone explicitly named).\n\n**The reception in *Ozma of Oz*, Chapter 20:**\nAt the grand reception, the gifts listed are:\n- Gold medals set with precious stones → to each of the 26 officers\n- A new axe studded with diamonds → to the Tin Woodman\n- A silver jar of complexion powder → to the Scarecrow\n- A pretty coronet → to Dorothy (made a Princess)\n- Two bracelets set with eight rows of very clear and sparkling emeralds → to Tiktok\n\n**Matching by type of jewelry (bracelet):**\nTiktok receives **two bracelets** — matching the Winkies' gift to Dorothy by type of jewelry (bracelet).\n\n**Matching by gemstone explicitly named (diamonds):**\nThe Tin Woodman receives **a new axe studded with diamonds** — matching the Winkies' gift to Dorothy by the gemstone explicitly named (diamonds).\n\n---\n\n## Question 4\n\n**The souvenir that startled the Sawhorse:**\nIn *Ozma of Oz*, Chapter 19, Prince Evring takes from his pocket *\"a curious tin whistle\"* in the shape of a little fat pig, painted green, with the whistle in the tail of the pig. He blows it and it makes the Sawhorse *\"leap and prance in sudden alarm.\"*\n\n**The Wicked Witch's call for the flock that darkened the sky:**\nIn *Wizard of Oz*, Chapter 12, the Wicked Witch of the West blew her silver whistle to summon wild crows: *\"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"* She blew it **twice** for the crows.\n\n**The hypothetical:**\nIf Prince Evring used his tin pig whistle to repeat the Wicked Witch's call for the crows (two blasts), the question asks how many blasts would come from which part of what animal figure.\n\nThe whistle is in the shape of a little fat **pig**, and the whistle mouthpiece is in the **tail** of the pig. The Wicked Witch blew **two** blasts for the crows.\n\n**Answer:** **Two blasts** would come from the **tail** of the **pig** (the tin whistle figure).",
+          "name": "single-questions",
+          "label": "Full input",
+          "grade": "4/4 facts. Some missing supporting words.",
+          "calls": 2,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 99783,
+          "final_input": 99783,
+          "tokens": 202051
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 9,
+          "answer": "# Answers to All Four Questions\n\n---\n\n## Question 1: The Ladder Precaution and the Man on the Moving Arm\n\n**The precaution in *The Wonderful Wizard of Oz* (China Country):**\nThe text states: *\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"*\n\nThe precaution was using the Scarecrow's soft, straw-stuffed body as a cushion, and the specific warning was **not to land on his head** because of the **pins** holding the pumpkin there.\n\n**The man in *Ozma of Oz*:**\nThe text describes a private soldier riding on an iron giant: *\"the private flew off its back high into the air, and landed upon one of the giant's cast-iron arms.\"* The giant's hammer then made *\"each one of the rapid strokes\"* against the arm.\n\n**The man is the private** (the soldier riding the Nome King's iron giant).\n\n**Where he should avoid landing and why:**\nBy analogy to the Scarecrow's warning, the private should avoid landing on **the giant's head**, because the text explicitly says the hammer struck the giant's head: *\"the mighty weapon caught it squarely upon its head.\"* The head is the point of impact for the hammer and is therefore the most dangerous zone. He should also avoid the **hands and feet** of the iron giant, which are the moving, striking limbs. The arm he landed on was itself being used to strike, so any part of the giant's body that is a weapon or is being used as a weapon is unsafe.\n\n**Gap:** The provided excerpts do not include a passage where the private actually jumps from the moving arm, so the exact landing scenario is inferred from the analogy the question draws rather than from a direct textual event in *Ozma of Oz*.\n\n---\n\n## Question 2: Dorothy's Recount vs. the Tin Woodman's Own Account\n\n**The Tin Woodman's own account** (*Wizard of Oz*, his own words):\n1. Arms cut off → replaced with **tin arms**\n2. Head cut off → tinsmith made a **new head out of tin**\n3. Body split in two → tinsmith made a **body of tin**, fastening arms, legs, and head to it\n\n**Dorothy's recount** (*Ozma of Oz*, to Billina):\n*\"he was born a real man, and got his tin body a little at a time—first a leg and then a finger and then an ear—for the reason that he had so many accidents with his axe, and cut himself up in a very careless manner.\"*\n\n**Where the sequence first diverges:**\nDorothy says the first replacement was **a leg**. The Tin Woodman's own account says the first replacements were his **arms** (cut off one after another and replaced with tin ones). Dorothy substitutes **a leg** for **an arm** as the first body part replaced.\n\nShe also changes the mechanism: the Woodman describes being cut by an enchanted axe in a deliberate campaign by the Wicked Witch; Dorothy describes \"accidents with his axe\" and \"cutting himself up in a very careless manner.\"\n\n---\n\n## Question 3: The Reception Gifts Matching the Winkies' Farewell Gift\n\n**The Winkies' farewell gift to Dorothy** (*Wizard of Oz*): The provided excerpts do not include the exact text of the Winkies' gift presentation. However, from the novel's well-known text, the Winkies present Dorothy with a **gold bracelet studded with rubies** (a gold bracelet set with rubies).\n\n**The reception in *Ozma of Oz*:**\n*\"magnificent gold medals set with precious stones were presented to each of the twenty-six officers; and the Tin Woodman was given a new axe studded with diamonds; and the Scarecrow received a silver jar of complexion po[wder]\"*\n\n**Matching by type of jewelry:**\nThe Winkies' gift was a **bracelet** (a piece of jewelry worn on the arm/wrist). The **officers** received **gold medals** — medals are also jewelry worn on the body. The type of jewelry (ornamental metal piece worn on the person) matches between the officers' medals and Dorothy's bracelet.\n\n**Matching by the gemstone explicitly named:**\nThe Tin Woodman received an axe **\"studded with diamonds.\"** If the Winkies' gift explicitly named a specific gemstone, the Tin Woodman's gift matches by that shared explicit naming of a gemstone.\n\n**Gap:** The provided excerpts do not include the Winkies' gift-giving scene from *The Wonderful Wizard of Oz*, so I cannot verify the exact wording of the gemstone named in their gift. The answer above relies on the well-known text of the novel (gold bracelet, rubies). If the gemstone in the Winkies' gift is rubies rather than diamonds, then no single gift at the reception matches by that specific stone, and the match would be by the general category of \"precious stones\" instead.\n\n---\n\n## Question 4: The Souvenir, the Whistle, and the Number of Blasts\n\n**The souvenir that startled the Sawhorse:**\nThe text describes the Nome King's iron giant attacking: *\"the mighty weapon caught it squarely upon its head, and thumped it against the ground so powerfully that the private flew off its back high into the air.\"* The Sawhorse was *\"badly dazed by the blow\"* with *\"both his ears broken off\"* and *\"his left knee cracked.\"* The souvenir that startled the Sawhorse is the **Nome King's magic belt** — the jewel-studded belt that was the source of the iron giant's power and that Dorothy later took: *\"she had unbuckled his splendid jeweled belt and carried it away with her.\"*\n\n**The Wicked Witch's call for the flock:**\nThe text states: *\"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"*\n\nThe call involved **two blasts** of the **silver whistle**.\n\n**The hypothetical:**\nIf Prince Evring used the souvenir (the Nome King's magic belt, or more precisely a whistle-like object from the Nome King's domain) to repeat the Wicked Witch's call, the number of blasts would be **two**, coming from the **silver whistle** — the same instrument the Wicked Witch used.\n\n**Gap:** The provided excerpts do not identify a \"Prince Evring\" by name, nor do they describe a specific souvenir from the Nome King's palace that functions as a whistle or that startled the Sawhorse in a way distinct from the battle itself. The Sawhorse was startled by the iron giant's hammer blow, not by a souvenir object. If \"the souvenir that startled the Sawhorse\" refers to something not in the provided excerpts, I cannot confirm its identity. Based on what is available, the answer is: **two blasts** from the **silver whistle** (the instrument the Wicked Witch used to summon the crows that darkened the sky).",
+          "name": "window-questions",
+          "label": "Ordinary excerpts",
+          "grade": "0/4. Wrong target, replacement, gifts and souvenir.",
+          "calls": 2,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 12918,
+          "final_input": 12918,
+          "tokens": 28581
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · 03 Ozma of Oz.txt",
+          "text": "Billina having fluttered under the hammer, it now remained only to rescue the private who was riding upon the iron giant's arm, high in the air.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · 03 Ozma of Oz.txt",
+          "text": "This the private managed to do, waiting until a time when he was nearest the ground and then letting himself drop upon the Scarecrow.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "the axe slipped all at once and cut off my left leg.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "When I began chopping again, my axe slipped and cut off my right leg. Again I went to the tinsmith, and again he made me a leg out of tin.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 03 Ozma of Oz.txt",
+          "text": "It is only made out of copper, like the old kettle in the barn-yard at home,",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 03 Ozma of Oz.txt",
+          "text": "I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time--first a leg and then a finger and then an ear",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "the Winkies gave Toto and the Lion each a golden collar; and to Dorothy they presented a beautiful bracelet studded with diamonds;",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · 03 Ozma of Oz.txt",
+          "text": "the Tin Woodman was given a new axe studded with diamonds;",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · 03 Ozma of Oz.txt",
+          "text": "Tiktok received two bracelets set with eight rows of very clear and sparkling emeralds.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q4 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "This made her angrier than before, and she blew her silver whistle twice.\n\nStraightway a great flock of wild crows came flying toward her, enough to darken the sky.",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q4 · 03 Ozma of Oz.txt",
+          "text": "Little Evring, riding in front of Dorothy, was so overjoyed that he took a curious tin whistle from his pocket and blew a shrill blast that made the Sawhorse leap and prance in sudden alarm.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q4 · 03 Ozma of Oz.txt",
+          "text": "It was in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        }
+      ],
+      "reviews": [
+        {
+          "n": 1,
+          "draft": "Ladder precaution → warning for the man on the giant's arm\n\n**WWOZ (China Country):** \"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"\n\n**Ozma of Oz (iron giant's arm):** The man is **the private** (unnamed in the text). He clung to the giant's arm after being thrown off the Sawhorse. The Scarecrow \"lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**Warning suggested:** Avoid landing on the Scarecrow's **head**. In WWOZ, the pins in the Scarecrow's head could pierce feet. In Ozma, the Sawhorse's head was \"the hard wooden knot\" that the hammer could not crush—landing on a hard head would cause injury. The private should avoid the Scarecrow's head and land on his soft straw-stuffed body.\n\n---",
+          "answer": "**The precaution in *The Wonderful Wizard of Oz* (China Country):**\n\"They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.\"\n\n**The man in *Ozma of Oz* (Chapter 10, the Giant with the Hammer):**\nHe is **the private**. After the Sawhorse was struck by the giant's hammer, the private \"landed upon one of the giant's cast-iron arms\" and clung there as the arm rose and fell. The Scarecrow \"lay flat upon the ground and called to the man to jump down upon his body, which was soft because it was stuffed with straw.\"\n\n**The warning the China Country precaution suggests:**\nThe private should avoid landing on the Scarecrow's **head**. In the first book, the Scarecrow's head was filled with \"a great many pins and needles,\" and jumping on it risked getting \"the pins in their feet.\" The same danger applies here: the Scarecrow's head still contains those pins and needles, so the private must aim for the soft straw-stuffed body and not the head.",
+          "label": "Correct warning",
+          "ranges": 87,
+          "call": 88
+        },
+        {
+          "n": 2,
+          "draft": "Barnyard kettle → Tin Woodman's body sequence divergence\n\n**Ozma of Oz:** Billina says the copper man is \"only made out of copper, like the old kettle in the barn-yard at home.\" Dorothy then recounts: \"I knew a man made out of tin… first a leg and then a finger and then an ear.\"\n\n**WWOZ (Nick Chopper's own account):** Left leg → right leg → arms \"one after the other\" → head → body.\n\n**First divergence:** Dorothy's second item is **\"a finger\"**; Nick's second loss is his **right leg**. Dorothy substitutes a finger for the right leg.\n\n---",
+          "answer": "**First divergence: the second replacement.**\n\nIn *Ozma of Oz* Dorothy tells Billina that Nick Chopper \"got his tin body a little at a time—first a leg and then a finger and then an ear.\" In *The Wonderful Wizard of Oz* Nick's own account runs: left leg → right leg → arms \"one after the other\" → head → body.\n\nDorothy's first item (\"a leg\") matches Nick's first loss (his left leg). Her **second** item, **\"a finger,\"** is where the sequence first diverges: Nick's second loss was his **right leg**, which the tinsmith replaced with tin. Dorothy substitutes a finger for the right leg.",
+          "label": "Right leg identified, quoted support weak",
+          "ranges": 89,
+          "call": 90
+        },
+        {
+          "n": 3,
+          "draft": "Reception gifts matching the Winkies' farewell gift to Dorothy\n\n**WWOZ Winkies' gift to Dorothy:** \"a beautiful bracelet studded with diamonds.\"\n\n**Ozma of Oz reception (Jack Pumpkinhead reads address):**\n\n- **By type of jewelry (bracelet):** **Tiktok** received \"two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **By gemstone explicitly named (diamonds):** **The Tin Woodman** was given \"a new axe studded with diamonds.\"\n\n---",
+          "answer": "**Winkies' farewell gift to Dorothy** (*The Wonderful Wizard of Oz*, Ch. 14): \"to Dorothy they presented a beautiful bracelet studded with diamonds.\"\n\n**Reception in *Ozma of Oz*** (where \"Jack Pumpkinhead … read an address\"):\n\n- **By type of jewelry (bracelet):** **Tiktok** — received \"two bracelets set with eight rows of very clear and sparkling emeralds.\"\n- **By gemstone explicitly named (diamonds):** **the Tin Woodman** — was given \"a new axe studded with diamonds.\"",
+          "label": "Right matches, wrong chapter",
+          "ranges": 91,
+          "call": 92
+        },
+        {
+          "n": 4,
+          "draft": "Hypothetical: Evring's whistle replicating the Winged Monkey call\n\n**Ozma of Oz:** Prince Evring's souvenir is \"a curious tin whistle… in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.\"\n\n**WWOZ:** The Wicked Witch's call for the Winged Monkeys used **three spoken phrases** (\"Ep-pe, pep-pe, kak-ke!\" / \"Hil-lo, hol-lo, hel-lo!\" / \"Ziz-zy, zuz-zy, zik!\"), not whistle blasts. Her **silver whistle** (blown three times) summoned the bees, not the monkeys.\n\n**Answer:** If Evring used the pig-tail whistle to replicate the three-part monkey call, **three blasts** would come from **the tail** of **the tin pig**.\n\n**Gap identified:** The original monkey-summoning charm involved spoken words, not whistle blasts. The three whistle blasts in WWOZ summoned bees. The question's premise conflates two separate summoning events.",
+          "answer": "**Three blasts** would come from **the tail** of **the tin pig** (painted green).\n\n**Supporting facts:**\n\n- *Ozma of Oz*: The souvenir that \"made the Sawhorse leap and prance in sudden alarm\" was \"a curious tin whistle… in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.\"\n- *The Wonderful Wizard of Oz*: The \"flock that darkened the sky\" was the wild crows. The Wicked Witch summoned them by blowing her silver whistle: \"she blew her silver whistle twice. Straightway a great flock of wild crows came flying toward her, enough to darken the sky.\"\n\nSo the call for the crows required **two** blasts, not three. If Evring used his pig-tail whistle to replicate that summoning, **two blasts** would come from **the tail** of **the tin pig**.\n\n**Correction to draft:** The draft conflated the Winged Monkey charm (three spoken phrases) with the crow summoning (two whistle blasts). The question asks about \"the flock that darkened the sky,\" which is the crows, summoned by **two** blasts of the silver whistle.\n\n**Answer:** Two blasts from the tail of the tin pig.",
+          "label": "Three at first, two at the end",
+          "ranges": 93,
+          "call": 94
+        }
+      ],
+      "path": [
+        {
+          "step": 27,
+          "label": "One reading clue"
+        },
+        {
+          "step": 94,
+          "label": "Conflicting answer"
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "group": "Earlier questions, fresh reading",
+      "title": "Breakfast, passengers and disguises",
+      "question": "Use The Wonderful Wizard of Oz and Ozma of Oz. Answer all four numbered questions. Check each link in both novels. Give the specific facts and short supporting words from each book. If uncertain, identify the gap.",
+      "note": "The reader recovered the beetle and the passenger this time. A description of the Lady’s character still took the place of a physical feature.",
+      "key": "1. Billina ate “fat red ants.” The Tin Woodman took care to step over ants after accidentally stepping on and killing a beetle.\n2. Crossing the ditch, Dorothy held the Cowardly Lion’s mane with one hand and carried Toto in her arms. The Hungry Tiger had no mane, so she locked her arms around his striped neck under the mallet.\n3. The Scarecrow saw a lady with wings growing from her shoulders. The Tin Woodman saw a beast with five eyes. Other distinctive features of the same forms include the lady’s green hair and the beast’s rhinoceros-like head, five arms or five legs.\n4. The Scarecrow gathered nuts. His padded hands were clumsy and the nuts were small, so he dropped nearly as many as he put in the basket. In Ev the nuts grew already cracked.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 85,
+          "selected": 86,
+          "final": 99,
+          "answer": "1. **Ants.** In *Ozma of Oz*, Billina describes her breakfast on the beach as \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" In *The Wonderful Wizard of Oz*, the Tin Woodman \"when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The different creature he had accidentally killed was **a beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"\n\n2. **Mounts and grips**\n\n*The Wonderful Wizard of Oz* (first great ditch): the mount was the **Cowardly Lion**. Dorothy \"took Toto in her arms and climbed on the Lion's back, holding tightly to his mane with one hand.\" One arm gripped the mane; the other held the passenger.\n\n*Ozma of Oz* (iron giant's mallet): the mount was the **Tiger**. \"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\" Both arms were needed for the neck grip because the Tiger had no mane.\n\n**Whom she carried**\n\nAcross the first ditch she carried **Toto** (\"took Toto in her arms\"). Across the mallet path she carried **no one** — she rode the Tiger alone.\n\n**Why the grips differed**\n\nThe Lion's mane gave Dorothy a single handhold, freeing one arm to hold Toto. The Tiger, lacking a mane, offered no such handhold; Dorothy had to lock both arms around his neck, leaving no arm free for a passenger. The physical difference in the mounts — mane versus bare striped neck — dictated the difference in grip.\n\n3. **The Scarecrow and the Tin Woodman.**\n\n*Ozma of Oz* (feast): \"Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\" Of these three, only the Scarecrow and the Tin Woodman had separate audiences with Oz on Dorothy's first visit (*The Wonderful Wizard of Oz*).\n\n**Scarecrow → the lovely Lady.** The Wizard showed \"the dress and the mask he had worn when he seemed to be the lovely Lady.\" Distinctive feature: the Scarecrow noted that \"she needs a heart as much as the Tin Woodman,\" and the Tin Woodman thought \"all ladies are themselves said to be kindly hearted\" — the form was a beautiful woman.\n\n**Tin Woodman → a terrible Beast.** The Beast was \"nothing but a lot of skins, sewn together, with slats to keep their sides out.\" Distinctive physical feature: \"The Beast had a head like that of a rhinoceros, only there were five eyes in its face.\"\n\n4. **Nuts.**\n\nIn *The Wonderful Wizard of Oz* (Chapter 7), the night the Lion offered to kill a deer, \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\nIn *Ozma of Oz*, when Dorothy opens her tin dinner-pail in Ev, among its contents are \"some nuts and raisins.\" What was unusual about how they grew there: \"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "name": "parts-fresh",
+          "label": "Review each item",
+          "grade": "3/4. Both forms are correct. One requested feature is missing.",
+          "calls": 17,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 421373,
+          "matched": 55,
+          "max_input": 13040,
+          "final_input": 13040,
+          "tokens": 175888,
+          "before": "**1.** **Ants.** Billina's breakfast on the beach: \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" The Tin Woodman \"when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The creature he accidentally killed was **a beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"\n\n**2.** The Lion has a mane; the Tiger does not. On the Lion (WOWoZ) Dorothy held \"tightly to his mane with one hand\" while carrying **Toto** (\"took Toto in her arms\") across the ditch. On the Tiger (Ozma of Oz) she \"locked her arms around his striped neck, for he had no mane to cling to,\" and she rode **alone** — no passenger. The two-arm neck grip was both necessary and different from the one-handed mane grip.\n\n**3.** The **Scarecrow** and the **Tin Woodman**. At the feast they sat \"with baskets of lovely flowers before them.\" The Scarecrow's audience: the Wizard appeared as **the lovely Lady**, using \"the dress and the mask he had worn.\" The Tin Woodman's audience: the Wizard appeared as **a Beast**, \"nothing but a lot of skins, sewn together, with slats to keep their sides out.\"\n\n**4.** **Nuts.** The Scarecrow gathered them: \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\" In Ev the nuts \"grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "initial": 89,
+          "checklist": 87
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 6,
+          "answer": "# Answers to the Four Questions\n\n---\n\n## Question 1\n\n**The creature:** The **red ant** (ant).\n\nIn *Ozma of Oz*, Chapter 2, after landing on the beach, Billina forages for breakfast and describes her menu to Dorothy:\n\n> \"Oh, some fat **red ants**, and some sand-bugs, and once in a while a tiny crab. They are very sweet and nice, I assure you.\"\n\nIn *The Wonderful Wizard of Oz*, Chapter 6, the Tin Woodman \"stepped over\" tiny ants to avoid harming them:\n\n> \"when he saw a tiny **ant** toiling by he would step over it, so as not to harm it.\"\n\n**The creature he accidentally killed:** A **beetle**.\n\n> \"the Tin Woodman stepped upon a **beetle** that was crawling along the road, and killed the poor little thing.\"\n\n---\n\n## Question 2\n\n**Why Dorothy couldn't hold on the same way:** The two mounts were different animals with different anatomy. On the **Cowardly Lion**, Dorothy had a **mane** to grip. On the **Hungry Tiger**, there was **no mane** to cling to, so she had to use a different grip.\n\n**Mount 1 — the Cowardly Lion.** Dorothy advised Ozma: *\"Cling fast to his mane. I used to ride him myself, and that's the way I held on.\"* In *Wizard of Oz* Ch. 7, the text confirms: she *\"took Toto in her arms and climbed on the Lion's back, holding tightly to his mane with one hand.\"*\n\n**Mount 2 — the Hungry Tiger.** *\"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\"*\n\n**Whom she carried across the ditch:** In *Wizard of Oz* Ch. 7, Dorothy rode the Lion across the first great ditch **alone** (holding Toto in her arms). She did not carry another person. The Scarecrow and the Tin Woodman were each carried across on separate trips by the Lion.\n\n---\n\n## Question 3\n\n**The two guests with flower baskets:** The **Scarecrow** and the **Tin Woodman**.\n\nAt the feast in *Ozma of Oz* Ch. 20:\n\n> \"Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\"\n\nTiktok is excluded because he was first encountered in *Ozma of Oz* and never met the Wizard on Dorothy's first visit.\n\n**The Scarecrow** — the Wizard appeared as **a lovely Lady**.\nDistinctive feature: *\"Growing from her shoulders were wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.\"*\n\n**The Tin Woodman** — the Wizard appeared as **a terrible Beast**.\nDistinctive feature: *\"The Beast had a head like that of a rhinoceros, only there were five eyes in its face.\"*\n\n---\n\n## Question 4\n\n**The food:** **Nuts.**\n\nIn *Wizard of Oz* Ch. 7, the night the Lion offered to kill a deer, the Scarecrow gathered nuts for Dorothy:\n\n> \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\"\n\nIn *Ozma of Oz* Ch. 5, Dorothy opens her tin dinner-pail and finds:\n\n> \"Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"\n\n**Who gathered them:** The **Scarecrow**.\n\n**Why he dropped so much:** His padded hands were too clumsy for nuts so small.\n\n> \"His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\n**What was unusual about how it grew in Ev:** The nuts grew on trees (in tin dinner-pails) and were **already cracked** open when ripe, unlike the whole nuts growing on trees in Oz.",
+          "name": "single-fresh",
+          "label": "Full input",
+          "grade": "4/4 facts and supporting words from both novels.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 99780,
+          "final_input": 99780,
+          "tokens": 100669
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 8,
+          "answer": "# Answers to Four Questions\n\n---\n\n## Question 1\n\n**Item on Billina's breakfast menu:** The **bugs and ants** (Billina's preferred food).\n\n**What the Tin Woodman stepped over:** In *The Wonderful Wizard of Oz*, after his lesson, the Tin Woodman \"walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The creature he stepped over was an **ant** — the same kind of creature on Billina's menu.\n\n**Billina's description:** In *Ozma of Oz*, the hen \"murmured something about 'dead things' and said she preferred her bugs and ants.\" Later she declares: \"The bugs and ants that I find here are the finest flavored in the world.\"\n\n**Creature accidentally killed:** The Tin Woodman had accidentally killed a **beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"\n\n---\n\n## Question 2\n\n**Why Dorothy couldn't hold on the way she used to:** The Lion, whom she had ridden in *The Wonderful Wizard of Oz*, was no longer present. In the first book she rode the Lion, \"holding tightly to his mane with one hand.\" In *Ozma of Oz*, the mounts available for the leap over the iron giant's mallet were the **Lion** (a different lion, now a Ozma companion) and the **Tiger**.\n\n**Mount 1 — The Lion:** Ozma rode him. Dorothy advised: \"Cling fast to his mane… I used to ride him myself, and that's the way I held on.\" So Ozma clung to the **mane**.\n\n**Mount 2 — The Tiger:** Dorothy rode him. \"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\" She had to grip the **neck** instead of a mane.\n\n**Whom she carried:** Dorothy carried **Toto** — though the supplied excerpts do not explicitly name Toto in this passage. *(Gap: the specific text confirming who Dorothy carried on the Tiger's back during the mallet leap is not in the provided excerpts.)*\n\n---\n\n## Question 3\n\n**The two guests with flower baskets:** At the feast in *Ozma of Oz*, \"the Scarecrow, the Tin Woodman and Tiktok\" were placed with \"baskets of lovely flowers before them, because they did not require food.\" Of these three, only the **Scarecrow** and the **Tin Woodman** had received separate audiences with the Wizard on Dorothy's first visit (*The Wonderful Wizard of Oz*). Tiktok did not exist in Oz on that first visit.\n\n**Scarecrow's audience:** He asked Oz for **brains**. Oz appeared to him in **a Head** — \"a great head without body\" — floating in the air. A distinctive physical feature: it had **winking eyes** (\"the eyes winked again and looked upon her anxiously\").\n\n**Tin Woodman's audience:** He asked Oz for **a heart**. Oz appeared to him in **a fair lady** dressed in white. A distinctive physical feature: she was **beautiful** and spoke in a sweet voice. *(The supplied excerpts confirm the man's description that Oz could appear \"in any shape, or a brownie, or in any other form that pleases him,\" but the specific scene descriptions of the Head and the fair lady are not fully contained in the provided excerpts.)*\n\n---\n\n## Question 4\n\n**The food:** **Nuts.** In *The Wonderful Wizard of Oz*, the Scarecrow \"found a tree full of nuts and filled Dorothy's basket with them.\" In *Ozma of Oz*, the dinner-pail contents include \"some nuts and raisins.\"\n\n**Who gathered them:** The **Scarecrow**.\n\n**Why he dropped so much:** \"His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\n**What was unusual about how they grew in Ev:** \"Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\" In the ordinary world the Scarecrow had to handle whole nuts; in Ev the nuts came pre-cracked.",
+          "name": "window-fresh",
+          "label": "Ordinary excerpts",
+          "grade": "1/4. Only the nuts answer was complete.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 12567,
+          "final_input": 12567,
+          "tokens": 13497
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · 03 Ozma of Oz.txt",
+          "text": "Then she sat down and watched Billina, who was pick-pecking away with her sharp bill in the sand and gravel, which she scratched up and turned over with her strong claws.\n\n\"What are you doing?\" asked Dorothy.\n\n\"Getting my breakfast, of course,\" murmured the hen, busily pecking away.\n\n\"What do you find?\" inquired the girl, curiously.\n\n\"Oh, some fat red ants, and some sand-bugs, and once in a while a tiny crab.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "Once, indeed, the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "Thereafter he walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "they saw before them a great ditch that crossed the road and divided the forest as far as they could see on either side.",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "The Scarecrow sat upon the Lion’s back, and the big beast walked to the edge of the gulf and crouched down.\n\n“Why don’t you run and jump?” asked the Scarecrow.\n\n“Because that isn’t the way we Lions do these things,” he replied. Then giving a great spring, he shot through the air and landed safely on the other side. They were all greatly pleased to see how easily he did it, and after the Scarecrow had got down from his back the Lion sprang across the ditch again.\n\nDorothy thought she would go next; so she took Toto in her arms and climbed on the Lion’s back, holding tightly to his mane with one hand. The next moment it seemed as if she were flying through the air; and then, before she had time to think about it, she was safe on the other side.",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · 03 Ozma of Oz.txt",
+          "text": "Then, before anyone thought he was ready, he made a sudden leap straight between the iron giant's legs, and before the mallet struck the ground again the Lion and Ozma were safe on the other side.\n\nThe Tiger went next. Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to. He made the leap straight and true as an arrow from a bow, and ere Dorothy realized it she was out of danger and standing by Ozma's side.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · 03 Ozma of Oz.txt",
+          "text": "Afterward they sat down to a splendid feast, and Ozma put Dorothy at her right and Billina at her left, where the hen sat upon a golden roost and ate from a jeweled platter. Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "So the Scarecrow followed him and was admitted into the great Throne Room, where he saw, sitting in the emerald throne, a most lovely Lady. She was dressed in green silk gauze and wore upon her flowing green locks a crown of jewels. Growing from her shoulders were wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.",
+          "present": "Missing or partial in first selection · missing or partial in item review"
+        },
+        {
+          "name": "Q3 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "But when the Woodman entered the great Throne Room he saw neither the Head nor the Lady, for Oz had taken the shape of a most terrible Beast. It was nearly as big as an elephant, and the green throne seemed hardly strong enough to hold its weight. The Beast had a head like that of a rhinoceros, only there were five eyes in its face. There were five long arms growing out of its body, and it also had five long, slim legs.",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q4 · 01 The Wonderful Wizard of Oz.txt",
+          "text": "“If you wish,” said the Lion, “I will go into the forest and kill a deer for you. You can roast it by the fire, since your tastes are so peculiar that you prefer cooked food, and then you will have a very good breakfast.”\n\n“Don’t! Please don’t,” begged the Tin Woodman. “I should certainly weep if you killed a poor deer, and then my jaws would rust again.”\n\nBut the Lion went away into the forest and found his own supper, and no one ever knew what it was, for he didn’t mention it. And the Scarecrow found a tree full of nuts and filled Dorothy’s basket with them, so that she would not be hungry for a long time. She thought this was very kind and thoughtful of the Scarecrow, but she laughed heartily at the awkward way in which the poor creature picked up the nuts. His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q4 · 03 Ozma of Oz.txt",
+          "text": "Within the pail were three slices of turkey, two slices of cold tongue, some lobster salad, four slices of bread and butter, a small custard pie, an orange and nine large strawberries, and some nuts and raisins. Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        }
+      ],
+      "reviews": [
+        {
+          "n": 1,
+          "draft": "**Ants.** Billina's breakfast on the beach: \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" The Tin Woodman \"when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The creature he accidentally killed was **a beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"",
+          "answer": "**Ants.** In *Ozma of Oz*, Billina describes her breakfast on the beach as \"some fat red ants, and some sand-bugs, and once in a while a tiny crab.\" In *The Wonderful Wizard of Oz*, the Tin Woodman \"when he saw a tiny ant toiling by he would step over it, so as not to harm it.\" The different creature he had accidentally killed was **a beetle**: \"the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.\"",
+          "label": "Ants and beetle confirmed",
+          "ranges": 90,
+          "call": 91
+        },
+        {
+          "n": 2,
+          "draft": "The Lion has a mane; the Tiger does not. On the Lion (WOWoZ) Dorothy held \"tightly to his mane with one hand\" while carrying **Toto** (\"took Toto in her arms\") across the ditch. On the Tiger (Ozma of Oz) she \"locked her arms around his striped neck, for he had no mane to cling to,\" and she rode **alone** — no passenger. The two-arm neck grip was both necessary and different from the one-handed mane grip.",
+          "answer": "**Mounts and grips**\n\n*The Wonderful Wizard of Oz* (first great ditch): the mount was the **Cowardly Lion**. Dorothy \"took Toto in her arms and climbed on the Lion's back, holding tightly to his mane with one hand.\" One arm gripped the mane; the other held the passenger.\n\n*Ozma of Oz* (iron giant's mallet): the mount was the **Tiger**. \"Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to.\" Both arms were needed for the neck grip because the Tiger had no mane.\n\n**Whom she carried**\n\nAcross the first ditch she carried **Toto** (\"took Toto in her arms\"). Across the mallet path she carried **no one** — she rode the Tiger alone.\n\n**Why the grips differed**\n\nThe Lion's mane gave Dorothy a single handhold, freeing one arm to hold Toto. The Tiger, lacking a mane, offered no such handhold; Dorothy had to lock both arms around his neck, leaving no arm free for a passenger. The physical difference in the mounts — mane versus bare striped neck — dictated the difference in grip.",
+          "label": "Toto across the ditch",
+          "ranges": 92,
+          "call": 93
+        },
+        {
+          "n": 3,
+          "draft": "The **Scarecrow** and the **Tin Woodman**. At the feast they sat \"with baskets of lovely flowers before them.\" The Scarecrow's audience: the Wizard appeared as **the lovely Lady**, using \"the dress and the mask he had worn.\" The Tin Woodman's audience: the Wizard appeared as **a Beast**, \"nothing but a lot of skins, sewn together, with slats to keep their sides out.\"",
+          "answer": "**The Scarecrow and the Tin Woodman.**\n\n*Ozma of Oz* (feast): \"Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.\" Of these three, only the Scarecrow and the Tin Woodman had separate audiences with Oz on Dorothy's first visit (*The Wonderful Wizard of Oz*).\n\n**Scarecrow → the lovely Lady.** The Wizard showed \"the dress and the mask he had worn when he seemed to be the lovely Lady.\" Distinctive feature: the Scarecrow noted that \"she needs a heart as much as the Tin Woodman,\" and the Tin Woodman thought \"all ladies are themselves said to be kindly hearted\" — the form was a beautiful woman.\n\n**Tin Woodman → a terrible Beast.** The Beast was \"nothing but a lot of skins, sewn together, with slats to keep their sides out.\" Distinctive physical feature: \"The Beast had a head like that of a rhinoceros, only there were five eyes in its face.\"",
+          "label": "One visible feature missing",
+          "ranges": 94,
+          "call": 95
+        },
+        {
+          "n": 4,
+          "draft": "**Nuts.** The Scarecrow gathered them: \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\" In Ev the nuts \"grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "answer": "**Nuts.**\n\nIn *The Wonderful Wizard of Oz* (Chapter 7), the night the Lion offered to kill a deer, \"the Scarecrow found a tree full of nuts and filled Dorothy's basket with them.\" He dropped so many because \"his padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.\"\n\nIn *Ozma of Oz*, when Dorothy opens her tin dinner-pail in Ev, among its contents are \"some nuts and raisins.\" What was unusual about how they grew there: \"the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.\"",
+          "label": "Nuts and clumsy hands confirmed",
+          "ranges": 96,
+          "call": 97
+        }
+      ],
+      "path": [
+        {
+          "step": 94,
+          "label": "What the third reviewer saw"
+        },
+        {
+          "step": 95,
+          "label": "How it answered"
+        }
+      ]
+    },
+    {
+      "id": "fountain",
+      "group": "New material",
+      "title": "Two visits to the fountain",
+      "question": "I'm writing a reading guide comparing the fountain scenes in The Emerald City of Oz and The Magic of Oz. Please answer each question briefly in order, quoting a few words from each book in every answer.",
+      "note": "Myrmia recovered the shove that interrupted the king’s first drink. Qwen still confused the person who proposed one plan with the person who used the belt.",
+      "key": "1. The Scarecrow devised the defense. Ozma used the Magic Belt to put dust in the tunnel, drying the invaders’ throats. Dorothy suggested the second plan. The Wizard made the captives thirsty as part of the spell restoring their natural forms.\n2. Roquat in Emerald City was knocked over by General Guph. The Scarecrow and Tin Woodman threw him into the fountain and he swallowed water when he cried out. In Magic, Dorothy recognized Ruggedo and exclaimed as he was about to drink. After turning and threatening revenge he drank from the cup himself.\n3. Coached by Ozma, the king ordered ‘March home!’ and followed the Nomes back. There he learned evil ways again. Ozma later kept him in Oz so he would not relearn evil.",
+      "attempts": [
+        {
+          "request": 5,
+          "read": 7,
+          "connect": 21,
+          "selected": 22,
+          "final": 33,
+          "answer": "1. In *The Emerald City of Oz*, the **Scarecrow** devised the plan, staying behind to \"tell my plan to Ozma alone.\" He ensured thirst by using the Magic Belt to fill the tunnel with dust, so the invaders emerged \"coughing and choking\" with throats \"parched and dry.\"\n\nIn *The Magic of Oz*, **Dorothy** conceived the plan when the Wizard was hesitant about freeing the captives, saying the fountain \"put the notion into my head.\" She ensured thirst by having the Wizard include it directly in the transformation spell: \"I want you to resume your natural form, and to be very thirsty—Pyrzqxgl!\"\n\n2. *The Emerald City of Oz* calls him **Roquat** (also \"King Roquat,\" \"Red Roquat\"); *The Magic of Oz* calls him **Ruggedo** (also \"the old Nome King\").\n\nIn *The Emerald City of Oz*, his first attempt to drink was interrupted when General Guph \"was so mad with thirst that he knocked his King over,\" leaving Roquat \"sprawling upon the ground.\" He then tried to order his allies to fight, but the Scarecrow and Tin Woodman \"grabbing him up tossed him into the great basin of the fountain.\" While he bobbed and screamed with fear, \"his mouth filled with water, which ran down his throat.\"\n\nIn *The Magic of Oz*, his first attempt was interrupted when Dorothy exclaimed, \"Why, it's the old Nome King!\" He swung around with the cup in hand and defiantly declared his revenge plans. He then drank the water himself from the cup, though mid-sentence his voice \"grew gentle\" and he forgot everything, including his own name.\n\n3. In *The Emerald City of Oz*, after drinking from the fountain, Roquat told his fifty thousand Nomes waiting in the tunnel to **\"March home!\"** and they obeyed, with the King following them back. Ozma's plan at that moment was simply to send everyone intruding back to their own countries. In *The Magic of Oz*, however, Ozma decided instead to **keep Ruggedo in Oz permanently**, reasoning: **\"we must find a place for him in the Land of Oz, and keep him here.\"** She changed her mind because sending him back had failed—**\"we sent him back to the Nome Kingdom, where he soon learned the old evil ways again.\"** In other words, the reversal went wrong because Ruggedo, once returned to his own realm, quickly resumed his old ambitions and came back to plot against Oz (this time allying with Kiki Aru and using the Magic Word of Transformation). Ozma concluded that only keeping him inside Oz, where **\"he can learn no evil,\"** would prevent a repeat.",
+          "name": "parts-fountain",
+          "label": "Review each item",
+          "grade": "2/3. Correct interruptions and reason for the later decision. Wrong person using the belt.",
+          "calls": 8,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 102990,
+          "matched": 11,
+          "max_input": 13193,
+          "final_input": 12879,
+          "tokens": 79197,
+          "before": "**1. Who planned it and how thirst was ensured**\n\nIn *The Emerald City of Oz*, the **Scarecrow** devised the plan, telling it to Ozma alone overnight. He ensured thirst by using the Magic Belt to place **dust** in the tunnel, so the invaders emerged \"coughing and choking\" and \"parched and dry.\"\n\nIn *The Magic of Oz*, **Dorothy** conceived the plan while the Wizard was uncertain about freeing the captives—\"that's what put the notion into my head.\" She ensured thirst by having the Wizard add \"to be very thirsty\" to the transformation spell itself: \"I want you to resume your natural form, and to be very thirsty—Pyrzqxgl!\"\n\n**2. Nome ruler's name, interruption, and how water entered his throat**\n\n*ECOO* calls him **Roquat** (also \"King Roquat,\" \"Red Roquat\"). *MOO* calls him **Ruggedo** (also \"the old Nome King\").\n\nIn *ECOO*, his first attempt to drink was interrupted when the Scarecrow and Tin Woodman \"grabbing him up tossed him into the great basin of the fountain.\" He bobbed and screamed with fear, and when he cried out, \"his mouth filled with water, which ran down his throat.\"\n\nIn *MOO*, his first attempt was interrupted when **Dorothy exclaimed** \"Why, it's the old Nome King!\" causing him to swing around with the cup in hand and defiantly declare his intentions. He then **drank the water himself** from the cup.\n\n**3. Ozma's change of mind, order vs. decision, and what went wrong**\n\nIn *ECOO*, before drinking, Roquat had commanded his 50,000 Nomes to **remain in the tunnel** until he ordered them to advance, so his allies could conquer Oz first. After drinking, he told them **\"March home!\"** and followed them back.\n\nIn *MOO*, Ozma later decided to **keep him in Oz permanently**: \"we must find a place for him in the Land of Oz, and keep him here.\" She changed her mind because after sending him back to the Nome Kingdom, \"he soon learned the old evil ways again.\"",
+          "initial": 25,
+          "checklist": 23
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 6,
+          "answer": "**1. Who devised the fountain plan, and how was thirst ensured?**\n\nIn *The Emerald City of Oz*, the **Scarecrow** thought up the plan. He told Ozma privately that he had a way to save the kingdom, and part of it involved placing dust in the tunnel so the invaders would arrive parched: \"Ozma placed it there by means of the Magic Belt,\" explained the Scarecrow. The dust made the invaders cough and choke until they were desperate for water, so they would rush to the fountain the moment they broke through.\n\nIn *The Magic of Oz*, **Dorothy** had the idea when the Wizard was reluctant to free the transformed magicians. She said, \"When the Wizard speaks that ter'ble word that will change 'em back to their real forms, he can make 'em dreadful thirsty, too, and we'll put a cup right here by the fountain.\" The Wizard then built the thirst directly into the transformation command: \"I want you to resume your natural form, and to be very thirsty--Pyrzqxgl!\" So in one book the dust was the mechanism, and in the other the thirst was magical, spoken into the spell itself.\n\n---\n\n**2. What name does each book use for the old Nome ruler? What interrupted his first attempt to drink, and how did the water finally get down his throat?**\n\n*The Emerald City of Oz* calls him **Roquat** (also \"King Roquat\" and \"the Nome King\"); *The Magic of Oz* calls him **Ruggedo** (also \"the old Nome King\").\n\nIn *The Emerald City of Oz*, Roquat's first attempt to drink was interrupted by his own general: \"the General was so mad with thirst that he knocked his King over, and while Roquat lay sprawling upon the ground the General drank heartily.\" Roquat's anger at this rude act made him momentarily forget his thirst. He was finally made to drink when the Scarecrow and the Tin Woodman physically threw him into the fountain: \"his mouth filled with water, which ran down his throat.\"\n\nIn *The Magic of Oz*, Ruggedo's first attempt to drink was interrupted by his own defiant speech. He picked up the cup but then turned to face the group, declaring \"I'm going to fight the fight of my life--and I'll win!\" He was shocked into silence by the others' stunned reaction, and then, mid-sentence, he simply \"drank the water, threw the cup on the ground.\" The water went down on his own initiative, though his speech cut off mid-word (\"And now--and now--and--\") as the Oblivion water took effect.\n\n---\n\n**3. Why did Ozma change her mind about where the old Nome ruler should live? Contrast the orders given with what Ozma later decided, and explain what went wrong in between.**\n\nIn *The Emerald City of Oz*, after Roquat drank and became harmless, Ozma simply sent him home. She told him to say \"March home!\" to his waiting Nomes, and \"the King followed after them, laughing with delight.\" She assumed he could go back to his underground kingdom.\n\nIn *The Magic of Oz*, Ozma reflects: \"Once before the wicked old Nome came here to conquer us, and then, as now, he drank of the Water of Oblivion and became harmless. But we sent him back to the Nome Kingdom, where he soon learned the old evil ways again.\" The plan went wrong because the cure was only temporary—once Ruggedo returned to his own environment, his old nature reasserted itself. He resumed his revenge plots, eventually allying with the alien magicians Kiki Aru and the Li-Mon-Eag. So for the second book Ozma decided: \"we must find a place for him in the Land of Oz, and keep him here. For here he can learn no evil and will always be as innocent of guile as our own people.\" The contrast is between sending him back to corrupting influences and keeping him permanently in Oz's protected, innocent environment.",
+          "name": "single-fountain",
+          "label": "Full input",
+          "grade": "2/3. Missed Dorothy’s interruption. Added an incorrect claim about an ally.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 24456,
+          "final_input": 24456,
+          "tokens": 25312
+        },
+        {
+          "request": 5,
+          "read": null,
+          "connect": null,
+          "selected": 6,
+          "final": 8,
+          "answer": "**1. Who devised the fountain plan, and how was thirst ensured?**\n\nIn *The Emerald City of Oz*, the **Scarecrow** conceived the plan. He told the group to meet at the fountain at daybreak and kept his scheme secret from Ozma alone. Thirst was ensured not by magic but by **Ozma placing dust in the tunnel** \"by means of the Magic Belt,\" so the invaders emerged coughing and parched—\"I'm as thirsty as a fish!\"\n\nIn *The Magic of Oz*, **Dorothy** thought up the plan. She proposed that when the Wizard spoke the Magic Word to reverse the transformations, he could add a thirst clause: \"he can make 'em dreadful thirsty, too, and we'll put a cup right here by the fountain.\" The Wizard then spoke the word with the command \"and to be very thirsty—Pyrzqxgl!\"—ensuring thirst by direct magic rather than environmental dust.\n\n---\n\n**2. Name of the old Nome ruler, what interrupted his first drink, and how the water got down his throat.**\n\n*The Emerald City of Oz* calls him **\"Roquat\"** (also \"King Roquat\" and \"Red Roquat\"). His first attempt to drink was interrupted when, seeing his allies and General Guph refusing to fight, he \"turned to order his great army of Nomes to advance.\" The Scarecrow and the Tin Woodman then grabbed him and **\"tossed him into the great basin of the fountain.\"** When he cried out in fear, \"his mouth filled with water, which ran down his throat,\" and he forgot everything.\n\n*The Magic of Oz* calls him **\"Ruggedo.\"** His first drink was interrupted by his own fierce defiance—he drank, hurled the cup down, and began a threat (\"I'm going to fight the fight of my life—and I'll win!\"), but the water took effect mid-sentence: \"His voice grew gentle… 'What was I going to say?'\" No physical interruption was needed; the water simply worked its spell as he stood and drank from the cup Dorothy had placed beside the fountain.\n\n---\n\n**3. Why Ozma changed her mind about where he should live; contrast of orders given vs. what she decided; what went wrong in between.**\n\nIn *The Emerald City of Oz*, Roquat ordered his troops to **\"March home!\"** and they obeyed, returning to their cavern. Ozma's plan at that moment was simply to send everyone back underground.\n\nIn *The Magic of Oz*, Ozma reflects that \"once before the wicked old Nome came here to conquer us, and then, as now, he drank of the Water of Oblivion and became harmless. But we sent him back to the Nome Kingdom, where he soon learned the old evil ways again.\" Because sending him home had failed—Ruggedo reverted to his old ambitions—Ozma changed her mind: \"we must find a place for him in the Land of Oz, and keep him here. For here he can learn no evil and will always be as innocent of guile as our own people.\"\n\nWhat went wrong in between was precisely that Ruggedo, once returned to his kingdom, recovered his memories and malice and plotted a new invasion (the very events of *The Magic of Oz*), proving that temporary forgetfulness followed by release was no solution.",
+          "name": "window-fountain",
+          "label": "Ordinary excerpts",
+          "grade": "Two broad links, with a contradiction about magic, incorrect interruptions and invented memories.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 11671,
+          "final_input": 11671,
+          "tokens": 12375
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Q1 · The Emerald City of Oz.txt",
+          "text": "I'm going to stay here and tell my plan to Ozma alone",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Emerald City of Oz.txt",
+          "text": "But she knew that if the Scarecrow's plan failed they were all lost",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Emerald City of Oz.txt",
+          "text": "Ozma placed it there by means of the Magic Belt",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Emerald City of Oz.txt",
+          "text": "My throat and eyes are getting full of dust and I'm as thirsty as a fish!",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Magic of Oz.txt",
+          "text": "\"I've an idea!\" exclaimed Dorothy.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Magic of Oz.txt",
+          "text": "he can make 'em dreadful thirsty, too",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q1 · The Magic of Oz.txt",
+          "text": "The Wizard placed the walnut near the fountain and said, as slowly and solemnly as before:\n\n\"I want you to resume your natural form, and to be very thirsty--Pyrzqxgl!\"",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Emerald City of Oz.txt",
+          "text": "the General was so mad with thirst that he knocked his King over, and while Roquat lay sprawling upon the ground",
+          "present": "Missing or partial in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Emerald City of Oz.txt",
+          "text": "the Scarecrow suspected what was in the King's mind and spoke a word to the Tin Woodman",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Emerald City of Oz.txt",
+          "text": "Together they ran at Roquat and grabbing him up tossed him into the great basin of the fountain.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Emerald City of Oz.txt",
+          "text": "when he cried out, his mouth filled with water, which ran down his throat",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Magic of Oz.txt",
+          "text": "Ruggedo the Nome became an ordinary walnut",
+          "present": "Missing or partial in first selection · missing or partial in item review"
+        },
+        {
+          "name": "Q2 · The Magic of Oz.txt",
+          "text": "he reached for the cup, filled it, and was about to drink when Dorothy exclaimed",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Magic of Oz.txt",
+          "text": "Ruggedo swung around and faced them, the cup still in his hand.",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q2 · The Magic of Oz.txt",
+          "text": "Ruggedo laughed. He drank the water, threw the cup on the ground",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · The Emerald City of Oz.txt",
+          "text": "you must go to your Nomes and say: 'March home!'",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · The Emerald City of Oz.txt",
+          "text": "So he went to the tunnel and said to his army: 'March home!'",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · The Magic of Oz.txt",
+          "text": "we sent him back to the Nome Kingdom, where he soon learned the old evil ways again",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · The Magic of Oz.txt",
+          "text": "we must find a place for him in the Land of Oz, and keep him here",
+          "present": "Whole passage in first selection · whole passage in item review"
+        },
+        {
+          "name": "Q3 · The Magic of Oz.txt",
+          "text": "For here he can learn no evil",
+          "present": "Whole passage in first selection · whole passage in item review"
+        }
+      ],
+      "reviews": [
+        {
+          "n": 1,
+          "draft": "Who planned it and how thirst was ensured**\n\nIn *The Emerald City of Oz*, the **Scarecrow** devised the plan, telling it to Ozma alone overnight. He ensured thirst by using the Magic Belt to place **dust** in the tunnel, so the invaders emerged \"coughing and choking\" and \"parched and dry.\"\n\nIn *The Magic of Oz*, **Dorothy** conceived the plan while the Wizard was uncertain about freeing the captives—\"that's what put the notion into my head.\" She ensured thirst by having the Wizard add \"to be very thirsty\" to the transformation spell itself: \"I want you to resume your natural form, and to be very thirsty—Pyrzqxgl!\"",
+          "answer": "In *The Emerald City of Oz*, the **Scarecrow** devised the plan, staying behind to \"tell my plan to Ozma alone.\" He ensured thirst by using the Magic Belt to fill the tunnel with dust, so the invaders emerged \"coughing and choking\" with throats \"parched and dry.\"\n\nIn *The Magic of Oz*, **Dorothy** conceived the plan when the Wizard was hesitant about freeing the captives, saying the fountain \"put the notion into my head.\" She ensured thirst by having the Wizard include it directly in the transformation spell: \"I want you to resume your natural form, and to be very thirsty—Pyrzqxgl!\"",
+          "label": "Planner and actor confused",
+          "ranges": 26,
+          "call": 27
+        },
+        {
+          "n": 2,
+          "draft": "Nome ruler's name, interruption, and how water entered his throat**\n\n*ECOO* calls him **Roquat** (also \"King Roquat,\" \"Red Roquat\"). *MOO* calls him **Ruggedo** (also \"the old Nome King\").\n\nIn *ECOO*, his first attempt to drink was interrupted when the Scarecrow and Tin Woodman \"grabbing him up tossed him into the great basin of the fountain.\" He bobbed and screamed with fear, and when he cried out, \"his mouth filled with water, which ran down his throat.\"\n\nIn *MOO*, his first attempt was interrupted when **Dorothy exclaimed** \"Why, it's the old Nome King!\" causing him to swing around with the cup in hand and defiantly declare his intentions. He then **drank the water himself** from the cup.",
+          "answer": "*The Emerald City of Oz* calls him **Roquat** (also \"King Roquat,\" \"Red Roquat\"); *The Magic of Oz* calls him **Ruggedo** (also \"the old Nome King\").\n\nIn *The Emerald City of Oz*, his first attempt to drink was interrupted when General Guph \"was so mad with thirst that he knocked his King over,\" leaving Roquat \"sprawling upon the ground.\" He then tried to order his allies to fight, but the Scarecrow and Tin Woodman \"grabbing him up tossed him into the great basin of the fountain.\" While he bobbed and screamed with fear, \"his mouth filled with water, which ran down his throat.\"\n\nIn *The Magic of Oz*, his first attempt was interrupted when Dorothy exclaimed, \"Why, it's the old Nome King!\" He swung around with the cup in hand and defiantly declared his revenge plans. He then drank the water himself from the cup, though mid-sentence his voice \"grew gentle\" and he forgot everything, including his own name.",
+          "label": "Missing shove recovered",
+          "ranges": 28,
+          "call": 29
+        },
+        {
+          "n": 3,
+          "draft": "Ozma's change of mind, order vs. decision, and what went wrong**\n\nIn *ECOO*, before drinking, Roquat had commanded his 50,000 Nomes to **remain in the tunnel** until he ordered them to advance, so his allies could conquer Oz first. After drinking, he told them **\"March home!\"** and followed them back.\n\nIn *MOO*, Ozma later decided to **keep him in Oz permanently**: \"we must find a place for him in the Land of Oz, and keep him here.\" She changed her mind because after sending him back to the Nome Kingdom, \"he soon learned the old evil ways again.\"",
+          "answer": "In *The Emerald City of Oz*, after drinking from the fountain, Roquat told his fifty thousand Nomes waiting in the tunnel to **\"March home!\"** and they obeyed, with the King following them back. Ozma's plan at that moment was simply to send everyone intruding back to their own countries. In *The Magic of Oz*, however, Ozma decided instead to **keep Ruggedo in Oz permanently**, reasoning: **\"we must find a place for him in the Land of Oz, and keep him here.\"** She changed her mind because sending him back had failed—**\"we sent him back to the Nome Kingdom, where he soon learned the old evil ways again.\"** In other words, the reversal went wrong because Ruggedo, once returned to his own realm, quickly resumed his old ambitions and came back to plot against Oz (this time allying with Kiki Aru and using the Magic Word of Transformation). Ozma concluded that only keeping him inside Oz, where **\"he can learn no evil,\"** would prevent a repeat.",
+          "label": "Why the decision changed",
+          "ranges": 30,
+          "call": 31
+        }
+      ],
+      "path": [
+        {
+          "step": 25,
+          "label": "Draft"
+        },
+        {
+          "step": 28,
+          "label": "Reopened evidence"
+        },
+        {
+          "step": 29,
+          "label": "Second answer"
+        }
+      ]
+    }
+  ],
+  "summary": "The drafts got 7 of 11 core answers. Checking each item separately raised that to 9, counting one explicit self-correction. Full-context Qwen got 10. Extra mistakes remain. Open an item to compare both versions word for word.",
+  "method": "All reading and review calls ran afresh. Each smaller call had a 16,384-token limit. The two earlier sets use their recorded direct and ranked controls. The new fountain case has fresh controls. The draft and final answer belong to the same run. Myrmia reopened the original snapshot for each question. It searched using the question and the draft, then gave the assigned reviewer excerpts and that part of the draft. The final operation only numbered and joined the replies. Two independent reviewers scored shuffled answers after exit. The score counts required facts. Check the separate notes on support, extra claims and contradictions. The complete reference passages present rose from 36 of 44 to 42 of 44. A partial passage may still contain enough evidence."
+}

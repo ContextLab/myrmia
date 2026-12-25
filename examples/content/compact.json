@@ -1,0 +1,158 @@
+{
+  "headline": "Does a 4K window handle a longer request?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "recordings": {
+    "relate-small": "f643f61ed68249d0c24346cf2be99c74ff2685ad49c48f7dae344a27568357df",
+    "single-small": "2615337c1810d81dc615ba90f33769520727f125989ff035d39f0fb0a315d074"
+  },
+  "relationships": [
+    {
+      "id": "small",
+      "group": "A pasted guide · 5,580 user tokens",
+      "title": "What should I do with a failed Python job?",
+      "question": "If my queued Python job fails without raising an exception, how do I reopen it by ID, read the error, and list saved versions separately from accepted files?",
+      "note": "The writer received four of the five reference passages. Another passage gave the same reopening instruction. The navigator skipped the checklist for lack of space. A separate test on a failed job confirmed all four core calls and exposed a bug in an extra loop.",
+      "key": "Open a Client in the original state directory and use run = client.run(run_id) with the saved run.id. Read run.snapshot()[\"run\"][\"error\"]. Use run.candidates() for saved versions, including failed ones, and run.artifacts() for current accepted files only.",
+      "attempts": [
+        {
+          "name": "relate-small",
+          "label": "4,096 tokens",
+          "grade": "All requested calls correct. The optional run.events() loop assumes kind and data. Run events have type and detail. Keep indented snippets inside the open client.",
+          "request": 1,
+          "read": 29,
+          "task": 27,
+          "connect": 52,
+          "selected": 53,
+          "final": 56,
+          "answer": "## Reopen, read the error, and separate versions from accepted files\n\n### 1. Reopen the run by ID\n\nUse `client.run(run_id)` in the original state directory. This reads the saved record without launching another attempt.\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"RUN_ID\")\n```\n\nIf the failure happened before a Run existed, use `client.submissions()` and `client.trace(submission_id)` instead.\n\n### 2. Read the error\n\nA returned Run can have `run.status == \"failed\"` even when Python raises no exception. Inspect the error via the snapshot:\n\n```python\n    snapshot = run.snapshot()\n    print(snapshot[\"run\"][\"error\"])\n```\n\nFor more detail, walk the events:\n\n```python\n    for event in run.events():\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n```\n\nOr use the trace record, which also works for intake failures that have an ID but no run:\n\n```python\n    record = client.trace(\"SUBMISSION_ID\")\n    for event in record[\"events\"]:\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n```\n\n### 3. List saved versions separately from accepted files\n\nThese are two distinct calls:\n\n| What you want | Call | What it returns |\n|---|---|---|\n| **Saved versions** (including failed ones) | `run.candidates()` | All saved versions |\n| **Accepted files only** | `run.artifacts()` | Paths for the completed owner only |\n\n```python\n    print(\"Saved versions:\")\n    for candidate in run.candidates():\n        print(candidate)\n\n    print(\"Accepted files:\")\n    for artifact in run.artifacts():\n        print(artifact)\n```\n\nReview the checks and delivery separately. A saved candidate is still a draft; only artifacts reflect the current accepted state.",
+          "calls": 18,
+          "linked": false,
+          "skipped": true,
+          "read_bytes": 24980,
+          "matched": 17,
+          "max_input": 2345,
+          "final_input": 2345,
+          "tokens": 21691
+        },
+        {
+          "name": "single-small",
+          "label": "16,384 tokens",
+          "grade": "All requested calls correct. Later examples use the client after it closes and the optional manifest discussion overstates what its code checks.",
+          "request": 1,
+          "read": null,
+          "task": null,
+          "connect": null,
+          "selected": null,
+          "final": 4,
+          "answer": "## Reopen a Failed Job, Read the Error, and Separate Versions from Accepted Files\n\n### 1. Reopen the job by ID\n\nKeep the `run.id` (or submission ID) when you first submit. After a failure that raises no exception, reopen the same state directory and call `client.run`:\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"YOUR_RUN_ID\")\n    print(run.status)  # \"failed\"\n```\n\nIf the failure happened before a Run was created (e.g. an intake exception), use the submission ID instead:\n\n```python\nwith Client(\"state\") as client:\n    record = client.trace(\"YOUR_SUBMISSION_ID\")\n```\n\n---\n\n### 2. Read the error\n\n**From a Run handle:**\n\n```python\nsnapshot = run.snapshot()\nerror = snapshot[\"run\"][\"error\"]\nprint(error)\n```\n\n**From a trace record (works for both runs and submissions):**\n\n```python\nrecord = client.trace(\"YOUR_RUN_OR_SUBMISSION_ID\")\nfor event in record[\"events\"]:\n    if event[\"kind\"] == \"error\":\n        print(event[\"data\"])\n```\n\nYou can also inspect pending decisions and check events in the same trace to understand why the run stopped.\n\n---\n\n### 3. List saved versions separately from accepted files\n\nThese are two distinct APIs on the `Run` handle:\n\n| Call | What it returns |\n| --- | --- |\n| `run.candidates()` | All saved versions, **including failed ones**. |\n| `run.artifacts()` | Only the **current accepted (published) files**. |\n\n```python\nwith Client(\"state\") as client:\n    run = client.run(\"YOUR_RUN_ID\")\n\n    # All saved versions (including failures)\n    for candidate in run.candidates():\n        print(candidate)\n\n    # Only accepted/published files\n    for path in run.artifacts():\n        print(path, path.stat().st_size)\n```\n\nIf you need more detail on which version contains which file, use the result manifest:\n\n```python\nmanifest = run.result_manifest()\nfor item in manifest[\"items\"]:\n    print(item[\"target\"], item[\"status\"])\n    # status is one of: published, candidate_only, missing, not_started, unassessed\n\nif manifest[\"publication\"]:\n    for path in manifest[\"publication\"][\"files\"]:\n        print(\"accepted:\", path)\n```\n\n---\n\n### Summary\n\n| Goal | Method |\n| --- | --- |\n| Reopen a failed job | `client.run(run_id)` |\n| Read the error | `run.snapshot()[\"run\"][\"error\"]` or filter `client.trace(id)[\"events\"]` for `kind == \"error\"` |\n| List all saved versions | `run.candidates()` |\n| List only accepted files | `run.artifacts()` |",
+          "calls": 2,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 5715,
+          "final_input": 5715,
+          "tokens": 12560
+        }
+      ],
+      "evidence": [
+        {
+          "name": "Python guide",
+          "text": "Keep `run.id` to reopen with `client.run(run_id)`.",
+          "present": "Missing at 4K · equivalent wording below. Complete at 16K"
+        },
+        {
+          "name": "Equivalent passage",
+          "text": "Reopen it with `client.run(run_id)` in the original state directory.",
+          "present": "Complete at 4K and 16K"
+        },
+        {
+          "name": "Python guide",
+          "text": "A returned Run can have `run.status == \"failed\"` even when Python raises no exception.",
+          "present": "Complete at 4K and 16K"
+        },
+        {
+          "name": "Python guide",
+          "text": "`run.candidates()` lists saved versions, including failed ones.",
+          "present": "Complete at 4K and 16K"
+        },
+        {
+          "name": "Python guide",
+          "text": "`run.artifacts()` returns the current accepted files only.",
+          "present": "Complete at 4K and 16K"
+        },
+        {
+          "name": "Python guide",
+          "text": "Inspect `run.snapshot()[\"run\"][\"error\"]`.",
+          "present": "Complete at 4K and 16K"
+        }
+      ],
+      "path": [
+        {
+          "step": 51,
+          "label": "First comparison hit its limit"
+        },
+        {
+          "step": 54,
+          "label": "Why no checklist?"
+        },
+        {
+          "step": 57,
+          "label": "Actual response"
+        }
+      ],
+      "settings": [
+        {
+          "name": "relate-small",
+          "call": 56,
+          "label": "4,096 tokens",
+          "limit": 1600,
+          "window": 4096,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 2345,
+              "output_tokens": 404,
+              "complete": true,
+              "text": "## Reopen, read the error, and separate versions from accepted files\n\n### 1. Reopen the run by ID\n\nUse `client.run(run_id)` inside the original state directory. This reads the saved record without launching another attempt.\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"YOUR_RUN_ID\")\n```\n\nIf the failure happened before a Run existed, use `client.submissions()` and `client.trace(submission_id)` instead.\n\n### 2. Read the error\n\nInspect the snapshot's run row for the error field:\n\n```python\n    snapshot = run.snapshot()\n    print(snapshot[\"run\"][\"error\"])\n```\n\nYou can also walk the events for error-kind entries:\n\n```python\n    for event in run.events():\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n```\n\nNote that `run.status` can be `\"failed\"` even when Python raises no exception, so checking the snapshot is the reliable path.\n\n### 3. List saved versions separately from accepted files\n\nThese are two distinct calls:\n\n| What you want | Call | What it returns |\n|---|---|---|\n| Saved versions (including failed ones) | `run.candidates()` | All saved versions |\n| Current accepted files only | `run.artifacts()` | Paths for the completed owner |\n\n```python\n    print(\"Saved versions:\")\n    for candidate in run.candidates():\n        print(candidate)\n\n    print(\"Accepted files:\")\n    for artifact in run.artifacts():\n        print(artifact)\n```\n\n`run.candidates()` includes failed versions; `run.artifacts()` returns only the current accepted files. Review the checks and delivery separately — a saved candidate is still a draft, and a reviewer may write PASS while the controller records NO VERDICT if required evidence is missing or malformed."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 2344,
+              "output_tokens": 1523,
+              "complete": true,
+              "text": "## Reopen, read the error, split versions from accepted files\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:            # the original state directory\n    run = client.run(\"RUN_ID\")             # reads the saved record; launches no new attempt\n    print(run.status)                      # can be \"failed\" with no Python exception\n    print(run.snapshot()[\"run\"][\"error\"])  # the run row's error\n\n    for event in run.events():             # decoded dicts, increasing event ID\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n\n    for candidate in run.candidates():     # saved versions, including failed ones\n        print(candidate)\n\n    for path in run.artifacts():           # current accepted files only\n        print(path)\n```\n\nFor a **queued prompt**, the excerpts point at the trace as well: inspect `client.trace(run.id)` and read the run's error, pending decisions and check events.\n\nIf the failure happened **before a Run exists** (intake failure), use `client.submissions()` and `client.trace(submission_id)`; an intake failure can have an ID but no stored input bytes or run. `client.trace(submission_id)[\"result_manifest\"]` is the manifest route after an intake error.\n\nFor the current publication, `run.result_manifest()` gives `report[\"run_status\"]` and `report[\"items\"]`; look for the exact relative target with status `published`, and read bytes with `run.file(full_stored_path)`.\n\n## Points worth flagging\n\n- **Versions vs. accepted files are separate calls by design**: `run.candidates()` lists saved versions *including failed ones*; `run.artifacts()` returns the *current accepted files only*. A saved candidate is still a draft.\n- **Reopening completed work clears the current publication until it finishes again** — so if the run had already completed, reopening it can remove the publication you were reading.\n- `run.artifacts()` lists paths for the completed owner; pass a full task ID for one child. For an earlier candidate or its evidence, pass a relative path from a check event to `run.file`.\n- A reviewer may write PASS while the controller records NO VERDICT if required evidence is missing or malformed; check the raw reply in the submission trace to tell a wrong judgement from an unusable response.\n\n## Gaps in what you supplied\n\nThe excerpts don't show the exact return shape of `run.candidates()` or `run.artifacts()` (paths vs. records), nor the full field list of `result_manifest()` items — one excerpt is cut off mid-`print(item[\"description\"],`. The snippet above prints whatever each call yields rather than naming fields I can't confirm."
+            }
+          ],
+          "note": "Both gave the requested API calls. Both used incorrect fields for the extra Run event example."
+        },
+        {
+          "name": "single-small",
+          "call": 4,
+          "label": "16,384 tokens",
+          "limit": 1600,
+          "window": 16384,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 5715,
+              "output_tokens": 709,
+              "complete": true,
+              "text": "# Reopen a Failed Job, Read the Error, and Separate Versions from Accepted Files\n\n## 1. Reopen the job by ID\n\nA run can end with `run.status == \"failed\"` without Python raising an exception. Reopen it in the same state directory:\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"YOUR_RUN_ID\")\n    print(run.status)  # \"failed\"\n```\n\nIf the failure happened **before** a Run was created (e.g., during intake), inspect submissions instead:\n\n```python\nwith Client(\"state\") as client:\n    for sub in client.submissions():\n        print(sub[\"id\"], sub[\"status\"])\n    record = client.trace(\"SUBMISSION_ID\")\n```\n\n## 2. Read the error\n\nOnce you have the run handle, read the error from the snapshot:\n\n```python\n    snapshot = run.snapshot()\n    error = snapshot[\"run\"][\"error\"]\n    print(error)\n```\n\nOr walk the events for error-kind entries:\n\n```python\n    for event in run.events():\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n```\n\nIf you only have a submission ID (no run), use the trace record:\n\n```python\n    record = client.trace(\"SUBMISSION_ID\")\n    for event in record[\"events\"]:\n        if event[\"kind\"] == \"error\":\n            print(event[\"data\"])\n```\n\n## 3. List saved versions separately from accepted files\n\nThese are two distinct calls on the run handle:\n\n```python\n    # All saved versions (including failed ones)\n    versions = run.candidates()\n    for v in versions:\n        print(v)\n\n    # Only the current accepted (published) files\n    accepted = run.artifacts()\n    for path in accepted:\n        print(path)\n```\n\n| Call | What it returns |\n|------|-----------------|\n| `run.candidates()` | Every saved version, including those that failed review or were never published. |\n| `run.artifacts()` | Only the files that passed review and are currently published. |\n\n## Putting it all together\n\n```python\nfrom myrmia import Client\n\nwith Client(\"state\") as client:\n    run = client.run(\"YOUR_RUN_ID\")\n\n    # --- Read the error ---\n    snapshot = run.snapshot()\n    print(\"Status:\", snapshot[\"run\"][\"status\"])\n    print(\"Error:\", snapshot[\"run\"][\"error\"])\n\n    for event in run.events():\n        if event[\"kind\"] == \"error\":\n            print(\"Error event:\", event[\"data\"])\n\n    # --- Versions vs. accepted files ---\n    print(\"\\nSaved versions (all):\")\n    for v in run.candidates():\n        print(\" \", v)\n\n    print(\"\\nAccepted files only:\")\n    for path in run.artifacts():\n        print(\" \", path)\n```\n\n**Key points:**\n\n- `run.status == \"failed\"` is the signal; no exception is raised.\n- `run.snapshot()[\"run\"][\"error\"]` holds the failure reason.\n- `run.candidates()` and `run.artifacts()` are independent calls—use them separately to distinguish saved-but-unpublished versions from the files that actually passed review."
+            },
+            {
+              "finish": "length",
+              "input_tokens": 5714,
+              "output_tokens": 1600,
+              "complete": false,
+              "text": "## Reopen, read the error, split versions from accepted files\n\nA queued run can come back with `run.status == \"failed\"` and no Python exception, so the handle is the only thing you need to keep. Save `run.id` at submit time.\n\n```python\nfrom myrmia import Client\n\nrun_id = \"RUN_ID\"  # run.id from client.submit_prompt / client.submit\n\nwith Client(\"state\") as client:          # same state folder, no other client/board process\n    run = client.run(run_id)             # reopen the saved record; no new attempt is launched\n    print(run.id, run.status)\n\n    # 1. the error\n    snap = run.snapshot()\n    print(snap[\"run\"][\"error\"])\n    print(snap[\"run\"][\"calls_made\"], snap[\"run\"][\"calls_reserved\"], snap[\"run\"][\"budget_charged\"])\n    for event in run.events():           # ordered by increasing event ID; data is a JSON string\n        print(event[\"id\"], event[\"kind\"], event[\"data\"])\n\n    # 2. saved versions vs. accepted files\n    print(\"saved versions:\", run.candidates())   # includes failed attempts\n    print(\"accepted files:\", run.artifacts())    # current accepted files only\n\n    # 3. what the manifest says about the requested targets\n    manifest = run.result_manifest()\n    print(manifest[\"run_status\"])\n    for item in manifest[\"items\"]:\n        print(item[\"target\"], item[\"status\"])\n    if manifest[\"publication\"]:\n        for path in manifest[\"publication\"][\"files\"]:\n            print(path)\n```\n\nIf the run stopped on a question rather than dying, read the pending decisions from the same handle:\n\n```python\n    for q in run.submission_trace()[\"pending\"]:\n        print(q[\"id\"], q.get(\"decision_kind\", \"clarification\"), q[\"version\"], q[\"scope\"], q[\"question\"])\n```\n\n`client.trace(run.id)` gives the same private record (goal, balance, events, `result_manifest`) if you prefer one call.\n\n## Points to watch\n\n- **One process per folder.** Wait for outstanding calls and close any board before opening the client; opening a client can reconcile interrupted work, including pending checks.\n- **`candidates()` ≠ `artifacts()`.** A candidate is a saved version and is still a draft; `artifacts()` is the accepted set for the completed owner. A previously published path can also appear as a candidate copy — check `candidate_versions` to see which root attempts saved"
+            }
+          ],
+          "note": "Thinking hit the limit. The complete answer still used incorrect Run event fields in an optional example."
+        }
+      ]
+    }
+  ],
+  "summary": "Both answers gave the right calls to reopen a run, read its error and distinguish saved versions from accepted files. Both added examples that can fail.",
+  "method": "An independent author pasted the complete Python guide after a short question. One method had room for the whole message. The other scanned all 24,980 bytes and selected original excerpts. Both started with 512 tokens for the answer. A length limit can double the allowance when space permits, up to a ceiling of 2,400 tokens. The 4K comparison of clues and the full answer each reached 512 tokens and retried once with 1,024 tokens. No human intervened. Two readers graded anonymous answers after exit. A separate scripted job then failed a check, leaving one candidate and zero accepted files. Using the actual API raised KeyError on the extra event loop and ProgrammingError when inspecting the run after closing the client. This extra test was outside both recorded runs."
+}

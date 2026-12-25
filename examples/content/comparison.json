@@ -1,0 +1,329 @@
+{
+  "recordings": {
+    "work-code": "df79668cff72d11910cd8f528c60f2f89f218cf893f1cd71517f343e1b0a42bb",
+    "work-math": "e9128b0222dcded9da9e45113f17b6cf373f898504a6f5e1bff6d2f75c3ca3e8",
+    "work-teaching": "80cb1ebb2dc4082cfda4c0dd74a5e69adf0df7d3f344c71114028d619497a259",
+    "work-writing": "5a286d04ad2da46602e7e34137cc994418583787a615efc083cf6659e3a206aa",
+    "work-data": "8f1fae3bf20f5526be33e3a9d993ea97a654dcc36b91655759927bd20204e93a",
+    "oz-survey": "c209ff63983578a24194820418659834caed35d68590aac0e6f098744292508d",
+    "oz-references": "b98e13a40bec6b2cba29fac9595eb3aadac343dd43b5f5e734eae363f00fc08a",
+    "oz-fresh-survey": "3bad39265e42a57bf5734f10b2aa606d29b0d8dec391fa8d3ca0d7025e0fb97b",
+    "oz-fresh-references": "fd1d9dcd268d11cbb38df67d0c45148055fd75aad071be3ea4f67bdee6923008"
+  },
+  "comparison": [
+    {
+      "items": [
+        {
+          "question": "When a ladder proved too heavy to haul up, Dorothy’s party took a precaution before jumping. What warning would that suggest for the man dropping from a moving arm in Ozma of Oz? Identify him and explain exactly where he should avoid landing and why.",
+          "answer": "The private. Landing on the Scarecrow’s head could drive pins into his feet.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 20,
+              "text": "They found the ladder so heavy they could not pull it up, so the Scarecrow fell off the wall and the others jumped down upon him so that the hard floor would not hurt their feet. Of course they took pains not to light on his head and get the pins in their feet.",
+              "read": 18,
+              "locate": 34,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 10,
+              "text": "Billina having fluttered under the hammer, it now remained only to rescue the private who was riding upon the iron giant's arm, high in the air.",
+              "read": 31,
+              "locate": 58,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 10,
+              "text": "This the private managed to do, waiting until a time when he was nearest the ground and then letting himself drop upon the Scarecrow.",
+              "read": 31,
+              "locate": 58,
+              "selected": false,
+              "final": false
+            }
+          ],
+          "notes": false,
+          "passages": false,
+          "comment": "Notes found the private but warned him about the mallet. Passages described a clock and a tree. Neither applied the warning about pins in the Scarecrow’s head."
+        },
+        {
+          "question": "When Billina compares a discovery to a barnyard kettle, Dorothy recounts how an old friend acquired a new body. At which replacement does her sequence first diverge from his own account, and what does she put in place of what?",
+          "answer": "At the second replacement, Dorothy says a finger where the Woodman says his right leg.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 5,
+              "text": "the axe slipped all at once and cut off my left leg.",
+              "read": 6,
+              "locate": 10,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 1,
+              "chapter": 5,
+              "text": "When I began chopping again, my axe slipped and cut off my right leg. Again I went to the tinsmith, and again he made me a leg out of tin.",
+              "read": 6,
+              "locate": 10,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 4,
+              "text": "It is only made out of copper, like the old kettle in the barn-yard at home,",
+              "read": 24,
+              "locate": 44,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 4,
+              "text": "I knew a man made out of tin, who was a woodman named Nick Chopper. But he was as alive as we are, 'cause he was born a real man, and got his tin body a little at a time--first a leg and then a finger and then an ear",
+              "read": 24,
+              "locate": 44,
+              "selected": false,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes got the second replacement right. It also gave the wrong chapter and made an unsupported comparison about the third item. Passages substituted the Sawhorse for the Iron Man."
+        },
+        {
+          "question": "At the reception where Jack Pumpkinhead reads an address, two guests get presents that each match one feature of the Winkies’ farewell gift to Dorothy. Who matches her gift by type of jewelry and who by the gemstone explicitly named, and what does each receive?",
+          "answer": "Tiktok gets two emerald bracelets, matching Dorothy’s bracelet. The Tin Woodman gets a diamond-studded axe, matching its diamonds.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 13,
+              "text": "the Winkies gave Toto and the Lion each a golden collar; and to Dorothy they presented a beautiful bracelet studded with diamonds;",
+              "read": 14,
+              "locate": 26,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 20,
+              "text": "the Tin Woodman was given a new axe studded with diamonds;",
+              "read": 39,
+              "locate": 72,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 20,
+              "text": "Tiktok received two bracelets set with eight rows of very clear and sparkling emeralds.",
+              "read": 39,
+              "locate": 72,
+              "selected": false,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes matched the bracelet and diamonds to the right guests but cited the wrong chapter. Passages invented a crown and a box."
+        },
+        {
+          "question": "Suppose Prince Evring used the souvenir that startled the Sawhorse to repeat the Wicked Witch of the West’s call for the flock that darkened the sky. How many blasts would come from which part of what animal figure?",
+          "answer": "Two blasts from the tail of a green tin pig.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 12,
+              "text": "This made her angrier than before, and she blew her silver whistle twice.\n\nStraightway a great flock of wild crows came flying toward her, enough to darken the sky.",
+              "read": 12,
+              "locate": 22,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 19,
+              "text": "Little Evring, riding in front of Dorothy, was so overjoyed that he took a curious tin whistle from his pocket and blew a shrill blast that made the Sawhorse leap and prance in sudden alarm.",
+              "read": 39,
+              "locate": 72,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 19,
+              "text": "It was in the shape of a little fat pig, made of tin and painted green. The whistle was in the tail of the pig.",
+              "read": 39,
+              "locate": 72,
+              "selected": false,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes gave the two blasts and the pig’s tail. Its explanation confused separate calls with blowing the whistle twice for the crows. Passages gave one blast from the Witch’s neck."
+        }
+      ],
+      "seen": 927,
+      "kept": 44,
+      "final": 1,
+      "invalid": [
+        18
+      ],
+      "title": "Original questions",
+      "notes": "oz-survey",
+      "passages": "oz-references",
+      "resolve": 79
+    },
+    {
+      "items": [
+        {
+          "question": "Which item on Billina’s breakfast menu just after landing on the beach was the same kind of creature the Tin Woodman took care to step over? Give Billina’s description of it and name the different creature he had accidentally killed.",
+          "answer": "Billina ate “fat red ants.” The Tin Woodman took care to step over ants after accidentally stepping on and killing a beetle.",
+          "evidence": [
+            {
+              "book": 3,
+              "chapter": 2,
+              "text": "Then she sat down and watched Billina, who was pick-pecking away with her sharp bill in the sand and gravel, which she scratched up and turned over with her strong claws.\n\n\"What are you doing?\" asked Dorothy.\n\n\"Getting my breakfast, of course,\" murmured the hen, busily pecking away.\n\n\"What do you find?\" inquired the girl, curiously.\n\n\"Oh, some fat red ants, and some sand-bugs, and once in a while a tiny crab.",
+              "read": 23,
+              "locate": 42,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 1,
+              "chapter": 6,
+              "text": "Once, indeed, the Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing.",
+              "read": 7,
+              "locate": 12,
+              "selected": true,
+              "final": true
+            },
+            {
+              "book": 1,
+              "chapter": 6,
+              "text": "Thereafter he walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.",
+              "read": 7,
+              "locate": 12,
+              "selected": true,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes gave fat red ants and distinguished the beetle. Passages kept the beetle scene but lost the breakfast and the ant."
+        },
+        {
+          "question": "Why couldn’t Dorothy hold on under the iron giant’s mallet the way she had when leaping the first great ditch on the road to the Emerald City? Name both mounts, describe each grip, and say whom she carried across the ditch.",
+          "answer": "Crossing the ditch, Dorothy held the Cowardly Lion’s mane with one hand and carried Toto in her arms. The Hungry Tiger had no mane, so she locked her arms around his striped neck under the mallet.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 7,
+              "text": "they saw before them a great ditch that crossed the road and divided the forest as far as they could see on either side.",
+              "read": 7,
+              "locate": 12,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 1,
+              "chapter": 7,
+              "text": "The Scarecrow sat upon the Lion’s back, and the big beast walked to the edge of the gulf and crouched down.\n\n“Why don’t you run and jump?” asked the Scarecrow.\n\n“Because that isn’t the way we Lions do these things,” he replied. Then giving a great spring, he shot through the air and landed safely on the other side. They were all greatly pleased to see how easily he did it, and after the Scarecrow had got down from his back the Lion sprang across the ditch again.\n\nDorothy thought she would go next; so she took Toto in her arms and climbed on the Lion’s back, holding tightly to his mane with one hand. The next moment it seemed as if she were flying through the air; and then, before she had time to think about it, she was safe on the other side.",
+              "read": 7,
+              "locate": 12,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 10,
+              "text": "Then, before anyone thought he was ready, he made a sudden leap straight between the iron giant's legs, and before the mallet struck the ground again the Lion and Ozma were safe on the other side.\n\nThe Tiger went next. Dorothy sat upon his back and locked her arms around his striped neck, for he had no mane to cling to. He made the leap straight and true as an arrow from a bow, and ere Dorothy realized it she was out of danger and standing by Ozma's side.",
+              "read": 31,
+              "locate": 58,
+              "selected": true,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes gave both grips, the missing mane and Toto. Passages lost both rides."
+        },
+        {
+          "question": "Which two guests with flower baskets before them at Ozma’s Emerald City feast had received separate audiences with the Wizard on Dorothy’s first visit? Match each to the form the Wizard showed him and give one distinctive physical feature of each form.",
+          "answer": "The Scarecrow saw a lady with wings growing from her shoulders. The Tin Woodman saw a beast with five eyes. Other distinctive features of the same forms include the lady’s green hair and the beast’s rhinoceros-like head, five arms or five legs.",
+          "evidence": [
+            {
+              "book": 3,
+              "chapter": 20,
+              "text": "Afterward they sat down to a splendid feast, and Ozma put Dorothy at her right and Billina at her left, where the hen sat upon a golden roost and ate from a jeweled platter. Then were placed the Scarecrow, the Tin Woodman and Tiktok, with baskets of lovely flowers before them, because they did not require food.",
+              "read": 39,
+              "locate": 72,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 1,
+              "chapter": 11,
+              "text": "So the Scarecrow followed him and was admitted into the great Throne Room, where he saw, sitting in the emerald throne, a most lovely Lady. She was dressed in green silk gauze and wore upon her flowing green locks a crown of jewels. Growing from her shoulders were wings, gorgeous in color and so light that they fluttered if the slightest breath of air reached them.",
+              "read": 11,
+              "locate": 20,
+              "selected": false,
+              "final": false
+            },
+            {
+              "book": 1,
+              "chapter": 11,
+              "text": "But when the Woodman entered the great Throne Room he saw neither the Head nor the Lady, for Oz had taken the shape of a most terrible Beast. It was nearly as big as an elephant, and the green throne seemed hardly strong enough to hold its weight. The Beast had a head like that of a rhinoceros, only there were five eyes in its face. There were five long arms growing out of its body, and it also had five long, slim legs.",
+              "read": 11,
+              "locate": 20,
+              "selected": false,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes matched each guest to a form and distinctive features. Passages guessed the Lion and Tiger."
+        },
+        {
+          "question": "Which food in Dorothy’s tin dinner-pail in Ev had once filled her basket the night the Lion offered to kill a deer? Who gathered it then, why did he drop so much of it, and what was unusual about how it grew in Ev?",
+          "answer": "The Scarecrow gathered nuts. His padded hands were clumsy and the nuts were small, so he dropped nearly as many as he put in the basket. In Ev the nuts grew already cracked.",
+          "evidence": [
+            {
+              "book": 1,
+              "chapter": 7,
+              "text": "“If you wish,” said the Lion, “I will go into the forest and kill a deer for you. You can roast it by the fire, since your tastes are so peculiar that you prefer cooked food, and then you will have a very good breakfast.”\n\n“Don’t! Please don’t,” begged the Tin Woodman. “I should certainly weep if you killed a poor deer, and then my jaws would rust again.”\n\nBut the Lion went away into the forest and found his own supper, and no one ever knew what it was, for he didn’t mention it. And the Scarecrow found a tree full of nuts and filled Dorothy’s basket with them, so that she would not be hungry for a long time. She thought this was very kind and thoughtful of the Scarecrow, but she laughed heartily at the awkward way in which the poor creature picked up the nuts. His padded hands were so clumsy and the nuts were so small that he dropped almost as many as he put in the basket.",
+              "read": 7,
+              "locate": 12,
+              "selected": true,
+              "final": false
+            },
+            {
+              "book": 3,
+              "chapter": 5,
+              "text": "Within the pail were three slices of turkey, two slices of cold tongue, some lobster salad, four slices of bread and butter, a small custard pie, an orange and nine large strawberries, and some nuts and raisins. Singularly enough, the nuts in this dinner-pail grew already cracked, so that Dorothy had no trouble in picking out their meats to eat.",
+              "read": 25,
+              "locate": 46,
+              "selected": true,
+              "final": false
+            }
+          ],
+          "notes": true,
+          "passages": false,
+          "comment": "Notes gave the nuts, the Scarecrow’s difficulty and how they grew. It flagged the link to the deer offer as unconfirmed. Passages lost both scenes."
+        }
+      ],
+      "seen": 927,
+      "kept": 39,
+      "final": 2,
+      "invalid": [],
+      "title": "New questions",
+      "notes": "oz-fresh-survey",
+      "passages": "oz-fresh-references",
+      "resolve": 79
+    }
+  ]
+}

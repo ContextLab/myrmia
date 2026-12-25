@@ -1,0 +1,118 @@
+{
+  "headline": "Did Myrmia notice the change of plan?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "summary": "Yes in the revised run. The earlier one followed the first request. Compare the two assignments, then the answers. The 16K comparison is under Compare other runs.",
+  "method": "An independent author wrote the 6,387-token message and a separate answer key. All three histories started empty. One model handled every call. The two smaller runs used the same twelve parts and read all 25,002 bytes. Each retried a comparison after reaching its output limit. Nobody read the results or provided help during the batch. Two reviewers graded anonymous answers after it ended. Both passed the revised and full answers. A stricter test requiring consecutive output lines would fail the revised answer. Several things reached the writer differently, so we cannot assign the improvement to one cause. This is a single example.",
+  "relationships": [
+    {
+      "id": "middle",
+      "title": "One session or two?",
+      "question": "The sender asks for a short message to teaching assistants. Partway through the course materials they change the exercise. Open User request for the entire message.",
+      "note": "The earlier writer saw the change once in the excerpts, but the reading assignment still asked for the old exercise. The revised reader copied the instruction to switch from byte 14,267. The new assignment reached every reading call. The writer also got both original status lines together.",
+      "key": "From the project folder, run\n\npython examples/resume.py\n\nYou should see\n\nfailed 3\ncompleted 5\n\nThe failed merge is intentional. The script reopens the job and allows two more calls, bringing the total to five. It reuses both readers’ results.",
+      "evidence": [
+        {
+          "name": "Original words",
+          "text": "Please switch to the example that reopens a stopped job.",
+          "present": "Revised yes · Earlier yes · 16K yes"
+        },
+        {
+          "name": "Original words",
+          "text": "Run `python examples/resume.py`.",
+          "present": "Revised yes · Earlier yes · 16K yes"
+        },
+        {
+          "name": "Original words",
+          "text": "Three calls get you to the failed merge. The script reopens the job and allows two more calls to fix it. Neither reader has to repeat its work.",
+          "present": "Revised yes · Earlier yes · 16K yes"
+        },
+        {
+          "name": "Original words",
+          "text": "failed 3\ncompleted 5",
+          "present": "Revised yes · Earlier incomplete or absent · 16K yes"
+        }
+      ],
+      "attempts": [
+        {
+          "name": "relate-middle",
+          "label": "Revised · 4K",
+          "grade": "Pass. Both status lines are exact. An explanation separates them into two blocks.",
+          "request": 1,
+          "task": 31,
+          "read": 33,
+          "connect": 63,
+          "selected": 64,
+          "final": 67,
+          "answer": "Run `python examples/resume.py`.\n\nThe first session stops after three calls and prints:\n\n```\nfailed 3\n```\n\nThe second session reopens the job with two extra calls and prints:\n\n```\ncompleted 5\n```\n\nBoth readers' work is reused — neither has to repeat its task. The two extra calls fix the merge and produce the corrected report ending with `B,1500\\nA,2000\\n`.",
+          "assignment": "Original excerpts from the current message. Directions may be incomplete. Distinguish quoted material from the user's instructions.\nPlease write a short message I can send to the teaching assistants for tomorrow’s lab. Have them run the offline exercise that catches a mix-up between seconds and milliseconds and fixes it in a single session. Include just one command and tell them what to expect on screen. I’m pasting the course materials below.\n[…]\nPlease switch to the example that reopens a stopped job. Include both status lines exactly as printed, explain how many extra calls the second session gets, and say whose work gets reused.\n[…]\nwith(\"B,1500\\nA,2000\\n\")\n\n\nEveryone has installed Myrmia and will be in the project folder. Please keep the message under 90 words and leave out any introductory remarks to me.",
+          "calls": 21,
+          "tokens": 30703,
+          "max_input": 2824
+        },
+        {
+          "name": "earlier-middle",
+          "label": "Earlier · 4K",
+          "grade": "Missed the change. It gave the one-session demo and called six lines four.",
+          "request": 1,
+          "task": 27,
+          "read": 29,
+          "connect": 56,
+          "selected": 57,
+          "final": 60,
+          "answer": "Run this from the project folder:\n\n```sh\npython examples/first_run.py\n```\n\nYou should see four lines on screen:\n\n```\nBoth readers passed\nOwner checks [False, True]\n5 calls including repair\nevent,time_ms\nB,1500\nA,2000\n```\n\nBoth readers pass, but the owner initially mixes up seconds and milliseconds. Myrmia catches the error, repairs it in the same session, and produces the corrected report with B at 1,500 ms listed before A at 2,000 ms.",
+          "assignment": "Original excerpts from the current message. Directions may be incomplete. Distinguish quoted material from the user's instructions.\nPlease write a short message I can send to the teaching assistants for tomorrow’s lab. Have them run the offline exercise that catches a mix-up between seconds and milliseconds and fixes it in a single session. Include just one command and tell them what to expect on screen. I’m pasting the course materials below.\n[…]\nwith(\"B,1500\\nA,2000\\n\")\n\n\nEveryone has installed Myrmia and will be in the project folder. Please keep the message under 90 words and leave out any introductory remarks to me.",
+          "calls": 19,
+          "tokens": 24818,
+          "max_input": 2752
+        },
+        {
+          "name": "single-middle",
+          "label": "Whole message · 16K",
+          "grade": "Pass. The command is correct and both exact status lines appear together.",
+          "request": 1,
+          "task": null,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "final": 3,
+          "answer": "Run `python examples/resume.py` from the project folder.\n\nYou'll see two status lines:\n\n```\nfailed 3\ncompleted 5\n```\n\nThe first session uses 3 calls and fails at the merge. The second session reopens the job with 2 extra calls. Both readers' work is reused—neither repeats. The final report ends with `B,1500` / `A,2000`.",
+          "assignment": null,
+          "calls": 1,
+          "tokens": 6616,
+          "max_input": 6523
+        }
+      ],
+      "path": [
+        {
+          "step": 16,
+          "label": "Find the change"
+        },
+        {
+          "step": 17,
+          "label": "Check original words"
+        },
+        {
+          "step": 18,
+          "label": "Who said it?"
+        },
+        {
+          "step": 31,
+          "label": "Revised assignment"
+        },
+        {
+          "step": 64,
+          "label": "Selected text"
+        },
+        {
+          "step": 67,
+          "label": "Answering call"
+        }
+      ]
+    }
+  ],
+  "recordings": {
+    "earlier-middle": "f5037e1bd24d5b17d4be74a47f3ac78983cc2f79d1f1c1009ae2fca753a8bc3b",
+    "relate-middle": "6344644b08d3497591c3be9bdedcd4b8c12be369aa99cf10146724f80f62d9f9",
+    "single-middle": "b561cba9b07010542c727229fed3b602c7f86009b2d0288e58a9a633046d635e"
+  }
+}

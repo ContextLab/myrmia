@@ -1,5 +1,31 @@
 # Myrmia research handoff
 
+## Paused by request on 25 December 2026
+
+Checkpoint branch `dev/content-hierarchy`. Wait for Jeremy to resume. The opt-in content tree, lookups, recordings and viewer are usable. General answer quality matching the same model given the whole input remains an open requirement. This checkpoint does not enable the experimental retrieval or writing strategies by default. The earlier local summary repair is a separate commit with six passing tests. The content suite passed 137 tests and the relationship audit passed 21. The docs built with warnings as errors.
+
+**No model study is running.** The GPU-aware launcher was stopped during its one-minute readiness sleep. No request was sent, no study directory or timing record was created and the 36 sealed files checked out. Its standby receipts are saved under `quiet/standby-paused-20261225`. The supervisor shell exited on the interrupted sleep with 143, while its receipt retained the preceding preflight status 75. There is no automatic restart.
+
+**Where to resume on this Mac.** From the checkout, the local study root is `.benchmarks/content-lab/relationships`. Read `quiet/next.md`, `quiet/plan.md` and `continuations/plan.md`. The first LongBench v2 attempt stopped with nine local MLX errors in 20 sends. Replay verified the interruption. Its 11 replies stay ungraded. The separate repeat has 204 frozen calls for 52 questions. It compares no source, query search, search using alternatives too, and the whole source. It tests a decision within the content system. It cannot establish free-response quality. Neither study has a score.
+
+Only after Jeremy resumes, check there is no existing watcher or study, then run these commands once from the repository root on that Mac.
+
+```sh
+u=.benchmarks/content-lab/relationships/quiet
+shasum -a 256 -c "$u/rehearsal.sha256" "$u/frozen.sha256" &&
+    /bin/zsh "$u/watch.zsh"
+```
+
+Wait only for that command to exit. Never inspect progress, outputs, logs or load during operation. Do not help the writers, change inputs, or retry individual answers. If the process fails, preserve the attempt and diagnose after closure. On success verify the replay and score seals, then follow `quiet/next.md` for comparisons and independent reviews. Keep any future inputs free of keys, prior answers or manual hints. Opus 5.6 can advise after closure. Qwen alone performs the experiments.
+
+The latest [writer comparison](http://127.0.0.1:47873/#relate-b6/1/oz/answers) reopens via `Open Writer Tests.command` under the local study root. Earlier demos are reproducible from the [committed examples](docs/content.md). Large datasets, machine-specific launch assets, private grades, feedback and local run archives remain in the ignored study directory. A fresh clone alone does not include these local studies.
+
+## Quality target and earlier evidence
+
+The active question is whether [Myrmia can match Qwen with the whole input](docs/content-stream.md#can-myrmia-match-the-same-model-given-everything). Keep the [originals accessible](docs/content.md) and test quality separately. The ordinary reader passed 8 of 32 on substance against 10 for whole input. It lost the spell and museum questions. The experimental two readings with a working note did worse and remain outside the main implementation.
+
+[Different short views](docs/content-stream.md#can-different-excerpts-or-instructions-fix-the-answer) sometimes helped. Two versions earned 11 of 32 on substance against 10 for the whole input. Both still lost earlier successes. Even choosing retrospectively among four replies missed the spell. We ruled out choosing among this set. Keep the ordinary method. Next investigate reopening the original text when a particular part of the answer needs checking. Preserve the actual user experience. Freeze inputs first and leave all runs alone until the entire batch exits. Only then inspect calls and have fresh reviewers score anonymous answers.
+
 [Family Photo Day](plans/allocation/photo-day/README.md) tested the [planner change](plans/allocation/planner-inputs/README.md) with local Qwen4 35B. Both planners saw the packet and handed off after one call. Ordinary Myrmia failed verification with two calls left. Pooled Myrmia failed its summary size check with nine left. Direct Qwen scored 9.5/13 twice. Open `.benchmarks/photo-day/walkthrough.html` for the 22 calls. Next study the repeated repair prompt and missing verifier verdict. Stage 1C and formal evaluation remain open.
 
 [The festival planner](plans/allocation/festival/README.md) spent 11 calls reading the first 10,240 bytes and stopped with five calls left. A reporting error interrupted the comparison. Keep the attempt excluded and both later assignments unstarted. Open `.benchmarks/festival/diagnostic.html` for the verified planner sequence. The Photo Day study above follows up on the empty preview.

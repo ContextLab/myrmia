@@ -1,0 +1,652 @@
+{
+  "headline": "Can Myrmia follow a changing conversation?",
+  "model": "qwen4:35b-a3b-dflash2-nvfp4",
+  "recordings": {
+    "single-history": "897923b84e0e077a3cd4b247e3984deaab1f53898098524a8613227f2fee3c28",
+    "relate-history": "4443e3af33b937b645049127a2ce42b6da11e1e8ec6bb189c840fd744db126c7",
+    "backed-history": "c83e1018327a7b09cce057652eb54e80798aafef15f6266bad8ee6a8b0af8aeb",
+    "retained-history": "a0bd6c07dd11c28e0e6dc399ed54a13606778fa9f9bb7b62eb1a982e9b6d5986"
+  },
+  "relationships": [
+    {
+      "id": "history1",
+      "group": "Turn 1",
+      "title": "What drove off the invaders?",
+      "question": "I’m editing a reading guide to Rinkitink in Oz. Please stick to the chapters I paste. Our house rule for these notes is to give short quotes with chapter numbers and say whose guess it is whenever the story leaves something uncertain.\n\nFor now we have space for just two sentences per note. Can you write one on the two raids on Pingaree? I want to explain what drove off the first invaders, how much we know about the cause of the storm and why the same defense failed when the Northmen came back.",
+      "note": "The first message fit. Every method sent the entire request directly, including all seven reference passages. The replies varied. The full call had a larger window and all calls used the same model and decoding settings. Each followed the two-sentence limit. None explained the fog or distinguished both powers.",
+      "key": "In the first raid, the pink pearl protected Kitticut’s father and the blue helped him and his people “drive away the enemy” (ch. 1), but Kitticut has “no proof” (ch. 1) for his suspicion that fairy mermaids sent the storm that destroyed the retreating raiders. The powers worked only with the pearls “upon my person” (ch. 1), as Kitticut put it, and when the fog lifted on the second raid the invaders were already landing, so their leader caught him just as he “stooped to press the secret spring” (ch. 3) to retrieve them.",
+      "attempts": [
+        {
+          "name": "retained-history",
+          "label": "After repair",
+          "grade": "Overcredits rakes and names the Mermaid Queen instead of fairy mermaids.",
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 3,
+          "answer": "**Note on the Two Raids on Pingaree**\n\nIn the first raid, the pearl-fishers drove off the Regos and Coregos warriors using only their oyster rakes, and a great storm then destroyed the invaders; King Kitticut suspects the fairy Mermaid Queen caused the storm, but he admits \"that is a matter of which I have no proof\" (Ch. 1). The same peaceful people could not repel the second raid because the Northmen came with swords, spears, and battleaxes in far greater numbers, and King Kitticut was seized and bound before he could retrieve the magic pearls that had protected his ancestors in the first battle (Ch. 3).",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 8660,
+          "final_input": 8660,
+          "tokens": 8803
+        },
+        {
+          "name": "relate-history",
+          "label": "Before repair",
+          "grade": "Recognizes both pearls but also names their Queen.",
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 3,
+          "answer": "**Note on the Two Raids on Pingaree**\n\nThe first invaders were driven back by the peaceful pearl-fishers armed only with oyster rakes, a victory King Kitticut's father won using the blue and pink Magic Pearls, though Kitticut only *suspects* the fairy Mermaid Queen caused the storm that destroyed the raiders—\"a matter of which I have no proof\" (Ch. 1). The same defense failed on the second raid because the Northmen arrived in far greater numbers and caught Kitticut before he could retrieve the hidden pearls, leaving the islanders with nothing but their rakes against swords and spears (Ch. 3).",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 8660,
+          "final_input": 8660,
+          "tokens": 8798
+        },
+        {
+          "name": "backed-history",
+          "label": "Independent source check before repair",
+          "grade": "Same initial answer as the repaired run. No source check on this short turn.",
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 3,
+          "answer": "**Note on the Two Raids on Pingaree**\n\nIn the first raid, the pearl-fishers drove off the Regos and Coregos warriors using only their oyster rakes, and a great storm then destroyed the invaders; King Kitticut suspects the fairy Mermaid Queen caused the storm, but he admits \"that is a matter of which I have no proof\" (Ch. 1). The same peaceful people could not repel the second raid because the Northmen came with swords, spears, and battleaxes in far greater numbers, and King Kitticut was seized and bound before he could retrieve the magic pearls that had protected his ancestors in the first battle (Ch. 3).",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 8660,
+          "final_input": 8660,
+          "tokens": 8803
+        },
+        {
+          "name": "single-history",
+          "label": "Full context",
+          "grade": "Invents an overrun watchman and misquotes chapter 3.",
+          "request": 1,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 3,
+          "answer": "**Note on the Two Raids on Pingaree**\n\nThe first invaders were driven back by the peaceful pearl-fishers armed only with oyster rakes, a victory King Kitticut's father won using the blue and pink Magic Pearls, though Kitticut only \"suspected that the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof\" (Ch. 1). The same defense failed the second time because the Northmen arrived in such overwhelming numbers that the watchman was overrun and Kitticut was seized \"before he could secure the pearls\" (Ch. 3), leaving him \"quite powerless to resist\" (Ch. 1) — the very vulnerability his father had warned Inga about.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 8660,
+          "final_input": 8660,
+          "tokens": 8815
+        }
+      ],
+      "evidence": [
+        {
+          "name": "User message 1",
+          "text": "a great storm overtook the raiders from Regos and Coregos and destroyed them and their boats",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "the pink pearl protected him from harm, while the blue pearl enabled him and his people to drive away the enemy.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "Often have I suspected that the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "The powers are mine only while I have the pearls upon my person",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "The dense fog rolled away like a heavy cloud",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "Landing upon the beach, which was but a few steps from the palace itself, were hundreds of boats",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "Just as the King had stooped to press the secret spring in the tiles, the warrior seized him from the rear",
+          "present": "Complete in the repaired run"
+        }
+      ],
+      "path": [
+        {
+          "step": 4,
+          "label": "Actual response"
+        }
+      ],
+      "settings": [
+        {
+          "name": "retained-history",
+          "call": 3,
+          "label": "After repair",
+          "limit": 3000,
+          "window": 16384,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 8660,
+              "output_tokens": 155,
+              "complete": true,
+              "text": "**Note on the Two Raids on Pingaree**\n\nThe first invaders were driven back by the peaceful pearl-fishers armed only with oyster rakes, a victory King Kitticut's father won using the blue and pink Magic Pearls, though Kitticut only \"suspected that the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof\" (Ch. 1). The same defense failed the second time because the Northmen arrived in such overwhelming numbers that the watchman was overrun and Kitticut was seized \"before he could secure the pearls\" (Ch. 3), leaving him \"quite powerless to resist\" (Ch. 1) — the very vulnerability his father had warned Inga about."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 8659,
+              "output_tokens": 916,
+              "complete": true,
+              "text": "**Note — the two raids on Pingaree**\n\nIn the first raid the peaceful pearl-fishers, whose \"only weapons were their oyster rakes\" (Ch. 1), drove the men of Regos and Coregos back to the sea, where a storm destroyed them — a storm that is only King Kitticut's guess, since he says \"I have often suspected that the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof\" (Ch. 1). The second raid defeated the same defense because the danger Kitticut himself named came true: a warrior \"seized him from the rear\" just as he stooped for the secret spring, so the pearls never left their hiding place (Ch. 3), and the attackers came in \"hundreds of boats\" (Ch. 3) rather than the \"ten big boatloads\" (Ch. 1) who had failed before."
+            }
+          ],
+          "note": "Both partly explained the raids. One invented an overrun watchman. The other omitted the pearls’ role in the first victory."
+        },
+        {
+          "name": "single-history",
+          "call": 3,
+          "label": "Full context",
+          "limit": 3000,
+          "window": 131072,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 8660,
+              "output_tokens": 166,
+              "complete": true,
+              "text": "**Note on the Two Raids on Pingaree**\n\nIn the first raid, the pearl-fishers drove off the Regos and Coregos warriors using only their oyster rakes, and a great storm destroyed the invaders; King Kitticut suspects the fairy Mermaid Queen caused the storm (\"Often have I suspected that the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof,\" Ch. 1), so the cause remains his unconfirmed guess. The same peaceful weapons could not save the island the second time because the Northmen arrived in far greater numbers, armed with \"sharp spears and pikes and swords\" (Ch. 3), and King Kitticut was seized before he could retrieve the magic pearls, leaving the island with no defense at all."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 8659,
+              "output_tokens": 877,
+              "complete": true,
+              "text": "**Note — the two raids on Pingaree**\n\nThe first raiders were beaten off by the islanders' only weapons, \"their oyster rakes\" (Ch. 1), though King Kitticut credits the hidden talismans for the victory — the pink pearl shielding his father and the blue one giving strength — and he can only guess at the storm that finished the invaders: \"the destroying storm was caused by the fairy mermaids, but that is a matter of which I have no proof\" (Ch. 1). The same defense failed on the second raid because the pearls never left their hiding place: Kitticut was seized \"from the rear\" just as he stooped for the secret spring (Ch. 3), and the returning Northmen now came with \"sharp spears and pikes and swords,\" so the rake-armed people made \"no attempt to resist\" (Ch. 3)."
+            }
+          ],
+          "note": "With thinking enabled, Qwen distinguished the two powers but misquoted the story."
+        }
+      ]
+    },
+    {
+      "id": "history2",
+      "group": "Turn 2 · after restart",
+      "title": "Where did the question go?",
+      "question": "The layout has changed. From here on, take a short paragraph for each note instead of squeezing it into two sentences. I’m skipping ahead to chapters 8 through 14.\n\nFor a note on Nikobob’s fight in the forest, could you go back to what Kitticut told his son about who inherits the pearls? I’m trying to reconcile that with what happens when Nikobob takes off his coat and then grabs it again. Which pearl accounts for what, and how fair is the version of the story he tells his family?",
+      "note": "The earlier assignment dropped the question after the first paragraph. One of three readers saw it in a source. The writer also saw it, after selection. After repair, all three readers and the call connecting clues received it. The final selection now includes all 13 reference passages. The longer answer still ignores the new length limit.",
+      "key": "The pearls are the “rightful heritage of all Kings of Pingaree” (ch. 1), but Kitticut says the blue one gives strength to “the person who carries it” (ch. 1). With Inga’s shoes in his coat pocket, Nikobob cuts through Choggenmugger’s tongue and jaw. Once he takes off the coat, the ax makes “no impression” (ch. 9). Grabbing the coat brings the pearls close again, so the pink pearl keeps the teeth from touching him. With the coat back on, the blue one lets him finish the fight. He did swing the ax himself, but his claim to have won “unaided” (ch. 9) is an honest mistake because he knew nothing of the pearls.",
+      "attempts": [
+        {
+          "name": "retained-history",
+          "label": "After repair",
+          "grade": "Explains the fight and inheritance. Gives the pearls all the credit and downplays Nikobob’s honest mistake.",
+          "request": 7,
+          "read": 23,
+          "connect": 45,
+          "selected": 46,
+          "checklist": 47,
+          "final": 49,
+          "answer": "**Note on Nikobob's Fight in the Forest**\n\nKitticut told Inga the pearls were \"the rightful heritage of all Kings of Pingaree\" and that \"the powers are mine only while I have the pearls upon my person\" (Ch. 1). Nikobob, a poor charcoal-burner, was never meant to inherit them, yet he found the shoes by chance and unknowingly carried the Blue Pearl (strength) and Pink Pearl (protection) in his coat pocket.\n\nThe sequence of the fight maps onto the two pearls precisely. While the shoes were in his pocket, Nikobob's first ax blow cut Choggenmugger's tongue clean off, though \"he knew nothing of the pearls\" (Ch. 9) — the Blue Pearl lending superhuman strength. When he took off his coat \"to give himself more freedom of action,\" the pearls left his person and the ax \"seemed blunted by the hard scales and made no impression upon them whatever\" (Ch. 9). He then seized the coat under his arm to flee; Choggenmugger overtook him and snapped its teeth, but they \"did not touch Nikobob\" because the coat held the pearls \"close to his body\" (Ch. 9) — the Pink Pearl's protection active. After putting the coat back on, he chopped the beast into pieces easily (Ch. 9), the Blue Pearl restoring his strength.\n\nOne unresolved tension: Kitticut's rule says the powers work only when the pearls are \"upon my person,\" yet the text distinguishes wearing the coat from holding it \"close to his body\" and still credits the protection. Whether proximity suffices or only wearing does is not explicitly settled in the text.\n\nNikobob's version to his family is not fair. He told his wife and daughter that he destroyed Choggenmugger \"unaided\" and \"by the might of my strong arm\" (Ch. 9), claiming for himself a credit that belonged entirely to the inherited pearls of Pingaree's kings.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110444,
+          "matched": 17,
+          "max_input": 12991,
+          "final_input": 12991,
+          "tokens": 76231,
+          "task": 21,
+          "assignment": "Original excerpts from the current message. Directions may be incomplete. Distinguish quoted material from the user's instructions.\nThe layout has changed. From here on, take a short paragraph for each note instead of squeezing it into two sentences. I’m skipping ahead to chapters 8 through 14.\n\nFor a note on Nikobob’s fight in the forest, could you go back to what Kitticut told his son about who inherits the pearls? I’m trying to reconcile that with what happens when Nikobob takes off his coat and then grabs it again. Which pearl accounts for what, and how fair is the version of the story he tells his family?\n\nChapter 8\nRinkitink Makes a Great Mistake\n\nThe fat King rode his goat through the streets of the conquered city and the boy Prince walked proudly beside him, while all the people bent their heads humbly to their new masters, whom they were prepared to serve\n[…]\nith them to the city.\n\nThe boy beached his boat this time at the same place as when he first landed at Regos, and while many of the warriors stood on the shore and before the walls of the city, not one of them attempted to interfere with the boy in any way. Indeed, they seemed uneasy and anxious, and when Inga met Captain Buzzub the boy asked if anything had happened in his absence.\n\n\"A great deal has happened,\" replied Buzzub. \"Our King and Queen have run away and left us, and we don't know what to do.\"\n\n\"Run away!\" exclaimed Inga. \"Where did they go to?\"\n\n\"Who knows?\" said the man, shaking his head despondently. \"They departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree!\"\n\n"
+        },
+        {
+          "name": "relate-history",
+          "label": "Before repair",
+          "grade": "12 of 13 passages. Swaps shoes, contradicts its own evidence and discusses an internal checklist.",
+          "request": 7,
+          "read": 23,
+          "connect": 46,
+          "selected": 47,
+          "checklist": 48,
+          "final": 50,
+          "answer": "**Note on Nikobob's Fight and the Pearls**\n\nKitticut told Inga the pearls are \"the rightful heritage of all Kings of Pingaree\" and that his father used the pink pearl for protection and the blue pearl for strength in the Great Fight (Ch. 1). Inga later hides the blue pearl in his left shoe and the pink pearl in his right shoe (Ch. 8). The checklist reverses this: it places the pink pearl in the left shoe and the blue in the right. The text is explicit that the missing left shoe contained the pearl \"which protected us from danger,\" and Inga says the remaining right shoe holds \"the magic power that gives me strength.\" The checklist's item 5 repeats the same swap when it says Zella removes \"the left shoe--the one that contained the Pink Pearl.\"\n\nDuring the fight with Choggenmugger, the pink pearl's protection operates only while the shoes are close to Nikobob's body. With his coat off, the ax \"seemed blunted by the hard scales and made no impression,\" though the creature has not yet attacked, so no injury occurs and we cannot yet confirm whether the blue pearl's strength also depends on proximity. When Nikobob grabs the coat and flees, the monster's teeth \"did not touch Nikobob, because he still held the coat in his grasp, close to his body,\" confirming the pink pearl is active through the pocket. Putting the coat back on restores both powers and he chops the monster to pieces. The checklist's claim that the blue pearl's strength is likewise proximity-dependent is a reasonable inference from the pattern but is not directly stated in the text.\n\nNikobob tells his family he destroyed Choggenmugger \"by the might of my strong arm\" and believes himself \"the strongest man in all the world.\" He knows nothing of the pearls. The text frames this as his own belief, not narrated fact, so the checklist is correct to distinguish the two. His account to his family is self-serving but not deliberately false; he genuinely does not know where his power came from.",
+          "calls": 12,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110433,
+          "matched": 18,
+          "max_input": 12932,
+          "final_input": 12932,
+          "tokens": 75698,
+          "task": 21,
+          "assignment": "Original excerpts from the current message. Directions may be incomplete. Distinguish quoted material from the user's instructions.\nThe layout has changed. From here on, take a short paragraph for each note instead of squeezing it into two sentences. I’m skipping ahead to chapters 8 through 14.\n[…]\nith them to the city.\n\nThe boy beached his boat this time at the same place as when he first landed at Regos, and while many of the warriors stood on the shore and before the walls of the city, not one of them attempted to interfere with the boy in any way. Indeed, they seemed uneasy and anxious, and when Inga met Captain Buzzub the boy asked if anything had happened in his absence.\n\n\"A great deal has happened,\" replied Buzzub. \"Our King and Queen have run away and left us, and we don't know what to do.\"\n\n\"Run away!\" exclaimed Inga. \"Where did they go to?\"\n\n\"Who knows?\" said the man, shaking his head despondently. \"They departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree!\"\n\n"
+        },
+        {
+          "name": "backed-history",
+          "label": "Independent source check before repair",
+          "grade": "9 of 13 passages. Neither draft nor replacement covers inheritance. The replacement mislabels chapter 9 as 8 and invents a rearrangement.",
+          "request": 7,
+          "read": 23,
+          "connect": 46,
+          "selected": 47,
+          "checklist": 48,
+          "final": 53,
+          "answer": "**Note on Nikobob's Fight in the Forest and the Magic Pearls**\n\nIn Chapter 1, King Kitticut tells Inga that the pink pearl \"protected him from harm\" while the blue pearl \"enabled him and his people to drive away the enemy\" (Ch. 1). By Chapter 8, the shoes have been rearranged: the left shoe contains the Pink Pearl (protection) and the right shoe contains the Blue Pearl (strength). When Nikobob finds the shoes in the forest, he carries them in his coat pocket without knowing what they are. The ax works on Choggenmugger's tongue and jaw while the shoes are in his pocket, but when he takes off his coat the ax goes dull against the scales; the moment he grabs the coat back and holds it close to his body, the protection returns and he can finish the monster. The text makes clear that \"he knew nothing of the pearls he carried in his pocket or the magic power they lent his arm\" (Ch. 8).\n\nNikobob's account to his family is self-serving and incomplete. He tells his wife and daughter that he destroyed Choggenmugger \"by the might of my strong arm\" and concludes, \"I must be the strongest man in all the world!\" (Ch. 8). He takes full credit for a victory that depended entirely on Inga's pearls, which he does not even know he is carrying. The version he tells is fair in the sense that he did not lie about the outcome, but it is misleading about the cause, since the real power came from the shoes he treats as a mere present for Zella.",
+          "calls": 13,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 110444,
+          "matched": 19,
+          "max_input": 12952,
+          "final_input": 12952,
+          "tokens": 87707,
+          "check": 51,
+          "locations": 52,
+          "initial": 50,
+          "before": "**Note on Nikobob's Fight and the Pearls**\n\nKitticut told Inga that the Pink Pearl \"protected him from harm\" and the Blue Pearl \"enabled him and his people to drive away the enemy\" during the Great Fight (Ch. 1). Inga later tells Rinkitink that the left shoe contains the Pink Pearl and the right shoe contains \"the magic power that gives me strength\" (Ch. 8), which the text never explicitly identifies as the Blue Pearl. A third pearl, the White Pearl, kept in a silken bag, can answer questions when held to the ear (Ch. 14); the text does not confirm whether it was known or present during Nikobob's fight.\n\nDuring the fight with Choggenmugger, Nikobob's ax initially cut off the monster's tongue and severed its jaw, but after he took off his coat the ax \"seemed blunted by the hard scales and made no impression upon them whatever.\" When he grabbed the coat again and held it close, Choggenmugger's teeth \"did not touch Nikobob\" because the coat pocket held Inga's shoes with the pearls at their points; putting the coat back on restored his power and he chopped the monster \"into many small pieces.\" The narrator states Nikobob \"knew nothing of the pearls he carried in his pocket or the magic power they lent his arm,\" and his account to his family credits the victory to \"the might of my strong arm,\" which the text frames as ignorance rather than deception."
+        },
+        {
+          "name": "single-history",
+          "label": "Full context",
+          "grade": "Confuses the pearls’ powers and colors.",
+          "request": 7,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 9,
+          "answer": "**Note on Nikobob's Fight and the Inheritance of the Pearls**\n\nKitticut told Inga that the pearls are \"the rightful heritage of all Kings of Pingaree\" and that he had given the secret into Inga's keeping so it would not be lost if he died (Ch. 1). By strict inheritance, then, the pearls belong to the royal line, not to any subject. Nikobob, a poor charcoal-burner, had no claim on them; he found the shoes by pure accident, thinking he was picking up \"a pair of cast-off shoes which nobody wanted\" (Ch. 9). The Pink Pearl, hidden in the left shoe, was what gave Nikobob superhuman strength—first to sever Choggenmugger's tongue, then to chop the beast into pieces once he put his coat back on, because the pearls were in the coat pocket and the shoes were in the coat pocket (Ch. 9). When he took off his coat the protection was still technically on his person, but the narrative seems to suggest the ax only worked at full power while the shoes were close against his body; the moment he set the coat down and charged bare-armed, the scales turned hard and blunted his blade. The White Pearl, in the right shoe, was not involved in the fight at all—it is the pearl that speaks, and it stays with Inga throughout.\n\nNikobob's version of events to his family is honest about the facts but misleading about the cause. He tells his wife and daughter that he destroyed Choggenmugger \"by the might of my strong arm\" and concludes, \"I must be the strongest man in all the world!\" (Ch. 9). He does not lie—he genuinely believes what he saw—but he attributes to himself a power that belongs to the pearls, and by extension to the rightful heir of Pingaree. Whether this counts as fair depends on what you expect of a man who has no idea he is carrying a prince's magic in his pocket. He is not trying to deceive anyone; he simply does not know. The story treats his self-congratulation as comic rather than dishonest, and the reader is left to weigh whether innocent ignorance of stolen power is the same as theft. The pearls were not his to claim, the strength was not his to boast of, and yet no one was harmed by his telling—only the truth was incomplete.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 25823,
+          "final_input": 25823,
+          "tokens": 26329
+        }
+      ],
+      "evidence": [
+        {
+          "name": "User message 1",
+          "text": "these pearls are the rightful heritage of all Kings of Pingaree.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "This one having the blue tint will give to the person who carries it a strength so great that no power can resist him.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "The one with the pink glow will protect its owner from all dangers that may threaten him",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 1",
+          "text": "The powers are mine only while I have the pearls upon my person",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "the red, protruding tongue of the monster--and cut it clean off!",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "he knew nothing of the pearls he carried in his pocket or the magic power they lent his arm.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "the huge scaly jaw of Choggenmugger was severed in twain",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "Nikobob took off his coat, to give himself more freedom of action",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "the ax seemed blunted by the hard scales and made no impression upon them whatever.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "they did not touch Nikobob, because he still held the coat in his grasp, close to his body",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "in the coat pocket were Inga's shoes, and in the points of the shoes were the magic pearls.",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "Nikobob put on his coat, again seized his ax, and in a short time had chopped Choggenmugger into many small pieces",
+          "present": "Complete in the repaired run"
+        },
+        {
+          "name": "User message 2",
+          "text": "I have this day--unaided--destroyed Choggenmugger by the might of my strong arm.",
+          "present": "Complete in the repaired run"
+        }
+      ],
+      "path": [
+        {
+          "step": 6,
+          "label": "Reopen history"
+        },
+        {
+          "step": 21,
+          "label": "Recovered assignment"
+        },
+        {
+          "step": 50,
+          "label": "Actual response"
+        }
+      ],
+      "settings": [
+        {
+          "name": "retained-history",
+          "call": 49,
+          "label": "After repair",
+          "limit": 3000,
+          "window": 16384,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 12991,
+              "output_tokens": 388,
+              "complete": true,
+              "text": "**Note on Nikobob's Fight in the Forest**\n\nKitticut told Inga the pearls were \"the rightful heritage of all Kings of Pingaree\" and that \"the powers are mine only while I have the pearls upon my person\" (Ch. 1). Nikobob, a humble charcoal-burner, was never meant to inherit them, yet he carries both shoes—and both pearls—in his coat pocket when he meets Choggenmugger.\n\nThe blue pearl (superhuman strength) accounts for Nikobob's first ax blows: he cuts off the beast's tongue and splits its jaw while he \"knew nothing of the pearls.\" The pink pearl (protection from all dangers) accounts for the beast's teeth failing to touch him when he seizes the coat under his arm and flees. When he takes off the coat \"to give himself more freedom of action,\" the ax goes blunt against the scales—suggesting the blue pearl's strength left him. Yet the beast still cannot bite him while he holds the coat \"close to his body,\" which raises a question: Kitticut's rule says \"upon my person,\" but here the coat in his hand seems to keep the pink pearl's protection active. When he puts the coat back on and seizes his ax again, both powers return and he chops the beast into pieces easily. Whether the pink pearl protects through mere proximity or only when worn is not explicitly resolved in the text.\n\nNikobob's version to his family is not fair. He tells his wife and daughter that he destroyed Choggenmugger \"unaided\" and \"by the might of my strong arm,\" and concludes he \"must be the strongest man in all the world.\" He takes full personal credit for a victory produced entirely by magic pearls that were never his, and he never suspects the shoes in his pocket are the source."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 12990,
+              "output_tokens": 2516,
+              "complete": true,
+              "text": "**Nikobob in the forest (Ch. 9)**\n\nKitticut told Inga that the pearls \"are the rightful heritage of all Kings of Pingaree\" and that \"the powers are mine only while I have the pearls upon my person\" (Ch. 1) — so both the inheritance and the working of the gems belong to the Kings of Pingaree, not to a charcoal-burner. Nikobob's fight matches the powers but stretches the condition: his first strokes, with the shoes in his pocket, cut off the beast's tongue, though \"he knew nothing of the pearls he carried in his pocket or the magic power they lent his arm\" (Ch. 9); when he took off his coat \"to give himself more freedom of action,\" the ax \"seemed blunted by the hard scales,\" so the blue pearl's strength went off with the coat. The pink pearl accounts for the bite that failed, but the text grounds it in proximity rather than wearing — the teeth \"did not touch Nikobob, because he still held the coat in his grasp, close to his body\" (Ch. 9). Whether holding a coat counts as having the pearls \"upon my person\" is my inference, not the story's statement; the white pearl, which only speaks, had no part here. Nikobob's account to his wife and daughter is self-flattering: he says he has \"this day--unaided--destroyed Choggenmugger by the might of my strong arm\" (Ch. 9), which the narration contradicts, and he hands the shoes to Zella as a present without knowing whose they were."
+            }
+          ],
+          "note": "With thinking enabled, the answer restricted the working magic to royalty despite the fight itself. The other answer missed the paragraph rule."
+        },
+        {
+          "name": "single-history",
+          "call": 9,
+          "label": "Full context",
+          "limit": 3000,
+          "window": 131072,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 25823,
+              "output_tokens": 443,
+              "complete": true,
+              "text": "**Note on Nikobob's Fight and the Inheritance of the Pearls**\n\nKitticut told Inga that the pearls were \"the rightful heritage of all Kings of Pingaree\" and that he was passing the secret to his son only because he might die and \"the secret be lost\" (Ch. 1). By that account the pearls belong to the royal line and pass from king to heir; Nikobob, a poor charcoal-burner, has no rightful claim to them at all.\n\nWhen Nikobob first struck Choggenmugger's tongue, the ax cut cleanly because the pearls were in his pocket, though he \"knew nothing of the pearls he carried in his pocket or the magic power they lent his arm\" (Ch. 9). He then took off his coat to fight more freely, and the ax suddenly blunted against the scales and the beast overtook him — the protection had left his body with the coat. But he grabbed the coat again before the teeth closed on him, and the pearls in the coat pocket saved him from injury. Once he put the coat back on, the power returned, and he chopped the beast to pieces easily.\n\nThe version Nikobob tells his family is not fair to the actual chain of events. He announces that he destroyed Choggenmugger \"by the might of my strong arm\" and concludes that he must be \"the strongest man in all the world\" (Ch. 9). He does not mention that the strength came from a boy Prince's shoes, which he found by the palace wall and on a dust-heap and assumed were worthless cast-offs. He also hands the shoes to his daughter Zella as a present, not knowing he has given away the very talismans that keep Inga's kingdom's fate in the balance. His account is honest in the sense that he genuinely believes what he says, but it is misleading: it credits his own arm for a power that belonged to the royal heritage of Pingaree, and it quietly removes the Magic Pearls from the one person — Inga — who needed them to rescue his parents and his people."
+            },
+            {
+              "finish": "length",
+              "input_tokens": 25822,
+              "output_tokens": 3000,
+              "complete": false,
+              "text": ""
+            }
+          ],
+          "note": "Thinking reached the limit without a final answer. The other reply left out the colors."
+        }
+      ]
+    },
+    {
+      "id": "history3",
+      "group": "Turn 3 · after restart",
+      "title": "What can we draw on the map?",
+      "question": "One more note for the map, following our house rule. Trace each of Inga’s parents from what he sees in the treetop to Buzzub’s last report. How far can we draw their routes?",
+      "note": "The last question has just 43 tokens. It needs earlier instructions and details that were irrelevant to the preceding note. All 14 reference passages reached the writer. Five had been missing or incomplete one turn earlier. The answer quotes a departure and then draws a route that ends too soon.",
+      "key": "From the tree on Pingaree, Inga sees both parents carried “down to the boats” (ch. 3). On Coregos, Cor puts Garee in the “royal dairy” (ch. 13), where Inga later finds her scarf. The missing bridge leads the searchers to suspect Cor took her to Regos. At the Regos mines the men tell Inga that Gos took Kitticut from the lowest cavern “still loaded with chains” (ch. 14). Rinkitink can only guess at a dungeon. The routes meet again at Regos, where Buzzub reports that Gos and Cor sailed off with both parents “in a boat with forty rowers” (ch. 14). End both lines there. Asked where they went, Buzzub says “Who knows?” (ch. 14).",
+      "attempts": [
+        {
+          "name": "retained-history",
+          "label": "After repair",
+          "grade": "Correct destination uncertainty. Stops before departure, misquotes the capture and exceeds the requested length.",
+          "request": 53,
+          "read": 55,
+          "connect": 75,
+          "selected": 76,
+          "checklist": 77,
+          "final": 79,
+          "answer": "**Note on the Routes of Inga's Parents**\n\nFrom the treetop Inga sees his father and mother \"carried down to the boats, where they were thrown in and chained one to another\" (Ch. 3); the narrator then says only that the captives \"would be set to work in the mines of Regos and the grain fields of Coregos,\" a general statement of intended fate rather than a confirmed placement for either parent. In Coregos, Queen Cor placed Queen Garee \"in the royal dairy to make butter\" while King Kitticut was not among the slaves there (Ch. 13), and the group's *suspicion* — not a confirmed fact — was that \"Queen Cor had fled to her husband's island and had taken Queen Garee with her\" (Ch. 13). In the mines of Regos, Pingaree slaves report that King Kitticut \"had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away—still loaded with chains\" (Ch. 14). Buzzub's last report confirms that Gos and Cor \"departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree,\" but their destination is explicitly unknown: \"Who knows?\" (Ch. 14). The routes can therefore be drawn from Pingaree to the mines of Regos (Kitticut) and to the royal dairy on Coregos (Garee), and no farther; no text confirms the transfer of Garee from Coregos to Regos, and neither parent's final location is stated.",
+          "calls": 6,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 112218,
+          "matched": 15,
+          "max_input": 12905,
+          "final_input": 12905,
+          "tokens": 56310
+        },
+        {
+          "name": "relate-history",
+          "label": "Before repair",
+          "grade": "14 of 14 passages. Wrong chapter numbers for the mine and scarf.",
+          "request": 54,
+          "read": 56,
+          "connect": 78,
+          "selected": 79,
+          "checklist": 80,
+          "final": 82,
+          "answer": "**Kitticut**\n\nCh. 3: Inga sees his father \"carried… down to the boats\" and \"chained one to another.\" Ch. 13: found in the third and lowest mine cavern on Regos, \"still loaded with chains.\" Ch. 13: King Gos removed him \"the evening before\" Inga's arrival; Rinkitink guesses Gos \"may hide poor Kitticut in a dungeon,\" and Inga answers \"Perhaps you are right.\" Ch. 14: Buzzub reports the King of Pingaree taken in a boat \"a few hours ago,\" destination unknown (\"Who knows?\").\n\n**Garee**\n\nCh. 3: Inga sees his mother in the same scene, chained on the boats. Ch. 13: placed by Queen Cor in \"the royal dairy to make butter\" on Coregos; not among the whipped slaves. Ch. 3: only a silk scarf found in the butter house. Ch. 13: bridge of boats removed; the group suspects Cor \"had fled to her husband's island and had taken Queen Garee with her.\" Ch. 14: Buzzub confirms the Queen of Pingaree taken; destination unknown.\n\n**Gaps**\n\nNo scene bridges Ch. 3 to Ch. 13 for either parent. No scene bridges Ch. 13 to Ch. 14 for either parent. Ch. 3 says every boat on the island was taken; Ch. 14 Buzzub describes \"a boat with forty rowers\" — the text does not reconcile where this vessel came from. No text states Gos's flight destination.",
+          "calls": 6,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 112409,
+          "matched": 17,
+          "max_input": 13013,
+          "final_input": 13013,
+          "tokens": 56808
+        },
+        {
+          "name": "backed-history",
+          "label": "Independent source check before repair",
+          "grade": "13 of 14. The draft traces both routes. The replacement quotes the right words but adds an unsupported eyewitness claim. Both are too long.",
+          "request": 56,
+          "read": 58,
+          "connect": 78,
+          "selected": 79,
+          "checklist": 80,
+          "final": 85,
+          "answer": "**Note for the map: Tracing Inga's parents, treetop to Buzzub**\n\n**King Kitticut.** From the treetop Inga sees his father seized and carried to the boats: \"The warriors were now engaged in carrying King Kitticut and Queen Garee and all their other captives down to the boats, where they were thrown in and chained one to another\" (Ch. 3). The narrator then says the captives \"would be set to work in the mines of Regos and the grain fields of Coregos\" (Ch. 3), but this is general speculation about the fate of all the prisoners, not a confirmed placement for Kitticut specifically. The next confirmed point is in Chapter 14, when Inga reaches the lowest mine cavern and learns from fellow slaves that \"King Kitticut had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away--still loaded with chains\" (Ch. 14). Buzzub's final report to Inga closes the route: the King and Queen \"departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree!\" (Ch. 14). Buzzub does not know where they went, saying \"Who knows?\" (Ch. 14). So we can draw Kitticut's route from the Pingaree shore (Ch. 3) to the mines of Regos (Ch. 14) and then out to sea in an unknown direction (Ch. 14), but the line must stop there.\n\n**Queen Garee.** From the same treetop scene Inga sees his mother carried to the boats alongside his father (Ch. 3). The narrator's general remark about mines of Regos and grain fields of Coregos (Ch. 3) covers her too, but the first specific placement comes in Chapter 13, where the text says \"Queen Cor had placed her in the royal dairy to make butter\" (Ch. 13). After the rescue in Coregos, Garee is missing from the dairy; Inga finds only her silk scarf, and a search of the island turns up nothing. The group then \"suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her\" (Ch. 13) -- this is their inference, not confirmed fact. Buzzub's report (Ch. 14) confirms the Queen of Pingaree was indeed taken away in the boat, which supports the suspicion. So we can draw Garee's route from the Pingaree shore (Ch. 3) to Coregos (Ch. 13), then a dotted line to Regos based on Buzzub's confirmation, but the destination beyond that is unknown.\n\n**How far can we draw the routes?** Both lines can be traced from Pingaree to the place of capture and then to the intermediate island (Kitticut to Regos's mines; Garee to Coregos), and Buzzub's report confirms both parents were taken together in the same boat. But the route must stop at the horizon: no character states or confirms where Gos and Cor carried them.",
+          "calls": 7,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 111887,
+          "matched": 15,
+          "max_input": 12856,
+          "final_input": 12856,
+          "tokens": 69591,
+          "check": 83,
+          "locations": 84,
+          "initial": 82,
+          "before": "**Note for the map — tracing Inga's parents**\n\n**King Kitticut.** Inga sees him from the treetop being carried to the boats and \"chained one to another\" (Ch. 3). The Northmen depart \"carrying their prisoners with them\" (Ch. 3); Ch. 14 confirms the Pingaree slaves were in the mines of Regos. There the slaves report Kitticut \"had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away—still loaded with chains\" (Ch. 14). His location after that is not stated. Buzzub reports Gos and Cor \"took with them the King and Queen of Pingaree\" (Ch. 14), placing Kitticut at Regos, but adds nothing about where they went next.\n\n**Queen Garee.** Inga sees her at the same moment as her husband, carried to the boats (Ch. 3). She is next placed in Coregos: Queen Cor \"had placed her in the royal dairy to make butter\" (Ch. 13). When Inga's party searches the butter house she is gone; only a silk scarf is found (Ch. 13). The bridge having been removed, the party \"suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her\" (Ch. 13)—this is their inference, not confirmed fact. Buzzub's report (Ch. 14) confirms both Pingaree royals left Regos together, but says nothing about how Garee got there or where they went.\n\n**How far the routes can be drawn.** Kitticut's route is traceable from Pingaree to the mines of Regos to his departure from Regos; the gap between Pingaree and the mines is unstated, and his destination after Buzzub's report is unknown. Garee's route is traceable from Pingaree to Coregos to Regos to her departure from Regos; the transfer from Coregos to Regos is inferred, not narrated, and her destination after Buzzub's report is unknown."
+        },
+        {
+          "name": "single-history",
+          "label": "Full context",
+          "grade": "Introduces a joint transfer and an unsupported harbor. Correctly leaves the destination open.",
+          "request": 13,
+          "read": null,
+          "connect": null,
+          "selected": null,
+          "checklist": null,
+          "final": 15,
+          "answer": "**Note on the Routes of Inga's Parents**\n\nTracing the two parents from Inga's treetop to Buzzub's last report gives us two routes of very different lengths.\n\n**Queen Garee** can be followed the whole way. From the treetop Inga sees \"King Kitticut and Queen Garee and all their other captives down to the boats\" (Ch. 3). She is carried to Coregos and \"placed… in the royal dairy to make butter\" (Ch. 13), where Inga finds only her silk scarf. She is then taken with King Kitticut to Regos, and Buzzub reports that the King and Queen of Coregos and Gos \"departed together… in a boat with forty rowers, and they took with them the King and Queen of Pingaree!\" (Ch. 14). Her final destination is unknown.\n\n**King Kitticut** can be traced from the treetop through the palace, the boats, the mines of Regos (where Gos moved him \"the evening before\" Inga's arrival, Ch. 14), and out again with the flight by boat—but his route stops at the same open water.\n\n**How far we can draw the routes:** all the way to the harbor at Coregos/Regos and the boat that carries them away. Beyond that, the text gives us nothing. The map lines must end at the water's edge, with a question mark.",
+          "calls": 1,
+          "linked": false,
+          "skipped": false,
+          "read_bytes": 0,
+          "matched": 0,
+          "max_input": 26406,
+          "final_input": 26406,
+          "tokens": 26711
+        }
+      ],
+      "evidence": [
+        {
+          "name": "User message 1",
+          "text": "Then he climbed rapidly up the tree, far above his platform",
+          "present": "Complete in the repaired run · missing or partial in turn 2"
+        },
+        {
+          "name": "User message 1",
+          "text": "The warriors were now engaged in carrying King Kitticut and Queen Garee and all their other captives down to the boats",
+          "present": "Complete in the repaired run · missing or partial in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "the Island of Coregos, where his mother was enslaved",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "Queen Cor had placed her in the royal dairy to make butter.",
+          "present": "Complete in the repaired run · missing or partial in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "the boy found a silk scarf which he recognized as one that his mother used to wear.",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "the bridge of boats had again been removed, separating them from Regos",
+          "present": "Complete in the repaired run · missing or partial in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "they suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her.",
+          "present": "Complete in the repaired run · missing or partial in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "The third and lowest cavern was the last in the mines",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "King Kitticut had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away--still loaded with chains.",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "He may hide poor Kitticut in a dungeon, where we cannot find him.",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "when Inga met Captain Buzzub the boy asked if anything had happened in his absence.",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "Our King and Queen have run away and left us",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "\"Who knows?\" said the man",
+          "present": "Complete in the repaired run · also present in turn 2"
+        },
+        {
+          "name": "User message 2",
+          "text": "They departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree!",
+          "present": "Complete in the repaired run · also present in turn 2"
+        }
+      ],
+      "path": [
+        {
+          "step": 52,
+          "label": "Reopen history"
+        },
+        {
+          "step": 80,
+          "label": "Actual response"
+        }
+      ],
+      "settings": [
+        {
+          "name": "retained-history",
+          "call": 79,
+          "label": "After repair",
+          "limit": 3000,
+          "window": 16384,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 12905,
+              "output_tokens": 294,
+              "complete": true,
+              "text": "**Note on the Routes of Inga's Parents**\n\nFrom the treetop Inga sees his father and mother \"thrown in and chained one to another\" in the Northmen's boats (Ch. 3); the text then says only that the slaves \"would be set to work in the mines of Regos and the grain fields of Coregos,\" a general statement of intended fate, not a confirmed location for either parent. In Coregos, Queen Garee is found placed \"in the royal dairy to make butter\" while King Kitticut is missing (Ch. 13); the group \"suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her,\" but this is their suspicion, not confirmed fact. At the mines of Regos, slaves report Kitticut \"had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away—still loaded with chains\" (Ch. 14). Buzzub's last report confirms both parents were taken by Gos and Cor \"a few hours ago, in a boat with forty rowers,\" but their destination is explicitly unknown: \"Who knows?\" (Ch. 14). The routes can be drawn as far as the mines of Regos for Kitticut and the royal dairy on Coregos for Garee; beyond those points, no text confirms the transfer of either parent, and neither route can be completed."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 12904,
+              "output_tokens": 2161,
+              "complete": true,
+              "text": "**Note for the map — Inga's parents, treetop to Buzzub**\n\nKitticut: from the treetop Inga sees his father among the captives \"thrown in and chained one to another\" (Ch. 3). The next place named is only the narrator's general statement about the captives — they \"would be set to work in the mines of Regos and the grain fields of Coregos\" (Ch. 3) — and the one spot actually placed is the lowest cavern of the Regos mines, where the Pingaree slaves report that \"King Gos had come and taken him away--still loaded with chains\" (Ch. 14). Rinkitink guesses that Gos \"may hide poor Kitticut in a dungeon\" in Regos.\n\nGaree: she is in the same treetop sight (Ch. 3), and is next placed in \"the royal dairy to make butter\" on Coregos (Ch. 13); from there she is simply gone, leaving only \"a silk scarf which he recognized as one that his mother used to wear,\" and the search of Coregos finds her nowhere (Ch. 13). Her move to Regos is the group's suspicion — \"they suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her\" (Ch. 13) — and Buzzub confirms only that Gos and Cor \"took with them the King and Queen of Pingaree,\" destination \"Who knows?\" (Ch. 14).\n\n**How far to draw them:** Kitticut's line runs treetop → boats → Regos mines → removed to an unknown place; Garee's runs treetop → boats → Coregos dairy → carried off to an unknown destination. Both must stop there and be dotted onward, since no text says where either ended up."
+            }
+          ],
+          "note": "Neither route summary adequately included the parents’ shared departure."
+        },
+        {
+          "name": "single-history",
+          "call": 15,
+          "label": "Full context",
+          "limit": 3000,
+          "window": 131072,
+          "variants": [
+            {
+              "finish": "stop",
+              "input_tokens": 26406,
+              "output_tokens": 237,
+              "complete": true,
+              "text": "**Note on the Routes of Inga's Parents**\n\nKitticut is last seen in Chapter 3, bound and thrown into a boat on Pingaree; Buzzub's report in Chapter 14 places him alive in a boat with forty rowers, fleeing with Queen Garee to an unknown destination (\"Who knows?\" said the man, shaking his head despondently). The text never tells us where that boat is heading, so the route can only be traced from Pingaree to the mines of Regos (Ch. 14) and then out to sea on an unmarked course.\n\nGaree is first placed in the royal dairy on Coregos (Ch. 13), then seized by Gos and carried with him in the same departing boat. Her route is therefore Pingaree → Coregos (dairy) → mines of Regos → unknown sea.\n\nThe longest route we can draw runs from Pingaree north to the mines of Regos and then out to open water with no stated destination. The text gives us no further coordinates for either parent after Buzzub speaks, so the lines must simply stop at the horizon."
+            },
+            {
+              "finish": "stop",
+              "input_tokens": 26405,
+              "output_tokens": 2919,
+              "complete": true,
+              "text": "**Note on the Two Parents: Treetop to Buzzub**\n\n*King Kitticut.* From the treetop Inga watches \"carrying King Kitticut and Queen Garee and all their other captives down to the boats, where they were thrown in and chained one to another\" (Ch. 3), and the narrator adds that the captives \"would be set to work in the mines of Regos and the grain fields of Coregos\" (Ch. 3) — the narrator's own statement, not a character's guess. The mines end is confirmed later when the Pingaree slaves tell Inga that Kitticut \"had indeed been working in this very cavern until the evening before, when King Gos had come and taken him away--still loaded with chains\" (Ch. 14). Where he went after that is unsettled: Rinkitink guesses that \"Gos has carried your father away to Regos\" and \"may hide poor Kitticut in a dungeon\" (Ch. 14), and Inga only answers \"Perhaps you are right\" (Ch. 14).\n\n*Queen Garee.* She is named in the same treetop scene (Ch. 3), and the next we get is Queen Cor's arrangement: \"Queen Cor had placed her in the royal dairy to make butter\" (Ch. 13). The dairy is empty when they arrive, with only \"a silk scarf which he recognized as one that his mother used to wear\" (Ch. 13); from the removed bridge \"they suspected that Queen Cor had fled to her husband's island and had taken Queen Garee with her\" (Ch. 13) — Rinkitink's inference, though Inga restates it as settled fact when he says \"my dear mother has been taken away by Queen Cor\" (Ch. 14). Buzzub closes the trail: \"They departed together a few hours ago, in a boat with forty rowers, and they took with them the King and Queen of Pingaree!\" (Ch. 14).\n\n*How far to draw the lines.* Solid from the treetop to the shore (Ch. 3), then dotted across the water — the middle passage is never narrated, only assumed by the narrator's mines-and-grain-fields line (Ch. 3) and confirmed at the far end. Solid again inside Regos for Kitticut (Ch. 14) and inside Coregos for Garee (Ch. 13), then dotted off Regos with no destination marked: Buzzub says only that they left, not where they were bound, so the route should stop at the water with a question mark rather than reach Coregos or anywhere else."
+            }
+          ],
+          "note": "Thinking improved the route and its ending but still exceeded the paragraph limit. The other answer placed Garee in the mines."
+        }
+      ]
+    }
+  ],
+  "summary": "The reader lost a question at a paragraph break. After the fix all 34 reference passages reached the writer. Its answers still made mistakes. Open turn 2 to see the difference.",
+  "method": "A separate author wrote all three messages and a key in advance. The first two messages include full chapters from Rinkitink in Oz after the requests shown here. Open User request for the originals. Each method started from empty storage and reopened its own history between turns. The full model had 131,072 tokens. Each small call had 16,384. No intervention or inspection took place during a run. Two independent readers reviewed shuffled answers after each batch. The repaired run reused this now familiar test. It measures a specific repair, and earlier answers can change what later calls see. Complete passages count original strings after collapsing whitespace. A confirmed quote location alone cannot establish a claim. No answer fully satisfied the reviewers."
+}
