@@ -1,5 +1,7 @@
 # Content experiments
 
+The [replay of 44 ordinary readings](findings.md) reopened 960 reader observations in the original text. The writer received at least one whole matching span for 679. [Inspect the counts by case](findings.csv).
+
 [Revising while reading](revision-results.md) lost the one answer that passed on the first reading. [Inspect the calls](http://127.0.0.1:47876/#summary) or [compare all votes](revision-results.csv). The ordinary Myrmia reader has not changed.
 
 [Focused readings](focus.md#what-happened) tested whether dividing one request helps when all the readers share exactly the same original excerpts. The planner split only three requests. [See the calls](http://127.0.0.1:47875/#summary), [compare the grades](focus-results.csv) or [inspect the earlier evidence check](sufficiency.csv).

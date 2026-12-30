@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Keeping observations separate
+
+The [offline replay](plans/content-evaluation/findings.md) reopened every reader finding across 44 ordinary turns from both closed comparisons. Of 960 with a location, 679 had a whole match in the writer excerpts. The reader called 655 located findings direct. Of those, 95 were absent. The new opt-in observer records each separately and checks the original bytes without changing the writer. It does not establish an improvement in answers. The next controlled comparison is planned in `findings/next.md` under the local study root.
+
 ## Revising during reading
 
 **The [12-request pilot](plans/content-evaluation/revision-results.md) closed and replayed.** All 666 calls and the original requests are available in [Reading in Pairs](http://127.0.0.1:47876/#summary). Use `Open Reading in Pairs.command` on this Mac. See `revision` in the local study root. Do not restart. The 24 blind assessments are locked, with a separate review of each case’s edits. Qwen got 4/12 right on substance using the ordinary reader and 4 each time with whole input. The primary whole call passed C1 and missed C2. Both ordinary and repeated whole reversed those outcomes. Rewriting a draft achieved 1/12 after adjacent pairs and 0/12 after all attempted pairs. Five revision runs never finished. Reject both variants. Keep the opt-in reader available to reproduce the failure, without changing defaults. Investigate how to preserve new findings without replacing an entire answer every step.

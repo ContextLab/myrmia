@@ -126,6 +126,33 @@ with ContentTree("my-history.db", page_bytes=3000) as tree:
 
 Byte estimates reserve space for the prompt, template and reply. Measured input and output counts are checked on return. An incomplete generation can be retried using the measured input size for the identical prompt. A request that cannot fit, an incomplete answer or a model that fails to shorten its notes can still raise an error. Record callbacks receive actual prompts and replies. Use only material you intend to keep in local files.
 
+### Reopen a reader's findings
+
+An ordinary navigator may read a useful detail and omit it from the final excerpts. To keep the reader's suggestions separately, give one sequential navigator a second tree. This example assumes the file and model from above. Use a new history and a new notebook together or reopen both together.
+
+```python
+from myrmia.content_findings import ContentFindings
+from myrmia.content_navigator import ContentNavigator
+from myrmia.content_reader import ollama_tokenizer
+
+with ContentTree("sources.db") as tree, ContentTree("findings.db") as notebook:
+    if not tree.root:
+        with open("notes.txt", "rb") as source:
+            tree.append("file", "notes.txt", source)
+    notes = ContentFindings(tree, notebook)
+    reader = ContentReader(tree, model, profile=model.model, window=4096, record=notes)
+    worker = ContentNavigator(reader, ollama_tokenizer(model.model))
+    print(worker.turn("Which plans changed, and when?"))
+    request = tree.snapshot(tree.node(tree.root).count - 1)
+    saved = notebook.root
+    for position, finding, originals in notes.for_request(saved, request):
+        print(position, finding.relation, len(originals), originals)
+```
+
+Keep the two addresses `saved` and `request`. After reopening the two databases you can recreate `notes` and call `notes.open(saved, position)` to retrieve one finding and its original words. Positions begin at one. The request address is the history just after adding the prompt. The reading uses the preceding history unless the navigator recovered directions from a large prompt, in which case it includes that prompt. You can use `worker.turn_stream(stream)` for a large UTF-8 request. To keep a separate trace, pass `record=your_callback` to `ContentFindings`.
+
+Only the ordinary navigator's evidence searches produce findings. A direct answer may leave the notebook empty. Findings include duplicate suggestions and the reader's unverified account of what each phrase means. Matching ignores differences in punctuation, case and spacing. Each match is confined to one of the ranges the reader saw. It has a source number, key and half-open byte offsets. Multiple matches are alternatives. Zero matches means no located support here. The notebook retains even the frequent matches the ordinary navigator suppresses. It never adds them to the conversation or changes what the writer sees. Both stores can contain private material.
+
 ### Try revising an answer while reading
 
 The experimental `ContentRevision` reader gives the model two neighboring passages and its previous draft. It reads through the text in order. For a small comparison you can also set `all_pairs=True` to revisit every other pair of passages. Ten passages take nine readings in the first pass and 36 more in the second, before retries. This can be very slow. [Read the test plan](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/revision.md).
