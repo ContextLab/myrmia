@@ -1,6 +1,6 @@
 # Myrmia research handoff
 
-## Resumed on 29 December 2026
+## Resumed on 30 December 2026
 
 Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and viewers are usable. Matching the same model with the whole input remains open. No experimental writing or search method has been promoted. Keep working on free responses, oversized prompts, files and corrected history. Earlier test questions are development examples now.
 
@@ -12,13 +12,13 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Focused readings on 30 December
 
-The [next writing experiment](plans/content-evaluation/focus.md) uses 32 fixed inputs from the earlier comparison. The [case table](plans/content-evaluation/sufficiency.csv) records fresh evidence judgments. Both readers found enough to answer 21, including 14 earlier misses. The experimental writer keeps all the retrieved originals in each call and tests two automatic questions against both repeated general readings and a direct response. No default changed. Full-input quality remains open.
+**The [writing comparison](plans/content-evaluation/focus.md#what-happened) has ended.** Do not restart it. [Step through all 82 calls](http://127.0.0.1:47875/#summary) or use `Open Focused Readings.command` in the local study root. The planner divided only three of 32 requests. Five of 12 reports hit the limit. The three new methods each passed 0 in full and 6 on substance against 9 for earlier Myrmia and 11 for whole input on substance under the same new judges. No supported gain. No default changed.
 
 The initial `focus` study stopped during disk exhaustion on December 30. It is excluded. The watcher could not save the exit code. We preserved the original files and independently replayed all 56 received replies, reproducing the 55 saved logical entries and the interruption by simulating a failed write. No grades or quality analysis. See `focus/after/outcome.md`.
 
 The second attempt in `focusspace` ended with a refused connection on request 19 around the time the Mac restarted. Its 18 replies also stay excluded. Offline replay verified the interruption.
 
-Use the separate `focusboot` study in the same local root. The model reports the same six parameter lines in a different order after restart. Check `focusboot/restart.md` for the strict comparison rule. The same 32 inputs and all three methods are frozen again. No reply carries over. The new guard waits for at least 4 GiB free before startup and each dispatch. Standby has a 12-hour cutoff checked between attempts. An admitted batch keeps the original cumulative 24-hour capacity wait limit. The protocol, anonymous grading scripts, tests, replay and launchers live there. Never start a second run. If the supervisor is active, wait only for exit. After confirmed closure verify seals before following `focusboot/continuation.md` and `focusboot/plan.md`. Run its `assess.py packets` for independent answer grading. Run `assess.py lock` before assigning fresh process reviews and `assess.py decode` only after all reviews have been submitted. Keep all historical answers and labels outside the writer. No aborted attempt counts.
+The separate `focusboot` run completed with no carried-over replies. Its plan, launchers, preflight, physical replay, blind assessments and sealed results live in that folder. Offline checks cover the provider messages, questions, report handoffs and both grading packets. See [running the reports](plans/content-evaluation/README.md#local-recordings). Keep the disk-space and capacity checks on future studies. The planner received only a recovered goal and the writer sometimes lacked evidence. The [earlier evidence review](plans/content-evaluation/sufficiency.csv) found enough on 21 requests including 14 earlier misses. Preserve exact access and investigate how to connect distant passages. Use new examples and whole-input comparisons on the same runtime before any quality claim.
 
 ## Quality target and earlier evidence
 

@@ -258,3 +258,15 @@ ins {
     grid-column: 2;
   }
 }
+.button[aria-current='step'] {
+  background: var(--accent);
+  color: white;
+}
+.panel + .panel {
+  margin-top: 1rem;
+}
+@media (min-width: 721px) {
+  .grid.writers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

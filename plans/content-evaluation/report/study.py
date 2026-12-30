@@ -209,17 +209,10 @@ def load(root):
 
 def server(root, port, feedback_folder, model=None):
     data = load(root)
-    # Reuse the local-only feedback, origin checks and question handling in an isolated instance.
-    spec = spec_from_file_location("viewer_feedback", serve.__file__)
-    app = module_from_spec(spec)
-    spec.loader.exec_module(app)
-    app.HERE = HERE
-    app.SOURCES = {
+    sources = {
         "lookup": (root / "lookup.py").read_text(),
         "prepare": (root / "prepare.py").read_text(),
     }
-    app.catalogue = lambda d: data.summary["calls"]
-    app.challenge = lambda d: data.summary
     events = {}
     for n, c in data.calls.items():
         events[f"call-{n}"] = [c]
@@ -228,11 +221,8 @@ def server(root, port, feedback_folder, model=None):
             events[name] = [dict(c, selected=use)]
     for n, c in data.cases.items():
         events[f"case-{n}"] = [c]
-    app.read_run = lambda d, name: events[name]
 
-    def explain(event, question, local, review=None):
-        checked("uses" in event)
-        context = {k: v for k, v in event.items() if k not in ("sent", "received")}
+    def reviews(event):
         details = []
         for use in [event["selected"]] if "selected" in event else event["uses"]:
             case = data.cases[use["case"]]
@@ -244,10 +234,32 @@ def server(root, port, feedback_folder, model=None):
                     ranges=case["tree"]["arms"][use["arm"]]["ranges"],
                 )
             )
+        return details
+
+    return viewer(data, events, sources, reviews, feedback_folder, port, model)
+
+
+def viewer(data, events, sources, reviews, feedback_folder, port, model):
+    # Reuse the local-only feedback, origin checks and question handling in an isolated instance.
+    spec = spec_from_file_location("viewer_feedback", serve.__file__)
+    app = module_from_spec(spec)
+    spec.loader.exec_module(app)
+    app.HERE = HERE
+    app.SOURCES = sources
+    app.catalogue = lambda d: data.summary["calls"]
+    app.challenge = lambda d: data.summary
+    app.read_run = lambda d, name: events[name]
+
+    def explain(event, question, local, review=None):
+        checked("sent" in event)
+        context = {k: v for k, v in event.items() if k not in ("sent", "received")}
+        details = reviews(event)
         context["comparison"] = (
-            "The recorded text is Qwen's reply. The answer key and reviews were compared after the run. Only the prompt, settings and JSON response schema went to Qwen."
+            "The text field is the recorded reply. Keys and reviews are later observations. "
+            "Only the prompt, model settings and any specified output format went to Qwen."
         )
-        context["schema"] = json.loads(event["sent"]["body"])["format"]
+        sent = json.loads(event["sent"]["body"])
+        context["request_parameters"] = {k: v for k, v in sent.items() if k != "messages"}
         message = context.pop("prompt").encode()
         prefix = (
             "In 100 words or fewer, explain the selected recording and relevant code to a visitor. "

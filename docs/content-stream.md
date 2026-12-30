@@ -25,6 +25,14 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## Did dividing the reading help?
+
+**No improvement in this test.** [Step through the 82 calls](http://127.0.0.1:47875/#summary). We kept the excerpts from the 32 runs above and changed how Qwen wrote its answer. The planner could ask two readers different questions before answering. It returned an empty list 29 times. Myrmia used the direct answer in all three conditions on those requests.
+
+In [the Oz example](http://127.0.0.1:47875/#call/67), the planner saw the request alone and guessed the wrong books. Both focused readers ran out of room. The writer received only the original excerpts and the request, with empty spaces for the reports. In [a conversation](http://127.0.0.1:47875/#call/29) both reports arrived, but the writer still missed important details.
+
+Two fresh judges per request accepted 6 of 32 answers on substance in each new condition. All six put the requested JSON in Markdown, so none passed in full. The same judges accepted 9 earlier Myrmia answers and 11 earlier whole-input answers on substance. These are fresh judgments of old recordings. [Read the comparison and the limits of this test](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/focus.md#what-happened). The ordinary writer remains in place.
+
 ## Did searching the possible answers help?
 
 **No.** [Explore all 52 questions](http://127.0.0.1:47874/#summary) or [start at the first call](http://127.0.0.1:47874/#call/1). In this separate test, Qwen picked one of four published choices. Searching for the choices as well as the question gained 4 correct answers and lost 10 compared with searching for the question alone. It retained 17 of the whole source's 28 successes and added 2. We rejected this search method.

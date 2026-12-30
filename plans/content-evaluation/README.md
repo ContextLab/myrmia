@@ -1,6 +1,6 @@
 # Content experiments
 
-[Focused readings](focus.md) tests whether dividing one request helps when all the readers share exactly the same original excerpts. [The earlier evidence check](sufficiency.csv) gives both votes and the previous substance grades for each request.
+[Focused readings](focus.md#what-happened) tested whether dividing one request helps when all the readers share exactly the same original excerpts. The planner split only three requests. [See the calls](http://127.0.0.1:47875/#summary), [compare the grades](focus-results.csv) or [inspect the earlier evidence check](sufficiency.csv).
 
 [Read the results and open the recordings](../../docs/content-stream.md#can-different-excerpts-or-instructions-fix-the-answer). The extra writing methods remain experimental. The [grade table](writer-grades.csv) preserves the two readers' decisions per case. P means complete, T means presentation only and F means failed. The four short columns use the earlier method, shorter instructions, more matches and both changes. The whole column uses the whole source. The last two columns preserve all six grades of each control across the three rounds, most recent first. Only the first five columns describe the latest independent reading. The [selection code](selection.py) shows how excerpts and assignment wording changed.
 
@@ -38,3 +38,12 @@ python3 plans/content-evaluation/report/study.py "$study"
 ```
 
 [Open the report](http://127.0.0.1:47874/#summary). The viewer checks the study manifests, original ranges, user messages, reply bodies and grades at startup. The recordings are read-only. Feedback goes under the study's feedback directory. Only asking a question sends a new request to local Qwen. The tracked report does not include the dataset, private records or machine-specific launcher.
+
+The writing comparison uses a separate local archive and the same feedback controls. The viewer also reproduces the messages and handoffs from recorded replies before serving them.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/focusboot
+python3 plans/content-evaluation/report/check_writing.py "$study"
+python3 plans/content-evaluation/report/writing.py "$study"
+```

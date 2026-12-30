@@ -253,6 +253,7 @@ async function render() {
     $('#error').textContent = '';
     current = null;
     const [page, text, mode] = location.hash.slice(1).split('/');
+    if (study.kind === 'writing') return await writingRoute(page, text, ticket);
     if (page !== 'case' && page !== 'call') {
       current = null;
       home();
@@ -281,6 +282,13 @@ const box = $('#feedback');
 const drafts = new Map();
 function reference(name) {
   const [, call, , item, which] = name.split('-');
+  if (study.kind === 'writing') {
+    const info = study.calls[Number(call) - 1];
+    return {
+      url: '#call/' + Number(call),
+      label: 'Call ' + call + ' · ' + info.case.toUpperCase() + ' · ' + names[info.tag],
+    };
+  }
   return item
     ? {
         url: link(Number(item), which),
@@ -288,13 +296,21 @@ function reference(name) {
       }
     : { url: '#call/' + Number(call), label: 'Call ' + Number(call) };
 }
+function outsideReply(reply) {
+  if (!reply) return '';
+  const title =
+    reply === 'Question saved. The local model could not answer this time.'
+      ? 'Local question status'
+      : 'New Qwen explanation · outside the recording';
+  return '<b>' + title + '</b><p class="copy">' + esc(reply) + '</p>';
+}
 async function notes() {
   const data = await get('feedback');
   $('#threads').innerHTML =
     data
       .map(
         (note) =>
-          `<div><a href="${esc(reference(note.run).url)}">${esc(reference(note.run).label)} · ${esc(note.kind)}</a><p class="copy">${esc(note.text)}</p>${note.reply ? '<b>Local Qwen reply</b><p class="copy">' + esc(note.reply) + '</p>' : ''}</div>`,
+          `<div><a href="${esc(reference(note.run).url)}">${esc(reference(note.run).label)} · ${esc(note.kind)}</a><p class="copy">${esc(note.text)}</p>${outsideReply(note.reply)}</div>`,
       )
       .join('') || 'No saved notes yet.';
 }
@@ -351,7 +367,166 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((data) => {
     study = data;
+    if (study.kind === 'writing') {
+      document.title = 'Myrmia · Focused readings';
+      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Focused readings';
+    }
     window.addEventListener('hashchange', render);
     render();
   })
   .catch((e) => ($('#error').textContent = e.message));
+// The writing comparison has a single chronological series of physical calls.
+const names = {
+  plan: 'Plan the readings',
+  D: 'Direct answer',
+  G1: 'General reader 1',
+  G2: 'General reader 2',
+  G: 'Writer with general reports',
+  F1: 'Focused reader 1',
+  F2: 'Focused reader 2',
+  F: 'Writer with focused reports',
+  O: 'Earlier Myrmia',
+  W: 'Earlier whole input',
+};
+const family = (id) =>
+  ({ p: 'Pasted paper', h: 'Conversation', b: 'Oz books', c: 'Code files' })[id[0]];
+const markNames = { P: 'Complete', T: 'Format issue', F: 'Failed', A: 'Ungradable' };
+const methodNames = {
+  D: 'Direct',
+  G: 'Two general',
+  F: 'Two focused',
+  O: 'Earlier Myrmia',
+  W: 'Earlier whole',
+};
+function writingHome() {
+  const { totals, cases } = study;
+  $('#main').innerHTML =
+    label('32 requests · 82 recorded calls') +
+    `<h1>Did Qwen divide the work?</h1>
+  <p class="lede">Only 3 times. For the other 29 requests Qwen returned an empty list. Myrmia counted the same direct answer in all three conditions.</p>
+  <div class="controls">${cases
+    .filter((c) => c.plan === 'split')
+    .map((c) => button('#case/' + c.id, c.id.toUpperCase() + ' · ' + family(c.id)))
+    .join('')}</div>
+  <h2>How many answers passed?</h2>
+  <div class="grid writers">${Object.entries(methodNames)
+    .map(
+      ([k, name]) =>
+        `<div class="score">${name}<strong class="big">${totals.complete[k]} / 32</strong><small>${totals.substance[k]} on substance</small></div>`,
+    )
+    .join('')}</div>
+  ${study.gradable ? '' : '<p>Some judgments are unresolved. These counts are provisional.</p>'}
+  <p>Both independent graders had to agree. The substance count includes correct answers with only a formatting mistake. Three splits give little evidence about the value of focused readings.</p>
+  ${detail('What was held fixed', `<p>Each new writer saw the same excerpts previously selected by Myrmia. Each call used the same local Qwen model with a 4,096-token window. The planner saw the goal alone. It could return two questions or an empty list. Two general readers considered the whole task. Two focused readers got one question each. Neither method used the other’s reports. All new calls ran unattended in one batch.</p><p>The two earlier columns are recordings from a previous runtime with different output allowances. The whole version had a 131,072-token window. This is a writing test using earlier material. A new end-to-end comparison is still needed.</p>`)}
+  <h2>In order of the first call</h2>
+  <div class="list" id="items">${cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span><small>${family(c.id)} · Call ${c.calls.plan}</small>${esc(c.goal)}…</span><b class="pill">${c.plan === 'split' ? 'Two questions' : 'Direct only'}</b></a>`).join('')}</div>`;
+}
+function effect(c, call) {
+  const tag = call.tag,
+    cut = call.status === 'length',
+    split = c.plan === 'split';
+  if (tag === 'plan')
+    return split
+      ? 'The two questions went to the two focused readers, one each. The general readers and all writers were kept separate from the plan.'
+      : 'The empty list triggered a direct answer. No extra readers or writers ran.';
+  if (tag.length === 2)
+    return cut
+      ? 'The reader hit its output limit. Its entire report was left out.'
+      : `Myrmia put this report in slot ${tag[1]} for the ${tag[0] === 'G' ? 'general' : 'focused'} writer only.`;
+  return (
+    (cut
+      ? 'The writer hit its output limit. The text remains in the log and the answer counts as missing.'
+      : 'Myrmia recorded the answer for later grading.') +
+    (split ? '' : ' The direct result counted in all three new conditions.')
+  );
+}
+function writingAnswers(c) {
+  return `<section class="panel" id="answers"><h2>Answers and independent reviews</h2>
+    <p>Added after the run. Two independent AI graders saw the originals and a reference and a shuffled set of replies. Repeated replies were graded once per grader.</p>
+    ${detail('Reference shown to graders and their comments', json(c.reference) + c.comments.map((text, i) => `<p><b>Grader ${i + 1}</b> ${esc(text)}</p>`).join(''))}
+    ${Object.keys(methodNames)
+      .filter((k) => c.plan === 'split' || !['F', 'G'].includes(k))
+      .map((k) =>
+        detail(
+          names[k] + ' · ' + c.grades[k].map((g) => markNames[g.mark]).join(' / '),
+          (c.answers[k] === null ? '<p>No completed answer.</p>' : raw(c.answers[k])) +
+            c.grades[k]
+              .map(
+                (g, i) => `<p><b>Grader ${i + 1} · ${markNames[g.mark]}</b> ${esc(g.reason)}</p>`,
+              )
+              .join(''),
+        ),
+      )
+      .join('')}
+    ${detail(
+      'What happened between readers and writers',
+      `<p>D is the direct writer, G uses general readings and F uses focused readings. Numbers identify the readers. A separate reviewer assessed the process without seeing grades.</p><p>${esc(c.process.why)}</p>${Object.entries(
+        c.process.reports,
+      )
+        .map(([tag, r]) => `<p><b>${names[tag]}</b> ${esc(r.why)}</p>`)
+        .join('')}<p>${esc(c.process.assembly)}</p>`,
+    )}
+  </section>`;
+}
+function writingView(c, call) {
+  const n = call.number,
+    tag = call.tag,
+    next = study.calls[n];
+  const access =
+    tag === 'plan'
+      ? 'Only the goal and the instruction for writing two questions or declining.'
+      : tag.length === 2
+        ? tag[0] === 'F'
+          ? 'The goal, selected originals and one planner question.'
+          : 'The goal, selected originals and an instruction to consider the whole request.'
+        : tag === 'D'
+          ? 'The goal, selected originals and empty report slots.'
+          : 'The goal, selected originals and any completed reports from this method.';
+  $('#main').innerHTML =
+    `<div class="row">${button('#summary', '← All requests')}<a href="http://127.0.0.1:47871/#relate-${c.id}/1/oz/answers">Earlier comparison · separate local viewer ↗</a></div>
+    <section class="panel">
+      ${label(c.id.toUpperCase() + ' · ' + family(c.id))}
+      <h2>What the user sent</h2>
+      ${c.request === c.goal ? raw(c.request) : detail('Complete incoming message', raw(c.request)) + detail('Goal recovered by the earlier reader', raw(c.goal))}
+      ${c.sources.length ? detail('Earlier material · ' + c.sources.length + ' entries', c.sources.map(([kind, name, text], i) => label(i + 1 + ' · ' + kind + ' · ' + name) + raw(text)).join('')) : ''}
+      ${detail('Exact excerpts reused from the earlier run', raw(c.originals))}
+      <p>The new test starts after selection. ${c.plan === 'split' ? 'The model proposed two questions.' : 'Only the planner and the direct writer ran.'}</p>
+      <div class="controls">${Object.entries(c.calls)
+        .map(
+          ([t, no]) =>
+            `<a class="button" href="#call/${no}" ${n === no ? 'aria-current="step"' : ''}>${no} · ${names[t]}</a>`,
+        )
+        .join('')}</div>
+    </section>
+    <section class="panel" id="recording" data-run="call-${n}">
+    <div class="row">${label('Call ' + n + ' of ' + study.calls.length + ' · ' + c.id.toUpperCase())}<button id="here">Note or question</button></div>
+    <h1>${names[tag]}</h1>
+    <strong>${esc(call.model)}</strong><p class="muted">${esc(call.time)} · 4,096 token window · ${num(call.tokens[0])} input · ${num(call.tokens[1])} output</p>
+    <h2>What Qwen received</h2><p>${access} One user message. No attached files, tools or other chat turns.</p>
+    ${detail('Exact user message', raw(call.prompt))}${wire('Request body', call.sent)}
+    <p class="muted">The recording captures Ollama’s request body. Internal token IDs were unavailable.</p>
+    <h2>What Qwen returned${call.status === 'length' ? ' · cut off' : ''}</h2>${raw(call.text)}${wire('Response body', call.received)}
+    <h2>What changed</h2><p>${effect(c, call)} The runner saved a trace. No conversation, shared note or original changed.</p>
+    <h2>What happened next</h2>
+    <div class="controls">${n > 1 ? button('#call/' + (n - 1), '← Call ' + (n - 1)) : ''}
+    ${next ? button('#call/' + (n + 1), 'Next · ' + next.case.toUpperCase() + ' · ' + names[next.tag] + ' →') : 'Last call. Offline replay and reviews followed.'}</div>
+    </section>${writingAnswers(c)}`;
+  current = 'call-' + n;
+  $('#here').onclick = () => feedback(current);
+}
+async function writingRoute(page, key, ticket) {
+  if (!['case', 'call'].includes(page)) {
+    writingHome();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const byCall = page === 'call',
+    n = byCall ? Number(key) : study.cases.find((c) => c.id === key)?.calls.plan;
+  const item = study.calls[n - 1];
+  if (!item) throw Error('Unknown recording.');
+  const [c, call] = await Promise.all([event('case-' + item.case), event('call-' + n)]);
+  if (ticket !== serial) return;
+  writingView(c, call);
+  if (byCall) $('#recording').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
