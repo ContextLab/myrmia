@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Revising during reading
+
+The next [pilot](plans/content-evaluation/revision.md) has 12 fresh requests and two whole-input controls. The opt-in `myrmia.content_revision.ContentRevision` has a linear first pass and an optional quadratic second pass. Neither is a default. The study directory is `revision` under the local study root. See `plan.md` there. Keep all case contents, answers and progress private until closure. Do not restart a supervisor. During a live study wait only for the supervisor to exit. Never inspect machine load or progress. After verified closure and replay use `assess.py packets`, then two fresh blind readers per item, `assess.py lock`, independent process reviews without grades and `assess.py decode` in that order. Keep all failures. Provide a local viewer and independent verification. Nothing here establishes equal quality.
+
 ## Focused readings on 30 December
 
 **The [writing comparison](plans/content-evaluation/focus.md#what-happened) has ended.** Do not restart it. [Step through all 82 calls](http://127.0.0.1:47875/#summary) or use `Open Focused Readings.command` in the local study root. The planner divided only three of 32 requests. Five of 12 reports hit the limit. The three new methods each passed 0 in full and 6 on substance against 9 for earlier Myrmia and 11 for whole input on substance under the same new judges. No supported gain. No default changed.

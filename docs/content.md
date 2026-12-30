@@ -126,6 +126,22 @@ with ContentTree("my-history.db", page_bytes=3000) as tree:
 
 Byte estimates reserve space for the prompt, template and reply. Measured input and output counts are checked on return. An incomplete generation can be retried using the measured input size for the identical prompt. A request that cannot fit, an incomplete answer or a model that fails to shorten its notes can still raise an error. Record callbacks receive actual prompts and replies. Use only material you intend to keep in local files.
 
+### Try revising an answer while reading
+
+The experimental `ContentRevision` reader gives the model two neighboring passages and its previous draft. It reads through the text in order. For a small comparison you can also set `all_pairs=True` to revisit every other pair of passages. Ten passages take nine readings in the first pass and 36 more in the second, before retries. This can be very slow. [Read the test plan](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/revision.md).
+
+Inside the open tree in the example above, after adding the file, use the following in place of the last two lines. The token counter requires the model's local tokenizer and the optional `tokenizers` package.
+
+```python
+    from myrmia.content_reader import ollama_tokenizer
+    from myrmia.content_revision import ContentRevision
+
+    worker = ContentRevision(reader, ollama_tokenizer(model.model))
+    print(worker.turn("Which plans changed, and when?"))
+```
+
+If the entire request and history fit, the worker answers directly. Otherwise the `piece` records identify the original bytes. Each `revise` record shows the model call and each `draft` shows what the next call can use. The `adjacent` record preserves the first answer before any distant pairs. Only a completed turn adds a response to history. A failed revision can leave the request without a response. Retain the trace if you want to inspect intermediate drafts. It can contain private text. Later drafts can lose correct details.
+
 ## Play the recorded examples
 
 Run these commands in the checkout. The first command rebuilds each snapshot from the bundled recordings and Oz texts in a new directory. The viewer gets the guides from the saved events. No model or network connection is needed for playback.

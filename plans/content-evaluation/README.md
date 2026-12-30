@@ -1,5 +1,7 @@
 # Content experiments
 
+[Revising while reading](revision.md) compares the answer after reading neighboring passages with the answer after revisiting distant pairs. This is an experiment. The ordinary Myrmia reader has not changed.
+
 [Focused readings](focus.md#what-happened) tested whether dividing one request helps when all the readers share exactly the same original excerpts. The planner split only three requests. [See the calls](http://127.0.0.1:47875/#summary), [compare the grades](focus-results.csv) or [inspect the earlier evidence check](sufficiency.csv).
 
 [Read the results and open the recordings](../../docs/content-stream.md#can-different-excerpts-or-instructions-fix-the-answer). The extra writing methods remain experimental. The [grade table](writer-grades.csv) preserves the two readers' decisions per case. P means complete, T means presentation only and F means failed. The four short columns use the earlier method, shorter instructions, more matches and both changes. The whole column uses the whole source. The last two columns preserve all six grades of each control across the three rounds, most recent first. Only the first five columns describe the latest independent reading. The [selection code](selection.py) shows how excerpts and assignment wording changed.
