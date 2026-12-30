@@ -10,6 +10,12 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Focused readings on 30 December
+
+The [next writing experiment](plans/content-evaluation/focus.md) uses 32 fixed inputs from the earlier comparison. The [case table](plans/content-evaluation/sufficiency.csv) records fresh evidence judgments. Both readers found enough to answer 21, including 14 earlier misses. The experimental writer keeps all the retrieved originals in each call and tests two automatic questions against both repeated general readings and a direct response. No default changed. Full-input quality remains open.
+
+On this Mac the local directory is `focus` under the study root. The protocol, anonymous grading scripts, tests, replay and launchers live there. Never start a second run. If the supervisor is active, wait only for exit. After confirmed closure verify seals before following `focus/plan.md`. Run its `assess.py packets` for independent answer grading. Run `assess.py lock` before assigning fresh process reviews and `assess.py decode` only after all reviews have been submitted. Keep all historical answers and labels outside the writer. No aborted attempt counts.
+
 ## Quality target and earlier evidence
 
 The active question is whether [Myrmia can match Qwen with the whole input](docs/content-stream.md#can-myrmia-match-the-same-model-given-everything). Keep the [originals accessible](docs/content.md) and test quality separately. The ordinary reader passed 8 of 32 on substance against 10 for whole input. It lost the spell and museum questions. The experimental two readings with a working note did worse and remain outside the main implementation.
