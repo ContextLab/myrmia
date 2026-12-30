@@ -1,6 +1,6 @@
 # Content experiments
 
-[Revising while reading](revision.md) compares the answer after reading neighboring passages with the answer after revisiting distant pairs. This is an experiment. The ordinary Myrmia reader has not changed.
+[Revising while reading](revision-results.md) lost the one answer that passed on the first reading. [Inspect the calls](http://127.0.0.1:47876/#summary) or [compare all votes](revision-results.csv). The ordinary Myrmia reader has not changed.
 
 [Focused readings](focus.md#what-happened) tested whether dividing one request helps when all the readers share exactly the same original excerpts. The planner split only three requests. [See the calls](http://127.0.0.1:47875/#summary), [compare the grades](focus-results.csv) or [inspect the earlier evidence check](sufficiency.csv).
 
@@ -48,4 +48,13 @@ export PYTHONPATH="$PWD"
 study=.benchmarks/content-lab/relationships/focusboot
 python3 plans/content-evaluation/report/check_writing.py "$study"
 python3 plans/content-evaluation/report/writing.py "$study"
+```
+
+For the [revision report](http://127.0.0.1:47876/#summary), choose a user request or open a call. The jump list labels revisions that kept the same text and lets you skip ahead to the next change. The earlier first-pass answer is available even when a later step failed. Use the two commands below with the same Python environment and browser settings.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/revision
+python3 plans/content-evaluation/report/check_revision.py "$study"
+python3 plans/content-evaluation/report/revision.py "$study"
 ```

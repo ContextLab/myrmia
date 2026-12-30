@@ -253,6 +253,7 @@ async function render() {
     $('#error').textContent = '';
     current = null;
     const [page, text, mode] = location.hash.slice(1).split('/');
+    if (study.kind === 'revision') return await revisionRoute(page, text, ticket);
     if (study.kind === 'writing') return await writingRoute(page, text, ticket);
     if (page !== 'case' && page !== 'call') {
       current = null;
@@ -282,6 +283,13 @@ const box = $('#feedback');
 const drafts = new Map();
 function reference(name) {
   const [, call, , item, which] = name.split('-');
+  if (study.kind === 'revision') {
+    const info = study.calls[Number(call) - 1];
+    return {
+      url: '#call/' + Number(call),
+      label: 'Call ' + call + ' · ' + info.case.toUpperCase() + ' · ' + stepTitle(info),
+    };
+  }
   if (study.kind === 'writing') {
     const info = study.calls[Number(call) - 1];
     return {
@@ -370,6 +378,10 @@ get('challenge')
     if (study.kind === 'writing') {
       document.title = 'Myrmia · Focused readings';
       document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Focused readings';
+    }
+    if (study.kind === 'revision') {
+      document.title = 'Myrmia · Reading in pairs';
+      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Reading in pairs';
     }
     window.addEventListener('hashchange', render);
     render();
@@ -528,5 +540,176 @@ async function writingRoute(page, key, ticket) {
   if (ticket !== serial) return;
   writingView(c, call);
   if (byCall) $('#recording').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+const revisionMethods = {
+  O: 'Ordinary Myrmia',
+  A: 'Neighbors',
+  P: 'All pairs',
+  W: 'Whole input',
+  W2: 'Whole repeat',
+};
+function stepTitle(r) {
+  if (r.pair)
+    return (
+      (r.pair[1] === r.pair[0] + 1 ? 'Neighbors' : 'Distant pair') + ' · ' + r.pair.join(' and ')
+    );
+  return {
+    extract: 'Locate the request',
+    author: 'Check who is speaking',
+    gather: 'Find evidence',
+    connect: 'Connect the clues',
+    work: revisionMethods[r.method] + ' answer',
+  }[r.action];
+}
+function revisionHome() {
+  const { calls, cases, totals } = study;
+  $('#main').innerHTML =
+    label('12 requests · ' + num(calls.length) + ' recorded calls') +
+    `<h1>Did revising the answer help?</h1>
+  <p class="lede">Qwen read two neighboring passages at a time and updated a draft. Then it revisited distant pairs. Only one answer passed after the first reading. It failed after a later edit.</p>
+  <div class="controls">${button('#call/351', 'See the passing first pass')}${button('#call/389', 'Find where it went wrong')}${button('#call/444', 'Watch evidence disappear')}</div>
+  <h2>Answers that passed</h2>
+  <div class="grid writers">${Object.entries(revisionMethods)
+    .map(
+      ([k, title]) =>
+        `<div class="score">${title}<strong class="big">${totals.complete[k]} / 12</strong><small>${totals.substance[k]} on substance</small></div>`,
+    )
+    .join('')}</div>
+  <p>Both graders had to agree. The substance count includes answers with a presentation mistake only. Missing answers failed. ${study.valid ? '' : 'Some judgments are unresolved.'}</p>
+  ${detail('How to read the comparison', '<p>Ordinary Myrmia selected excerpts for one writer. Neighbors and All pairs are two points in one new run. All three used 4,096 tokens per call. Whole input and its repeat gave the same model the entire request and all prior material in one message with 131,072 tokens. The primary whole call was designated in advance. Sometimes the repeat ran first.</p><p>All calls ran unattended. Reviews followed closure and replay. Twelve requests cannot establish equal quality.</p>')}
+  <h2>Explore the requests</h2>
+  <div class="list" id="items">${cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${family(c.id)}${c.id === 'b3' ? ' · pasted' : ''} <small>Call ${c.first}</small></span><b class="pill">${c.missing.includes('A') ? 'Stopped on neighbors' : c.missing.includes('P') ? 'Stopped on distant pairs' : 'Both passes finished'}</b></a>`).join('')}</div>`;
+}
+function revisionEffect(r) {
+  if (r.failure)
+    return (
+      (r.status === 'length'
+        ? 'The retry also hit its limit. No partial text was accepted. '
+        : r.edit
+          ? 'The complete draft was saved in the trace. It was too long for the next reading. '
+          : '') +
+      'This run ended without publishing an answer. ' +
+      esc(r.failure)
+    );
+  if (r.status === 'length')
+    return 'This text was discarded. Myrmia retried the same message with more output space.';
+  let description = {
+    first: 'Myrmia saved the first draft.',
+    replaced: 'This reply replaced the previous draft.',
+    kept: 'The model asked to keep the draft. It stayed unchanged.',
+    same: 'Qwen wrote out the same draft again. Its text stayed unchanged.',
+  }[r.edit];
+  if (!description)
+    description = {
+      gather: `The navigator recorded ${r.changes.anchor || 0} clues before its next call.`,
+      connect: 'The navigator used this reply to rank possible excerpts for the writer.',
+      work: 'Myrmia recorded the completed answer.',
+      extract: 'Myrmia checked the proposed directions against the original text.',
+      author: 'Myrmia used the verdict to decide whether to include the proposed instruction.',
+    }[r.action];
+  if (r.changes.adjacent)
+    description += ' The first pass ended here. Myrmia saved this answer for comparison.';
+  if (r.changes.task) description += ' Myrmia assembled the request for the next stage.';
+  if (r.changes.result) description += ' It added the answer to this conversation only.';
+  else if (r.edit)
+    description += ' The next reading received this draft. Conversation history did not change.';
+  return description;
+}
+function revisionAnswers(c) {
+  const check = c.process;
+  return `<section class="panel" id="answers"><h2>Which answers passed?</h2>
+  <p>Two fresh AI graders saw the originals, a reference and replies in shuffled order. Each graded identical replies once. All reviews were added after the run.</p>
+  ${Object.entries(revisionMethods)
+    .map(([k, name]) => {
+      const votes = c.grades[k];
+      return detail(
+        name + ' · ' + votes.map((x) => markNames[x.mark]).join(' / '),
+        (c.answers[k] === null ? '<p>No completed answer.</p>' : raw(c.answers[k])) +
+          votes.map((x, i) => `<p><b>Grader ${i + 1}</b> ${esc(x.reason)}</p>`).join(''),
+      );
+    })
+    .join('')}
+  ${detail('Reference and grader comments', json(c.reference) + c.comments.map((x) => `<p>${esc(x)}</p>`).join(''))}
+  ${detail('How the draft changed', `<p>A separate reviewer checked the edits without seeing the grades.</p><p>${esc(check.support)}</p><p>${esc(check.changes)}</p>`)}
+  </section>`;
+}
+function revisionView(c, r) {
+  const n = r.number,
+    next = study.calls[n],
+    original = c.request;
+  const links = Object.entries(c.calls)
+    .map(([m, nums]) => button('#call/' + nums[0], revisionMethods[m] + ' · ' + nums[0]))
+    .join('');
+  const sequence = c.calls.P.map((no) => study.calls[no - 1]);
+  const later = sequence.find(
+    (x) => x.number > n && (x.edit === 'first' || x.edit === 'replaced' || x.failure),
+  );
+  const jump =
+    r.pair && later && later.number > n + 1
+      ? button(
+          '#call/' + later.number,
+          (later.failure ? 'Jump to stop · ' : 'Next change · ') + later.number,
+        )
+      : '';
+  const transitions = sequence
+    .filter((x) => x.pair)
+    .map(
+      (x) =>
+        `<a href="#call/${x.number}" class="button" ${n === x.number ? 'aria-current="step"' : ''}>${x.number} · ${x.pair.join('+')} · ${x.failure ? 'Stopped' : x.status === 'length' ? 'Cut off' : x.edit === 'kept' || x.edit === 'same' ? 'Same' : 'New'}</a>`,
+    )
+    .join('');
+  const checkpoint = c.adjacent
+    ? button('#call/' + c.adjacent, 'Neighbors finished · ' + c.adjacent)
+    : '';
+  const back = n > 1 ? button('#call/' + (n - 1), '← Call ' + (n - 1)) : '';
+  const ahead = next
+    ? button('#call/' + (n + 1), 'Next · ' + (n + 1) + ' · ' + stepTitle(next) + ' →')
+    : 'Last call in the study.';
+  $('#main').innerHTML =
+    `<div class="row">${button('#summary', '← All requests')}${label(c.id.toUpperCase() + ' · ' + family(c.id))}</div>
+   <section id="original" class="panel" data-case="${c.id}"><h2>What the user sent</h2>
+    ${c.stream ? detail('Complete pasted message', raw(original)) : raw(original)}
+    ${c.sources.length ? detail('Original entries · ' + c.sources.length, c.sources.map(([kind, name, text], i) => label(i + 1 + ' · ' + kind + ' · ' + name) + raw(text)).join('')) : ''}
+    <h2>Where to start</h2><div class="controls">${links}</div>
+    <div class="controls">${checkpoint}${button('#call/' + c.calls.P.at(-1), 'Last pair · ' + c.calls.P.at(-1))}<button id="reviews">Answers and grades ↓</button></div>
+    ${detail('Jump to a revision', '<p>Call number · passage numbers · change to the draft</p><div class="controls">' + transitions + '</div>')}
+   </section>
+   <section id="recording" class="panel" data-run="call-${n}">
+    <div class="row">${label(c.id.toUpperCase() + ' · ' + revisionMethods[r.method] + ' · Call ' + n + ' of ' + study.calls.length)}<button id="here">Note or question</button></div>
+    <h1>${stepTitle(r)}</h1>
+    <b>${esc(r.model)}</b><p class="muted">${esc(r.time)} · ${num(r.window)} token window · ${num(r.tokens[0])} in · ${num(r.tokens[1])} of ${num(r.limit)} out</p>
+    <div class="controls"><button id="up">User request ↑</button>${back}${ahead}${jump}</div>
+    <h2>What Qwen received</h2>
+    <p>One message. No tools or other chat turns. ${r.pair ? (c.stream ? 'The recovered request' : 'The current request') + ', two original passages out of ' + r.total + (r.before === null ? ' and no earlier draft.' : ' and the current draft.') : r.method.startsWith('W') ? 'All entries and the entire request.' : ''}</p>
+    ${r.pair ? (c.stream ? detail('Recovered request', raw(r.goal)) : '') + r.originals.map((part, i) => detail('Original passage ' + r.pair[i], raw(part))).join('') : ''}
+    ${r.before !== null && r.before !== undefined ? detail('Draft going in', raw(r.before)) : ''}
+    ${detail('Exact user message', raw(r.prompt))}${wire('Request body', r.sent)}
+    <h2>What Qwen returned${r.status === 'length' ? ' · cut off' : ''}</h2>${raw(r.text)}${wire('Response body', r.received)}
+    <h2>What changed</h2><p>${revisionEffect(r)}</p>
+    ${r.initial.length ? detail('Stored before this first call', json(r.initial)) : ''}
+    ${r.records.length ? detail('Records after this call', json(r.records)) : ''}
+    <p class="muted">The two revision passes shared one draft. The ordinary run and both whole runs used separate histories. Reviews and visitor notes were separate.</p>
+    <div class="controls">${back}${ahead}</div>
+   </section>${revisionAnswers(c)}`;
+  current = 'call-' + n;
+  $('#here').onclick = () => feedback(current);
+  $('#up').onclick = () => $('#original').scrollIntoView();
+  $('#reviews').onclick = () => $('#answers').scrollIntoView();
+}
+async function revisionRoute(page, key, ticket) {
+  if (!['case', 'call'].includes(page)) {
+    revisionHome();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const n = page === 'call' ? Number(key) : study.cases.find((c) => c.id === key)?.first;
+  const item = study.calls[n - 1];
+  if (!item) throw Error('Unknown call.');
+  const [c, r] = await Promise.all([event('case-' + item.case), event('call-' + n)]);
+  if (ticket !== serial) return;
+  revisionView(c, r);
+  if (page === 'call') $('#recording').scrollIntoView();
   else window.scrollTo(0, 0);
 }

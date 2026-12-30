@@ -25,6 +25,18 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## What happened when the model revised its answer as it read?
+
+[Open the 12 new requests](http://127.0.0.1:47876/#summary). Ordinary Myrmia and two whole-input runs each answered four correctly on substance. The primary whole run solved a file-path problem that ordinary Myrmia missed. Myrmia and the whole repeat solved a queue problem that the primary whole run missed. All three missed every book and conversation task.
+
+The experimental reader updated one answer while reading pairs of original passages. It went from one correct answer after reading neighbors to none after checking distant pairs. Five runs stopped before finishing. We kept the ordinary reader.
+
+- [Call 351](http://127.0.0.1:47876/#call/351) ended the first pass with its only correct answer. [Call 389](http://127.0.0.1:47876/#call/389) mixed up two Python queues and the final answer kept that error.
+- [Call 444](http://127.0.0.1:47876/#call/444) found the evidence. Four calls later Qwen said the question was [unanswerable](http://127.0.0.1:47876/#call/448).
+- [Call 422](http://127.0.0.1:47876/#call/422) shows a useful correction in a field guide. Other details stayed wrong.
+
+[Read the full comparison](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/revision-results.md). Every call ran without intervention. The independent grading and comments came afterward.
+
 ## Did dividing the reading help?
 
 **No improvement in this test.** [Step through the 82 calls](http://127.0.0.1:47875/#summary). We kept the excerpts from the 32 runs above and changed how Qwen wrote its answer. The planner could ask two readers different questions before answering. It returned an empty list 29 times. Myrmia used the direct answer in all three conditions on those requests.
