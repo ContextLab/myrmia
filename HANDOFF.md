@@ -1,24 +1,14 @@
 # Myrmia research handoff
 
-## Paused by request on 25 December 2026
+## Resumed on 29 December 2026
 
-Checkpoint branch `dev/content-hierarchy`. Wait for Jeremy to resume. The opt-in content tree, lookups, recordings and viewer are usable. General answer quality matching the same model given the whole input remains an open requirement. This checkpoint does not enable the experimental retrieval or writing strategies by default. The earlier local summary repair is a separate commit with six passing tests. The content suite passed 137 tests and the relationship audit passed 21. The docs built with warnings as errors.
+Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and viewers are usable. Matching the same model with the whole input remains open. No experimental writing or search method has been promoted. Keep working on free responses, oversized prompts, files and corrected history. Earlier test questions are development examples now.
 
-**No model study is running.** The GPU-aware launcher was stopped during its one-minute readiness sleep. No request was sent, no study directory or timing record was created and the 36 sealed files checked out. Its standby receipts are saved under `quiet/standby-paused-20261225`. The supervisor shell exited on the interrupted sleep with 143, while its receipt retained the preceding preflight status 75. There is no automatic restart.
+**The 52-question study has ended.** Do not restart the December launchers. [Read the results](plans/content-evaluation/README.md#searching-the-choices) or [step through the actual calls](http://127.0.0.1:47874/#summary). Searching each alternative got 19 right against 25 for searching the question and 28 with all the text. No new gain over both the first search and no source met the independent evidence test. Rejected. All 204 calls, 208 grades and 106 reported new quotations checked out. We kept all published grades. Both readers chose another letter on questions 14 and 24, and both abstained on 18 and 34.
 
-**Where to resume on this Mac.** From the checkout, the local study root is `.benchmarks/content-lab/relationships`. Read `quiet/next.md`, `quiet/plan.md` and `continuations/plan.md`. The first LongBench v2 attempt stopped with nine local MLX errors in 20 sends. Replay verified the interruption. Its 11 replies stay ungraded. The separate repeat has 204 frozen calls for 52 questions. It compares no source, query search, search using alternatives too, and the whole source. It tests a decision within the content system. It cannot establish free-response quality. Neither study has a score.
+The local study root on this Mac is `.benchmarks/content-lab/relationships`. The first attempt in `continuations` hit MLX errors. The interrupted `quiet` launcher never dispatched. After the Ollama update the separate `quiet26` attempt reached the six-hour capacity wait limit. Keep all excluded. The completed `longwait` run used the same 204 frozen requests, allowed up to 24 hours of total capacity waiting and passed offline replay. See its `after` directory for comparisons and `review` for the sealed reader work. Reopen using `Open Decisions.command` in the local study root. [Earlier writer comparison](http://127.0.0.1:47873/#relate-b6/1/oz/answers) uses `Open Writer Tests.command`. Large datasets, launch assets, private feedback and recordings remain local. A fresh clone includes the [public examples](docs/content.md) and the case results.
 
-Only after Jeremy resumes, check there is no existing watcher or study, then run these commands once from the repository root on that Mac.
-
-```sh
-u=.benchmarks/content-lab/relationships/quiet
-shasum -a 256 -c "$u/rehearsal.sha256" "$u/frozen.sha256" &&
-    /bin/zsh "$u/watch.zsh"
-```
-
-Wait only for that command to exit. Never inspect progress, outputs, logs or load during operation. Do not help the writers, change inputs, or retry individual answers. If the process fails, preserve the attempt and diagnose after closure. On success verify the replay and score seals, then follow `quiet/next.md` for comparisons and independent reviews. Keep any future inputs free of keys, prior answers or manual hints. Opus 5.6 can advise after closure. Qwen alone performs the experiments.
-
-The latest [writer comparison](http://127.0.0.1:47873/#relate-b6/1/oz/answers) reopens via `Open Writer Tests.command` under the local study root. Earlier demos are reproducible from the [committed examples](docs/content.md). Large datasets, machine-specific launch assets, private grades, feedback and local run archives remain in the ignored study directory. A fresh clone alone does not include these local studies.
+**Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
 ## Quality target and earlier evidence
 

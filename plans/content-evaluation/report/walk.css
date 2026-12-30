@@ -1,0 +1,260 @@
+:root {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #153831;
+  background: #f8f8f3;
+  --line: #d9e1d9;
+  --ink: #153831;
+  --accent: #046e5d;
+  --muted: #566860;
+  --red: #9a432e;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+.wrap {
+  width: min(1080px, 92vw);
+  margin: auto;
+}
+main {
+  padding: 2rem 0 5rem;
+  overflow-wrap: anywhere;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+header .wrap,
+.row,
+.controls,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+header .wrap {
+  padding: 0.85rem 0;
+}
+nav,
+.controls {
+  justify-content: flex-start;
+}
+header a:first-child,
+.label {
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+nav a,
+button,
+.button,
+select {
+  font: 600 0.88rem/1.2 system-ui;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+  max-width: 100%;
+}
+a,
+summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: none;
+}
+a:hover,
+button:hover,
+summary:hover {
+  text-decoration: underline;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #d29027;
+}
+.primary {
+  color: white;
+  background: var(--accent);
+}
+h1 {
+  font:
+    600 clamp(1.7rem, 4vw, 2.55rem)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  margin: 0.5rem 0 1rem;
+}
+h2 {
+  font-size: 1.13rem;
+  margin: 0.65rem 0;
+}
+p {
+  margin: 0.6rem 0;
+}
+.lede {
+  max-width: 75ch;
+}
+.muted,
+small,
+.label {
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.grid a,
+.score,
+.panel,
+details,
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: var(--ink);
+  padding: 1rem;
+  min-width: 0;
+}
+.grid a,
+.score {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+.grid .current {
+  outline: 2px solid var(--accent);
+}
+strong.big {
+  font-size: 1.55rem;
+}
+.yes {
+  color: var(--accent);
+}
+.no,
+#error {
+  color: var(--red);
+}
+.panel,
+details {
+  margin: 0.8rem 0;
+}
+.panel details {
+  padding: 0.75rem;
+}
+pre,
+.copy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  margin: 0.8rem 0;
+}
+pre {
+  font:
+    14px/1.55 ui-monospace,
+    monospace;
+  background: #f0f4ef;
+  padding: 1rem;
+  border-radius: 0.6rem;
+  max-height: 32rem;
+  overflow: auto;
+}
+.question {
+  font-size: 1.1rem;
+}
+ol {
+  padding-left: 1.8rem;
+}
+li {
+  padding: 0.25rem;
+}
+.list a {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.list span {
+  color: var(--ink);
+  font-size: 0.96rem;
+}
+.list small {
+  display: block;
+  font-weight: 450;
+}
+.pill {
+  font: 600 0.82rem system-ui;
+}
+dialog {
+  width: min(38rem, 96%);
+  max-height: 92dvh;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #091d1877;
+}
+textarea {
+  font: inherit;
+  display: block;
+  width: 100%;
+  height: 6rem;
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+}
+#threads > div {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+mark {
+  background: #fae4aa;
+}
+ins {
+  background: #cfeadd;
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid a,
+  .score,
+  .panel,
+  details {
+    padding: 0.75rem;
+  }
+  main {
+    padding-top: 1.2rem;
+  }
+  header a:first-child,
+  nav a,
+  button,
+  .button {
+    font-size: 0.79rem;
+  }
+  nav a,
+  button,
+  .button {
+    padding: 0.6rem 0.55rem;
+  }
+  .list a {
+    grid-template-columns: 1.7rem 1fr;
+  }
+  .list .pill {
+    grid-column: 2;
+  }
+}

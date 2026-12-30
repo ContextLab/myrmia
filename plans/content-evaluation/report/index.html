@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Myrmia · Reading with alternatives</title>
+    <link rel="stylesheet" href="/walk.css" />
+    <script src="/walk.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="#summary">MYRMIA &nbsp; / &nbsp; LONG BENCH V2</a>
+        <nav>
+          <a href="#summary">Study</a><a href="#call/1">First call</a
+          ><button id="notes">Notes &amp; questions</button>
+        </nav>
+      </div>
+    </header>
+    <div id="error" role="alert"></div>
+    <main class="wrap" id="main">Opening verified recordings…</main>
+    <dialog id="feedback">
+      <div class="row">
+        <h2 id="where">Saved feedback</h2>
+        <button id="close">Close</button>
+      </div>
+      <form id="entry">
+        <textarea
+          required
+          maxlength="4000"
+          placeholder="What did you notice?"
+          aria-label="Note or question"
+        ></textarea>
+        <p class="muted">
+          Notes are saved on this Mac for Codex. Ask sends this recorded call and later reviews to
+          local Qwen. It may receive excerpts or make mistakes. Neither action changes the study.
+        </p>
+        <div class="controls">
+          <button name="note">Save note</button
+          ><button name="question" class="primary">Ask locally</button>
+        </div>
+      </form>
+      <p id="saved" role="status"></p>
+      <div id="threads"></div>
+    </dialog>
+  </body>
+</html>

@@ -25,6 +25,28 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## Did searching the possible answers help?
+
+**No.** [Explore all 52 questions](http://127.0.0.1:47874/#summary) or [start at the first call](http://127.0.0.1:47874/#call/1). In this separate test, Qwen picked one of four published choices. Searching for the choices as well as the question gained 4 correct answers and lost 10 compared with searching for the question alone. It retained 17 of the whole source's 28 successes and added 2. We rejected this search method.
+
+| Source | Questions | Empty | Search by question | Also search choices | Whole |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Literature | 6 | 2 | 5 | 3 | 3 |
+| User manuals | 12 | 5 | 7 | 6 | 9 |
+| News articles | 14 | 7 | 6 | 7 | 9 |
+| Game histories | 20 | 5 | 7 | 3 | 7 |
+| Total | 52 | 19 | 25 | 19 | 28 |
+
+Three examples help explain what those scores miss.
+
+- [Question 7](http://127.0.0.1:47874/#case/7/choices) asks about five articles. The first search missed the entire second article. Searching the choices brought some of it back. Both independent readers agreed with the published answer, but only one thought the new excerpts sufficed to establish it across all five articles.
+- [Question 24](http://127.0.0.1:47874/#case/24/choices) was the only other gain over both the first search and an empty source. Both readers preferred another choice. The manual allows another way to sample sound where the published answer requires a microphone. The two readers of [question 14](http://127.0.0.1:47874/#case/14/choices) also disagreed with its key. Both readers declined to pick a letter on [18](http://127.0.0.1:47874/#case/18/choices), where the overall winner was absent from the options, and [34](http://127.0.0.1:47874/#case/34/choices), where they found no supported answer. All published grades stand.
+- [Question 45](http://127.0.0.1:47874/#case/45/choices) asks which statement is incorrect. Both readers found enough information in the new excerpts to decide. Qwen chose the wrong option anyway. The record shows its choice but cannot tell us why it made it.
+
+The same model received one user message with a source block, the original question and options, and a request to answer with one letter in JSON. Whole-source requests had a 131,072-token limit. The other three used a 4,096-token limit. The full prompts measured 10,365 to 68,741 tokens before message overhead. All 204 calls ran unattended. Four identical requests were shared, giving 208 grades. Only after replay and scoring did two fresh AI readers per changed grade check the original and the shuffled excerpts without seeing Qwen's replies or the key. Neither of the two gains above passed both readers' evidence check. On 178 requests also completed in an earlier interrupted run with the same runtime and settings, 22 letters changed. Those earlier replies remain ungraded.
+
+This local adaptation used the complete short subsets of four categories from [LongBench v2](https://huggingface.co/datasets/zai-org/LongBench-v2/tree/2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9). It measures decisions given alternatives. The game histories are published transcripts. Writing new answers, handling a long incoming request and following a user's corrections need their own tests.
+
 ## Can different excerpts or instructions fix the answer?
 
 **Sometimes.** [Compare the five replies](http://127.0.0.1:47873/#relate-b6/1/oz/answers). We tested three changes to the writing step on the same 32 earlier readings. We changed which original words reached the writer, how we asked it to answer, or both. The first and whole answers are the earlier recordings. No writer saw the other answers. No one watched or helped during the run.
