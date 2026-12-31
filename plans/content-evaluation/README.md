@@ -57,7 +57,7 @@ python3 plans/content-evaluation/report/study.py "$study"
 
 [Open the report](http://127.0.0.1:47874/#summary). The viewer checks the study manifests, original ranges, user messages, reply bodies and grades at startup. The recordings are read-only. Feedback goes under the study's feedback directory. Only asking a question sends a new request to local Qwen. The tracked report does not include the dataset, private records or machine-specific launcher.
 
-The writing comparison uses a separate local archive and the same feedback controls. The viewer also reproduces the messages and handoffs from recorded replies before serving them.
+The writing comparison uses a separate local archive and the same feedback controls. The viewer also reproduces the messages and handoffs from recorded replies before serving them. For the earlier parity study it checks the original source files inside the sealed protocol archive against their individual hashes. Later edits to benchmark scripts in the checkout can then coexist with those recorded versions. It still checks the archive itself, local inputs, recordings and reviews on disk. Run `python3 plans/content-evaluation/report/test_writing.py` to test these checks on a disposable archive.
 
 ```sh
 export PYTHONPATH="$PWD"

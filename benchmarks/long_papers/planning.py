@@ -12,6 +12,7 @@ from benchmarks import queued_trial as trial
 from benchmarks.field_return.report import rows
 from benchmarks.fixed_report import exposure
 from myrmia import Client
+from myrmia.planning import FINAL_PLAN, TREE_PLAN
 
 from .followup import observations
 from .review_inputs import digest
@@ -156,6 +157,10 @@ def snapshot(trace, replay, raw, enabled):
     if different:
         assert enabled and different == [calls - 1]
         expected = deepcopy(old[calls - 1])
+        first = expected["messages"][0]
+        assert first["role"] == "system" and first["content"].count(TREE_PLAN) == 1
+        first["content"] = first["content"].replace(TREE_PLAN, FINAL_PLAN, 1)
+        assert expected["messages"][-1]["role"] == "user"
         expected["messages"][-1]["content"] += " Finish now without another request."
         assert expected == new[-1]
     else:

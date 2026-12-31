@@ -15,6 +15,14 @@ python -m twine check --strict dist/*
 
 The tests run each tutorial and compare its output with the guide. Chromium tests use temporary data and simulated replies to check the board, downloads and mobile layout. Keep paid and private server tests outside CI.
 
+## Isolating the mock servers
+
+If an earlier test stopped during a mock request, Myrmia may report that the previous inference could still be active. On macOS or Linux, run the offline suite with a temporary home directory so it gets a clean set of mock server locks. Keep the normal browser executable path if you use the optional browser tests. Leave the existing locks intact. Use your usual home directory for real inference so controllers can see each other's reservations.
+
+```sh
+HOME="$(mktemp -d)" python -m unittest discover -q
+```
+
 ## Release checklist
 
 1. Check the version in `myrmia/__init__.py`, licenses, project links, README and public API. Review the file list in both archives. Build from a clean checkout to exclude stale files.

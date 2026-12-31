@@ -11,6 +11,7 @@ from benchmarks.attachment_intent import SCHEDULE, STUDY, load, measure, observe
 from benchmarks.field_return.freeze import cases
 from myrmia import Client, cli, destination
 from tests import test_attachment_order as previous
+from tests.test_planner_inputs import inventory
 from tests.test_project_inputs import PLAN, reply
 from tests.test_tree_planning import rows
 
@@ -356,7 +357,7 @@ class Workflow(TestCase):
                     self.assertEqual(
                         (estimate["sections"], estimate["merges"], estimate["levels"]), (8, 3, 2)
                     )
-                    self.check_tree(trace, prompts)
+                    self.check_tree(trace, prompts, case["inputs"]["orchard-log.txt"].encode())
                 captures.append((r.id, trace, target, answer, case))
         self.client.close()
         with Client(self.state) as reopened:
@@ -369,7 +370,7 @@ class Workflow(TestCase):
                 for path, text in case["inputs"].items():
                     self.assertEqual(reopened.original(trace["id"], path), text.encode())
 
-    def check_tree(self, trace, prompts):
+    def check_tree(self, trace, prompts, original):
         sent = rows(trace, "send")
         replies = rows(trace, "receive")
         parents = {x["id"]: x["parent_id"] for x in trace["tasks"]}
@@ -379,8 +380,16 @@ class Workflow(TestCase):
             for i, s in enumerate(sent)
             if s["role"]["kind"] in ("solve", "integrate")
         }
-        for word in (FRUIT, *LATE):
+        # The opening sample includes the fruit. The correction still needs readers.
+        opening = inventory(sent[0]["payload"]["messages"])
+        self.assertEqual(
+            opening["samples"], [dict(id=0, start=0, text=original[:3321].decode(), next=3321)]
+        )
+        self.assertIn(FRUIT, opening["samples"][0]["text"])
+        self.assertEqual(prompts[0].count(FRUIT), 1)
+        for word in LATE:
             self.assertNotIn(word, prompts[0])
+        for word in (FRUIT, *LATE):
             [node] = [
                 task
                 for task, i in positions.items()

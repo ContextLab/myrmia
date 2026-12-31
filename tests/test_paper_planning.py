@@ -53,6 +53,25 @@ class PaperPlanning(TestCase):
         self.assertTrue(script.extra)
         self.assertFalse(script.seen)
 
+    def test_final_planning_instruction(self):
+        before = replay.planning(self.baseline, "send")
+        after = replay.planning(self.limited[0], "send")
+        old = before[len(after) - 1]["payload"]["messages"]
+        final = after[-1]["payload"]["messages"]
+        self.assertIn(replay.TREE_PLAN, old[0]["content"])
+        self.assertIn(replay.FINAL_PLAN, final[0]["content"])
+        for index, invalid in [
+            (0, old[0]["content"]),
+            (0, final[0]["content"] + " added"),
+            (-1, old[-1]["content"]),
+        ]:
+            with self.subTest(index=index, invalid=invalid[-20:]):
+                changed = deepcopy(self.limited)
+                messages = replay.planning(changed[0], "send")[-1]["payload"]["messages"]
+                messages[index]["content"] = invalid
+                with self.assertRaises(AssertionError):
+                    replay.snapshot(self.baseline, changed, self.raw, True)
+
     def test_tampering(self):
         with self.assertRaises(AssertionError):
             replay.access(self.baseline, self.raw[:-1])

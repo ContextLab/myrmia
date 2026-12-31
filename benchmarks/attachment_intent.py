@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from benchmarks.field_return.freeze import cases
-from myrmia import Client, destination
+from myrmia import Client, destination, diagnostics
 from myrmia.routing import Router
 from tests.test_attachment_order import ASK
 from tests.test_models import reply
@@ -110,7 +110,8 @@ def observe(goal, files, *, route=False, check=None):
             if any(e["kind"] == "question" for e in trace["events"]):
                 outcome = "question"
             else:
-                assert "No spare project calls" in trace["run"]["error"]
+                assert trace["run"]["error"].endswith(diagnostics.READER_SPENT)
+                assert sum(t.get("error") == diagnostics.READER_SPENT for t in trace["tasks"]) == 1
                 assert any(
                     e["kind"] == "workspace"
                     and e["data"]["result"].get("error") == "Send a single workspace operation"

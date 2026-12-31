@@ -1,22 +1,52 @@
 """Serve the closed writing comparison. Read the physical calls independently of grades."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import subprocess
+import tarfile
 from importlib.util import module_from_spec, spec_from_file_location
 from types import SimpleNamespace
 
 from study import HERE, bodies, checked, read, rows, serve, viewer, wire
 
 
+def verify_protocol(checkout, folder):
+    """Verify the old program against its sealed copy and all study data in place."""
+    protocol = folder / "protocol.tgz"
+    archive_name = protocol.relative_to(checkout).as_posix()
+    source = ("myrmia/", "examples/", "benchmarks/", "plans/")
+    hashes = {}
+    for line in (folder / "frozen.sha256").read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        checked(name not in hashes and name and len(digest) == 64)
+        hashes[name] = digest
+    checked(archive_name in hashes)
+    for name, digest in hashes.items():
+        if not name.startswith(source):
+            checked(name.startswith(".benchmarks/") and ".." not in Path(name).parts)
+            checked(sha256((checkout / name).read_bytes()).hexdigest() == digest)
+    expected = {name for name in hashes if name.startswith(source)}
+    checked(expected)
+    with tarfile.open(protocol, "r:gz") as archive:
+        for item in archive:
+            if not item.name.startswith(source) or Path(item.name).name.startswith("._"):
+                continue
+            checked(item.isfile() and item.name in expected)
+            expected.remove(item.name)
+            with archive.extractfile(item) as stream:
+                checked(sha256(stream.read()).hexdigest() == hashes[item.name])
+    checked(not expected)
+
+
 def verify(root):
     seals = "rehearsal frozen untouched replay packets locked process inspected scores".split()
     files = [root / (k + ".sha256") for k in seals]
-    files.extend(
-        root.parent / "parity" / (k + ".sha256") for k in ("frozen", "untouched", "grading")
-    )
+    prior = root.resolve().parent / "parity"
+    verify_protocol(serve.ROOT, prior)
+    files.extend(prior / (k + ".sha256") for k in ("untouched", "grading"))
     subprocess.run(
         ["shasum", "-a", "256", "-c", *files], cwd=serve.ROOT, check=True, stdout=subprocess.DEVNULL
     )
