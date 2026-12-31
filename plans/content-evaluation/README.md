@@ -1,5 +1,7 @@
 # Content experiments
 
+[Did searching for repeated phrases help?](recurrence-results.md) Replaying two sets of ordinary readings reduced full passage coverage from 82 to 80 and from 83 to 78 out of 112. Both still missed the second scene in the Oz comparison. We kept ordinary selection.
+
 [Which parts survived?](retention-results.md) The two earlier whole-input answers shared 14 successes across 37 requirements. A third whole attempt kept 12. Ordinary Myrmia kept 12 and 14, but both short attempts missed a connection between two Oz chapters. [Inspect one question](http://127.0.0.1:47878/#parts/b3) or [see all the votes](retention-results.csv).
 
 [Checking one change](local-edit-results.md) preserved the same 12 substantive successes in 44 requests. Neither pass rescued a failed answer. [Inspect the two votes](http://127.0.0.1:47879/#call/3) or [compare all grades](local-edit-results.csv).

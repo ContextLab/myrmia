@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Repeated words
+
+[Offline comparison](plans/content-evaluation/recurrence-results.md) closed on 31 December. The 24 ordinary writer inputs and byte ranges matched their recordings. A search for words and phrases in distant places added six full references each time but displaced eight and eleven. It still missed the second Oz scene. No model generated an answer from the experimental selections. Keep ordinary selection and move to fresh requests. The private study and checksums are in `recurrence`. Preserve those files.
+
 ## Which parts survived?
 
 The [comparison of 37 requirements](plans/content-evaluation/retention-results.md) is closed. [See the actual evidence for each part](http://127.0.0.1:47878/#parts/b3) on the recording Mac. Use `Open Smaller Pieces.command`. Earlier calls need the Reading in Pairs viewer too. Under `retention` in the study root, both sets of anonymous judgments are sealed. The two ordinary Myrmia runs retained 12 and 14 of the 14 parts two earlier whole-input runs got right. The third whole run retained 12. All three whole attempts shared 12 passes. There was no shared loss on these across both ordinary runs. In the long Oz paste, two of three whole attempts passed part three. Both short writers missed a needed scene that had reached both reading stages. Keep the original grades and ordinary navigator. Verify generalization with fresh materials.

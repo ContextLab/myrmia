@@ -1,0 +1,231 @@
+repeat,case,anchor,entry,start,end,ordinary,lexical,recurring,reserve,link_types
+B,b1,/0/quotes/0,1,8786,8844,full,full,full,missing,ordinary selection
+B,b1,/0/quotes/1,1,9143,9203,full,full,full,missing,ordinary selection
+B,b1,/0/quotes/2,1,9207,9222,full,full,full,missing,ordinary selection
+B,b1,/0/quotes/3,1,9450,9492,full,full,full,missing,ordinary selection
+B,b1,/0/quotes/4,1,9541,9583,full,full,full,missing,ordinary selection
+B,b1,/1/quotes/0,1,9586,9702,full,full,full,missing,ordinary selection
+B,b1,/2/quotes/0,2,3781,3805,missing,missing,missing,missing,
+B,b1,/2/quotes/1,2,4944,5045,full,full,full,missing,ordinary selection
+B,b1,/3/quotes/0,2,8216,8285,full,full,full,full,ordinary selection / recurring
+B,b1,/3/quotes/1,2,8690,8757,full,full,full,missing,ordinary selection
+B,b1,/3/quotes/2,2,9245,9307,full,missing,missing,missing,
+B,b1,/3/quotes/3,2,9490,9593,full,full,full,missing,ordinary selection
+B,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/0",1,9042,9175,full,full,full,missing,ordinary selection
+B,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/1",1,9266,9372,full,full,full,missing,ordinary selection
+B,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/2",1,9375,9399,full,full,full,missing,ordinary selection
+B,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/3",1,11718,11815,missing,missing,missing,missing,
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/0",2,1362,1426,missing,missing,full,full,ordinary selection / recurring
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/1",2,1505,1553,partial,partial,full,full,ordinary selection / recurring
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/2",2,1933,2004,full,full,full,missing,ordinary selection
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/3",2,2416,2567,full,full,full,missing,ordinary selection
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/4",2,3807,3970,full,full,full,missing,ordinary selection
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/5",2,11469,11547,missing,missing,full,missing,ordinary selection
+B,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/6",2,11942,12011,missing,missing,missing,missing,
+B,b3,/0/quote/0,1,96,166,full,full,full,missing,
+B,b3,/1/quote/0,1,8562,8618,full,full,full,missing,ordinary selection
+B,b3,/2/quote/0,1,8839,8866,full,missing,missing,missing,
+B,b3,/3/quote/0,1,14251,14292,full,full,full,missing,ordinary selection
+B,b3,/4/quote/0,1,14371,14418,full,full,full,missing,ordinary selection
+B,b3,/5/quote/0,1,12887,12929,full,full,missing,missing,
+B,b3,/6/quote/0,1,20340,20396,missing,missing,missing,missing,
+B,b3,/7/quote/0,1,20572,20661,missing,missing,missing,missing,
+B,b3,/8/quote/0,1,21326,21396,full,full,full,missing,ordinary selection
+B,b3,/9/quote/0,1,21465,21609,full,full,full,missing,ordinary selection
+B,b3,/10/quote/0,1,23163,23206,full,full,full,missing,
+B,c1,/0/quote/0,2,182,254,missing,missing,missing,missing,
+B,c1,/0/quote/1,1,851,876,full,full,full,missing,complete paragraph
+B,c1,/1/quote/0,2,2697,2736,full,full,full,missing,ordinary selection
+B,c1,/1/quote/1,2,2745,2773,full,full,full,missing,ordinary selection
+B,c1,/1/quote/2,2,2810,2836,full,full,full,missing,ordinary selection
+B,c1,/1/quote/3,2,2845,2859,full,full,full,missing,ordinary selection
+B,c1,/1/quote/4,2,2872,2885,full,full,full,missing,ordinary selection
+B,c1,/2/quote/0,1,15622,15678,full,full,full,missing,ordinary selection
+B,c1,/2/quote/1,1,15687,15741,full,full,full,missing,ordinary selection
+B,c1,/2/quote/2,1,15823,15869,full,full,full,missing,ordinary selection
+B,c1,/2/quote/3,1,15879,15936,full,full,full,missing,ordinary selection
+B,c1,/2/quote/4,1,15996,16018,full,full,full,missing,ordinary selection
+B,c1,/3/quote/0,1,16601,16637,full,full,full,missing,ordinary selection
+B,c1,/3/quote/1,1,16782,16831,full,full,full,missing,complete paragraph / ordinary selection
+B,c1,/3/quote/2,1,17016,17088,full,full,full,missing,ordinary selection
+B,c1,/3/quote/3,1,17247,17262,full,full,full,missing,ordinary selection
+B,c1,/3/quote/4,1,17337,17369,missing,missing,missing,missing,
+B,c2,/in_memory_queue/0/quote/0,1,5726,5828,missing,missing,missing,missing,
+B,c2,/in_memory_queue/1/quote/0,1,7036,7125,full,missing,missing,missing,
+B,c2,/in_memory_queue/2/quote/0,1,7846,7904,missing,missing,missing,missing,
+B,c2,/in_memory_queue/3/quote/0,1,7994,8141,missing,missing,missing,missing,
+B,c2,/thread_task_count/0/quote/0,1,2338,2659,full,full,full,missing,complete paragraph / ordinary selection
+B,c2,/thread_task_count/1/quote/0,1,3083,3200,full,full,full,missing,complete paragraph
+B,c2,/capacity_and_task_tracking/0/quote/0,2,1096,1145,full,missing,missing,missing,
+B,c2,/capacity_and_task_tracking/1/quote/0,2,9988,10193,missing,full,full,full,ordinary selection / recurring
+B,c2,/capacity_and_task_tracking/2/quote/0,2,10440,10879,full,full,full,missing,complete paragraph / ordinary selection
+B,c2,/asynchronous_transfer/0/quote/0,2,5241,5620,full,full,full,missing,ordinary selection
+B,c2,/asynchronous_transfer/1/quote/0,2,7665,7705,missing,full,full,missing,complete paragraph
+B,c2,/asynchronous_transfer/2/quote/0,2,8018,8163,full,full,full,missing,ordinary selection
+B,c2,/ordinary_error_handling/0/quote/0,2,8454,8590,full,full,full,missing,ordinary selection
+B,c2,/ordinary_error_handling/1/quote/0,2,8849,8987,full,full,full,missing,ordinary selection
+B,c2,/ordinary_error_handling/2/quote/0,2,9324,9399,full,full,full,missing,ordinary selection
+B,c2,/ordinary_error_handling/3/quote/0,2,9419,9680,full,full,full,missing,ordinary selection
+B,c2,/completion_and_wait/0/quote/0,2,10881,11300,full,full,full,missing,complete paragraph / ordinary selection
+B,c3,/0/quote/0,2,401,426,missing,full,full,missing,ordinary selection
+B,c3,/1/quote/0,2,495,703,missing,missing,missing,missing,
+B,c3,/2/quote/0,2,4124,4248,missing,missing,missing,missing,
+B,c3,/3/quote/0,2,4834,4936,missing,missing,missing,missing,
+B,c3,/4/quote/0,2,5685,6176,partial,partial,partial,missing,ordinary selection
+B,c3,/5/quote/0,2,7550,7949,partial,partial,partial,missing,ordinary selection
+B,c3,/6/quote/0,2,11831,11910,missing,missing,missing,missing,
+B,c3,/7/quote/0,2,12425,12717,full,full,full,missing,complete paragraph / ordinary selection
+B,c3,/8/quote/0,2,13044,13088,full,full,full,full,ordinary selection / recurring
+B,c3,/9/quote/0,1,1074,1116,missing,missing,missing,missing,
+B,c3,/10/quote/0,1,2522,2620,missing,missing,missing,missing,
+B,c3,/11/quote/0,1,3441,3833,missing,missing,missing,missing,
+B,c3,/12/quote/0,1,4176,4260,missing,missing,missing,missing,
+B,c3,/13/quote/0,1,4730,4774,missing,missing,missing,missing,
+B,h1,/0/quotes/0,5,642,679,full,missing,missing,missing,
+B,h1,/0/quotes/1,5,712,817,full,missing,missing,missing,
+B,h1,/0/quotes/2,5,1088,1300,full,partial,partial,missing,ordinary selection
+B,h1,/0/quotes/3,5,1370,1453,full,full,full,missing,ordinary selection
+B,h1,/0/quotes/4,5,1454,1537,full,full,full,missing,ordinary selection
+B,h1,/0/quotes/5,5,1677,1821,full,full,full,missing,complete paragraph
+B,h1,/1/quotes/0,9,480,596,full,full,full,full,ordinary selection / recurring
+B,h1,/1/quotes/1,9,597,692,full,full,full,full,ordinary selection / recurring
+B,h1,/1/quotes/2,9,821,858,full,full,full,partial,ordinary selection / recurring
+B,h1,/2/quotes/0,13,663,749,full,full,full,missing,ordinary selection
+B,h1,/2/quotes/1,13,854,1016,full,full,full,missing,ordinary selection
+B,h2,/0/quote/0,5,822,863,missing,missing,missing,missing,
+B,h2,/1/quote/0,5,1076,1160,missing,missing,missing,missing,
+B,h2,/2/quote/0,7,246,367,full,full,full,missing,ordinary selection
+B,h2,/3/quote/0,7,368,458,full,full,full,missing,ordinary selection
+B,h2,/4/quote/0,9,634,688,full,full,full,missing,ordinary selection
+B,h2,/5/quote/0,9,731,803,full,full,full,missing,ordinary selection
+B,h2,/6/quote/0,15,25,96,full,full,full,missing,ordinary selection
+B,h2,/7/quote/0,15,509,570,full,full,full,full,ordinary selection / recurring
+B,h2,/8/quote/0,15,571,753,full,full,full,full,ordinary selection / recurring
+B,h3,/0/quote/0,1,230,259,missing,missing,missing,missing,
+B,h3,/1/quote/0,3,191,319,full,full,full,missing,ordinary selection
+B,h3,/2/quote/0,3,638,661,full,full,full,missing,ordinary selection
+B,h3,/3/quote/0,3,845,969,full,full,full,missing,ordinary selection
+B,h3,/4/quote/0,3,1038,1088,full,full,full,missing,ordinary selection
+B,h3,/5/quote/0,9,130,405,full,full,full,missing,user turn
+B,h3,/6/quote/0,9,752,905,full,full,full,missing,user turn
+B,h3,/7/quote/0,13,758,848,full,full,full,missing,ordinary selection
+B,h3,/8/quote/0,13,892,976,full,full,full,missing,ordinary selection
+B,h3,/9/quote/0,15,571,722,full,full,full,missing,user turn
+B,p1,E52,1,15854,16039,full,full,full,missing,ordinary selection
+B,p2,E62,1,20264,20813,full,full,full,missing,ordinary selection
+B,p3,E11,1,6504,6693,full,full,full,missing,ordinary selection
+O,b1,/0/quotes/0,1,8786,8844,full,full,full,missing,ordinary selection
+O,b1,/0/quotes/1,1,9143,9203,full,full,full,missing,ordinary selection
+O,b1,/0/quotes/2,1,9207,9222,full,full,full,missing,ordinary selection
+O,b1,/0/quotes/3,1,9450,9492,full,full,full,missing,ordinary selection
+O,b1,/0/quotes/4,1,9541,9583,full,full,full,missing,ordinary selection
+O,b1,/1/quotes/0,1,9586,9702,full,full,full,missing,ordinary selection
+O,b1,/2/quotes/0,2,3781,3805,missing,missing,missing,missing,
+O,b1,/2/quotes/1,2,4944,5045,full,full,full,missing,ordinary selection
+O,b1,/3/quotes/0,2,8216,8285,full,full,full,full,ordinary selection / recurring
+O,b1,/3/quotes/1,2,8690,8757,full,full,full,missing,ordinary selection
+O,b1,/3/quotes/2,2,9245,9307,full,full,full,missing,complete paragraph / ordinary selection
+O,b1,/3/quotes/3,2,9490,9593,full,full,full,missing,ordinary selection
+O,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/0",1,9042,9175,full,full,full,missing,ordinary selection
+O,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/1",1,9266,9372,full,full,full,missing,ordinary selection
+O,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/2",1,9375,9399,full,full,full,missing,ordinary selection
+O,b2,"/The Patchwork Girl of Oz, Chapter 18, Ojo is Forgiven/3",1,11718,11815,full,missing,full,missing,ordinary selection
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/0",2,1362,1426,missing,full,full,full,ordinary selection / recurring
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/1",2,1505,1553,missing,full,full,full,ordinary selection / recurring
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/2",2,1933,2004,full,missing,missing,missing,
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/3",2,2416,2567,full,full,full,missing,ordinary selection
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/4",2,3807,3970,full,full,full,missing,ordinary selection
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/5",2,11469,11547,full,full,full,missing,ordinary selection
+O,b2,"/Tik-Tok of Oz, Chapter 13, The Jinjin's Just Judgment/6",2,11942,12011,missing,missing,missing,missing,
+O,b3,/0/quote/0,1,96,166,full,full,full,missing,
+O,b3,/1/quote/0,1,8562,8618,missing,missing,full,missing,complete paragraph
+O,b3,/2/quote/0,1,8839,8866,full,missing,missing,missing,
+O,b3,/3/quote/0,1,14251,14292,full,full,missing,missing,
+O,b3,/4/quote/0,1,14371,14418,full,full,full,missing,ordinary selection
+O,b3,/5/quote/0,1,12887,12929,missing,missing,missing,missing,
+O,b3,/6/quote/0,1,20340,20396,missing,missing,missing,missing,
+O,b3,/7/quote/0,1,20572,20661,missing,missing,missing,missing,
+O,b3,/8/quote/0,1,21326,21396,full,full,full,missing,ordinary selection
+O,b3,/9/quote/0,1,21465,21609,full,full,full,missing,ordinary selection
+O,b3,/10/quote/0,1,23163,23206,full,full,full,missing,
+O,c1,/0/quote/0,2,182,254,full,missing,missing,missing,
+O,c1,/0/quote/1,1,851,876,full,full,full,missing,ordinary selection
+O,c1,/1/quote/0,2,2697,2736,full,full,full,missing,complete paragraph
+O,c1,/1/quote/1,2,2745,2773,full,full,full,missing,complete paragraph
+O,c1,/1/quote/2,2,2810,2836,full,full,full,missing,complete paragraph
+O,c1,/1/quote/3,2,2845,2859,full,full,full,missing,complete paragraph
+O,c1,/1/quote/4,2,2872,2885,full,full,full,missing,complete paragraph
+O,c1,/2/quote/0,1,15622,15678,full,full,full,missing,ordinary selection
+O,c1,/2/quote/1,1,15687,15741,full,full,full,missing,ordinary selection
+O,c1,/2/quote/2,1,15823,15869,full,full,full,missing,ordinary selection
+O,c1,/2/quote/3,1,15879,15936,full,full,full,missing,ordinary selection
+O,c1,/2/quote/4,1,15996,16018,full,full,full,missing,ordinary selection
+O,c1,/3/quote/0,1,16601,16637,full,full,full,missing,ordinary selection
+O,c1,/3/quote/1,1,16782,16831,full,missing,missing,missing,
+O,c1,/3/quote/2,1,17016,17088,missing,missing,missing,missing,
+O,c1,/3/quote/3,1,17247,17262,missing,missing,missing,missing,
+O,c1,/3/quote/4,1,17337,17369,missing,missing,missing,missing,
+O,c2,/in_memory_queue/0/quote/0,1,5726,5828,missing,missing,missing,missing,
+O,c2,/in_memory_queue/1/quote/0,1,7036,7125,missing,missing,missing,missing,
+O,c2,/in_memory_queue/2/quote/0,1,7846,7904,missing,missing,missing,missing,
+O,c2,/in_memory_queue/3/quote/0,1,7994,8141,missing,missing,missing,missing,
+O,c2,/thread_task_count/0/quote/0,1,2338,2659,full,full,full,missing,complete paragraph / ordinary selection
+O,c2,/thread_task_count/1/quote/0,1,3083,3200,full,full,full,missing,complete paragraph
+O,c2,/capacity_and_task_tracking/0/quote/0,2,1096,1145,partial,partial,missing,missing,
+O,c2,/capacity_and_task_tracking/1/quote/0,2,9988,10193,partial,full,full,full,ordinary selection / recurring
+O,c2,/capacity_and_task_tracking/2/quote/0,2,10440,10879,full,full,full,missing,complete paragraph / ordinary selection
+O,c2,/asynchronous_transfer/0/quote/0,2,5241,5620,full,full,full,missing,complete paragraph / ordinary selection
+O,c2,/asynchronous_transfer/1/quote/0,2,7665,7705,full,missing,full,missing,ordinary selection
+O,c2,/asynchronous_transfer/2/quote/0,2,8018,8163,full,full,full,missing,ordinary selection
+O,c2,/ordinary_error_handling/0/quote/0,2,8454,8590,full,full,full,missing,ordinary selection
+O,c2,/ordinary_error_handling/1/quote/0,2,8849,8987,full,full,full,missing,ordinary selection
+O,c2,/ordinary_error_handling/2/quote/0,2,9324,9399,full,full,full,missing,ordinary selection
+O,c2,/ordinary_error_handling/3/quote/0,2,9419,9680,full,full,full,missing,ordinary selection
+O,c2,/completion_and_wait/0/quote/0,2,10881,11300,partial,partial,partial,missing,complete paragraph / ordinary selection
+O,c3,/0/quote/0,2,401,426,missing,full,full,missing,ordinary selection
+O,c3,/1/quote/0,2,495,703,missing,missing,missing,missing,
+O,c3,/2/quote/0,2,4124,4248,missing,missing,missing,missing,
+O,c3,/3/quote/0,2,4834,4936,full,missing,missing,missing,
+O,c3,/4/quote/0,2,5685,6176,partial,partial,partial,missing,ordinary selection
+O,c3,/5/quote/0,2,7550,7949,full,full,full,missing,ordinary selection
+O,c3,/6/quote/0,2,11831,11910,missing,missing,missing,missing,
+O,c3,/7/quote/0,2,12425,12717,full,full,full,missing,complete paragraph / ordinary selection
+O,c3,/8/quote/0,2,13044,13088,full,full,full,full,ordinary selection / recurring
+O,c3,/9/quote/0,1,1074,1116,missing,missing,missing,missing,
+O,c3,/10/quote/0,1,2522,2620,missing,missing,missing,missing,
+O,c3,/11/quote/0,1,3441,3833,missing,missing,missing,missing,
+O,c3,/12/quote/0,1,4176,4260,missing,missing,missing,missing,
+O,c3,/13/quote/0,1,4730,4774,missing,missing,missing,missing,
+O,h1,/0/quotes/0,5,642,679,full,missing,missing,missing,
+O,h1,/0/quotes/1,5,712,817,full,missing,missing,missing,
+O,h1,/0/quotes/2,5,1088,1300,full,missing,partial,missing,ordinary selection
+O,h1,/0/quotes/3,5,1370,1453,full,full,full,missing,ordinary selection
+O,h1,/0/quotes/4,5,1454,1537,full,full,full,missing,ordinary selection
+O,h1,/0/quotes/5,5,1677,1821,full,full,full,missing,complete paragraph / ordinary selection
+O,h1,/1/quotes/0,9,480,596,full,full,full,full,ordinary selection / recurring
+O,h1,/1/quotes/1,9,597,692,full,full,full,full,ordinary selection / recurring
+O,h1,/1/quotes/2,9,821,858,full,full,full,partial,ordinary selection / recurring
+O,h1,/2/quotes/0,13,663,749,full,full,full,missing,ordinary selection
+O,h1,/2/quotes/1,13,854,1016,full,full,full,missing,ordinary selection
+O,h2,/0/quote/0,5,822,863,full,full,full,missing,ordinary selection
+O,h2,/1/quote/0,5,1076,1160,full,full,full,missing,ordinary selection
+O,h2,/2/quote/0,7,246,367,full,full,full,missing,ordinary selection
+O,h2,/3/quote/0,7,368,458,full,full,full,missing,ordinary selection
+O,h2,/4/quote/0,9,634,688,full,full,full,missing,ordinary selection
+O,h2,/5/quote/0,9,731,803,full,full,full,missing,ordinary selection
+O,h2,/6/quote/0,15,25,96,full,full,full,missing,ordinary selection
+O,h2,/7/quote/0,15,509,570,full,full,full,full,ordinary selection / recurring
+O,h2,/8/quote/0,15,571,753,full,full,full,full,ordinary selection / recurring
+O,h3,/0/quote/0,1,230,259,missing,missing,full,missing,ordinary selection
+O,h3,/1/quote/0,3,191,319,full,full,full,missing,ordinary selection
+O,h3,/2/quote/0,3,638,661,full,full,full,missing,ordinary selection
+O,h3,/3/quote/0,3,845,969,full,full,full,missing,ordinary selection
+O,h3,/4/quote/0,3,1038,1088,full,full,full,missing,ordinary selection
+O,h3,/5/quote/0,9,130,405,full,full,full,missing,user turn
+O,h3,/6/quote/0,9,752,905,full,full,full,missing,user turn
+O,h3,/7/quote/0,13,758,848,full,missing,missing,missing,
+O,h3,/8/quote/0,13,892,976,full,missing,missing,missing,
+O,h3,/9/quote/0,15,571,722,full,full,full,missing,user turn
+O,p1,E52,1,15854,16039,full,full,full,missing,ordinary selection
+O,p2,E62,1,20264,20813,full,full,full,missing,ordinary selection
+O,p3,E11,1,6504,6693,full,full,full,missing,ordinary selection

@@ -27,6 +27,8 @@ The same local Qwen files were verified before and after the batch. The tag says
 
 ## Which details did the writer keep?
 
+[Searching for repeated phrases](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/recurrence-results.md) displaced more complete passages than it recovered on both offline replays. The ordinary reader remains unchanged.
+
 [Compare five answers requirement by requirement](http://127.0.0.1:47878/#parts/h2). Across twelve later development requests, two whole-input attempts both passed 14 of 37 parts. A third whole attempt kept 12 of those, and the short versions kept 12 and 14. Both short attempts missed [a connection across Oz chapters](http://127.0.0.1:47878/#parts/b3) that two of three whole attempts got right. The [results](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/retention-results.md) separate what the model received from what it answered. This additional review leaves earlier grades unchanged.
 
 ## Can the writer correct one mistake?
