@@ -1,5 +1,7 @@
 # Content experiments
 
+[Keeping all matched phrases](handoff-results.md) restored the missing locations. None of the three alternatives preserved the earlier successes. [Follow the reader notes and 69 new calls](http://127.0.0.1:47877/#summary) or [inspect the votes](handoff-results.csv).
+
 The [replay of 44 ordinary readings](findings.md) reopened 960 reader observations in the original text. The writer received at least one whole matching span for 679. [Inspect the counts by case](findings.csv).
 
 [Revising while reading](revision-results.md) lost the one answer that passed on the first reading. [Inspect the calls](http://127.0.0.1:47876/#summary) or [compare all votes](revision-results.csv). The ordinary Myrmia reader has not changed.
@@ -59,4 +61,13 @@ export PYTHONPATH="$PWD"
 study=.benchmarks/content-lab/relationships/revision
 python3 plans/content-evaluation/report/check_revision.py "$study"
 python3 plans/content-evaluation/report/revision.py "$study"
+```
+
+For [Reader to writer](http://127.0.0.1:47877/#summary) choose a call and open **Trace the evidence**. Each observation links back to its original reading on the revision server. Keep that server available as well. On the recording Mac `Open Reader to Writer.command` starts both. Each keeps feedback in its own directory.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/findings
+python3 plans/content-evaluation/report/check_handoff.py "$study"
+python3 plans/content-evaluation/report/handoff_view.py "$study"
 ```

@@ -25,6 +25,10 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## Does it help to keep every match?
+
+[Trace each reader observation](http://127.0.0.1:47877/#summary) to its original bytes and the writer's actual prompt. Every located phrase in the 12-request pilot reached the three experimental writers. None kept the earlier successes. On one request the ordinary writer had the same prompt twice and solved it only once. The earlier source readings were fixed for this experiment. See [results and limits](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/handoff-results.md) and [how to keep observations](content.md#reopen-a-readers-findings).
+
 ## What happened when the model revised its answer as it read?
 
 [Open the 12 new requests](http://127.0.0.1:47876/#summary). Ordinary Myrmia and two whole-input runs each answered four correctly on substance. The primary whole run solved a file-path problem that ordinary Myrmia missed. Myrmia and the whole repeat solved a queue problem that the primary whole run missed. All three missed every book and conversation task.

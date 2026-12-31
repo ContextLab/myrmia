@@ -253,6 +253,7 @@ async function render() {
     $('#error').textContent = '';
     current = null;
     const [page, text, mode] = location.hash.slice(1).split('/');
+    if (study.kind === 'handoff') return await handoffRoute(page, text, ticket);
     if (study.kind === 'revision') return await revisionRoute(page, text, ticket);
     if (study.kind === 'writing') return await writingRoute(page, text, ticket);
     if (page !== 'case' && page !== 'call') {
@@ -283,6 +284,13 @@ const box = $('#feedback');
 const drafts = new Map();
 function reference(name) {
   const [, call, , item, which] = name.split('-');
+  if (study.kind === 'handoff') {
+    const r = study.calls[Number(call) - 1];
+    return {
+      url: '#call/' + r.number,
+      label: 'Call ' + call + ' · ' + r.case.toUpperCase() + ' · ' + writers[r.method],
+    };
+  }
   if (study.kind === 'revision') {
     const info = study.calls[Number(call) - 1];
     return {
@@ -375,6 +383,10 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((data) => {
     study = data;
+    if (study.kind === 'handoff') {
+      document.title = 'Myrmia · Reader to writer';
+      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Reader to writer';
+    }
     if (study.kind === 'writing') {
       document.title = 'Myrmia · Focused readings';
       document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Focused readings';
@@ -710,6 +722,183 @@ async function revisionRoute(page, key, ticket) {
   const [c, r] = await Promise.all([event('case-' + item.case), event('call-' + n)]);
   if (ticket !== serial) return;
   revisionView(c, r);
+  if (page === 'call') $('#recording').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+const writers = {
+  D: 'Repeat writer',
+  I: 'All matches',
+  N: 'Matches + notes',
+  X: 'Wider excerpts',
+  O: 'Earlier Myrmia',
+  W: 'Whole input',
+  W2: 'Whole repeat',
+};
+const earlierLink = (n, title) =>
+  `<a href="http://127.0.0.1:47876/#call/${n}" target="_blank" rel="noopener">${esc(title)} · ${n} ↗</a>`;
+function handoffHome() {
+  const cards = (which, methods) =>
+    `<div class="grid">${methods
+      .split(' ')
+      .map(
+        (k) =>
+          `<div class="score"><b>${writers[k]}</b><strong class="big">${study.totals[which].substance[k]} / 12</strong><small>${study.totals[which].complete[k]} met every requirement</small></div>`,
+      )
+      .join('')}</div>`;
+  $('#main').innerHTML =
+    label('12 requests · ' + study.calls.length + ' new calls including retries') +
+    `<h1>What reached the writer?</h1>
+ <p class="lede">The original writer saw complete matches for 167 of 200 observations that readers located. We kept the same reading and tested what happened when the writer saw all 200.</p>
+ <div class="controls">${button('#call/1', 'Step through the calls →')}${button('#call/46', 'A filename without its source')}${button('#call/39', 'Same prompt, different result')}</div>
+ <h2>Correct on substance</h2>
+ ${cards('primary', 'D I N X')}
+ <p>Each new writer saw the same assignment. The first repeated the original prompt. The others got every located phrase, the same phrases with the reader’s interpretations, or more surrounding text in place of notes.</p>
+ <h2>Earlier answers, graded alongside them</h2>
+ ${cards('primary', 'O W W2')}
+ <p>All seven used the same Qwen model. The short calls used a 4,096-token window. Both whole readings used 131,072. Each answer needed two positive reviews. The new reviews split on one paper that passed earlier, reducing each whole score by one. These are development examples.</p>
+ ${detail('Retries and the 1,024-token comparison', `<p>Earlier and repeated ordinary answers matched exactly on ${study.identical['O-D'].length} requests. Whole answers matched on ${study.identical['W-W2'].length}. A length cutoff can trigger a longer retry. This count excludes any path that requested over 1,024 output tokens, including earlier reading steps.</p>${cards('limited', 'D I N X')}${cards('limited', 'O W W2')}`)}
+ <h2>Choose a request</h2><p>Each page links to the original user message, reader calls, writer inputs and grades. The counts below refer to observations with no whole match in the ordinary excerpts.</p>
+ <div class="list" id="items">${study.cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${family(c.id)}${c.id === 'b3' ? ' · pasted' : ''}<small>Starts at call ${c.first}</small></span><b class="pill">${c.lost} of ${c.located} absent</b></a>`).join('')}</div>`;
+}
+function findingList(c, r) {
+  const entries = c.findings.map((f, i) => {
+    const visible = f.locations.filter((m) => m.seen.includes(r.method)).length;
+    const originally = f.locations.some((m) => m.seen.includes('D'));
+    const state = !f.locations.length
+      ? 'No match'
+      : !originally
+        ? 'Absent in ordinary'
+        : 'Seen in ordinary';
+    const title = i + 1 + ' · ' + state + ' · ' + f.quote.slice(0, 88);
+    const words = f.locations
+      .map(
+        (m) =>
+          label(
+            'Entry ' +
+              m.ordinal +
+              ' · ' +
+              m.kind +
+              ' · ' +
+              m.name +
+              ' · bytes ' +
+              m.start +
+              ' to ' +
+              m.end +
+              ' (end excluded)',
+          ) +
+          raw(m.text) +
+          `<p>Complete span shown to ${m.seen.map((k) => writers[k]).join(', ')}.</p>`,
+      )
+      .join('');
+    return {
+      state,
+      body: detail(
+        title,
+        `<p>${earlierLink(f.reader, 'Open original reader call')}</p>${label('Reader’s quote · ' + f.strength)}${raw(f.quote)}${label('Reader’s interpretation · may be wrong')}${raw(f.relation)}<p>${f.locations.length ? visible + ' of ' + f.locations.length + ' possible locations in this writer’s excerpts.' : 'No support located within this reading.'} ${r.method === 'N' && f.locations.length ? 'This writer also received the interpretation.' : 'This writer did not receive the interpretation as a note.'}</p>${words}`,
+      ),
+    };
+  });
+  return ['Absent in ordinary', 'No match', 'Seen in ordinary']
+    .map((state) => {
+      const items = entries.filter((x) => x.state === state);
+      return items.length
+        ? detail(state + ' · ' + items.length, items.map((x) => x.body).join(''))
+        : '';
+    })
+    .join('');
+}
+function handoffGrades(c) {
+  return `<section id="answers" class="panel"><h2>Answers and independent reviews</h2><p>After the run, two fresh AI reviewers read the full originals and independently graded anonymous answers. Identical replies appeared once per reviewer.</p>
+ ${Object.entries(writers)
+   .map(([k, title]) => {
+     const votes = c.grades[k],
+       old = c.historical[k],
+       cut = study.over.includes(c.id + '-' + k);
+     return detail(
+       title + ' · ' + votes.map((v) => markNames[v.mark]).join(' / '),
+       (cut ? '<p>Excluded under the 1,024-token ceiling.</p>' : '') +
+         (c.answers[k] === null ? '<p>No completed answer.</p>' : raw(c.answers[k])) +
+         votes.map((v, i) => `<p><b>Reviewer ${i + 1}</b> ${esc(v.reason)}</p>`).join('') +
+         (old
+           ? `<p>Earlier votes · ${old
+               .split('')
+               .map((m) => markNames[m])
+               .join(' / ')}</p>${earlierLink(c.earlier[k].at(-1), 'Earlier writer call')}`
+           : ''),
+     );
+   })
+   .join('')}
+ ${detail('Reference and reviewer comments', json(c.reference) + c.comments.map((x) => `<p>${esc(x)}</p>`).join(''))}
+ ${detail(
+   'Separate check of sources and changes',
+   `<p>${esc(c.process.support)}</p><p>${esc(c.process.changes)}</p>` +
+     Object.entries(c.process.basis)
+       .map(([k, x]) => `<p><b>${writers[k]}</b> ${esc(x)}</p>`)
+       .join(''),
+ )}
+ </section>`;
+}
+function handoffView(c, r) {
+  const n = r.number,
+    retry = r.effect === null,
+    next = study.calls[n],
+    calls = c.calls[r.method];
+  const nav =
+    (n > 1 ? button('#call/' + (n - 1), '← Previous') : '') +
+    (next
+      ? button('#call/' + (n + 1), (retry ? 'Retry' : 'Next call') + ' · ' + (n + 1) + ' →')
+      : button('#summary', 'Finish'));
+  const controls = Object.keys(c.calls)
+    .map((k) => button('#call/' + c.calls[k][0], writers[k] + ' · ' + c.calls[k][0]))
+    .join('');
+  const description = {
+    D: 'The exact prompt from the ordinary writer.',
+    I: 'Every located phrase and nearby words from the originals.',
+    N: 'The same excerpts as All matches, plus fallible reader notes.',
+    X: 'All matches with space for more surrounding original text.',
+  };
+  $('#main').innerHTML =
+    `<div class="row">${button('#summary', '← All requests')}${label(c.id.toUpperCase() + ' · ' + family(c.id))}</div>
+ <section id="original" class="panel" data-case="${c.id}">
+ <h2>What the user sent</h2>${c.stream ? detail('Full pasted request', raw(c.request)) : raw(c.request)}
+ ${c.sources.length ? detail('Original entries · ' + c.sources.length, c.sources.map(([kind, name, text], i) => label(i + 1 + ' · ' + kind + ' · ' + name) + raw(text)).join('')) : ''}
+ <p>${earlierLink(c.earlier.O[0], 'See the earlier reading from its first call')}</p>
+ <h2>Compare writers</h2><div class="controls">${controls}</div></section>
+ <section class="panel" id="recording" data-run="call-${n}">
+ <div class="row">${label(c.id.toUpperCase() + ' · Call ' + n + ' of ' + study.calls.length)}<button id="here">Note or question</button></div>
+ <h1>${writers[r.method]}${n === calls[0] ? '' : ' · retry'}</h1>
+ <b>${esc(r.model)}</b><p class="muted">${esc(r.time)} · ${num(r.window)} token window · ${num(r.tokens[0])} in · ${num(r.tokens[1])} of ${num(r.limit)} out</p>
+ <div class="controls"><button id="up">Request and writers ↑</button><button id="reviews">Answers and grades ↓</button>${nav}</div>
+ <h2>What Qwen received</h2><p>${description[r.method]} One message, no tools, no access to the notebook or other answers.</p>
+ ${c.stream ? detail('Directions recovered by the earlier reading', raw(c.goal)) : ''}
+ ${detail('Exact user message to Qwen', raw(r.prompt))}${wire('Request body', r.sent)}
+ <h2>What Qwen returned${r.status === 'length' ? ' · cut off' : ''}</h2>${raw(r.text)}${wire('Response body', r.received)}
+ <h2>What changed</h2><p>${retry ? 'Myrmia discarded this draft and sent the identical prompt again with a larger allowance.' : r.effect.action === 'result' ? 'The experiment saved this answer for review.' : 'The experiment recorded a failed answer.'} No conversation entry changed. The other writers received no part of this reply.</p>
+ ${detail('Records for this attempt', json({ error: r.error, after: r.effect }))}
+ <div class="controls">${nav}</div></section>
+ <section id="observations" class="panel"><h2>Trace the evidence</h2>
+ <p>The notebook was rebuilt from the earlier reading after it closed. Open any finding to compare the reader’s words with the originals. A matching phrase does not verify its meaning.</p>
+ ${findingList(c, r)}
+ ${detail('History and notebook addresses, then writer excerpts', json(c.roots) + json(c.ranges[r.method]))}
+ </section>${handoffGrades(c)}`;
+  current = 'call-' + n;
+  $('#here').onclick = () => feedback(current);
+  $('#up').onclick = () => $('#original').scrollIntoView();
+  $('#reviews').onclick = () => $('#answers').scrollIntoView();
+}
+async function handoffRoute(page, key, ticket) {
+  if (!['case', 'call'].includes(page)) {
+    handoffHome();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const n = page === 'call' ? Number(key) : study.cases.find((c) => c.id === key)?.first;
+  const item = study.calls[n - 1];
+  if (!item) throw Error('Unknown call.');
+  const [c, r] = await Promise.all([event('case-' + item.case), event('call-' + n)]);
+  if (ticket !== serial) return;
+  handoffView(c, r);
   if (page === 'call') $('#recording').scrollIntoView();
   else window.scrollTo(0, 0);
 }

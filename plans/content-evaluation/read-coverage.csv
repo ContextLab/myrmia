@@ -1,0 +1,12 @@
+study,case,groups,over_six,at_limit,entries,matched,user_entries,users_without_match,writer_entries,writer_only
+parity,h1,3,2,2,20,8,10,4,9,2
+parity,h2,3,2,3,22,8,11,6,9,3
+parity,h3,3,0,3,14,6,7,3,7,2
+parity,h4,3,2,3,22,7,11,5,10,3
+parity,h5,3,2,3,26,5,13,8,9,5
+parity,h6,3,1,3,18,11,9,1,9,0
+parity,h7,3,2,3,16,7,8,5,8,3
+parity,h8,3,2,3,22,7,11,7,13,7
+revision,h1,3,1,2,16,7,8,4,8,2
+revision,h2,2,2,2,16,3,8,6,9,6
+revision,h3,3,1,3,16,4,8,5,8,4

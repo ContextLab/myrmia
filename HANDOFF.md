@@ -12,7 +12,11 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Keeping observations separate
 
-The [offline replay](plans/content-evaluation/findings.md) reopened every reader finding across 44 ordinary turns from both closed comparisons. Of 960 with a location, 679 had a whole match in the writer excerpts. The reader called 655 located findings direct. Of those, 95 were absent. The new opt-in observer records each separately and checks the original bytes without changing the writer. It does not establish an improvement in answers. The next controlled comparison is planned in `findings/next.md` under the local study root.
+The [offline replay](plans/content-evaluation/findings.md) reopened every reader finding across 44 ordinary turns from both closed comparisons. Of 960 with a location, 679 had a whole match in the writer excerpts. The reader called 655 located findings direct. Of those, 95 were absent. The opt-in observer records each separately and checks the original bytes without changing the writer.
+
+**The [writer comparison](plans/content-evaluation/handoff-results.md) is closed.** Do not restart `findings` in the local study root. Use `Open Reader to Writer.command` on this Mac or [see all 69 calls](http://127.0.0.1:47877/#summary). All matches and wider excerpts each passed 3/12 on substance. Notes and the repeated ordinary writer each passed 2/12. Earlier ordinary passed 4/12 and both earlier whole answers passed 3/12 each with fresh reviewers. A split on P1 lowered both whole scores from four. All 24 judgments and separate process inspections are locked. Reject the three changes. The ordinary reader remains the default of this comparison.
+
+In 11 closed histories, 30 of 32 reading groups produced the maximum six observations. Of 104 earlier user messages, 54 had no located observation. On H2 the reader identified the correct file, but its quote pointed to another message. [Call 46](http://127.0.0.1:47877/#call/46) missed the page numbers. Look beyond quoting a single passage per finding. Do not treat any reader statement as established without checking its sources. Preserve the whole-input goal and independent fresh evaluation.
 
 ## Revising during reading
 
