@@ -1,6 +1,6 @@
 # Content experiments
 
-[Rereading crowded passages](deeper.md) tests whether a reader can recover missed details by looking at smaller parts of the originals while keeping its earlier observations.
+[Rereading crowded passages](deeper-results.md) added 732 observations. All three fresh methods passed three of twelve requests on substance. The new reader lost a coding answer and gained a paper where there was no subdivision. [Compare the 448 recorded calls](http://127.0.0.1:47878/#summary) or [inspect the counts](deeper-results.csv).
 
 [Following phrases to other entries](connections.md) recovered the filename behind a reader note. Fitting all the extra matches into the same window lost 18 complete reference passages and gained one. [Compare the coverage](connections.csv).
 
@@ -74,4 +74,14 @@ export PYTHONPATH="$PWD"
 study=.benchmarks/content-lab/relationships/findings
 python3 plans/content-evaluation/report/check_handoff.py "$study"
 python3 plans/content-evaluation/report/handoff_view.py "$study"
+```
+
+For [Reading smaller pieces](http://127.0.0.1:47878/#summary) use `Open Smaller Pieces.command` on the recording Mac. Keep Reading in Pairs available for the earlier controls. Each reader can open the smaller readings beneath it, compare identical requests in the two runs and jump to the final writer. Each call has its own feedback link. To reproduce the counts, check the browser or run the server independently, use the corresponding command below.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/deeper
+python3 plans/content-evaluation/report/deeper_counts.py "$study" | diff - plans/content-evaluation/deeper-results.csv
+python3 plans/content-evaluation/report/check_deeper.py "$study"
+python3 plans/content-evaluation/report/deeper.py "$study"
 ```

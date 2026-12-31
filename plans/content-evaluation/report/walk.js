@@ -253,6 +253,7 @@ async function render() {
     $('#error').textContent = '';
     current = null;
     const [page, text, mode] = location.hash.slice(1).split('/');
+    if (study.kind === 'deeper') return await deeperRoute(page, text, ticket);
     if (study.kind === 'handoff') return await handoffRoute(page, text, ticket);
     if (study.kind === 'revision') return await revisionRoute(page, text, ticket);
     if (study.kind === 'writing') return await writingRoute(page, text, ticket);
@@ -291,11 +292,17 @@ function reference(name) {
       label: 'Call ' + call + ' · ' + r.case.toUpperCase() + ' · ' + writers[r.method],
     };
   }
-  if (study.kind === 'revision') {
+  if (study.kind === 'revision' || study.kind === 'deeper') {
     const info = study.calls[Number(call) - 1];
     return {
       url: '#call/' + Number(call),
-      label: 'Call ' + call + ' · ' + info.case.toUpperCase() + ' · ' + stepTitle(info),
+      label:
+        'Call ' +
+        call +
+        ' · ' +
+        info.case.toUpperCase() +
+        ' · ' +
+        (study.kind === 'deeper' ? deepStep(info) : stepTitle(info)),
     };
   }
   if (study.kind === 'writing') {
@@ -383,6 +390,19 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((data) => {
     study = data;
+    if (study.kind === 'deeper') {
+      document.title = 'Myrmia · Reading smaller pieces';
+      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Reading smaller pieces';
+      document.addEventListener('click', (event) => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        const target = event.target.closest('a')?.getAttribute('href');
+        if (target?.startsWith('#call/') && target === location.hash && $('#recording')) {
+          event.preventDefault();
+          $('#recording').scrollIntoView();
+        }
+      });
+    }
     if (study.kind === 'handoff') {
       document.title = 'Myrmia · Reader to writer';
       document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Reader to writer';
@@ -928,4 +948,234 @@ async function handoffRoute(page, key, ticket) {
   handoffView(c, r);
   if (page === 'call') $('#recording').scrollIntoView();
   else window.scrollTo(0, 0);
+}
+
+// This page is derived only from the closed smaller-piece study.
+const deepMethods = {
+  W: 'Whole input',
+  O: 'Ordinary Myrmia',
+  S: 'Smaller pieces',
+  U: 'Earlier whole',
+  V: 'Earlier whole repeat',
+  B: 'Earlier ordinary',
+};
+function deepStep(r) {
+  if (r.action === 'work') return deepMethods[r.method] + ' answer';
+  if (r.action === 'gather') return 'Read ' + r.path.slice(5);
+  if (r.action === 'prioritize') return 'Retry with clue numbers';
+  if (r.action === 'connect') return 'Compare ' + r.path.slice(8);
+  return stepTitle(r);
+}
+function deepHome() {
+  const { cases, calls, totals } = study;
+  $('#main').innerHTML =
+    label(`12 requests · ${calls.length} recorded calls`) +
+    `<h1>Did rereading smaller pieces help?</h1>
+   <p class="lede">A reader can report six observations at once. When it filled all six slots, Myrmia kept the notes and asked Qwen to read each half separately. The writer still had just one window.</p>
+   <div class="controls">${button('#call/1', 'Start at call 1')}${button('#call/246', 'Open a reading that split')}${button('#call/275', 'See what reached the writer')}</div>
+   <h2>Answers that passed</h2>
+   <div class="grid smaller">${['W', 'O', 'S'].map((m) => `<div class="score">${deepMethods[m]}<strong class="big">${totals.complete[m]} / 12</strong><small>${totals.substance[m]} on substance</small></div>`).join('')}</div>
+   <p>Each score requires two independent reviewers to agree. Substance allows a presentation error. ${study.valid ? '' : 'Some grades are unresolved.'} ${study.advance ? 'The reader qualified for further testing.' : 'The reader missed the requirements for further testing.'} These are development examples.</p>
+   ${detail(
+     'What was compared',
+     `<p>All three runs started at the original request, with separate histories. The same Qwen model had 131,072 tokens for whole input or 4,096 for Myrmia. Nothing was changed during the run. Reviewers saw the originals and shuffled answers only after the recordings were closed and replayed. They also graded three older answers.</p>
+   <p>Each row gives complete passes and then substantive passes out of 12. The second pair excludes attempts requesting over 1,024 output tokens on any call. Each grade is from this review round.</p>
+   ${Object.entries(deepMethods)
+     .map(
+       ([m, name]) =>
+         `<p><b>${name}</b> · all ${totals.complete[m]} / ${totals.substance[m]} · limited ${study.limited.complete[m]} / ${study.limited.substance[m]}</p>`,
+     )
+     .join('')}
+   <p>${study.over.length ? 'Excluded runs (W whole, O ordinary, S smaller pieces, U and V earlier whole, B earlier ordinary) ' + esc(study.over.join(', ')) + '.' : 'No runs were excluded.'}</p>
+   <p>On nine requests with 112 previously marked passages, complete passages in the writer’s input went from ${study.coverage.O} to ${study.coverage.S}. Matching a passage says nothing about using it correctly.</p>
+   <p>The first requests for all ${study.matched} top-level readings were byte-for-byte identical in the two Myrmia runs. The replies differed on ${study.changed}. This variability also changes what the writer gets. <a href="#call/246">Compare one pair</a>.</p>`,
+   )}
+   <h2>Choose a request</h2><div id="items" class="list">${cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${family(c.id)}${c.id === 'b3' ? ' · pasted' : ''}<small>${c.splits} splits · ${c.children} extra readings</small></span><b class="pill">Call ${c.first}</b></a>`).join('')}</div>`;
+}
+function deepRange(c, ref) {
+  const original = ref.ordinal > c.sources.length ? c.request : c.sources[ref.ordinal - 1][2];
+  const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+    new TextEncoder().encode(original).slice(ref.start, ref.end),
+  );
+  return label(`${ref.ordinal} · ${ref.name} · bytes ${ref.start}–${ref.end}`) + raw(text);
+}
+function deepEffects(c, r) {
+  const d = r.decision;
+  if (r.retry)
+    return 'Myrmia discarded this attempt and sent the same message again with a higher output limit.';
+  if (r.error && !d) return esc(r.error) + ' The next call shows how Myrmia continued.';
+  if (r.action === 'gather') {
+    const count = r.observations.length;
+    let why = 'Ordinary Myrmia made no smaller readings.';
+    if (d) {
+      why = {
+        full: 'All six slots filled.',
+        complete: 'The reader left slots open.',
+        invalid: 'The reply was malformed.',
+        empty: 'The list was empty.',
+        incomplete: 'This attempt ended without a complete reply.',
+        oversize: 'The prompt exceeded the available space.',
+      }[d.reason];
+      why += d.split
+        ? ' Myrmia divided this group. Each child received original text and the assignment, without the parent’s notes.'
+        : d.leaf === 'small'
+          ? ` This piece was at the stopping size (${d.tokens} tokens including labels).`
+          : d.leaf === 'indivisible'
+            ? ' Myrmia could not safely divide the material.'
+            : ' Myrmia stopped here.';
+    }
+    return `The notebook gained ${count} observations. ${why} Conversation history stayed the same.`;
+  }
+  if (r.action === 'prioritize')
+    return 'Myrmia used the returned numbers to prioritize original passages. No new user or assistant turn was stored.';
+  if (r.action === 'connect') {
+    if (/^\s*\[\s*\]\s*$/.test(r.text))
+      return 'Qwen returned an empty list. These clues stayed unranked. Direct clues could still reach the writer.';
+    return 'Qwen proposed links. Myrmia checked the clue numbers against this group. The final writer step shows which excerpts were selected.';
+  }
+  return revisionEffect(r);
+}
+function deepEvidence(c, r) {
+  const trace = c.paths[r.method];
+  if (!trace) return '';
+  if (r.action === 'gather') {
+    return r.observations
+      .map((e, i) =>
+        detail(
+          `Observation ${i + 1} · ${e.matches.length} usable locations`,
+          raw(e.quote) + raw(e.relation) + e.matches.map((x) => deepRange(c, x)).join(''),
+        ),
+      )
+      .join('');
+  }
+  if (r.action !== 'work') return '';
+  const links = trace.links
+    .map((e) => {
+      const origin = trace.lineage.find((t) => JSON.stringify(t.ref) === JSON.stringify(e.parent));
+      const getLink = (src, name) =>
+        src
+          ? button('#call/' + trace.calls[src[0]].at(-1), `${name} · ${src[0]} · row ${src[1]}`)
+          : '';
+      return detail(
+        `${e.ref.ordinal} · ${e.via}`,
+        deepRange(c, e.ref) +
+          (origin
+            ? `<div class="controls">${getLink(origin.clue, 'Clue')}${getLink(origin.hint, 'Hint')}</div>`
+            : ''),
+      );
+    })
+    .join('');
+  return (
+    detail(
+      `Recorded selection links · ${trace.links.length}`,
+      `<p>Each entry shows the selected text. A matched location can have both a clue and a separate search hint. A supplied phrase can also be a search term. A link alone does not show why the model answered as it did.</p>${links}`,
+    ) +
+    detail(
+      'Other routes found during offline replay',
+      `<p>${trace.redundant.length} later candidates were already covered when the navigator tried to include them. The data below were collected after the run.</p>` +
+        json(trace.redundant),
+    )
+  );
+}
+function deepAnswers(c) {
+  const review = c.process;
+  return `<section id="answers" class="panel"><h2>Answers and grades</h2>
+ <p>Two independent AI reviewers graded shuffled replies after the study. A separate reviewer checked the readings. The text below was never sent to the writers.</p>
+ ${Object.entries(deepMethods)
+   .map(([m, name]) =>
+     detail(
+       name + ' · ' + c.grades[m].map((x) => markNames[x.mark]).join(' / '),
+       (c.calls[m]
+         ? button('#call/' + c.calls[m].at(-1), 'Open writer · ' + c.calls[m].at(-1))
+         : button('http://127.0.0.1:47876/#case/' + c.id, 'Earlier recording')) +
+         (c.answers[m] === null ? '<p>No completed answer.</p>' : raw(c.answers[m])) +
+         c.grades[m].map((x, i) => `<p><b>Grader ${i + 1}</b> ${esc(x.reason)}</p>`).join(''),
+     ),
+   )
+   .join('')}
+ ${detail('Reference and grader comments', json(c.reference) + c.comments.map((x) => `<p>${esc(x)}</p>`).join(''))}
+ ${detail('After the run · what reached the writer?', `<p>${esc(review.support)}</p><p>${esc(review.changes)}</p><p>${esc(review.basis)}</p>` + (review.trace ? json(review.trace) : ''))}
+ </section>`;
+}
+
+function deepView(c, r) {
+  const n = r.number,
+    next = study.calls[n];
+  const back = n > 1 ? button('#call/' + (n - 1), '← Call ' + (n - 1)) : '';
+  const ahead = next
+    ? button('#call/' + next.number, `Next · ${next.number} · ${deepStep(next)} →`)
+    : 'Last call in the study.';
+  const paths = Object.entries(c.calls)
+    .map(([m, nums]) => button('#call/' + nums[0], deepMethods[m] + ' · ' + nums[0]))
+    .join('');
+  const nav = c.calls[r.method]
+    .map(
+      (no) =>
+        `<a class="button" href="#call/${no}" ${no === n ? 'aria-current="step"' : ''}>${no} · ${esc(deepStep(study.calls[no - 1]))}</a>`,
+    )
+    .join('');
+  const writer = c.calls[r.method].at(-1);
+  const route =
+    (r.parent ? button('#call/' + r.parent, 'Parent · ' + r.parent) : '') +
+    (r.children || [])
+      .map((no, i) => button('#call/' + no, 'Part ' + (i + 1) + ' · ' + no))
+      .join('') +
+    (writer !== n ? button('#call/' + writer, 'Final writer · ' + writer) : '');
+  const data = c.records[n];
+  $('#main').innerHTML =
+    `<div class="row">${button('#summary', '← All requests')}${label(c.id.toUpperCase() + ' · ' + family(c.id))}</div>
+ <section id="original" class="panel" data-case="${c.id}"><h2>What the user sent</h2>
+ ${c.stream ? detail('Complete pasted message', raw(c.request)) : raw(c.request)}
+ ${c.sources.length ? detail('Original entries · ' + c.sources.length, c.sources.map(([kind, name, text], i) => label(i + 1 + ' · ' + kind + ' · ' + name) + raw(text)).join('')) : ''}
+ <h2>Choose a run</h2><div class="controls">${paths}<button id="reviews">Answers and grades ↓</button></div>
+ <p>Each run started from scratch. Calls are numbered in the order they happened.</p></section>
+ <section id="recording" class="panel" data-run="call-${n}">
+ <div class="row">${label(`${c.id.toUpperCase()} · ${deepMethods[r.method]} · Call ${n} of ${study.calls.length}`)}<button id="here">Note or question</button></div>
+ <h1>${esc(deepStep(r))}</h1>
+ <b>${esc(r.model)}</b><p class="muted">${esc(r.time)} · ${num(r.window)} token window · ${num(r.tokens[0])} in · ${num(r.tokens[1])} of ${num(r.limit)} out</p>
+ <div class="controls"><button id="up">User request ↑</button>${back}${ahead}</div>
+ <div class="controls">${route}</div>
+ ${detail('Every call in this run', '<div class="controls">' + nav + '</div>')}
+ <h2>What Qwen received</h2><p>One message. No separate tools, files, chat turns or notebook access. ${r.method === 'W' ? 'The full request and all entries were in the message.' : r.action === 'gather' ? 'Myrmia included these original passages in the message.' : ''}</p>
+ ${r.ranges ? detail('Original passages in this step · ' + r.ranges.length, r.ranges.map((x) => deepRange(c, x)).join('')) : ''}
+ ${detail('Exact user message', raw(r.prompt))}${wire('Request body and output format', r.sent)}
+ <h2>What Qwen returned${r.status === 'length' ? ' · cut off' : ''}</h2>${raw(r.text)}${wire('Response body', r.received)}
+ ${r.repeat ? detail('After the run · same request in the other run', '<p>Both requests were identical down to the model settings. The reply text ' + (r.repeat.text === r.text ? 'matched.' : 'differed.') + '</p><div class="tworeplies"><div>' + label(deepMethods[r.method] + ' · ' + n) + raw(r.text) + '</div><div>' + label(deepMethods[study.calls[r.repeat.number - 1].method] + ' · ' + r.repeat.number) + raw(r.repeat.text) + '</div></div>' + button('#call/' + r.repeat.number, 'Open call ' + r.repeat.number)) : ''}
+ <h2>What changed</h2><p>${deepEffects(c, r)}</p>${changedPages(r)}${deepEvidence(c, r)}
+ ${r.initial.length ? detail('Records before the first call', json(r.initial)) : ''}
+ ${data.length ? detail('Records before the next call or end of this run', json(data)) : ''}
+ <div class="controls">${back}${ahead}</div></section>${deepAnswers(c)}`;
+  current = 'call-' + n;
+  $('#here').onclick = () => feedback(current);
+  $('#up').onclick = () => $('#original').scrollIntoView();
+  $('#reviews').onclick = () => $('#answers').scrollIntoView();
+}
+async function deeperRoute(page, key, ticket) {
+  if (!['case', 'call'].includes(page)) {
+    deepHome();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const n = page === 'call' ? Number(key) : study.cases.find((c) => c.id === key)?.first;
+  const item = study.calls[n - 1];
+  if (!item) throw Error('Unknown call.');
+  const [c, r] = await Promise.all([event('case-' + item.case), event('call-' + n)]);
+  if (ticket !== serial) return;
+  deepView(c, r);
+  if (page === 'call') $('#recording').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+function changedPages(r) {
+  if (!r.page_lines) return '';
+  const text = r.page_lines;
+  return detail(
+    'After the run · the page swap',
+    `<p>The user wanted a caption pointing visitors to a real join. The original plan put it on pages 8–9. A later message swapped those pages with 4–5. Here are the lines from this step’s message that mention the plan or the change.</p>${text.map(raw).join('')}<p>Call 260 received the old page plan. Call 267 received the swap. Both pieces of information reached all three writers, and all three directed visitors to 8–9. Giving the model the right text was only part of the problem.</p><div class="controls">${[
+      257, 260, 267, 245, 275, 276,
+    ]
+      .filter((n) => n !== r.number)
+      .map((n) => button('#call/' + n, deepStep(study.calls[n - 1]) + ' · ' + n))
+      .join('')}</div>`,
+  );
 }

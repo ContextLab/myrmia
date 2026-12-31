@@ -29,6 +29,12 @@ The same local Qwen files were verified before and after the batch. The tag says
 
 [Trace each reader observation](http://127.0.0.1:47877/#summary) to its original bytes and the writer's actual prompt. Every located phrase in the 12-request pilot reached the three experimental writers. None kept the earlier successes. On one request the ordinary writer had the same prompt twice and solved it only once. The earlier source readings were fixed for this experiment. See [results and limits](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/handoff-results.md) and [how to keep observations](content.md#reopen-a-readers-findings).
 
+## What happened when Myrmia reread smaller pieces?
+
+[Step through the 448 calls](http://127.0.0.1:47878/#summary). When Qwen used all six observations, the new reader kept them and reread each half. It found 732 more observations. Each fresh method passed three of twelve requests on substance. The new reader passed only the three papers, where the reader never divided a passage. The ordinary reader remains the default for these comparisons.
+
+[Call 260](http://127.0.0.1:47878/#call/260) saw the page plan. [Call 267](http://127.0.0.1:47878/#call/267) saw the decision to swap two sections. [The writer](http://127.0.0.1:47878/#call/275) received both and printed the old page numbers. [Whole-input Qwen](http://127.0.0.1:47878/#call/276) made the same mistake. [Compare the results](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/deeper-results.md).
+
 ## What happened when the model revised its answer as it read?
 
 [Open the 12 new requests](http://127.0.0.1:47876/#summary). Ordinary Myrmia and two whole-input runs each answered four correctly on substance. The primary whole run solved a file-path problem that ordinary Myrmia missed. Myrmia and the whole repeat solved a queue problem that the primary whole run missed. All three missed every book and conversation task.

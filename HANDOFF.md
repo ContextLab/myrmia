@@ -12,7 +12,7 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Rereading crowded passages
 
-[ContentDeeper](plans/content-evaluation/deeper.md) is an opt-in experiment. It keeps the original observations, rereads smaller pieces when a reading fills all six slots or fails, then uses the same selection and writing steps. The launch files live in `deeper` under the local study root. The twelve development requests run independently with whole input, ordinary Myrmia and the new reader. Never restart an existing study. Check that the supervisor has ended before accessing any recordings. The group, notebook and original byte checks, blinded assessments and separate inspections must all finish before interpreting the comparison.
+**Closed on 31 December 2026.** [Read the results](plans/content-evaluation/deeper-results.md) or [open 448 calls](http://127.0.0.1:47878/#summary). Use `Open Smaller Pieces.command` on the recording Mac. Do not restart `deeper`. The full rehearsal and replay, 24 blind grades and 12 independent inspections passed their checks. All three fresh methods got 3/12 on substance. ContentDeeper remains experimental. It missed C2 and gained P1 where no subdivision occurred. Keep the ordinary reader. All 42 opening reading requests were identical across both short methods. All 42 replies differed in text. In [call 275](http://127.0.0.1:47878/#call/275) the writer received both the page plan and the correction but got the pages wrong. [Call 240](http://127.0.0.1:47878/#call/240) offered a broken snippet after a good diagnosis. Distinguish mistakes already in a draft from those that a new check might introduce.
 
 ## Keeping observations separate
 

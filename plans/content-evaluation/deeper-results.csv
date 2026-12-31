@@ -1,0 +1,13 @@
+case,W,O,S,U,V,B,calls_W,writer_W,calls_O,writer_O,calls_S,writer_S,parent_groups,child_groups,splits,parent_observations,child_observations,terminal_full,max_depth,identical_requests,different_texts,locations,ordinary_full,ordinary_partial,ordinary_missing,parent_full,parent_partial,parent_missing,all_full,all_partial,all_missing,writer_full,writer_partial,writer_missing,gained,lost,extra_in_writer,over_1024
+b1,FF,FP,FF,FF,FF,FF,3,84,7,51,30,81,3,18,9,18,98,6,3,3,3,12,11,0,1,1,4,7,2,6,4,11,0,1,0,0,0,W
+b2,FF,FF,FF,FF,FF,FF,2,209,8,217,25,207,4,12,6,23,60,1,2,4,4,11,8,0,3,0,6,5,0,6,5,6,0,5,0,2,0,
+b3,FF,FF,FF,FF,FF,FF,2,321,18,339,34,373,3,12,6,17,71,7,2,3,3,11,7,0,4,2,2,7,4,3,4,7,0,4,2,2,1,
+c1,FF,FF,FF,FP,FF,FF,2,109,6,115,23,107,3,14,7,18,77,4,2,3,3,17,14,0,3,0,3,14,3,9,5,17,0,0,3,0,3,
+c2,FF,PP,FF,FF,PP,PP,2,219,7,226,14,240,4,6,3,22,34,3,2,4,4,17,10,3,4,0,10,7,0,13,4,12,0,5,3,1,0,
+c3,FF,FF,FF,FF,FF,FF,3,409,8,381,25,406,4,16,8,23,91,6,3,4,4,14,4,1,9,0,7,7,1,10,3,4,0,10,1,1,0,W V
+h1,FF,FF,FF,FF,FF,FF,1,116,6,122,21,143,3,12,6,16,66,5,3,3,3,11,11,0,0,0,6,5,0,7,4,8,0,3,0,3,0,
+h2,FF,FF,FF,FF,FF,FF,1,276,5,245,30,275,2,20,10,12,115,7,3,2,2,9,9,0,0,0,5,4,0,7,2,7,0,2,0,2,0,
+h3,FF,FF,FF,FF,FF,FF,1,442,6,448,32,441,3,20,10,18,120,13,3,3,3,10,9,0,1,0,3,7,1,5,4,10,0,0,1,0,1,
+p1,TT,FF,PP,TT,PP,PP,1,1,22,23,21,44,5,0,0,13,0,0,0,5,5,,,,,,,,,,,,,,,,,
+p2,PP,PP,PP,PP,PP,PP,1,182,19,162,19,181,4,0,0,9,0,0,0,4,4,,,,,,,,,,,,,,,,,
+p3,TT,PP,PP,TT,PP,PP,1,298,21,319,21,297,4,0,0,15,0,0,0,4,4,,,,,,,,,,,,,,,,,
