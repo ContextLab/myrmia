@@ -1,5 +1,7 @@
 # Content experiments
 
+[Review one change at a time](local-edit.md) tests whether the writer can recognize and preserve a correction when both choices are shown in either order. The original assignment and draft stay fixed throughout.
+
 [Rereading crowded passages](deeper-results.md) added 732 observations. All three fresh methods passed three of twelve requests on substance. The new reader lost a coding answer and gained a paper where there was no subdivision. [Compare the 448 recorded calls](http://127.0.0.1:47878/#summary) or [inspect the counts](deeper-results.csv).
 
 [Following phrases to other entries](connections.md) recovered the filename behind a reader note. Fitting all the extra matches into the same window lost 18 complete reference passages and gained one. [Compare the coverage](connections.csv).
