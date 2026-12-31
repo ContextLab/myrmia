@@ -1,5 +1,7 @@
 # Content experiments
 
+[Which parts survived?](retention-results.md) The two earlier whole-input answers shared 14 successes across 37 requirements. A third whole attempt kept 12. Ordinary Myrmia kept 12 and 14, but both short attempts missed a connection between two Oz chapters. [Inspect one question](http://127.0.0.1:47878/#parts/b3) or [see all the votes](retention-results.csv).
+
 [Checking one change](local-edit-results.md) preserved the same 12 substantive successes in 44 requests. Neither pass rescued a failed answer. [Inspect the two votes](http://127.0.0.1:47879/#call/3) or [compare all grades](local-edit-results.csv).
 
 [Rereading crowded passages](deeper-results.md) added 732 observations. All three fresh methods passed three of twelve requests on substance. The new reader lost a coding answer and gained a paper where there was no subdivision. [Compare the 448 recorded calls](http://127.0.0.1:47878/#summary) or [inspect the counts](deeper-results.csv).
@@ -86,6 +88,14 @@ study=.benchmarks/content-lab/relationships/deeper
 python3 plans/content-evaluation/report/deeper_counts.py "$study" | diff - plans/content-evaluation/deeper-results.csv
 python3 plans/content-evaluation/report/check_deeper.py "$study"
 python3 plans/content-evaluation/report/deeper.py "$study"
+```
+
+On this Mac, **Check each part of an answer** opens the later comparison. It needs the separately sealed `retention` review alongside the two earlier studies. To test the recorded view use `python3 plans/content-evaluation/report/check_parts.py "$study"`. The public pair table and arithmetic checks work without any private archive.
+
+```sh
+export PYTHONPATH="$PWD"
+python3 plans/content-evaluation/report/test_retention.py
+python3 plans/content-evaluation/report/retention.py plans/content-evaluation/retention-results.csv | diff - plans/content-evaluation/retention-pairs.csv
 ```
 
 For [Checking one change](http://127.0.0.1:47879/#summary) use `Open Local Changes.command` on the recording Mac. Each example links the exact assignment and draft to two independent attempts. Expand the wire records for the actual requests and replies. Use **Note or question** at any call. The browser test uses a temporary notebook and a simulated reply to the visitor. It makes no model calls.

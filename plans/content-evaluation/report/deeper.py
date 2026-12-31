@@ -230,10 +230,33 @@ def load(root):
     )
 
 
+def attach_parts(root, data, events):
+    """Optionally link a later retrospective audit, isolated from the original grades."""
+    folder = root.parent / "retention"
+    receipt = folder / "report.sha256"
+    if not receipt.exists():
+        return
+    subprocess.run(
+        ["shasum", "-a", "256", "-c", receipt],
+        cwd=serve.ROOT,
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    report = read(folder / "report.json")
+    checked(report.keys() == data.cases.keys())
+    for tag, item in report.items():
+        case = data.cases[tag]
+        checked(item["answers"] == {m: case["answers"][m] for m in "UVWBO"})
+        checked(all(item["calls"][m] == case["calls"][m][-1] for m in "WO"))
+        events["parts-" + tag] = [item]
+    data.summary["parts"] = sorted(report)
+
+
 def server(root, port, feedback, model=None):
     data = load(root)
     events = {f"call-{n}": [v] for n, v in data.calls.items()}
     events.update({f"case-{n}": [v] for n, v in data.cases.items()})
+    attach_parts(root, data, events)
 
     def review(call):
         c = data.cases[call["case"]]

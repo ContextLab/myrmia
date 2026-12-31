@@ -25,6 +25,10 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## Which details did the writer keep?
+
+[Compare five answers requirement by requirement](http://127.0.0.1:47878/#parts/h2). Across twelve later development requests, two whole-input attempts both passed 14 of 37 parts. A third whole attempt kept 12 of those, and the short versions kept 12 and 14. Both short attempts missed [a connection across Oz chapters](http://127.0.0.1:47878/#parts/b3) that two of three whole attempts got right. The [results](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/retention-results.md) separate what the model received from what it answered. This additional review leaves earlier grades unchanged.
+
 ## Can the writer correct one mistake?
 
 [Step through the checks](http://127.0.0.1:47879/#summary). Qwen saw its earlier assignment and draft, proposed one change, then compared the alternatives twice in opposite orders. The original and both checked versions passed the same 12 of 44 requests on substance. Whole input also passed 12 but differed on four requests. The pooled totals hide missing answers to the spell and museum questions.

@@ -972,13 +972,77 @@ function deepStep(r) {
   if (r.action === 'connect') return 'Compare ' + r.path.slice(8);
   return stepTitle(r);
 }
+const partLabels = {
+  P: 'Pass',
+  M: 'Incomplete',
+  X: 'Contradiction',
+  U: 'Unclear',
+  Y: 'Yes',
+  N: 'No',
+};
+function partEvidence(record, method, index) {
+  const reviewers = record.checks[method];
+  if (!reviewers) return '';
+  return ['1', '2']
+    .map((id) => {
+      const review = reviewers[id][index];
+      const quote = (q) => {
+        const positions = record.locations[method][q]
+          .map(
+            (p) =>
+              `Entry ${p.entry} · ${esc(p.kind)} · ${esc(p.name)} · bytes ${p.start}–${p.end - 1} · message byte ${p.message}`,
+          )
+          .join('<br>');
+        return raw(q) + '<small>' + positions + '</small>';
+      };
+      const [d, directions] = review.request;
+      const [e, evidence] = review.evidence;
+      return detail(
+        `Input reader ${id} · Instructions ${partLabels[d]} · Evidence ${partLabels[e]}`,
+        `<p>${esc(review.reason)}</p>` +
+          (directions.length ? label('Request') + directions.map(quote).join('') : '') +
+          (evidence.length ? label('Evidence') + evidence.map(quote).join('') : ''),
+      );
+    })
+    .join('');
+}
+function partsView(tag, record) {
+  const show = (m, j) => {
+    const number = record.calls[m];
+    const marks = ['1', '2'].map((i) => record.marks[m][i][j]);
+    const go = 'UVB'.includes(m) ? 'http://127.0.0.1:47876/' : '';
+    return detail(
+      deepMethods[m] + ' · ' + marks.map(([v]) => partLabels[v]).join(' / '),
+      button(go + '#call/' + number, 'Writer call ' + number) +
+        (record.answers[m] === null
+          ? '<p>No completed reply.</p>'
+          : detail('Full reply', raw(record.answers[m]))) +
+        marks.map(([, why], i) => `<p><b>Answer reader ${i + 1}</b> ${esc(why)}</p>`).join('') +
+        partEvidence(record, m, j),
+    );
+  };
+  $('#main').innerHTML =
+    button('#summary', '← Study') +
+    `<h1>${tag.toUpperCase()} · What came through?</h1>
+    <p>Compare three whole-input answers and two ordinary Myrmia attempts. The smaller-piece experiment is separate. Two AI readers checked each answer against the originals after the run. Two others checked each short writer’s input without seeing the answers.</p>
+    <p>Open a row for both grades and the reply. Follow the writer call to see the exact message, leave a note or ask a question. Each quote lists UTF-8 byte positions in the original entry and writer message, counting from zero. Earlier grades are unchanged.</p>
+    <div class="controls">${button('#case/' + tag, 'Original request and recordings')}${study.parts.map((id) => button('#parts/' + id, id.toUpperCase())).join('')}</div>
+    <section id="parts" data-case="${tag}">${record.parts
+      .map(
+        (part, j) =>
+          `<section class="panel">${label('Part ' + (j + 1))}<p>${esc(part)}</p>${[...'UVWBO'].map((m) => show(m, j)).join('')}</section>`,
+      )
+      .join('')}</section>`;
+  window.scrollTo(0, 0);
+}
+
 function deepHome() {
   const { cases, calls, totals } = study;
   $('#main').innerHTML =
     label(`12 requests · ${calls.length} recorded calls`) +
     `<h1>Did rereading smaller pieces help?</h1>
    <p class="lede">A reader can report six observations at once. When it filled all six slots, Myrmia kept the notes and asked Qwen to read each half separately. The writer still had just one window.</p>
-   <div class="controls">${button('#call/1', 'Start at call 1')}${button('#call/246', 'Open a reading that split')}${button('#call/275', 'See what reached the writer')}</div>
+   <div class="controls">${button('#call/1', 'Start at call 1')}${button('#call/246', 'Open a reading that split')}${button('#call/275', 'See what reached the writer')}${study.parts ? button('#parts/h2', 'Check each part of an answer') : ''}</div>
    <h2>Answers that passed</h2>
    <div class="grid smaller">${['W', 'O', 'S'].map((m) => `<div class="score">${deepMethods[m]}<strong class="big">${totals.complete[m]} / 12</strong><small>${totals.substance[m]} on substance</small></div>`).join('')}</div>
    <p>Each score requires two independent reviewers to agree. Substance allows a presentation error. ${study.valid ? '' : 'Some grades are unresolved.'} ${study.advance ? 'The reader qualified for further testing.' : 'The reader missed the requirements for further testing.'} These are development examples.</p>
@@ -1133,7 +1197,7 @@ function deepView(c, r) {
  <section id="original" class="panel" data-case="${c.id}"><h2>What the user sent</h2>
  ${c.stream ? detail('Complete pasted message', raw(c.request)) : raw(c.request)}
  ${c.sources.length ? detail('Original entries · ' + c.sources.length, c.sources.map(([kind, name, text], i) => label(i + 1 + ' · ' + kind + ' · ' + name) + raw(text)).join('')) : ''}
- <h2>Choose a run</h2><div class="controls">${paths}<button id="reviews">Answers and grades ↓</button></div>
+ <h2>Choose a run</h2><div class="controls">${paths}<button id="reviews">Answers and grades ↓</button>${study.parts ? button('#parts/' + c.id, 'Review by part') : ''}</div>
  <p>Each run started from scratch. Calls are numbered in the order they happened.</p></section>
  <section id="recording" class="panel" data-run="call-${n}">
  <div class="row">${label(`${c.id.toUpperCase()} · ${deepMethods[r.method]} · Call ${n} of ${study.calls.length}`)}<button id="here">Note or question</button></div>
@@ -1157,6 +1221,11 @@ function deepView(c, r) {
   $('#reviews').onclick = () => $('#answers').scrollIntoView();
 }
 async function deeperRoute(page, key, ticket) {
+  if (page === 'parts' && study.parts?.includes(key)) {
+    const rec = await event('parts-' + key);
+    if (ticket === serial) partsView(key, rec);
+    return;
+  }
   if (!['case', 'call'].includes(page)) {
     deepHome();
     window.scrollTo(0, 0);
