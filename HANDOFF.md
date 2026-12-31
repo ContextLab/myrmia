@@ -1,6 +1,6 @@
 # Myrmia research handoff
 
-## Resumed on 30 December 2026
+## Resumed on 30 December 2026 · updated 31 December
 
 Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and viewers are usable. Matching the same model with the whole input remains open. No experimental writing or search method has been promoted. Keep working on free responses, oversized prompts, files and corrected history. Earlier test questions are development examples now.
 
@@ -12,7 +12,7 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Testing one local correction
 
-The [next check](plans/content-evaluation/local-edit.md) uses 44 frozen ordinary runs, 32 from `parity` and 12 from `deeper`. Keep `localedit` separate from all earlier studies. The entire recorded writer message and completed draft fit 43 proposal calls. The missing reply remains a failure. O and W are historical controls. The first and repeated attempts each produce a candidate and a checked answer. Do not intervene or look at progress during the run. The original history and the normal writer stay unchanged. After the supervisor closes and verifies the recordings, lock both sets of anonymous answer grades before the independent edit checks. A positive result would still need a fresh end-to-end comparison.
+**Closed on 31 December 2026.** Keep `localedit` closed. [The recording](http://127.0.0.1:47879/#summary) contains 212 calls from 43 saved ordinary drafts and a missing answer. Use `Open Local Changes.command` on this Mac. [Results](plans/content-evaluation/local-edit-results.md) include two fresh blind grades for each of 44 requests and independent checks of 53 distinct changes. No shift in the passing cases on either attempt. Reviewers flagged five of eight accepted changes on the first pass and seven of eleven on the repeat. Do not promote this technique. Both short and whole reached 12 on substance with four differences. Look at the individual parts of the answers in the last twelve requests with three whole attempts and two ordinary attempts. Keep earlier grades unchanged.
 
 ## Rereading crowded passages
 

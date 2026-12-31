@@ -1,6 +1,6 @@
 # Content experiments
 
-[Review one change at a time](local-edit.md) tests whether the writer can recognize and preserve a correction when both choices are shown in either order. The original assignment and draft stay fixed throughout.
+[Checking one change](local-edit-results.md) preserved the same 12 substantive successes in 44 requests. Neither pass rescued a failed answer. [Inspect the two votes](http://127.0.0.1:47879/#call/3) or [compare all grades](local-edit-results.csv).
 
 [Rereading crowded passages](deeper-results.md) added 732 observations. All three fresh methods passed three of twelve requests on substance. The new reader lost a coding answer and gained a paper where there was no subdivision. [Compare the 448 recorded calls](http://127.0.0.1:47878/#summary) or [inspect the counts](deeper-results.csv).
 
@@ -86,4 +86,14 @@ study=.benchmarks/content-lab/relationships/deeper
 python3 plans/content-evaluation/report/deeper_counts.py "$study" | diff - plans/content-evaluation/deeper-results.csv
 python3 plans/content-evaluation/report/check_deeper.py "$study"
 python3 plans/content-evaluation/report/deeper.py "$study"
+```
+
+For [Checking one change](http://127.0.0.1:47879/#summary) use `Open Local Changes.command` on the recording Mac. Each example links the exact assignment and draft to two independent attempts. Expand the wire records for the actual requests and replies. Use **Note or question** at any call. The browser test uses a temporary notebook and a simulated reply to the visitor. It makes no model calls.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/localedit
+python3 plans/content-evaluation/report/edit_counts.py "$study" | diff - plans/content-evaluation/local-edit-results.csv
+python3 plans/content-evaluation/report/check_edits.py "$study"
+python3 plans/content-evaluation/report/edit_view.py "$study"
 ```

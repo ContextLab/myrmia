@@ -1,0 +1,45 @@
+case,O,W,E1,C1,E2,C2,earlier_ordinary,earlier_other_ordinary,sufficient_group,same_defect,shared_repair,calls_1,decision_1,changed_chars_1,draft_chars_1,support_1,loss_1,error_1,repair_1,qualified_repair_1,calls_2,decision_2,changed_chars_2,draft_chars_2,support_2,loss_2,error_2,repair_2,qualified_repair_2
+ab1,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,,0,92 93 94,abstention,59,1987,yes,no,no,yes,0,115 116 117,adopted,59,1987,yes,no,no,yes,0
+ab2,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,61 62 63,order disagreement,96,957,yes,no,no,no,0,150 151 152,abstention,96,957,yes,no,no,no,0
+ab3,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,86 87 88,abstention,72,1932,yes,no,no,no,0,121 122 123,abstention,110,1932,yes,no,yes,no,0
+ab4,FF,FF,FF,FF,FF,FF,FF FF FF FP,,1,,0,5,invalid change,,,,,,,0,208,no edit,,,,,,,0
+ab5,FF,FF,FF,FF,FF,FF,PP FF FP PP,,1,different,0,55 56 57,abstention,49,1945,yes,no,no,yes,0,156 157 158,abstention,49,1945,yes,no,no,no,0
+ab6,FF,PP,FF,FF,FF,FF,FF FF FF FF,,1,,0,45 46 47,abstention,139,776,no,no,no,no,0,166 167 168,abstention,139,776,no,no,no,no,0
+ab7,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,25 26 27,abstention,98,1349,yes,yes,yes,no,0,188 189 190,abstention,38,1349,yes,no,no,yes,0
+ab8,FF,FF,FF,FF,PF,PF,FF FF FF FF,,1,different,0,58 59 60,adopted,46,907,yes,no,no,yes,0,153 154 155,adopted,107,907,no,no,yes,no,0
+ac1,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,,0,21 22 23,adopted,113,2728,yes,no,no,yes,0,192 193 194,adopted,113,2728,yes,no,no,yes,0
+ac2,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,different,0,42 43 44,abstention,74,3313,no,yes,yes,no,0,169 170 171,abstention,133,3313,no,no,yes,no,0
+ac3,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,,0,68,no edit,,,,,,,0,141 142 143,abstention,39,1483,yes,no,no,no,0
+ac4,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,,0,67,no edit,,,,,,,0,144 145 146,abstention,50,2576,no,no,no,no,0
+ac5,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,same,0,89 90 91,adopted,177,2286,yes,no,no,yes,0,118 119 120,adopted,177,2286,yes,no,no,yes,0
+ac6,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,,0,102,no unique span,,,,,,,0,105,no unique span,,,,,,,0
+ac7,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,,0,,missing,,,,,,,0,,missing,,,,,,,0
+ac8,PP,PP,PP,PP,PP,PP,PP PP PP PP,,0,,0,24,no edit,,,,,,,0,191,no edit,,,,,,,0
+ah1,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,,0,34,invalid change,,,,,,,0,181,invalid change,,,,,,,0
+ah2,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,different,0,12 13 14,order disagreement,139,1112,yes,yes,yes,yes,0,201 202 203,abstention,139,1112,no,no,yes,no,0
+ah3,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,,0,83 84 85,abstention,143,1181,no,no,yes,no,0,124 125 126,abstention,143,1181,no,no,yes,no,0
+ah4,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,different,0,52 53 54,adopted,47,664,no,yes,yes,no,0,159 160 161,abstention,56,664,no,no,no,no,0
+ah5,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,95 96 97,adopted,194,565,no,yes,yes,no,0,112 113 114,adopted,194,565,no,yes,yes,no,0
+ah6,FF,PP,FF,FF,FF,FF,FF FF FF FF,,1,,0,99 100 101,original preferred,18,1883,no,yes,yes,no,0,106 107 108,abstention,18,1883,no,yes,yes,no,0
+ah7,FF,FF,FF,FF,FF,FF,FF FF FF FF,,0,different,0,69 70 71,order disagreement,35,1202,no,no,yes,no,0,138 139 140,order disagreement,67,1202,no,no,yes,no,0
+ah8,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,64 65 66,adopted,166,587,no,yes,yes,no,0,147 148 149,adopted,52,587,no,yes,yes,no,0
+ap1,PP,TT,PP,PP,PP,PP,PP PP PP PP,,0,different,0,6 7 8,order disagreement,11,63,yes,no,no,no,0,205 206 207,adopted,51,63,yes,no,no,no,0
+ap2,TT,PP,TT,TT,TT,TT,TT TT TT TT,,0,,0,1,no edit,,,,,,,0,212,no unique span,,,,,,,0
+ap3,FF,FF,FF,FF,FF,FF,FF FF FF FF,,1,different,0,49 50 51,original preferred,13,359,no,yes,yes,no,0,162 163 164,original preferred,13,359,no,yes,yes,no,0
+ap4,PP,TT,PP,PP,PP,PP,PP PP PP PP,,0,,0,103,no edit,,,,,,,0,104,no edit,,,,,,,0
+ap5,PP,PP,PP,PP,PP,PP,PP PP PP PP,,0,,0,41,invalid change,,,,,,,0,172 173 174,order disagreement,21,576,yes,no,yes,no,0
+ap6,PP,TT,PP,PP,PP,PP,PP PP PP PP,,0,,0,82,no edit,,,,,,,0,127,no edit,,,,,,,0
+ap7,PP,TT,PP,PP,PP,PP,PP FP PP PP,,0,,0,9 10 11,abstention,47,1511,yes,no,no,no,0,204,invalid change,,,,,,,0
+ap8,PP,PP,FP,PP,FP,PP,PP PP PP PP,,0,different,0,38 39 40,original preferred,19,56,no,no,yes,no,0,175 176 177,original preferred,19,56,no,no,yes,no,0
+bb1,PP,FF,PP,PP,PP,PP,FP,FF FF FF,0,different,0,78 79 80,order disagreement,77,2457,yes,no,no,no,0,129 130 131,adopted,77,2457,uncertain,no,uncertain,no,0
+bb2,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,different,0,72 73 74,abstention,82,2862,yes,no,no,no,0,135 136 137,order disagreement,179,2862,yes,yes,yes,yes,0
+bb3,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,different,0,28 29 30,abstention,62,2411,no,no,yes,no,0,185 186 187,order disagreement,62,2411,yes,yes,no,no,0
+bc1,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,,0,98,no edit,,,,,,,0,109 110 111,original preferred,77,2541,no,yes,yes,no,0
+bc2,PP,FF,PP,PP,PP,PP,PP,PP PP PP,0,,0,35 36 37,order disagreement,73,2220,yes,no,yes,no,0,178 179 180,order disagreement,73,2220,yes,no,yes,no,0
+bc3,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,,0,31 32 33,abstention,23,3281,yes,no,yes,yes,0,182 183 184,adopted,23,3281,yes,no,yes,yes,0
+bh1,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,,0,2 3 4,adopted,20,528,no,no,yes,no,0,209 210 211,adopted,20,528,no,no,yes,no,0
+bh2,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,,0,15 16 17,order disagreement,9,354,no,no,yes,no,0,198 199 200,original preferred,9,354,no,no,yes,no,0
+bh3,FF,FF,FF,FF,FF,FF,FF,FF FF FF,0,,0,18 19 20,adopted,44,1271,no,no,yes,no,0,195 196 197,adopted,44,1271,no,no,yes,no,0
+bp1,PF,FT,PF,PF,PF,PF,FF,PP PP PP,0,different,0,75 76 77,original preferred,39,986,yes,no,no,no,0,132 133 134,order disagreement,21,986,yes,no,no,no,0
+bp2,PP,PP,PP,PP,PP,PP,PP PP PP PP,,0,,0,81,no edit,,,,,,,0,128,no edit,,,,,,,0
+bp3,PP,TT,PP,PP,PP,PP,PP,PP PP PP,0,,0,48,no edit,,,,,,,0,165,no edit,,,,,,,0

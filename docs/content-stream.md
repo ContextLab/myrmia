@@ -25,6 +25,12 @@ The 32 original inputs measured 5,166 to 25,848 tokens with the package’s job 
 
 The same local Qwen files were verified before and after the batch. The tag says 35b and Ollama reports 57.2B. All 433 calls replayed from recorded replies. The full requests included every original byte. The provider reported 23 tokens above the local count on every whole request. These checks cannot reveal internal token IDs. The smaller run used 384 calls and about 70 minutes of model time. The whole run used 49 calls and about 19 minutes. Both started with 512 output tokens and doubled after hitting the limit if space allowed. Counting the four answers needing more than 1,024 as failures leaves both scores unchanged.
 
+## Can the writer correct one mistake?
+
+[Step through the checks](http://127.0.0.1:47879/#summary). Qwen saw its earlier assignment and draft, proposed one change, then compared the alternatives twice in opposite orders. The original and both checked versions passed the same 12 of 44 requests on substance. Whole input also passed 12 but differed on four requests. The pooled totals hide missing answers to the spell and museum questions.
+
+On [the pipe](http://127.0.0.1:47879/#call/91) Qwen fixed the explanation but left a contradictory return value in the answer. On [the stage cue](http://127.0.0.1:47879/#call/4) both checks accepted the wrong trigger. On [a paper](http://127.0.0.1:47879/#call/40) they rejected a misleading citation. The [results and vote table](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/local-edit-results.md) explain why the normal writer stays unchanged.
+
 ## Does it help to keep every match?
 
 [Trace each reader observation](http://127.0.0.1:47877/#summary) to its original bytes and the writer's actual prompt. Every located phrase in the 12-request pilot reached the three experimental writers. None kept the earlier successes. On one request the ordinary writer had the same prompt twice and solved it only once. The earlier source readings were fixed for this experiment. See [results and limits](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/handoff-results.md) and [how to keep observations](content.md#reopen-a-readers-findings).

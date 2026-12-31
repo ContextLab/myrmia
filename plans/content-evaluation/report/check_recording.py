@@ -109,6 +109,11 @@ def verify(page, url, folder, screenshot, questions, *, handoff, deeper=False):
         page.locator('#answers a[href="#call/275"]').click()
         expect(page.locator("#here")).to_be_in_viewport()
         number, limit, name = 246, 512, "ContentDeeper"
+    feedback_check(page, url, questions, number, limit, name)
+    assert not errors, errors
+
+
+def feedback_check(page, url, questions, number, limit, name):
     page.goto(url + f"/#call/{number}")
     page.wait_for_selector(f'[data-run="call-{number}"]')
     page.click("#here")
@@ -129,10 +134,9 @@ def verify(page, url, folder, screenshot, questions, *, handoff, deeper=False):
     page.click("#notes")
     page.locator("#threads a").first.click()
     page.wait_for_selector(f'[data-run="call-{number}"]')
-    assert not errors, errors
 
 
-def run(server, *, handoff, deeper=False):
+def run(server, *, handoff, deeper=False, verify_recording=verify):
     cli = argparse.ArgumentParser()
     cli.add_argument("root", type=Path)
     cli.add_argument("--screenshot", type=Path)
@@ -148,7 +152,7 @@ def run(server, *, handoff, deeper=False):
         Thread(target=srv.serve_forever, daemon=True).start()
         browser = chromium(play)
         try:
-            verify(
+            verify_recording(
                 browser.new_page(),
                 f"http://127.0.0.1:{srv.server_port}",
                 args.root,

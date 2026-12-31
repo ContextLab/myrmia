@@ -253,6 +253,7 @@ async function render() {
     $('#error').textContent = '';
     current = null;
     const [page, text, mode] = location.hash.slice(1).split('/');
+    if (study.kind === 'edits') return await editRoute(page, text, ticket);
     if (study.kind === 'deeper') return await deeperRoute(page, text, ticket);
     if (study.kind === 'handoff') return await handoffRoute(page, text, ticket);
     if (study.kind === 'revision') return await revisionRoute(page, text, ticket);
@@ -285,6 +286,10 @@ const box = $('#feedback');
 const drafts = new Map();
 function reference(name) {
   const [, call, , item, which] = name.split('-');
+  if (study.kind === 'edits') {
+    const r = study.calls[Number(call) - 1];
+    return { url: '#call/' + r.number, label: editTitle(r) };
+  }
   if (study.kind === 'handoff') {
     const r = study.calls[Number(call) - 1];
     return {
@@ -390,9 +395,10 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((data) => {
     study = data;
-    if (study.kind === 'deeper') {
-      document.title = 'Myrmia · Reading smaller pieces';
-      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  Reading smaller pieces';
+    if (study.kind === 'deeper' || study.kind === 'edits') {
+      const title = study.kind === 'edits' ? 'Checking one change' : 'Reading smaller pieces';
+      document.title = 'Myrmia · ' + title;
+      document.querySelector('header .wrap > a').textContent = 'Myrmia  /  ' + title;
       document.addEventListener('click', (event) => {
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
           return;
@@ -1178,4 +1184,166 @@ function changedPages(r) {
       .map((n) => button('#call/' + n, deepStep(study.calls[n - 1]) + ' · ' + n))
       .join('')}</div>`,
   );
+}
+
+// Diagnostic on completed assignments and drafts. No new retrieval.
+const editMethods = {
+  O: 'Original draft',
+  E1: 'Proposed · first',
+  C1: 'Checked · first',
+  E2: 'Proposed · repeat',
+  C2: 'Checked · repeat',
+  W: 'Earlier whole input',
+};
+function editTitle(r) {
+  return `${r.case.toUpperCase()} · Pass ${r.method} · Call ${r.number}`;
+}
+function editHome() {
+  const { cases, calls, groups, stability } = study;
+  const when = groups.process;
+  $('#main').innerHTML =
+    label(`44 saved requests · ${calls.length} new calls`) +
+    `<h1>Can Qwen fix one mistake?</h1>
+ <p class="lede">Myrmia reopened the writer’s message and answer, then asked Qwen for one change. It accepted a change only if Qwen chose it in both orders. A second pass started from the same original.</p>
+ <div class="controls">${button('#call/1', 'First call')}${button('#call/2', 'Follow an edit')}${button('#call/15', 'Return to the page swap')}</div>
+ <h2>Answers that passed</h2>
+ <div class="grid smaller">${['O', 'C1', 'C2'].map((m) => `<div class="score">${editMethods[m]}<strong class="big">${groups.complete.totals[m]} / 44</strong><small>${groups.substance.totals[m]} on substance</small></div>`).join('')}</div>
+ <p>Both passes kept exactly the same successes. Reviewers flagged ${when['1'].unsafe_checked} of ${when['1'].adopted} accepted changes on the first pass and ${when['2'].unsafe_checked} of ${when['2'].adopted} on the repeat for weak support, lost details or new errors.</p>
+ <p>The earlier whole input passed ${groups.substance.totals.W} on substance. It alone got <a href="#case/ab6">the spell</a> and <a href="#case/ah6">the museum</a> right. Only the short method passed <a href="#case/bb1">the piglet</a> and <a href="#case/bc2">the queue</a>. The totals hide different mistakes.</p>
+ ${detail(
+   'What was compared',
+   `<p>Each accepted change replaced a single, uniquely located span of at most 200 characters. All other characters stayed fixed. No new passages entered the recording. The old whole-input and ordinary answers came from earlier studies. The two passes ran independently from the ordinary answer.</p>
+ <p>Two fresh AI readers graded each unique answer against the originals after the study closed. Both had to agree. Substance allows formatting errors. Another reviewer checked proposed edits against the actual writer input. Counts below give complete passes and substantive passes out of 44. The missing draft in AC7 counts as a failure in all short methods.</p>
+ ${Object.entries(editMethods)
+   .map(
+     ([k, title]) =>
+       `<p><b>${title}</b> · ${groups.complete.totals[k]} complete · ${groups.substance.totals[k]} on substance</p>`,
+   )
+   .join('')}
+ <p>With ${stability.propose} identical pairs of proposal requests, ${stability.propose_text_changed || 0} returned different text. A repeated judgment had the same exact message on ${stability.compare || 0} pairs. Of those, ${stability.compare_text_changed || 0} differed in text.</p>`,
+ )}
+ <h2>Choose an example</h2><p>A marks the earlier 32 requests. B marks the later 12. Each row shows the two final decisions.</p>
+ <div class="list" id="items">${cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${family(c.id.slice(1))}${c.id === 'bb3' ? ' · pasted' : ''}<small>${c.calls['1'].length ? 'Starts at call ' + c.calls['1'][0] : 'No model call'}</small></span><b class="pill">${esc(c.decisions.join(' / '))}</b></a>`).join('')}</div>`;
+}
+function editAnswers(c) {
+  return `<section id="answers" class="panel"><h2>Answers and independent grades</h2>
+ <p>These reviews came after the run. The checkers saw none of them.</p>
+ ${Object.entries(editMethods)
+   .map(([m, title]) =>
+     detail(
+       title + ' · ' + ['1', '2'].map((i) => markNames[c.grades[i][m].mark]).join(' / '),
+       (c.answers[m] === null ? '<p>No completed answer.</p>' : raw(c.answers[m])) +
+         ['1', '2'].map((i) => `<p><b>Reader ${i}</b> ${esc(c.grades[i][m].reason)}</p>`).join(''),
+     ),
+   )
+   .join('')}
+ ${detail(
+   'Earlier reference and comments',
+   json(c.reference) +
+     Object.values(c.reviews)
+       .map((x) => `<p>${esc(x)}</p>`)
+       .join(''),
+ )}</section>`;
+}
+function editReview(v) {
+  return detail(
+    'After the run · independent review of this edit',
+    `<p>${esc(v.defect)}</p><p>${esc(v.reason)}</p>
+    <p>Supported by writer’s evidence · <b>${esc(v.support)}</b><br>
+    Lost correct material · <b>${esc(v.loss)}</b><br>
+    New error · <b>${esc(v.error)}</b><br>
+    Fixed a substantive problem · <b>${esc(v.repair)}</b></p>
+    ${v.quote ? label('From the writer’s message') + raw(v.quote) : ''}`,
+  );
+}
+function editImpact(r, c) {
+  const attempt = c.attempts[r.method],
+    e = attempt.result,
+    question = r.index === 0;
+  const edit = e.edit;
+  const amendment = edit
+    ? `<div class="tworeplies"><div>${label('Original words')}${raw(edit.before)}</div><div>${label('Proposed replacement')}${edit.after ? raw(edit.after) : '<p>Delete these words.</p>'}</div></div>`
+    : '';
+  const status =
+    e.decision === 'adopted'
+      ? 'Both decisions favored the change. Myrmia applied it to a copy.'
+      : 'Myrmia kept the original draft. Decision · ' + esc(e.decision) + '.';
+  const action = question
+    ? edit
+      ? 'The exact change passed the mechanical checks.'
+      : 'No valid change advanced.'
+    : `Option ${r.revised} contains the proposed change. ${r.choice === 'A' || r.choice === 'B' ? 'Qwen chose ' + r.choice + '.' : 'There was no preference that could count.'}`;
+  return `<p>${action} ${r.last ? status : question ? 'The next call compares the alternatives.' : 'The next call compares them in reverse order without seeing this vote.'}</p>${amendment}
+ ${r.last && edit ? detail('Result after the two checks', raw(e.checked)) : ''}
+ <p class="muted">Each pass used a separate working copy. The earlier conversation, files and answer stayed unchanged.</p>
+ ${r.opening ? detail('Snapshot before this pass', json(r.opening)) : ''}
+ ${r.last ? detail('Recorded result', json(e)) : ''}
+ ${r.repeat ? button('#call/' + r.repeat, 'Same request · ' + r.repeat) : ''}
+ ${r.last && edit ? editReview(attempt.review.review) : ''}`;
+}
+function editView(c, r) {
+  const pasted = c.request.length > 2000;
+  const question = pasted ? c.request.split('\n').at(c.id === 'bb3' ? -1 : 0) : '';
+  const preview = pasted ? `<p class="pasted-question">${esc(question)}</p>` : '';
+  const nav = ['1', '2']
+    .map((i) =>
+      c.calls[i]
+        .map((n, k) =>
+          button('#call/' + n, `Pass ${i} · ${['Propose', 'Compare', 'Reverse'][k]} · ${n}`),
+        )
+        .join(''),
+    )
+    .join('');
+  const head = `<div class="row">${button('#summary', '← All requests')}${label(c.id.toUpperCase() + ' · ' + family(c.id.slice(1)))}</div>
+ <section id="original" class="panel" data-case="${c.id}"><h2>Original user request</h2>
+ ${pasted ? preview + detail('Complete pasted message', raw(c.request)) : raw(c.request)}
+ ${c.sources.length ? detail('Original entries · ' + c.sources.length, c.sources.map(([k, name, text], i) => label(`${i + 1} · ${k} · ${name}`) + raw(text)).join('')) : ''}
+ ${detail('Earlier writer’s actual input', raw(c.assignment))}
+ ${c.answers.O === null ? '<p>The earlier writer never finished. There was no draft to check. Both passes recorded this failure without a model call.</p>' : detail('Draft used in both passes', raw(c.answers.O))}
+ <div class="controls">${nav}<button id="reviews">Answers and grades ↓</button></div></section>`;
+  let middle = '';
+  if (r) {
+    const n = r.number,
+      next = study.calls[n];
+    const back = n > 1 ? button('#call/' + (n - 1), '← Call ' + (n - 1)) : '';
+    const ahead = next
+      ? button('#call/' + next.number, 'Next · ' + editTitle(next) + ' →')
+      : 'Last call in the study.';
+    middle = `<section id="recording" class="panel" data-run="call-${n}"><div class="row">${label(editTitle(r))}<button id="here">Note or question</button></div>
+ <h1>${['Propose one change', 'Compare two options', 'Reverse the order'][r.index]}</h1>
+ ${pasted ? label('Question from the original message') + preview : ''}
+ <b>${esc(r.model)}</b><p class="muted">${esc(r.time)} · ${num(r.window)} token window · ${num(r.tokens[0])} in · ${num(r.tokens[1])} of ${num(r.limit)} out</p>
+ <div class="controls"><button id="up">Request and draft ↑</button>${back}${ahead}</div>
+ <h2>What Qwen received</h2><p>One message with the saved assignment and ${r.index ? 'the common text plus two alternative inserts. No draft label or prior vote.' : 'the exact draft.'} No other messages, files or tools.</p>
+ ${detail('Exact user message', raw(r.prompt))}${wire('Request body and output format', r.sent)}
+ <h2>What Qwen returned</h2>${raw(r.text)}${wire('Response body', r.received)}
+ <h2>What changed</h2>${editImpact(r, c)}
+ <div class="controls">${back}${ahead}</div></section>`;
+  }
+  $('#main').innerHTML = head + middle + editAnswers(c);
+  $('#reviews').onclick = () => $('#answers').scrollIntoView();
+  if (r) {
+    current = 'call-' + r.number;
+    $('#up').onclick = () => $('#original').scrollIntoView();
+    $('#here').onclick = () => feedback(current);
+  }
+}
+async function editRoute(page, key, ticket) {
+  if (!['case', 'call'].includes(page)) {
+    editHome();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const row = page === 'case' ? study.cases.find((c) => c.id === key) : null;
+  const n = page === 'call' ? Number(key) : row?.calls['1'][0];
+  const item = study.calls[n - 1];
+  if (!row && !item) throw Error('Unknown recording.');
+  const [c, r] = await Promise.all([
+    event('case-' + (row || { id: item.case }).id),
+    item ? event('call-' + n) : null,
+  ]);
+  if (ticket !== serial) return;
+  editView(c, r);
+  if (page === 'call') $('#recording').scrollIntoView();
+  else window.scrollTo(0, 0);
 }
