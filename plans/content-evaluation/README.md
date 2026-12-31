@@ -1,5 +1,7 @@
 # Content experiments
 
+[Following phrases to other entries](connections.md) recovered the filename behind a reader note. Fitting all the extra matches into the same window lost 18 complete reference passages and gained one. [Compare the coverage](connections.csv).
+
 [Keeping all matched phrases](handoff-results.md) restored the missing locations. None of the three alternatives preserved the earlier successes. [Follow the reader notes and 69 new calls](http://127.0.0.1:47877/#summary) or [inspect the votes](handoff-results.csv).
 
 The [replay of 44 ordinary readings](findings.md) reopened 960 reader observations in the original text. The writer received at least one whole matching span for 679. [Inspect the counts by case](findings.csv).

@@ -141,3 +141,9 @@ def verify_findings(page, c, folder):
         expected.remove(row.locator("pre").all_text_contents())
         assert row.locator("a").get_attribute("href").startswith("http://127.0.0.1:47876/#call/")
     assert not expected
+    if c["id"] == "h2":
+        match = page.locator("#later mark", has_text="MB_3186.tif")
+        expect(match).to_have_count(1)
+        match.locator("xpath=ancestor::details").first.locator("summary").first.click()
+        match.locator("xpath=ancestor::details").last.locator("summary").first.click()
+        expect(match).to_be_visible()

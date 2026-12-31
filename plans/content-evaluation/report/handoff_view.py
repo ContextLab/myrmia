@@ -7,6 +7,10 @@ from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 
+from myrmia import ContentTree
+from myrmia.content_access import Range
+from myrmia.content_connections import connections
+from myrmia.content_findings import Finding
 from revision import load as prior_readings, recorded
 from study import bodies, checked, read, rows, serve, viewer
 
@@ -21,6 +25,39 @@ def seals(root):
         cwd=serve.ROOT,
         stdout=subprocess.DEVNULL,
     )
+
+
+def later_lookup(entries, info):
+    """Run a new local word lookup for display only, outside the recording."""
+    links = []
+    with ContentTree(":memory:", page_bytes=3000) as tree:
+        for entry in entries:
+            tree.append(*entry)
+        checked(tree.root == info["request"])
+        for i, record in enumerate(info["items"], 1):
+            item = dict(record)
+            for key in ("group", "matches"):
+                item[key] = tuple(Range(**r) for r in item[key])
+            finding = Finding(**item)
+            for hit in connections(tree, finding):
+                if not hit.other_entry:
+                    continue
+                r = hit.source
+                original = entries[r.ordinal - 1][2].encode()
+                words = original[r.start : r.end].decode()
+                checked(tree.read(r.key, r.start, r.end).decode() == words)
+                links.append(
+                    dict(
+                        position=i,
+                        entry=r.ordinal,
+                        start=r.start,
+                        end=r.end,
+                        words=words,
+                        left=original[max(0, r.start - 140) : r.start].decode(errors="ignore"),
+                        right=original[r.end : r.end + 140].decode(errors="ignore"),
+                    )
+                )
+    return links
 
 
 def compare(root, tag, case, prior, current):
@@ -70,6 +107,7 @@ def compare(root, tag, case, prior, current):
         )
     return dict(
         findings=observations,
+        later=later_lookup(entries, info),
         goal=info["goal"],
         radius=info["radius"],
         ranges=ranges,

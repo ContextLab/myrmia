@@ -808,6 +808,33 @@ function findingList(c, r) {
     })
     .join('');
 }
+function laterMatches(c) {
+  if (!c.later?.length) return '';
+  return detail(
+    'After the run · look for note wording in other entries',
+    '<p>This separate lookup ran when the report opened. It looks for distinct phrases and identifiers in other entries the same reader saw. The writers did not use this lookup. A match can be coincidental.</p>' +
+      c.later
+        .map((m) => {
+          const f = c.findings[m.position - 1];
+          return detail(
+            'Finding ' + m.position + ' → entry ' + m.entry + ' · ' + m.words.slice(0, 85),
+            label('Earlier reader’s note') +
+              raw(f.relation) +
+              label(
+                'Original entry ' +
+                  m.entry +
+                  ' · match at bytes ' +
+                  m.start +
+                  ' to ' +
+                  m.end +
+                  ' (end excluded)',
+              ) +
+              `<pre class="later"><span>${esc(m.left)}<mark>${esc(m.words)}</mark>${esc(m.right)}</span></pre><p>${earlierLink(f.reader, 'Open the earlier reading')}</p>`,
+          );
+        })
+        .join(''),
+  );
+}
 function handoffGrades(c) {
   return `<section id="answers" class="panel"><h2>Answers and independent reviews</h2><p>After the run, two fresh AI reviewers read the full originals and independently graded anonymous answers. Identical replies appeared once per reviewer.</p>
  ${Object.entries(writers)
@@ -881,7 +908,7 @@ function handoffView(c, r) {
  <p>The notebook was rebuilt from the earlier reading after it closed. Open any finding to compare the reader’s words with the originals. A matching phrase does not verify its meaning.</p>
  ${findingList(c, r)}
  ${detail('History and notebook addresses, then writer excerpts', json(c.roots) + json(c.ranges[r.method]))}
- </section>${handoffGrades(c)}`;
+ </section><section id="later">${laterMatches(c)}</section>${handoffGrades(c)}`;
   current = 'call-' + n;
   $('#here').onclick = () => feedback(current);
   $('#up').onclick = () => $('#original').scrollIntoView();

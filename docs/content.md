@@ -153,6 +153,18 @@ Keep the two addresses `saved` and `request`. After reopening the two databases 
 
 Only the ordinary navigator's evidence searches produce findings. A direct answer may leave the notebook empty. Findings include duplicate suggestions and the reader's unverified account of what each phrase means. Matching ignores differences in punctuation, case and spacing. Each match is confined to one of the ranges the reader saw. It has a source number, key and half-open byte offsets. Multiple matches are alternatives. Zero matches means no located support here. The notebook retains even the frequent matches the ordinary navigator suppresses. It never adds them to the conversation or changes what the writer sees. Both stores can contain private material.
 
+To follow other words in a note, use the same open history and a finding returned by the notebook.
+
+```python
+from myrmia.content_connections import connections
+
+for link in connections(tree, finding):
+    ref = link.source
+    print(ref.ordinal, tree.read(ref.key, ref.start, ref.end).decode())
+```
+
+The lookup searches only what that reader saw. It can find a name or phrase in a different original from the one the reader quoted. Each link includes UTF-8 byte offsets in the note and the original. It ignores ambiguous matches and could still find unrelated words. [See the coverage test](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/connections.md) for the limits of using all the matches at once.
+
 ### Try revising an answer while reading
 
 The experimental `ContentRevision` reader gives the model two neighboring passages and its previous draft. It reads through the text in order. For a small comparison you can also set `all_pairs=True` to revisit every other pair of passages. Ten passages take nine readings in the first pass and 36 more in the second, before retries. This can be very slow. [Read the test plan](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/revision.md).
