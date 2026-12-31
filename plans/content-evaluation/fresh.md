@@ -28,3 +28,23 @@ Give two independent fresh reviewers per request its originals, user prompt, fro
 For each request, average its fraction of required parts passed over the two ordinary attempts and subtract the mean over the three whole attempts. Average the twenty differences equally. Repeat with full success and substantive success as binary scores. Report 95% percentile intervals over 20,000 bootstrap samples of whole requests drawn with replacement within family, five per family, using Python Random seed 7. In each draw sample indices 1 to 5 five times per family in p, b, c, h order using randrange(5) + 1. Use the same samples for all metrics and sorted zero-based endpoints 499 and 19499. Show all individual scores and compare each whole attempt to its two peers. This describes variation in this small set. It cannot establish a population guarantee.
 
 Flag every part and answer both short attempts missed but at least two whole attempts passed. Conversely flag both short passes against at most one whole pass. Show weaker differences too. Repetition alone can occur by chance. Check the evidence before assigning a cause and confirm any apparent deficit on fresh material. A repeated loss with missing evidence directs attention to the stage where the information disappeared. If the evidence reached the writer, investigate how it used it. Keep inconclusive cases separate. If no consistent loss emerges, use the observed variation to plan an independent confirmation with fresh materials. Never declare success from a small tie or a nonsignificant difference. Any eventual claim of no average degradation needs a frozen confirmation with lower bounds at least zero on required parts and complete answers, supported by real whole successes in each family, and no unexplained or unresolved consistent losses. This study diagnoses where to work next. Preserve the separate goal of exact access on still larger inputs.
+
+## Reproduce the checks
+
+The public [scoring code](fresh_scores.py) expects one CSV row per request and attempt. Run these tests from the checkout.
+
+```sh
+python3 plans/content-evaluation/test_fresh_scores.py
+python3 plans/content-evaluation/fresh_scores.py path/to/votes.csv
+```
+
+The columns are case, method, overall, parts, valid, missing and over. The two letters in each vote pair are the independent judgments in reviewer order. P means pass, T means only the requested presentation failed, F means fail and A means the question could not be graded. A space separates successive requirements. The valid field stores two digits, one per reviewer. A zero withholds the comparison even if every reply was missing. The last two fields are zero or one, indicating no answer and an allowance above 1,024 on at least one call, respectively. A split PT earns substance only. A PF earns neither. Any ungradable request withholds both aggregate comparisons. Reviewers must supply a reason even for an answer that has no credited parts.
+
+After the recording and both reviews close, run the following commands on the recording Mac. The server checks the sealed archives and independently computes the public totals from the vote table before serving the page. It listens on the local machine. The browser test uses a disposable feedback directory and a simulated reply to a visitor's question. The reader and writer calls come from the recording.
+
+```sh
+export PYTHONPATH="$PWD"
+study=.benchmarks/content-lab/relationships/fresh
+python3 plans/content-evaluation/report/check_fresh.py "$study"
+python3 plans/content-evaluation/report/fresh.py "$study" --port 47880
+```

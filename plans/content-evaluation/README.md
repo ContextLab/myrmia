@@ -1,5 +1,7 @@
 # Content experiments
 
+[Longer inputs and new questions](fresh.md) compares Myrmia with the same Qwen given everything at once. The plan calls for twenty requests and five attempts at each. It includes complete books, Python modules, evolving conversations and pasted QASPER papers.
+
 [Did searching for repeated phrases help?](recurrence-results.md) Replaying two sets of ordinary readings reduced full passage coverage from 82 to 80 and from 83 to 78 out of 112. Both still missed the second scene in the Oz comparison. We kept ordinary selection.
 
 [Which parts survived?](retention-results.md) The two earlier whole-input answers shared 14 successes across 37 requirements. A third whole attempt kept 12. Ordinary Myrmia kept 12 and 14, but both short attempts missed a connection between two Oz chapters. [Inspect one question](http://127.0.0.1:47878/#parts/b3) or [see all the votes](retention-results.csv).
