@@ -1,5 +1,7 @@
 # Content experiments
 
+[Rereading crowded passages](deeper.md) tests whether a reader can recover missed details by looking at smaller parts of the originals while keeping its earlier observations.
+
 [Following phrases to other entries](connections.md) recovered the filename behind a reader note. Fitting all the extra matches into the same window lost 18 complete reference passages and gained one. [Compare the coverage](connections.csv).
 
 [Keeping all matched phrases](handoff-results.md) restored the missing locations. None of the three alternatives preserved the earlier successes. [Follow the reader notes and 69 new calls](http://127.0.0.1:47877/#summary) or [inspect the votes](handoff-results.csv).

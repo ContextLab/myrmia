@@ -151,7 +151,7 @@ with ContentTree("sources.db") as tree, ContentTree("findings.db") as notebook:
 
 Keep the two addresses `saved` and `request`. After reopening the two databases you can recreate `notes` and call `notes.open(saved, position)` to retrieve one finding and its original words. Positions begin at one. The request address is the history just after adding the prompt. The reading uses the preceding history unless the navigator recovered directions from a large prompt, in which case it includes that prompt. You can use `worker.turn_stream(stream)` for a large UTF-8 request. To keep a separate trace, pass `record=your_callback` to `ContentFindings`.
 
-Only the ordinary navigator's evidence searches produce findings. A direct answer may leave the notebook empty. Findings include duplicate suggestions and the reader's unverified account of what each phrase means. Matching ignores differences in punctuation, case and spacing. Each match is confined to one of the ranges the reader saw. It has a source number, key and half-open byte offsets. Multiple matches are alternatives. Zero matches means no located support here. The notebook retains even the frequent matches the ordinary navigator suppresses. It never adds them to the conversation or changes what the writer sees. Both stores can contain private material.
+The navigator's evidence searches produce findings. A direct answer may leave the notebook empty. Findings include duplicate suggestions and the reader's unverified account of what each phrase means. Matching ignores differences in punctuation, case and spacing. Each match is confined to one of the ranges the reader saw. It has a source number, key and half-open byte offsets. Multiple matches are alternatives. Zero matches means no located support here. The notebook retains even the frequent matches the ordinary navigator suppresses. It never adds them to the conversation or changes what the writer sees. Both stores can contain private material.
 
 To follow other words in a note, use the same open history and a finding returned by the notebook.
 
@@ -164,6 +164,19 @@ for link in connections(tree, finding):
 ```
 
 The lookup searches only what that reader saw. It can find a name or phrase in a different original from the one the reader quoted. Each link includes UTF-8 byte offsets in the note and the original. It ignores ambiguous matches and could still find unrelated words. [See the coverage test](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/connections.md) for the limits of using all the matches at once.
+
+### Reread a crowded passage
+
+The reader can return at most six observations from each group. To try the experimental reader, replace the `worker =` line in the notebook example above with these two lines.
+
+```python
+    from myrmia.content_deeper import ContentDeeper
+    worker = ContentDeeper(reader, ollama_tokenizer(model.model))
+```
+
+When all six slots fill or a reading fails, the navigator keeps what it found and tries smaller pieces of the same originals. Each child sees the same assignment. The notebook keeps both readings. For example, `read 2.1` is the first part of `read 2`. A `reading` record explains why the reader divided the text or stopped. The `lineage` record connects each retained quotation and search hint to its reading and row. Use the trace callback above to see these records.
+
+Short or indivisible passages can still have missing details. Additional readings cost time and can displace useful passages during selection. [See the comparison plan](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/deeper.md).
 
 ### Try revising an answer while reading
 

@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Rereading crowded passages
+
+[ContentDeeper](plans/content-evaluation/deeper.md) is an opt-in experiment. It keeps the original observations, rereads smaller pieces when a reading fills all six slots or fails, then uses the same selection and writing steps. The launch files live in `deeper` under the local study root. The twelve development requests run independently with whole input, ordinary Myrmia and the new reader. Never restart an existing study. Check that the supervisor has ended before accessing any recordings. The group, notebook and original byte checks, blinded assessments and separate inspections must all finish before interpreting the comparison.
+
 ## Keeping observations separate
 
 The [offline replay](plans/content-evaluation/findings.md) reopened every reader finding across 44 ordinary turns from both closed comparisons. Of 960 with a location, 679 had a whole match in the writer excerpts. The reader called 655 located findings direct. Of those, 95 were absent. The opt-in observer records each separately and checks the original bytes without changing the writer.
