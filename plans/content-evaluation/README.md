@@ -1,6 +1,6 @@
 # Content experiments
 
-[Can Qwen tell which answer to keep?](choose-answer.md) A planned comparison on the same ordinary answers. No grades enter a decision.
+[Could Qwen tell which answer to keep?](choice-results.md) It earned 62.5% on required parts against 63.75% keeping the first reply. [Inspect all 82 votes](http://127.0.0.1:47883/#summary).
 
 [Was a better answer available?](complement-results.md) A perfect choice among four ordinary answers would reach 84.58% on required parts. Eight requirements failed in all four attempts. The model has no access to those grades.
 

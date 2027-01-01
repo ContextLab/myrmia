@@ -12,7 +12,7 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Comparing finished answers
 
-[Plan](plans/content-evaluation/choose-answer.md) in `answerchoice`. Use only B O A C ordinary replies and the recovered requests. Every position is balanced across 82 separate Qwen calls. Never restart a launcher if standby exists. Wait only for the supervisor exit before inspection. After verified closure run `grade.py` once for the public ballots and matched reviews. Two fresh reviewers per changed request must independently trace any credited improvements to the same specific winning ballots. No change to the ordinary navigator. A selection test on saved answers cannot prove whole-input quality.
+**Closed and replayed. Never restart answerchoice.** [Results](plans/content-evaluation/choice-results.md) · [All 82 votes](http://127.0.0.1:47883/#summary) · [Plan](plans/content-evaluation/choose-answer.md). The chooser earned 62.5% on required parts against 63.75% keeping the first answer. Of 15 opportunities it chose a top reply seven times against 7.33 expected by chance. Two fresh independent reviewers for each of nine changed cases traced two supported improvements. The method still fails. Use `Open Answer Decisions.command` on the recording Mac. All 322 candidates, votes, links, original requests, mobile layout and feedback passed a browser check. A simulated model answered the test question. Preserve local feedback separately.
 
 ## Writing with the restored excerpts
 

@@ -266,11 +266,127 @@ async function writingShow(n, ticket) {
   controls(c, ticket, 'Only the message below was sent to this writer.');
 }
 
+function choiceHome() {
+  current = null;
+  $('#main').innerHTML = `
+    <div class="label">Recorded experiment · Qwen · 82 calls</div>
+    <h1>Could Qwen pick a better answer?</h1>
+    <aside><b>It got 62.5% of the required points.</b><p>The first answer got 63.75%. Both approaches got 6 of 20 requests completely right. We kept the ordinary reader.</p></aside>
+    <p>Qwen saw the recovered request and numbered replies. We changed their order and asked again, without giving it any previous votes, grades or extra sources. The most votes won. A tie kept the first ordinary answer.</p>
+    <section class="grid">${[
+      [
+        4,
+        'The lone correct sound',
+        'Qwen disagreed with three answers and caught a contradiction.',
+      ],
+      [
+        13,
+        'The missing paragraphs',
+        'It rejected correct numbers because it could not see the source.',
+      ],
+      [30, 'The wrong explanation', 'It favored a story about ownership over a test of strength.'],
+    ]
+      .map(
+        ([i, title, item]) =>
+          `<a href="#call/${i}"><small>Call ${i} →</small><strong>${title}</strong><span>${item}</span></a>`,
+      )
+      .join('')}</section>
+    <div class="bar"><h2>Explore all 20 decisions</h2>${link(1, 'Start at call 1 →')}</div>
+    <p>Gains and losses compare the final choice with the first ordinary answer. All grades were hidden from Qwen.</p>
+    <div id="items">${Object.entries(data.runs)
+      .map(
+        ([t, r]) =>
+          `<a href="#call/${r.first}"><b>${t.toUpperCase()}</b><span>${labels[t[0]]}<small>${r.calls.length} votes requested · ${voteLabels[r.rule]}</small></span><small>${r.changes ? change(r.changes) : 'Same scores'}</small></a>`,
+      )
+      .join('')}</div>`;
+}
+const voteLabels = {
+  tie: 'Tie · kept B',
+  plurality: 'Most votes',
+  unanimous: 'Unanimous',
+  'no votes': 'No votes · kept B',
+};
+const choiceNotes = {
+  4: 'Qwen chose the one answer that kept Kit’s story on air and played the right close-up. It still restarted at the second sentence of K4. The first words should have been “I use the side with the nick in it.”',
+  13: 'The original E231 gives 180,221 matches out of 231,162. Those numbers were in two of the answers, but the recovered request ended with two captions. Qwen preferred the answer that called the excerpts insufficient.',
+  30: 'The chosen explanation assumes the boat is responding to its owner. The original story attributes Inga’s strength to the Blue Pearl. None of the four ordinary replies earned this point.',
+};
+async function choiceShow(n, ticket) {
+  const c = await fetchOne('call-' + n);
+  const info = await fetchOne('options-' + c.tag);
+  if (ticket !== version) return;
+  current = n;
+  const r = data.runs[c.tag],
+    turn = r.calls.indexOf(n) + 1;
+  const mapped = (m) => 'Answer ' + (c.order.indexOf(m) + 1) + ' (' + m + ')';
+  const decision = (v) =>
+    v.decision
+      ? 'Picked ' + (v.order.indexOf(v.decision) + 1) + ' (' + v.decision + ')'
+      : 'Abstained';
+  const opt = r.calls
+    .map(
+      (i) =>
+        `<option value="${i}" ${i === n ? 'selected' : ''}>Call ${i} · ${decision(data.calls[i - 1])}</option>`,
+    )
+    .join('');
+  const links = [...c.order]
+    .map((m, i) => {
+      const a = info.candidates[m];
+      return `<details class="option"><summary>Answer ${i + 1} · ${m}${m === c.decision ? ' · chosen here' : ''}</summary><div class="metrics"><pre>${esc(a.text)}</pre><p><a class="writer" href="http://127.0.0.1:${a.port}/#call/${a.writer}">Open the original writing call · ${a.writer} ↗</a></p><details><summary>Earlier blind reviews · hidden from Qwen</summary><div class="metrics">${outcome(a)}</div></details></div></details>`;
+    })
+    .join('');
+  const votes = r.calls
+    .map((i) => `<a href="#call/${i}">Call ${i} · ${decision(data.calls[i - 1])}</a>`)
+    .join(' · ');
+  const support = (v) =>
+    Object.entries(v.support)
+      .map(
+        ([k, ids]) =>
+          `<p class="support">${esc(k.replace('part', 'Part '))} · Supporting votes · ${ids.length ? ids.map((i) => 'Call ' + Number(i)).join(', ') : 'none'}</p>`,
+      )
+      .join('');
+  const views = info.reviews
+    .map(
+      (v, i) =>
+        `<h3>Reviewer ${i + 1}</h3><p>${esc(v.summary)}</p>${support(v)}${Object.entries(v.ballots)
+          .map(([k, b]) => `<p><a href="#call/${Number(k)}">Call ${Number(k)}</a> · ${esc(b)}</p>`)
+          .join('')}`,
+    )
+    .join('');
+  $('#main').innerHTML = `
+  <section id="recording" data-run="call-${n}">
+  <div class="bar"><div class="label">${labels[c.tag[0]]} · ${c.tag.toUpperCase()} · Vote ${turn} of ${r.calls.length}</div><select aria-label="Choose a vote on this request" id="jump">${opt}</select></div>
+  <h1>Call ${n} of ${data.calls.length}</h1>
+  <div class="bar"><div><b>${esc(c.model)}</b><small>${c.inputs.toLocaleString('en-US')} input · ${c.outputs} output · 4,096 tokens available</small></div>${steps(n)}</div>
+  <div class="links"><button id="start">User request &amp; sources</button><button class="primary" id="here">Note or question</button></div><div id="original"></div>
+  <h2>What Qwen received</h2><p>${esc(c.instructions)}</p>
+  <pre id="goal"><span>${esc(c.goal)}</span></pre>
+  <p>The numbers were visible. We added the letters here to follow answers across votes. B and O came from two earlier readings. A and C were fresh replies to the same writer messages. No other files or tools were available.</p>
+  ${links}
+  <details><summary>Exact prompt</summary><pre id="prompt">${esc(c.prompt)}</pre></details>
+  ${panel('Full request and response format', c.sent.body)}
+  <h2>What Qwen returned</h2>
+  <pre id="response"><span>${esc(c.text)}</span></pre>
+  ${panel('Full response from Qwen', c.received.body)}
+  <h2>What changed</h2>
+  <aside><b id="vote">${decision(c)}</b><p>Myrmia recorded this vote. Each comparison started fresh. No other call saw this choice. Nothing was added to the user’s conversation or shared files.</p></aside>
+  <h2>After all the votes</h2>
+  <p id="votes">${votes}</p>
+  <p><b id="winner">${voteLabels[r.rule]} · ${mapped(r.kept)}</b> in this order. Compared with B · ${r.changes ? change(r.changes) : 'same scores'}.</p>
+  <details><summary>Answer kept without changes</summary><pre id="selected">${esc(info.candidates[r.kept].text)}</pre></details>
+  ${choiceNotes[n] ? '<aside class="review"><b>After the run · Commentary</b><p>' + esc(choiceNotes[n]) + '</p></aside>' : ''}
+  ${views ? '<details id="trace"><summary>Two independent reviews of the decision</summary><div class="metrics">' + views + '</div></details>' : ''}
+  <div class="bar">${steps(n)}<a href="#summary">All decisions</a></div></section>`;
+  controls(c, ticket, 'Qwen saw only the recovered goal and numbered answers shown below.');
+}
+
 async function render() {
   const ticket = ++version;
   const [, where, num] = location.hash.match(/^#(call)\/(\d+)$/) || [];
   try {
-    if (where) await (data.writing ? writingShow : show)(Number(num), ticket);
+    if (where)
+      await (data.choosing ? choiceShow : data.writing ? writingShow : show)(Number(num), ticket);
+    else if (data.choosing) choiceHome();
     else if (data.writing) {
       current = null;
       writingHome();
@@ -338,6 +454,10 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((d) => {
     data = d;
+    if (data.choosing) {
+      document.title = 'Myrmia · Choosing an answer';
+      $('nav span').textContent = '/ Choosing an answer';
+    }
     if (data.writing) {
       document.title = 'Myrmia · The writing comparison';
       $('nav span').textContent = '/ The writing comparison';
