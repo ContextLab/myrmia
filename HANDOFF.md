@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Keep the writer's evidence
+
+[Offline checks](plans/content-evaluation/keep-clues-results.md). Both replays in `keepclues` were identical. The normal 2,816-token message permitted restoring 15 of 31 missing selected clues. A 3,008-token ceiling on just the writer's message allowed all 31 while leaving 1,024 output and 64 framing tokens. Every old byte survived. This improved intact coverage by nine marks and the Blue Pearl reached both alternative messages. It met the criterion to test fresh replies. The offline replays created no new answers.
+
 ## Draft checking
 
 **Closed, independently checked and replayed.** Do not restart `recheck`, `nomination` or `draftcheck`. The latter two were rehearsals only. [Results and reproduction](plans/content-evaluation/draft-check-results.md) · [499 calls](http://127.0.0.1:47881/#summary) · [Plan](plans/content-evaluation/draft-check.md). The recording Mac also has `Open Draft Checks.command`. Notes and later questions stay separate. All 499 calls, 685 displayed ranges and originals in the selected conversation were browser checked. The test used a throwaway feedback store and a simulated reply for visitor questions.

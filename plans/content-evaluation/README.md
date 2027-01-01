@@ -1,5 +1,7 @@
 # Content experiments
 
+[Keeping the comparison’s choices](keep-clues-results.md) recovered all 31 missing selected quotations on two offline replays without losing earlier writer evidence. Nine more marks fit in full. This measures delivery.
+
 [Did a second reader spot what the draft missed?](draft-check-results.md) Only three of 58 missing or partial marks received a quotation reaching unseen text. [Step through the 499 calls](http://127.0.0.1:47881/#summary). No draft changed.
 
 [Which originals should a second reader reopen?](second-reading-results.md) Preparing a second reading of all the text restored 58 missing or partial passages. Even then, 22 of 98 requirements had supporting material split across messages. This checks delivery only.
