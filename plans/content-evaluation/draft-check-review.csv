@@ -1,0 +1,39 @@
+draft,call,proposal,location,review,link
+p2-B,60,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/60
+p2-B,60,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/60
+p2-B,61,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/61
+p2-B,61,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/61
+p2-B,62,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/62
+p2-B,62,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/62
+h2-B,127,1,matched,false alarm,http://127.0.0.1:47881/#call/127
+h2-B,127,2,matched,false alarm,http://127.0.0.1:47881/#call/127
+h2-B,128,1,matched,false alarm,http://127.0.0.1:47881/#call/128
+h2-B,128,2,matched,false alarm,http://127.0.0.1:47881/#call/128
+h2-B,129,1,matched,false alarm,http://127.0.0.1:47881/#call/129
+h2-B,129,2,matched,false alarm,http://127.0.0.1:47881/#call/129
+p3-O,137,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/137
+p3-O,137,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/137
+p3-O,139,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/139
+p3-O,139,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/139
+p3-O,140,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/140
+p3-O,140,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/140
+p3-O,141,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/141
+p3-O,141,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/141
+h3-O,226,1,matched,false alarm,http://127.0.0.1:47881/#call/226
+h3-O,226,2,matched,false alarm,http://127.0.0.1:47881/#call/226
+h3-O,227,1,matched,uncertain,http://127.0.0.1:47881/#call/227
+h3-O,227,2,matched,false alarm,http://127.0.0.1:47881/#call/227
+h3-B,231,1,matched,false alarm,http://127.0.0.1:47881/#call/231
+h3-B,231,2,matched,uncertain,http://127.0.0.1:47881/#call/231
+h3-B,232,1,matched,false alarm,http://127.0.0.1:47881/#call/232
+p4-B,244,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/244
+p4-B,244,2,unknown entry,uncertain,http://127.0.0.1:47881/#call/244
+c4-O,320,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/320
+h4-O,329,1,not found,false alarm,http://127.0.0.1:47881/#call/329
+h4-O,329,2,matched,useful detail,http://127.0.0.1:47881/#call/329
+h4-O,330,1,matched,false alarm,http://127.0.0.1:47881/#call/330
+h4-O,330,2,matched,false alarm,http://127.0.0.1:47881/#call/330
+h4-B,336,1,matched,false alarm,http://127.0.0.1:47881/#call/336
+h4-B,336,2,not found,false alarm,http://127.0.0.1:47881/#call/336
+p5-O,354,1,unknown entry,false alarm,http://127.0.0.1:47881/#call/354
+p5-O,354,2,unknown entry,false alarm,http://127.0.0.1:47881/#call/354

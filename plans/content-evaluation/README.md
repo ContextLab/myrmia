@@ -1,5 +1,7 @@
 # Content experiments
 
+[Did a second reader spot what the draft missed?](draft-check-results.md) Only three of 58 missing or partial marks received a quotation reaching unseen text. [Step through the 499 calls](http://127.0.0.1:47881/#summary). No draft changed.
+
 [Which originals should a second reader reopen?](second-reading-results.md) Preparing a second reading of all the text restored 58 missing or partial passages. Even then, 22 of 98 requirements had supporting material split across messages. This checks delivery only.
 
 [Longer inputs and new questions](fresh-results.md) compared the same Qwen on twenty requests, five attempts each. Myrmia answered 12/40 completely and whole input 14/60. Myrmia met 66.25% of requirements on average against 69.44% with whole input. Neither solved a book request completely. [Follow the recorded steps](http://127.0.0.1:47880/#summary) or [read the plan](fresh.md).

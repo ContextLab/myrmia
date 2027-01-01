@@ -6,6 +6,8 @@
 
 **Still open.** [Step through 20 new requests on this Mac](http://127.0.0.1:47880/#summary). Qwen answered 12 of 40 completely with Myrmia and 14 of 60 with the whole input. On average it met 66.25% of requirements with Myrmia and 69.44% with the whole input. The uncertainty allows both gains and losses. Neither method answered any of the five Oz questions completely. [See how a clue disappeared](http://127.0.0.1:47880/#call/540) between ranking and writing, or [check the scores and evidence](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/fresh-results.md).
 
+[What happened when a second reader checked the answers?](http://127.0.0.1:47881/#summary) Qwen caught a contradiction in [the sound example](http://127.0.0.1:47881/#call/55), but it missed the [Blue Pearl](http://127.0.0.1:47881/#call/161) even with the relevant passage in front of it. [The results](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/draft-check-results.md) cover all 499 calls. We kept the original drafts.
+
 ### Earlier comparison
 
 [Explore the 32 paired runs on this Mac](http://127.0.0.1:47871/#relate-b6/1/oz). Each row includes the actual starting question, both answers, the reference and two independent readings. Choose a step to see the model call, exact input, reply and effect. Questions and notes are saved separately from the recordings.

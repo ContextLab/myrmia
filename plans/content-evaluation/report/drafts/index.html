@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Myrmia · Checking the drafts</title>
+    <link rel="stylesheet" href="/walk.css" />
+    <script src="/walk.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="#summary">Myrmia <span>/ Checking the drafts</span></a
+        ><button id="notes">Notes &amp; questions</button>
+      </nav>
+    </header>
+    <main id="main">Opening the recording…</main>
+    <dialog id="feedback">
+      <div class="bar">
+        <h2 id="where">Notes</h2>
+        <button id="close">Close</button>
+      </div>
+      <form id="entry">
+        <textarea
+          aria-label="Note or question"
+          required
+          maxlength="4000"
+          placeholder="What did you notice?"
+        ></textarea>
+        <p>
+          Notes stay on this Mac. Ask sends this step and related code to local Qwen in a separate
+          call. Its explanation can omit details or make mistakes.
+        </p>
+        <div class="bar">
+          <button name="note">Save note</button
+          ><button name="question" class="primary">Ask locally</button>
+        </div>
+        <p id="saved" role="status"></p>
+      </form>
+      <div id="threads"></div>
+    </dialog>
+  </body>
+</html>
