@@ -380,11 +380,315 @@ async function choiceShow(n, ticket) {
   controls(c, ticket, 'Qwen saw only the recovered goal and numbered answers shown below.');
 }
 
+const modes = {
+  G: 'Myrmia · reopen sources',
+  R: 'Check existing excerpts only',
+  U: 'Whole input · attempt U',
+  V: 'Whole input · attempt V',
+  B: 'First draft',
+  A: 'Second draft',
+};
+const activities = {
+  extract: 'Find the user’s directions',
+  author: 'Check who gave the instruction',
+  gather: 'Read original text',
+  connect: 'Compare leads',
+  prioritize: 'Rank leads',
+  checklist: 'Prepare a checklist',
+  work: 'Write an answer',
+  alternate: 'Draft again from the same prompt',
+  questions: 'Decide what to check',
+  investigate: 'Check one point',
+  compose: 'Write with checked quotations',
+};
+function titleFor(c) {
+  if (c.action === 'work' && c.method === 'G') return modes.B;
+  return activities[c.action];
+}
+const caseName = (id) => id.toUpperCase() + ' · ' + labels[id[0]];
+const percent = (v) => (100 * v).toFixed(1) + '%';
+const objPanel = (label, value) => panel(label, JSON.stringify(value, null, 2));
+function claimsHome() {
+  current = null;
+  const rates = data.score.primary?.rates;
+  const table = rates
+    ? ['G', 'whole', 'B', 'A', 'longer', 'R']
+        .map((id) => {
+          const row = rates[id];
+          const title =
+            { whole: 'Whole input · mean of U and V', longer: 'Longer draft' }[id] || modes[id];
+          return `<tr><th scope="row">${title}</th><td>${percent(row.parts)}</td><td>${percent(row.complete)}</td><td>${percent(row.substance)}</td><td>${percent(row.extra)}</td></tr>`;
+        })
+        .join('')
+    : '';
+  $('#main').innerHTML =
+    `<div class="label">Recorded experiment · ${data.calls.length} calls · Qwen</div>
+    <h1>Did checking the source change the answer?</h1>
+    <p>Select a request to begin with the exact user message. Follow Myrmia through its drafts, the questions it chose to check and its final answer. Each step shows the actual exchange.</p>
+    <div class="grid">${data.cases
+      .filter((c) => c.id[1] === '1' && c.id[0] !== 'p')
+      .map(
+        (c) =>
+          `<a href="#case/${c.id}"><small>${caseName(c.id)}</small><strong>${{ b: 'Read across two stories', h: 'Follow a correction', c: 'Trace a code path' }[c.id[0]]}</strong><span>Open request →</span></a>`,
+      )
+      .join('')}</div>
+    ${
+      table
+        ? `<h2>How often was Qwen right?</h2><div class="scroll"><table><thead><tr><th>Approach</th><th>Required parts</th><th>Complete</th><th>Substance</th><th>Extra errors</th></tr></thead><tbody>${table}</tbody></table></div>
+    <small>Average by request. Complete includes format. Substance allows format mistakes. Either reviewer can flag an unsupported addition. The two whole-input attempts use the same model and settings. Twelve requests cannot establish a general match.</small>`
+        : `<aside>Comparison withheld. Graders could not assess ${esc(data.score.invalid.join(', '))}.</aside>`
+    }
+    <h2>All twelve requests</h2>
+    <div id="items">${data.cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${labels[c.id[0]]}${c.stream ? ' · pasted into the prompt' : ''}</span><small>${c.tokens.toLocaleString('en-US')} whole-input tokens →</small></a>`).join('')}</div>
+    ${link(1, 'Start in recorded order →')}
+    ${objPanel('Physical calls, retries and checks', { activity: data.activity, checks: data.checks })}
+    ${objPanel('Paired scores and evidence review', { scores: data.score, decision: data.decision, paperMetrics: data.native })}`;
+}
+function lastAttempt(ids, action) {
+  const tries = ids.filter((n) => data.calls[n - 1].action === action);
+  if (!tries.length) return;
+  const first = data.calls[tries[0] - 1].path;
+  return tries.filter((n) => data.calls[n - 1].path === first).at(-1);
+}
+function grades(c, m) {
+  const reply = c.answers[m];
+  const marks = c.grades[m];
+  const verdict = { P: 'Complete', T: 'Format error', F: 'Failed', A: 'Ungradable' };
+  const decision = c.delivery[m];
+  const physical =
+    m === 'A'
+      ? lastAttempt(c.shared, 'alternate')
+      : m === 'B' || (['G', 'R'].includes(m) && (!decision || decision.fallback))
+        ? lastAttempt(c.shared, 'work') || c.shared.at(-1)
+        : lastAttempt(c.calls[m], m === 'G' || m === 'R' ? 'compose' : 'work');
+  const terminal = c.calls[m]?.at(-1);
+  const source = physical
+    ? link(physical, (reply ? 'Source call ' : 'Last attempt ') + physical)
+    : 'No writing call.';
+  const outcome = decision?.fallback
+    ? terminal
+      ? link(terminal, 'Decision after call ' + terminal)
+      : '<button id="see-replay">Replay decision</button>'
+    : '';
+  return `<details data-answer="${m}" ${m === 'G' ? 'open' : ''}><summary>${modes[m]} · ${marks.map((r) => verdict[r.mark]).join(' / ')}</summary>
+    <div class="metrics">${decision?.fallback ? '<b>Returned the first draft</b>' : ''}<pre><span>${esc(reply ?? 'No finished reply.')}</span></pre>
+    <div class="links">${source}${outcome}</div>
+    ${marks.map((r, i) => `<h3>Blind review ${i + 1} · ${r.parts}${r.extra ? ' · unsupported addition' : ''}</h3><p>${esc(r.reason)}</p>`).join('')}</div></details>`;
+}
+async function claimCase(id, ticket, compare) {
+  const [orig, c] = await Promise.all([fetchOne('start-' + id), fetchOne('case-' + id)]);
+  if (ticket !== version) return;
+  current = null;
+  const calls = c.calls.G;
+  const index = data.cases.find((x) => x.id === id);
+  const jump = (action) => lastAttempt(calls, action);
+  const shortcuts = [
+    ['work', 'First draft'],
+    ['alternate', 'Second draft'],
+    ['questions', 'What to check'],
+    ['investigate', 'First check'],
+    ['compose', 'Rewrite'],
+  ].filter(([a]) => jump(a));
+  $('#main').innerHTML =
+    `<section data-case="${id}"><div class="label">${caseName(id)} · ${index.tokens.toLocaleString('en-US')} tokens with all inputs</div>
+    <h1>${compare ? 'What did each attempt deliver?' : 'What did the user send?'}</h1>
+    <div class="links">${link(calls[0], 'Start Myrmia →')} <a class="button" href="#${compare ? 'case' : 'compare'}/${id}">${compare ? 'User prompt & sources' : 'Compare answers'}</a></div>
+    ${
+      compare
+        ? `<p>Two independent readers graded each distinct reply anonymously. The letters show which parts passed (P), failed (F) or could not be judged (A).</p>
+      <div id="answers">${[...'GBARUV'].map((m) => grades(c, m)).join('')}</div>
+      ${objPanel('Answer key and comments after closure', { reference: c.reference, comments: c.comments })}
+      <h2>What the reviewers traced afterward</h2>
+      ${c.reviews
+        .map(
+          (
+            r,
+            i,
+          ) => `<details><summary>Independent review ${i + 1}</summary><div class="metrics"><p>${esc(r.summary)}</p>
+      ${r.parts.map((p, j) => `<h3>Part ${j + 1}</h3><p><b>Reopened sources</b> · ${esc(p.G)}</p><p><b>Existing excerpts</b> · ${esc(p.R)}</p>`).join('')}</div></details>`,
+        )
+        .join('')}
+      ${objPanel('Packed quotes, new byte ranges and votes', { audit: c.audit, grades: c.marks, inspections: c.reviews })}`
+        : `<div id="original"><h2>Original user prompt</h2><pre><span>${esc(orig.prompt)}</span></pre><h2>Earlier inputs · ${orig.sources.length}</h2>
+      ${orig.sources.map(([k, name, text], i) => panel(i + 1 + ' · ' + k + ' · ' + name, text)).join('') || (index.stream ? '<p>All the material was in the current message.</p>' : '')}</div>
+      ${c.goal ? panel('Directions Myrmia recovered after reading', c.goal) : ''}`
+    }
+      <h2>Follow the recorded calls</h2><div class="links">${shortcuts.map(([a, l]) => link(jump(a), l)).join('')}</div>
+      <p>The restricted run replayed ${c.shared.length} calls from Myrmia in a separate conversation. ${c.calls.R.length ? 'Its own calls start after that replay.' : 'There were no further calls in that run.'}</p>
+      ${Object.entries(c.calls)
+        .map(
+          ([m, ns]) =>
+            `<details><summary>${modes[m]} · ${ns.length} model calls</summary><div class="metrics"><div class="links">${ns.map((n) => link(n, n + ' · ' + titleFor(data.calls[n - 1]))).join('') || 'No additional call.'}</div>${objPanel('Initial records and stored inputs', c.initial[m])}</div></details>`,
+        )
+        .join('')}
+      <div id="replay">${objPanel('Calls replayed and transition to restricted checking', { calls: c.shared, after: c.split })}</div>
+      </section>`;
+  if ($('#see-replay'))
+    $('#see-replay').onclick = () => {
+      $('#replay details').open = true;
+      $('#replay').scrollIntoView();
+    };
+}
+function consequences(c, after) {
+  const event = (key) => after.find((e) => e.action === key);
+  const result = event('result'),
+    decision = event('delivery');
+  const stored = after.some((e) => e.action === 'append' && e.kind === 'response');
+  const words = [];
+  if (c.error)
+    words.push(
+      (c.status === 'length' ? 'The reply was cut off. ' : 'The reply was discarded. ') +
+        (c.retry ? 'Myrmia retried with a larger allowance.' : c.error),
+    );
+  if (event('failure'))
+    words.push('The attempt ended without an answer. ' + event('failure').reason);
+  if (event('task'))
+    words.push('Myrmia assembled the user directions from exact slices of the message.');
+  if (event('plan'))
+    words.push(
+      'Drafts in the planning prompt · ' +
+        event('plan').drafts +
+        '. Myrmia accepted ' +
+        event('plan').points.length +
+        ' questions to check.',
+    );
+  for (const finding of after.filter((e) => e.action === 'finding')) {
+    const packed = after.find((e) => e.action === 'pack' && e.path === finding.path);
+    const history = finding.result?.evidence.every((q) => q.ref.kind === 'response');
+    words.push(
+      finding.path +
+        ' · ' +
+        finding.status +
+        '. ' +
+        (packed?.included
+          ? history
+            ? 'The writer received the earlier replies without the checker’s interpretation.'
+            : 'Myrmia included the quotes and interpretation in the rewrite prompt.'
+          : packed
+            ? 'The finding did not fit.'
+            : 'No finding was packed.'),
+    );
+  }
+  if (decision)
+    words.push(
+      decision.fallback ? 'Myrmia kept the first draft.' : 'Myrmia chose the completed rewrite.',
+    );
+  if (!c.error) {
+    if (c.action === 'gather') {
+      const notes = after.filter((e) => e.action === 'anchor');
+      const matched = notes.filter((e) => e.matches.length > 0).length;
+      words.push(
+        'Separate reading notebook · ' +
+          notes.length +
+          ' observations. ' +
+          matched +
+          ' with locations available for selection.',
+      );
+    }
+    if (c.action === 'work' && c.method === 'G' && !result)
+      words.push(
+        'This is the first draft. It stayed outside the conversation while Myrmia tried a second draft.',
+      );
+    if (c.action === 'alternate')
+      words.push('Myrmia considered this draft for the planning prompt.');
+    if (c.action === 'checklist')
+      words.push(
+        event('skip_notes')
+          ? 'This checklist did not reach the writer.'
+          : 'This checklist went into the writer’s prompt.',
+      );
+  }
+  if (!words.length)
+    words.push(
+      {
+        extract: 'Myrmia checked the suggested directions against the original message.',
+        author: 'Myrmia used this classification to decide which instructions to retain.',
+        connect: 'Myrmia checked the reply for links to the numbered leads in this group.',
+        prioritize: 'Myrmia checked the reply for rankings of the numbered leads.',
+      }[c.action] || 'The harness recorded the reply.',
+    );
+  words.push(
+    stored
+      ? 'Myrmia appended one answer to this attempt’s private history.'
+      : 'No answer was added to conversation history here.',
+  );
+  return words.join(' ');
+}
+async function claimShow(n, ticket) {
+  const [c, after, segments] = await Promise.all(
+    ['call-', 'after-', 'ranges-'].map((p) => fetchOne(p + n)),
+  );
+  if (ticket !== version) return;
+  current = n;
+  const jump = data.calls
+    .filter((v) => v.case === c.tag)
+    .map(
+      (v) =>
+        `<option ${v.number === n ? 'selected' : ''} value="${v.number}">${v.number} · ${v.method} · ${titleFor(v)}</option>`,
+    )
+    .join('');
+  const later = data.calls[n];
+  const prev = data.calls[n - 2];
+  const path = (next) => next && next.case === c.tag && next.method === c.method;
+  const advance = `<div class="links">${path(prev) ? link(n - 1, '← Previous') : `<a href="#case/${c.tag}">Original request</a>`}${path(later) ? link(n + 1, 'Next step →') : `<a class="button" href="#compare/${c.tag}">Compare answers →</a>`}</div>`;
+  const findings = after.filter((e) => e.action === 'finding' && e.result);
+  const selected = after.find((e) => e.action === 'result');
+  $('#main').innerHTML = `<section data-run="call-${n}">
+      <div class="bar"><div class="label">${caseName(c.tag)} · ${modes[c.method]}</div><select aria-label="Choose a call" id="jump">${jump}</select></div>
+      <h1>${titleFor(c)}</h1>
+      <div class="bar"><div><b>${esc(c.model)}</b><small>Call ${n} · ${esc(c.path)} · ${c.tokens[0].toLocaleString('en-US')} in · ${c.tokens[1]} out · ${c.window.toLocaleString('en-US')} window</small></div>${advance}</div>
+      <div class="links"><button id="start">User request &amp; sources</button><a href="#compare/${c.tag}" class="button">All six replies</a><button class="primary" id="here">Note or question</button></div>
+      <div id="original"></div>
+      <h2>What Qwen received</h2>
+      <p>One message. No tools or access to files beyond this input.${c.method === 'R' ? ' This comparison can search only the writer’s excerpts.' : ''}</p>
+      ${panel('Exact prompt', c.prompt)}
+      ${
+        segments.length
+          ? `<details id="excerpts"><summary>${segments.length} original range${segments.length === 1 ? '' : 's'} in this prompt</summary><div class="metrics">${segments
+              .map((s, i) => {
+                const r = c.ranges[i];
+                return panel(
+                  'Entry ' +
+                    r.ordinal +
+                    ' · ' +
+                    r.kind +
+                    ' · ' +
+                    r.name +
+                    ' · bytes ' +
+                    r.start +
+                    '–' +
+                    (r.end - 1),
+                  s,
+                );
+              })
+              .join('')}</div></details>`
+          : ''
+      }
+      ${panel('Complete request and settings', c.sent.body)}
+      <h2>How Qwen replied</h2>
+      <pre id="response"><span>${esc(c.text)}</span></pre>
+      ${panel('Complete provider response', c.received.body)}
+      <h2>What changed</h2>
+      <aside>${esc(consequences(c, after))}</aside>
+      ${findings.map((e) => `<b>Checker’s interpretation</b><p>${esc(e.result.finding)}</p>` + e.result.evidence.map((x) => `<small>Entry ${x.ref.ordinal} · ${esc(x.ref.name)} · bytes ${x.ref.start}–${x.ref.end - 1}</small><pre class="quote"><span>${esc(x.before)}<mark>${esc(x.quote)}</mark>${esc(x.after)}</span></pre>`).join('')).join('')}
+      ${selected ? panel('Answer actually stored', selected.text) : ''}
+      ${objPanel('All records between this call and the next', after)}
+      ${advance}
+      <small>All attempts in physical order</small>${steps(n)}
+    </section>`;
+  controls(c, ticket, 'The exact message for this step is shown separately below.');
+}
+
 async function render() {
   const ticket = ++version;
   const [, where, num] = location.hash.match(/^#(call)\/(\d+)$/) || [];
   try {
-    if (where)
+    if (data.claims) {
+      const m = location.hash.match(/^#(case|compare)\/([pbch][1-3])$/);
+      if (m) await claimCase(m[2], ticket, m[1] === 'compare');
+      else if (where) await claimShow(Number(num), ticket);
+      else claimsHome();
+    } else if (where)
       await (data.choosing ? choiceShow : data.writing ? writingShow : show)(Number(num), ticket);
     else if (data.choosing) choiceHome();
     else if (data.writing) {
@@ -454,6 +758,10 @@ $('#entry').onsubmit = async (e) => {
 get('challenge')
   .then((d) => {
     data = d;
+    if (data.claims) {
+      document.title = 'Myrmia · Checking sources';
+      $('nav span').textContent = '/ Checking sources';
+    }
     if (data.choosing) {
       document.title = 'Myrmia · Choosing an answer';
       $('nav span').textContent = '/ Choosing an answer';

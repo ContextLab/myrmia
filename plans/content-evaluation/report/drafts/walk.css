@@ -293,3 +293,32 @@ textarea {
 select {
   max-width: 100%;
 }
+.scroll {
+  overflow-x: auto;
+  margin-bottom: 0.6rem;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.scroll th,
+.scroll td {
+  padding: 0.6rem 0.55rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.scroll th:first-child {
+  text-align: left;
+}
+.scroll tbody tr:first-child {
+  background: #dfefe6;
+  color: #134c44;
+}
+.scroll thead {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.quote mark {
+  background: #ffefad;
+}

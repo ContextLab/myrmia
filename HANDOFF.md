@@ -10,6 +10,16 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Checking the sources
+
+The new [opt-in reader](docs/content-claims.md) and [comparison plan](plans/content-evaluation/checking-claims.md) are on the development branch. The default stays unchanged. Two drafts and up to six questions come from the model. Reopen original text for each point, require exact byte matches for quotes, then compose or keep the first draft. A successful lookup can still lead to a mistaken inference.
+
+The local directory `claims` under the study root contains twelve new cases. Nine independent authors supplied the non-paper requests. The other three are from QASPER training. All twelve passed the length and original location checks. The **simulation** replayed 740 calls, 119 intentional cutoffs and 48 conversations. The sealed rehearsal passed 110 tests and 250 hash checks. A separate browser rehearsal used earlier requests and simulated replies. Neither rehearsal measures answer quality.
+
+Treat `claims/watch.zsh` as single use. Once launched wait only for the supervisor to exit. Do not read logs, partial replies, traces, pressure, load or any other study state in the meantime. After a successful exit require the closure receipt and offline replay checks. For any failed dispatch preserve and exclude the whole study. No individual retries.
+
+After verified closure run `assess.py packets`, two independent anonymous reviews per request, `assess.py lock`, then `assess.py decode`. Use `inspect_calls.py prepare`, two new independent process reviews per case without grades, and `inspect_calls.py capture`. Run these from the repository root with the private scripts under `claims`, the pinned interpreter in `.benchmarks/content-lab/delegation/window/env/bin/python`, `-B` and the repository root on PYTHONPATH. Never show a review to another reviewer. Keep the assignment list, failed responses and all sealed originals. Once graded, verify the browser against every physical exchange. Results belong in a separate report.
+
 ## Comparing finished answers
 
 **Closed and replayed. Never restart answerchoice.** [Results](plans/content-evaluation/choice-results.md) · [All 82 votes](http://127.0.0.1:47883/#summary) · [Plan](plans/content-evaluation/choose-answer.md). The chooser earned 62.5% on required parts against 63.75% keeping the first answer. Of 15 opportunities it chose a top reply seven times against 7.33 expected by chance. Two fresh independent reviewers for each of nine changed cases traced two supported improvements. The method still fails. Use `Open Answer Decisions.command` on the recording Mac. All 322 candidates, votes, links, original requests, mobile layout and feedback passed a browser check. A simulated model answered the test question. Preserve local feedback separately.
