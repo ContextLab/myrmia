@@ -10,6 +10,12 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Second reading
+
+[Delivery check](plans/content-evaluation/second-reading-results.md) on the same 40 closed drafts. Even an ideal choice between the two saved short replies gives only nine complete answers in twenty and none on books. Keep all drafts as they are. Reopen the originals for another reader. Preparing messages for missing direct matches restored 26 of 58 marked passages, including weaker matches restored 39, and all text restored 58. Of 98 requirements, 22 still needed passages in different messages. These are offline measurements. No Qwen calls or answer changes in this step.
+
+The repeated preparations in `reopen` have identical seals. Use `reopen/audited` as the fixed input for the next step. The [reproduction steps](plans/content-evaluation/second-reading-results.md#reproduce) include the recording and tokenizer checks. Future testing must separate whether the second reader identifies something useful, whether the writer receives the connected evidence and whether the answer improves.
+
 ## Longer input comparison
 
 **Closed and graded.** Do not restart `fresh`. [Results and evidence](plans/content-evaluation/fresh-results.md) · [Step through 1,351 calls](http://127.0.0.1:47880/#summary) · [Reopen the viewer](plans/content-evaluation/fresh.md#reproduce-the-checks) or use `Open Longer Requests.command`. The 20 new requests include two complete books, standard library modules, pasted research papers and authored histories. Three whole attempts U V W and two ordinary B O per request. Supervisor closed at 00:10:25 UTC on 1 January. Forty shuffled reviews locked before 20 separate process inspections. Confirmed public scores, replay and browser checks including 5,132 byte ranges. One whole answer hit its final length limit.
@@ -18,7 +24,7 @@ Myrmia passed 12/40 complete and 66.25% of parts averaged by request. Whole inpu
 
 At 10:12 UTC on 31 December, all 254 checks still matched. The frozen rehearsal replayed 100 attempts with 1,935 simulated replies. This verifies record handling only. The fresh viewer passed a separate synthetic browser test with 220 calls, 870 byte ranges, 100 answers and feedback. The full suite in a temporary home ran 3,274 tests with 15 skips and no failures. A first run in the default home hit old mock service occupancy markers. After isolating the suite, three older assertions were stale. The corrected checks cover the reader's actual allowance, the first 3,321 bytes versus the later correction, and the final planning messages. The earlier writing viewer verified all 82 calls and 32 requests using the original archived program. Previous records and the active Myrmia implementation are unchanged.
 
-Next investigate what comparing independent drafts can and cannot recover before adding any call to ordinary use. Preserve the locked replies and judgments. Use new inputs for confirmation, including genuine shareable histories. No study so far establishes matching quality.
+Preserve the locked replies and judgments. Use new inputs for confirmation, including genuine shareable histories. No study so far establishes matching quality.
 
 ## Repeated words
 

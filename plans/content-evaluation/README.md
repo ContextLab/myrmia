@@ -1,5 +1,7 @@
 # Content experiments
 
+[Which originals should a second reader reopen?](second-reading-results.md) Preparing a second reading of all the text restored 58 missing or partial passages. Even then, 22 of 98 requirements had supporting material split across messages. This checks delivery only.
+
 [Longer inputs and new questions](fresh-results.md) compared the same Qwen on twenty requests, five attempts each. Myrmia answered 12/40 completely and whole input 14/60. Myrmia met 66.25% of requirements on average against 69.44% with whole input. Neither solved a book request completely. [Follow the recorded steps](http://127.0.0.1:47880/#summary) or [read the plan](fresh.md).
 
 [Did searching for repeated phrases help?](recurrence-results.md) Replaying two sets of ordinary readings reduced full passage coverage from 82 to 80 and from 83 to 78 out of 112. Both still missed the second scene in the Oz comparison. We kept ordinary selection.
