@@ -1,6 +1,8 @@
 # Content experiments
 
-[Do the extra quotations improve answers?](keep-writing.md) Compare 30 pairs of ordinary and expanded messages alongside 10 identical pairs. Reviewers judge the answers before learning which input produced each one. [Paired scores](keep_scores.py) · [Tests](test_keep_scores.py)
+[Was a better answer available?](complement-results.md) A perfect choice among four ordinary answers would reach 84.58% on required parts. Eight requirements failed in all four attempts. The model has no access to those grades.
+
+[Did the extra quotations improve answers?](keep-writing-results.md) Required parts stayed at 60% in the 30 pairs with added text. All the overall gain came from identical messages. [Step through the calls](http://127.0.0.1:47882/#summary) or [check the plan](keep-writing.md).
 
 [Keeping the comparison’s choices](keep-clues-results.md) recovered all 31 missing selected quotations on two offline replays without losing earlier writer evidence. Nine more marks fit in full. This measures delivery.
 

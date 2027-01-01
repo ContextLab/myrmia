@@ -271,3 +271,25 @@ textarea {
     font-size: 0.82rem;
   }
 }
+
+.metrics {
+  padding: 0 1rem 1rem;
+  max-width: 100%;
+}
+.metrics h3 {
+  margin: 1.3rem 0 0.75rem;
+  font-size: 1.05rem;
+}
+.metrics pre {
+  margin: 0.6rem 0 1rem;
+  background: #f5f6f3;
+  border-radius: 0.4rem;
+  border: 1px solid var(--line);
+}
+.metrics mark {
+  background: #ffefb7;
+  color: inherit;
+}
+select {
+  max-width: 100%;
+}

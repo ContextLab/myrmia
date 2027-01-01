@@ -12,7 +12,9 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Writing with the restored excerpts
 
-[Fixed comparison](plans/content-evaluation/keep-writing.md) in `keepwrite`. The full rehearsal passed with synthetic replies and all 332 checksums verified. The [scorer](plans/content-evaluation/keep_scores.py) now refuses changes to the required parts and pair assignments. The sealed test calls for 80 fresh answers, 30 comparisons with added text and 10 with identical input. Run the supervisor once. Never restart if standby exists. Wait for it to exit before any inspection. After a verified close, use `reviews.py packets` and independent fresh graders with one named file each. Lock both votes per request before decoding. Trace every changed pair with a gain or loss. Report earlier answer regrades and whole results separately. A positive numerical result alone cannot advance the method.
+**Closed and replayed. Never restart keepwrite.** [Results](plans/content-evaluation/keep-writing-results.md) · [Actual calls](http://127.0.0.1:47882/#summary) · [Plan](plans/content-evaluation/keep-writing.md). The recording Mac also has `Open Writing Pairs.command`. All 100 calls, 1,018 ranges, 101 added passages and both blind votes on each answer were browser checked. The test used temporary feedback and a simulated question response. Private notes remain separate. Six fresh reviewers checked the 23 changed pairs with gains or losses. Only three gains used essential new evidence, none repeated. The 30 changed pairs tied at 60% and lost one complete answer. C5-C did not finish and P5 lost twice. Do not promote this method.
+
+[Choosing among replies](plans/content-evaluation/complement-results.md). A perfect choice among B O A C would reach 84.58% of required parts. This uses the key after closure. A real choice must work without grades. The missed oil and Blue Pearl distinction, the line terminator and the seating order need work even with a perfect choice. No proof of full-context quality.
 
 ## Keep the writer's evidence
 
