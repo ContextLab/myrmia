@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Writing with the restored excerpts
+
+[Fixed comparison](plans/content-evaluation/keep-writing.md) in `keepwrite`. The full rehearsal passed with synthetic replies and all 332 checksums verified. The [scorer](plans/content-evaluation/keep_scores.py) now refuses changes to the required parts and pair assignments. The sealed test calls for 80 fresh answers, 30 comparisons with added text and 10 with identical input. Run the supervisor once. Never restart if standby exists. Wait for it to exit before any inspection. After a verified close, use `reviews.py packets` and independent fresh graders with one named file each. Lock both votes per request before decoding. Trace every changed pair with a gain or loss. Report earlier answer regrades and whole results separately. A positive numerical result alone cannot advance the method.
+
 ## Keep the writer's evidence
 
 [Offline checks](plans/content-evaluation/keep-clues-results.md). Both replays in `keepclues` were identical. The normal 2,816-token message permitted restoring 15 of 31 missing selected clues. A 3,008-token ceiling on just the writer's message allowed all 31 while leaving 1,024 output and 64 framing tokens. Every old byte survived. This improved intact coverage by nine marks and the Blue Pearl reached both alternative messages. It met the criterion to test fresh replies. The offline replays created no new answers.

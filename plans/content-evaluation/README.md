@@ -1,5 +1,7 @@
 # Content experiments
 
+[Do the extra quotations improve answers?](keep-writing.md) Compare 30 pairs of ordinary and expanded messages alongside 10 identical pairs. Reviewers judge the answers before learning which input produced each one. [Paired scores](keep_scores.py) · [Tests](test_keep_scores.py)
+
 [Keeping the comparison’s choices](keep-clues-results.md) recovered all 31 missing selected quotations on two offline replays without losing earlier writer evidence. Nine more marks fit in full. This measures delivery.
 
 [Did a second reader spot what the draft missed?](draft-check-results.md) Only three of 58 missing or partial marks received a quotation reaching unseen text. [Step through the 499 calls](http://127.0.0.1:47881/#summary). No draft changed.
