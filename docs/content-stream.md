@@ -4,6 +4,8 @@
 
 ## Can Myrmia match the same model given everything?
 
+[Checking a draft against the originals](content-claims.md) explains how to try the optional reader and see which evidence reached the writer.
+
 **Still open.** [Step through 20 new requests on this Mac](http://127.0.0.1:47880/#summary). Qwen answered 12 of 40 completely with Myrmia and 14 of 60 with the whole input. On average it met 66.25% of requirements with Myrmia and 69.44% with the whole input. The uncertainty allows both gains and losses. Neither method answered any of the five Oz questions completely. [See how a clue disappeared](http://127.0.0.1:47880/#call/540) between ranking and writing, or [check the scores and evidence](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/fresh-results.md).
 
 [Can Qwen choose a better answer?](http://127.0.0.1:47883/#summary) It recognized a contradiction in [the sound problem](http://127.0.0.1:47883/#call/4) and rejected correct numbers when it could not see [the original paragraphs](http://127.0.0.1:47883/#call/13). The [results](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/choice-results.md) show why we kept the ordinary answer.

@@ -1,0 +1,52 @@
+# Checking a draft against the originals
+
+Imagine a conversation that starts with a Friday deadline. Later the user moves it to Saturday. A draft still says Friday. Can Myrmia find the correction, put it in front of the writer and change the answer? This experiment separates those three steps. It is optional. Matching the same model with the whole input remains an open question.
+
+## Try it
+
+Use the [local model and tokenizer](content-relationships.md#run-the-navigator) and a new database. Replace the two example paths with a file and a user message. For an existing conversation, reopen the database and skip the file import.
+
+```python
+from myrmia import ContentReader, ContentTree, LocalChat
+from myrmia.content_claims import ClaimNavigator
+from myrmia.content_reader import ollama_tokenizer
+
+model = "qwen4:35b-a3b-dflash2-nvfp4"
+
+def observe(event):
+    if event["action"] in {"plan", "finding", "pack", "delivery"}:
+        print(event)
+
+with ContentTree("checks.db") as tree:
+    with open("background.txt", "rb") as source:
+        tree.append("file", "background.txt", source)
+    reader = ContentReader(tree, LocalChat(model), profile=model,
+                           window=4096, record=observe)
+    worker = ClaimNavigator(reader, ollama_tokenizer(model))
+    with open("message.txt", "rb") as message:
+        answer = worker.turn_stream(message)
+    print(answer)
+```
+
+Use `worker.turn("Which deadline applies?")` for a follow-up. Serialize turns in the same database. The [ordinary rules for saving messages](content-stream.md#what-the-code-accepts) still apply. A trace may include private source text, model prompts and replies. Keep it where you would keep the originals.
+
+## What to look for
+
+If the ordinary navigator can fit the full input directly, it answers once. Otherwise it reads the inputs, selects excerpts and writes a draft. The same model gets the same writing prompt again without the first reply. It then proposes up to six questions about the answer. When space is tight it sees fewer drafts. No one supplies a list of facts to check.
+
+For each question Myrmia searches the original entries again. The checker sees the job, the proposed question and alternatives, and a limited set of excerpts in source order. It can return exact quotes or leave the question open. Myrmia accepts a finding only if every quote occurs exactly once in the displayed text of its stated entry. It records UTF-8 byte offsets. An excerpt header shows the last included byte. The saved range ends just after it.
+
+| Event | What happened |
+| --- | --- |
+| `work`, `alternate` | First and second drafts, including any discarded attempts |
+| `questions`, `plan` | Planner's reply and the questions that passed the format check |
+| `ranges`, `investigate` | Exact text locations and the call that checks a point |
+| `finding` | Whether the quoted words could be located |
+| `pack` | Whether the entire finding fit in the final message |
+| `compose`, `delivery` | Writer's reply and whether Myrmia returned the first draft instead |
+
+Only the delivered answer enters conversation history. A failure to produce the first answer remains a failure. If planning yields nothing usable, no complete finding fits or the rewrite is incomplete, Myrmia keeps the first draft. Transport and storage errors propagate.
+
+A located quote can still be misleading. A previous assistant reply establishes what was said. When all quotes for a point come from replies, the writer sees the quotations without the checker's inference. The reader can miss a correction or select the wrong part of a long message. The writer can ignore good evidence.
+
+For a comparison, `ClaimNavigator(reader, counter, reopen=False)` searches only the ordinary writer's excerpts, including when computing word frequencies. This restriction starts after planning. The [study design](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/checking-claims.md) also holds the initial calls fixed between branches.

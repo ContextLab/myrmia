@@ -71,6 +71,7 @@ content-relationships
 content-papers
 content-directions
 content-stream
+content-claims
 document-processing
 task-graphs
 small-workers
