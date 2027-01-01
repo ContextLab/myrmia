@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Comparing finished answers
+
+[Plan](plans/content-evaluation/choose-answer.md) in `answerchoice`. Use only B O A C ordinary replies and the recovered requests. Every position is balanced across 82 separate Qwen calls. Never restart a launcher if standby exists. Wait only for the supervisor exit before inspection. After verified closure run `grade.py` once for the public ballots and matched reviews. Two fresh reviewers per changed request must independently trace any credited improvements to the same specific winning ballots. No change to the ordinary navigator. A selection test on saved answers cannot prove whole-input quality.
+
 ## Writing with the restored excerpts
 
 **Closed and replayed. Never restart keepwrite.** [Results](plans/content-evaluation/keep-writing-results.md) · [Actual calls](http://127.0.0.1:47882/#summary) · [Plan](plans/content-evaluation/keep-writing.md). The recording Mac also has `Open Writing Pairs.command`. All 100 calls, 1,018 ranges, 101 added passages and both blind votes on each answer were browser checked. The test used temporary feedback and a simulated question response. Private notes remain separate. Six fresh reviewers checked the 23 changed pairs with gains or losses. Only three gains used essential new evidence, none repeated. The 30 changed pairs tied at 60% and lost one complete answer. C5-C did not finish and P5 lost twice. Do not promote this method.
