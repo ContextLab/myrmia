@@ -1,6 +1,6 @@
 # Myrmia research handoff
 
-## Resumed on 30 December 2026 · updated 31 December
+## Resumed on 30 December 2026 · updated 1 January 2027
 
 Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and viewers are usable. Matching the same model with the whole input remains open. No experimental writing or search method has been promoted. Keep working on free responses, oversized prompts, files and corrected history. Earlier test questions are development examples now.
 
@@ -12,11 +12,13 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 ## Longer input comparison
 
-The [plan](plans/content-evaluation/fresh.md) is ready. Use `fresh` in the local study root. Twenty requests total 464,742 framed tokens. The largest has all chapters of Oz books 1 and 13. New independent questions use existing original material. Five histories are authored examples. Three whole attempts U V W and two ordinary B O start with separate stores on each request. The model tag and local tokenizer matched earlier settings during preflight. No method change and no answer-quality claim.
+**Closed and graded.** Do not restart `fresh`. [Results and evidence](plans/content-evaluation/fresh-results.md) · [Step through 1,351 calls](http://127.0.0.1:47880/#summary) · [Reopen the viewer](plans/content-evaluation/fresh.md#reproduce-the-checks) or use `Open Longer Requests.command`. The 20 new requests include two complete books, standard library modules, pasted research papers and authored histories. Three whole attempts U V W and two ordinary B O per request. Supervisor closed at 00:10:25 UTC on 1 January. Forty shuffled reviews locked before 20 separate process inspections. Confirmed public scores, replay and browser checks including 5,132 byte ranges. One whole answer hit its final length limit.
+
+Myrmia passed 12/40 complete and 66.25% of parts averaged by request. Whole input passed 14/60 and 69.44%. Intervals include losses. Neither solved any book question completely. Both short attempts missed four parts that two or more whole attempts passed. The full question reached all 40 short writers. In 26 of 100 cases with adequate support by independent inspection, the writer still missed the part. Trace [lost evidence](http://127.0.0.1:47880/#call/541) separately from [wrong use of available evidence](http://127.0.0.1:47880/#call/146). These are now development cases.
 
 At 10:12 UTC on 31 December, all 254 checks still matched. The frozen rehearsal replayed 100 attempts with 1,935 simulated replies. This verifies record handling only. The fresh viewer passed a separate synthetic browser test with 220 calls, 870 byte ranges, 100 answers and feedback. The full suite in a temporary home ran 3,274 tests with 15 skips and no failures. A first run in the default home hit old mock service occupancy markers. After isolating the suite, three older assertions were stale. The corrected checks cover the reader's actual allowance, the first 3,321 bytes versus the later correction, and the final planning messages. The earlier writing viewer verified all 82 calls and 32 requests using the original archived program. Previous records and the active Myrmia implementation are unchanged.
 
-**Launch checkpoint.** The next action at this checkpoint is dispatch. The only live entry point for this study is `/bin/zsh .benchmarks/content-lab/relationships/fresh/watch.zsh` from the repository root, once. Wait only for the supervisor to exit. Do not inspect any part of an active run. Do not restart it. After a verified close the offline script `assess.py packets` builds shuffled review packets. Use the local experiment Python in `.benchmarks/content-lab/delegation/window/env`, with the repository on PYTHONPATH. Independent reviewers each use only their assigned packet and `rubric.md`. Use `assess.py lock` before giving the process packets to other reviewers following `process.md`. Only then run `assess.py decode`. Verify the public score reproduction, both allowance tables, QASPER subset, actual recordings, notes and question links. The local [viewer and check instructions](plans/content-evaluation/fresh.md#reproduce-the-checks) require all the sealed data. Never present rehearsals as live results.
+Next investigate what comparing independent drafts can and cannot recover before adding any call to ordinary use. Preserve the locked replies and judgments. Use new inputs for confirmation, including genuine shareable histories. No study so far establishes matching quality.
 
 ## Repeated words
 
