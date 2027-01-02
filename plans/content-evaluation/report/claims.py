@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import csv
+from hashlib import sha256
 from itertools import groupby
 import json
 import os
@@ -17,6 +18,19 @@ from study import bodies, checked, read, rows, serve
 from myrmia.content_access import Range
 from claim_scores import CASES, METHODS, report
 from claim_trace import conclusion, eligible, passages
+from claim_locations import inspect as locations
+
+
+# These retrospective observations belong only to this exact recording.
+RECORDING = "c416adf7f44402a2cbbcb95deacef49b60b85cf3c18cdcb5a11080ec7f11af17"
+OZ = {
+    394: "Qwen marked Glinda’s request to Mombi as direct evidence. The original resolves who could do the transformation.",
+    409: "Here the retelling credits a kind sorceress. This is the second half of the comparison the user requested.",
+    445: "Qwen saw both clues. It kept Mombi’s consent but dropped Glinda’s request. It confused Glinda undoing Jellia’s disguise with reversing the spell on Tip.",
+    447: "The last comparison returned an empty list. The selection code broke ties by recency. The later chapter and file positions got priority.",
+    448: "Neither phrase from the two readers reached the writer. It credited Glinda with the reversal, although she asked Mombi to do it. Both full-input attempts got this part right.",
+    450: "Myrmia kept the first draft and its incorrect attribution. The earlier reader observations remained in the notebook.",
+}
 
 
 def seals(root):
@@ -216,6 +230,9 @@ def recording(root):
         logs = list(group)
         describe(c, m, logs, physical, calls)
         if m in status:
+            texts = [s[-1].encode() for s in c["sources"]] + [c["request"].encode()]
+            for record in locations(logs, texts):
+                calls[record["call"]].setdefault("later_locations", []).append(record)
             packet = read(root / "process" / (t + ".json"))
             checked(packet["events"][m] == logs)
             checked(all(packet[k] == c[k] for k in ("answers", "request", "sources")))
@@ -254,6 +271,11 @@ def recording(root):
     outcome = conclusion(scores, audits, reviews)
     checked(outcome == read(root / "conclusion.json"))
     public = []
+    empty_plans = []
+    for tag, c in cases.items():
+        for number in c["calls"]["G"]:
+            if any(e["action"] == "plan" and not e["points"] for e in c["changes"][number]):
+                empty_plans.append(number)
     for n, call in calls.items():
         totals[call["method"]] += 1
         totals["over"] += call["limit"] > 1024
@@ -264,8 +286,25 @@ def recording(root):
             {k: call[k] for k in ("number", "case", "method", "action", "path", "status")}
         )
     seals(root)
+    published = sha256((root / "study/physical.jsonl").read_bytes()).hexdigest() == RECORDING
     summary = dict(
         claims=True,
+        oz_notes=OZ if published else {},
+        empty_plans=empty_plans,
+        rejections=[
+            n
+            for n, call in calls.items()
+            if call["method"] == "G"
+            and any(
+                q["status"] == "invalid" and q["matches"] == 1 and q["named"] != q["original"]
+                for q in call.get("later_locations", ())
+            )
+        ],
+        rewrites=[
+            n
+            for n, call in calls.items()
+            if call["method"] == "G" and call["action"] == "compose" and not call["error"]
+        ],
         cases=index,
         calls=public,
         score=scores,

@@ -2,6 +2,12 @@
 
 Imagine a conversation that starts with a Friday deadline. Later the user moves it to Saturday. A draft still says Friday. Can Myrmia find the correction, put it in front of the writer and change the answer? This experiment separates those three steps. It is optional. Matching the same model with the whole input remains an open question.
 
+## What happened
+
+[Try a two-book request](http://127.0.0.1:47884/#case/b3) on the recording Mac. [Follow both readers](http://127.0.0.1:47884/#call/394) to see where the clues disappeared. On [another book request](http://127.0.0.1:47884/#call/68), the checker copied the right words but reported the seventh excerpt as source seven. There were only two books.
+
+On twelve new requests Myrmia met 65.3% of required parts, the same as checking only existing excerpts. The same model with the whole input met 69.8%. The planner returned an empty list ten times. Only one full-tree answer was rewritten. [Read the results and inspect the votes](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/checking-claims-results.md).
+
 ## Try it
 
 Use the [local model and tokenizer](content-relationships.md#run-the-navigator) and a new database. Replace the two example paths with a file and a user message. For an existing conversation, reopen the database and skip the file import.

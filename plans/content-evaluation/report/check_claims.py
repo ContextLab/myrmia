@@ -1,11 +1,15 @@
 """Compare the rendered walkthrough to the physical bodies and the sealed sources."""
 
+import csv
 import json
+from pathlib import Path
 
 from playwright.sync_api import expect
 
 from check_recording import feedback_check, run
-from claims import server, segment
+from claims import server, segment, RECORDING
+from claim_locations import run as find_locations
+from hashlib import sha256
 from study import bodies, read, rows
 
 
@@ -15,6 +19,21 @@ def verify(page, url, folder, screenshot, questions, **_):
     page.set_default_timeout(10000)
     page.goto(url)
     expect(page.locator("#items a")).to_have_count(12)
+    real = sha256((folder / "study/physical.jsonl").read_bytes()).hexdigest() == RECORDING
+    mismatches = {}
+    if real:
+        lib = Path(__file__).resolve().parents[1]
+        for left, right in [("claim-votes.csv", "votes.csv"), ("claim-counts.json", "counts.json")]:
+            assert (lib / left).read_bytes() == (folder / right).read_bytes()
+        with (lib / "claim-locations.csv").open() as f:
+            saved = list(csv.DictReader(f))
+        assert len(saved) == 47
+        for r, record in zip(saved, find_locations(folder), strict=True):
+            assert r == {k: str(v) for k, v in record.items()}
+            if r["named"] != r["original"]:
+                mismatches.setdefault(record["call"], []).append(record)
+        assert len(mismatches) == 11
+        assert sum(map(len, mismatches.values())) == 23
     if screenshot:
         page.screenshot(path=screenshot)
     done = read(folder / "study/done.json")
@@ -51,6 +70,16 @@ def verify(page, url, folder, screenshot, questions, **_):
         step = page.locator(f'[data-run="call-{n}"]')
         step.wait_for()
         assert step.locator("#response").text_content() == reply["message"]["content"]
+        if n in mismatches:
+            body = step.locator("#commentary").text_content()
+            for row in mismatches[n]:
+                assert f"excerpt {row['excerpt']} from entry {row['original']}" in body
+                assert (
+                    json.loads(reply["message"]["content"])["quotes"][row["index"] - 1]["quote"]
+                    in body
+                )
+        if real and n in (394, 409, 445, 447, 448, 450):
+            expect(step.locator("#oz-path a")).to_have_count(5)
         assert (
             step.locator("details", has=page.locator("summary", has_text="Exact prompt"))
             .locator("pre")

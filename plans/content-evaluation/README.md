@@ -1,6 +1,6 @@
 # Content experiments
 
-[Checking individual claims](checking-claims.md) compares two drafts, a revision using the same excerpts and a revision that can return to the original sources. [Try the optional reader](../../docs/content-claims.md).
+[Checking individual claims](checking-claims-results.md) kept the first draft on eleven of twelve requests. Reopening the tree and checking only the original excerpts both earned 65.3% of required parts. Whole input averaged 69.8%. [Trace two clues across Oz books](http://127.0.0.1:47884/#call/394) or [try the optional reader](../../docs/content-claims.md).
 
 [Could Qwen tell which answer to keep?](choice-results.md) It earned 62.5% on required parts against 63.75% keeping the first reply. [Inspect all 82 votes](http://127.0.0.1:47883/#summary).
 

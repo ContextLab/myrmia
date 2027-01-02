@@ -425,6 +425,11 @@ function claimsHome() {
     `<div class="label">Recorded experiment · ${data.calls.length} calls · Qwen</div>
     <h1>Did checking the source change the answer?</h1>
     <p>Select a request to begin with the exact user message. Follow Myrmia through its drafts, the questions it chose to check and its final answer. Each step shows the actual exchange.</p>
+    <aside class="review"><b>After the run</b>
+    <p>On ${data.empty_plans.length} of ${data.cases.length} requests, Myrmia had no questions to check. It returned the first draft on ${data.checks.G.fallback || 0} of ${data.cases.length} requests.</p>
+    <div class="links">${data.oz_notes[394] ? link(394, 'Trace two lost Oz clues') : ''}${data.empty_plans.length ? link(data.empty_plans[0], 'No questions') : ''}
+    ${data.rejections.length ? link(data.rejections[0], 'Right words, wrong number') : ''}
+    ${data.rewrites.length ? link(data.rewrites[0], 'Completed rewrite') : ''}</div></aside>
     <div class="grid">${data.cases
       .filter((c) => c.id[1] === '1' && c.id[0] !== 'p')
       .map(
@@ -614,6 +619,69 @@ function consequences(c, after) {
   );
   return words.join(' ');
 }
+function lookBack(c) {
+  const notes = [];
+  const oz = data.oz_notes[c.number];
+  if (oz) notes.push(oz);
+  if (data.empty_plans.includes(c.number) && c.text.trim() === '[]')
+    notes.push(
+      'Qwen returned a valid empty list. The prompt explicitly allowed this. No checker saw the originals for another look. An empty list tells us nothing about whether the draft was correct.',
+    );
+  if (data.rewrites.includes(c.number))
+    notes.push(
+      'The writer now had the first draft, checked quotations and nearby words. Finding the words establishes where they appeared. It does not establish that the writer used them correctly. Compare the anonymous reviews to see how the answer held up.',
+    );
+  for (const q of c.later_locations || []) {
+    if (q.matches !== 1 || q.named === q.original) continue;
+    const words = JSON.parse(c.text).quotes[q.index - 1].quote;
+    notes.push(
+      'Quote ' +
+        q.index +
+        ' matched once, in excerpt ' +
+        q.excerpt +
+        ' from entry ' +
+        q.original +
+        '. Qwen named entry ' +
+        q.named +
+        '. ' +
+        (q.named === q.excerpt
+          ? 'That number is the position of the excerpt in this prompt. '
+          : '') +
+        '“' +
+        words +
+        '”',
+    );
+  }
+  if (!notes.length) return '';
+  return (
+    '<aside class="review" id="commentary"><b>After the run · Commentary</b>' +
+    notes.map((p) => '<p>' + esc(p) + '</p>').join('') +
+    (oz
+      ? '<div class="links" id="oz-path">' +
+        Object.keys(data.oz_notes)
+          .map((n) =>
+            Number(n) === c.number
+              ? '<b>Here · ' + n + '</b>'
+              : link(
+                  n,
+                  {
+                    394: 'Mombi',
+                    409: 'Retelling',
+                    445: 'Both clues',
+                    447: 'Ranking',
+                    448: 'First draft',
+                    450: 'Decision',
+                  }[n] +
+                    ' · ' +
+                    n,
+                ),
+          )
+          .join('') +
+        '</div>'
+      : '') +
+    '</aside>'
+  );
+}
 async function claimShow(n, ticket) {
   const [c, after, segments] = await Promise.all(
     ['call-', 'after-', 'ranges-'].map((p) => fetchOne(p + n)),
@@ -672,6 +740,7 @@ async function claimShow(n, ticket) {
       <aside>${esc(consequences(c, after))}</aside>
       ${findings.map((e) => `<b>Checker’s interpretation</b><p>${esc(e.result.finding)}</p>` + e.result.evidence.map((x) => `<small>Entry ${x.ref.ordinal} · ${esc(x.ref.name)} · bytes ${x.ref.start}–${x.ref.end - 1}</small><pre class="quote"><span>${esc(x.before)}<mark>${esc(x.quote)}</mark>${esc(x.after)}</span></pre>`).join('')).join('')}
       ${selected ? panel('Answer actually stored', selected.text) : ''}
+      ${lookBack(c)}
       ${objPanel('All records between this call and the next', after)}
       ${advance}
       <small>All attempts in physical order</small>${steps(n)}
