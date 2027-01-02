@@ -56,3 +56,25 @@ Only the delivered answer enters conversation history. A failure to produce the 
 A located quote can still be misleading. A previous assistant reply establishes what was said. When all quotes for a point come from replies, the writer sees the quotations without the checker's inference. The reader can miss a correction or select the wrong part of a long message. The writer can ignore good evidence.
 
 For a comparison, `ClaimNavigator(reader, counter, reopen=False)` searches only the ordinary writer's excerpts, including when computing word frequencies. This restriction starts after planning. The [study design](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/checking-claims.md) also holds the initial calls fixed between branches.
+
+## Two ways to use the first reading
+
+The [next comparison](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/source-decisions.md) tests two other optional readers. To try one, replace the worker assignment in the example above. Use a separate database for each comparison. Both still answer directly when the input fits.
+
+```python
+from myrmia.content_collected import CollectedNavigator
+
+worker = CollectedNavigator(reader, ollama_tokenizer(model))
+```
+
+This reader keeps the words marked directly relevant during the first reading. It groups excerpts by original entry and shows missing text with ellipses. The matches are approximate. The writer sees original text, including up to four bytes of adjacent punctuation on each side. The order follows the stored entries, including corrections. Setting `include_direct=False` uses the same layout with just the ordinary excerpts.
+
+Add `"collect"` and `"ranges"` to the example's event filter. The `collect` event records selection order, exact direct spans, adjacent characters, skipped intervals and actual byte losses. `ranges` with path `collected` identifies the final writer input. If the full set of matches fits only by dropping some ordinary excerpts, the missing words could matter. When even the direct matches alone overflow, the writer gets the grouped ordinary excerpts. If those are already too large, the reader follows the ordinary writing path. The model window stays fixed but sizing the combined message can use memory proportional to all marked text.
+
+```python
+from myrmia.content_verified import QuoteNavigator
+
+worker = QuoteNavigator(reader, ollama_tokenizer(model))
+```
+
+This reader asks for at least one question even when both drafts agree. The checker copies the words it used. Myrmia looks for one exact occurrence in all excerpts shown in that call. If two files contain the same words, the checker needs a longer distinctive quote. A repeated or missing quotation invalidates the whole finding. The checker can also say it lacks enough evidence. As with `ClaimNavigator`, `reopen=False` restricts checking to the earlier excerpts. Both methods retain the same byte addresses for reopening the originals and save only the delivered answer.
