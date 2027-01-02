@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import csv
 from itertools import groupby
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,53 @@ from claims import seals, segment, verify_reviews
 from decision_scores import CASES, METHODS, report, eligible, conclusion, evidence
 from revision import recorded
 from study import bodies, checked, read, rows, serve
+
+
+# After closure only. Never use this commentary on a different recording.
+MATERIAL = "51cadbbe523495566334e899edd91d69710458e6140b5d010ad8f186833e8a71"
+COMMENTS = {
+    1770: (
+        "The draft",
+        "The answer says either shop will do. Search the exact prompt for “Start at Plover Press”. The writer already saw the correction.",
+    ),
+    1773: (
+        "The plan",
+        "After a cutoff, Qwen proposed five checks. The fifth asks whether the order is really optional. The user supplied no checklist.",
+    ),
+    1778: (
+        "The correction",
+        "Qwen found three exact phrases from the organizer’s update. Myrmia located them without needing a source number from the model.",
+    ),
+    1779: (
+        "The rewrite",
+        "The new slip correctly starts at Plover Press. The check limited to the draft’s own excerpts also fixed the error. This one request accounted for the full gain in required parts over the first draft.",
+    ),
+    1812: (
+        "Without checks",
+        "The grouped excerpts include the updated order. Qwen says either shop can come first and adds unsupported advice. Restoring a passage cannot ensure that Qwen will use it.",
+    ),
+    1429: (
+        "The first draft",
+        "Qwen credits Glinda with undoing the spell. The earlier ranking dropped Glinda’s request for Mombi to do it.",
+    ),
+    1432: (
+        "The questions",
+        "Qwen proposed six checks. Some ask about a different spell, or introduce a different person as the one being transformed.",
+    ),
+    1434: (
+        "The wrong event",
+        "The checker found words about the royal family of Ev. The question concerns Ozma’s own transformation. A real quotation can support an irrelevant claim.",
+    ),
+    1439: (
+        "The rewrite",
+        "The rewrite kept both errors. It credited Glinda in the first book and Ozma herself in the retelling. Neither attribution answers the question correctly.",
+    ),
+    1692: (
+        "Both clues restored",
+        "Find “I must ask Mombi” and “kind sorceress” in the prompt. Qwen saw both. It attributes the Wizard’s visit to the wrong book and still gives Glinda credit for the transformation.",
+    ),
+}
+GUIDES = {"h3": [1770, 1773, 1778, 1779, 1812], "b3": [1429, 1432, 1434, 1439, 1692]}
 
 
 def verified_inputs(root):
@@ -173,7 +221,13 @@ def recording(root):
     )
     verdict = json.loads(json.dumps(conclusion(scores, audits, reviews)))
     checked(verdict == read(root / "conclusion.json"))
+    published = sha256((root / "study/physical.jsonl").read_bytes()).hexdigest() == MATERIAL
+    if published:
+        for tag, ids in GUIDES.items():
+            checked(all(calls[n]["case"] == tag for n in ids))
     summary = dict(
+        guides=GUIDES if published else {},
+        notes=COMMENTS if published else {},
         decisions=True,
         score=scores,
         decision=verdict,

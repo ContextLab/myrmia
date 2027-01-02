@@ -59,7 +59,9 @@ For a comparison, `ClaimNavigator(reader, counter, reopen=False)` searches only 
 
 ## Two ways to use the first reading
 
-The [next comparison](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/source-decisions.md) tests two other optional readers. To try one, replace the worker assignment in the example above. Use a separate database for each comparison. Both still answer directly when the input fits.
+[See the corrected bookmark route](http://127.0.0.1:47885/#call/1770) or [trace the mistaken attribution](http://127.0.0.1:47885/#call/1692) in the paired study. On twelve development requests explicit checks scored 71.5% of required parts, compared with 70.1% for the whole input and 70.8% for checking only the original writer excerpts. All of the improvement in required parts over the first draft came on one conversation. Both methods still struggled to connect facts across books. [Inspect the grades and limitations](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/source-decisions-results.md).
+
+The [paired comparison](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/source-decisions.md) tests two other optional readers. To try one, replace the worker assignment in the example above. Use a separate database for each comparison. Both still answer directly when the input fits.
 
 ```python
 from myrmia.content_collected import CollectedNavigator

@@ -5,7 +5,8 @@ import json
 from playwright.sync_api import expect
 
 from check_recording import feedback_check, run
-from decisions import server, CASES, METHODS, segment
+from decisions import server, CASES, METHODS, segment, GUIDES, MATERIAL
+from hashlib import sha256
 from study import read, rows, bodies
 
 
@@ -29,6 +30,7 @@ def verify(page, url, folder, screenshot, questions, **_):
             for name, group in groupby(rows(archive / "study/events.jsonl"), key=lambda e: e["run"])
         }
         traces.append((raw, by, read(archive / "study/done.json")["results"]))
+    published = sha256((folder / "study/physical.jsonl").read_bytes()).hexdigest() == MATERIAL
     count = length = 0
     actual = set()
     replies = {}
@@ -68,6 +70,8 @@ def verify(page, url, folder, screenshot, questions, **_):
                 assert step.locator("b").first.text_content() == e["model"]
                 assert step.locator("#response").text_content() == reply
                 replies[count] = reply.strip()
+                if published and count in GUIDES.get(tag, []):
+                    expect(step.locator("#guided a")).to_have_count(4)
                 label = (
                     "Earlier recording · call"
                     if not which
@@ -151,6 +155,8 @@ def verify(page, url, folder, screenshot, questions, **_):
         page.wait_for_selector(f'[data-case="{tag}"] #original')
         assert page.locator("#original pre").all_text_contents() == texts
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        if published and tag in GUIDES:
+            expect(page.locator("#guided a")).to_have_count(5)
         for m, title in [("C", "First check"), ("R", "Restricted check")]:
             jump = page.get_by_role("link", name=title, exact=True)
             if m in checks:

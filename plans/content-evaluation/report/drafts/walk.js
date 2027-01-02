@@ -706,6 +706,14 @@ function lookBack(c) {
     '</aside>'
   );
 }
+function guide(tag, n) {
+  const ids = data.guides[tag];
+  if (!ids) return '';
+  return `<aside class="review" id="guided"><b>After the run</b><p>${esc(data.notes[n]?.[1] || (tag === 'h3' ? 'Follow the correction from the first draft to the rewrite.' : 'Follow the same attribution error across two writing methods.'))}</p><div class="links">${ids
+    .filter((i) => i !== n)
+    .map((i) => link(i, data.notes[i][0] + ' · ' + i))
+    .join('')}</div></aside>`;
+}
 function decisionsHome() {
   current = null;
   const rates = { ...data.score.C.primary?.rates, ...data.score.D.primary?.rates };
@@ -719,7 +727,7 @@ function decisionsHome() {
     `<div class="label">Qwen · 12 development requests · ${data.activity.new} new calls</div>
   <h1>Which clues reached the writer?</h1>
   <p>Follow one reading into two experiments. Keep the words Qwen marked directly relevant, or let Qwen check its drafts against the original sources. Compare each answer to what Qwen wrote with the entire input.</p>
-  <div class="grid">${['b3', 'h1', 'c1'].map((t) => `<a href="#case/${t}"><small>${caseName(t)}</small><strong>${{ b3: 'Follow two Oz books', h1: 'Track a correction', c1: 'Read source code' }[t]}</strong><span>Open request →</span></a>`).join('')}</div>
+  <div class="grid">${['h3', 'b3', 'c1'].map((t) => `<a href="#case/${t}"><small>${caseName(t)}</small><strong>${{ b3: 'Follow two Oz books', h3: 'Track a correction', c1: 'Read source code' }[t]}</strong><span>Open request →</span></a>`).join('')}</div>
   ${table}
   <h2>Start with the user’s message</h2>
   <div id="items">${data.cases.map((c) => `<a href="#case/${c.id}"><b>${c.id.toUpperCase()}</b><span>${labels[c.id[0]]}${c.stream ? ' · in the prompt' : ''}</span><small>Open →</small></a>`).join('')}</div>
@@ -745,7 +753,7 @@ async function decisionCase(id, ticket, compare) {
     ['C', 'alternate', 'Second draft'],
     ['C', 'questions', 'Questions'],
     ['C', 'investigate', 'First check'],
-    ['C', 'compose', 'New answer'],
+    ['C', 'compose', 'Rewrite attempt'],
     ['R', 'investigate', 'Restricted check'],
     ['U', 'work', 'Whole input'],
   ];
@@ -764,6 +772,7 @@ async function decisionCase(id, ticket, compare) {
        : `<div id="original"><h2>Original user prompt</h2><pre><span>${esc(orig.prompt)}</span></pre><h2>Earlier inputs · ${orig.sources.length}</h2>${orig.sources.map(([k, name, text], i) => panel(i + 1 + ' · ' + k + ' · ' + name, text)).join('') || '<p>All material was in the user message.</p>'}</div>
     ${c.goal ? panel('Recovered directions', c.goal) : ''}`
    }
+   ${guide(id, 0)}
    <h2>Jump to a decision</h2>
    <div class="links">${shortcuts.map(([m, a, t]) => (first(m, a) ? link(first(m, a), t) : '')).join('')}</div>
    <p>${diff.direct.length} direct matches. ${diff.lost.reduce((n, r) => n + r.end - r.start, 0).toLocaleString('en-US')} bytes of the ordinary excerpts left out.${diff.fallback ? ' Fallback · ' + esc(diff.fallback) : ''}</p>
@@ -830,7 +839,7 @@ async function claimShow(n, ticket) {
       <aside>${esc(consequences(c, after))}</aside>
       ${findings.map((e) => `<b>Checker’s interpretation</b><p>${esc(e.result.finding)}</p>` + e.result.evidence.map((x) => `<small>Entry ${x.ref.ordinal} · ${esc(x.ref.name)} · bytes ${x.ref.start}–${x.ref.end - 1}</small><pre class="quote"><span>${esc(x.before)}<mark>${esc(x.quote)}</mark>${esc(x.after)}</span></pre>`).join('')).join('')}
       ${selected ? panel('Answer actually stored', selected.text) : ''}
-      ${data.decisions ? '' : lookBack(c)}
+      ${data.decisions ? (data.notes[n] ? guide(c.tag, n) : '') : lookBack(c)}
       ${objPanel('All records between this call and the next', after)}
       ${advance}
       <small>${data.decisions ? 'All branches in the walkthrough' : 'All attempts in physical order'}</small>${steps(n)}
