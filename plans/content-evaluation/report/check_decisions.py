@@ -122,7 +122,7 @@ def verify(page, url, folder, screenshot, questions, **_):
                 for a in after:
                     aside = step.locator("aside").first
                     if a["action"] in ("delivery", "collect") and a["fallback"]:
-                        fallback[m] = count
+                        fallback[m] = (count, a["fallback"])
                         expect(aside).to_contain_text(
                             "kept the first draft" if a["action"] == "delivery" else "Used fallback"
                         )
@@ -172,7 +172,14 @@ def verify(page, url, folder, screenshot, questions, **_):
             links = row.locator("a")
             assert links.first.get_attribute("href") == f"#call/{steps[m]}"
             if m in fallback:
-                assert links.nth(1).get_attribute("href") == f"#call/{fallback[m]}"
+                decision, reason = fallback[m]
+                assert links.nth(1).get_attribute("href") == f"#call/{decision}"
+                label = {
+                    True: "Returned the first draft",
+                    "direct overflow": "Sent ordinary excerpts to the writer",
+                    "ordinary overflow": "Replayed the ordinary writer",
+                }[reason]
+                assert row.locator("b").text_content() == label
             if wanted:
                 assert replies[steps[m]] == wanted
         page.set_viewport_size(dict(width=1200, height=900))
