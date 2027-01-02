@@ -1,5 +1,7 @@
 # Content experiments
 
+[Reading each source separately](separate-sources.md) tests whether Qwen can keep facts attached to the right source when comparing several documents. Both methods use exactly the same excerpts. [Try the optional reader](../../docs/content-claims.md#read-each-source-separately).
+
 [Checking the drafts again](source-decisions-results.md) improved one conversation. It brought required parts to 71.5%, compared with 70.1% for the same model given everything and 70.8% for checking only what the writer already saw. The book results still fall short. [Follow the corrected route](http://127.0.0.1:47885/#call/1770) or [see what went wrong in Oz](http://127.0.0.1:47885/#call/1692).
 
 [Checking individual claims](checking-claims-results.md) kept the first draft on eleven of twelve requests. Reopening the tree and checking only the original excerpts both earned 65.3% of required parts. Whole input averaged 69.8%. [Trace two clues across Oz books](http://127.0.0.1:47884/#call/394) or [try the optional reader](../../docs/content-claims.md).

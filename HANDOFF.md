@@ -10,6 +10,10 @@ The local study root on this Mac is `.benchmarks/content-lab/relationships`. The
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
 
+## Reading one source at a time
+
+The [next comparison](plans/content-evaluation/separate-sources.md) reuses the same 12 requests, initial reading and 244 selected excerpts. S separates sources. M interleaves them. The [optional reader](docs/content-claims.md#read-each-source-separately) leaves the default unchanged. The local study folder is `isolation`. Both schedules fit in 50 calls each before retries, with 16 identical reader requests. Keep all old answers and grades outside the new model prompts. Compare with fresh anonymous grades and independent process reviews after closure. A pass means test on unseen material.
+
 ## Keeping the first reader’s clues
 
 The [development comparison](plans/content-evaluation/source-decisions.md) reuses twelve closed readings. The [new readers](docs/content-claims.md#two-ways-to-use-the-first-reading) leave the default untouched. D keeps stored direct matches. T uses the same layout with the ordinary excerpts. C asks for explicit questions and locates quotations without model-supplied source numbers. R limits that process to text the writer already saw. The B and A drafts and both whole replies U and V stay unchanged. A positive result here would only justify a new test with unseen material.

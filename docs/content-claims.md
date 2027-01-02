@@ -80,3 +80,19 @@ worker = QuoteNavigator(reader, ollama_tokenizer(model))
 ```
 
 This reader asks for at least one question even when both drafts agree. The checker copies the words it used. Myrmia looks for one exact occurrence in all excerpts shown in that call. If two files contain the same words, the checker needs a longer distinctive quote. A repeated or missing quotation invalidates the whole finding. The checker can also say it lacks enough evidence. As with `ClaimNavigator`, `reopen=False` restricts checking to the earlier excerpts. Both methods retain the same byte addresses for reopening the originals and save only the delivered answer.
+
+## Read each source separately
+
+Suppose one book describes a visit and another retells it. Can a reader keep track of which book says what? This [experiment](https://github.com/ContextLab/myrmia/blob/dev/content-hierarchy/plans/content-evaluation/separate-sources.md) starts from the same excerpts as `CollectedNavigator`. Replace the worker in the example above.
+
+```python
+from myrmia.content_separate import SeparateNavigator
+
+worker = SeparateNavigator(reader, ollama_tokenizer(model))
+```
+
+On the long input path, each reader sees the task and excerpts from one entry. A long entry can take several calls. A pasted message counts as one entry even if it contains several works. Set `interleaved=True` to spread the same excerpts across the same number of calls for comparison. With short inputs that fit, Myrmia answers directly.
+
+Each reader can return up to four statements with supporting quotes. Myrmia checks that each quote occurs once across the selected excerpts, in material the reader saw. It records the original entry and byte offsets and removes the interpretation of any quoted assistant reply. The writer sees accepted quotes in source order. A real quote can still be interpreted incorrectly, and the selection can miss a relevant sentence.
+
+Add `"grouping"`, `"ranges"`, `"study_group"`, `"observations"`, `"combine"`, and `"work"` to the event filter. Follow a quote from the raw reply through validation and into the writer’s actual message. A rejected quote leaves its priority slot empty. When space runs out, each reader gets its first choice considered before anyone’s second. If no record fits or an excerpt is too long for a reader, the writer receives the grouped excerpts directly. If those already exceed the window, `skip_groups` records the return to the ordinary writer. A failed writer adds no reply to history.
