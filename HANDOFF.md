@@ -1,6 +1,6 @@
 # Myrmia research handoff
 
-## Resumed on 30 December 2026 · updated 1 January 2027
+## Resumed on 30 December 2026 · updated 2 January 2027 UTC
 
 Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and viewers are usable. Matching the same model with the whole input remains open. No experimental writing or search method has been promoted. Keep working on free responses, oversized prompts, files and corrected history. Earlier test questions are development examples now.
 
@@ -9,6 +9,14 @@ Work on `dev/content-hierarchy`. The opt-in tree, exact reads, recordings and vi
 The local study root on this Mac is `.benchmarks/content-lab/relationships`. The first attempt in `continuations` hit MLX errors. The interrupted `quiet` launcher never dispatched. After the Ollama update the separate `quiet26` attempt reached the six-hour capacity wait limit. Keep all excluded. The completed `longwait` run used the same 204 frozen requests, allowed up to 24 hours of total capacity waiting and passed offline replay. See its `after` directory for comparisons and `review` for the sealed reader work. Reopen using `Open Decisions.command` in the local study root. [Earlier writer comparison](http://127.0.0.1:47873/#relate-b6/1/oz/answers) uses `Open Writer Tests.command`. Large datasets, launch assets, private feedback and recordings remain local. A fresh clone includes the [public examples](docs/content.md) and the case results.
 
 **Before any new model study** freeze the user inputs, conditions and evaluation independently. While running, wait only for the supervisor to exit. Never inspect progress, logs, outputs or system load during operation. Never guide the writers, change inputs, or retry individual answers. Only after closure check replay, scoring and independent reviews. Jeremy permits Claude Opus 5.6 for brainstorming, implementation or review as needed. Keep it outside model trials. Qwen alone performs these experiments.
+
+## Keeping the first reader’s clues
+
+The [development comparison](plans/content-evaluation/source-decisions.md) reuses twelve closed readings. The [new readers](docs/content-claims.md#two-ways-to-use-the-first-reading) leave the default untouched. D keeps stored direct matches. T uses the same layout with the ordinary excerpts. C asks for explicit questions and locates quotations without model-supplied source numbers. R limits that process to text the writer already saw. The B and A drafts and both whole replies U and V stay unchanged. A positive result here would only justify a new test with unseen material.
+
+The local study is `decisions` under the study root. Fresh reviews covered design, code, replay and grading. The sealed rehearsal passed 132 tests and 274 checks. There were 142 simulated exchanges including 41 length cutoffs in 48 conversations. D retained all direct matches for all twelve cases. It displaced some ordinary text in two. A rehearsal cannot establish quality.
+
+Treat `decisions/watch.zsh` as single use. Wait solely for supervisor exit. Exclude the entire batch if closure or integrity fails. Only after successful verified closure use `assess.py packets`, two fresh anonymous graders per request, `assess.py lock`, then `assess.py decode`. Use `inspect_calls.py prepare`, two separate independent process reviewers for each case with no access to grades, then `inspect_calls.py capture`. Use the pinned interpreter in `.benchmarks/content-lab/delegation/window/env/bin/python`, `-B`, the checkout root as working directory and PYTHONPATH. Preserve all old and new receipts. Compare the decisions to earlier grades on unchanged answers. Verify every step of the local viewer including reused calls.
 
 ## Checking the sources
 
